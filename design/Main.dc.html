@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prepare workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+@keyframes bsg-glow{0%,100%{box-shadow:0 6px 20px -6px var(--glow)}50%{box-shadow:0 8px 32px -4px var(--glow)}}
+@keyframes bsg-spin{to{transform:rotate(360deg)}}
+.bsg-anim .bsg-cta{animation:bsg-glow 2.4s ease-in-out infinite}
+.bsg-anim .bsg-cube{animation:bsg-spin 18s linear infinite}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;font-family:Roboto,'Segoe UI',system-ui,sans-serif;color:{{t.text}};background:{{t.ground}};--glow:{{accent}}">
+  <header style="height:46px;display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;background:{{t.glass}};border-bottom:1px solid {{t.edge}};backdrop-filter:blur(22px) saturate(1.6)">
+    <div style="width:22px;height:22px;border-radius:6px;background:{{accent}}"></div>
+    <strong style="font-size:14px;font-weight:600">Bambu Studio Glass</strong>
+    <div style="flex:1;text-align:center;font-size:14px;color:{{t.muted}}">bracket.stl</div>
+    <button aria-label="Settings" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}};border-radius:22px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></button>
+    <button aria-label="Minimize" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}">–</button>
+    <button aria-label="Maximize" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}">□</button>
+    <button aria-label="Close" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}">✕</button>
+  </header>
+  <nav style="height:52px;display:flex;align-items:center;gap:6px;padding:0 10px;background:{{t.glass}};border-bottom:1px solid {{t.edge}}">
+    <a href="Main.dc.html" style="padding:10px 18px;border-radius:20px;background:{{t.selFill}};color:{{accent}};font-weight:600;font-size:14px;text-decoration:none;border:1px solid {{accent}}">Prepare</a>
+    <a href="Preview.dc.html" style="padding:10px 18px;border-radius:20px;color:{{t.muted}};font-weight:500;font-size:14px;text-decoration:none">Preview</a>
+    <div style="flex:1"></div>
+    <span style="font-size:12px;color:{{t.muted}}">Engine 0.1.0</span>
+  </nav>
+  <div style="flex:1;display:flex;min-height:0">
+    <aside style="width:344px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px;background:{{t.side}};border-right:1px solid {{t.edge}}">
+      <section style="padding:16px;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:16px;font-weight:600">Printer</h2>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Bed size (mm)<select style="height:36px;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 8px"><option>256 × 256 (X1, P1, A1)</option><option>180 × 180 (A1 mini)</option><option>350 × 350 (H2D)</option></select></label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Nozzle (mm)<select style="height:36px;width:120px;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 8px"><option>0.4</option><option>0.2</option><option>0.6</option></select></label>
+      </section>
+      <section style="padding:16px;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:16px;font-weight:600">Process</h2>
+        <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:{{t.muted}};font-weight:600">Layer height</div>
+        <div role="group" aria-label="Layer height" style="display:flex;padding:4px;border-radius:22px;background:{{t.field}};border:1px solid {{t.edge}}">
+          <sc-for list="{{layers}}" as="l" hint-placeholder-count="5">
+            <button aria-pressed="{{l.pressed}}" onClick="{{l.pick}}" style="flex:1;height:36px;border:0;border-radius:18px;font-size:13px;font-weight:600;background:{{l.bg}};color:{{l.fg}}">{{l.label}}</button>
+          </sc-for>
+        </div>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">First layer (mm)<input value="0.2" style="height:34px;width:110px;box-sizing:border-box;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 10px"></label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Print speed (mm/s)<input value="60" style="height:34px;width:110px;box-sizing:border-box;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 10px"></label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Nozzle temperature (°C)<input value="220" style="height:34px;width:110px;box-sizing:border-box;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 10px"></label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Bed temperature (°C)<input value="55" style="height:34px;width:110px;box-sizing:border-box;border-radius:8px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 10px"></label>
+      </section>
+      <section style="padding:16px;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <h2 style="margin:0;font-size:16px;font-weight:600">Object</h2>
+        <div style="display:flex;justify-content:space-between"><span style="color:{{t.muted}}">Name</span><span>bracket.stl</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:{{t.muted}}">Size</span><span>48 × 32 × 20 mm</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:{{t.muted}}">Volume</span><span>12.4 cm³</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:{{t.muted}}">Triangles</span><span>3,412</span></div>
+      </section>
+    </aside>
+    <main style="flex:1;position:relative;overflow:hidden;background:{{t.scene}}">
+      <div style="position:absolute;left:50%;top:54%;width:820px;height:820px;margin:-410px 0 0 -410px;transform:perspective(1400px) rotateX(58deg) rotateZ(-34deg);border-radius:6px;background:{{t.plate}};background-image:linear-gradient({{t.grid}} 1px,transparent 1px),linear-gradient(90deg,{{t.grid}} 1px,transparent 1px);background-size:32px 32px"></div>
+      <div style="position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-70px 0 0 -45px;perspective:600px">
+        <div class="bsg-cube" style="width:90px;height:90px;border-radius:14px;background:linear-gradient(160deg,{{accent}},{{t.modelShade}});box-shadow:0 30px 40px -20px rgba(0,0,0,.45)"></div>
+      </div>
+      <div role="toolbar" aria-label="View" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:24px;background:{{t.hud}};border:1px solid {{t.edge}};backdrop-filter:blur(16px) saturate(1.4)">
+        <button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:{{accent}};font-weight:600;font-size:14px">Open model</button>
+        <button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:{{accent}};font-weight:600;font-size:14px">Reset view</button>
+        <button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:{{accent}};font-weight:600;font-size:14px">Top</button>
+      </div>
+      <div style="position:absolute;left:12px;right:12px;bottom:12px;height:64px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:18px;background:{{t.hud}};border:1px solid {{t.edge}};backdrop-filter:blur(16px) saturate(1.4)">
+        <div style="width:52px;height:44px;border-radius:10px;border:2px solid {{accent}};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">1</div>
+        <span style="font-size:13px;color:{{t.muted}}">Plate 1 · 1 object</span>
+        <div style="flex:1"></div>
+        <button class="bsg-cta" style="height:44px;padding:0 28px;border:0;border-radius:22px;background:{{accent}};color:{{t.onAccent}};font-weight:600;font-size:15px">Slice plate</button>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#146c2e","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { layer: '0.20' }; }
+  renderVals() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const accentRaw = this.props.accent ?? '#146c2e';
+    const accent = dark && accentRaw === '#146c2e' ? '#8bd89b' : accentRaw;
+    const t = dark ? {
+      ground: '#131317', text: '#e8e7ee', muted: '#cdced8', glass: 'rgba(37,38,43,.58)', side: '#1b1c21',
+      raised: 'rgba(47,48,54,.76)', hud: 'rgba(27,28,33,.72)', field: 'rgba(57,58,65,.55)', edge: 'rgba(255,255,255,.08)',
+      outline: '#94959f', selFill: 'rgba(139,216,155,.14)', scene: 'radial-gradient(120% 90% at 50% 40%,#22262a,#131317)',
+      plate: '#1f2421', grid: 'rgba(205,206,216,.10)', modelShade: '#095228', onAccent: '#00391a'
+    } : {
+      ground: '#faf8fd', text: '#1a1b1f', muted: '#44464e', glass: 'rgba(250,248,253,.62)', side: '#f4f2f9',
+      raised: 'rgba(255,255,255,.80)', hud: 'rgba(250,248,253,.74)', field: 'rgba(255,255,255,.66)', edge: 'rgba(0,0,0,.08)',
+      outline: '#75777f', selFill: 'rgba(20,108,46,.10)', scene: 'radial-gradient(120% 90% at 50% 40%,#eef2ee,#dfe3e0)',
+      plate: '#e3e8e4', grid: 'rgba(68,70,78,.14)', modelShade: '#0b4a20', onAccent: '#ffffff'
+    };
+    const layers = ['0.08', '0.12', '0.16', '0.20', '0.28'].map((v) => ({
+      label: v, pressed: String(this.state.layer === v),
+      bg: this.state.layer === v ? accent : 'transparent', fg: this.state.layer === v ? t.onAccent : t.muted,
+      pick: () => this.setState({ layer: v })
+    }));
+    return { t, accent, layers, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+}
+</script>
+</body>
+</html>

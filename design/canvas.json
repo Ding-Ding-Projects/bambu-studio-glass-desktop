@@ -1,0 +1,18 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-11T20:02:00Z"},"title":"Bambu Studio Glass desktop and build assistant","launch":{"view":"canvas","page":"prepare"},
+"pages":[{"id":"prepare","name":"Prepare"},{"id":"preview","name":"Preview"},{"id":"settings","name":"Settings"},{"id":"build","name":"Build assistant"}],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"Prepare workspace","page":"prepare","is_interactive":true},
+"Preview.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"Preview workspace","page":"preview","is_interactive":true},
+"Settings.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"Settings","page":"settings","is_interactive":true},
+"BuildAssistant.dc.html":{"x":0,"y":0,"w":1040,"h":720,"title":"Build assistant","page":"build","is_interactive":true}},
+"order":["Main.dc.html","Preview.dc.html","Settings.dc.html","BuildAssistant.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Prepare: open, place and slice","kind":"title1","maxW":1440,"page":"prepare"},
+"s1":{"x":1520,"y":0,"w":320,"text":"Prepare is the first screen. Open or drop an STL or OBJ, see it on the plate, set the process and press Slice plate. The C++ engine reads the model and slices it; the window only draws. Tweaks: accent colour, theme, motion.","page":"prepare","fill":"green"},
+"t2":{"x":0,"y":-300,"text":"Preview: read the G-code layer by layer","kind":"title1","maxW":1440,"page":"preview"},
+"s2":{"x":1520,"y":0,"w":320,"text":"Preview switches the accent to purple. The legend counts every feature, the readings show layer, height, filament and time, and the slider walks the layers. Feature colours are data and are never tinted by glass.","page":"preview","fill":"purple"},
+"t3":{"x":0,"y":-300,"text":"Settings: theme, glass, motion, density","kind":"title1","maxW":1440,"page":"settings"},
+"s3":{"x":1520,"y":0,"w":320,"text":"Settings is a dialog on the solid overlay surface. Glass off returns every surface to the plain Material Design 3 step. Motion off stops every animation.","page":"settings","fill":"blue"},
+"t4":{"x":0,"y":-300,"text":"Build assistant: build, run, package","kind":"title1","maxW":1040,"page":"build"},
+"s4":{"x":1120,"y":0,"w":320,"text":"The build assistant is its own small app, one portable exe. Its three buttons run the repo's own build.bat and build-installer.bat and stream the log. Missing tools are installed by the scripts, not by the window.","page":"build","fill":"teal"}},
+"designSystems":[{"title":"Bambu Studio Glass","namespace":"bambu-studio-glass","artifact":"https://claude.ai/artifact/WJDTsh1oxEiJhDogpaEnwy","version":null,"copiedAt":"2026-12-11T20:01:39Z"}]}

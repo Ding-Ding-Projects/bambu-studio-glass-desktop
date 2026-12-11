@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#6750a4}a:hover{color:#4f378b}
+@keyframes bsg-rise{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+.bsg-anim .bsg-layer{animation:bsg-rise .5s ease-out both}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;font-family:Roboto,'Segoe UI',system-ui,sans-serif;color:{{t.text}};background:{{t.ground}}">
+  <header style="height:46px;display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;background:{{t.glass}};border-bottom:1px solid {{t.edge}}">
+    <div style="width:22px;height:22px;border-radius:6px;background:{{accent}}"></div>
+    <strong style="font-size:14px;font-weight:600">Bambu Studio Glass</strong>
+    <div style="flex:1;text-align:center;font-size:14px;color:{{t.muted}}">bracket.stl</div>
+    <button aria-label="Settings" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button>
+    <button aria-label="Close" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}">✕</button>
+  </header>
+  <nav style="height:52px;display:flex;align-items:center;gap:6px;padding:0 10px;background:{{t.glass}};border-bottom:1px solid {{t.edge}}">
+    <a href="Main.dc.html" style="padding:10px 18px;border-radius:20px;color:{{t.muted}};font-weight:500;font-size:14px;text-decoration:none">Prepare</a>
+    <a href="Preview.dc.html" style="padding:10px 18px;border-radius:20px;background:{{selFill}};color:{{accent}};font-weight:600;font-size:14px;text-decoration:none;border:1px solid {{accent}}">Preview</a>
+    <div style="flex:1"></div>
+    <span style="font-size:12px;color:{{t.muted}}">Engine 0.1.0</span>
+  </nav>
+  <main style="flex:1;position:relative;overflow:hidden;background:{{t.scene}}">
+    <svg class="bsg-layer" role="img" aria-label="Top view of layer {{layer}}" width="560" height="560" viewBox="0 0 560 560" style="position:absolute;left:50%;top:50%;margin:-300px 0 0 -330px">
+      <rect x="20" y="20" width="520" height="520" rx="8" fill="{{t.plate}}"></rect>
+      <rect x="150" y="190" width="260" height="180" rx="26" fill="none" stroke="#ff7f27" stroke-width="7"></rect>
+      <rect x="160" y="200" width="240" height="160" rx="20" fill="none" stroke="#ffd700" stroke-width="7"></rect>
+      <rect x="170" y="210" width="220" height="140" rx="14" fill="none" stroke="#ffd700" stroke-width="7" opacity=".9"></rect>
+      <circle cx="280" cy="280" r="34" fill="none" stroke="#ff7f27" stroke-width="7"></circle>
+      <path d="M120 120 L150 190 M410 370 L460 440" stroke="{{t.muted}}" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6"></path>
+    </svg>
+    <div role="toolbar" aria-label="Preview" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px 12px 6px 6px;border-radius:24px;background:{{t.hud}};border:1px solid {{t.edge}}">
+      <button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:{{accent}};font-weight:600;font-size:14px">Open G-code</button>
+      <button style="height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:{{accent}};font-weight:600;font-size:14px">Export G-code</button>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding-left:8px"><input type="checkbox" style="width:18px;height:18px;accent-color:{{accent}}">Travel moves</label>
+    </div>
+    <section aria-label="Legend" style="position:absolute;left:16px;top:16px;width:250px;padding:14px;border-radius:16px;background:{{t.hud}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <h2 style="margin:0;font-size:14px;font-weight:600">Line types</h2>
+      <sc-for list="{{legend}}" as="k" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:10px"><i style="width:14px;height:14px;border-radius:4px;background:{{k.color}}"></i><b style="flex:1;font-weight:500">{{k.name}}</b><span style="color:{{t.muted}}">{{k.len}}</span></div>
+      </sc-for>
+    </section>
+    <section aria-label="Readings" style="position:absolute;right:84px;top:16px;width:230px;padding:14px;border-radius:16px;background:{{t.hud}};border:1px solid {{t.edge}};display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px">
+      <div><div style="color:{{t.muted}};font-size:12px">Layer</div><strong style="font-size:18px">{{layer}} / 100</strong></div>
+      <div><div style="color:{{t.muted}};font-size:12px">Height</div><strong style="font-size:18px">{{z}} mm</strong></div>
+      <div><div style="color:{{t.muted}};font-size:12px">Filament</div><strong style="font-size:18px">2.41 m</strong></div>
+      <div><div style="color:{{t.muted}};font-size:12px">Time</div><strong style="font-size:18px">38 min</strong></div>
+    </section>
+    <div style="position:absolute;right:16px;top:16px;bottom:16px;width:56px;border-radius:28px;background:{{t.hud}};border:1px solid {{t.edge}};display:flex;align-items:center;justify-content:center">
+      <input type="range" min="1" max="100" value="{{layer}}" onInput="{{onLayer}}" aria-label="Layer" style="writing-mode:vertical-lr;direction:rtl;height:92%;width:24px;accent-color:{{accent}}">
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6750a4","options":["#6750a4","#146c2e","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { layer: 42 }; }
+  renderVals() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const accentRaw = this.props.accent ?? '#6750a4';
+    const accent = dark && accentRaw === '#6750a4' ? '#d0bcff' : accentRaw;
+    const t = dark ? {
+      ground: '#131317', text: '#e8e7ee', muted: '#cdced8', glass: 'rgba(37,38,43,.58)', side: '#1b1c21',
+      raised: 'rgba(47,48,54,.76)', hud: 'rgba(27,28,33,.72)', field: 'rgba(57,58,65,.55)', edge: 'rgba(255,255,255,.08)',
+      outline: '#94959f', selFill: 'rgba(139,216,155,.14)', scene: 'radial-gradient(120% 90% at 50% 40%,#22262a,#131317)',
+      plate: '#1f2421', grid: 'rgba(205,206,216,.10)', modelShade: '#095228', onAccent: '#00391a'
+    } : {
+      ground: '#faf8fd', text: '#1a1b1f', muted: '#44464e', glass: 'rgba(250,248,253,.62)', side: '#f4f2f9',
+      raised: 'rgba(255,255,255,.80)', hud: 'rgba(250,248,253,.74)', field: 'rgba(255,255,255,.66)', edge: 'rgba(0,0,0,.08)',
+      outline: '#75777f', selFill: 'rgba(20,108,46,.10)', scene: 'radial-gradient(120% 90% at 50% 40%,#eef2ee,#dfe3e0)',
+      plate: '#e3e8e4', grid: 'rgba(68,70,78,.14)', modelShade: '#0b4a20', onAccent: '#ffffff'
+    };
+    const legend = [
+      { name: 'Outer wall', color: '#ff7f27', len: '0.96 m' },
+      { name: 'Inner wall', color: '#ffd700', len: '1.45 m' },
+      { name: 'Travel', color: '#8a8d98', len: '0.31 m' }
+    ];
+    const layer = this.state.layer;
+    return {
+      t, accent, legend, layer, z: (0.2 * layer).toFixed(2),
+      selFill: dark ? 'rgba(208,188,255,.14)' : 'rgba(103,80,164,.10)',
+      onLayer: (e) => this.setState({ layer: Number(e.target.value) }),
+      animClass: (this.props.motion ?? true) ? 'bsg-anim' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>
