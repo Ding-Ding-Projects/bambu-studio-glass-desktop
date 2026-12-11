@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>Bambu Studio Glass build assistant</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="ba-titlebar">
+    <span class="ba-logo" aria-hidden="true"></span>
+    <strong>Bambu Studio Glass build assistant</strong>
+    <span class="ba-spacer"></span>
+    <button class="ba-win" id="win-min" aria-label="Minimize">&#8211;</button>
+    <button class="ba-win" id="win-close" aria-label="Close">&#10005;</button>
+  </header>
+  <main class="ba-main">
+    <div class="ba-side">
+      <section class="ba-card" id="source-card">
+        <h2>Source folder</h2>
+        <div class="ba-row">
+          <input id="folder" aria-label="Source folder" placeholder="Choose the source folder" spellcheck="false">
+          <button class="ba-outline" id="browse">Browse</button>
+        </div>
+        <div class="ba-drop" id="drop">Or drop the folder here</div>
+        <button class="ba-text" id="use-bundle" hidden>Use the source built into this app</button>
+        <p class="ba-note" id="source-note"></p>
+      </section>
+      <section class="ba-card">
+        <h2>Tools</h2>
+        <ul class="ba-tools" id="tools"></ul>
+        <p class="ba-note">Missing tools are downloaded and checked against pinned SHA-256 values when a build starts. Windows may ask before installing the C++ compiler.</p>
+      </section>
+      <div class="ba-actions">
+        <button class="ba-filled" data-job="build">Build</button>
+        <button class="ba-outline" data-job="run">Build and run</button>
+        <button class="ba-outline" data-job="installer">Build installer</button>
+        <label class="ba-check"><input type="checkbox" id="publish" checked> Publish the installer as a GitHub release</label>
+      </div>
+    </div>
+    <section class="ba-card ba-log" aria-label="Log">
+      <div class="ba-loghead"><h2 id="job-title">Ready</h2><span id="status" class="ba-status">Idle</span></div>
+      <div class="ba-bar" id="bar"></div>
+      <pre id="log" tabindex="0" aria-live="polite">Choose a source folder, then press Build.
+Each button runs the same build.bat or build-installer.bat that you can run yourself.</pre>
+      <div class="ba-logfoot">
+        <button class="ba-outline" id="copy">Copy log</button>
+        <button class="ba-outline" id="open">Open output folder</button>
+        <span class="ba-spacer"></span>
+        <button class="ba-outline ba-muted" id="stop" disabled>Stop</button>
+      </div>
+    </section>
+  </main>
+  <div class="ba-toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

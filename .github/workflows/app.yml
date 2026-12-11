@@ -28,7 +28,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: |
+            app/package-lock.json
+            tools/build-assistant/package-lock.json
 
       - name: Build the engine
         run: |
@@ -45,6 +47,24 @@ jobs:
       - name: Install
         working-directory: app
         run: npm ci
+
+      - name: Test the app
+        working-directory: app
+        shell: bash
+        run: |
+          if [ -f ../build/Release/bsg-engine.exe ]; then
+            BSG_ENGINE=../build/Release/bsg-engine.exe npm test
+          else
+            mkdir -p ../build/fakeplug
+            cp ../build/libbambu_networking_fake.so ../build/fakeplug/libbambu_networking.so
+            BSG_ENGINE=../build/bsg-engine BSG_CLOUD=../build/bsg-cloud BSG_FAKE_PLUGIN_DIR=../build/fakeplug npm test
+          fi
+
+      - name: Test the build assistant
+        working-directory: tools/build-assistant
+        run: |
+          npm ci
+          npm test
 
       - name: Package
         working-directory: app

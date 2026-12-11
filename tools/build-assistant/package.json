@@ -1,0 +1,28 @@
+{
+  "name": "bambu-studio-glass-build-assistant",
+  "productName": "Bambu Studio Glass Build Assistant",
+  "version": "0.1.0",
+  "description": "A window over build.bat and build-installer.bat for Bambu Studio Glass.",
+  "license": "AGPL-3.0-only",
+  "author": "Ding Ding Projects",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "bundle": "node scripts/bundle-source.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "dist": "node scripts/bundle-source.cjs && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.dingdingprojects.bambustudioglass.buildassistant",
+    "files": ["*.cjs", "ui/**", "package.json"],
+    "extraResources": [{ "from": "source-bundle", "to": "source" }],
+    "directories": { "output": "dist" },
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "BambuStudio-Glass-Build-Assistant-${version}.${ext}" }
+  }
+}
