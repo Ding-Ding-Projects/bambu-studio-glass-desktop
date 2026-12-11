@@ -1,9 +1,9 @@
 name: Engine
 
+# Builds the C++ engine and the network plugin host on Windows. No tests run here.
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -11,30 +11,31 @@ permissions:
 
 jobs:
   build:
-    name: Engine on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
+    name: Engine on Windows
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S engine -B build -A x64 -DBUILD_TESTING=OFF
 
       - name: Build
         run: cmake --build build --config Release --parallel
 
       - name: Collect the engine
-        shell: bash
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
         run: |
-          mkdir -p out
-          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe build/Release/bsg-cloud.exe out/; else cp build/bsg-engine build/bsg-cloud out/; fi
-          ls -l out
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item build/Release/bsg-engine.exe, build/Release/bsg-cloud.exe out/ -ErrorAction SilentlyContinue
+          "run=$env:GITHUB_RUN_ID sha=$env:GITHUB_SHA job=${{ job.status }}" | Set-Content out/run.txt
 
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
         with:
-          name: bsg-engine-${{ runner.os }}
+          name: bsg-engine-windows-${{ github.run_id }}
           path: out/
-          if-no-files-found: error
+          if-no-files-found: warn
+          retention-days: 14

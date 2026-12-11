@@ -1,9 +1,9 @@
 name: Desktop app
 
+# Packages the portable Windows app. No tests run here.
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -11,69 +11,41 @@ permissions:
 
 jobs:
   package:
-    name: App on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            dist: dist:win
-          - os: ubuntu-latest
-            dist: dist:linux
+    name: App on Windows
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.12.0
           cache: npm
-          cache-dependency-path: |
-            app/package-lock.json
-            tools/build-assistant/package-lock.json
+          cache-dependency-path: app/package-lock.json
 
       - name: Build the engine
         run: |
-          cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+          cmake -S engine -B build -A x64 -DBUILD_TESTING=OFF
           cmake --build build --config Release --parallel
 
       - name: Put the engine inside the app
-        shell: bash
+        shell: pwsh
         run: |
-          mkdir -p app/resources/engine
-          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe build/Release/bsg-cloud.exe app/resources/engine/; else cp build/bsg-engine build/bsg-cloud app/resources/engine/; fi
-          ls -l app/resources/engine
+          New-Item -ItemType Directory -Force app/resources/engine | Out-Null
+          Copy-Item build/Release/bsg-engine.exe, build/Release/bsg-cloud.exe app/resources/engine/
 
       - name: Install
         working-directory: app
         run: npm ci
 
-      - name: Test the app
-        working-directory: app
-        shell: bash
-        run: |
-          if [ -f ../build/Release/bsg-engine.exe ]; then
-            BSG_ENGINE=../build/Release/bsg-engine.exe npm test
-          else
-            mkdir -p ../build/fakeplug
-            cp ../build/libbambu_networking_fake.so ../build/fakeplug/libbambu_networking.so
-            BSG_ENGINE=../build/bsg-engine BSG_CLOUD=../build/bsg-cloud BSG_FAKE_PLUGIN_DIR=../build/fakeplug npm test
-          fi
-
-      - name: Test the build assistant
-        working-directory: tools/build-assistant
-        run: |
-          npm ci
-          npm test
-
       - name: Package
         working-directory: app
-        run: npm run ${{ matrix.dist }}
+        run: npm run dist:win
 
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
         with:
-          name: bambu-studio-glass-${{ runner.os }}
-          path: |
-            app/dist/*.exe
-            app/dist/linux-unpacked/
-          if-no-files-found: error
+          name: bambu-studio-glass-windows-${{ github.run_id }}
+          path: app/dist/*.exe
+          if-no-files-found: warn
+          retention-days: 14

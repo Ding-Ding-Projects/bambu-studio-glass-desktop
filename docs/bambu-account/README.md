@@ -1,0 +1,25 @@
+# Bambu account
+
+![First start](../screenshots/first-start-terms.png)
+
+## First start
+
+The first time the app opens it shows the terms: the app's own licence (AGPL 3.0, no warranty), and that cloud features use Bambu Lab's closed network plugin under Bambu Lab's Terms of Use and Privacy Policy. **Agree and continue** turns on Bambu Lab services. **Not now, local only** keeps slicing and LAN printers working; the terms can be reviewed later from the Device tab.
+
+## The network plugin
+
+Bambu Lab's sign-in and cloud printing live in Bambu Lab's own closed plugin (`bambu_networking.dll`). This app never ships it. After you agree, the app asks Bambu Lab's server (`api.bambulab.com`, or `api.bambulab.cn` for the China region) which plugin to use and downloads it in the background, showing a small notice when it is ready. It only follows HTTPS links on Bambu Lab domains, unpacks the zip with path checks, and on Windows installs nothing unless every DLL and exe has a valid Authenticode signature from Bambu Lab. On other systems the signature is not checked.
+
+Settings has **Download Bambu's plugin automatically** (on by default) and the region. With it off, the Device tab offers a download button.
+
+## Sign-in
+
+Sign in opens Bambu Lab's own sign-in page in a separate window. When it finishes, the page hands a token to the plugin, which the app runs in `bsg-cloud`, a small C++ host. The app never sees your password.
+
+## Tracking
+
+This app sends no usage statistics and has no user experience program. On start, `bsg-cloud` turns the plugin's tracking off (`track_enable(false)`) and removes its tracking files. The plugin is closed source, so what it does inside cannot be checked.
+
+## Not done yet
+
+Cloud printer list and cloud printing. The download from Bambu Lab's server has not been tested end to end yet; the code was tested with a fake plugin and a fake server.

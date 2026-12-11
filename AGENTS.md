@@ -23,12 +23,13 @@ a step, not a habit.
 
 ## Repository conventions
 
-- **Build entrypoints:** every build goes through the root `build.bat` and every installer through the root `build-installer.bat`. Both install missing tools with Chocolatey, using pinned versions, and check each tool after installing it.
-- **Build assistant:** `tools/build-assistant/` is a small desktop app with Build, Build and run, and Build installer buttons over those two scripts. It ships as one portable `.exe`.
+- **Build entrypoints:** every build goes through the root `build.bat` and every installer through the root `build-installer.bat`. Both call `download-dependencies.bat`, which downloads missing tools at the versions pinned in `build.manifest.json`, checks each download against its SHA-256 and installs it under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. The C++ compiler comes from Microsoft through winget, with Chocolatey as the fallback.
+- **Build assistant:** `tools/build-assistant/` is a small desktop app with Build, Build and run, and Build installer buttons over those two scripts. It ships as one portable `.exe` that carries the source of its commit, so it can build with no checkout.
 - **Design first:** anything visible is drawn in Claude Design before it is built. The boards live in `design/`, one feature category per page, each with Tweaks and a sticky note.
 - **Roadmap:** `ROADMAP.md` is a checklist. Tick an item only when it is built and verified; never delete an item to make the list look done.
 - **Handoff:** `HANDOFF.md` says where the work stands and what comes next. `CLOSEOUT_PROMPT.md` is refreshed at the end of every task.
 - **Commits:** author, committer and trailer are `Claude Fable 5.2 <noreply@anthropic.com>`, ending with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. Messages are in English with a playful Hong Kong Cantonese line, and the subject says exactly what changed. No em dashes.
 - **Branches:** work lands on `main`. Check it with `git ls-remote` after every push. Never force-push.
-- **Releases:** every release is a normal release with its own tag, never a draft or a prerelease.
+- **Releases:** every push publishes one normal release with its own tag, never a draft or a prerelease. GitHub Actions runs no tests or lint; run `npm test` in `app/` and `tools/build-assistant/` and `ctest` locally before pushing.
+- **Windows first:** the supported builds and releases are for Windows.
 - **License:** GNU AGPL 3.0, like Bambu Studio. Keep `LICENSE` and `NOTICE.md`.

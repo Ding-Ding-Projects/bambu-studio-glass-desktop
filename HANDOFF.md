@@ -1,0 +1,27 @@
+# Handoff
+
+## Where it stands
+
+- Engine, Prepare and Preview work for walls-only slicing.
+- LAN mode works end to end against the fake printer in `app/tests/fake-printer.cjs` (status, controls, FTPS upload, print start, certificate pinning).
+- Bambu account: first-start terms, background download of Bambu Lab's plugin with checks, sign-in through the C++ host `bsg-cloud`, tracking turned off. Tested with a fake plugin and a fake server; Bambu Lab's real server has not been reached from the development machine.
+- `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant are written. The PowerShell scripts have not been run on Windows yet.
+- GitHub Actions: `release.yml` publishes a normal release on every push; `engine.yml` and `app.yml` build on Windows. No tests run in Actions by design.
+
+## Next
+
+1. Check the first Release workflow run on GitHub, download the release and check its hashes and that it is a normal release.
+2. Run `build.bat --run` and `build-installer.bat --no-publish` on a fresh Windows machine; fix what breaks.
+3. Try the plugin download and sign-in with a real Bambu Lab account; try LAN mode on a real printer.
+4. Retake the Prepare and Preview screenshots.
+5. Continue down `ROADMAP.md`: infill and top/bottom surfaces, cloud printing, automatic updates.
+
+## Local checks
+
+```
+cmake -S engine -B build && cmake --build build && ctest --test-dir build
+cd app && npm ci && BSG_ENGINE=../build/bsg-engine npm test
+cd tools/build-assistant && npm ci && npm test
+```
+
+For the cloud host test also set `BSG_CLOUD=../build/bsg-cloud` and `BSG_FAKE_PLUGIN_DIR` to a folder holding the fake plugin from the build renamed to `libbambu_networking.so`.

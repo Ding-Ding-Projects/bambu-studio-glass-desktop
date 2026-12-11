@@ -1,0 +1,29 @@
+# Closeout prompt
+
+Copy this into a new session to pick the work up.
+
+```
+Repository: Ding-Ding-Projects/bambu-studio-glass-desktop (public, branch main).
+Bambu Studio Glass: Windows desktop port of Bambu Studio. Electron app with a glass HTML UI
+(app/), C++17 engine (engine/), build assistant app (tools/build-assistant/).
+
+Done in this round:
+- build.bat, build-installer.bat, download-dependencies.bat (pinned, SHA-256 checked tools).
+- LAN mode: MQTT/TLS status and controls, FTPS upload, print start, certificate pinning.
+  Tested against the fake printer only.
+- Bambu account: first-start terms; Bambu Lab's network plugin downloads in the background
+  from Bambu Lab's servers (Bambu-only HTTPS hosts, safe unzip, Authenticode on Windows),
+  setting to turn it off; sign-in through the C++ host bsg-cloud; plugin tracking turned off.
+  Tested with a fake plugin and fake server only.
+- Build assistant app over the root scripts, carrying its own source with per-file SHA-256.
+- Release workflow on every push: normal release bound to the exact commit, code name,
+  timing, hashes, evidence upload. No tests or lint in GitHub Actions by design.
+- ROADMAP.md, HANDOFF.md, docs/ by category, wiki pages pending in docs/wiki/pending.
+
+Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
+on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
+
+Next: check the first release run and download it; run build.bat --run on fresh Windows;
+try a real printer and a real Bambu Lab account; then continue ROADMAP.md.
+Local checks: ctest in build/, npm test in app/ and tools/build-assistant/.
+```

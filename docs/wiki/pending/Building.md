@@ -1,0 +1,40 @@
+# Building
+
+## One command
+
+```
+.\build.bat
+.\build.bat --run
+.\build-installer.bat
+```
+
+`build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and (for installers) the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
+
+| Flag | Effect |
+| --- | --- |
+| `/s`, `--silent`, `SILENT=1` | No prompts |
+| `/run`, `--run`, `RUN_AFTER_BUILD=1` | Start the app after a good build |
+| `--allow-dirty` | Build with uncommitted changes |
+| `--no-publish` (installer only) | Build the installer but do not publish a release |
+
+`build-installer.bat` builds the Squirrel.Windows installer (`Setup.exe`, `RELEASES`, `.nupkg`), writes `SHA256SUMS.txt`, and publishes a normal GitHub release with `gh`. Before building it refuses when `gh` is not signed in, the checkout has changes, `HEAD` is not the default branch, or the tag already exists. After publishing it reads the release back.
+
+The installer adds a `bambu-studio-glass` command to your PATH (user PATH only, kept in its original form) and removes exactly that entry when uninstalled.
+
+Everything is unsigned. Windows SmartScreen may warn about an unknown publisher.
+
+## Build assistant
+
+`tools/build-assistant` is a window over the same scripts. See its [README](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/tree/main/tools/build-assistant).
+
+![Build assistant](https://raw.githubusercontent.com/Ding-Ding-Projects/bambu-studio-glass-desktop/main/docs/screenshots/build-assistant-light.png)
+
+## GitHub Actions
+
+Every push runs `.github/workflows/release.yml` on Windows: it calls `build.bat /s` and `build-installer.bat /s --no-publish`, packages the portable app and the build assistant, and publishes one normal release with the installer set, both portable exes and `SHA256SUMS.txt`. Release notes carry the code name, the workflow timing and the hashes. No tests or lint run in Actions; run them locally:
+
+```
+cmake -S engine -B build && cmake --build build && ctest --test-dir build
+cd app && npm ci && npm test
+cd tools/build-assistant && npm ci && npm test
+```

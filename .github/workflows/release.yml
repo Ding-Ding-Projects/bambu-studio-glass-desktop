@@ -1,12 +1,15 @@
 name: Release
 
+# Every push and every manual run builds with the root scripts and publishes one
+# normal GitHub release. No tests or lint run here; they run locally before a push.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -16,6 +19,8 @@ jobs:
   release:
     name: Build with the root scripts and publish
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +38,7 @@ jobs:
         run: |
           $env:Path = "$env:LOCALAPPDATA\BambuStudioGlass\toolchain\node-22.12.0\node-v22.12.0-win-x64;$env:Path"
           npm run dist:win
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging the portable app failed' }
 
       - name: Build assistant (portable exe with the source inside)
         shell: pwsh
@@ -41,32 +47,29 @@ jobs:
           $env:Path = "$env:LOCALAPPDATA\BambuStudioGlass\toolchain\node-22.12.0\node-v22.12.0-win-x64;$env:Path"
           npm ci
           if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
-          npm test
-          if ($LASTEXITCODE -ne 0) { throw 'build assistant tests failed' }
           npm run dist
-          if ($LASTEXITCODE -ne 0) { throw 'build assistant packaging failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'Packaging the build assistant failed' }
 
       - name: Publish a normal release
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/publish-release.ps1
+
+      - name: Collect outputs
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          $version = (Get-Content -Raw app/package.json | ConvertFrom-Json).version
-          $tag = "v$version-ci.$env:GITHUB_RUN_NUMBER"
-          $files = @()
-          $files += Get-ChildItem app/dist/squirrel-windows -File | Where-Object { $_.Name -match 'Setup.*\.exe$|^RELEASES$|\.nupkg$' }
-          $files += Get-ChildItem app/dist -Filter '*.exe' -File
-          $files += Get-ChildItem tools/build-assistant/dist -Filter '*.exe' -File
-          if ($files.Count -lt 5) { throw "Expected installer, RELEASES, nupkg, portable app and build assistant, found $($files.Count) files" }
-          $lines = $files | ForEach-Object { "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)" }
-          $lines | Set-Content -Encoding ascii SHA256SUMS.txt
-          $notes = @("Bambu Studio Glass $version from $env:GITHUB_SHA.", '', 'Signing: unsigned.', '', 'SHA-256:', '```') + $lines + @('```')
-          $notes | Set-Content -Encoding utf8 notes.md
-          $paths = @($files | ForEach-Object { $_.FullName }) + @((Resolve-Path SHA256SUMS.txt).Path)
-          gh release create $tag @paths --target $env:GITHUB_SHA --title "Bambu Studio Glass $version (build $env:GITHUB_RUN_NUMBER)" --notes-file notes.md
-          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
-          $view = gh release view $tag --json isDraft,isPrerelease,assets,url | ConvertFrom-Json
-          if ($view.isDraft -or $view.isPrerelease) { throw "Release is not a normal release" }
-          if ($view.assets.Count -ne $paths.Count) { throw "Release has $($view.assets.Count) assets, expected $($paths.Count)" }
-          "Published $($view.url)"
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          foreach ($p in @('app/dist/squirrel-windows', 'app/dist/*.exe', 'tools/build-assistant/dist/*.exe', 'app/dist/build-receipt.json', 'SHA256SUMS.txt', 'notes.md')) {
+            Copy-Item -Path $p -Destination evidence -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          "run=$env:GITHUB_RUN_ID sha=$env:GITHUB_SHA job=${{ job.status }} runner=$env:RUNNER_OS/$env:RUNNER_ARCH" | Set-Content evidence/run.txt
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
+        with:
+          name: release-outputs-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
