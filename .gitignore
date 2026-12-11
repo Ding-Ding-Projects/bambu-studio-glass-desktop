@@ -4,3 +4,6 @@ dist/
 app/resources/engine/
 *.log
 .DS_Store
+
+# Website: the build output is under site/dist (covered by dist/ above)
+site/.cache/

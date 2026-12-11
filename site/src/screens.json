@@ -1,0 +1,27 @@
+{
+  "note": "Titles, alt text and order for the captures in docs/screenshots. A capture that is not listed here still appears on the Screens page, after these, with a title made from its file name. A listed file that is missing is skipped.",
+  "lead": "prepare.png",
+  "captures": [
+    { "file": "prepare.png", "title": "Prepare: a model on the plate", "surface": "Desktop app", "theme": "dark", "alt": "The Prepare workspace in the dark theme, with a twisted vase on the build plate and the printer, process and object panels on the left" },
+    { "file": "prepare-light.png", "title": "Prepare, light theme", "surface": "Desktop app", "theme": "light", "alt": "The Prepare workspace in the light theme, with a twisted vase on the build plate" },
+    { "file": "preview.png", "title": "Preview: sliced layers", "surface": "Desktop app", "theme": "dark", "alt": "The Preview workspace in the dark theme, showing the sliced outer wall of the vase from above, with the layer slider at layer 450 of 450" },
+    { "file": "preview-light.png", "title": "Preview, light theme", "surface": "Desktop app", "theme": "light", "alt": "The Preview workspace in the light theme, showing the sliced outer wall of the vase from above" },
+    { "file": "home.png", "title": "Home: recent files", "surface": "Desktop app", "theme": "dark", "alt": "The Home workspace in the dark theme, with quick actions, one recent file, the printers panel and the Bambu account panel" },
+    { "file": "home-light.png", "title": "Home, light theme", "surface": "Desktop app", "theme": "light", "alt": "The Home workspace in the light theme, with one recent file and one connected printer" },
+    { "file": "home-empty.png", "title": "Home: nothing opened yet", "surface": "Desktop app", "theme": "dark", "alt": "The Home workspace before any file is opened, saying that there are no recent files yet" },
+    { "file": "device.png", "title": "Device: a printer on the network", "surface": "Desktop app", "theme": "dark", "alt": "The Device workspace with one printer at 42 percent of a print, with its layer, time left and temperatures" },
+    { "file": "device-account.png", "title": "Device: Bambu account", "surface": "Desktop app", "theme": "dark", "alt": "The Device workspace scrolled to the Bambu account panel, which says Bambu Lab services are off until the terms are agreed" },
+    { "file": "device-empty.png", "title": "Device: no printer yet", "surface": "Desktop app", "theme": "dark", "alt": "The Device workspace with no printer added, showing the form that adds a printer on the network" },
+    { "file": "preferences.png", "title": "Preferences: appearance", "surface": "Desktop app", "theme": "dark", "alt": "Preferences on the Appearance category in the dark theme, with theme, accent colour, glass strength, motion and interface size" },
+    { "file": "preferences-light-violet.png", "title": "Preferences, light theme and violet accent", "surface": "Desktop app", "theme": "light", "alt": "Preferences on the Appearance category in the light theme with the violet accent colour" },
+    { "file": "preferences-search.png", "title": "Preferences: search", "surface": "Desktop app", "theme": "dark", "alt": "Preferences with a search for the word plug, showing five matching settings out of 31" },
+    { "file": "two-key.png", "title": "Reset every setting: two keys", "surface": "Desktop app", "theme": "dark", "alt": "The dialog that resets every setting, which asks for the word RESET to be typed before the reset button unlocks" },
+    { "file": "dropdown.png", "title": "The house dropdown", "surface": "Desktop app", "theme": "dark", "alt": "The bed size dropdown open in Prepare, with its own filter field above three options" },
+    { "file": "context-menu.png", "title": "Right-click menu", "surface": "Desktop app", "theme": "dark", "alt": "The right-click menu open over the process panel in Prepare, with a filter field above its commands" },
+    { "file": "command-palette.png", "title": "Command palette", "surface": "Desktop app", "theme": "dark", "alt": "The command palette open over the app, listing commands that go to each workspace and each Preferences category" },
+    { "file": "first-start-terms.png", "title": "First start: terms", "surface": "Desktop app", "theme": "dark", "alt": "The first-start dialog that shows the terms for Bambu Lab services, with one button to agree and one to stay local" },
+    { "file": "damaged-settings.png", "title": "Damaged settings notice", "surface": "Desktop app", "theme": "light", "alt": "Home in the light theme with a notice that the saved settings could not be read, so the defaults are in use" },
+    { "file": "build-assistant-dark.png", "title": "Build assistant, dark", "surface": "Build assistant", "theme": "dark", "alt": "The build assistant window in the dark theme, with the source folder, the tools list and the build buttons" },
+    { "file": "build-assistant-light.png", "title": "Build assistant, light", "surface": "Build assistant", "theme": "light", "alt": "The build assistant window in the light theme, with the source folder, the tools list and the build buttons" }
+  ]
+}

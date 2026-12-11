@@ -45,6 +45,48 @@ npm start
 
 Every push builds on GitHub Actions and publishes a normal release with the installer (`Setup.exe`, `RELEASES`, `.nupkg`), the portable app, the build assistant and `SHA256SUMS.txt`. Nothing is signed, so Windows may warn about an unknown publisher. Actions runs no tests; they are run locally before each push.
 
+## Website
+
+The project website is built from this repository by [`site/`](site/README.md) and published on GitHub Pages at <https://ding-ding-projects.github.io/bambu-studio-glass-desktop/>. It shows the pictures above, the roadmap, the move map, the docs and, only when the newest release passes every check, a download button. It is a website about the app; it does not run the app.
+
+![The website's Home page in the dark theme, with a real capture of the app, the release state and the roadmap count](docs/screenshots/website/home-dark.png)
+
+These pictures were taken from the built pages by `site/capture.cjs`, in the desktop runtime under a virtual display on Linux. No other browser was tried.
+
+<details>
+<summary>Desktop, 1440 x 900</summary>
+
+| | |
+| --- | --- |
+| ![Home in the light theme](docs/screenshots/website/home-light.png) | ![The Screens page with every capture of the app](docs/screenshots/website/screens-dark.png) |
+| ![The Screens page in the light theme with the surface list open and a pattern typed into its filter](docs/screenshots/website/screens-surface-list-light.png) | ![The capture viewer open on the Prepare capture](docs/screenshots/website/screens-viewer-dark.png) |
+| ![The Roadmap page with every item and a progress bar per section](docs/screenshots/website/roadmap-dark.png) | ![The Roadmap page filtered with the pattern ink or printer](docs/screenshots/website/roadmap-filter-dark.png) |
+| ![The Move map page with the third stage chosen on the route](docs/screenshots/website/move-map-dark.png) | ![A docs article, Building, with its contents list](docs/screenshots/website/docs-article-dark.png) |
+| ![The Download page in the dark theme with a checked release, its checks and its hash](docs/screenshots/website/download-dark.png) | ![The Download page in the light theme](docs/screenshots/website/download-light.png) |
+| ![The Settings page with theme, accent colour, motion, glass and text size, and a live preview](docs/screenshots/website/settings-dark.png) | ![The Settings page in the light theme with the violet accent colour](docs/screenshots/website/settings-violet-light.png) |
+| ![The search dialog with results for the word ink](docs/screenshots/website/search-dark.png) | ![The page shown for an address that does not exist](docs/screenshots/website/not-found-dark.png) |
+
+</details>
+
+<details>
+<summary>Phone, 390 x 844</summary>
+
+| | | |
+| --- | --- | --- |
+| ![Home on a phone in the dark theme, with the bottom bar](docs/screenshots/website/phone-home-dark.png) | ![Home on a phone in the light theme](docs/screenshots/website/phone-home-light.png) | ![The Roadmap page on a phone](docs/screenshots/website/phone-roadmap-dark.png) |
+| ![The Download page on a phone](docs/screenshots/website/phone-download-dark.png) | ![The More sheet on a phone, with the rest of the pages](docs/screenshots/website/phone-more-dark.png) | |
+
+</details>
+
+<details>
+<summary>Narrow phone, 320 x 640</summary>
+
+| | | |
+| --- | --- | --- |
+| ![Home at 320 pixels wide](docs/screenshots/website/narrow-home-dark.png) | ![The Screens page at 320 pixels wide](docs/screenshots/website/narrow-screens-dark.png) | ![The Settings page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-light.png) |
+
+</details>
+
 ## Status
 
 Work in progress. See [ROADMAP.md](ROADMAP.md) for what is done and what is not, and [docs/](docs/README.md) for each feature. LAN mode has been tested against a simulated printer, not a real one yet.

@@ -1,0 +1,73 @@
+// Decides whether the website may show a download button.
+// The button appears only when every check here passes. Anything else is shown as
+// "no release" or "check failed", with the reason.
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export const REPO = 'Ding-Ding-Projects/bambu-studio-glass-desktop';
+const SETUP = /^BambuStudio-Glass-Setup-[0-9][0-9A-Za-z.+-]*\.exe$/;
+const SUMS = 'SHA256SUMS.txt';
+
+/** Reads "hash  name" lines (the name may start with * for binary mode). */
+export function parseSums(text) {
+  const out = new Map();
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const m = /^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/.exec(line);
+    if (m) out.set(m[2].replace(/^.*[\\/]/, ''), m[1].toLowerCase());
+  }
+  return out;
+}
+
+/** Newest published release that is not a draft. */
+export function newest(releases) {
+  return [...(Array.isArray(releases) ? releases : [])]
+    .filter((r) => r && !r.draft && r.published_at)
+    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0] || null;
+}
+
+/**
+ * @param releases the list from GET /repos/{repo}/releases, or null when it could not be read
+ * @param sumsFor  (release) => text of that release's SHA256SUMS.txt, or null
+ * @returns {{state:'checked'|'none'|'failed', reason?:string, checks?:string[], ...}}
+ */
+export function verifyRelease(releases, sumsFor, repo = REPO) {
+  if (!Array.isArray(releases)) return { state: 'failed', reason: 'The list of releases could not be read from GitHub when this page was built.' };
+  const rel = newest(releases);
+  if (!rel) return { state: 'none', reason: 'No release has been published yet.' };
+  const fail = (reason) => ({ state: 'failed', reason, tag: rel.tag_name, name: rel.name, htmlUrl: rel.html_url });
+  const assets = Array.isArray(rel.assets) ? rel.assets : [];
+  const setup = assets.find((a) => SETUP.test(a.name));
+  if (!setup) return fail('The newest release has no installer file.');
+  if (setup.state !== 'uploaded' || !(setup.size > 0)) return fail('The installer file in the newest release is not fully uploaded.');
+  const prefix = `https://github.com/${repo}/releases/download/${rel.tag_name}/`;
+  if (typeof setup.browser_download_url !== 'string' || setup.browser_download_url !== prefix + setup.name) {
+    return fail('The installer link does not point at this release on GitHub.');
+  }
+  if (!assets.some((a) => a.name === SUMS)) return fail('The newest release has no SHA256SUMS.txt file.');
+  const sums = parseSums(sumsFor(rel));
+  const listed = sums.get(setup.name);
+  if (!listed) return fail('SHA256SUMS.txt in the newest release does not list the installer.');
+  const checks = [
+    'Published on GitHub, not a draft',
+    'The installer file is fully uploaded',
+    'SHA256SUMS.txt lists the installer',
+    'The link points at this exact release',
+  ];
+  if (typeof setup.digest === 'string' && setup.digest.startsWith('sha256:')) {
+    if (setup.digest.slice(7).toLowerCase() !== listed) return fail('The installer on GitHub does not match the hash in SHA256SUMS.txt.');
+    checks.push('GitHub\'s own hash of the file matches SHA256SUMS.txt');
+  }
+  const others = assets
+    .filter((a) => a !== setup && a.state === 'uploaded' && a.browser_download_url === prefix + a.name)
+    .map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url, sha256: sums.get(a.name) || null }));
+  return {
+    state: 'checked',
+    tag: rel.tag_name,
+    name: rel.name || rel.tag_name,
+    prerelease: Boolean(rel.prerelease),
+    publishedAt: rel.published_at,
+    htmlUrl: rel.html_url || `https://github.com/${repo}/releases/tag/${rel.tag_name}`,
+    setup: { name: setup.name, size: setup.size, url: setup.browser_download_url, sha256: listed },
+    others,
+    checks,
+  };
+}

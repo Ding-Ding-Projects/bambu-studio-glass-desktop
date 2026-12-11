@@ -1,0 +1,665 @@
+// Builds the project website into site/dist from the repository's own files:
+// ROADMAP.md, docs/, docs/move-map.md, docs/screenshots/, README.md and app/package.json.
+// No package is needed. Nothing in the output loads from another site; the build
+// fails if a page tries to.
+//
+//   node site/fetch-release.mjs   (optional; without it Download says "check failed")
+//   node site/build.mjs
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+import { execFileSync } from 'node:child_process';
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { esc, inline, plain, render } from './markdown.mjs';
+import { REPO } from './release.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const GH = `https://github.com/${REPO}`;
+export const SITE_URL = 'https://ding-ding-projects.github.io/bambu-studio-glass-desktop/';
+const NAME = 'Bambu Studio Glass';
+
+const NAV = [
+  { id: 'home', file: 'index.html', label: 'Home', icon: 'home' },
+  { id: 'screens', file: 'screens.html', label: 'Screens', icon: 'eye' },
+  { id: 'roadmap', file: 'roadmap.html', label: 'Roadmap', icon: 'check' },
+  { id: 'move-map', file: 'move-map.html', label: 'Move map', icon: 'branch' },
+  { id: 'docs', file: 'docs.html', label: 'Docs', icon: 'book' },
+  { id: 'download', file: 'download.html', label: 'Download', icon: 'download' },
+  { id: 'settings', file: 'settings.html', label: 'Settings', icon: 'gear' },
+];
+
+// The articles, in reading order. Each one ends by pointing to the next.
+const ARTICLES = [
+  { slug: 'building', path: 'docs/building/README.md', cover: 'One command builds, the flags, the build assistant, releases' },
+  { slug: 'slicing', path: 'docs/slicing/README.md', cover: 'The C++ engine and its commands' },
+  { slug: 'interface', path: 'docs/interface/README.md', cover: 'Prepare, Preview, Device and Settings' },
+  { slug: 'printers', path: 'docs/printers/README.md', cover: 'LAN mode: status, controls, sending a print' },
+  { slug: 'bambu-account', path: 'docs/bambu-account/README.md', cover: 'First-start terms, the network plugin, sign-in, tracking' },
+  { slug: 'build-assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
+  { slug: 'move-map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
+];
+
+const SIZE_WORD = { S: 'Small: days', M: 'Medium: a week or two', L: 'Large: several weeks', XL: 'Extra large: months' };
+
+// ------------------------------------------------------------------ small helpers
+const bytes = (n) => (n >= 1048576 ? `${Math.round(n / 1048576)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} bytes`);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const two = (n) => String(n).padStart(2, '0');
+export const stamp = (iso) => {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())} UTC`;
+};
+const pngSize = (buf) => (buf.length > 24 && buf.toString('latin1', 1, 4) === 'PNG' ? { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } : { w: 0, h: 0 });
+
+/** Finds every place the output would load something from another site. */
+export function externalLoads(text, kind) {
+  const found = [];
+  const add = (m) => found.push(m[0].slice(0, 120));
+  if (kind === 'html') {
+    for (const m of text.matchAll(/<(?:script|img|source|video|audio|iframe|embed|object)\b[^>]*\b(?:src|data|srcset|poster)\s*=\s*["']?\s*(?:https?:)?\/\//gi)) add(m);
+    for (const m of text.matchAll(/<link\b[^>]*\bhref\s*=\s*["']?\s*(?:https?:)?\/\/[^>]*>/gi)) if (!/\brel\s*=\s*["']?canonical/i.test(m[0])) add(m);
+    for (const m of text.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/gi)) for (const u of m[0].matchAll(/url\(\s*["']?\s*(?:https?:)?\/\/|@import/gi)) add(u);
+  } else if (kind === 'css') {
+    for (const m of text.matchAll(/url\(\s*["']?\s*(?:https?:)?\/\/|@import/gi)) add(m);
+  } else if (kind === 'js') {
+    for (const m of text.matchAll(/\b(?:fetch|import|importScripts|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(/g)) add(m);
+  }
+  return found;
+}
+
+// ------------------------------------------------------------------ reading the repository
+export function parseRoadmap(md) {
+  const sections = [];
+  for (const line of md.split('\n')) {
+    const h = /^##\s+(.*)$/.exec(line);
+    if (h) { sections.push({ title: h[1].trim(), items: [] }); continue; }
+    const it = /^- \[( |x|X)\]\s+(.*)$/.exec(line);
+    if (it && sections.length) sections[sections.length - 1].items.push({ done: it[1] !== ' ', text: it[2].trim() });
+    else if (sections.length && sections[sections.length - 1].items.length && /^\s{2,}\S/.test(line)) {
+      const items = sections[sections.length - 1].items;
+      items[items.length - 1].text += ' ' + line.trim();
+    }
+  }
+  const all = sections.flatMap((s) => s.items);
+  return { sections: sections.filter((s) => s.items.length), total: all.length, done: all.filter((i) => i.done).length };
+}
+
+export function parseStages(md) {
+  const stages = [];
+  for (const line of md.split('\n')) {
+    const m = /^\|\s*(\d+)\s*\|(.*?)\|\s*(S|M|L|XL)\s*\|(.*?)\|\s*$/.exec(line);
+    if (m) stages.push({ n: Number(m[1]), title: plain(m[2]), size: m[3], sizeWord: SIZE_WORD[m[3]], needs: plain(m[4]) });
+  }
+  return stages;
+}
+
+function firstList(md, afterHeading) {
+  const lines = md.split('\n');
+  let i = 0;
+  if (afterHeading) {
+    i = lines.findIndex((l) => l.trim() === afterHeading);
+    if (i < 0) return [];
+    i++;
+  }
+  while (i < lines.length && !/^- /.test(lines[i])) { if (afterHeading && /^## /.test(lines[i])) return []; i++; }
+  const items = [];
+  while (i < lines.length && /^- /.test(lines[i])) items.push(lines[i++].slice(2));
+  return items;
+}
+
+function section(md, heading) {
+  const lines = md.split('\n');
+  const at = lines.findIndex((l) => l.trim() === heading);
+  if (at < 0) return '';
+  const body = [];
+  for (let i = at + 1; i < lines.length && !/^## /.test(lines[i]); i++) body.push(lines[i]);
+  return body.join('\n').trim();
+}
+
+// ------------------------------------------------------------------ the build
+export async function build(opts = {}) {
+  const repo = opts.repo || join(here, '..');
+  const out = opts.out || join(here, 'dist');
+  const read = (p) => readFile(join(repo, p), 'utf8');
+  const builtAt = opts.builtAt || process.env.SITE_BUILT_AT || new Date().toISOString();
+  let commit = opts.commit || process.env.GITHUB_SHA || '';
+  if (!commit) { try { commit = execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { commit = ''; } }
+  const version = JSON.parse(await read('app/package.json')).version;
+  let release = opts.release;
+  if (!release) {
+    const cache = join(here, '.cache', 'release.json');
+    release = existsSync(cache) ? JSON.parse(await readFile(cache, 'utf8')) : { state: 'failed', reason: 'The release check did not run when this page was built.' };
+  }
+  const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
+  const icon = (name, cls = '') => {
+    if (!icons[name]) throw new Error(`no icon named ${name}`);
+    return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+  };
+
+  const roadmap = parseRoadmap(await read('ROADMAP.md'));
+  const moveMapMd = await read('docs/move-map.md');
+  const stages = parseStages(moveMapMd);
+  if (!roadmap.total) throw new Error('ROADMAP.md has no items');
+  if (!stages.length) throw new Error('docs/move-map.md has no stage table');
+  const readme = await read('README.md');
+
+  // captures
+  const shotsDir = join(repo, 'docs', 'screenshots');
+  const listed = JSON.parse(await readFile(join(here, 'src', 'screens.json'), 'utf8'));
+  const onDisk = (await readdir(shotsDir)).filter((f) => f.endsWith('.png')).sort();
+  // screens.json gives titles, alt text and order. A capture that it does not list is still shown, so a new
+  // picture from another change never breaks the website build.
+  const known = new Map(listed.captures.map((c) => [c.file, c]));
+  const order = [...listed.captures.map((c) => c.file).filter((f) => onDisk.includes(f)), ...onDisk.filter((f) => !known.has(f))];
+  if (!order.length) throw new Error('docs/screenshots holds no capture');
+  const fromName = (file) => {
+    const words = file.replace(/\.png$/, '').split(/[-_]+/).filter(Boolean);
+    const theme = words.includes('light') ? 'light' : words.includes('dark') ? 'dark' : '';
+    const title = words.join(' ').replace(/^./, (c) => c.toUpperCase());
+    return { file, title, surface: file.startsWith('build-assistant') ? 'Build assistant' : 'Desktop app', theme, alt: `Screen capture of the app: ${title}` };
+  };
+  const shots = [];
+  for (const file of order) {
+    const c = { ...fromName(file), ...(known.get(file) || {}) };
+    const { w, h } = pngSize(await readFile(join(shotsDir, file)));
+    if (!w || !h) throw new Error(`docs/screenshots/${file} is not a PNG picture`);
+    shots.push({ ...c, w, h, meta: `${w} x ${h}${c.theme ? `, ${c.theme} theme` : ''}` });
+  }
+  const lead = shots.find((s) => s.file === listed.lead) || shots[0];
+  const surfaces = [...new Set(shots.map((s) => s.surface))];
+
+  // links inside rendered documents
+  const docPage = new Map(ARTICLES.map((a) => [a.path, `docs/${a.slug}.html`]));
+  docPage.set('docs/README.md', 'docs.html');
+  docPage.set('ROADMAP.md', 'roadmap.html');
+  const linker = (fromPath, root) => (href, isImage) => {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) {
+      if (isImage) throw new Error(`${fromPath} loads a picture from another site: ${href}`);
+      return { href, external: true };
+    }
+    if (href.startsWith('#')) return { href };
+    const [target, hash = ''] = href.split('#');
+    const abs = posix.normalize(posix.join(posix.dirname(fromPath), target)).replace(/\/$/, '');
+    const tail = hash ? '#' + hash : '';
+    const shot = /^docs\/screenshots\/([^/]+\.png)$/.exec(abs);
+    if (shot) return { href: `${root}img/${shot[1]}` };
+    if (isImage) throw new Error(`${fromPath} shows a picture the website does not ship: ${href}`);
+    if (docPage.has(abs)) return { href: root + docPage.get(abs) + tail };
+    if (docPage.has(abs + '/README.md')) return { href: root + docPage.get(abs + '/README.md') + tail };
+    const isFile = /\.[a-z0-9]+$/i.test(abs);
+    return { href: `${GH}/${isFile ? 'blob' : 'tree'}/main/${abs}${tail}`, external: true };
+  };
+
+  const articles = [];
+  for (const a of ARTICLES) {
+    const r = render(await read(a.path), linker(a.path, '../'));
+    if (!r.title) throw new Error(`${a.path} has no title`);
+    articles.push({ ...a, ...r, file: `docs/${a.slug}.html` });
+  }
+
+  // ---------------------------------------------------------------- shared page parts
+  const shortCommit = commit ? commit.slice(0, 7) : '';
+  const commitLink = (root) => (commit ? `<a href="${GH}/commit/${commit}" rel="noopener"><code>${shortCommit}</code></a>` : 'unknown');
+  const provLine = () => `Version ${esc(version)} · Updated <time datetime="${esc(builtAt)}" data-local>${esc(stamp(builtAt))}</time> · Commit ${commitLink()}`;
+
+  const searchBox = (label, placeholder, cls = '') => `<div class="search needs-js${cls ? ' ' + cls : ''}" role="search">
+  <div class="filter"><label class="field">${icon('search', 's')}<span class="vh">${esc(label)}</span><input type="search" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false"></label>
+  <button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex', 's')}</button></div>
+  <div class="rxhelp" hidden></div>
+</div>`;
+  const combo = (label, options) => `<div class="combo needs-js">
+  <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}"><span>${esc(options[0].label)}</span>${icon('chev', 's')}</button>
+  <div class="pop" hidden>
+    ${searchBox(`Filter ${label.toLowerCase()} options`, 'Filter options')}
+    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div>
+    <p class="empty" hidden>No option matches.</p>
+  </div>
+</div>`;
+  const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
+
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular'})()";
+
+  const pages = [];
+  const page = ({ file, title, desc, active, body, after = '', absolute = '' }) => {
+    const depth = file.split('/').length - 1;
+    // The 404 page is served at any address, so its links start at the site's own path.
+    const root = absolute || '../'.repeat(depth);
+    const full = title === NAME ? `${NAME}: a Windows desktop app in the making` : `${title} · ${NAME}`;
+    const nav = (cls) => NAV.map((n) => `<a class="${cls}" href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('\n      ');
+    const bar = ['home', 'screens', 'roadmap', 'download'].map((id) => NAV.find((n) => n.id === id))
+      .map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('');
+    const html = `<!doctype html>
+<html lang="en" data-theme="dark" data-accent="green" data-motion="full" data-glass="regular" data-text="regular" data-root="${root}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(full)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${NAME}">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE_URL}${file === 'index.html' ? '' : file}">
+<meta property="og:image" content="${SITE_URL}img/${esc(lead.file)}">
+<meta property="og:image:alt" content="${esc(lead.alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="preload" href="${root}fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${root}site.css">
+<script>${INLINE_HEAD}</script>
+<script src="${root}icons.js" defer></script>
+<script src="${root}search-index.js" defer></script>
+<script src="${root}site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="aurora" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+<div class="app">
+  <nav class="rail glass" aria-label="Pages">
+    <a class="brandrow" href="${root}index.html"><span class="logo" aria-hidden="true"></span><span class="brand">Bambu Studio<br>Glass</span></a>
+      ${nav('tab')}
+    <span class="grow"></span>
+    <div class="prov">
+      <span class="lbl">This website</span>
+      <span class="cap">Version ${esc(version)}</span>
+      <span class="cap">Updated <time datetime="${esc(builtAt)}" data-local>${esc(stamp(builtAt))}</time></span>
+      <span class="cap">Commit ${commitLink()}</span>
+    </div>
+  </nav>
+  <div class="col">
+    <div class="top">
+      <button type="button" class="pill glass needs-js" data-open-palette aria-haspopup="dialog">${icon('search', 's')}<span>Search this website</span><kbd class="hide-s">Ctrl+Shift+F</kbd></button>
+      <span class="grow"></span>
+      <a class="ibtn glass" href="${GH}" rel="noopener" aria-label="The repository on GitHub" title="The repository on GitHub">${icon('code')}</a>
+      <a class="ibtn glass" href="${root}settings.html" aria-label="Settings" title="Settings">${icon('gear')}</a>
+    </div>
+    <main id="main" tabindex="-1">
+${body}
+    </main>
+    <footer class="foot cap">
+      <span>A website about the app. The app itself runs on Windows; nothing here is the app.</span>
+      <span>${provLine()}</span>
+      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${GH}" rel="noopener">GitHub</a></span>
+    </footer>
+  </div>
+</div>
+<nav class="tabbar glass" aria-label="Pages">${bar}<button type="button" class="needs-js" data-open-more aria-haspopup="dialog">${icon('menu')}<span>More</span></button></nav>
+<dialog id="more" aria-label="More pages">
+  <div class="dhead"><strong>More</strong><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  ${NAV.map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('\n  ')}
+  <a href="${GH}" rel="noopener">${icon('code')}<span>The repository on GitHub</span></a>
+</dialog>
+<dialog id="palette" aria-label="Search this website">
+  <div class="dhead"><strong>Search this website</strong><kbd>Esc</kbd><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  ${searchBox('Search pages, screens, articles, the roadmap and the move map', 'Search everything here')}
+  <div class="results" role="listbox" aria-label="Results"></div>
+  <div class="dfoot"><span class="count" role="status"></span><kbd>↑</kbd><kbd>↓</kbd><span class="cap">move</span><kbd>Enter</kbd><span class="cap">open</span></div>
+</dialog>
+${after}
+</body>
+</html>
+`;
+    pages.push({ file, html });
+  };
+
+  // ---------------------------------------------------------------- Home
+  const pct = Math.round((roadmap.done / roadmap.total) * 100);
+  const works = firstList(readme).map((t) => `<li>${inline(t, linker('README.md', ''))}</li>`).join('');
+  const status = section(readme, '## Status').split('\n\n')[0];
+  const cta = release.state === 'checked'
+    ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a><a class="btn tone" href="screens.html">See the screens</a>`
+    : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a><a class="btn tone" href="roadmap.html">Read the roadmap</a>`;
+  const relChip = release.state === 'checked'
+    ? `<span class="chip ok">${icon('check', 's')}Release ${esc(release.tag)} checked</span>`
+    : release.state === 'none' ? `<span class="chip mute">${icon('info', 's')}No release to download yet</span>`
+    : `<span class="chip warn">${icon('warn', 's')}The release check failed, so no download is offered</span>`;
+  const tile = (href, ic, title, text, chip) => `<a class="card tile" href="${href}"><span class="ico">${icon(ic)}</span><strong>${title}</strong><span class="t">${text}</span><span class="chip acc">${chip}</span></a>`;
+  page({
+    file: 'index.html', title: NAME, active: 'home',
+    desc: 'A port of Bambu Studio to a Windows desktop app with a glass interface and a C++ engine. Work in progress: see the real screens, the roadmap and what is left.',
+    body: `<section class="card hero">
+  <div class="words">
+    <span class="chip warn" style="align-self:flex-start">${icon('info', 's')}Work in progress</span>
+    <h1>Bambu Studio Glass</h1>
+    <p class="lead">A port of Bambu Studio to a Windows desktop app with a glass interface and a C++ engine. This is a website about the app, built from the same repository.</p>
+    <div class="ctas">${cta}</div>
+    <div>${relChip}</div>
+    <p class="cap">${provLine()}</p>
+  </div>
+  <div class="shotwrap float">
+    <figure><img src="img/${esc(lead.file)}" width="${lead.w}" height="${lead.h}" alt="${esc(lead.alt)}"><span class="scan" aria-hidden="true"></span>
+    <figcaption class="chip">${icon('eye', 's')}A real capture of the app</figcaption></figure>
+  </div>
+</section>
+<div class="tiles">
+  ${tile('screens.html', 'eye', 'Screens', 'Real captures of the app and the build assistant. No mockups.', `${shots.length} captures`)}
+  ${tile('roadmap.html', 'check', 'Roadmap', 'Every item, ticked only when it is built and checked.', `${roadmap.done} of ${roadmap.total} built`)}
+  ${tile('move-map.html', 'branch', 'Move map', 'What it takes to move Bambu Studio into this app, smallest stage first.', `${stages.length} stages`)}
+  ${tile('docs.html', 'book', 'Docs', 'Building, slicing, the interface, printers and the Bambu account.', `${articles.length} articles`)}
+</div>
+<div class="duo">
+  <a class="card reveal" href="roadmap.html">
+    <span class="lbl">Roadmap</span>
+    <strong><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
+    <span class="bar flow" role="img" aria-label="${pct} percent of the roadmap is built"><span style="width:${pct}%"></span></span>
+    <span class="cap">${roadmap.total - roadmap.done} items are not done or not proved yet. The roadmap says which.</span>
+  </a>
+  <a class="card reveal" href="move-map.html">
+    <span class="lbl">Move map</span>
+    <strong>${stages.length} stages, smallest first</strong>
+    <span class="dots" aria-hidden="true">${stages.map((s, n) => `<span${n === 0 ? ' class="on halo"' : ''}>${s.n}</span>`).join('')}</span>
+    <span class="cap">Stage 1: ${esc(stages[0].title)}</span>
+  </a>
+</div>
+<section class="card reveal" aria-labelledby="today">
+  <h2 id="today" style="font-size:1.25rem;font-weight:800;margin-bottom:.625rem">What is in the app today</h2>
+  <div class="prose"><ul>${works}</ul>${status ? `<p>${inline(status, linker('README.md', ''))}</p>` : ''}</div>
+</section>`,
+  });
+
+  // ---------------------------------------------------------------- Screens
+  page({
+    file: 'screens.html', title: 'Screens', active: 'screens',
+    desc: 'Real screen captures of the desktop app and the build assistant. Nothing on this page is a mockup.',
+    body: `<div data-scope data-noun="captures">
+${head('Screens', 'Real captures of the built app and the build assistant. Nothing on this page is a mockup.',
+      searchBox('Search captures', 'Search captures') + combo('Surface', [{ value: '', label: 'Every surface' }, ...surfaces.map((s) => ({ value: s, label: s }))]))}
+<p class="count" data-count role="status" style="margin:.5rem 0">${shots.length} captures</p>
+<div class="grid3">
+${shots.map((s) => `  <button type="button" class="card shot" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}" data-full="img/${esc(s.file)}" data-title="${esc(s.title)}" data-alt="${esc(s.alt)}" data-meta="${esc(s.meta)}" aria-haspopup="dialog">
+    <img src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy">
+    <strong>${esc(s.title)}</strong>
+    <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="chip mute">${esc(s.meta)}</span></span>
+  </button>`).join('\n')}
+</div>
+<p class="empty" data-empty hidden>No capture matches. Clear the search or pick "Every surface".</p>
+</div>`,
+    after: `<dialog id="lightbox" aria-label="Capture viewer">
+  <div class="dhead"><strong></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture">${icon('chev')}</button><button type="button" class="ibtn" data-next aria-label="Next capture">${icon('chev')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  <img src="img/${esc(shots[0].file)}" alt="${esc(shots[0].alt)}">
+  <span class="cap"></span>
+</dialog>`,
+  });
+
+  // ---------------------------------------------------------------- Roadmap
+  const rlink = linker('ROADMAP.md', '');
+  page({
+    file: 'roadmap.html', title: 'Roadmap', active: 'roadmap',
+    desc: `${roadmap.done} of ${roadmap.total} roadmap items are built and checked. Ticked items are built and checked; the rest are not done or not proved yet.`,
+    body: `<div data-scope data-noun="items">
+${head('Roadmap', 'Ticked items are built and checked. Unticked items are not done, or not proved yet.',
+      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item' }, { value: 'done', label: 'Built and checked' }, { value: 'open', label: 'Not done yet' }]))}
+<section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
+  <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
+  <span class="bar flow" role="img" aria-label="${pct} percent of the roadmap is built"><span style="width:${pct}%"></span></span>
+  <span class="count" data-count role="status">${roadmap.total} items</span>
+</section>
+<div class="rsecs">
+${roadmap.sections.map((s) => {
+      const d = s.items.filter((i) => i.done).length;
+      return `  <section class="card rsec" data-hide-empty>
+    <header><h2>${esc(s.title)}</h2><span class="chip ${d === s.items.length ? 'ok' : 'acc'}">${d} of ${s.items.length}</span></header>
+    <span class="bar thin" aria-hidden="true"><span style="width:${Math.round((d / s.items.length) * 100)}%"></span></span>
+    <ul>
+${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + s.title)}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}</span></li>`).join('\n')}
+    </ul>
+  </section>`;
+    }).join('\n')}
+</div>
+<p class="empty" data-empty hidden>No roadmap item matches. Clear the search or pick "Every item".</p>
+</div>`,
+  });
+
+  // ---------------------------------------------------------------- Move map
+  const pts = stages.map((_, n) => {
+    const x = 7 + (86 * n) / Math.max(1, stages.length - 1);
+    const y = 50 + (n % 2 ? -1 : 1) * 26 - (n / stages.length) * 8;
+    return { x, y };
+  });
+  const path = pts.map((p, n) => {
+    if (!n) return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    const q = pts[n - 1];
+    const mx = (q.x + p.x) / 2;
+    return `C${mx.toFixed(1)} ${q.y.toFixed(1)} ${mx.toFixed(1)} ${p.y.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  }).join(' ');
+  page({
+    file: 'move-map.html', title: 'Move map', active: 'move-map',
+    desc: `What it takes to move Bambu Studio into this desktop app: ${stages.length} stages, smallest first.`,
+    body: `${head('Move map', 'What it takes to move Bambu Studio into this app. The stages run smallest first.',
+      `<a class="btn tone" href="docs/move-map.html">${icon('book', 's')}Read the whole move map</a>`)}
+<div class="mm needs-js" data-stages="${esc(JSON.stringify(stages))}">
+  <section class="card route" aria-label="The route through the stages">
+    <span class="lbl">The route</span>
+    <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${path}" pathLength="100" fill="none" stroke="var(--edge)" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+      <path class="draw" d="${path}" pathLength="100" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+      <path class="march" d="${path}" fill="none" stroke="var(--acc2)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 12" stroke-linecap="round" opacity=".8"/>
+    </svg>
+    <div class="stops">
+${stages.map((s, n) => `      <button type="button" class="stop" style="left:${pts[n].x.toFixed(1)}%;top:${pts[n].y.toFixed(1)}%" aria-pressed="${n === 0}" aria-label="Stage ${s.n}: ${esc(s.title)}">${s.n}</button>`).join('\n')}
+    </div>
+    <div class="legend"><span class="chip mute">S: days</span><span class="chip mute">M: a week or two</span><span class="chip mute">L: several weeks</span><span class="chip mute">XL: months</span></div>
+  </section>
+  <section class="card detail" aria-live="polite" data-at="0">
+    <div class="swapbox" style="display:flex;flex-direction:column;gap:.75rem;flex:1">
+      <span class="lbl" data-f="num">Stage 1 of ${stages.length}</span>
+      <h2 data-f="title">${esc(stages[0].title)}</h2>
+      <span class="chip acc" style="align-self:flex-start" data-f="size">${esc(stages[0].sizeWord)}</span>
+      <div class="needs"><span class="lbl">Needs first</span><p data-f="needs">${esc(stages[0].needs || 'Nothing has to land before this stage.')}</p></div>
+    </div>
+    <div class="nav"><button type="button" class="btn tone" data-prev>Previous</button><button type="button" class="btn fill" data-next>Next stage</button></div>
+  </section>
+</div>
+<h2 class="lbl" style="margin:.5rem .375rem 0">Every stage</h2>
+<ol class="stages">
+${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true">${s.n}</span><span><strong>${esc(s.title)}</strong><span class="cap">${esc(s.sizeWord)}${s.needs ? '. Needs first: ' + esc(s.needs) : ''}</span></span></li>`).join('\n')}
+</ol>
+<p class="note">${icon('info')}<span>The move map does not record which stages are finished, so this page does not claim any. The <a href="roadmap.html">roadmap</a> is the record of what is built and checked.</span></p>`,
+  });
+
+  // ---------------------------------------------------------------- Docs
+  const alist = (root, cur) => `<nav class="card alist" aria-label="Articles" data-scope data-noun="articles">
+    <div class="head" style="display:block">${searchBox('Search articles', 'Search articles')}</div>
+    ${articles.map((a) => `<a href="${root}${a.file}" data-item data-text="${esc(`${a.title} ${a.cover} ${a.headings.map((h) => h.text).join(' ')}`)}"${a.slug === cur ? ' aria-current="page"' : ''}><strong>${esc(a.title)}</strong><span>${esc(a.cover)}</span></a>`).join('\n    ')}
+    <p class="empty" data-empty hidden>No article matches this search.</p>
+  </nav>`;
+  page({
+    file: 'docs.html', title: 'Docs', active: 'docs',
+    desc: 'The repository\'s articles: building, slicing, the interface, printers on your network, the Bambu account, the build assistant and the move map.',
+    body: `${head('Docs', 'The repository\'s articles, rendered on this website. Each one ends by pointing to the next.')}
+<div class="docs">
+  ${alist('', '')}
+  <section class="card reader">
+    <h2 style="font-size:1.375rem;font-weight:800">Start here</h2>
+    <div class="prose">
+      <p>These articles are the same files that sit in the repository's <a href="${GH}/tree/main/docs" rel="noopener"><code>docs</code></a> folder. This website renders them when it is built, so they cannot drift apart.</p>
+      <ol>${articles.map((a) => `<li><a href="${a.file}">${esc(a.title)}</a>: ${esc(a.cover.charAt(0).toLowerCase() + a.cover.slice(1))}.</li>`).join('')}</ol>
+      <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin.</p>
+    </div>
+    <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
+  </section>
+</div>`,
+  });
+  articles.forEach((a, n) => {
+    const next = articles[n + 1];
+    page({
+      file: a.file, title: a.title, active: 'docs',
+      desc: a.summary.slice(0, 200) || a.cover,
+      body: `${head('Docs', 'The repository\'s articles, rendered on this website. Each one ends by pointing to the next.', '', 'p')}
+<div class="docs">
+  ${alist('../', a.slug)}
+  <article class="card reader">
+    <span class="lbl">Article ${n + 1} of ${articles.length}</span>
+    <h1>${esc(a.title)}</h1>
+    ${a.headings.length ? `<nav class="secnav" aria-label="Sections of this article">${a.headings.map((h) => `<a class="chip acc" href="#${h.id}">${esc(h.text)}</a>`).join('')}</nav>` : ''}
+    <div class="prose">
+${a.html}
+    </div>
+    <p class="cap">Source: <a href="${GH}/blob/main/${a.path}" rel="noopener"><code>${esc(a.path)}</code></a></p>
+    <div class="next"><span class="lbl">Read next</span>${next
+        ? `<a class="btn fill" href="../${next.file}">${esc(next.title)}${icon('arrow', 's')}</a>`
+        : `<a class="btn fill" href="../roadmap.html">The roadmap${icon('arrow', 's')}</a>`}<a class="btn text" href="../docs.html">All articles</a></div>
+  </article>
+</div>`,
+    });
+  });
+
+  // ---------------------------------------------------------------- Download
+  const buildIt = `<section class="card" aria-labelledby="build-it">
+      <h2 id="build-it" style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Build it yourself</h2>
+      <div class="prose" style="font-size:.875rem"><p>On Windows, from a fresh machine:</p><pre><code>.\\build.bat --run</code></pre><p>That installs what is missing, builds the engine and the app, and starts it. <a href="docs/building.html">Building</a> lists every flag.</p></div>
+      <button type="button" class="btn tone needs-js" style="margin-top:.625rem" data-copy=".\\build.bat --run" data-done="The build command is copied">${icon('copy', 's')}Copy the command</button>
+    </section>`;
+  let dlMain;
+  if (release.state === 'checked') {
+    dlMain = `<section class="card main">
+      <div class="okrow"><span class="okmark" aria-hidden="true"><span class="ring"></span><span class="ring" style="animation-delay:.7s"></span><b class="zoom">${icon('check', 'l')}</b></span>
+        <div><span class="lbl">Checked release</span><h2>${esc(release.name)}</h2></div></div>
+      <div class="getrow"><a class="btn fill big" href="${esc(release.setup.url)}" rel="noopener">${icon('download')}<span>Download the installer</span></a>
+        <span class="cap">${esc(release.setup.name)}<br>${bytes(release.setup.size)}, for 64-bit Windows</span></div>
+      <div class="checks"><span class="lbl">What was checked when this page was built</span>
+        ${release.checks.map((c) => `<div><i aria-hidden="true">${icon('check')}</i><span>${esc(c)}</span></div>`).join('\n        ')}
+      </div>
+      <div><span class="lbl">SHA-256 of the installer</span>
+        <div class="hash"><code>${esc(release.setup.sha256)}</code><button type="button" class="btn tone needs-js" data-copy="${esc(release.setup.sha256)}" data-done="The SHA-256 is copied">${icon('copy', 's')}Copy</button></div></div>
+      <p class="note">${icon('warn')}<span>Nothing is signed, so Windows SmartScreen may warn about an unknown publisher. The release was built by GitHub Actions; the project's records do not show it being tried on a Windows machine yet.</span></p>
+      <div class="also"><span class="lbl">Also in this release</span>
+        ${release.others.map((o) => `<a class="chip acc" href="${esc(o.url)}" rel="noopener">${esc(o.name)} (${bytes(o.size)})</a>`).join('\n        ')}
+        <a class="btn text" href="${esc(release.htmlUrl)}" rel="noopener">Open the release on GitHub</a></div>
+      <p class="cap">Release ${esc(release.tag)}, published <time datetime="${esc(release.publishedAt)}" data-local>${esc(stamp(release.publishedAt))}</time>. Checked <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>. A newer release may exist; <a href="${GH}/releases" rel="noopener">every release is on GitHub</a>.</p>
+    </section>`;
+  } else if (release.state === 'none') {
+    dlMain = `<section class="card main">
+      <span class="stateico" aria-hidden="true">${icon('info', 'l')}</span>
+      <span class="lbl">No release yet</span><h2>There is nothing to download yet</h2>
+      <p>No release has been published for this repository, so this page shows no download button. You can build the app yourself with one command.</p>
+      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">Look at releases on GitHub</a></div>
+    </section>`;
+  } else {
+    dlMain = `<section class="card main">
+      <span class="stateico bad shake" aria-hidden="true">${icon('warn', 'l')}</span>
+      <span class="lbl">Check failed</span><h2>The release could not be checked</h2>
+      <p>${esc(release.reason || 'The release check did not pass.')} This page only offers a download after every check passes, so no download button is shown.</p>
+      <p class="cap">${release.tag ? `Release looked at: ${esc(release.tag)}. ` : ''}Checked <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>.</p>
+      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">Look at releases on GitHub</a></div>
+    </section>`;
+  }
+  page({
+    file: 'download.html', title: 'Download', active: 'download',
+    desc: 'Download the Windows installer of Bambu Studio Glass. The button only appears after the newest release passes every check.',
+    body: `${head('Download', 'The installer for Windows. The button only appears after the newest release passes every check.')}
+<div class="dl">
+    ${dlMain}
+  <div class="side">
+    ${buildIt}
+    <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>
+      <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
+    </section>
+  </div>
+</div>`,
+  });
+
+  // ---------------------------------------------------------------- Settings
+  const seg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${esc(l)}</button>`).join('')}</div>`;
+  const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
+  page({
+    file: 'settings.html', title: 'Settings', active: 'settings',
+    desc: 'Settings for this website: theme, accent colour, motion, glass and text size. They are kept in this browser only.',
+    body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
+<noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
+<div class="set needs-js">
+  <section class="card rows" aria-label="Settings">
+    ${srow('Theme', 'Follow this device, or always light or dark.', seg('theme', 'Theme', [['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]))}
+    ${srow('Accent colour', 'The colour of buttons, links and highlights.', `<div class="swatches ctl" role="group" aria-label="Accent colour" data-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l], n) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${n === 0}" aria-label="${l}" title="${l}"></button>`).join('')}</div>`)}
+    ${srow('Motion', 'Device follows the reduced-motion setting of this device. Reduced keeps short fades only. Off stops every animation.', seg('motion', 'Motion', [['device', 'Device'], ['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]))}
+    ${srow('Glass', 'How see-through the panels are. Strong is the easiest to read.', seg('glass', 'Glass', [['regular', 'Regular'], ['soft', 'Soft'], ['strong', 'Strong']]))}
+    ${srow('Text size', 'Makes every text on this website larger.', seg('text', 'Text size', [['regular', 'Regular'], ['large', 'Large'], ['larger', 'Larger']]))}
+    ${srow('Search', 'Opens from any page. Every search field has a pattern builder for regular expressions.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><kbd>Ctrl+Shift+F</kbd><span class="cap">or</span><kbd>/</kbd><button type="button" class="btn tone" data-open-palette>${icon('search', 's')}Open search</button></div>`)}
+    <div class="srow resetrow"><div><strong>Reset</strong><p>Puts every setting on this page back to its default.</p></div>
+      <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset>Reset every setting</button><button type="button" class="btn tone danger" data-reset-confirm hidden>Yes, reset them</button><button type="button" class="btn text" data-reset-cancel hidden>Keep them</button></div></div>
+  </section>
+  <section class="card pv" aria-label="Preview">
+    <span class="lbl">Live preview</span>
+    <div class="pvbox"><span class="o" style="left:-10%;top:-20%;width:60%;height:70%;background:var(--orb1)"></span><span class="o" style="right:-15%;bottom:-25%;width:60%;height:70%;background:var(--orb2);animation-delay:-4s"></span>
+      <div class="card"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="cap">Panels, buttons and text follow your choices at once.</span><span class="btn fill">A main button</span></div></div>
+    <span class="cap">Changes apply at once and stay in this browser. Clearing the site data of this browser removes them.</span>
+  </section>
+</div>`,
+  });
+
+  // ---------------------------------------------------------------- 404
+  page({
+    file: '404.html', title: 'Page not found', active: '', absolute: new URL(SITE_URL).pathname,
+    desc: 'This page does not exist on the Bambu Studio Glass website.',
+    body: `<section class="card nf">
+  <span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true" style="animation-delay:.8s"></span>
+  <span class="num shake" aria-hidden="true">404</span>
+  <h1>This page is not here</h1>
+  <p>The address may be mistyped, or the page may have moved. Nothing is broken on your side. Pick a page below, or search the whole website.</p>
+  <div class="links">${NAV.map((n, k) => `<a class="btn ${k === 0 ? 'fill' : 'tone'}" href="${new URL(SITE_URL).pathname}${n.file}">${icon(n.icon, 's')}${n.label}</a>`).join('')}</div>
+  <button type="button" class="btn text needs-js" data-open-palette>${icon('search', 's')}Search this website</button>
+</section>`,
+  });
+
+  // ---------------------------------------------------------------- search index
+  const index = [
+    ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
+    ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
+    ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
+    ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: plain(i.text).slice(0, 110), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: 'check', x: s.title }))),
+    ...stages.map((s) => ({ t: `Stage ${s.n}: ${s.title}`.slice(0, 110), k: 'Move map', u: 'move-map.html', i: 'branch', x: s.sizeWord })),
+  ];
+
+  // ---------------------------------------------------------------- write
+  await rm(out, { recursive: true, force: true });
+  await mkdir(join(out, 'docs'), { recursive: true });
+  await mkdir(join(out, 'img'), { recursive: true });
+  const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
+  const js = await readFile(join(here, 'src', 'site.js'), 'utf8');
+  const files = [
+    ['site.css', css, 'css'],
+    ['site.js', js, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(icons)};\n`, 'js'],
+    ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
+    ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
+    ['.nojekyll', '', 'txt'],
+    ['robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`, 'txt'],
+    ['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.file !== '404.html').map((p) => `  <url><loc>${SITE_URL}${p.file === 'index.html' ? '' : p.file}</loc></url>`).join('\n')}\n</urlset>\n`, 'txt'],
+    ['build.json', JSON.stringify({ version, builtAt, commit, release: { state: release.state, tag: release.tag || null }, pages: pages.map((p) => p.file) }, null, 2) + '\n', 'txt'],
+    ...pages.map((p) => [p.file, p.html, 'html']),
+  ];
+  const problems = [];
+  for (const [name, text, kind] of files) {
+    for (const hit of externalLoads(text, kind)) problems.push(`${name}: ${hit}`);
+    await writeFile(join(out, name), text);
+  }
+  if (problems.length) throw new Error('The website would load from another site or call out:\n' + problems.join('\n'));
+  await cp(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
+  for (const s of shots) await cp(join(shotsDir, s.file), join(out, 'img', s.file));
+  // every local link and picture must point at a file that exists
+  const missing = [];
+  for (const p of pages) {
+    const dir = posix.dirname(p.file);
+    for (const m of p.html.matchAll(/\b(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) {
+      const to = m[1];
+      if (/^[a-z][a-z0-9+.-]*:/i.test(to)) continue;
+      const sitePath = new URL(SITE_URL).pathname;
+      if (to.startsWith('/') && !to.startsWith(sitePath)) { missing.push(`${p.file} links to ${to}, which is outside the website`); continue; }
+      const file = to.startsWith('/') ? to.slice(sitePath.length) : posix.normalize(posix.join(dir === '.' ? '' : dir, to));
+      if (!existsSync(join(out, file))) missing.push(`${p.file} links to ${to}, which is not in the build`);
+    }
+  }
+  if (missing.length) throw new Error(missing.join('\n'));
+  let total = 0;
+  const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { if (e.isDirectory()) await walk(join(d, e.name)); else total += (await stat(join(d, e.name))).size; } };
+  await walk(out);
+  return { out, pages: pages.map((p) => p.file), roadmap, stages, articles: articles.map((a) => a.slug), shots: shots.length, release: release.state, version, commit, builtAt, bytes: total };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const r = await build();
+  console.log(`website built: ${r.pages.length} pages, ${r.shots} captures, roadmap ${r.roadmap.done} of ${r.roadmap.total}, release ${r.release}, ${Math.round(r.bytes / 1024)} KB in ${r.out}`);
+}

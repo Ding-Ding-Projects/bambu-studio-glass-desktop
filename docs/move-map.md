@@ -13,8 +13,8 @@ The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 
 | Printers | LAN mode over MQTT/TLS and FTPS, tested against the fake printer in `app/tests` only. |
 | Bambu account | Sign-in through Bambu Lab's network plugin in a C++ host, tested with a fake plugin and server only. |
 | Build | `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant. Not yet run on a Windows machine. |
-| GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. A fix that pins CMake 4.5.1 and gives the installer an icon link is on `main` (`bb108fb`, `a03540e`); its release run had not finished when this line was written. No release exists. |
-| Website | GitHub Pages is switched on and the repository's About link points to the Pages address, but the repository holds no site files and no workflow that builds one. |
+| GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. A fix that pins CMake 4.5.1 and gives the installer an icon link is on `main` (`bb108fb`, `a03540e`); its release run had not finished when this line was written. Since then releases have been published: `v0.1.0-ci.11` on 11 December 2026 carries the installer and `SHA256SUMS.txt`, and GitHub's own hash of the installer matched that list when the website build checked it. |
+| Website | The site files are in `site/` and `.github/workflows/pages.yml` builds and publishes them on every push to `main` (stage 3). It was built and looked at on a development machine at three screen sizes, in one browser engine. Whether the published address opens has not been checked yet. |
 | Design | Four boards in `design/` before this map; 151 more in `design/screen-map`. |
 
 ## What the source app has

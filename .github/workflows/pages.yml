@@ -1,0 +1,65 @@
+name: Website
+
+# Builds the project website from this repository and publishes it on GitHub Pages.
+# It runs on every push to main, and again after each Release run, so the Download
+# page always checks the newest release. No tests run here; run them locally:
+#   node --test site/tests/*.test.mjs
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+
+      # Never fails the job: when GitHub cannot be read, the Download page says so
+      # and shows no download button.
+      - name: Check the newest release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node site/fetch-release.mjs
+
+      # Fails when a page would load anything from another site, or links to a file
+      # that is not in the build.
+      - name: Build the pages
+        run: node site/build.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    name: Publish on GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

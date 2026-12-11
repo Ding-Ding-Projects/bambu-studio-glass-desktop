@@ -31,10 +31,20 @@ Done in this round:
   npm run shots in app/ retakes docs/screenshots from the running app. Not built: first-start
   steps after the terms, Problems screen, Project screen.
 
+- Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
+  Home, Screens, Roadmap, Move map, Docs, Download, Settings and a not-found page from the
+  repository's own documents, pictures and newest release. .github/workflows/pages.yml
+  publishes it to GitHub Pages on each push to main and after each Release run. The download
+  button shows only for a release that passes every check in site/release.mjs. Boards in
+  design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
+  Tests: node --test site/tests/*.test.mjs. Not checked: the published address, Firefox and
+  Safari, the boards in the Claude Design viewer.
+
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
 
 Next: check the first release run and download it; run build.bat --run on fresh Windows;
 try a real printer and a real Bambu Lab account; then continue ROADMAP.md.
-Local checks: ctest in build/, npm test in app/ and tools/build-assistant/.
+Local checks: ctest in build/, npm test in app/ and tools/build-assistant/,
+node --test site/tests/*.test.mjs.
 ```

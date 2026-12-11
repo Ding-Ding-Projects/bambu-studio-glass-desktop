@@ -13,7 +13,7 @@
 - Move map: `docs/move-map.md` says what the move from Bambu Studio takes. `design/screen-map/` holds 151 design boards for it (15 screens, 136 required features). They are designs only and were not rendered, so their look is unchecked.
 - Wording: the interface shows the AMS as "Ink Dispenser" and filament as "Ink". `app/tests/wording.test.cjs` checks every interface file for the two old words on each `npm test`.
 - Slicing and melodies: `docs/move-map.md` now says how slicing works today and how it is planned, and what the source fork's print melodies need. No melody code exists here. The melody list and the Melody creator are drawn in `design/screen-map/screens` (`Melodies`, `MelodyCreator`), from the fork's guides, look unchecked.
-- Website: GitHub Pages is switched on and the About link points to it, but no site is built.
+- Website: `site/` builds the project website with plain Node.js (no package) from `README.md`, `ROADMAP.md`, `docs/`, `docs/screenshots` and the newest release; `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main` and after each Release run. The download button shows only when the newest release passes every check in `site/release.mjs`. Its boards are in `design/website/` (designs only, look in the viewer unchecked). `site/capture.cjs` took the pictures in `docs/screenshots/website` from the built pages at 1440, 390 and 320 pixels wide; only Chromium was tried. Whether the published address opens has not been checked yet. A new picture in `docs/screenshots` shows up on the Screens page by itself; add it to `site/src/screens.json` for a proper title and alt text.
 
 ## Next
 
@@ -29,6 +29,7 @@
 cmake -S engine -B build && cmake --build build && ctest --test-dir build
 cd app && npm ci && BSG_ENGINE=../build/bsg-engine npm test
 cd tools/build-assistant && npm ci && npm test
+node --test site/tests/*.test.mjs
 ```
 
 For the cloud host test also set `BSG_CLOUD=../build/bsg-cloud` and `BSG_FAKE_PLUGIN_DIR` to a folder holding the fake plugin from the build renamed to `libbambu_networking.so`.

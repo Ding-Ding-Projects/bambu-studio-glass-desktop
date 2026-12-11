@@ -11,5 +11,7 @@ Every job installs what it needs; nothing is assumed to be on the runner.
 | Engine | build | CMake, MSVC | runner image (windows-latest) |
 | Desktop app | package | Node.js 22.12.0 | `actions/setup-node` |
 | Desktop app | package | CMake, MSVC | runner image (windows-latest) |
+| Website | build | Node.js 22.12.0 | `actions/setup-node`. The site build uses no npm package; its fonts are files in `site/fonts` |
+| Website | deploy | nothing on the runner | `actions/deploy-pages` publishes the artifact that the build job uploaded |
 
 Not done yet (see ROADMAP.md): a fresh-machine bootstrap test that proves this list is complete.

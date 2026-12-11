@@ -1,0 +1,90 @@
+// Takes real screen captures of the built website, for the README.
+// It opens site/dist (served by serve.mjs) in the desktop runtime the app already
+// installs, at a desktop and a phone size, and saves what the window shows.
+//
+//   node site/build.mjs
+//   node site/serve.mjs 4173 &
+//   xvfb-run -a -s "-screen 0 1600x1200x24" app/node_modules/electron/dist/electron --no-sandbox site/capture.cjs http://127.0.0.1:4173 docs/screenshots/website
+//
+// On a machine with a screen, leave out xvfb-run.
+// SPDX-License-Identifier: AGPL-3.0-only
+const { app, BrowserWindow } = require('electron');
+const { mkdirSync, writeFileSync } = require('node:fs');
+const { join, resolve } = require('node:path');
+
+// Arguments come after this script's own path, wherever the runtime's own flags sit.
+const args = process.argv.slice(process.argv.findIndex((a) => /capture\.cjs$/.test(a)) + 1);
+const origin = args[0] || 'http://127.0.0.1:4173';
+const out = resolve(args[1] || 'docs/screenshots/website');
+const preview = args[2] ? resolve(args[2]) : '';
+const BASE = '/bambu-studio-glass-desktop/';
+const DESK = { w: 1440, h: 900 };
+const PHONE = { w: 390, h: 844 };
+const NARROW = { w: 320, h: 640 };
+const click = (sel) => `document.querySelector(${JSON.stringify(sel)}).click()`;
+const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+
+// name, page, size, theme, then the steps a person would take before the capture
+const SHOTS = [
+  ['home-dark', 'index.html', DESK, 'dark'],
+  ['home-light', 'index.html', DESK, 'light'],
+  ['screens-dark', 'screens.html', DESK, 'dark'],
+  ['screens-surface-list-light', 'screens.html', DESK, 'light', [click('.combo-btn'), click('.pop .rx'), type('.pop input', 'build|desk')]],
+  ['screens-viewer-dark', 'screens.html', DESK, 'dark', [click('.shot')]],
+  ['roadmap-dark', 'roadmap.html', DESK, 'dark'],
+  ['roadmap-filter-dark', 'roadmap.html', DESK, 'dark', [click('.head > .tools > .search .rx'), type('.head > .tools > .search input', 'ink|printer')]],
+  ['move-map-dark', 'move-map.html', DESK, 'dark', [click('.stop:nth-child(3)')]],
+  ['docs-article-dark', 'docs/building.html', DESK, 'dark'],
+  ['download-dark', 'download.html', DESK, 'dark'],
+  ['download-light', 'download.html', DESK, 'light'],
+  ['settings-dark', 'settings.html', DESK, 'dark'],
+  ['settings-violet-light', 'settings.html', DESK, 'light', [click('[data-set=accent] [data-value=violet]')]],
+  ['search-dark', 'index.html', DESK, 'dark', [click('[data-open-palette]'), type('#palette input', 'ink')]],
+  ['not-found-dark', 'no-such-page', DESK, 'dark'],
+  ['phone-home-dark', 'index.html', PHONE, 'dark'],
+  ['phone-home-light', 'index.html', PHONE, 'light'],
+  ['phone-roadmap-dark', 'roadmap.html', PHONE, 'dark'],
+  ['phone-download-dark', 'download.html', PHONE, 'dark'],
+  ['phone-more-dark', 'index.html', PHONE, 'dark', [click('[data-open-more]')]],
+  ['narrow-home-dark', 'index.html', NARROW, 'dark'],
+  ['narrow-screens-dark', 'screens.html', NARROW, 'dark'],
+  ['narrow-settings-light', 'settings.html', NARROW, 'light'],
+];
+
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('no-proxy-server'); // the pages are on this machine
+const log = (t) => process.stderr.write(t + '\n');
+process.on('unhandledRejection', (err) => { log('capture failed: ' + (err && err.stack || err)); app.exit(1); });
+app.on('window-all-closed', () => {}); // windows are opened one after another
+app.whenReady().then(async () => {
+  mkdirSync(out, { recursive: true });
+  if (preview) mkdirSync(preview, { recursive: true });
+  const report = [];
+  for (const [name, page, size, theme, steps = []] of SHOTS) {
+    const win = new BrowserWindow({ width: size.w, height: size.h, useContentSize: true, frame: false, show: true, webPreferences: { sandbox: true, contextIsolation: true } });
+    win.setContentSize(size.w, size.h);
+    // The visitor's settings: the chosen theme, full motion. Stored before the page under test loads.
+    log('capturing ' + name);
+    await win.loadURL(origin + BASE + 'build.json');
+    await win.webContents.executeJavaScript(`localStorage.setItem('bsg-site-settings', ${JSON.stringify(JSON.stringify({ theme, motion: 'full' }))})`);
+    await win.loadURL(origin + BASE + page).catch(() => {});
+    await wait(2600); // entrance animations finish
+    for (const step of steps) { await win.webContents.executeJavaScript(step); await wait(1300); }
+    const facts = await win.webContents.executeJavaScript(`({
+      overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      width: innerWidth, height: innerHeight, theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion,
+      fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).filter((v, i, a) => a.indexOf(v) === i),
+      clipped: [...document.querySelectorAll('.chip, .tab, .tabbar a, h1, h2, .ttl')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 8),
+      offscreen: [...document.querySelectorAll('main *, dialog[open] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tablewrap, pre, .aurora'); }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 8),
+    })`);
+    const image = await win.webContents.capturePage();
+    writeFileSync(join(out, name + '.png'), image.toPNG());
+    if (preview) writeFileSync(join(preview, name + '.jpg'), image.resize({ width: Math.round(size.w / (size.w > 600 ? 2 : 1)) }).toJPEG(72));
+    report.push({ name, page, ...facts, bytes: image.toPNG().length });
+    win.destroy();
+  }
+  console.log(JSON.stringify(report, null, 1));
+  app.quit();
+});
