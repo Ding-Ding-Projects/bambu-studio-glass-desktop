@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe out/; else cp build/bsg-engine out/; fi
+          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe build/Release/bsg-cloud.exe out/; else cp build/bsg-engine build/bsg-cloud out/; fi
           ls -l out
 
       - uses: actions/upload-artifact@v4

@@ -26,6 +26,8 @@
     "asar": true,
     "files": [
       "*.cjs",
+      "printer/*.cjs",
+      "cloud/*.cjs",
       "ui/**",
       "package.json"
     ],
@@ -41,6 +43,10 @@
       {
         "from": "../NOTICE.md",
         "to": "NOTICE.md"
+      },
+      {
+        "from": "resources/cert",
+        "to": "cert"
       }
     ],
     "directories": {

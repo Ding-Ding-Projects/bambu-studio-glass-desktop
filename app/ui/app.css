@@ -46,3 +46,6 @@ body { display: flex; flex-direction: column; }
 .bsg-progress { height: 8px; border-radius: 4px; background: var(--bs-glass-line); overflow: hidden; margin-top: 10px; }
 .bsg-progress-bar { height: 100%; width: 0; background: var(--md-primary); transition: width var(--bs-dur-m, .25s); }
 .bsg-danger { color: var(--md-error, #b3261e); }
+.bsg-terms { max-width: 560px; }
+.bsg-terms p { margin: 0 0 8px; line-height: 1.45; }
+.bsg-terms a { color: var(--md-primary); }

@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/resources/engine
-          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe app/resources/engine/; else cp build/bsg-engine app/resources/engine/; fi
+          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe build/Release/bsg-cloud.exe app/resources/engine/; else cp build/bsg-engine build/bsg-cloud app/resources/engine/; fi
           ls -l app/resources/engine
 
       - name: Install

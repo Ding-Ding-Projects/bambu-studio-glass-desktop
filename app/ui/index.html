@@ -179,16 +179,39 @@
       <label class="bs-row">Glass<span class="bs-switch"><input type="checkbox" id="set-glass" checked><span class="bs-track"></span></span></label>
       <label class="bs-row">Motion<span class="bs-switch"><input type="checkbox" id="set-motion" checked><span class="bs-track"></span></span></label>
       <label class="bs-row">Compact density<span class="bs-switch"><input type="checkbox" id="set-compact"><span class="bs-track"></span></span></label>
+      <label class="bs-row">Download the Bambu network plugin automatically<span class="bs-switch"><input type="checkbox" id="set-autoplugin" checked><span class="bs-track"></span></span></label>
+      <label class="bs-row">Bambu Lab region
+        <select class="bsg-input" id="set-region"><option value="US">Global</option><option value="CN">China mainland</option></select>
+      </label>
+      <p class="bs-caption" id="plugin-info"></p>
       <p class="bs-caption" id="engine-path"></p>
       <div class="bs-dialog-actions"><button class="bs-btn bs-btn--filled" data-close>Done</button></div>
     </div>
   </div>
 
+
+  <div class="bsg-overlay" id="terms" hidden>
+    <div class="bs-scrim"></div>
+    <div class="bs-dialog bsg-terms" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+      <h2 class="bs-dialog-title" id="terms-title">Before you start</h2>
+      <p>Bambu Studio Glass is free software under the GNU Affero General Public License 3.0. It comes with no warranty.</p>
+      <p>Signing in to a Bambu Lab account and printing through Bambu's cloud use Bambu Lab's network plugin. It is closed source, made by Bambu Lab, and is downloaded from Bambu Lab's servers onto this computer in the background. Using it means agreeing to Bambu Lab's
+        <a href="https://bambulab.com/en/policies/terms" target="_blank" rel="noopener">Terms of Use</a> and
+        <a href="https://bambulab.com/en/policies/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+      <p>This app sends no usage statistics. It turns off the plugin's tracking, but the plugin itself is closed, so what it does inside cannot be checked.</p>
+      <p class="bs-caption">If you do not agree, the app still works for slicing and for printers on your local network. You can change this later in Settings.</p>
+      <div class="bs-dialog-actions">
+        <button class="bs-btn bs-btn--text" id="terms-decline">Not now, local only</button>
+        <button class="bs-btn bs-btn--filled" id="terms-accept">Agree and continue</button>
+      </div>
+    </div>
+  </div>
   <div class="bsg-toasts" id="toasts" aria-live="polite"></div>
 
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
   <script src="app.js"></script>
   <script src="device.js"></script>
+  <script src="cloud.js"></script>
 </body>
 </html>

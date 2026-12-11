@@ -9,6 +9,7 @@ const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
+const { registerCloudIpc } = require('./cloud/ipc.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -111,6 +112,7 @@ function registerIpc() {
   });
 
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
+  registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
 
   ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
 
