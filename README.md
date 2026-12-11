@@ -33,6 +33,8 @@ npm test
 npm start
 ```
 
+`npm ci` also downloads the desktop runtime binary, and `npm start` and every `npm run dist:*` first check that every package is fully installed and install whatever is missing (`scripts/ensure-deps.cjs`).
+
 ## Releases
 
 Every push builds on GitHub Actions and publishes a normal release with the installer (`Setup.exe`, `RELEASES`, `.nupkg`), the portable app, the build assistant and `SHA256SUMS.txt`. Nothing is signed, so Windows may warn about an unknown publisher. Actions runs no tests; they are run locally before each push.

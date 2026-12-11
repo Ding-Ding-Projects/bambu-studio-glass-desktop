@@ -62,6 +62,7 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [x] Build assistant app with Build, Build and run, Build installer, Stop, Copy log, Open output folder
 - [x] Build assistant carries its source with a SHA-256 per file
 - [x] Release workflow on every push: normal release, exact commit check, timing, code name, hashes, evidence upload
+- [x] Every package and tool installs in full with no extra step: `npm ci` also downloads the desktop runtime binary, `npm start` and every `npm run dist*` repair a missing or outdated install first, and the build scripts fetch every pinned tool on every run and stop if a package is missing (`scripts/ensure-deps.cjs`; checked on Linux, the PowerShell lines have not been run on Windows)
 - [ ] `build.bat` and `build-installer.bat` proved on a fresh Windows machine
 - [ ] Release workflow proved green on GitHub, and a downloaded release checked
 - [ ] Build assistant proved as a single exe from a real release

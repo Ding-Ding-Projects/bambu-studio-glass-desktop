@@ -8,7 +8,7 @@
 .\build-installer.bat
 ```
 
-`build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and (for installers) the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
+`build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Every tool is fetched on every run, so nothing is left for a later step. After `npm ci` the build checks with `scripts/ensure-deps.cjs` that every package in the lock file is installed and that the desktop runtime binary is downloaded, and stops if anything is missing. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
 
 | Flag | Effect |
 | --- | --- |

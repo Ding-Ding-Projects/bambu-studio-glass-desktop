@@ -6,6 +6,7 @@
 - LAN mode works end to end against the fake printer in `app/tests/fake-printer.cjs` (status, controls, FTPS upload, print start, certificate pinning).
 - Bambu account: first-start terms, background download of Bambu Lab's plugin with checks, sign-in through the C++ host `bsg-cloud`, tracking turned off. Tested with a fake plugin and a fake server; Bambu Lab's real server has not been reached from the development machine.
 - `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant are written. The PowerShell scripts have not been run on Windows yet.
+- Installs: `scripts/ensure-deps.cjs` checks that every package in a lock file is installed and that the desktop runtime binary is downloaded. It runs after `npm ci`, before `npm start` and before every `npm run dist*` in `app/` and `tools/build-assistant/`, and the build scripts call it with `--check`. `download-dependencies.bat` now fetches every pinned tool on every run.
 - GitHub Actions: `release.yml` publishes a normal release on every push; `engine.yml` and `app.yml` build on Windows. No tests run in Actions by design.
 - Move map: `docs/move-map.md` says what the move from Bambu Studio takes. `design/screen-map/` holds 151 design boards for it (15 screens, 136 required features). They are designs only and were not rendered, so their look is unchecked.
 - Wording: the interface shows the AMS as "Ink Dispenser" and filament as "Ink". `app/tests/wording.test.cjs` checks every interface file for the two old words on each `npm test`.

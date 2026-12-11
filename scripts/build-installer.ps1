@@ -53,6 +53,7 @@ foreach ($o in $m.engine.outputs) { Copy-Item -Force (Join-Path $script:RepoRoot
 
 Write-Phase 'Building the installer'
 Invoke-Checked 'npm ci failed' 'npm.cmd' @($m.app.install) $appDir
+Invoke-Checked 'The app packages are not fully installed' 'node.exe' @((Join-Path $PSScriptRoot 'ensure-deps.cjs'), $appDir, '--check')
 $dist = Join-Path $appDir 'dist'
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 Invoke-Checked 'Installer packaging failed' 'npm.cmd' @('run', $m.app.installerScript) $appDir

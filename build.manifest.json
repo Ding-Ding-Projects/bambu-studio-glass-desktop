@@ -31,8 +31,7 @@
       "check": "bin\\gh.exe",
       "pathDirs": [
         "bin"
-      ],
-      "installerOnly": true
+      ]
     }
   },
   "msvc": {

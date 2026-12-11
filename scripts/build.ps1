@@ -40,6 +40,7 @@ Write-Note "Engine copied to $stage"
 Write-Phase 'Installing app dependencies'
 $appDir = Join-Path $script:RepoRoot $m.app.dir
 Invoke-Checked 'npm ci failed' 'npm.cmd' @($m.app.install) $appDir
+Invoke-Checked 'The app packages are not fully installed' 'node.exe' @((Join-Path $PSScriptRoot 'ensure-deps.cjs'), $appDir, '--check')
 
 Write-Phase 'Packaging the app'
 $dist = Join-Path $appDir 'dist'

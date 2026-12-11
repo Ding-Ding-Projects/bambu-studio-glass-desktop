@@ -1,5 +1,6 @@
 # Fetches every tool the build needs, pinned and SHA-256 verified, into a per-user folder.
-# Usage: download-dependencies.bat [/s] [--installer]
+# Every tool in build.manifest.json is fetched on every run, so nothing is left for later.
+# Usage: download-dependencies.bat [/s]   (--installer is still accepted and changes nothing)
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$ArgList = @())
 . (Join-Path $PSScriptRoot 'common.ps1')
 
