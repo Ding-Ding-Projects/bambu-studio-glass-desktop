@@ -2,7 +2,7 @@
 
 This page maps what it takes to move Bambu Studio into this app. It was written on 2026-12-11 from this repository at commit `1e23845` and from the source fork `Ding-Ding-Projects/BambuStudio` at commit `c97a7f6`, both read without building or running either. Counts for the source app come from its file tree on that day.
 
-The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 13 screens and one board for each of the 136 required features. Those are designs only.
+The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 15 screens and one board for each of the 136 required features. Those are designs only.
 
 ## Where this app stands
 
@@ -15,7 +15,7 @@ The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 
 | Build | `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant. Not yet run on a Windows machine. |
 | GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. A fix that pins CMake 4.5.1 and gives the installer an icon link is on `main` (`bb108fb`, `a03540e`); its release run had not finished when this line was written. No release exists. |
 | Website | GitHub Pages is switched on and the repository's About link points to the Pages address, but the repository holds no site files and no workflow that builds one. |
-| Design | Four boards in `design/` before this map; 149 more in `design/screen-map`. |
+| Design | Four boards in `design/` before this map; 151 more in `design/screen-map`. |
 
 ## What the source app has
 
@@ -80,11 +80,11 @@ Planned (stage 7, nothing built yet):
 
 ## Print melodies and the fork's other own features
 
-The source fork adds features of its own on top of Bambu Studio. Its README names three language modes, automatic updates, local project history, a command palette, a pattern builder on every search, Home Assistant handover, Express print mode and the Melody creator; its roadmap also holds Lubricate mode, door chimes and a door monitor, cool down after a print and a quick printer switcher. The first version of this map and the boards in `design/screen-map` left the printer-side ones out. None of them exists in this app.
+The source fork adds features of its own on top of Bambu Studio. Its README names three language modes, automatic updates, local project history, a command palette, a pattern builder on every search, Home Assistant handover, Express print mode and the Melody creator; its roadmap also holds Lubricate mode, door chimes and a door monitor, cool down after a print and a quick printer switcher. The first version of this map and the boards in `design/screen-map` left the printer-side ones out. The melody list and the Melody creator are drawn there now (`Melodies` and `MelodyCreator`); the others are not. None of them exists in this app.
 
 Print melodies, as the fork's guides describe them (its code was not read for this map):
 
-- **Send print job, Melodies**: 283 tunes across 18 print stages, with a set for each season and a children's collection. The choices take effect together when the plate is sliced again.
+- **Send print job, Melodies**: a catalogue of tunes for each print stage, with a set for each season and a children's collection. The fork's own pages disagree on its size: its README says 283 tunes across 18 stages, and its catalogue page says 312 across 19. The choices take effect together when the plate is sliced again.
 - **Melody creator**: composes a three-voice tune, previews it on the computer, plays it on a connected printer, copies its G-code, puts it into the printer preset's start or end G-code and keeps it as a file.
 - **How the printer plays it**: `M1006` lines in the G-code, one line per time step. The fork's guide says the meaning of the parameters and the tick length were read off the stock tunes and have not been confirmed on a physical printer.
 - The melody model in the fork (`src/slic3r/GUI/Melody/MelodyModel.hpp`) does not depend on wxWidgets.
@@ -118,8 +118,8 @@ Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months
 
 1. This app is a new shell written from scratch, not a port of the source app's code. None of the source app's 302 screens or its engine runs here yet.
 2. Nothing here has been proved on Windows, on a real printer or with a real Bambu Lab account.
-3. The release workflow runs on every push and has not passed yet, so there is no installer to download.
+3. The release workflow runs on every push. Its first passing run published the first release, `v0.1.0-ci.9`. Nothing in that release was tried on a machine for this map.
 4. The fork already holds a 9-screen web concept and about 1,220 web resources that fit an HTML interface.
 5. The required-feature catalogue has 136 features and none is optional. It is larger than the screen work.
 6. The boards in `design/screen-map` were not rendered where they were made, so their look is unchecked.
-7. The source fork's own printer-side features (print melodies, the Melody creator, Express print mode, Lubricate mode, door chimes) are not in the stage table or the boards yet. They sit on top of stages 6 and 7.
+7. The source fork's own printer-side features (print melodies, the Melody creator, Express print mode, Lubricate mode, door chimes) are not in the stage table. Of these, only the melody list and the Melody creator have boards. They sit on top of stages 6 and 7.

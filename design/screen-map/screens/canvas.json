@@ -31,6 +31,10 @@
    "name": "Device and sending"
   },
   {
+   "id": "melodies",
+   "name": "Print melodies"
+  },
+  {
    "id": "multi",
    "name": "Multi-device"
   },
@@ -119,6 +123,24 @@
    "page": "device",
    "is_interactive": true
   },
+  "Melodies.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Print melodies in Send print job",
+   "page": "melodies",
+   "is_interactive": true
+  },
+  "MelodyCreator.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Melody creator",
+   "page": "melodies",
+   "is_interactive": true
+  },
   "MultiDevice.dc.html": {
    "x": 0,
    "y": 0,
@@ -182,6 +204,8 @@
   "Preview.dc.html",
   "Device.dc.html",
   "SendPrint.dc.html",
+  "Melodies.dc.html",
+  "MelodyCreator.dc.html",
   "MultiDevice.dc.html",
   "Project.dc.html",
   "Calibration.dc.html",
@@ -261,6 +285,30 @@
    "kind": "title1",
    "maxW": 4080,
    "page": "device"
+  },
+  "s_Melodies": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. Try the play button, Use for, the Silent button on a stage, a seasonal theme and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, and nothing is sliced.\nMotion, normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "melodies",
+   "fill": "teal"
+  },
+  "s_MelodyCreator": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The source fork's Melody creator as one workspace: name a tune, start from a preset, edit each step's three voices, type quick notation, preview it and play it on a printer. Try the note and duration steppers, the volume slider, Quick notation with Replace steps, the step buttons, and Play on printer with each printer. Design only: no sound plays, nothing is sent, the G-code block is a fixed sample from a stock start tune, and the meaning of the M1006 parameters is not confirmed on a printer.\nMotion, normal: bars redraw as steps change, a playhead sweeps the melody during preview, a refused action nudges the status line, a toast slides in after Play on printer.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "melodies",
+   "fill": "teal"
+  },
+  "t_melodies": {
+   "x": 0,
+   "y": -300,
+   "text": "Screens: Print melodies",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "melodies"
   },
   "s_MultiDevice": {
    "x": 1520,

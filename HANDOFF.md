@@ -7,9 +7,9 @@
 - Bambu account: first-start terms, background download of Bambu Lab's plugin with checks, sign-in through the C++ host `bsg-cloud`, tracking turned off. Tested with a fake plugin and a fake server; Bambu Lab's real server has not been reached from the development machine.
 - `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant are written. The PowerShell scripts have not been run on Windows yet.
 - GitHub Actions: `release.yml` publishes a normal release on every push; `engine.yml` and `app.yml` build on Windows. No tests run in Actions by design.
-- Move map: `docs/move-map.md` says what the move from Bambu Studio takes. `design/screen-map/` holds 149 design boards for it (13 screens, 136 required features). They are designs only and were not rendered, so their look is unchecked.
+- Move map: `docs/move-map.md` says what the move from Bambu Studio takes. `design/screen-map/` holds 151 design boards for it (15 screens, 136 required features). They are designs only and were not rendered, so their look is unchecked.
 - Wording: the interface shows the AMS as "Ink Dispenser" and filament as "Ink". `app/tests/wording.test.cjs` checks every interface file for the two old words on each `npm test`.
-- Slicing and melodies: `docs/move-map.md` now says how slicing works today and how it is planned, and what the source fork's print melodies need. No melody code or board exists here.
+- Slicing and melodies: `docs/move-map.md` now says how slicing works today and how it is planned, and what the source fork's print melodies need. No melody code exists here. The melody list and the Melody creator are drawn in `design/screen-map/screens` (`Melodies`, `MelodyCreator`), from the fork's guides, look unchecked.
 - Website: GitHub Pages is switched on and the About link points to it, but no site is built.
 
 ## Next

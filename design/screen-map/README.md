@@ -1,12 +1,12 @@
 # Screen map and required-feature boards
 
-These are Claude Design boards for the move of Bambu Studio to this desktop app: 13 screens of the app and one board for each of the 136 required features. They are designs only. Nothing on a board is built, verified or shipped because it is drawn here, and controls that do nothing are labelled "Static preview" on the board.
+These are Claude Design boards for the move of Bambu Studio to this desktop app: 15 screens of the app and one board for each of the 136 required features. They are designs only. Nothing on a board is built, verified or shipped because it is drawn here, and controls that do nothing are labelled "Static preview" on the board.
 
 The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) are the earlier boards and are unchanged.
 
 ## How the boards are organised
 
-- 149 boards in 7 canvases, one folder per canvas. Each folder holds its `canvas.json` (pages, frames, notes) and one `.dc.html` file per board.
+- 151 boards in 7 canvases, one folder per canvas. Each folder holds its `canvas.json` (pages, frames, notes) and one `.dc.html` file per board.
 - The feature boards are split over six canvases with at most four boards per page, so a canvas opens quickly. A link from one board to a board on another canvas is switched off and says so in its tooltip.
 - One feature category per page. Pages with more than one board carry a title note above the row.
 - Every board has Tweaks for the accent colour, the theme (dark or light) and motion (full or reduced), and its own sticky note to the right of the frame. The sticky note text is repeated in the tables below.
@@ -16,7 +16,7 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 
 - Material Design 3 with glass surfaces, heavy motion, and a dramatic animation where a task succeeds or fails.
 - Wording: the AMS is always shown as "Ink Dispenser" and filament is always shown as "Ink". Setting keys such as `filament_density` keep their real names because profile files use them.
-- The main button of a view has a glow and a moving sheen (the "shiny highlight"). The owner asked to keep it. 122 of the 149 boards use it.
+- The main button of a view has a glow and a moving sheen (the "shiny highlight"). The owner asked to keep it. 124 of the 151 boards use it.
 - Every dropdown opens with a filter field and its own regex builder button. Every search bar has a regex builder beside it. Every list or panel has its own search.
 - Right-click menus on elements, including "Edit appearance" and "Lock this element". Frameless window with a custom title bar, tabs docked on the left, a command palette on `Ctrl+Shift+F`, an accessibility entry, two-key confirmation for destructive actions, toasts.
 
@@ -26,6 +26,7 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 - Not checked: how the boards look. They could not be rendered where they were made, so fit, clipping and motion were judged from the source and by arithmetic only. "Ink Dispenser" is longer than the label it replaced and may crowd small chips.
 - The motion follows the principles of the Stageshow skill's motion reference, which was read but not installed.
 - Each board was written by a separate drafting pass and then checked and assembled; the wording change to Ink Dispenser and Ink was applied to all boards afterwards by script.
+- The `Melodies` and `MelodyCreator` boards were added after the others, from the source fork's user guides and its melody picker design note. The fork's code was not read for them.
 
 ## Known gaps to fix before building from a board
 
@@ -39,13 +40,14 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 - The dim sum roll sequence on the code-name boards is sample data.
 - `FeatDiscussionRecords` and `FeatProjectBoard` have no right-click menu. A few small fixed diagrams have no local search.
 - `FeatRegexSearch` and `FeatRichTextEditor` use a `<textarea>`; `FeatUpdateComingSoon` and `Problems` use CSS `color-mix()`; `FeatMaterialDesign`, `FeatLiveCharts` and `Calibration` use loop and condition tags inside `<svg>`. None of these was proved in the canvas viewer.
+- `Melodies` shows 38 tunes and nine print stages as a sample. The source fork's own pages give two different totals: 283 tunes across 18 stages in its README, and 312 across 19 in its catalogue page. `MelodyCreator` shows at most six steps where the fork allows 256, and its G-code block is a fixed sample from a stock start tune.
 - The regex strip may spill past some narrow cards. A few buttons in `Project` are not wired. `Preferences` leaves out "Clear saved printer access codes". `Parameters` shows at most 8 rows per section. `FeatCleanMessReminder` shows the catalogue's two sentences as written.
 
 ## Canvases, pages and boards
 
 ### Bambu Studio Glass desktop: full screen map
 
-Folder: `screens/`. 88 links to boards on other canvases are switched off.
+Folder: `screens/`. 104 links to boards on other canvases are switched off.
 
 #### Move map (`map`)
 
@@ -78,6 +80,13 @@ Folder: `screens/`. 88 links to boards on other canvases are switched off.
 | --- | --- | --- | --- | --- |
 | `Device.dc.html`: Device: live printer control | `Device` | dramatic: Simulate failure shakes the board, pulses a red border three times and drops in the alarm with recovery actions; otherwise the toolhead sweeps at the chosen speed, a scan line crosses the camera, live dots pulse, progress and the feeding slot flow, sparklines draw in, the fan spins with its setting | accent, theme, motion | Live control of one printer: camera, job progress, temperatures with targets and short history, speed, part fan, Ink Dispenser slots and the chamber light. Try the printer dropdown, the steppers, Pause, Stop (type stop, then press Stop print) and Simulate failure for the alarm state. Design only: the camera is a drawing and every reading is sample data; nothing talks to a printer yet. |
 | `SendPrint.dc.html`: Send print job | `SendPrint` | dramatic: Send shows an upload bar, then burst rings, confetti and a zooming check with Sent to the printer, and a toast slides in; the dialog rises in, route dashes march, the plate preview floats, a blocked Send nudges the status line | accent, theme, motion | The send dialog over a dimmed Prepare screen: pick the printer and connection route, map each ink to an Ink Dispenser slot, set the pre-print checks, then Send. Try a slot that does not match, turning off the Ink Dispenser, the offline A1 mini, and Send for the sending and success moment. Design only: nothing is sent and the sizes and times are sample data. |
+
+#### Print melodies (`melodies`)
+
+| Board | Feature | Motion | Tweaks | Sticky note |
+| --- | --- | --- | --- | --- |
+| `Melodies.dc.html`: Print melodies in Send print job | `Melodies` | normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen | accent, theme, motion | The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. Try the play button, Use for, the Silent button on a stage, a seasonal theme and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, and nothing is sliced. |
+| `MelodyCreator.dc.html`: Melody creator | `MelodyCreator` | normal: bars redraw as steps change, a playhead sweeps the melody during preview, a refused action nudges the status line, a toast slides in after Play on printer | accent, theme, motion | The source fork's Melody creator as one workspace: name a tune, start from a preset, edit each step's three voices, type quick notation, preview it and play it on a printer. Try the note and duration steppers, the volume slider, Quick notation with Replace steps, the step buttons, and Play on printer with each printer. Design only: no sound plays, nothing is sent, the G-code block is a fixed sample from a stock start tune, and the meaning of the M1006 parameters is not confirmed on a printer. |
 
 #### Multi-device (`multi`)
 
