@@ -1,0 +1,520 @@
+// bsg-slicer: a small command-line driver over the source fork's slicing library.
+//
+// The desktop app runs this program and reads one JSON object from the last line
+// of its standard output, the same way it talks to bsg-engine. Progress goes to
+// standard error as one JSON object per line, so standard output stays clean.
+//
+//   bsg-slicer version
+//   bsg-slicer profiles --resources <dir> [--vendor BBL] [--printer <preset>]
+//   bsg-slicer slice <model> --out <file.gcode> --resources <dir> --printer <preset>
+//              [--process <preset>] [--filament <preset>]... [--set key=value]...
+//              [--vendor BBL] [--data-dir <dir>] [--plate-name <name>]
+//
+// It links only the slicing library (libslic3r) of the fork, never its interface.
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include <boost/filesystem.hpp>
+#include <boost/nowide/args.hpp>
+#include <boost/nowide/iostream.hpp>
+
+#include "nlohmann/json.hpp"
+
+#include "libslic3r/libslic3r.h"
+#include "libslic3r_version.h"
+#include "libslic3r/Utils.hpp"
+#include "libslic3r/Config.hpp"
+#include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/Preset.hpp"
+#include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/Model.hpp"
+#include "libslic3r/ModelArrange.hpp"
+#include "libslic3r/Arrange.hpp"
+#include "libslic3r/Print.hpp"
+#include "libslic3r/GCode/GCodeProcessor.hpp"
+#include "libslic3r/Format/bbs_3mf.hpp"
+
+#ifndef BSG_FORK_COMMIT
+#define BSG_FORK_COMMIT "unknown"
+#endif
+
+using json = nlohmann::json;
+namespace fs = boost::filesystem;
+using namespace Slic3r;
+
+namespace {
+
+// One JSON object on one line of standard output. Pure ASCII, so the console
+// code page on Windows cannot damage it.
+int emit(const json &j)
+{
+    boost::nowide::cout << j.dump(-1, ' ', true, json::error_handler_t::replace) << std::endl;
+    return j.value("ok", false) ? 0 : 1;
+}
+
+int fail(const std::string &message, const std::string &code = "error")
+{
+    return emit({{"ok", false}, {"code", code}, {"error", message}});
+}
+
+void progress(int percent, const std::string &text)
+{
+    json j = {{"percent", percent}, {"text", text}};
+    boost::nowide::cerr << j.dump(-1, ' ', true, json::error_handler_t::replace) << std::endl;
+}
+
+struct Args
+{
+    std::string command;
+    std::vector<std::string> positional;
+    std::map<std::string, std::vector<std::string>> options;
+
+    bool has(const std::string &key) const { return options.count(key) != 0; }
+    std::string get(const std::string &key, const std::string &fallback = "") const
+    {
+        auto it = options.find(key);
+        return it == options.end() || it->second.empty() ? fallback : it->second.back();
+    }
+    std::vector<std::string> all(const std::string &key) const
+    {
+        auto it = options.find(key);
+        return it == options.end() ? std::vector<std::string>{} : it->second;
+    }
+};
+
+bool parse_args(int argc, char **argv, Args &out, std::string &error)
+{
+    if (argc < 2) {
+        error = "no command given";
+        return false;
+    }
+    out.command = argv[1];
+    for (int i = 2; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a.size() > 2 && a.compare(0, 2, "--") == 0) {
+            if (i + 1 >= argc) {
+                error = "option " + a + " needs a value";
+                return false;
+            }
+            out.options[a.substr(2)].push_back(argv[++i]);
+        } else {
+            out.positional.push_back(a);
+        }
+    }
+    return true;
+}
+
+// Point the library at the fork's resources folder (profiles, shapes, images).
+bool setup_dirs(const Args &args, std::string &error)
+{
+    const std::string resources = args.get("resources");
+    if (resources.empty()) {
+        error = "--resources <dir> is required (the folder that holds profiles/)";
+        return false;
+    }
+    fs::path res(resources);
+    if (!fs::is_directory(res / "profiles")) {
+        error = "no profiles folder inside " + resources;
+        return false;
+    }
+    set_resources_dir(res.string());
+    set_var_dir((res / "images").string());
+    set_local_dir((res / "i18n").string());
+    set_sys_shapes_dir((res / "shapes").string());
+
+    fs::path data = args.has("data-dir") ? fs::path(args.get("data-dir")) : fs::temp_directory_path() / "bsg-slicer";
+    boost::system::error_code ec;
+    fs::create_directories(data, ec);
+    set_data_dir(data.string());
+    fs::path tmp = data / "tmp";
+    fs::create_directories(tmp, ec);
+    set_temporary_dir(tmp.string());
+    return true;
+}
+
+void load_vendor(PresetBundle &bundle, const std::string &vendor)
+{
+    const std::string dir = (fs::path(resources_dir()) / "profiles").string();
+    bundle.load_vendor_configs_from_json(dir, vendor, PresetBundle::LoadSystem, ForwardCompatibilitySubstitutionRule::EnableSilent);
+}
+
+bool is_listed(const Preset &p)
+{
+    return !p.is_default && p.is_system && p.is_visible;
+}
+
+std::string first_string(const DynamicPrintConfig &config, const std::string &key)
+{
+    if (const auto *opt = config.option<ConfigOptionString>(key))
+        return opt->value;
+    if (const auto *opts = config.option<ConfigOptionStrings>(key))
+        return opts->values.empty() ? std::string() : opts->values.front();
+    return {};
+}
+
+json printer_json(const Preset &p)
+{
+    json j = {{"name", p.name}};
+    j["model"] = first_string(p.config, "printer_model");
+    j["variant"] = first_string(p.config, "printer_variant");
+    if (const auto *nozzle = p.config.option<ConfigOptionFloatsNullable>("nozzle_diameter"))
+        if (!nozzle->values.empty())
+            j["nozzle"] = nozzle->values.front();
+    j["default_process"] = first_string(p.config, "default_print_profile");
+    if (const auto *filaments = p.config.option<ConfigOptionStrings>("default_filament_profile"))
+        j["default_filaments"] = filaments->values;
+    return j;
+}
+
+json process_json(const Preset &p)
+{
+    json j = {{"name", p.name}};
+    if (const auto *lh = p.config.option<ConfigOptionFloat>("layer_height"))
+        j["layer_height"] = lh->value;
+    return j;
+}
+
+json filament_json(const Preset &p)
+{
+    json j = {{"name", p.name}};
+    j["type"] = first_string(p.config, "filament_type");
+    j["vendor"] = first_string(p.config, "filament_vendor");
+    return j;
+}
+
+// A new project holds one nozzle's flush table. Give every nozzle of the
+// selected printer its own copy before the filament count changes: the
+// library's resize reads one table per nozzle and would read past the end.
+void size_flush_tables(PresetBundle &bundle)
+{
+    auto *matrix = bundle.project_config.option<ConfigOptionFloats>("flush_volumes_matrix");
+    auto *multiplier = bundle.project_config.option<ConfigOptionFloats>("flush_multiplier");
+    if (matrix == nullptr || multiplier == nullptr)
+        return;
+    const size_t nozzles = std::max<size_t>(1, (size_t) bundle.get_printer_extruder_count());
+    const size_t before = std::max<size_t>(1, multiplier->values.size());
+    if (nozzles == before)
+        return;
+    const size_t one_table = matrix->values.size() / before;
+    const std::vector<double> first(matrix->values.begin(), matrix->values.begin() + one_table);
+    std::vector<double> all;
+    all.reserve(one_table * nozzles);
+    for (size_t i = 0; i < nozzles; ++i)
+        all.insert(all.end(), first.begin(), first.end());
+    matrix->values = all;
+    multiplier->values.resize(nozzles, 1.0);
+    if (auto *fast = bundle.project_config.option<ConfigOptionFloats>("flush_multiplier_fast"))
+        fast->values.resize(nozzles, 1.2);
+}
+
+// The wanted preset when it fits the selected printer, else the first one that does.
+std::string pick_default(PresetCollection &collection, const std::string &wanted)
+{
+    if (!wanted.empty()) {
+        const Preset *preset = collection.find_preset(wanted, false);
+        if (preset != nullptr && !preset->is_default && preset->is_compatible)
+            return preset->name;
+    }
+    for (const Preset &p : collection.get_presets())
+        if (is_listed(p) && p.is_compatible)
+            return p.name;
+    return {};
+}
+
+bool select_printer(PresetBundle &bundle, const std::string &name, std::string &error)
+{
+    const Preset *preset = bundle.printers.find_preset(name, false);
+    if (preset == nullptr || preset->is_default) {
+        error = "unknown printer preset: " + name;
+        return false;
+    }
+    bundle.printers.select_preset_by_name(name, true);
+    bundle.update_compatible(PresetSelectCompatibleType::Always, PresetSelectCompatibleType::Always);
+
+    // Start from the process and filament the printer profile names as its own
+    // defaults, the way the fork's interface does.
+    const DynamicPrintConfig &printer = bundle.printers.get_edited_preset().config;
+    const std::string process = pick_default(bundle.prints, first_string(printer, "default_print_profile"));
+    if (!process.empty())
+        bundle.prints.select_preset_by_name(process, true);
+    const std::string filament = pick_default(bundle.filaments, first_string(printer, "default_filament_profile"));
+    if (!filament.empty())
+        bundle.filaments.select_preset_by_name(filament, true);
+    return true;
+}
+
+int cmd_version()
+{
+    return emit({{"ok", true},
+                 {"name", "bsg-slicer"},
+                 {"engine", "libslic3r"},
+                 {"engine_version", SLIC3R_VERSION},
+                 {"fork_commit", BSG_FORK_COMMIT},
+                 {"mode", "full"}});
+}
+
+int cmd_profiles(const Args &args)
+{
+    std::string error;
+    if (!setup_dirs(args, error))
+        return fail(error, "bad-arguments");
+
+    const std::string vendor = args.get("vendor", "BBL");
+    PresetBundle bundle;
+    load_vendor(bundle, vendor);
+
+    json out = {{"ok", true}, {"vendor", vendor}};
+    json printers = json::array();
+    for (const Preset &p : bundle.printers.get_presets())
+        if (is_listed(p))
+            printers.push_back(printer_json(p));
+    out["printers"] = printers;
+
+    // Process and filament presets only mean something for one printer, so they
+    // are listed once a printer is named.
+    if (args.has("printer")) {
+        if (!select_printer(bundle, args.get("printer"), error))
+            return fail(error, "unknown-preset");
+        out["printer"] = bundle.printers.get_edited_preset().name;
+        json processes = json::array();
+        for (const Preset &p : bundle.prints.get_presets())
+            if (is_listed(p) && p.is_compatible)
+                processes.push_back(process_json(p));
+        json filaments = json::array();
+        for (const Preset &p : bundle.filaments.get_presets())
+            if (is_listed(p) && p.is_compatible)
+                filaments.push_back(filament_json(p));
+        out["processes"] = processes;
+        out["filaments"] = filaments;
+        out["default_process"] = bundle.prints.get_edited_preset().name;
+        out["default_filament"] = bundle.filaments.get_edited_preset().name;
+    }
+    return emit(out);
+}
+
+// Put the objects on the middle of the bed: one object is centred, several are
+// arranged with the library's own arranger.
+void place_on_bed(Model &model, const DynamicPrintConfig &config)
+{
+    Pointfs area;
+    if (const auto *opt = config.option<ConfigOptionPoints>("printable_area"))
+        area = opt->values;
+    BoundingBoxf bed;
+    for (const Vec2d &pt : area)
+        bed.merge(pt);
+    if (!bed.defined)
+        bed = BoundingBoxf(Vec2d(0, 0), Vec2d(256, 256));
+
+    for (ModelObject *object : model.objects)
+        object->ensure_on_bed();
+
+    size_t instances = 0;
+    for (const ModelObject *object : model.objects)
+        instances += object->instances.size();
+
+    if (instances > 1) {
+        BoundingBox scaled_bed(Point(scaled<coord_t>(bed.min.x()), scaled<coord_t>(bed.min.y())),
+                               Point(scaled<coord_t>(bed.max.x()), scaled<coord_t>(bed.max.y())));
+        arrangement::ArrangeParams params(scaled<coord_t>(6.0));
+        params.allow_rotations = false;
+        try {
+            arrange_objects(model, scaled_bed, params);
+            return;
+        } catch (const std::exception &) {
+            // Fall through to centring the whole group.
+        }
+    }
+    model.center_instances_around_point(bed.center());
+}
+
+int cmd_slice(const Args &args)
+{
+    std::string error;
+    if (args.positional.empty())
+        return fail("slice needs a model file", "bad-arguments");
+    const std::string model_path = args.positional.front();
+    const std::string out_path = args.get("out");
+    if (out_path.empty())
+        return fail("slice needs --out <file.gcode>", "bad-arguments");
+    if (!args.has("printer"))
+        return fail("slice needs --printer <preset>", "bad-arguments");
+    if (!fs::exists(model_path))
+        return fail("model file not found: " + model_path, "no-model");
+    if (!setup_dirs(args, error))
+        return fail(error, "bad-arguments");
+
+    progress(1, "Loading profiles");
+    const std::string vendor = args.get("vendor", "BBL");
+    PresetBundle bundle;
+    load_vendor(bundle, vendor);
+
+    if (!select_printer(bundle, args.get("printer"), error))
+        return fail(error, "unknown-preset");
+
+    if (args.has("process")) {
+        const std::string name = args.get("process");
+        const Preset *preset = bundle.prints.find_preset(name, false);
+        if (preset == nullptr || preset->is_default)
+            return fail("unknown process preset: " + name, "unknown-preset");
+        if (!preset->is_compatible)
+            return fail("process preset \"" + name + "\" does not fit printer \"" + bundle.printers.get_edited_preset().name + "\"", "incompatible-preset");
+        bundle.prints.select_preset_by_name(name, true);
+    }
+
+    std::vector<std::string> filament_names = args.all("filament");
+    if (filament_names.empty())
+        filament_names.push_back(bundle.filaments.get_edited_preset().name);
+    for (const std::string &name : filament_names) {
+        const Preset *preset = bundle.filaments.find_preset(name, false);
+        if (preset == nullptr || preset->is_default)
+            return fail("unknown filament preset: " + name, "unknown-preset");
+        if (!preset->is_compatible)
+            return fail("filament preset \"" + name + "\" does not fit printer \"" + bundle.printers.get_edited_preset().name + "\"", "incompatible-preset");
+    }
+    bundle.filaments.select_preset_by_name(filament_names.front(), true);
+    size_flush_tables(bundle);
+    bundle.set_num_filaments((unsigned int) filament_names.size());
+    for (size_t i = 0; i < filament_names.size(); ++i)
+        bundle.set_filament_preset(i, filament_names[i]);
+
+    DynamicPrintConfig config = bundle.full_config();
+    ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
+
+    // The build plate the printer model ships with, as the fork's interface picks it.
+    if (const VendorProfile::PrinterModel *pm = PresetUtils::system_printer_model(bundle.printers.get_edited_preset()))
+        if (!pm->default_bed_type.empty()) {
+            try {
+                config.set_deserialize("curr_bed_type", pm->default_bed_type, substitutions);
+            } catch (const std::exception &) {
+                // keep the library's default plate
+            }
+        }
+
+    // Single settings on top of the presets, for example --set layer_height=0.16
+    for (const std::string &pair : args.all("set")) {
+        const size_t eq = pair.find('=');
+        if (eq == std::string::npos || eq == 0)
+            return fail("--set expects key=value, got: " + pair, "bad-arguments");
+        const std::string key = pair.substr(0, eq);
+        const std::string value = pair.substr(eq + 1);
+        if (print_config_def.get(key) == nullptr)
+            return fail("unknown setting: " + key, "unknown-setting");
+        try {
+            config.set_deserialize(key, value, substitutions);
+        } catch (const std::exception &e) {
+            return fail("bad value for " + key + ": " + e.what(), "bad-setting");
+        }
+    }
+
+    progress(3, "Loading model");
+    Model model;
+    try {
+        model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
+    } catch (const std::exception &e) {
+        return fail(std::string("could not read the model: ") + e.what(), "bad-model");
+    }
+    if (model.objects.empty())
+        return fail("the model file holds no objects", "bad-model");
+    model.add_default_instances();
+    place_on_bed(model, config);
+
+    config.normalize_fdm();
+
+    const std::string printer_name = bundle.printers.get_edited_preset().name;
+    const bool is_bbl = printer_name.compare(0, 9, "Bambu Lab") == 0;
+    const int filament_count = (int) filament_names.size();
+
+    Print print;
+    GCodeProcessorResult result;
+    std::vector<std::string> warning_texts;
+    try {
+        print.set_status_callback([](const PrintBase::SlicingStatus &status) {
+            if (status.percent >= 0)
+                progress(std::min(99, 5 + status.percent * 94 / 100), status.text);
+        });
+        print.set_plate_index(0);
+        if (args.has("plate-name"))
+            print.set_plate_name(args.get("plate-name"));
+        print.apply(model, config);
+
+        std::vector<StringObjectException> warnings;
+        StringObjectException err = print.validate(&warnings);
+        for (const StringObjectException &w : warnings)
+            if (!w.string.empty())
+                warning_texts.push_back(w.string);
+        if (!err.string.empty())
+            return emit({{"ok", false}, {"code", "invalid-print"}, {"error", err.string}, {"setting", err.opt_key}, {"warnings", warning_texts}});
+
+        print.set_BBL_Printer(is_bbl);
+        Model::setExtruderParams(config, filament_count);
+        Model::setPrintSpeedTable(config, print.config());
+
+        print.process();
+
+        boost::system::error_code ec;
+        fs::path out(out_path);
+        if (out.has_parent_path())
+            fs::create_directories(out.parent_path(), ec);
+        const std::string written = print.export_gcode(out_path, &result, nullptr);
+
+        const PrintStatistics &stats = print.print_statistics();
+        size_t layers = 0;
+        for (const PrintObject *object : print.objects())
+            layers = std::max(layers, object->layer_count());
+        const auto &normal = result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Normal)];
+
+        progress(100, "Done");
+        return emit({{"ok", true},
+                     {"gcode", written},
+                     {"mode", "full"},
+                     {"engine", "libslic3r"},
+                     {"printer", printer_name},
+                     {"process", bundle.prints.get_edited_preset().name},
+                     {"filaments", filament_names},
+                     {"layers", layers},
+                     {"filament_mm", stats.total_used_filament},
+                     {"filament_g", stats.total_weight},
+                     {"estimated_seconds", normal.time},
+                     {"prepare_seconds", normal.prepare_time},
+                     {"estimated_time", stats.estimated_normal_print_time},
+                     {"toolchanges", stats.total_toolchanges},
+                     {"warnings", warning_texts}});
+    } catch (const std::exception &e) {
+        return emit({{"ok", false}, {"code", "slice-failed"}, {"error", e.what()}, {"warnings", warning_texts}});
+    }
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    boost::nowide::args utf8_args(argc, argv);
+    set_logging_level(1);
+
+    Args args;
+    std::string error;
+    if (!parse_args(argc, argv, args, error))
+        return fail(error + ". Commands: version, profiles, slice", "bad-arguments");
+
+    try {
+        if (args.command == "version" || args.command == "--version")
+            return cmd_version();
+        if (args.command == "profiles")
+            return cmd_profiles(args);
+        if (args.command == "slice")
+            return cmd_slice(args);
+        return fail("unknown command: " + args.command + ". Commands: version, profiles, slice", "bad-arguments");
+    } catch (const std::exception &e) {
+        return fail(e.what(), "exception");
+    } catch (...) {
+        return fail("unknown failure", "exception");
+    }
+}

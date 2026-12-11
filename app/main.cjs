@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
+const { createSlicer, registerSlicerIpc } = require('./slicer.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
@@ -20,6 +21,7 @@ const GCODE_EXT = new Set(['.gcode', '.gco', '.g']);
 const allowed = new Set();
 let win = null;
 let enginePath = null;
+let slicer = null;
 
 function allow(p, exts) {
   if (typeof p !== 'string' || !p) return null;
@@ -107,11 +109,14 @@ function registerIpc() {
   ipcMain.handle('model:slice', async (_e, p, opts = {}) => {
     const model = checked(p);
     const out = path.join(workDir(), `${path.basename(model, path.extname(model))}.gcode`);
-    const res = await runEngine(enginePath, sliceArgs(model, out, opts));
+    // The full slicing engine when it is installed, the small walls-only engine otherwise.
+    const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send('slicer:progress', m))
+      || await runEngine(enginePath, sliceArgs(model, out, opts));
     if (res.ok) allowed.add(path.resolve(out));
     return res;
   });
 
+  registerSlicerIpc({ ipcMain, slicer });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT } });
@@ -140,6 +145,7 @@ function registerIpc() {
 
 if (!squirrelEvent) app.whenReady().then(() => {
   enginePath = findEngine(process.resourcesPath);
+  slicer = createSlicer({ resourcesPath: process.resourcesPath, userDataDir: app.getPath('userData') });
   registerIpc();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

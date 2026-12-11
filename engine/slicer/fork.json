@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/Ding-Ding-Projects/BambuStudio.git",
+  "commit": "c97a7f6e3fc9544c2abc74d3fff07e9508683777",
+  "version": "02.09.02.65",
+  "note": "bsg-slicer is built inside this exact commit of the source fork. Change the commit here to move to a newer engine, then rebuild."
+}

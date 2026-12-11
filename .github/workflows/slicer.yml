@@ -1,0 +1,145 @@
+name: Slicer
+
+# Builds bsg-slicer on Windows: the small driver over the source fork's slicing
+# library, compiled inside the fork at the commit pinned in engine/slicer/fork.json.
+# The fork's own dependency build runs once and is cached. The last steps start
+# the program and slice one small cube, which is the only place a Windows build
+# of it can be proven from a Linux workstation.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/slicer/**'
+      - '.github/workflows/slicer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slicer-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Slicer on Windows
+    runs-on: windows-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+
+      # Short folders at the drive root keep the dependency build under the
+      # Windows path length limit.
+      - name: Fetch the source fork at the pinned commit
+        id: fork
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content engine/slicer/fork.json -Raw | ConvertFrom-Json
+          $drive = Split-Path -Qualifier $env:GITHUB_WORKSPACE
+          $fork = "$drive\f"
+          $deps = "$drive\d"
+          $build = "$drive\b"
+          git init --quiet $fork
+          git -C $fork remote add origin $pin.repository
+          git -C $fork -c protocol.version=2 fetch --quiet --depth 1 origin $pin.commit
+          if ($LASTEXITCODE -ne 0) { throw 'Fetching the source fork failed' }
+          git -C $fork -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Checking out the pinned commit failed' }
+          $head = (git -C $fork rev-parse HEAD).Trim()
+          if ($head -ne $pin.commit) { throw "The fork is at $head, not the pinned $($pin.commit)" }
+          $depsTree = (git -C $fork rev-parse 'HEAD:deps').Trim()
+          "FORK_DIR=$fork" >> $env:GITHUB_ENV
+          "DEPS_DIR=$deps" >> $env:GITHUB_ENV
+          "BUILD_DIR=$build" >> $env:GITHUB_ENV
+          "commit=$head" >> $env:GITHUB_OUTPUT
+          "deps_key=slicer-deps-windows-x64-$depsTree-v1" >> $env:GITHUB_OUTPUT
+
+      - name: Restore the fork's dependencies
+        id: deps_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DEPS_DIR }}
+          key: ${{ steps.fork.outputs.deps_key }}
+
+      - name: Build the fork's dependencies
+        if: steps.deps_cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # OpenSSL configures with Perl. The runner image usually has it already.
+          if (-not (Get-Command perl -ErrorAction SilentlyContinue)) {
+            choco install strawberryperl --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Installing Perl failed' }
+          }
+          # The video library's build step reads pkg-config files.
+          if (-not (Get-Command pkg-config -ErrorAction SilentlyContinue)) {
+            choco install pkgconfiglite --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Installing pkg-config failed' }
+          }
+          New-Item -ItemType Directory -Force $env:DEPS_DIR | Out-Null
+          cmake -S "$env:FORK_DIR\deps" -B "$env:FORK_DIR\deps\build" -A x64 "-DDESTDIR=$env:DEPS_DIR" -DCMAKE_BUILD_TYPE=Release -DDEP_DEBUG=OFF -DDEP_BUILD_WXWIDGETS=OFF
+          if ($LASTEXITCODE -ne 0) { throw 'Configuring the dependencies failed' }
+          cmake --build "$env:FORK_DIR\deps\build" --config Release --target deps -- /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { throw 'Building the dependencies failed' }
+
+      - name: Save the fork's dependencies
+        if: steps.deps_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.DEPS_DIR }}
+          key: ${{ steps.fork.outputs.deps_key }}
+
+      - name: Set up the compiler for Ninja
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure the fork without its interface, with bsg-slicer added
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cmake -S $env:FORK_DIR -B $env:BUILD_DIR -G Ninja -DCMAKE_BUILD_TYPE=Release `
+            -DSLIC3R_GUI=OFF -DSLIC3R_BUILD_TESTS=OFF -DBBL_RELEASE_TO_PUBLIC=1 -DBBL_INTERNAL_TESTING=0 `
+            "-DCMAKE_PREFIX_PATH=$env:DEPS_DIR\usr\local" `
+            "-DCMAKE_PROJECT_BambuStudio_INCLUDE=$env:GITHUB_WORKSPACE\engine\slicer\inject.cmake" `
+            "-DBSG_FORK_COMMIT=${{ steps.fork.outputs.commit }}"
+          if ($LASTEXITCODE -ne 0) { throw 'Configuring failed' }
+
+      - name: Build bsg-slicer
+        shell: pwsh
+        run: |
+          cmake --build $env:BUILD_DIR --target bsg-slicer
+          if ($LASTEXITCODE -ne 0) { throw 'Building bsg-slicer failed' }
+
+      - name: Package bsg-slicer with its libraries and profiles
+        shell: pwsh
+        run: ./engine/slicer/package.ps1 -BuildDir $env:BUILD_DIR -DepsDir $env:DEPS_DIR -ForkDir $env:FORK_DIR -OutDir out/bsg-slicer
+
+      - name: Start it and slice one cube
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'out/bsg-slicer/bsg-slicer.exe'
+          & $exe version
+          if ($LASTEXITCODE -ne 0) { throw 'bsg-slicer version failed' }
+          & $exe slice engine/slicer/fixtures/cube-20mm.stl --out out/cube.gcode --resources out/bsg-slicer/resources --printer 'Bambu Lab A1 0.4 nozzle'
+          if ($LASTEXITCODE -ne 0) { throw 'Slicing the cube failed' }
+          if ((Get-Item out/cube.gcode).Length -lt 10000) { throw 'The sliced G-code is too small to be real' }
+
+      - name: Collect
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          "run=$env:GITHUB_RUN_ID sha=$env:GITHUB_SHA fork=${{ steps.fork.outputs.commit }} job=${{ job.status }}" | Set-Content out/run.txt
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
+        with:
+          name: bsg-slicer-windows-${{ github.run_id }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
