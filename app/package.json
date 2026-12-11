@@ -11,6 +11,7 @@
     "prestart": "node ../scripts/ensure-deps.cjs .",
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
+    "shots": "electron ../tools/screenshots/main.cjs ../docs/screenshots",
     "predist:win": "node ../scripts/ensure-deps.cjs .",
     "dist:win": "electron-builder --win portable --x64 --publish never",
     "predist:win-dir": "node ../scripts/ensure-deps.cjs .",

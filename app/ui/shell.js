@@ -1,0 +1,214 @@
+// The window shell: title bar, left rail, workspace switching, saved preferences,
+// the command palette, the right-click menu, the accessibility menu and the notices list.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const api = window.bsg;
+  const Kit = window.Kit;
+  const Prefs = window.BsgPrefs;
+
+  for (const n of document.querySelectorAll('[data-icon]')) n.append(Kit.icon(n.dataset.icon, Number(n.dataset.size) || 20));
+
+  // ---------- Saved preferences ----------
+  let prefs = Prefs.defaults();
+  let prefState = { damaged: false, hasBackup: false };
+  const prefListeners = [];
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyPrefs() {
+    const b = document.body;
+    b.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'dark' : 'light') : prefs.theme;
+    if (prefs.accent === 'green') delete b.dataset.accent; else b.dataset.accent = prefs.accent;
+    if (prefs.glass === 'off') b.dataset.glass = 'off'; else delete b.dataset.glass;
+    b.style.setProperty('--g-blur', Prefs.GLASS_BLUR[prefs.glass] || Prefs.GLASS_BLUR.full);
+    b.classList.toggle('bsg-anim', prefs.motion === 'full');
+    b.dataset.density = prefs.compact ? 'compact' : 'comfortable';
+    api.setZoom(Number(prefs.scale) / 100);
+    for (const n of document.querySelectorAll('[data-lockable][id]')) {
+      if (prefs.locked.includes(n.id)) n.dataset.locked = ''; else delete n.dataset.locked;
+    }
+    for (const fn of prefListeners) fn(prefs, prefState);
+  }
+  media.addEventListener('change', applyPrefs);
+
+  function take(r) {
+    if (r && r.values) { prefs = r.values; prefState = r.state || prefState; applyPrefs(); }
+    return r;
+  }
+  async function setPref(key, value) {
+    const r = take(await api.prefs.set(key, value));
+    if (!r.ok) Kit.toast(r.error, { error: true });
+    return r;
+  }
+
+  // ---------- Window controls ----------
+  $('win-min').addEventListener('click', () => api.minimize());
+  $('win-max').addEventListener('click', () => api.toggleMaximize());
+  $('win-close').addEventListener('click', () => api.close());
+  $('titlebar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) api.toggleMaximize(); });
+
+  // ---------- Workspaces ----------
+  const RAIL = ['home', 'prepare', 'preview', 'device'];
+  const ALL = [...RAIL, 'preferences'];
+  const showHooks = {};
+  let current = 'prepare';
+  function showWorkspace(name, detail) {
+    if (!ALL.includes(name)) name = 'prepare';
+    Kit.closePop();
+    current = name;
+    for (const key of ALL) {
+      const on = key === name;
+      const tab = $(`tab-${key}`);
+      if (tab) { tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; if (on) tab.dataset.g = 'tabon'; else delete tab.dataset.g; }
+      $(`ws-${key}`).hidden = !on;
+    }
+    $('btn-settings').setAttribute('aria-pressed', String(name === 'preferences'));
+    if (name === 'preview') document.body.dataset.scheme = 'preview'; else delete document.body.dataset.scheme;
+    for (const fn of showHooks[name] || []) fn(detail);
+    if (prefs.startOn === 'last' && RAIL.includes(name) && prefs.lastWorkspace !== name) api.prefs.set('lastWorkspace', name).then(take);
+  }
+  for (const key of RAIL) $(`tab-${key}`).addEventListener('click', () => showWorkspace(key));
+  document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const at = Math.max(0, RAIL.indexOf(current));
+    const next = RAIL[(at + step + RAIL.length) % RAIL.length];
+    showWorkspace(next); $(`tab-${next}`).focus();
+  });
+  $('btn-settings').addEventListener('click', () => showWorkspace('preferences'));
+
+  // ---------- Commands and the palette ----------
+  const commands = [];
+  function addCommand(c) { commands.push(c); }
+  async function openPalette() {
+    Kit.closePop();
+    if (document.querySelector('.g-palette-box')) return;
+    const items = commands.filter((c) => !c.when || c.when()).map((c) => ({ label: typeof c.label === 'function' ? c.label() : c.label, key: c.key, run: c.run }));
+    const picked = await Kit.dialog({ title: 'Search or run a command', dismissValue: null, body: (done, box) => {
+      box.classList.add('g-palette-box');
+      const list = Kit.choiceList({ label: 'commands', role: 'menu', items, onPick: (it) => done(it) });
+      list.search.input.setAttribute('data-autofocus', '');
+      list.search.input.placeholder = 'Type to filter the commands';
+      return list.el;
+    }, actions: [] });
+    if (picked && picked.run) picked.run();
+  }
+  $('btn-palette').addEventListener('click', openPalette);
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openPalette(); }
+    else if (e.ctrlKey && !e.shiftKey && e.key === ',') { e.preventDefault(); showWorkspace('preferences'); }
+  });
+
+  for (const [key, label] of [['home', 'Home'], ['prepare', 'Prepare'], ['preview', 'Preview'], ['device', 'Device']]) {
+    addCommand({ label: `Go to ${label}`, run: () => showWorkspace(key) });
+  }
+  addCommand({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
+  for (const c of Prefs.CATEGORIES) addCommand({ label: `Preferences: ${c.label}`, run: () => showWorkspace('preferences', { category: c.id }) });
+  for (const row of [Prefs.rowFor('theme'), Prefs.rowFor('accent'), Prefs.rowFor('glass'), Prefs.rowFor('motion'), Prefs.rowFor('scale')]) {
+    for (const o of row.options) addCommand({ label: `${row.label}: ${o.label}`, when: () => prefs[row.key] !== o.value, run: () => setPref(row.key, o.value) });
+  }
+  addCommand({ label: 'Minimize the window', run: () => api.minimize() });
+  addCommand({ label: 'Maximize or restore the window', run: () => api.toggleMaximize() });
+
+  // ---------- Accessibility menu ----------
+  const SCALES = Prefs.rowFor('scale').options.map((o) => o.value);
+  function popAt(button, label, items) {
+    const list = Kit.choiceList({ label, role: 'menu', items, onPick: (it) => { Kit.closePop(); it.run && it.run(); } });
+    const rect = button.getBoundingClientRect();
+    Kit.showPop(list.el, { rect, width: 340, owner: button });
+    list.search.focus();
+  }
+  $('btn-a11y').addEventListener('click', () => {
+    const at = SCALES.indexOf(prefs.scale);
+    popAt($('btn-a11y'), 'accessibility choices', [
+      { label: prefs.motion === 'full' ? 'Reduce motion' : 'Turn motion back on', run: () => setPref('motion', prefs.motion === 'full' ? 'reduced' : 'full') },
+      { label: 'Make the interface larger', disabled: at >= SCALES.length - 1, run: () => setPref('scale', SCALES[at + 1]) },
+      { label: 'Make the interface smaller', disabled: at <= 0, run: () => setPref('scale', SCALES[at - 1]) },
+      { label: prefs.glass === 'off' ? 'Turn glass back on' : 'Use solid panels, no blur', run: () => setPref('glass', prefs.glass === 'off' ? 'full' : 'off') },
+      { label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => setPref('theme', document.body.dataset.theme === 'dark' ? 'light' : 'dark') },
+      { sep: true },
+      { label: 'Open appearance preferences', run: () => showWorkspace('preferences', { category: 'appearance' }) },
+    ]);
+  });
+
+  // ---------- Notices: every toast is kept in a list behind the bell ----------
+  const notices = [];
+  let unseen = 0;
+  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  Kit.onToast((n) => {
+    notices.unshift(n);
+    if (notices.length > 200) notices.pop();
+    if (n.tone === 'danger') { unseen += 1; $('notice-count').textContent = String(Math.min(unseen, 99)); $('notice-count').hidden = false; }
+  });
+  $('btn-notices').addEventListener('click', () => {
+    unseen = 0; $('notice-count').hidden = true;
+    const items = notices.length
+      ? notices.map((n) => ({ label: `${clock(n.at)}  ${n.text}`, danger: n.tone === 'danger' }))
+      : [{ label: 'No notices yet.', disabled: true }];
+    popAt($('btn-notices'), 'notices', items);
+  });
+
+  // ---------- Right-click menu ----------
+  async function toggleLock(node) {
+    const set = new Set(prefs.locked);
+    if (set.has(node.id)) set.delete(node.id); else set.add(node.id);
+    await setPref('locked', [...set]);
+    Kit.toast(set.has(node.id) ? `${node.dataset.lockable} locked. Right-click it to unlock.` : `${node.dataset.lockable} unlocked.`);
+  }
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('canvas, .g-pop, .g-dialog')) return;   // the 3D view pans with the right button
+    e.preventDefault();
+    const lockable = e.target.closest('[data-lockable][id]');
+    const items = [{ label: 'Search or run a command', key: 'Ctrl+Shift+F', run: openPalette }];
+    for (const c of commands) if (c.context && (!c.when || c.when())) items.push({ label: typeof c.label === 'function' ? c.label() : c.label, key: c.key, run: c.run });
+    items.push({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
+    items.push({ sep: true });
+    items.push({ label: 'Edit appearance', run: () => showWorkspace('preferences', { category: 'appearance' }) });
+    items.push(lockable
+      ? { label: lockable.hasAttribute('data-locked') ? 'Unlock this element' : 'Lock this element', run: () => toggleLock(lockable) }
+      : { label: 'Lock this element', disabled: true });
+    Kit.menu(e.clientX, e.clientY, items, { label: 'actions' });
+  });
+
+  // ---------- Shared with the other scripts ----------
+  const ui = window.bsgUi = {
+    toast: Kit.toast,
+    showWorkspace,
+    current: () => current,
+    onShow: (name, fn) => { (showHooks[name] = showHooks[name] || []).push(fn); },
+    prefs: () => prefs,
+    prefState: () => prefState,
+    setPref,
+    takePrefs: take,
+    onPrefs: (fn) => prefListeners.push(fn),
+    addCommand,
+    openPalette,
+    gcodePath: () => null,
+  };
+
+  ui.ready = api.prefs.get().then((r) => {
+    take(r);
+    const start = prefs.startOn === 'last' ? prefs.lastWorkspace : prefs.startOn;
+    showWorkspace(RAIL.includes(start) ? start : 'home');
+    document.body.classList.add('is-ready');
+    if (prefState.damaged) damagedNotice();
+    return prefs;
+  });
+
+  // The saved settings could not be read: say so, and offer the way back that exists.
+  function damagedNotice() {
+    const text = 'The saved settings could not be read, so the defaults are in use. The unreadable file was kept beside them.';
+    if (prefState.hasBackup) {
+      Kit.toast(text, { tone: 'warn', ms: 0, action: { label: 'Restore the backup', run: async () => {
+        const r = take(await api.prefs.restoreBackup());
+        Kit.toast(r && r.ok ? 'Settings restored from the backup.' : (r && r.error) || 'The backup could not be read.', { error: !(r && r.ok) });
+      } } });
+    } else {
+      Kit.toast(text, { tone: 'warn', ms: 0, action: { label: 'Keep the defaults', run: async () => { take(await api.prefs.acknowledgeDamage()); } } });
+    }
+  }
+
+  Kit.enhance(document);
+})();

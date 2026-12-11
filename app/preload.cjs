@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('bsg', {
   engineVersion: () => ipcRenderer.invoke('engine:version'),
@@ -39,6 +39,24 @@ contextBridge.exposeInMainWorld('bsg', {
     onAccount: (fn) => ipcRenderer.on('cloud:account', (_e, m) => fn(m)),
     onError: (fn) => ipcRenderer.on('cloud:error', (_e, m) => fn(m)),
   },
+  prefs: {
+    get: () => ipcRenderer.invoke('prefs:get'),
+    set: (key, value) => ipcRenderer.invoke('prefs:set', key, value),
+    reset: (keys) => ipcRenderer.invoke('prefs:reset', keys),
+    restoreBackup: () => ipcRenderer.invoke('prefs:restore-backup'),
+    acknowledgeDamage: () => ipcRenderer.invoke('prefs:acknowledge-damage'),
+  },
+  recents: {
+    list: () => ipcRenderer.invoke('recents:list'),
+    add: (p) => ipcRenderer.invoke('recents:add', p),
+    pin: (p, on) => ipcRenderer.invoke('recents:pin', p, on),
+    remove: (p) => ipcRenderer.invoke('recents:remove', p),
+    clear: () => ipcRenderer.invoke('recents:clear'),
+    open: (p) => ipcRenderer.invoke('recents:open', p),
+  },
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  // Interface size: the whole page is scaled, between 75% and 200%.
+  setZoom: (factor) => { const f = Number(factor); if (Number.isFinite(f)) webFrame.setZoomFactor(Math.min(2, Math.max(0.75, f))); },
   minimize: () => ipcRenderer.send('window:minimize'),
   toggleMaximize: () => ipcRenderer.send('window:toggle-maximize'),
   close: () => ipcRenderer.send('window:close'),

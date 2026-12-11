@@ -10,6 +10,7 @@ const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
+const { registerShellIpc } = require('./shell-ipc.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -47,7 +48,7 @@ function createWindow() {
     minWidth: 980,
     minHeight: 640,
     frame: false,
-    backgroundColor: '#f4f6f2',
+    backgroundColor: '#090b11',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -113,6 +114,7 @@ function registerIpc() {
 
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
+  registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT } });
 
   ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
 

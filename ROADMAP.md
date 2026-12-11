@@ -20,8 +20,19 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [x] Preview workspace, layer by layer
 - [x] Device workspace (LAN printers and Bambu account)
 - [x] Settings: theme, glass, motion, plugin download, region
+- [x] Glass window: title bar with the command search, accessibility, notices and Preferences, and the workspaces in a rail on the left
+- [x] Home: quick starts, recent files (search, All, Pinned, This week, pin and remove), printers, account and build cards
+- [x] Preferences: nine categories, a search across all rows, a help line and a "where this value comes from" line on every row, "Use the default", restore from the backup, reset with two keys
+- [x] Settings saved safely: atomic writes, a backup of the last good file, a damaged file set aside and reported (`app/tests/store.test.cjs`)
+- [x] House dropdown and house search (filter, regex builder, "N of M shown") on every dropdown and search field; `app/tests/ui-static.test.cjs` fails on a plain one
+- [x] Right-click menu with a filter, ending with "Edit appearance" and "Lock this element"
+- [x] Two-key confirmation for removing a printer, stopping a print and resetting settings
+- [x] Dark and light themes, four accent colours, glass strength, reduced motion, interface size, compact lists
+- [ ] First start beyond the terms: region, printers owned, plug-in or LAN only (drawn, not built)
+- [ ] Problems screen and the damaged-settings alarm (today a notice at start says the settings could not be read and offers the backup or the defaults; the screen and the alarm are drawn, not built)
+- [ ] Project screen for `.3mf` files (drawn, not built)
 - [x] First-start terms dialog
-- [ ] Fresh screenshots of Prepare and Preview for the README
+- [x] Fresh screenshots of Prepare and Preview for the README (`npm run shots` retakes every picture in `docs/screenshots` from the running app)
 - [x] "Ink Dispenser" for the AMS and "Ink" for filament everywhere in the interface. `app/tests/wording.test.cjs` fails if either old word shows up in interface text; setting keys and code identifiers keep their real names
 - [ ] Screens and required features drawn in `design/screen-map` built (designs only so far; stages in `docs/move-map.md`)
 - [ ] Melody list in Send print and the Melody creator dialog (in the source fork only so far; drawn as `Melodies` and `MelodyCreator` in `design/screen-map/screens`, not built)

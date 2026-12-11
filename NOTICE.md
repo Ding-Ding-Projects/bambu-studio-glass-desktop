@@ -7,3 +7,10 @@ Bambu Studio is copyright Bambu Lab and is licensed under the GNU Affero General
 This project is distributed under the same license, the GNU Affero General Public License, version 3 (see `LICENSE`). The interface styling builds on the Bambu Studio Glass design kit made for the fork.
 
 This project is independent. It is not affiliated with, authorized by, or endorsed by Bambu Lab.
+
+## Fonts
+
+The app bundles two typefaces in `app/ui/fonts/`, each under the SIL Open Font License, version 1.1, with its licence text beside it:
+
+- Inter, copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- Manrope, copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)

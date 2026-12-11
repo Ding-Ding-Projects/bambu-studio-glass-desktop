@@ -1,4 +1,4 @@
-// First-start terms, the Bambu network plugin's background download, and the account card.
+// The terms for Bambu Lab services, the network plug-in's background download, and the account card.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function () {
   'use strict';
@@ -6,15 +6,20 @@
   const api = window.bsg.cloud;
   const ui = window.bsgUi;
   let st = null;
+  const listeners = [];
 
-  const PLUGIN_TEXT = { idle: 'Not downloaded.', checking: 'Checking Bambu Lab for the network plugin.', downloading: 'Downloading the network plugin in the background.', verifying: 'Checking the plugin.', ready: 'Network plugin ready.', error: 'The network plugin could not be installed.' };
+  const PLUGIN_TEXT = { idle: 'Not downloaded.', checking: 'Checking Bambu Lab for the network plug-in.', downloading: 'Downloading the network plug-in in the background.', verifying: 'Checking the plug-in.', ready: 'Network plug-in ready.', error: 'The network plug-in could not be installed.' };
+
+  function pluginText() {
+    if (!st) return 'Checking.';
+    const p = st.plugin || {};
+    if (!st.termsAccepted) return 'Off until the terms are accepted.';
+    return `${p.version ? 'Version ' + p.version + '. ' : ''}${PLUGIN_TEXT[p.state] || ''}${p.error ? ' ' + p.error : ''}`.trim();
+  }
 
   function render() {
     if (!st) return;
     const p = st.plugin || {};
-    $('set-autoplugin').checked = st.autoPlugin;
-    $('set-region').value = st.region;
-    $('plugin-info').textContent = `Bambu network plugin: ${p.version ? 'version ' + p.version + '. ' : ''}${PLUGIN_TEXT[p.state] || ''}${p.error ? ' ' + p.error : ''}`;
     const btn = $('btn-cloud');
     if (!st.termsAccepted) {
       $('cloud-state').textContent = 'Bambu Lab services are off. Agree to the terms to use your Bambu account.';
@@ -30,19 +35,33 @@
       btn.textContent = 'Try again'; btn.disabled = false; btn.dataset.action = 'download';
     } else if (!st.autoPlugin && !p.version) {
       $('cloud-state').textContent = 'Automatic download is off.';
-      btn.textContent = 'Download plugin'; btn.disabled = false; btn.dataset.action = 'download';
+      btn.textContent = 'Download plug-in'; btn.disabled = false; btn.dataset.action = 'download';
     } else {
       $('cloud-state').textContent = PLUGIN_TEXT[p.state] || PLUGIN_TEXT.checking;
       btn.textContent = 'Sign in'; btn.disabled = true; btn.dataset.action = '';
     }
+    for (const fn of listeners) fn(st);
   }
 
-  function showTerms(on) { $('terms').hidden = !on; if (on) $('terms-accept').focus(); }
+  let before = null;
+  function showTerms(on) {
+    if (on) before = document.activeElement;
+    $('terms').hidden = !on;
+    if (on) $('terms-accept').focus(); else if (before && before.focus) before.focus();
+  }
+  const reload = async () => { st = await api.state(); render(); return st; };
 
-  $('terms-accept').addEventListener('click', async () => { await api.acceptTerms(); showTerms(false); st = await api.state(); render(); });
-  $('terms-decline').addEventListener('click', async () => { await api.declineTerms(); showTerms(false); st = await api.state(); render(); });
-  $('set-autoplugin').addEventListener('change', async (e) => { await api.setAuto(e.target.checked); st = await api.state(); render(); });
-  $('set-region').addEventListener('change', async (e) => { await api.setRegion(e.target.value); st = await api.state(); render(); ui.toast('The region applies the next time the plugin starts.'); });
+  $('terms-accept').addEventListener('click', async () => { await api.acceptTerms(); showTerms(false); await reload(); });
+  $('terms-decline').addEventListener('click', async () => { await api.declineTerms(); showTerms(false); await reload(); });
+  $('terms').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && st && (st.termsAccepted || st.termsDeclined)) showTerms(false);
+    if (e.key === 'Tab') {
+      const f = [...$('terms').querySelectorAll('a[href], button')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   $('btn-cloud').addEventListener('click', async () => {
     const a = $('btn-cloud').dataset.action;
@@ -57,11 +76,21 @@
     if (st) st.plugin = p;
     render();
     // Non-blocking notices only; nothing here waits for a click.
-    if (p.state === 'ready' && p.justInstalled && (!was || was.state !== 'ready')) ui.toast(`Bambu network plugin ${p.version} installed.`);
-    if (p.state === 'error' && (!was || was.state !== 'error')) ui.toast(`Bambu network plugin: ${p.error}`, { error: true, ms: 9000 });
+    if (p.state === 'ready' && p.justInstalled && (!was || was.state !== 'ready')) ui.toast(`Bambu network plug-in ${p.version} installed.`);
+    if (p.state === 'error' && (!was || was.state !== 'error')) ui.toast(`Bambu network plug-in: ${p.error}`, { error: true, ms: 9000 });
   });
   api.onAccount((a) => { if (st) st.account = a; render(); });
   api.onError((m) => ui.toast(m, { error: true }));
 
-  api.state().then((s) => { st = s; render(); if (!s.termsAccepted && !s.termsDeclined) showTerms(true); });
+  // Shared with Preferences and Home.
+  ui.cloud = {
+    state: () => st,
+    pluginText,
+    showTerms: () => showTerms(true),
+    onChange: (fn) => listeners.push(fn),
+    setAuto: async (on) => { await api.setAuto(on); await reload(); },
+    setRegion: async (region) => { await api.setRegion(region); await reload(); ui.toast('The region applies the next time the plug-in starts.'); },
+  };
+
+  reload().then((s) => { if (!s.termsAccepted && !s.termsDeclined) showTerms(true); });
 })();

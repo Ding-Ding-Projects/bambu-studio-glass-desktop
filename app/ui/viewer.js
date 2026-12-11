@@ -125,7 +125,7 @@
       });
       c.addEventListener('pointerup', () => { drag = null; });
       c.addEventListener('contextmenu', (e) => e.preventDefault());
-      c.addEventListener('wheel', (e) => { e.preventDefault(); this.dist = Math.min(this.bed * 6, Math.max(10, this.dist * Math.exp(e.deltaY * 0.001))); this.draw(); }, { passive: false });
+      c.addEventListener('wheel', (e) => { e.preventDefault(); this.dist = Math.min(this.bed * 6, Math.max(10, this.dist * Math.exp(e.deltaY * 0.001 * (this.zoomSign || 1)))); this.draw(); }, { passive: false });
     }
 
     draw() {
@@ -147,8 +147,8 @@
       gl.useProgram(this.prog);
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
       const dark = document.body.dataset.theme === 'dark';
-      this.drawItem(this.plate, gl.TRIANGLES, dark ? [0.16, 0.18, 0.17] : [0.86, 0.88, 0.86], 0);
-      this.drawItem(this.bedLines, gl.LINES, dark ? [0.3, 0.33, 0.31] : [0.7, 0.73, 0.71], 0);
+      this.drawItem(this.plate, gl.TRIANGLES, dark ? [0.105, 0.118, 0.161] : [0.875, 0.89, 0.925], 0);
+      this.drawItem(this.bedLines, gl.LINES, dark ? [0.25, 0.28, 0.37] : [0.72, 0.745, 0.8], 0);
       if (this.model) this.drawItem(this.model, gl.TRIANGLES, this.modelColor, 1);
     }
 

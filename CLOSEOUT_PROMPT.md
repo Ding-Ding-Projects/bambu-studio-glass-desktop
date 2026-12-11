@@ -25,6 +25,12 @@ Done in this round:
 - docs/move-map.md also covers how slicing works (today and planned) and the source fork's
   print melodies, which are drawn (Melodies, MelodyCreator boards) but not built here.
 
+- Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
+  files), Preferences (nine categories, search, defaults, backup), house dropdowns and search
+  with a regex builder, right-click menu, two-key confirmation, dark and light themes.
+  npm run shots in app/ retakes docs/screenshots from the running app. Not built: first-start
+  steps after the terms, Problems screen, Project screen.
+
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
 

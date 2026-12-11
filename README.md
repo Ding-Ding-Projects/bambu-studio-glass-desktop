@@ -2,9 +2,15 @@
 
 A port of Bambu Studio to a Windows desktop app with a glass HTML interface and a C++ engine.
 
-![Device tab](docs/screenshots/device.png)
+![Prepare, with a model on the plate](docs/screenshots/prepare.png)
 
-- **Interface (`app/`):** HTML and CSS in an Electron window, styled with the Bambu Studio Glass design kit (Material Design 3 with glass surfaces). Prepare shows the model on the plate, Preview shows the sliced G-code layer by layer, and Device talks to your printers.
+| Home | Preview | Device | Preferences |
+| --- | --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Preview](docs/screenshots/preview.png) | ![Device](docs/screenshots/device.png) | ![Preferences](docs/screenshots/preferences.png) |
+
+More pictures, all taken from the running app by `npm run shots`, are in [docs/screenshots](docs/screenshots).
+
+- **Interface (`app/`):** HTML and CSS in an Electron window, styled with the Bambu Studio Glass design kit (Material Design 3 with glass surfaces). Home lists recent files and printers, Prepare shows the model on the plate, Preview shows the sliced G-code layer by layer, Device talks to your printers, and Preferences holds every setting with a search. [More](docs/interface/README.md)
 - **Engine (`engine/`):** a C++17 program with no outside dependencies. It reads STL and OBJ, slices into layers, writes G-code (walls only for now) and reads G-code back for the preview.
 - **Printers on your network:** live status, pause, resume, stop, light, and sending a file to print, over the printer's own LAN protocol. [More](docs/printers/README.md)
 - **Bambu account:** sign-in and cloud features through Bambu Lab's official network plugin, which the app downloads from Bambu Lab after you agree to the terms on first start. The app sends no usage statistics. [More](docs/bambu-account/README.md)

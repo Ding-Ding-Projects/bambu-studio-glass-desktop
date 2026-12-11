@@ -1,0 +1,145 @@
+// The preference list: every row the Preferences screen shows, its default and where that
+// default comes from. The window uses it to draw the rows; the main process uses it to check
+// every value before it is saved.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BsgPrefs = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const choice = (value, label) => ({ value, label });
+
+  // source: where the default comes from. store: 'prefs' (this app's own file) or 'cloud'
+  // (the Bambu account settings, kept by the account code).
+  const CATEGORIES = [
+    { id: 'general', label: 'General', icon: 'gear', rows: [
+      { key: 'startOn', label: 'Open on', help: 'The screen shown when the app starts.', type: 'choice', default: 'home',
+        options: [choice('home', 'Home'), choice('prepare', 'Prepare'), choice('last', 'The screen used last')] },
+      { key: 'restoreBackup', label: 'Restore settings from the backup', help: 'Puts back the settings as they were before the last change was saved.', type: 'action', action: 'restoreBackup', button: 'Restore' },
+      { key: 'resetAll', label: 'Reset every setting', help: 'Puts every row on this screen back to its default. Printers and projects are not touched.', type: 'action', action: 'resetAll', button: 'Reset', danger: true },
+    ] },
+    { id: 'appearance', label: 'Appearance', icon: 'palette', rows: [
+      { key: 'theme', label: 'Theme', help: 'Light, dark, or the same as the system.', type: 'choice', default: 'system',
+        options: [choice('system', 'Same as the system'), choice('light', 'Light'), choice('dark', 'Dark')] },
+      { key: 'accent', label: 'Accent colour', help: 'The colour of buttons, highlights and the background glow.', type: 'choice', default: 'green',
+        options: [choice('green', 'Green'), choice('violet', 'Violet'), choice('teal', 'Teal'), choice('red', 'Red')] },
+      { key: 'glass', label: 'Glass strength', help: 'How much the panels blur what is behind them. Solid turns the blur off.', type: 'choice', default: 'full',
+        options: [choice('full', 'Full'), choice('soft', 'Soft'), choice('off', 'Solid, no blur')] },
+      { key: 'motion', label: 'Motion', help: 'Reduced stops the entrance, glow and background animations.', type: 'choice', default: 'full',
+        options: [choice('full', 'Full'), choice('reduced', 'Reduced')] },
+      { key: 'scale', label: 'Interface size', help: 'Makes every text and control larger or smaller.', type: 'choice', default: '100',
+        options: [choice('90', '90%'), choice('100', '100%'), choice('110', '110%'), choice('125', '125%'), choice('150', '150%')] },
+      { key: 'compact', label: 'Compact lists', help: 'Tighter spacing in side panels and lists.', type: 'switch', default: false },
+    ] },
+    { id: 'region', label: 'Language and region', icon: 'globe', rows: [
+      { key: 'language', label: 'Language', help: 'English is the only language in this build.', type: 'info', value: 'English' },
+      { key: 'cloud.region', label: 'Bambu Lab region', help: 'Which Bambu Lab servers the network plug-in talks to. Applies the next time the plug-in starts.', type: 'choice', default: 'US', store: 'cloud',
+        options: [choice('US', 'Global'), choice('CN', 'China mainland')] },
+    ] },
+    { id: 'files', label: 'Projects and files', icon: 'folder', rows: [
+      { key: 'recentsKeep', label: 'Recent files to keep', help: 'How many files the Home screen remembers.', type: 'number', default: 12, min: 0, max: 50, step: 1 },
+      { key: 'previewAfterSlice', label: 'Show Preview after slicing', help: 'Switch to the Preview screen when a slice finishes.', type: 'switch', default: true },
+      { key: 'clearRecents', label: 'Clear the recent files list', help: 'Removes the list only. The files stay where they are.', type: 'action', action: 'clearRecents', button: 'Clear' },
+    ] },
+    { id: 'view', label: '3D view', icon: 'cube', rows: [
+      { key: 'travelDefault', label: 'Show travel moves in Preview', help: 'Whether new previews start with travel moves drawn.', type: 'switch', default: false },
+      { key: 'invertZoom', label: 'Invert the zoom direction', help: 'Scrolling up zooms out instead of in.', type: 'switch', default: false },
+    ] },
+    { id: 'printing', label: 'Printing defaults', icon: 'printer', rows: [
+      { key: 'bed', label: 'Bed size', help: 'The plate drawn in Prepare when the app starts.', type: 'choice', default: '256', source: 'printer',
+        options: [choice('256', '256 x 256 mm (X1, P1, A1)'), choice('180', '180 x 180 mm (A1 mini)'), choice('350', '350 x 320 mm (H2D, uses 350)')] },
+      { key: 'nozzle', label: 'Nozzle', help: 'The nozzle diameter used for slicing.', type: 'choice', default: '0.4', source: 'printer',
+        options: [choice('0.2', '0.2 mm'), choice('0.4', '0.4 mm'), choice('0.6', '0.6 mm'), choice('0.8', '0.8 mm')] },
+      { key: 'layerHeight', label: 'Layer height', help: 'The layer height picked when the app starts.', type: 'choice', default: '0.2', source: 'printer',
+        options: [choice('0.08', '0.08 mm'), choice('0.12', '0.12 mm'), choice('0.16', '0.16 mm'), choice('0.2', '0.20 mm'), choice('0.28', '0.28 mm')] },
+      { key: 'firstLayer', label: 'First layer height', help: 'In millimetres.', type: 'number', default: 0.2, min: 0.04, max: 1, step: 0.01, source: 'printer' },
+      { key: 'speed', label: 'Print speed', help: 'In millimetres per second.', type: 'number', default: 60, min: 5, max: 1000, step: 5, source: 'printer' },
+      { key: 'nozzleTemp', label: 'Nozzle temperature', help: 'In degrees Celsius.', type: 'number', default: 220, min: 0, max: 350, step: 5, source: 'printer' },
+      { key: 'bedTemp', label: 'Bed temperature', help: 'In degrees Celsius.', type: 'number', default: 55, min: 0, max: 130, step: 5, source: 'printer' },
+    ] },
+    { id: 'network', label: 'Network and account', icon: 'cloud', rows: [
+      { key: 'cloud.autoPlugin', label: 'Download the Bambu network plug-in automatically', help: 'Only after the terms are accepted. The plug-in is closed source and comes from Bambu Lab.', type: 'switch', default: true, store: 'cloud' },
+      { key: 'pluginInfo', label: 'Bambu network plug-in', help: 'The version on this computer and what it is doing now.', type: 'info', live: 'plugin' },
+      { key: 'reviewTerms', label: 'Terms for Bambu Lab services', help: 'Read the terms again and change your answer.', type: 'action', action: 'reviewTerms', button: 'Review' },
+      { key: 'forgetPrinters', label: 'Remove all saved printers and access codes', help: 'Every printer added on the local network is removed from this computer.', type: 'action', action: 'forgetPrinters', button: 'Remove all', danger: true },
+    ] },
+    { id: 'privacy', label: 'Privacy', icon: 'shield', rows: [
+      { key: 'privacyNote', label: 'Usage statistics', help: 'This app sends no usage statistics and has no tracking. The Bambu network plug-in is closed source, so what it does inside cannot be checked.', type: 'info', value: 'Never sent' },
+    ] },
+    { id: 'developer', label: 'Developer', icon: 'code', rows: [
+      { key: 'engineInfo', label: 'Slicing engine', help: 'The engine program this window talks to.', type: 'info', live: 'engine' },
+      { key: 'dataFolder', label: 'Settings folder', help: 'Where settings, printers and the plug-in are kept on this computer.', type: 'info', live: 'folder' },
+      { key: 'appVersion', label: 'App version', help: 'The version of this build.', type: 'info', live: 'version' },
+    ] },
+  ];
+
+  // Kept in the same file but never shown as rows.
+  const HIDDEN = {
+    firstStartDone: { default: false, check: (v) => typeof v === 'boolean' },
+    lastWorkspace: { default: 'home', check: (v) => typeof v === 'string' && /^[a-z]{2,20}$/.test(v) },
+    locked: { default: [], check: (v) => Array.isArray(v) && v.length <= 200 && v.every((s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(s)) },
+    chosenAtFirstStart: { default: [], check: (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === 'string' && s.length <= 40) },
+  };
+
+  const allRows = () => CATEGORIES.flatMap((c) => c.rows.map((r) => ({ ...r, category: c.id })));
+  const savedRows = () => allRows().filter((r) => r.default !== undefined && r.store !== 'cloud');
+  const rowFor = (key) => allRows().find((r) => r.key === key) || null;
+
+  function defaults() {
+    const out = {};
+    for (const r of savedRows()) out[r.key] = r.default;
+    for (const [k, h] of Object.entries(HIDDEN)) out[k] = Array.isArray(h.default) ? [] : h.default;
+    return out;
+  }
+
+  // Returns { ok, value } with the value in its stored form, or { ok: false, error }.
+  function validate(key, value) {
+    if (HIDDEN[key]) return HIDDEN[key].check(value) ? { ok: true, value } : { ok: false, error: `That value does not fit ${key}.` };
+    const row = rowFor(key);
+    if (!row || row.default === undefined) return { ok: false, error: `There is no setting called ${key}.` };
+    if (row.type === 'switch') return typeof value === 'boolean' ? { ok: true, value } : { ok: false, error: `${row.label} is on or off.` };
+    if (row.type === 'choice') {
+      const v = String(value);
+      return row.options.some((o) => o.value === v) ? { ok: true, value: v } : { ok: false, error: `${row.label} does not have that choice.` };
+    }
+    if (row.type === 'number') {
+      const n = typeof value === 'number' ? value : Number(String(value).trim());
+      if (String(value).trim() === '' || !Number.isFinite(n)) return { ok: false, error: `${row.label} needs a number.` };
+      if (n < row.min || n > row.max) return { ok: false, error: `${row.label} goes from ${row.min} to ${row.max}.` };
+      return { ok: true, value: n };
+    }
+    return { ok: false, error: `${row.label} cannot be saved.` };
+  }
+
+  // Keeps only known keys with valid values; everything else falls back to its default.
+  function sanitize(input) {
+    const out = defaults();
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+    for (const key of Object.keys(out)) {
+      if (!(key in input)) continue;
+      const r = validate(key, input[key]);
+      if (r.ok) out[key] = r.value;
+    }
+    return out;
+  }
+
+  function show(row, value) {
+    if (row.type === 'switch') return value ? 'On' : 'Off';
+    if (row.type === 'choice') { const o = row.options.find((x) => x.value === String(value)); return o ? o.label : String(value); }
+    return String(value);
+  }
+
+  // The line under each row that says where its value comes from.
+  function provenance(row, value, chosenAtFirstStart) {
+    if (row.default === undefined) return '';
+    const base = row.source === 'printer' ? 'Default from the printer profile' : 'Default from the installer';
+    const same = row.type === 'number' ? Number(value) === Number(row.default) : String(value) === String(row.default);
+    if ((chosenAtFirstStart || []).includes(row.key)) return same ? 'Chosen by you during first start' : `Chosen by you during first start. Default was ${show(row, row.default)}.`;
+    return same ? base : `Changed by you. Default was ${show(row, row.default)}.`;
+  }
+
+  const GLASS_BLUR = { full: '26px', soft: '12px', off: '0px' };
+
+  return { CATEGORIES, HIDDEN, allRows, savedRows, rowFor, defaults, validate, sanitize, show, provenance, GLASS_BLUR };
+});
