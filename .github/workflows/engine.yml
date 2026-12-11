@@ -1,0 +1,43 @@
+name: Engine
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Engine on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Collect the engine
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe out/; else cp build/bsg-engine out/; fi
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bsg-engine-${{ runner.os }}
+          path: out/
+          if-no-files-found: error
