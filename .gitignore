@@ -1,0 +1,6 @@
+build/
+node_modules/
+dist/
+app/resources/engine/
+*.log
+.DS_Store
