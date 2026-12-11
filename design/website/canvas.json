@@ -1,0 +1,253 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T23:30:00Z"
+ },
+ "title": "Bambu Studio Glass website",
+ "launch": {
+  "view": "canvas",
+  "page": "home"
+ },
+ "pages": [
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "pages",
+   "name": "Screens, roadmap and move map"
+  },
+  {
+   "id": "docs",
+   "name": "Docs and download"
+  },
+  {
+   "id": "settings",
+   "name": "Settings and search"
+  },
+  {
+   "id": "problems",
+   "name": "Problem states"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Home",
+   "page": "home",
+   "is_interactive": true
+  },
+  "SiteHomePhone.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Website: Home on a phone",
+   "page": "home",
+   "is_interactive": true
+  },
+  "SiteScreens.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Screens",
+   "page": "pages",
+   "is_interactive": true
+  },
+  "SiteRoadmap.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Roadmap",
+   "page": "pages",
+   "is_interactive": true
+  },
+  "SiteMoveMap.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Move map",
+   "page": "pages",
+   "is_interactive": true
+  },
+  "SiteDocs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Docs",
+   "page": "docs",
+   "is_interactive": true
+  },
+  "SiteDownload.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Download",
+   "page": "docs",
+   "is_interactive": true
+  },
+  "SiteSettings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Settings",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "SitePalette.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Search",
+   "page": "settings",
+   "is_interactive": true
+  },
+  "SiteNotFound.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Page not found",
+   "page": "problems",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "SiteHomePhone.dc.html",
+  "SiteScreens.dc.html",
+  "SiteRoadmap.dc.html",
+  "SiteMoveMap.dc.html",
+  "SiteDocs.dc.html",
+  "SiteDownload.dc.html",
+  "SiteSettings.dc.html",
+  "SitePalette.dc.html",
+  "SiteNotFound.dc.html"
+ ],
+ "notes": {
+  "t_home": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Home",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "home"
+  },
+  "s_Main": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "home",
+   "fill": "green",
+   "text": "The first page of the project website: what the app is, a real capture of it, the four parts with their honest state, and where the roadmap and the move stand. The download button shows only when the newest release passes its checks, and is absent otherwise; use the Design preview switch to see both states. The roadmap count is read from ROADMAP.md.\nMotion, dramatic: the headline shimmers, the capture floats under a scan line, the main button glows with a moving sheen, tiles rise in a stagger, the roadmap bar grows and flows, stage 3 pulses, and the download button zooms in when a release is checked.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteHomePhone": {
+   "x": 2550,
+   "y": 0,
+   "w": 480,
+   "page": "home",
+   "fill": "green",
+   "text": "The same Home page at phone width: the side rail becomes a bottom bar with four tabs and a More button, the headline and the capture stack, and every target is at least 44 pixels. Press More to see the sheet with all seven sections.\nMotion, normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_pages": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Screens, roadmap and move map",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "pages"
+  },
+  "s_SiteScreens": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "pages",
+   "fill": "green",
+   "text": "A gallery of the real captures the repository holds, with its own search (regex builder beside it) and a surface dropdown that opens with a filter field. Press a capture to open it full size. Workspaces with no current capture get an honest gap card, never a drawing.\nMotion, dramatic: tiles rise in a stagger and lift on hover, and a pressed capture zooms in full size over a blurred scrim.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteRoadmap": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "pages",
+   "fill": "green",
+   "text": "The roadmap as a page: one card per section with its tally and bar, read from ROADMAP.md when the website is built. Try the search and the dropdown that shows everything, only built and checked items, or only what is not done. The board shows four items per section; the built page lists them all.\nMotion, normal: cards rise in a stagger and every bar grows from the left, the overall bar keeps flowing.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteMoveMap": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "pages",
+   "fill": "green",
+   "text": "The ten stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website.\nMotion, dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_docs": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Docs and download",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "docs"
+  },
+  "s_SiteDocs": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "docs",
+   "fill": "green",
+   "text": "The repository's five articles as pages of the website: a searchable list on the left (regex builder beside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next.\nMotion, normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteDownload": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "docs",
+   "fill": "green",
+   "text": "The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address.\nMotion, dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_settings": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Settings and search",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "settings"
+  },
+  "s_SiteSettings": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "settings",
+   "fill": "green",
+   "text": "The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only.\nMotion, normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SitePalette": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "settings",
+   "fill": "green",
+   "text": "Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits beside the field. Type in the field to filter the results.\nMotion, dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteNotFound": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "problems",
+   "fill": "green",
+   "text": "What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded.\nMotion, dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows.\nTweaks: accent colour, theme, motion on or off."
+  }
+ },
+ "designSystems": []
+}
