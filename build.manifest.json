@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "product": "Bambu Studio Glass",
+  "toolchainRoot": "%LOCALAPPDATA%\\BambuStudioGlass\\toolchain",
+  "tools": {
+    "node": {
+      "version": "22.12.0",
+      "url": "https://nodejs.org/dist/v22.12.0/node-v22.12.0-win-x64.zip",
+      "sha256": "2b8f2256382f97ad51e29ff71f702961af466c4616393f767455501e6aece9b8",
+      "root": "node-v22.12.0-win-x64",
+      "check": "node.exe",
+      "pathDirs": ["."]
+    },
+    "cmake": {
+      "version": "3.31.6",
+      "url": "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip",
+      "sha256": "d163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836",
+      "root": "cmake-3.31.6-windows-x86_64",
+      "check": "bin\\cmake.exe",
+      "pathDirs": ["bin"]
+    },
+    "gh": {
+      "version": "2.63.2",
+      "url": "https://github.com/cli/cli/releases/download/v2.63.2/gh_2.63.2_windows_amd64.zip",
+      "sha256": "da7eaeb29cd9251cc477402681efc72ac2283ced94e63a69c1e3bc9aca99eb9b",
+      "root": "",
+      "check": "bin\\gh.exe",
+      "pathDirs": ["bin"],
+      "installerOnly": true
+    }
+  },
+  "msvc": {
+    "detect": "vswhere -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+    "winget": "Microsoft.VisualStudio.2022.BuildTools",
+    "wingetOverride": "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended",
+    "chocolatey": ["visualstudio2022buildtools", "visualstudio2022-workload-vctools"],
+    "needsAdmin": true
+  },
+  "engine": {
+    "configure": ["-S", "engine", "-B", "build", "-A", "x64", "-DBUILD_TESTING=OFF"],
+    "build": ["--build", "build", "--config", "Release", "--parallel"],
+    "outputs": ["build\\Release\\bsg-engine.exe"],
+    "stageTo": "app\\resources\\engine"
+  },
+  "app": {
+    "dir": "app",
+    "install": ["ci", "--no-audit", "--no-fund"],
+    "packageScript": "dist:win-dir",
+    "runnable": "app\\dist\\win-unpacked\\Bambu Studio Glass.exe",
+    "asar": "app\\dist\\win-unpacked\\resources\\app.asar",
+    "installerScript": "dist:win-installer",
+    "installerDir": "app\\dist\\squirrel-windows",
+    "installerAssets": ["*Setup*.exe", "RELEASES", "*.nupkg"]
+  },
+  "release": {
+    "localTagPrefix": "local"
+  }
+}

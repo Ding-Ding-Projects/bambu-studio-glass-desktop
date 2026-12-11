@@ -1,0 +1,105 @@
+# Builds the Squirrel.Windows installer and publishes it as a normal GitHub release.
+# Usage: build-installer.bat [/s] [--no-publish]
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$ArgList = @())
+. (Join-Path $PSScriptRoot 'common.ps1')
+
+$opts = Get-BuildOptions $ArgList
+$m = Get-Manifest
+$publish = -not $opts.NoPublish
+
+Write-Phase 'Checking rights'
+if (Test-IsAdmin) { Write-Note 'Running as administrator.' }
+elseif (Test-Msvc) { Write-Note 'Not administrator, and none is needed.' }
+elseif ($opts.Silent) { Write-Note 'Silent mode and not administrator: no prompt.' }
+else { Invoke-ElevatedRelaunch 'build-installer.bat' $ArgList }
+
+Write-Phase 'Fetching dependencies'
+$fetchArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'download-dependencies.ps1'), '--installer')
+if ($opts.Silent) { $fetchArgs += '/s' }
+& powershell.exe @fetchArgs
+if ($LASTEXITCODE -ne 0) { Stop-Build 'Fetching dependencies failed' "download-dependencies exited with code $LASTEXITCODE" }
+Update-ProcessPath $m
+
+Write-Phase 'Checking the source and the release'
+$src = Get-SourceState
+Assert-CleanSource $src $false
+$appDir = Join-Path $script:RepoRoot $m.app.dir
+$version = (Get-Content -Raw (Join-Path $appDir 'package.json') | ConvertFrom-Json).version
+$short = $src.Commit.Substring(0, 7)
+$tag = "v$version-$($m.release.localTagPrefix).$short"
+if ($publish) {
+  if ($src.Kind -ne 'git') { Stop-Build 'Publishing needs a git checkout' 'Use --no-publish to only build the installer.' }
+  & gh auth status 2>$null | Out-Null
+  if ($LASTEXITCODE -ne 0) { Stop-Build 'GitHub CLI is not signed in' 'Run: gh auth login   then run build-installer.bat again. Nothing was built or published.' }
+  Push-Location $script:RepoRoot
+  try {
+    & git fetch --quiet origin
+    $default = ((& git symbolic-ref refs/remotes/origin/HEAD 2>$null) -replace '^refs/remotes/origin/', '').Trim()
+    if (-not $default) { $default = 'main' }
+    $remoteHead = (& git rev-parse "origin/$default").Trim()
+  } finally { Pop-Location }
+  if ($remoteHead -ne $src.Commit) { Stop-Build "HEAD is not the pushed $default" "HEAD $($src.Commit), origin/$default $remoteHead. Push first, then run again." }
+  & gh release view $tag 2>$null | Out-Null
+  if ($LASTEXITCODE -eq 0) { Stop-Build "Release $tag already exists" 'Make a new commit, or use --no-publish.' }
+  Write-Note "Will publish $tag from $($src.Commit)"
+} else { Write-Note '--no-publish: the installer is built but not published.' }
+
+Write-Phase 'Building the C++ engine'
+Invoke-Checked 'CMake configure failed' 'cmake' @($m.engine.configure)
+Invoke-Checked 'Engine build failed' 'cmake' @($m.engine.build)
+$stage = Join-Path $script:RepoRoot $m.engine.stageTo
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+foreach ($o in $m.engine.outputs) { Copy-Item -Force (Join-Path $script:RepoRoot $o) $stage }
+
+Write-Phase 'Building the installer'
+Invoke-Checked 'npm ci failed' 'npm.cmd' @($m.app.install) $appDir
+$dist = Join-Path $appDir 'dist'
+if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
+Invoke-Checked 'Installer packaging failed' 'npm.cmd' @('run', $m.app.installerScript) $appDir
+
+Write-Phase 'Verifying the installer'
+$outDir = Join-Path $script:RepoRoot $m.app.installerDir
+$assets = @()
+foreach ($pattern in $m.app.installerAssets) {
+  $hit = @(Get-ChildItem -Path $outDir -Filter $pattern -File -ErrorAction SilentlyContinue)
+  if ($hit.Count -eq 0) { Stop-Build "Expected installer file is missing: $pattern" $outDir }
+  $assets += $hit
+}
+$lines = @()
+foreach ($a in $assets) {
+  if ($a.Length -eq 0) { Stop-Build 'An installer file is empty' $a.FullName }
+  $h = Get-FileSha256 $a.FullName
+  $lines += "$h  $($a.Name)"
+  Write-Note "$($a.Name)  $($a.Length) bytes  sha256 $h"
+}
+$after = Get-SourceState
+if ($after.Commit -ne $src.Commit -or $after.Dirty.Count -ne 0) { Stop-Build 'The source changed during the build' 'Nothing was published.' }
+$sums = Join-Path $outDir 'SHA256SUMS.txt'
+$lines | Set-Content -Encoding ASCII $sums
+Write-Note 'Signing: unsigned. Windows SmartScreen will show an unknown publisher warning.'
+
+if (-not $publish) { Write-Phase 'Done'; Write-Note "Installer folder: $outDir"; exit 0 }
+
+Write-Phase 'Publishing the GitHub release'
+$notes = Join-Path $outDir 'release-notes.md'
+@(
+  "Bambu Studio Glass $version, built locally by build-installer.bat from $($src.Commit).",
+  '',
+  'Signing: unsigned.',
+  '',
+  'SHA-256:',
+  '```'
+) + $lines + @('```') | Set-Content -Encoding UTF8 $notes
+$files = @($assets | ForEach-Object { $_.FullName }) + @($sums)
+Push-Location $script:RepoRoot
+try {
+  & gh release create $tag @files --target $src.Commit --title "Bambu Studio Glass $version ($short)" --notes-file $notes
+  if ($LASTEXITCODE -ne 0) { Stop-Build 'gh release create failed' "exit code $LASTEXITCODE" }
+  $view = & gh release view $tag --json tagName,isDraft,isPrerelease,assets,url,targetCommitish | ConvertFrom-Json
+} finally { Pop-Location }
+if ($view.isDraft -or $view.isPrerelease) { Stop-Build 'The release did not come back as a normal release' "isDraft=$($view.isDraft) isPrerelease=$($view.isPrerelease)" }
+$names = @($view.assets | ForEach-Object { $_.name })
+foreach ($f in $files) { $n = Split-Path -Leaf $f; if ($names -notcontains $n -and $names -notcontains ($n -replace ' ', '.')) { Stop-Build "Release is missing $n" $view.url } }
+Write-Note "Published: $($view.url)"
+Write-Phase 'Done'
+exit 0

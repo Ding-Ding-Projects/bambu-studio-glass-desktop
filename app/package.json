@@ -10,25 +10,62 @@
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
     "dist:win": "electron-builder --win portable --x64 --publish never",
+    "dist:win-dir": "electron-builder --win dir --x64 --publish never",
+    "dist:win-installer": "electron-builder --win squirrel --x64 --publish never",
     "dist:linux": "electron-builder --linux dir --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.7.0",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "electron-builder-squirrel-windows": "26.18.0"
   },
   "build": {
     "appId": "org.dingdingprojects.bambustudio.glass-desktop",
     "productName": "Bambu Studio Glass",
     "artifactName": "BambuStudio-Glass-${version}-${arch}.${ext}",
     "asar": true,
-    "files": ["*.cjs", "ui/**", "package.json"],
-    "extraResources": [
-      { "from": "resources/engine", "to": "engine" },
-      { "from": "../LICENSE", "to": "LICENSE" },
-      { "from": "../NOTICE.md", "to": "NOTICE.md" }
+    "files": [
+      "*.cjs",
+      "ui/**",
+      "package.json"
     ],
-    "directories": { "output": "dist" },
-    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "signAndEditExecutable": false },
-    "linux": { "target": ["dir"], "category": "Graphics" }
+    "extraResources": [
+      {
+        "from": "resources/engine",
+        "to": "engine"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../NOTICE.md",
+        "to": "NOTICE.md"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "Graphics"
+    },
+    "squirrelWindows": {
+      "artifactName": "BambuStudio-Glass-Setup-${version}.${ext}",
+      "name": "BambuStudioGlass"
+    }
   }
 }

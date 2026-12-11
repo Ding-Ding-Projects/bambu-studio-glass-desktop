@@ -7,6 +7,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
+const { handleSquirrelEvent } = require('./squirrel.cjs');
+
+const squirrelEvent = handleSquirrelEvent(app);
 
 const MODEL_EXT = new Set(['.stl', '.obj']);
 const GCODE_EXT = new Set(['.gcode', '.gco', '.g']);
@@ -128,7 +131,7 @@ function registerIpc() {
   ipcMain.on('window:close', () => win && win.close());
 }
 
-app.whenReady().then(() => {
+if (!squirrelEvent) app.whenReady().then(() => {
   enginePath = findEngine(process.resourcesPath);
   registerIpc();
   createWindow();
