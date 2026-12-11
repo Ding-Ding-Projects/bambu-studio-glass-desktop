@@ -9,6 +9,7 @@
 - GitHub Actions: `release.yml` publishes a normal release on every push; `engine.yml` and `app.yml` build on Windows. No tests run in Actions by design.
 - Move map: `docs/move-map.md` says what the move from Bambu Studio takes. `design/screen-map/` holds 149 design boards for it (13 screens, 136 required features). They are designs only and were not rendered, so their look is unchecked.
 - Wording: the interface shows the AMS as "Ink Dispenser" and filament as "Ink". The Preview reading was changed to Ink; `npm test` was not run for that one-word change.
+- Slicing and melodies: `docs/move-map.md` now says how slicing works today and how it is planned, and what the source fork's print melodies need. No melody code or board exists here.
 - Website: GitHub Pages is switched on and the About link points to it, but no site is built.
 
 ## Next

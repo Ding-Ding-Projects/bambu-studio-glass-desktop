@@ -13,7 +13,7 @@ The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 
 | Printers | LAN mode over MQTT/TLS and FTPS, tested against the fake printer in `app/tests` only. |
 | Bambu account | Sign-in through Bambu Lab's network plugin in a C++ host, tested with a fake plugin and server only. |
 | Build | `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant. Not yet run on a Windows machine. |
-| GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its last run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. No release exists. |
+| GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. A fix that pins CMake 4.5.1 and gives the installer an icon link is on `main` (`bb108fb`, `a03540e`); its release run had not finished when this line was written. No release exists. |
 | Website | GitHub Pages is switched on and the repository's About link points to the Pages address, but the repository holds no site files and no workflow that builds one. |
 | Design | Four boards in `design/` before this map; 149 more in `design/screen-map`. |
 
@@ -62,6 +62,41 @@ Wording rule for every screen: the AMS is shown as "Ink Dispenser" and filament 
 - Bambu Lab's network plugin, already hosted here by `bsg-cloud`, for cloud printing and the printer list.
 - The build toolchain pinned in `build.manifest.json` (Node 22.12.0, CMake 4.5.1, the GitHub CLI, a Microsoft C++ compiler) and Electron 45.7.0 with electron-builder 26.18.0.
 
+## How slicing works
+
+Today:
+
+- The window starts the engine as a separate program (`app/engine.cjs` runs `bsg-engine slice <model> --out <file>`) and reads the one JSON object it prints.
+- Seven settings go in: layer height, first layer height, bed size, nozzle size, speed, nozzle temperature and bed temperature.
+- The engine reads one STL or OBJ model, cuts it into layers and writes one wall loop along every outline. There is no infill, no top or bottom surface, no support, no second wall, no profile and no Bambu Lab start G-code: the file starts with the two temperatures and a home command.
+- Preview reads the G-code back with `bsg-engine gcode`. That reader also takes G-code from Bambu Studio, Orca Slicer and PrusaSlicer.
+
+Planned (stage 7, nothing built yet):
+
+- Keep the same shape: the window hands a model and settings to a separate program and reads back the result. The program becomes Bambu Studio's own engine, `libslic3r`, built on Windows with the libraries it needs.
+- First route: the source app's command-line slicer as that program, with the 4,202 profiles loaded, writing a sliced project file. A native module or a local service comes later only if speed needs it.
+- Preview keeps reading the G-code that comes out, so it gains line types, speeds and Ink use per plate (stage 5) once the real engine writes them.
+- Prepare then grows plates, the object list, every parameter and arrangement on top of it (stage 8).
+
+## Print melodies and the fork's other own features
+
+The source fork adds features of its own on top of Bambu Studio. Its README names three language modes, automatic updates, local project history, a command palette, a pattern builder on every search, Home Assistant handover, Express print mode and the Melody creator; its roadmap also holds Lubricate mode, door chimes and a door monitor, cool down after a print and a quick printer switcher. The first version of this map and the boards in `design/screen-map` left the printer-side ones out. None of them exists in this app.
+
+Print melodies, as the fork's guides describe them (its code was not read for this map):
+
+- **Send print job, Melodies**: 283 tunes across 18 print stages, with a set for each season and a children's collection. The choices take effect together when the plate is sliced again.
+- **Melody creator**: composes a three-voice tune, previews it on the computer, plays it on a connected printer, copies its G-code, puts it into the printer preset's start or end G-code and keeps it as a file.
+- **How the printer plays it**: `M1006` lines in the G-code, one line per time step. The fork's guide says the meaning of the parameters and the tick length were read off the stock tunes and have not been confirmed on a physical printer.
+- The melody model in the fork (`src/slic3r/GUI/Melody/MelodyModel.hpp`) does not depend on wxWidgets.
+
+What moving them takes:
+
+- The tunes live in the G-code, so they need the real engine and Bambu Lab's start G-code (stage 7). Today's engine writes neither, so nothing would play.
+- The tune list belongs in Send print (stage 6): choose a tune for a stage, then slice again.
+- The Melody creator is one more dialog. Its model can be reused as it is behind the engine program or rewritten in JavaScript; the preview on the computer can use the window's own audio.
+- "Play on printer" needs a live G-code command over the LAN route. This app only starts a G-code file or a project file today. The fork has not observed whether a printer plays `M1006` sent that way.
+- Express print mode and Lubricate mode change the start G-code too, so they arrive with stage 7 as well.
+
 ## Stages, smallest first
 
 Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months. "Needs" names the stage that has to land first.
@@ -87,3 +122,4 @@ Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months
 4. The fork already holds a 9-screen web concept and about 1,220 web resources that fit an HTML interface.
 5. The required-feature catalogue has 136 features and none is optional. It is larger than the screen work.
 6. The boards in `design/screen-map` were not rendered where they were made, so their look is unchecked.
+7. The source fork's own printer-side features (print melodies, the Melody creator, Express print mode, Lubricate mode, door chimes) are not in the stage table or the boards yet. They sit on top of stages 6 and 7.

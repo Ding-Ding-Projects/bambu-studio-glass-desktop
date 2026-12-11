@@ -11,6 +11,7 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [ ] Top and bottom surfaces
 - [ ] Supports
 - [ ] Bambu Lab printer start and end G-code and filament settings
+- [ ] Print melodies in the G-code (`M1006` lines for each print stage), with Express print mode and Lubricate mode from the source fork (see `docs/move-map.md`)
 - [ ] Multi-plate and `.3mf` project files
 
 ## Interface
@@ -23,6 +24,7 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [ ] Fresh screenshots of Prepare and Preview for the README
 - [ ] "Ink Dispenser" for the AMS and "Ink" for filament everywhere in the interface (the Preview reading says Ink; the other places do not exist yet)
 - [ ] Screens and required features drawn in `design/screen-map` built (designs only so far; stages in `docs/move-map.md`)
+- [ ] Melody list in Send print and the Melody creator dialog (in the source fork only so far; not drawn in `design/screen-map` yet)
 - [ ] Every interface text available in every required language mode
 - [ ] Accessibility review of every screen
 - [ ] Automatic updates with a ready banner, "Restart to install update" and "Later", over an unsigned Squirrel feed

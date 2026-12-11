@@ -22,6 +22,8 @@ Done in this round:
 - docs/move-map.md: what the move from Bambu Studio takes, in stages. design/screen-map/: 149
   Claude Design boards (13 screens, 136 required features), designs only, look unchecked.
 - Wording rule: the AMS is shown as "Ink Dispenser" and filament as "Ink".
+- docs/move-map.md also covers how slicing works (today and planned) and the source fork's
+  print melodies, which are not built or drawn here yet.
 
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
