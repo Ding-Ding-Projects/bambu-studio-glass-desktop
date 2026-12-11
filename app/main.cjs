@@ -1,0 +1,138 @@
+// Main process: the window, file dialogs and the bridge to the C++ engine.
+// SPDX-License-Identifier: AGPL-3.0-only
+'use strict';
+
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
+
+const MODEL_EXT = new Set(['.stl', '.obj']);
+const GCODE_EXT = new Set(['.gcode', '.gco', '.g']);
+// Only files the person picked or dropped may be read.
+const allowed = new Set();
+let win = null;
+let enginePath = null;
+
+function allow(p, exts) {
+  if (typeof p !== 'string' || !p) return null;
+  const full = path.resolve(p);
+  if (!exts.has(path.extname(full).toLowerCase())) return null;
+  allowed.add(full);
+  return full;
+}
+
+function checked(p) {
+  const full = typeof p === 'string' ? path.resolve(p) : '';
+  if (!allowed.has(full)) throw new Error('That file was not opened in this window.');
+  return full;
+}
+
+function workDir() {
+  const dir = path.join(os.tmpdir(), 'bambu-studio-glass');
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 980,
+    minHeight: 640,
+    frame: false,
+    backgroundColor: '#f4f6f2',
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
+  });
+  win.once('ready-to-show', () => win.show());
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.on('maximize', () => win.webContents.send('window:state', { maximized: true }));
+  win.on('unmaximize', () => win.webContents.send('window:state', { maximized: false }));
+  win.loadFile(path.join(__dirname, 'ui', 'index.html'));
+}
+
+function registerIpc() {
+  ipcMain.handle('engine:version', async () => {
+    const res = await runEngine(enginePath, ['version'], { timeoutMs: 15000 });
+    return { ...res, path: enginePath };
+  });
+
+  ipcMain.handle('model:pick', async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Open a model',
+      properties: ['openFile'],
+      filters: [{ name: 'Models', extensions: ['stl', 'obj'] }],
+    });
+    return r.canceled ? null : allow(r.filePaths[0], MODEL_EXT);
+  });
+
+  ipcMain.handle('gcode:pick', async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Open G-code',
+      properties: ['openFile'],
+      filters: [{ name: 'G-code', extensions: ['gcode', 'gco', 'g'] }],
+    });
+    return r.canceled ? null : allow(r.filePaths[0], GCODE_EXT);
+  });
+
+  ipcMain.handle('file:dropped', (_e, p) => {
+    const ext = path.extname(String(p || '')).toLowerCase();
+    if (MODEL_EXT.has(ext)) return { kind: 'model', path: allow(p, MODEL_EXT) };
+    if (GCODE_EXT.has(ext)) return { kind: 'gcode', path: allow(p, GCODE_EXT) };
+    return { kind: 'unsupported', path: null };
+  });
+
+  ipcMain.handle('model:info', async (_e, p, opts = {}) => {
+    const args = ['info', checked(p), '--mesh', '--bed', String(Number(opts.bed) || 256)];
+    return runEngine(enginePath, args);
+  });
+
+  ipcMain.handle('model:slice', async (_e, p, opts = {}) => {
+    const model = checked(p);
+    const out = path.join(workDir(), `${path.basename(model, path.extname(model))}.gcode`);
+    const res = await runEngine(enginePath, sliceArgs(model, out, opts));
+    if (res.ok) allowed.add(path.resolve(out));
+    return res;
+  });
+
+  ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
+
+  ipcMain.handle('gcode:export', async (_e, p) => {
+    const src = checked(p);
+    const r = await dialog.showSaveDialog(win, {
+      title: 'Export G-code',
+      defaultPath: path.basename(src),
+      filters: [{ name: 'G-code', extensions: ['gcode'] }],
+    });
+    if (r.canceled || !r.filePath) return { ok: false, canceled: true };
+    await fs.promises.copyFile(src, r.filePath);
+    return { ok: true, path: r.filePath };
+  });
+
+  ipcMain.on('window:minimize', () => win && win.minimize());
+  ipcMain.on('window:toggle-maximize', () => {
+    if (!win) return;
+    if (win.isMaximized()) win.unmaximize(); else win.maximize();
+  });
+  ipcMain.on('window:close', () => win && win.close());
+}
+
+app.whenReady().then(() => {
+  enginePath = findEngine(process.resourcesPath);
+  registerIpc();
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

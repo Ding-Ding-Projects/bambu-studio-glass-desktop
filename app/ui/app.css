@@ -1,0 +1,31 @@
+/* App layout on top of the Bambu Studio Glass kit. */
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+.bs-titlebar { -webkit-app-region: drag; user-select: none; padding-right: 0; }
+.bs-titlebar button, .bs-titlebar select { -webkit-app-region: no-drag; }
+.bs-titlebar .bs-project { margin: 0 auto; }
+.bsg-winctl { display: flex; align-items: center; height: 100%; }
+.bsg-win { width: 46px; height: 100%; border: 0; background: transparent; color: var(--md-on-surface-variant); display: grid; place-items: center; cursor: pointer; }
+.bsg-win svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.bsg-win:hover { background: var(--bs-glass-hover); color: var(--md-on-surface); }
+.bsg-win--close:hover { background: #c42b1c; color: #fff; }
+.bsg-main { flex: 1; min-height: 0; position: relative; }
+.bsg-ws { position: absolute; inset: 0; display: flex; }
+.bsg-stage { flex: 1; min-width: 0; }
+.bsg-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.bsg-input { height: 32px; min-width: 120px; max-width: 170px; padding: 0 8px; border-radius: var(--radius-s); border: 1px solid var(--bs-glass-line); background: var(--bs-glass-field); color: var(--md-on-surface); font: inherit; font-size: var(--md-type-body-xs); }
+.bsg-input:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 1px; }
+.bs-seg { margin: 6px 0 4px; }
+.bs-card .bs-caption { margin: 8px 0 0; }
+.bsg-drop { position: absolute; inset: 70px 24px 96px; border: 2px dashed color-mix(in srgb, var(--md-primary) 55%, transparent); border-radius: 24px; display: grid; place-items: center; font-weight: 600; color: var(--md-on-surface-variant); pointer-events: none; opacity: .0; transition: opacity var(--bs-dur-s, .15s); }
+.bsg-ws.is-empty .bsg-drop, .bsg-ws.is-dragging .bsg-drop { opacity: 1; }
+.bs-actions .bs-btn--filled { margin-left: auto; min-width: 140px; }
+.bsg-readings { right: 254px; }
+.bsg-range { flex: 1; min-width: 160px; accent-color: var(--md-primary); }
+.bs-legend { max-height: calc(100% - 130px); overflow: auto; }
+.bsg-check { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 13px; color: var(--md-on-surface-variant); }
+.bsg-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; }
+.bsg-overlay .bs-dialog { display: flex; flex-direction: column; gap: 6px; }
+.bsg-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
+.bsg-toasts .bs-snackbar { max-width: 420px; }
+.bsg-busy { cursor: progress; }

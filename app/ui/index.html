@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bambu Studio Glass</title>
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="bs-root bs-field" data-theme="light">
+  <header class="bs-glass bs-titlebar" id="titlebar">
+    <div class="bs-app"><span class="bs-logo" aria-hidden="true"></span>Bambu Studio Glass</div>
+    <div class="bs-project" id="project-name">No model open</div>
+    <div class="bsg-winctl">
+      <button class="bs-iconbtn" id="btn-settings" title="Settings" aria-label="Settings">
+        <svg class="bs-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>
+      </button>
+      <button class="bsg-win" id="win-min" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="bsg-win" id="win-max" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button class="bsg-win bsg-win--close" id="win-close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="bs-glass bs-navbar" role="tablist" aria-label="Workspaces">
+    <button class="bs-wtab" role="tab" id="tab-prepare" aria-selected="true" aria-controls="ws-prepare">Prepare</button>
+    <button class="bs-wtab" role="tab" id="tab-preview" aria-selected="false" aria-controls="ws-preview">Preview</button>
+    <span class="bs-spacer"></span>
+    <span class="bs-version" id="engine-version">Engine: checking</span>
+  </nav>
+
+  <main class="bsg-main">
+    <section id="ws-prepare" class="bsg-ws" role="tabpanel" aria-labelledby="tab-prepare">
+      <aside class="bs-raised bs-sidebar">
+        <div class="bs-card">
+          <div class="bs-card-head"><h2 class="bs-card-title">Printer</h2></div>
+          <label class="bs-row">Bed size (mm)
+            <select class="bsg-input" id="opt-bed">
+              <option value="256" selected>256 x 256 (X1, P1, A1)</option>
+              <option value="180">180 x 180 (A1 mini)</option>
+              <option value="350">350 x 320 (H2D, uses 350)</option>
+            </select>
+          </label>
+          <label class="bs-row">Nozzle (mm)
+            <select class="bsg-input" id="opt-nozzle">
+              <option>0.2</option><option selected>0.4</option><option>0.6</option><option>0.8</option>
+            </select>
+          </label>
+        </div>
+        <div class="bs-card">
+          <div class="bs-card-head"><h2 class="bs-card-title">Process</h2></div>
+          <div class="bs-label">Layer height</div>
+          <div class="bs-seg" id="opt-layer" role="group" aria-label="Layer height">
+            <button data-v="0.08">0.08</button><button data-v="0.12">0.12</button><button data-v="0.16">0.16</button><button data-v="0.2" aria-pressed="true">0.20</button><button data-v="0.28">0.28</button>
+          </div>
+          <label class="bs-row">First layer (mm)<input class="bsg-input" id="opt-first" type="number" min="0.04" max="1" step="0.01" value="0.2"></label>
+          <label class="bs-row">Print speed (mm/s)<input class="bsg-input" id="opt-speed" type="number" min="5" max="1000" step="5" value="60"></label>
+          <label class="bs-row">Nozzle temperature (°C)<input class="bsg-input" id="opt-ntemp" type="number" min="0" max="350" step="5" value="220"></label>
+          <label class="bs-row">Bed temperature (°C)<input class="bsg-input" id="opt-btemp" type="number" min="0" max="130" step="5" value="55"></label>
+          <p class="bs-caption">This engine prints walls only. Infill, supports and more walls come with the full slicing engine.</p>
+        </div>
+        <div class="bs-card bs-objects">
+          <div class="bs-card-head"><h2 class="bs-card-title">Object</h2></div>
+          <div id="object-empty" class="bs-caption">Open or drop an STL or OBJ file.</div>
+          <div id="object-info" hidden>
+            <div class="bs-row" aria-selected="true"><b id="obj-name">Model</b></div>
+            <div class="bs-row">Size<span class="bs-mono" id="obj-size"></span></div>
+            <div class="bs-row">Volume<span class="bs-mono" id="obj-volume"></span></div>
+            <div class="bs-row">Triangles<span class="bs-mono" id="obj-tris"></span></div>
+          </div>
+        </div>
+      </aside>
+      <div class="bs-canvas bsg-stage" id="prepare-stage">
+        <canvas id="scene" class="bsg-gl" aria-label="3D view of the plate"></canvas>
+        <div class="bs-hud bs-toolbar" role="toolbar" aria-label="Plate tools">
+          <button class="bs-btn bs-btn--text" id="btn-open-model">Open model</button>
+          <span class="bs-sep"></span>
+          <button class="bs-btn bs-btn--text" id="btn-reset-view">Reset view</button>
+          <button class="bs-btn bs-btn--text" id="btn-top-view">Top</button>
+        </div>
+        <div class="bs-axes" aria-hidden="true"><span>X</span><span>Y</span><span>Z</span></div>
+        <div class="bsg-drop" id="drop-hint">Drop an STL, OBJ or G-code file here</div>
+        <div class="bs-hud bs-actions">
+          <div class="bs-plates"><div class="bs-plate" aria-selected="true">1</div></div>
+          <button class="bs-btn bs-btn--filled" id="btn-slice" disabled>Slice plate</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ws-preview" class="bsg-ws" role="tabpanel" aria-labelledby="tab-preview" hidden>
+      <div class="bs-canvas bsg-stage bsg-stage--full" id="preview-stage">
+        <canvas id="layers" class="bsg-gl" aria-label="Layer preview"></canvas>
+        <div class="bs-hud bs-toolbar" role="toolbar" aria-label="Preview tools">
+          <button class="bs-btn bs-btn--text" id="btn-open-gcode">Open G-code</button>
+          <span class="bs-sep"></span>
+          <button class="bs-btn bs-btn--text" id="btn-export" disabled>Export G-code</button>
+          <label class="bsg-check"><input type="checkbox" id="opt-travel"> Travel moves</label>
+        </div>
+        <div class="bs-hud bs-legend" id="legend" aria-live="polite">
+          <div class="bs-label">Line type</div>
+          <div id="legend-keys" class="bs-caption">Slice a plate or open a G-code file.</div>
+        </div>
+        <div class="bs-hud bs-hud-readings bsg-readings">
+          <div class="bs-reading"><span class="bs-caption">Layer</span><b id="r-layer">0 / 0</b></div>
+          <div class="bs-reading"><span class="bs-caption">Height</span><b id="r-z">0 mm</b></div>
+          <div class="bs-reading"><span class="bs-caption">Filament</span><b id="r-fil">0 m</b></div>
+          <div class="bs-reading"><span class="bs-caption">Time</span><b id="r-time">0 min</b></div>
+          <input type="range" id="layer-slider" class="bsg-range" min="1" max="1" value="1" aria-label="Layer">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bsg-overlay" id="settings" hidden>
+    <div class="bs-scrim" data-close></div>
+    <div class="bs-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <h2 class="bs-dialog-title" id="settings-title">Settings</h2>
+      <label class="bs-row">Theme
+        <select class="bsg-input" id="set-theme"><option value="system">Same as the system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <label class="bs-row">Glass<span class="bs-switch"><input type="checkbox" id="set-glass" checked><span class="bs-track"></span></span></label>
+      <label class="bs-row">Motion<span class="bs-switch"><input type="checkbox" id="set-motion" checked><span class="bs-track"></span></span></label>
+      <label class="bs-row">Compact density<span class="bs-switch"><input type="checkbox" id="set-compact"><span class="bs-track"></span></span></label>
+      <p class="bs-caption" id="engine-path"></p>
+      <div class="bs-dialog-actions"><button class="bs-btn bs-btn--filled" data-close>Done</button></div>
+    </div>
+  </div>
+
+  <div class="bsg-toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="viewer.js"></script>
+  <script src="preview.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
