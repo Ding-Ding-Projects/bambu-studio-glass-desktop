@@ -8,6 +8,8 @@
 | [Printers on your network](printers/README.md) | LAN mode: status, controls, sending a print |
 | [Bambu account](bambu-account/README.md) | First-start terms, the network plugin, sign-in, tracking |
 
+The [move map](move-map.md) says what it takes to move Bambu Studio into this app: where both stand, the screens and dependencies that matter, and the stages, smallest first.
+
 API collections (Postman): not applicable. The app has no HTTP API of its own; it talks to printers over MQTT and FTPS and to Bambu Lab through Bambu Lab's plugin.
 
 Wiki pages waiting to be published are in [wiki/pending](wiki/pending/README.md).

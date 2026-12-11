@@ -26,6 +26,8 @@ a step, not a habit.
 - **Build entrypoints:** every build goes through the root `build.bat` and every installer through the root `build-installer.bat`. Both call `download-dependencies.bat`, which downloads missing tools at the versions pinned in `build.manifest.json`, checks each download against its SHA-256 and installs it under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. The C++ compiler comes from Microsoft through winget, with Chocolatey as the fallback.
 - **Build assistant:** `tools/build-assistant/` is a small desktop app with Build, Build and run, and Build installer buttons over those two scripts. It ships as one portable `.exe` that carries the source of its commit, so it can build with no checkout.
 - **Design first:** anything visible is drawn in Claude Design before it is built. The boards live in `design/`, one feature category per page, each with Tweaks and a sticky note.
+- **Wording:** the interface always shows the AMS as "Ink Dispenser" and filament as "Ink". Setting keys, file formats and code identifiers keep their real names.
+- **Move map:** `docs/move-map.md` says what the move from Bambu Studio takes, in stages. The boards for it are in `design/screen-map/`.
 - **Roadmap:** `ROADMAP.md` is a checklist. Tick an item only when it is built and verified; never delete an item to make the list look done.
 - **Handoff:** `HANDOFF.md` says where the work stands and what comes next. `CLOSEOUT_PROMPT.md` is refreshed at the end of every task.
 - **Commits:** author, committer and trailer are `Claude Fable 5.2 <noreply@anthropic.com>`, ending with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`. Messages are in English with a playful Hong Kong Cantonese line, and the subject says exactly what changed. No em dashes.

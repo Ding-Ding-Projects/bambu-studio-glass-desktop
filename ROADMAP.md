@@ -21,6 +21,8 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [x] Settings: theme, glass, motion, plugin download, region
 - [x] First-start terms dialog
 - [ ] Fresh screenshots of Prepare and Preview for the README
+- [ ] "Ink Dispenser" for the AMS and "Ink" for filament everywhere in the interface (the Preview reading says Ink; the other places do not exist yet)
+- [ ] Screens and required features drawn in `design/screen-map` built (designs only so far; stages in `docs/move-map.md`)
 - [ ] Every interface text available in every required language mode
 - [ ] Accessibility review of every screen
 - [ ] Automatic updates with a ready banner, "Restart to install update" and "Later", over an unsigned Squirrel feed
