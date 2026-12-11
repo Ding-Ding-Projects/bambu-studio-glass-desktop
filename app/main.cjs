@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
+const { registerPrinterIpc } = require('./printer/ipc.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -108,6 +109,8 @@ function registerIpc() {
     if (res.ok) allowed.add(path.resolve(out));
     return res;
   });
+
+  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
 
   ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
 

@@ -1,0 +1,77 @@
+'use strict';
+// Minimal implicit-TLS FTP upload (port 990) as used by Bambu printers in LAN mode.
+// The data connection reuses the control connection's TLS session, which the printer requires.
+// SPDX-License-Identifier: AGPL-3.0-only
+const tls = require('node:tls');
+const fs = require('node:fs');
+
+class FtpsUploader {
+  constructor(opts) { this.opts = { port: 990, user: 'bblp', ...opts }; this.lines = []; this.waiters = []; this.partial = ''; }
+
+  _onData(chunk) {
+    this.partial += chunk.toString('utf8');
+    let idx;
+    while ((idx = this.partial.indexOf('\n')) >= 0) {
+      const line = this.partial.slice(0, idx).replace(/\r$/, '');
+      this.partial = this.partial.slice(idx + 1);
+      if (/^\d{3} /.test(line)) { const w = this.waiters.shift(); if (w) w.resolve({ code: Number(line.slice(0, 3)), text: line }); }
+    }
+  }
+  _reply() { return new Promise((resolve, reject) => this.waiters.push({ resolve, reject })); }
+  async _cmd(c, ok) {
+    this.ctrl.write(c + '\r\n');
+    const r = await this._reply();
+    if (ok && !ok.includes(Math.floor(r.code / 100))) throw new Error(`Printer storage said: ${r.text}`);
+    return r;
+  }
+
+  async connect() {
+    const o = this.opts;
+    this.ctrl = tls.connect({ host: o.host, port: o.port, servername: o.servername, rejectUnauthorized: false, checkServerIdentity: () => undefined, timeout: 15000 });
+    this.ctrl.on('session', (s) => { this.session = s; });
+    this.ctrl.on('data', (d) => this._onData(d));
+    this.ctrl.on('timeout', () => this.ctrl.destroy(new Error('Printer storage did not answer in time')));
+    this.ctrl.on('error', (e) => { for (const w of this.waiters.splice(0)) w.reject(e); });
+    await new Promise((res, rej) => { this.ctrl.once('secureConnect', res); this.ctrl.once('error', rej); });
+    if (o.verifyPeer) o.verifyPeer(this.ctrl.getPeerCertificate());
+    const hello = await this._reply();
+    if (hello.code !== 220) throw new Error(`Unexpected greeting: ${hello.text}`);
+    await this._cmd(`USER ${o.user}`, [2, 3]);
+    const pass = await this._cmd(`PASS ${o.password}`);
+    if (pass.code !== 230) throw new Error(pass.code === 530 ? 'The printer refused the access code' : `Sign-in to printer storage failed: ${pass.text}`);
+    await this._cmd('PBSZ 0', [2]);
+    await this._cmd('PROT P', [2]);
+    await this._cmd('TYPE I', [2]);
+  }
+
+  async upload(localPath, remoteName, onProgress) {
+    if (/[\r\n]/.test(remoteName) || remoteName.includes('/') || remoteName.includes('\\')) throw new Error('Bad file name');
+    const pasv = await this._cmd('PASV', [2]);
+    const m = pasv.text.match(/(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/);
+    if (!m) throw new Error(`Could not read the data port: ${pasv.text}`);
+    const port = Number(m[5]) * 256 + Number(m[6]);
+    const data = tls.connect({ host: this.opts.host, port, servername: this.opts.servername, session: this.session, rejectUnauthorized: false, checkServerIdentity: () => undefined });
+    const opened = new Promise((res, rej) => { data.once('secureConnect', res); data.once('error', rej); });
+    this.ctrl.write(`STOR ${remoteName}\r\n`);
+    const start = await this._reply();
+    if (start.code !== 150 && start.code !== 125) { data.destroy(); throw new Error(`Printer storage refused the file: ${start.text}`); }
+    await opened;
+    const total = fs.statSync(localPath).size;
+    let sent = 0;
+    await new Promise((res, rej) => {
+      const rs = fs.createReadStream(localPath);
+      rs.on('data', (c) => { sent += c.length; if (onProgress) onProgress(sent, total); });
+      rs.on('error', rej);
+      data.on('error', rej);
+      data.on('close', res);
+      rs.pipe(data);
+    });
+    const done = await this._reply();
+    if (done.code !== 226) throw new Error(`Upload did not finish: ${done.text}`);
+    return { bytes: sent };
+  }
+
+  async close() { try { await this._cmd('QUIT'); } catch { /* closing anyway */ } this.ctrl.end(); }
+}
+
+module.exports = { FtpsUploader };

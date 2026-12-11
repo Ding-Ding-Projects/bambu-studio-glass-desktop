@@ -25,6 +25,7 @@
   <nav class="bs-glass bs-navbar" role="tablist" aria-label="Workspaces">
     <button class="bs-wtab" role="tab" id="tab-prepare" aria-selected="true" aria-controls="ws-prepare">Prepare</button>
     <button class="bs-wtab" role="tab" id="tab-preview" aria-selected="false" aria-controls="ws-preview">Preview</button>
+    <button class="bs-wtab" role="tab" id="tab-device" aria-selected="false" aria-controls="ws-device">Device</button>
     <span class="bs-spacer"></span>
     <span class="bs-version" id="engine-version">Engine: checking</span>
   </nav>
@@ -109,6 +110,63 @@
         </div>
       </div>
     </section>
+    <section id="ws-device" class="bsg-ws" role="tabpanel" aria-labelledby="tab-device" hidden>
+      <aside class="bs-raised bs-sidebar">
+        <div class="bs-card">
+          <div class="bs-card-head"><h2 class="bs-card-title">Printers</h2></div>
+          <ul class="bsg-plist" id="printer-list" aria-label="Printers"></ul>
+          <p class="bs-caption" id="printer-empty">No printers yet. Add one on the local network below.</p>
+        </div>
+        <form class="bs-card" id="printer-form" autocomplete="off">
+          <div class="bs-card-head"><h2 class="bs-card-title">Add a printer (LAN)</h2></div>
+          <label class="bs-row">Name<input class="bsg-input" id="pf-name" maxlength="40" placeholder="Workshop X1C"></label>
+          <label class="bs-row">IP address<input class="bsg-input" id="pf-host" inputmode="decimal" placeholder="192.168.1.40" required></label>
+          <label class="bs-row">Serial<input class="bsg-input" id="pf-serial" placeholder="01S00C..." required></label>
+          <label class="bs-row">Access code<input class="bsg-input" id="pf-code" type="password" placeholder="8 characters" required></label>
+          <p class="bs-caption">On the printer: Settings, Network (WLAN) shows the IP address and access code. Newer firmware needs LAN Only Mode with Developer Mode turned on for apps other than Bambu's own.</p>
+          <div class="bsg-dctl"><button class="bs-btn bs-btn--filled" type="submit">Add printer</button></div>
+        </form>
+        <div class="bs-card" id="cloud-card">
+          <div class="bs-card-head"><h2 class="bs-card-title">Bambu account</h2></div>
+          <p class="bs-caption" id="cloud-state">Checking the network plugin.</p>
+          <div class="bsg-dctl"><button class="bs-btn bs-btn--tonal" id="btn-cloud" disabled>Sign in</button></div>
+        </div>
+      </aside>
+      <div class="bsg-device" id="device-panel">
+        <div class="bs-card bsg-dcard" id="device-empty"><p>Choose a printer on the left, or add one.</p></div>
+        <div class="bs-card bsg-dcard" id="device-detail" hidden>
+          <div class="bs-card-head">
+            <h2 class="bs-card-title" id="d-name">Printer</h2>
+            <span class="bs-chip" id="d-state">Offline</span>
+            <span class="bs-spacer"></span>
+            <button class="bs-btn bs-btn--tonal" id="d-connect">Connect</button>
+            <button class="bs-btn bs-btn--text" id="d-remove">Remove</button>
+          </div>
+          <div class="bsg-progress" aria-label="Print progress"><div class="bsg-progress-bar" id="d-bar"></div></div>
+          <div class="bsg-dgrid">
+            <div class="bs-reading"><span class="bs-caption">Job</span><b id="d-job">None</b></div>
+            <div class="bs-reading"><span class="bs-caption">Progress</span><b id="d-pct">0%</b></div>
+            <div class="bs-reading"><span class="bs-caption">Layer</span><b id="d-layer">0 / 0</b></div>
+            <div class="bs-reading"><span class="bs-caption">Time left</span><b id="d-left">0 min</b></div>
+            <div class="bs-reading"><span class="bs-caption">Nozzle</span><b id="d-nozzle">0 / 0 °C</b></div>
+            <div class="bs-reading"><span class="bs-caption">Bed</span><b id="d-bed">0 / 0 °C</b></div>
+          </div>
+          <div class="bsg-dctl">
+            <button class="bs-btn bs-btn--tonal" id="d-pause" disabled>Pause</button>
+            <button class="bs-btn bs-btn--tonal" id="d-resume" disabled>Resume</button>
+            <button class="bs-btn bs-btn--text bsg-danger" id="d-stop" disabled>Stop</button>
+            <label class="bsg-check"><input type="checkbox" id="d-light" disabled> Chamber light</label>
+          </div>
+          <div class="bs-card-head"><h3 class="bs-card-title">Send to this printer</h3></div>
+          <div class="bsg-dctl">
+            <button class="bs-btn bs-btn--tonal" id="d-send-plate" disabled>Send sliced plate</button>
+            <button class="bs-btn bs-btn--tonal" id="d-send-file" disabled>Choose .gcode or .3mf</button>
+            <label class="bsg-check"><input type="checkbox" id="d-start" checked> Start printing after upload</label>
+          </div>
+          <p class="bs-caption" id="d-upload"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="bsg-overlay" id="settings" hidden>
@@ -131,5 +189,6 @@
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
   <script src="app.js"></script>
+  <script src="device.js"></script>
 </body>
 </html>

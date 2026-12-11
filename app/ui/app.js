@@ -56,7 +56,7 @@
   $('titlebar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) api.toggleMaximize(); });
 
   // ---------- Workspaces ----------
-  const tabs = { prepare: $('tab-prepare'), preview: $('tab-preview') };
+  const tabs = { prepare: $('tab-prepare'), preview: $('tab-preview'), device: $('tab-device') };
   function showWorkspace(name) {
     for (const [key, tab] of Object.entries(tabs)) {
       const on = key === name;
@@ -67,11 +67,12 @@
     if (name === 'preview') document.body.dataset.scheme = 'preview'; else delete document.body.dataset.scheme;
     (name === 'preview' ? preview : viewer)?.draw();
   }
-  tabs.prepare.addEventListener('click', () => showWorkspace('prepare'));
-  tabs.preview.addEventListener('click', () => showWorkspace('preview'));
+  for (const key of Object.keys(tabs)) tabs[key].addEventListener('click', () => showWorkspace(key));
   document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const next = tabs.prepare.getAttribute('aria-selected') === 'true' ? 'preview' : 'prepare';
+    const keys = Object.keys(tabs);
+    const cur = keys.findIndex((k) => tabs[k].getAttribute('aria-selected') === 'true');
+    const next = keys[(cur + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
     showWorkspace(next); tabs[next].focus();
   });
 
@@ -230,6 +231,8 @@
       else toast('Drop an STL, OBJ or G-code file.', { error: true });
     });
   }
+
+  window.bsgUi = { toast, gcodePath: () => state.gcodePath, showWorkspace };
 
   // ---------- Start ----------
   prepareWs.classList.add('is-empty');
