@@ -60,7 +60,7 @@ Wording rule for every screen: the AMS is shown as "Ink Dispenser" and filament 
 - A 3D view in the window. The source app draws with OpenGL inside wxWidgets; this app needs a WebGL scene for the plate and the 3D tools.
 - The 4,202 profiles and the code that inherits and merges them.
 - Bambu Lab's network plugin, already hosted here by `bsg-cloud`, for cloud printing and the printer list.
-- The build toolchain pinned in `build.manifest.json` (Node 22.12.0, CMake 3.31.6, the GitHub CLI, a Microsoft C++ compiler) and Electron 45.7.0 with electron-builder 26.18.0.
+- The build toolchain pinned in `build.manifest.json` (Node 22.12.0, CMake 4.5.1, the GitHub CLI, a Microsoft C++ compiler) and Electron 45.7.0 with electron-builder 26.18.0.
 
 ## Stages, smallest first
 

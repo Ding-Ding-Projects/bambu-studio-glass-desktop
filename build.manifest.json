@@ -14,10 +14,10 @@
       ]
     },
     "cmake": {
-      "version": "3.31.6",
-      "url": "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip",
-      "sha256": "d163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836",
-      "root": "cmake-3.31.6-windows-x86_64",
+      "version": "4.5.1",
+      "url": "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip",
+      "sha256": "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c",
+      "root": "cmake-4.5.1-windows-x86_64",
       "check": "bin\\cmake.exe",
       "pathDirs": [
         "bin"
