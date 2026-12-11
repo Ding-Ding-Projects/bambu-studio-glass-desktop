@@ -71,7 +71,8 @@
     },
     "squirrelWindows": {
       "artifactName": "BambuStudio-Glass-Setup-${version}.${ext}",
-      "name": "BambuStudioGlass"
+      "name": "BambuStudioGlass",
+      "iconUrl": "https://raw.githubusercontent.com/electron/electron/main/shell/browser/resources/win/electron.ico"
     }
   }
 }
