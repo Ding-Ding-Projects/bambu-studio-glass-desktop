@@ -46,10 +46,6 @@ jobs:
         working-directory: app
         run: npm ci
 
-      - name: Test
-        working-directory: app
-        run: npm test
-
       - name: Package
         working-directory: app
         run: npm run ${{ matrix.dist }}

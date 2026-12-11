@@ -55,8 +55,8 @@
       this.bed = 256;
       this.model = null;
       this.modelColor = [0.0, 0.68, 0.26];
-      this.resetView();
       this.buildBed();
+      this.resetView();
       this.bindInput();
       new ResizeObserver(() => this.draw()).observe(canvas);
     }
@@ -129,6 +129,7 @@
     }
 
     draw() {
+      if (!this.plate) return;
       const gl = this.gl, c = this.canvas, dpr = window.devicePixelRatio || 1;
       const w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
