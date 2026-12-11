@@ -1,0 +1,63 @@
+name: Desktop app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: App on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            dist: dist:win
+          - os: ubuntu-latest
+            dist: dist:linux
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Build the engine
+        run: |
+          cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel
+
+      - name: Put the engine inside the app
+        shell: bash
+        run: |
+          mkdir -p app/resources/engine
+          if [ -f build/Release/bsg-engine.exe ]; then cp build/Release/bsg-engine.exe app/resources/engine/; else cp build/bsg-engine app/resources/engine/; fi
+          ls -l app/resources/engine
+
+      - name: Install
+        working-directory: app
+        run: npm ci
+
+      - name: Test
+        working-directory: app
+        run: npm test
+
+      - name: Package
+        working-directory: app
+        run: npm run ${{ matrix.dist }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bambu-studio-glass-${{ runner.os }}
+          path: |
+            app/dist/*.exe
+            app/dist/linux-unpacked/
+          if-no-files-found: error
