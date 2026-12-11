@@ -1,0 +1,489 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T21:20:00Z"
+ },
+ "title": "Bambu Studio Glass required features 4: evidence, GitHub Pages, Status Hub",
+ "launch": {
+  "view": "canvas",
+  "page": "req-evidence-1"
+ },
+ "pages": [
+  {
+   "id": "req-evidence-1",
+   "name": "Completeness and evidence 1 of 2"
+  },
+  {
+   "id": "req-evidence-2",
+   "name": "Completeness and evidence 2 of 2"
+  },
+  {
+   "id": "req-site-1",
+   "name": "GitHub Pages and links 1 of 3"
+  },
+  {
+   "id": "req-site-2",
+   "name": "GitHub Pages and links 2 of 3"
+  },
+  {
+   "id": "req-site-3",
+   "name": "GitHub Pages and links 3 of 3"
+  },
+  {
+   "id": "req-status",
+   "name": "Status Hub"
+  }
+ ],
+ "boards": {
+  "FeatCompletenessParity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Completeness inventory and parity",
+   "page": "req-evidence-1",
+   "is_interactive": true
+  },
+  "FeatFrontProvenance.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Front-screen version provenance",
+   "page": "req-evidence-1",
+   "is_interactive": true
+  },
+  "FeatProductEvidence.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Screen captures in the README",
+   "page": "req-evidence-1",
+   "is_interactive": true
+  },
+  "FeatScreenRecording.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Screen recording of the built app",
+   "page": "req-evidence-1",
+   "is_interactive": true
+  },
+  "FeatDesignReferenceParity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Design reference parity",
+   "page": "req-evidence-2",
+   "is_interactive": true
+  },
+  "FeatDesignFolder.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Design files in the repository",
+   "page": "req-evidence-2",
+   "is_interactive": true
+  },
+  "FeatClippingMatrix.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Clipping matrix",
+   "page": "req-evidence-2",
+   "is_interactive": true
+  },
+  "FeatPublicScreenshotGallery.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Public screen capture gallery",
+   "page": "req-evidence-2",
+   "is_interactive": true
+  },
+  "FeatLandingSite.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Landing site",
+   "page": "req-site-1",
+   "is_interactive": true
+  },
+  "FeatMobileSite.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Mobile site",
+   "page": "req-site-1",
+   "is_interactive": true
+  },
+  "FeatInstallerDownloadButton.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Installer download button",
+   "page": "req-site-1",
+   "is_interactive": true
+  },
+  "FeatFeatureArticles.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Feature articles",
+   "page": "req-site-1",
+   "is_interactive": true
+  },
+  "FeatVendoredFonts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Vendored fonts",
+   "page": "req-site-2",
+   "is_interactive": true
+  },
+  "FeatSharedLinkEmbed.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Real picture when a link is shared",
+   "page": "req-site-2",
+   "is_interactive": true
+  },
+  "FeatHomepageLink.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Site linked from the repository",
+   "page": "req-site-2",
+   "is_interactive": true
+  },
+  "FeatVocabularyUnlockBoundary.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Personal words stay behind sign-in",
+   "page": "req-site-2",
+   "is_interactive": true
+  },
+  "FeatPrivatePagesApp.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Site as a desktop app for private repositories",
+   "page": "req-site-3",
+   "is_interactive": true
+  },
+  "FeatPagesPdfEdition.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Phone-size PDF edition of the site",
+   "page": "req-site-3",
+   "is_interactive": true
+  },
+  "FeatStatusHub.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Status Hub registration and status surface",
+   "page": "req-status",
+   "is_interactive": true
+  },
+  "FeatDiscordStatusBridge.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Discord status bridge (in the Status Hub app)",
+   "page": "req-status",
+   "is_interactive": true
+  },
+  "FeatPanicWebhooks.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Verified panic dispatch (as the Status Hub reports it)",
+   "page": "req-status",
+   "is_interactive": true
+  },
+  "FeatTidbytDisplays.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Tidbyt status frames (suspended)",
+   "page": "req-status",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "FeatCompletenessParity.dc.html",
+  "FeatFrontProvenance.dc.html",
+  "FeatProductEvidence.dc.html",
+  "FeatScreenRecording.dc.html",
+  "FeatDesignReferenceParity.dc.html",
+  "FeatDesignFolder.dc.html",
+  "FeatClippingMatrix.dc.html",
+  "FeatPublicScreenshotGallery.dc.html",
+  "FeatLandingSite.dc.html",
+  "FeatMobileSite.dc.html",
+  "FeatInstallerDownloadButton.dc.html",
+  "FeatFeatureArticles.dc.html",
+  "FeatVendoredFonts.dc.html",
+  "FeatSharedLinkEmbed.dc.html",
+  "FeatHomepageLink.dc.html",
+  "FeatVocabularyUnlockBoundary.dc.html",
+  "FeatPrivatePagesApp.dc.html",
+  "FeatPagesPdfEdition.dc.html",
+  "FeatStatusHub.dc.html",
+  "FeatDiscordStatusBridge.dc.html",
+  "FeatPanicWebhooks.dc.html",
+  "FeatTidbytDisplays.dc.html"
+ ],
+ "notes": {
+  "s_FeatCompletenessParity": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "A per-surface inventory: one hand-written row per catalogue feature, with a link to its implementation, docs article, localized copy, persistence, release gate, interaction proof and screen capture. Switch surface, search, show gaps only, pick a row, and run the removal check to see the gate go red and then green. Every status is sample data; no inventory or gate exists yet.\nMotion, dramatic: rows rise in sequence, removed cell blinks, the gate card shakes with a red glow, then bursts and zooms to green on restore.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-1",
+   "fill": "green"
+  },
+  "s_FeatFrontProvenance": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The Home screen shows the running version and its updated-at date and time, with seconds and a labelled time zone, before any navigation. The panel on the right explains where the values come from and what is never used. Switch the provenance state to Missing or Mismatched to see the honest unavailable state; change the zone label and the commit switch. Design only, with sample values.\nMotion, dramatic: card entrances, ticking seconds, flowing provenance chain, live dot; the version card shakes with a warning edge when provenance is missing.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-1",
+   "fill": "green"
+  },
+  "s_FeatProductEvidence": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The repository README with screen captures of every surface, grouped under collapsible headings with alt text, a capture record per picture (commit, viewport, scale, theme, method, privacy) and a top-to-bottom workflow diagram. Expand groups, search alt text, switch theme, and run the stale check, then the refresh. All pictures are drawn placeholders and every record is sample data.\nMotion, dramatic: thumbnails rise in turn, the diagram draws itself, a scan sweeps the gallery, the stale card shakes, then zooms green after the refresh.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-1",
+   "fill": "green"
+  },
+  "s_FeatScreenRecording": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "A release console view for recording a real end-to-end path through the built app on an off-screen desktop, never the monitor. Pick the source and the path, change frame rate and the large-file switch, scrub the chapters, then record and stop. The player shows a drawn placeholder and the build, size and folder are sample values; nothing is recorded or committed.\nMotion, dramatic: a pointer travels the drawn window, a red recording ring pulses and the progress fills while recording, chapters highlight as you scrub.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-1",
+   "fill": "green"
+  },
+  "t_req-evidence-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Completeness and evidence, part 1 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-evidence-1"
+  },
+  "s_FeatDesignReferenceParity": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Compares a checked-in design reference with the built app under one identical capture tuple: drag the wipe, toggle the difference outlines, change screen and viewport, and browse the per-screen inventory. Running the gate shows a sample result with one reviewed deviation. Both screens are drawn placeholders and every status is sample data; neither the reference viewer nor the gate exists yet.\nMotion, dramatic: marching outlines around differences, wipe follows the slider, a sweep crosses the stage and burst rings mark the gate run.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-2",
+   "fill": "green"
+  },
+  "s_FeatDesignFolder": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "A repository file view of the design/ folder: canvas index, artboards, linked assets and the handoff note, each committed with the change that made it. Pick files to preview them, switch branch, search, open the file menu, and run the leak scan. Previews are drawn placeholders and the commit and scan result are sample data; nothing here is pushed or scanned.\nMotion, dramatic: preview swaps with a rise, a scan band sweeps the file list, the shield ring spins, then zooms green with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-2",
+   "fill": "green"
+  },
+  "s_FeatClippingMatrix": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The layout check for every built surface: normal and minimum viewport, English, Cantonese and both together, light and dark, 100 to 200% scale, bound to one source commit and output hash. Pick a cell to read its receipt, blocker and next safe action, filter to findings, switch to the landing site, search findings and replay the matrix. Every result is sample data; no capture or probe has run.\nMotion, dramatic: the 48 cells ripple in as a staggered wave, replayable from the header, the detail card swaps with a rise on each pick.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-2",
+   "fill": "green"
+  },
+  "s_FeatPublicScreenshotGallery": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The public gallery site that carries reviewed, publishable captures while the source repository stays private, with a review panel listing withheld pictures and their reasons and separate visibility checks. Search captions, filter by workspace, open a picture in the preview, and run the checks. Every picture is a drawn placeholder and every check result is sample data; nothing is published.\nMotion, dramatic: tiles pop in, the preview dialog zooms up from the scrim, check marks pop in turn with burst rings behind the button.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-evidence-2",
+   "fill": "green"
+  },
+  "t_req-evidence-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Completeness and evidence, part 2 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-evidence-2"
+  },
+  "s_FeatLandingSite": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The product's GitHub Pages home, drawn in a browser frame: a visible notice that it is the landing, documentation and download site and not the app, the feature catalogue with search and category filter, per-visitor settings, and the docs build check that fails when a feature has no page. Try the page tabs, search, Simulate a missing page, and the two-key settings reset. Design only: the site, its build check and the version shown are samples and nothing here is built.\nMotion, dramatic: staged entrance and tile pop-in, flowing check bar; Simulate a missing page shakes the frame with a red alarm glow and opens a failure dialog with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-1",
+   "fill": "blue"
+  },
+  "s_FeatMobileSite": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The same landing site page at desktop width and at phone width side by side. Try the phone widths from 320 to 430 px, the larger text size, Show touch targets, the phone menu button (the vertical tabs fold into a drawer), and the two separate searches. Design only: the widths, sizes and targets are design goals, not measurements of a built site.\nMotion, normal: staged entrance, the phone frame eases between widths, the menu drawer slides in, touch target badges pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-1",
+   "fill": "blue"
+  },
+  "s_FeatInstallerDownloadButton": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The site's Home page and the rule for its download button: it appears only after the release is published and verified for the chosen platform, and is absent otherwise. Pick None, Candidate or Verified on the left, choose a platform, then Run the release check. No release exists yet: the version, file name, digest and checks are samples, the button is a static preview, and nothing is built.\nMotion, dramatic: staged entrance; the check marks pop in one by one, and in the verified state the button zooms in from a blur with burst rings around its check.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-1",
+   "fill": "blue"
+  },
+  "s_FeatFeatureArticles": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "One documentation article per feature on the site: an article index with search and category, five navigable sections (behaviour, configuration, problem modes, security, verification), three language modes, and Read next cards so no page is a dead end. Pick articles and sections, switch language, and open the article actions menu. Design only: the article text, version and change id are samples and no article is written yet.\nMotion, normal: staged entrance, section and title swap with a soft rise, reading progress bar eases, Read next cards pop in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-1",
+   "fill": "blue"
+  },
+  "t_req-site-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: GitHub Pages and shared links, part 1 of 3 (10 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-site-1"
+  },
+  "s_FeatVendoredFonts": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "How fonts get into the site, the app and the repository: a committed script fetches the exact font request, keeps every file with its weight and unicode range, records a SHA-256 per file, and stops loudly on a partial set; the built site then checks each weight with document.fonts.check. Try Run the script, Simulate a partial download, the manifest search and family filter, the specimen weight slider and Run checks. Design only: the script, digests and check results are samples and nothing is built.\nMotion, dramatic: console lines type in one by one with a scan line; a full run ends in burst rings, a partial download shakes the console with a red alarm glow; check results pop in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-2",
+   "fill": "blue"
+  },
+  "s_FeatSharedLinkEmbed": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Shows what a pasted link to the site would look like in a chat app: a large picture of the app, a title and a description, all from tags the server sends. Try the page dropdown, the Without tags comparison, Paste the link, Run checks and the owner switch. The web address, the picture and every check result are sample data; nothing here is built or verified.\nMotion, dramatic: the preview card unfolds from a blur with burst rings and a zooming badge; flowing check bar, pulsing status dots, staged entrances.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-2",
+   "fill": "blue"
+  },
+  "s_FeatHomepageLink": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the repository page with its About website field and the README link both pointing at the deployed site, plus the base path that keeps a project-path site from breaking. Try the hosting choice, the base path switch, editing the address, Set website and Open live page (turn the base path off first to see the 404). The repository, address and results are sample data; nothing is set or checked.\nMotion, dramatic: live page success with burst rings and a zooming check, or a shaking red 404 card; pulsing website links, rising rows, staged entrances.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-2",
+   "fill": "blue"
+  },
+  "s_FeatVocabularyUnlockBoundary": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Shows a docs page of the site in ordinary words for a signed-out visitor, and the same page with a person's own word list after sign-in. Try Signed out and Signed in, the word list search, Run leak scan and Simulate a leak to see the release gate block. The words are invented samples and the scan results are mock data; no scan or sign-in exists yet.\nMotion, dramatic: a simulated leak shakes the release gate and pulses the page red; scan line sweeps the page, chips pop in, words swap with a blur.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-2",
+   "fill": "blue"
+  },
+  "t_req-site-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: GitHub Pages and shared links, part 2 of 3 (10 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-site-2"
+  },
+  "s_FeatPrivatePagesApp": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "States plainly that this rule is out of scope today: the Bambu Studio Glass repository is public, so its site is hosted on GitHub Pages. Switch to Private, what-if to see the packaged desktop app route, its offline preview and the build steps; try Home, Article and Wiki, the content search and the launch button. It would come into scope only if the repository became private; nothing here is built.\nMotion, dramatic: launching opens a dialog with burst rings and a zooming rocket; marching connectors between steps, steps and pages swap with a blur, floating book.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-3",
+   "fill": "blue"
+  },
+  "s_FeatPagesPdfEdition": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the phone-size PDF of the docs and wiki as a three-page spread, with the release it would be attached to. Tap a contents entry or a See also link, change the page size and repository visibility, search the assets, then Build the PDF. The page counts, sizes and check results are sample data; no PDF is generated and nothing is attached.\nMotion, dramatic: building fans the pages out with confetti and a flowing progress bar, the new asset pulses; contents swap with a blur, floating cube.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-site-3",
+   "fill": "blue"
+  },
+  "t_req-site-3": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: GitHub Pages and shared links, part 3 of 3 (10 boards in this category)",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "req-site-3"
+  },
+  "s_FeatStatusHub": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The app's own status surface: what it registers with the shared Status Hub (repository, default branch, release channel, stable link), the release gates with the evidence behind each, and a Hub question whose answer only counts once polling finds it in the session inbox. Try the gate search and Evidence rows, the channel dropdown, Send answer then Poll the inbox again, and the row menu. Design only: nothing is registered and no gate has run, so every verdict reads as waiting.\nMotion, dramatic: staged entrance, floating waiting face with a breathing glow, spinner while the answer waits, then a zooming check with burst rings and a toast when the inbox confirms it.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-status",
+   "fill": "teal"
+  },
+  "s_FeatDiscordStatusBridge": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for the slicer itself: the bridge lives in the separate Status Hub app, and Bambu Studio Glass only publishes status and reads one inbox, never a Discord token. The board shows the shared session view, the read and answer paths, presence-only credentials and the rules Discord cannot carry with their equivalents. Try Reply in Discord to light the answer path, the two searches, and Simulate a shared token to see the Hub refuse to start. Design only, sample data, nothing connected.\nMotion, dramatic: marching dashes along both paths, pulsing session dots, the answer path lighting up on reply, and a red wash with a shaking startup-denied dialog for the shared token.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-status",
+   "fill": "teal"
+  },
+  "s_FeatPanicWebhooks": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for the slicer: panic destinations are registered by the owner in the separate Status Hub app, and Bambu Studio Glass would only show this read-only view. The board shows the fixed order (Home Assistant, Discord bridge, generic webhooks), per-destination results, the fail-closed guards and the fixed schema. Pick a condition, switch Verified and Suspected, and press Simulate dispatch; suspected conditions are held. Addresses are invented samples and nothing is sent.\nMotion, dramatic: on a verified dispatch the rail grows across the order, each destination flashes red in turn, the pipeline shakes and a red wash and danger toast land.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-status",
+   "fill": "teal"
+  },
+  "s_FeatTidbytDisplays": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The contract is suspended since 29 Oct 2026 until the owner reinstates it, and frames would come from the separate Status Hub app, so this is out of scope for the slicer. The board previews the dormant design: a scrolling 64 by 32 frame with a factual progress bar, the animated idle frame, batching and the 32 KiB size cap. Try the event dropdown, Idle frame, the progress slider, Batch events, and Try a send with the Hub on or off; it always reports honestly that nothing was sent.\nMotion, normal: the display floats, the marquee scrolls, the idle word pulses, the progress bar flows, and a warning toast slides in after a send attempt.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-status",
+   "fill": "teal"
+  },
+  "t_req-status": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Status Hub (4 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-status"
+  }
+ },
+ "designSystems": []
+}

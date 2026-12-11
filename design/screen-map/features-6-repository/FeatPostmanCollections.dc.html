@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>API collections</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+
+@keyframes rb-win{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(10px)}}
+.bsg-anim .rb-win{animation:rb-win 1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rb-in{from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px)}}
+.bsg-anim .rb-in{animation:rb-in .6s cubic-bezier(.2,.9,.2,1) backwards}
+@keyframes rb-sweep{0%{transform:translateX(-100%);opacity:0}25%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+.bsg-anim .rb-sweep{animation:rb-sweep 1.4s cubic-bezier(.3,.7,.2,1) .1s backwards}
+@keyframes rb-ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.bsg-anim .rb-ring{animation:rb-ring 1.6s ease-out .2s 3 backwards}
+@keyframes rb-alarm{0%,100%{box-shadow:inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 140px 4px var(--danger)}}
+.bsg-anim .rb-alarm{animation:rb-alarm 1.1s ease-in-out .1s 3 backwards}
+.bsg-anim .rb-loop{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .1s backwards,rb-alarm 1.1s ease-in-out .1s 3 backwards}
+@keyframes rb-flash{0%,70%{box-shadow:inset 0 0 0 2px var(--acc),0 0 30px -6px var(--acc)}}
+.bsg-anim .rb-flash{animation:rb-flash 1.2s ease-out 2 backwards}
+@keyframes rb-conf{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(860px) rotate(620deg);opacity:.9}}
+.bsg-anim .rb-conf{animation:rb-conf 2.6s cubic-bezier(.3,.6,.4,1) 2 backwards}
+@keyframes rb-fill{from{transform:scaleX(0)}}
+.bsg-anim .rb-fill{transform-origin:left;animation:rb-fill 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rb-tick{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.2)}100%{transform:none}}
+.bsg-anim .rb-tick{animation:rb-tick .6s cubic-bezier(.3,1.4,.4,1) backwards}
+@keyframes rb-flow{to{stroke-dashoffset:-48}}
+.bsg-anim .rb-flow{animation:rb-flow 1s linear infinite}
+.bsg-anim .rb-caret{animation:g-blink 1.1s steps(1) infinite}
+.bsg-anim .rb-scan{animation:g-scan 1.6s ease-in-out .15s 2 backwards}
+.bsg-anim .rb-glowc{animation:g-glow 2.8s ease-in-out infinite}
+.bsg-anim .rb-track{transform-origin:left;background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.3) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:rb-fill 1.8s cubic-bezier(.2,.8,.2,1) .2s backwards,g-flow 1s linear infinite}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div class="rb-win" style="flex:1;min-height:0;margin:16px;display:flex;flex-direction:column;border-radius:28px;position:relative;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><div style="height:60px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--edge)"><div class="g-logo" aria-hidden="true" style="width:28px;height:28px;border-radius:9px;flex:none"></div><strong style="font-size:16px;font-weight:800;white-space:nowrap">bambu-studio-glass-desktop</strong><div style="flex:1;min-width:0;height:40px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--field);color:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="font-size:13px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">repository / bambu-studio-glass-desktop / docs/api</span></div><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:var(--warn)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Sample data for a design board</span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box">Open the app</a></div><nav aria-label="Repository sections" style="height:56px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid var(--edge)"><a href="FeatCloseoutPrompt.dc.html" aria-current="page" style="height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;background:var(--sel);color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"></path></svg><span>Code</span></a><a href="FeatHandoffRecord.dc.html" style="height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg><span>Issues</span></a><a href="FeatDiscussionRecords.dc.html" style="height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"></path></svg><span>Discussions</span></a><a href="FeatProjectBoard.dc.html" style="height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg><span>Projects</span></a><a href="FeatWikiPagesSync.dc.html" style="height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg><span>Wiki</span></a><span style="flex:1"></span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 7v10M18 10c0 4-6 3-6 7"></path></svg>main</span></nav><div style="flex:1;min-height:0;display:flex;gap:16px;padding:16px;position:relative">
+<aside data-g="card" style="border-radius:24px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);width:360px;flex:none;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;align-items:center;gap:10px;height:32px;flex:none"><span style="display:inline-flex;color:var(--acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path></svg></span>
+    <h2 style="margin:0;font-size:18px;font-weight:800;flex:1">API collections</h2><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">{{reqCount}}</span></div>
+  <div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search requests" placeholder="Search requests and paths" value="{{pq.q}}" onChange="{{pq.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search requests" aria-pressed="{{pq.rx}}" onClick="{{pq.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{pq.rxBg}};color:{{pq.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{pq.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div>
+  <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+      <button onClick="{{c.pick}}" aria-expanded="{{c.exp}}" style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:16px;border:1px solid {{c.ring}};background:{{c.bg}};color:var(--text);text-align:left">
+        <span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{c.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.name}}</span><span style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.sub}}</span></span>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:{{c.tagFg}}">{{c.tag}}</span>
+      </button>
+      <sc-if value="{{c.open}}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{c.reqs}}" as="r" hint-placeholder-count="4">
+          <button class="rb-in" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="animation-delay:{{r.delay}};height:44px;flex:none;margin-left:22px;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:14px;background:{{r.bg}};color:{{r.fg}};text-align:left">
+            <span style="width:58px;flex:none;font-size:11px;font-weight:800;letter-spacing:.06em;color:{{r.mFg}}">{{r.m}}</span>
+            <span style="flex:1;min-width:0;font-size:13px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.path}}</span>
+          </button>
+        </sc-for>
+      </sc-if>
+    </sc-for>
+    <sc-if value="{{noCats}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 4px;font-size:14px;color:var(--muted)">No request or category matches this search.</p></sc-if>
+  </div>
+  <div style="font-size:12px;color:var(--muted);height:32px;flex:none;display:flex;align-items:center;gap:8px"><span style="display:inline-flex;color:var(--acc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path></svg></span><span style="font-family:'Cascadia Code',Consolas,ui-monospace,monospace">docs/api/master.postman_collection.json</span></div>
+</aside>
+<main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{isHttp}}" hint-placeholder-val="{{ true }}">
+  <section data-g="card" style="border-radius:24px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:128px;flex:none;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;height:44px">
+      <span style="height:32px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;background:var(--field);border:1px solid var(--edge);font-size:12px;font-weight:800;letter-spacing:.06em;color:{{methodFg}}">{{method}}</span>
+      <span style="flex:1;min-width:0;font-size:14px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{url}}</span>
+      <button aria-label="Request actions" aria-expanded="{{menuOpenS}}" onClick="{{flipMenu}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none;border:1px solid var(--edge)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="19" cy="12" r="1.2"></circle></svg></button>
+      <button data-g="cta" onClick="{{send}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc);flex:none;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg>Send sample request</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px"><h1 style="margin:0;font-size:22px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{desc}}</h1><span style="font-size:12px;color:var(--muted)">{{catName}}</span></div>
+  </section>
+  <section data-g="card" style="border-radius:24px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);flex:1;min-height:0;box-sizing:border-box;padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+    <div style="width:330px;flex:none"><div role="group" aria-label="Request part" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{tabs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div></div>
+    <sc-if value="{{tabParams}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{params}}" as="p" hint-placeholder-count="2">
+          <div class="rb-in" style="animation-delay:{{p.delay}};display:grid;grid-template-columns:150px 1fr 170px;gap:12px;align-items:center;height:44px;padding:0 14px;border-radius:14px;background:var(--field)">
+            <span style="font-size:13px;font-weight:700;font-family:'Cascadia Code',Consolas,ui-monospace,monospace">{{p.k}}</span><span style="font-size:13px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.v}}</span><span style="font-size:12px;color:var(--muted)">{{p.d}}</span></div>
+        </sc-for>
+        <sc-if value="{{noParams}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0;font-size:14px;color:var(--muted)">This request takes no parameters.</p></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{tabBody}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 16px;border-radius:16px;background:var(--field);border:1px solid var(--edge);display:flex;flex-direction:column">
+        <sc-for list="{{bodyLines}}" as="l" hint-placeholder-count="5"><div style="display:flex;gap:14px;height:22px;align-items:center;font-size:13px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace"><span style="width:20px;text-align:right;color:var(--muted)">{{l.n}}</span><span style="white-space:pre">{{l.text}}</span></div></sc-for>
+        <sc-if value="{{noBody}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0;font-size:14px;color:var(--muted)">{{method}} requests in this collection send no body.</p></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{tabDocs}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:14px 18px;border-radius:16px;background:var(--field);border:1px solid var(--edge);display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">{{docFile}}</div>
+        <sc-for list="{{docLines}}" as="d" hint-placeholder-count="4"><div class="rb-in" style="animation-delay:{{d.delay}};font-size:{{d.size}};font-weight:{{d.weight}};line-height:1.45">{{d.text}}</div></sc-for>
+        <sc-if value="{{noDocs}}" hint-placeholder-val="{{ false }}"><p style="margin:4px 0;font-size:14px;color:var(--muted)">Explanatory Markdown is switched off for this design preview. The collection still lists every request.</p></sc-if>
+      </div>
+    </sc-if>
+    <div style="flex:1"></div>
+    <div style="height:208px;flex:none;box-sizing:border-box;border-radius:18px;border:1px solid var(--edge);background:var(--hud);padding:14px 18px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px">
+      <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+        <span aria-hidden="true" class="rb-sweep" style="position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,transparent,var(--sel),transparent)"></span>
+        <div style="display:flex;align-items:center;gap:12px;height:44px;position:relative"><span style="position:relative;width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center"><span aria-hidden="true" class="rb-ring" style="position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);opacity:0"></span><span class="g-zoom" style="width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 12px 30px -10px var(--acc)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>
+          <strong style="font-size:18px">200 OK</strong><span style="font-size:12px;color:var(--muted)">{{respMeta}}</span><span style="flex:1"></span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">Sample response</span></div>
+        <div style="display:flex;flex-direction:column;position:relative">
+          <sc-for list="{{respLines}}" as="l" hint-placeholder-count="5"><div class="rb-in" style="animation-delay:{{l.delay}};height:21px;font-size:13px;white-space:pre;font-family:'Cascadia Code',Consolas,ui-monospace,monospace">{{l.text}}</div></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:12px;height:44px"><span style="display:inline-flex;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><strong style="font-size:16px">No response yet</strong></div>
+        <p style="margin:0;font-size:14px;color:var(--muted);max-width:520px">Send the sample request to preview the response panel. In this design nothing leaves the board: the response is recorded sample data.</p>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+  <sc-if value="{{isNa}}" hint-placeholder-val="{{ false }}">
+  <section data-g="card" style="border-radius:24px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);flex:1;min-height:0;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;justify-content:center">
+    <span class="g-float" style="width:72px;height:72px;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--sel);color:var(--warn)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg></span>
+    <h1 style="margin:0;font-size:26px;font-weight:800">Printer LAN messages: no HTTP API</h1>
+    <p style="margin:0;font-size:15px;max-width:560px;line-height:1.5">Printers on the local network talk to the app over MQTT and FTPS, not HTTP. So this category gets no Postman collection. The category index records that it does not apply, instead of inventing requests.</p>
+    <div style="padding:14px 18px;border-radius:16px;background:var(--field);border:1px solid var(--edge);font-size:13px;font-family:'Cascadia Code',Consolas,ui-monospace,monospace;line-height:1.6;width:560px;box-sizing:border-box">
+      <div>docs/api/INDEX.md</div><div style="color:var(--muted)">| Category | Collection |</div><div>| Printer LAN messages | Not applicable: MQTT and FTPS |</div></div>
+  </section>
+  </sc-if>
+</main>
+<aside data-g="card" style="border-radius:24px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);width:340px;flex:none;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;gap:14px">
+  <h2 style="margin:0;font-size:18px;font-weight:800;height:26px;flex:none">Master collection</h2>
+  <div style="display:flex;flex-direction:column;gap:6px;flex:none"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Environment</span><div style="position:relative;width:100%;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{env.exp}}" aria-label="Environment" onClick="{{env.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{env.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{env.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{env.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;top:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Environment" placeholder="Filter" value="{{env.q}}" onChange="{{env.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Environment" aria-pressed="{{env.rx}}" onClick="{{env.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{env.rxBg}};color:{{env.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{env.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{env.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{env.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{env.count}}</div></div></sc-if></div>
+    <span style="font-size:12px;color:var(--muted)">Default from the collection file. Changes the base address of every request.</span></div>
+  <div style="display:flex;align-items:center;gap:16px;height:124px;flex:none">
+    <svg viewBox="0 0 120 120" width="120" height="120" aria-label="{{covText}}"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--field)" stroke-width="12"></circle>
+      <circle class="g-draw" pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="100" transform="rotate(-90 60 60)"></circle>
+      <text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="var(--text)">3 / 3</text><text x="60" y="78" text-anchor="middle" font-size="11" fill="var(--muted)">HTTP areas</text></svg>
+    <span style="flex:1;font-size:13px;line-height:1.45">{{covText}}</span></div>
+  <div style="display:flex;flex-direction:column;gap:4px;flex:none">
+    <sc-for list="{{cover}}" as="v" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;height:40px;font-size:13px"><span style="display:inline-flex;color:{{v.fg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{v.name}}</span><span style="font-size:12px;color:var(--muted)">{{v.state}}</span></div></sc-for>
+  </div>
+  <div style="flex:1"></div>
+  <div style="display:flex;flex-direction:column;gap:6px;flex:none">
+    <div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:1;font-size:14px;font-weight:700">Explanatory Markdown</span><button role="switch" aria-checked="{{md.on}}" aria-label="Attach explanatory Markdown to each collection" onClick="{{md.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{md.border}};background:{{md.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{md.left}};width:20px;height:20px;border-radius:10px;background:{{md.knob}}"></span></button></div>
+    <span style="font-size:12px;color:var(--muted)">{{mdText}}</span><span style="font-size:12px;color:var(--muted)">Default from the repository template.</span></div>
+</aside></div></div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><div data-g="pop" aria-label="Request menu" style="position:absolute;z-index:40;left:700px;top:250px;width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Request menu" placeholder="Filter" value="{{menu.q}}" onChange="{{menu.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Request menu" aria-pressed="{{menu.rx}}" onClick="{{menu.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{menu.rxBg}};color:{{menu.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{menu.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{menu.items}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left"><span style="flex:1">{{o.label}}</span><sc-if value="{{o.hasKey}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">{{o.key}}</span></sc-if></button></sc-for><sc-if value="{{menu.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{menu.count}}</div></div></sc-if>
+<sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}"><div role="status" data-g="toast" style="position:absolute;right:24px;bottom:24px;z-index:25;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:16px;font-size:13px;font-weight:700;color:var(--text);padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><span style="display:inline-flex;color:var(--ok)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span>{{toastText}}</span></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#006a6a","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ci: 0, ri: 1, tab: 1, md: true }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#006a6a';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const C = [{"name": "Local automation API", "file": "docs/api/local-automation.postman_collection.json", "http": true, "bases": ["http://127.0.0.1:47110", "https://staging.example.invalid/local", "mock://recorded/local"], "docs": [["h", "Local automation API"], ["p", "The desktop app can listen on a local port so scripts can slice and send jobs without the window."], ["p", "Off by default. Turn it on in Preferences, Automation. Every call needs the token shown there."], ["h", "Before you run these"], ["p", "Open the app, set a token, and pick the Local environment in this collection."]], "reqs": [["GET", "/v1/status", "Read the app version and the slicing queue", [["token", "Bearer, from Preferences", "Header, required"]], [], ["{", "  \"app\": \"Bambu Studio Glass 0.4.0\",", "  \"queue\": 2,", "  \"printers\": [\"X1 Carbon, workshop\", \"P1S, office\"]", "}"]], ["POST", "/v1/slice", "Slice a project file into plate G-code", [["token", "Bearer, from Preferences", "Header, required"], ["wait", "false", "Return at once with a job id"]], ["{", "  \"project\": \"Hinge bracket set.3mf\",", "  \"plate\": 1,", "  \"process\": \"0.20mm Standard @BBL X1C\",", "  \"ink\": \"PLA Basic\"", "}"], ["{", "  \"job\": \"slice-7f3a\",", "  \"state\": \"queued\",", "  \"estimate\": \"1 h 42 min, 38.6 g\"", "}"]], ["GET", "/v1/jobs/{id}", "Read one slicing job", [["id", "slice-7f3a", "Path, required"]], [], ["{", "  \"job\": \"slice-7f3a\",", "  \"state\": \"done\",", "  \"layers\": 214,", "  \"output\": \"Hinge bracket set, plate 1.gcode.3mf\"", "}"]], ["POST", "/v1/send", "Send a sliced plate to a printer", [["token", "Bearer, from Preferences", "Header, required"]], ["{", "  \"job\": \"slice-7f3a\",", "  \"printer\": \"X1 Carbon, workshop\",", "  \"ams\": [1, 3],", "  \"bedLevel\": true", "}"], ["{", "  \"print\": \"print-1180\",", "  \"state\": \"uploading\",", "  \"printer\": \"X1 Carbon, workshop\"", "}"]], ["DELETE", "/v1/jobs/{id}", "Cancel a queued slicing job", [["id", "slice-7f3b", "Path, required"]], [], ["{", "  \"job\": \"slice-7f3b\",", "  \"state\": \"cancelled\"", "}"]]]}, {"name": "Cloud print queue", "file": "docs/api/cloud-queue.postman_collection.json", "http": true, "bases": ["https://queue.example.invalid", "https://staging.example.invalid/queue", "mock://recorded/queue"], "docs": [["h", "Cloud print queue"], ["p", "Lists and edits prints waiting for any signed-in printer."], ["p", "Requests use the session of the signed-in account. Nothing here starts a print by itself."]], "reqs": [["GET", "/queue", "List queued prints", [["printer", "P1S, office", "Query, optional"]], [], ["{", "  \"items\": [", "    { \"file\": \"Cable clip x12.3mf\", \"printer\": \"P1S, office\" },", "    { \"file\": \"Phone stand.3mf\", \"printer\": \"A1 mini, bench\" }", "  ]", "}"]], ["POST", "/queue", "Add a print to the queue", [], ["{", "  \"file\": \"Cable clip x12.3mf\",", "  \"printer\": \"P1S, office\",", "  \"ink\": \"PETG HF\"", "}"], ["{", "  \"item\": \"q-2291\",", "  \"position\": 3", "}"]], ["PATCH", "/queue/{id}", "Move or pause a queued print", [["id", "q-2291", "Path, required"]], ["{", "  \"position\": 1,", "  \"paused\": false", "}"], ["{", "  \"item\": \"q-2291\",", "  \"position\": 1", "}"]]]}, {"name": "Update feed", "file": "docs/api/update-feed.postman_collection.json", "http": true, "bases": ["https://updates.example.invalid", "https://staging.example.invalid/updates", "mock://recorded/updates"], "docs": [["h", "Update feed"], ["p", "The app reads this feed to offer new versions. Read only, no sign-in."]], "reqs": [["GET", "/releases/latest.json", "Read the newest release manifest", [["channel", "stable", "Query, optional"]], [], ["{", "  \"version\": \"0.4.0\",", "  \"size\": \"184 MB\",", "  \"notes\": \"/releases/0.4.0/notes.md\"", "}"]], ["GET", "/releases/{version}/notes.md", "Read the release notes", [["version", "0.4.0", "Path, required"]], [], ["# 0.4.0", "", "- Plate thumbnails in the project list", "- Ink Dispenser slot colours on the Device tab"]]]}, {"name": "Printer LAN messages", "file": "docs/api/INDEX.md", "http": false, "bases": ["", "", ""], "docs": [], "reqs": []}];
+    const mcol = (m) => ({ GET: t.ok, POST: accent, PATCH: t.warn, DELETE: t.danger })[m] ?? t.text;
+    const ok = this.tester('pq');
+    const ci = this.state.ci ?? 0;
+    const cc = C[ci];
+    const ri = Math.min(this.state.ri ?? 1, Math.max(cc.reqs.length - 1, 0));
+    const env = this.state.env ?? 0;
+    const cats = C.map((c, i) => ({ c, i, reqs: c.reqs.map((r, j) => ({ r, j })).filter((x) => ok(c.name + ' ' + x.r[0] + ' ' + x.r[1] + ' ' + x.r[2])) }))
+      .filter((x) => x.reqs.length || ok(x.c.name)).map((x) => {
+        const open = x.i === ci;
+        return { name: x.c.name, sub: x.c.http ? x.c.file.replace('docs/api/', '') : 'Recorded as not applicable',
+          tag: x.c.http ? x.c.reqs.length + ' requests' : 'No HTTP', tagFg: x.c.http ? t.text : t.warn,
+          open: open && x.c.http, exp: String(open), turn: open ? 'rotate(0deg)' : 'rotate(-90deg)', bg: open ? t.selFill : 'transparent', ring: open ? accent : t.edge,
+          pick: () => this.setState({ ci: x.i, ri: 0, sent: false }),
+          reqs: x.reqs.map((y, n) => { const on = open && y.j === ri;
+            return { m: y.r[0], path: y.r[1], mFg: on ? t.onAccent : mcol(y.r[0]), bg: on ? b.grad : 'transparent', fg: on ? t.onAccent : t.text,
+              on: String(on), delay: (0.05 + n * 0.05).toFixed(2) + 's', pick: () => this.setState({ ri: y.j, sent: false }) }; }) };
+      });
+    const total = C.reduce((s, c) => s + c.reqs.length, 0);
+    const r = cc.http ? cc.reqs[ri] : ['', '', '', [], [], []];
+    const tab = this.state.tab ?? 1;
+    const md = this.state.md ?? true;
+    const params = r[3].map((p, n) => ({ k: p[0], v: p[1], d: p[2], delay: (n * 0.06).toFixed(2) + 's' }));
+    const bodyLines = r[4].map((x, n) => ({ n: String(n + 1), text: x }));
+    const docLines = (md ? cc.docs : []).map((d, n) => ({ text: d[1], size: d[0] === 'h' ? '17px' : '14px', weight: d[0] === 'h' ? '800' : '400', delay: (n * 0.06).toFixed(2) + 's' }));
+    const sent = !!this.state.sent;
+    const toastText = this.state.toastText ?? '';
+    return Object.assign(b, {
+      pq: this.search('pq', b), cats, noCats: cats.length === 0, reqCount: total + ' requests',
+      isHttp: cc.http, isNa: !cc.http, method: r[0], methodFg: mcol(r[0]), url: cc.bases[env] + r[1], desc: r[2], catName: cc.name,
+      tabs: this.seg('tab', ['Params', 'Body', 'Docs'], b), tabParams: tab === 0, tabBody: tab === 1, tabDocs: tab === 2,
+      params, noParams: params.length === 0, bodyLines, noBody: bodyLines.length === 0,
+      docFile: cc.file.replace('.postman_collection.json', '.md'), docLines, noDocs: docLines.length === 0,
+      sent, notSent: !sent, respMeta: ['412 ms', '96 ms', 'recorded'][env] + ', ' + ['local desktop app', 'staging', 'mock'][env],
+      respLines: r[5].map((x, n) => ({ text: x, delay: (0.35 + n * 0.07).toFixed(2) + 's' })),
+      send: () => this.setState({ sent: true, showToast: false }),
+      env: this.combo('env', ['Local desktop app, port 47110', 'Staging, sample host', 'Recorded mocks'], b, 0),
+      covText: md ? 'Sample: every HTTP area has a collection and a README. The LAN area is marked not applicable in the index.' : 'Sample: every HTTP area has a collection. READMEs are left out in this preview.',
+      cover: C.map((c) => ({ name: c.name, state: c.http ? 'In master' : 'Not applicable', fg: c.http ? t.ok : t.muted })),
+      md: this.sw('md', b), mdText: md ? 'Each collection folder carries a short README beside its JSON.' : 'Collections ship without explanatory Markdown.',
+      menuOpen: !!this.state.menuOpen, menuOpenS: String(!!this.state.menuOpen), flipMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
+      menu: this.menu('menu', [['Copy as curl', 'Ctrl+Shift+C', () => this.setState({ menuOpen: false, showToast: true, toastText: 'Copied as curl, sample only' })],
+        ['Duplicate request', 'Ctrl+D'], ['Open README', 'F1', () => this.setState({ menuOpen: false, tab: 2 })], ['Reveal in master collection', '']], b),
+      showToast: !!this.state.showToast, toastText });
+  }
+}
+</script>
+</body>
+</html>

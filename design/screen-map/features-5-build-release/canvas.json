@@ -1,0 +1,423 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T21:20:00Z"
+ },
+ "title": "Bambu Studio Glass required features 5: build and release",
+ "launch": {
+  "view": "canvas",
+  "page": "req-build-1"
+ },
+ "pages": [
+  {
+   "id": "req-build-1",
+   "name": "Build and install 1 of 3"
+  },
+  {
+   "id": "req-build-2",
+   "name": "Build and install 2 of 3"
+  },
+  {
+   "id": "req-build-3",
+   "name": "Build and install 3 of 3"
+  },
+  {
+   "id": "req-release-1",
+   "name": "Release pipeline 1 of 2"
+  },
+  {
+   "id": "req-release-2",
+   "name": "Release pipeline 2 of 2"
+  }
+ ],
+ "boards": {
+  "FeatBuildEntrypoints.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Build console for build.bat and build-installer.bat",
+   "page": "req-build-1",
+   "is_interactive": true
+  },
+  "FeatFreshBuildRunCommand.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "One fresh Windows build and run command",
+   "page": "req-build-1",
+   "is_interactive": true
+  },
+  "FeatInteractiveSetup.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "One-command setup with a terminal wizard",
+   "page": "req-build-1",
+   "is_interactive": true
+  },
+  "FeatDependencyFetcher.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "One-click dependency fetcher",
+   "page": "req-build-1",
+   "is_interactive": true
+  },
+  "FeatBundledDependencies.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Every tool bundled, works offline",
+   "page": "req-build-2",
+   "is_interactive": true
+  },
+  "FeatSquirrelInstaller.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Squirrel.Windows installer and release assets",
+   "page": "req-build-2",
+   "is_interactive": true
+  },
+  "FeatInstallOnPath.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Installing puts the command on PATH",
+   "page": "req-build-2",
+   "is_interactive": true
+  },
+  "FeatLocalInstallerRelease.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Local build publishes a GitHub release",
+   "page": "req-build-2",
+   "is_interactive": true
+  },
+  "FeatSelfSigning.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Self-signing only where a format requires it",
+   "page": "req-build-3",
+   "is_interactive": true
+  },
+  "FeatAutoUpdates.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Automatic updates with a ready banner",
+   "page": "req-build-3",
+   "is_interactive": true
+  },
+  "FeatAppIcon.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Original logo and packaged icon",
+   "page": "req-build-3",
+   "is_interactive": true
+  },
+  "FeatReleaseWorkflow.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Release on every push",
+   "page": "req-release-1",
+   "is_interactive": true
+  },
+  "FeatReleaseTiming.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Workflow timing in release notes",
+   "page": "req-release-1",
+   "is_interactive": true
+  },
+  "FeatReleaseLineCounts.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Line counts in releases",
+   "page": "req-release-1",
+   "is_interactive": true
+  },
+  "FeatReleaseDimSumPhoto.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Dim sum photo in releases",
+   "page": "req-release-1",
+   "is_interactive": true
+  },
+  "FeatDimSumCodeNames.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Dim sum code names",
+   "page": "req-release-2",
+   "is_interactive": true
+  },
+  "FeatCiBootstrap.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Dependency bootstrap and safe outputs",
+   "page": "req-release-2",
+   "is_interactive": true
+  },
+  "FeatRunnerSelection.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Live runner selection",
+   "page": "req-release-2",
+   "is_interactive": true
+  },
+  "FeatEncryptedPublicBuilder.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Encrypted public builder",
+   "page": "req-release-2",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "FeatBuildEntrypoints.dc.html",
+  "FeatFreshBuildRunCommand.dc.html",
+  "FeatInteractiveSetup.dc.html",
+  "FeatDependencyFetcher.dc.html",
+  "FeatBundledDependencies.dc.html",
+  "FeatSquirrelInstaller.dc.html",
+  "FeatInstallOnPath.dc.html",
+  "FeatLocalInstallerRelease.dc.html",
+  "FeatSelfSigning.dc.html",
+  "FeatAutoUpdates.dc.html",
+  "FeatAppIcon.dc.html",
+  "FeatReleaseWorkflow.dc.html",
+  "FeatReleaseTiming.dc.html",
+  "FeatReleaseLineCounts.dc.html",
+  "FeatReleaseDimSumPhoto.dc.html",
+  "FeatDimSumCodeNames.dc.html",
+  "FeatCiBootstrap.dc.html",
+  "FeatRunnerSelection.dc.html",
+  "FeatEncryptedPublicBuilder.dc.html"
+ ],
+ "notes": {
+  "s_FeatBuildEntrypoints": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The dedicated build console that runs the root build.bat and build-installer.bat scripts, phase by phase, with silent mode, cancel and the real exit code. Try the entrypoint buttons, Silent mode, the phase search, Simulate failure and Finish sample run. Every phase, path, digest and exit code here is sample data for a design board; nothing is built or verified.\nMotion, dramatic: flowing progress on the running phase, live output lines slide in, success bursts with confetti, failure shakes the window with a red pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-1",
+   "fill": "orange"
+  },
+  "s_FeatFreshBuildRunCommand": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The README's single build and run command beside the terminal where its result shows, the shared manifest and the launch gate. Try Fresh or Warm machine, Play sample run, Interrupt activation to see journal recovery, and the Source edited switch, which blocks the launch. The transcript, digests and commit are sample data for a design board; no command has been run.\nMotion, dramatic: transcript lines stream in one after another, the launched app window zooms out of the terminal with a ring, the blocked launch shakes, manifest lines march.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-1",
+   "fill": "orange"
+  },
+  "s_FeatInteractiveSetup": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The one setup command and the full-screen terminal wizard it opens: data folder, printer address, access code, cloud region and a review screen, plus plain prompts and a flags-only path. Type a bad address and press Next, jump between steps, then Write and start for the finish. Values and output are sample data for a design board; no setup script exists yet.\nMotion, dramatic: steps swap in with a rise, the progress bar flows, a bad value shakes, finishing bursts a check with confetti, plain prompts type in line by line.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-1",
+   "fill": "orange"
+  },
+  "s_FeatDependencyFetcher": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The download-dependencies script's progress as a list: pinned versions, canonical sources, sizes and per-file digest checks. Switch Cold or Warm run, the platform dropdown and Silent, search the list, then Simulate mismatch or Finish fetch. Versions, sizes and results are sample data for a design board; nothing is fetched or checked.\nMotion, dramatic: the active row's bar flows, the ring draws to the count, a digest mismatch shakes its row and pulses the summary red, a finished fetch bursts rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-1",
+   "fill": "orange"
+  },
+  "t_req-build-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Build and install, part 1 of 3 (11 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-build-1"
+  },
+  "s_FeatBundledDependencies": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows how the app names the copy of each tool it uses and keeps working with the network unplugged, with the one licence-restricted plug-in fetched and checked instead of linked. Flip the Network cable switch, open a row to see where it looked, change the resolution order, then Simulate a missing copy. Sizes, versions and paths are sample data for a design board; none of it is built.\nMotion, dramatic: tool tiles float around the glowing bundle, the cable dashes march or fall loose, a missing copy shakes its row and pulses the status red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-2",
+   "fill": "orange"
+  },
+  "s_FeatSquirrelInstaller": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The installer a person runs and the release assets beside it: Setup.exe, RELEASES, the full and delta packages, the removed routes and the plain unsigned warning. Step through Warning, Installing and Installed, switch Full or Delta, search the assets, then Run sample install or Simulate packaging problem, which blocks the release. Every asset, size and path is sample data for a design board; nothing is packaged or published.\nMotion, dramatic: the logo turns and the install bar flows, rings march round the stage, finishing bursts a check with confetti, a packaging failure shakes the stage and pulses red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-2",
+   "fill": "orange"
+  },
+  "s_FeatInstallOnPath": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The installer's command line page: every installed form adds one bambu-glass launcher to PATH with no extra step, and a portable copy changes nothing. Switch the install type, flip the PATH view between install, update and uninstall, search the entries, open a new terminal to replay the sample session, and press Install. Design only: no installer exists yet and every path, version and terminal line is sample data.\nMotion, normal: steps slide in, the app's PATH entry sweeps into place, terminal lines type in and replay, success check zooms in with rings after Install.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-2",
+   "fill": "orange"
+  },
+  "s_FeatLocalInstallerRelease": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The console and release folder a maintainer sees after running build-installer.bat: gates for uncommitted changes, an unpushed HEAD, an existing tag and a missing artifact refuse before anything is uploaded, and a clean run publishes through gh and reads the release back. Pick a start state, press Run, search the release files. Design only: the script, the run, the hashes and the release are all sample data.\nMotion, dramatic: gate rows and log lines rise in order, a clean run lands with a zooming result and burst rings, a refusal shakes with a red pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-2",
+   "fill": "orange"
+  },
+  "t_req-build-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Build and install, part 2 of 3 (11 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-build-2"
+  },
+  "s_FeatSelfSigning": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "A release signing status panel: the installer, update package, portable copy and feed stay unsigned because their formats do not require it, and a CRX3 browser extension package is shown as an example only, signed with a project-owned self-signed key. Filter the outputs, switch where the key is kept, press Verify signature, then Simulate a changed byte. Design only: the key, fingerprint, package and scan results are invented samples, and nothing is signed or verified.\nMotion, dramatic: verification tiles rise in sequence along a marching line, success zooms a check with burst rings, a changed byte shakes the card with a red pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-3",
+   "fill": "orange"
+  },
+  "s_FeatAutoUpdates": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The Prepare workspace with the persistent, non-blocking update banner: exact version, release notes, an unsigned-build warning, Restart to install update and Later, plus update settings with a visible state and a manual Check for updates. Press Update ready for the arrival moment, Hash failure for the failure state, Later, Restart (which asks to save the open project first), and the settings controls. Design only: no updater, feed or version 0.5.0 exists, and every version, size and date is sample data.\nMotion, dramatic: the ready banner drops in with a blur, light sweep, burst rings and sparks around the icon and a popping version chip; a hash failure shakes the banner with a red alarm glow; the download bar flows.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-3",
+   "fill": "orange"
+  },
+  "s_FeatAppIcon": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "An icon sheet for release review: the original master mark, generated sizes from 128 down to 16 px on sample desktop backgrounds, a pixel check of the 16 px frame, the app.ico frames, and every place the icon is wired (title bar, executable, installer, update metadata, shortcuts). Switch backgrounds, zoom the pixel check, search placements, press Pack app.ico, and Simulate a default icon to see the gate block. Design only: the mark is a proposal and no icon file has been built or inspected.\nMotion, dramatic: the master mark floats over a breathing glow, size tiles scale in, .ico frames fly into line when packed, a default icon shakes the gate and turns it red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-build-3",
+   "fill": "orange"
+  },
+  "t_req-build-3": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Build and install, part 3 of 3 (11 boards in this category)",
+   "kind": "title1",
+   "maxW": 6160,
+   "page": "req-build-3"
+  },
+  "s_FeatReleaseWorkflow": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Actions run view for the release workflow: five jobs in one needs: chain with no test or lint gate, the steps of a job, the tagged release it would publish, and the order in which the API token is resolved without printing it. Pick a job, search its steps, switch the token secrets, then play a sample run or simulate a failed step. No release exists yet and the workflow has never succeeded: every run, tag, time and size here is sample data.\nMotion, dramatic: staged entrance, marching needs: line, pulsing running dot, steps rise in; playing the sample run bursts rings on the publish job and drops confetti, a failure shakes the job graph and pulses red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-1",
+   "fill": "purple"
+  },
+  "s_FeatReleaseTiming": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The release notes timing block beside the run record it is measured from: start of the first job to the end of the publication step, in UTC ISO 8601 with an HH:mm:ss duration. Switch sample runs (run 12 has a missing start and reports that instead of an estimate), flip to raw Markdown, search jobs, toggle the clock marks and run the check. All runs and times are sample data: this product has no release and its workflow has never succeeded.\nMotion, dramatic: timing lines rise in, job bars grow along the timeline, caret blinks in raw view; the check zooms a tick with burst rings, or shakes the block red when evidence is missing.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-1",
+   "fill": "purple"
+  },
+  "s_FeatReleaseLineCounts": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The line count table a release would carry: source, tests and styles or markup with total and non-blank lines, generated files counted apart, exclusions, project and grand totals, and who wrote the surviving lines by git blame under a stated rule, with the counting command recorded. Switch total and non-blank, search areas, change the attribution rule, introduce a mismatch and run the agreement check. Every figure is sample data: no release exists yet, so nothing has been counted by the workflow.\nMotion, dramatic: tiles and table rows rise in, share bars and the attribution bar grow; the check zooms a tick with burst rings, a mismatch shakes the result red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-1",
+   "fill": "purple"
+  },
+  "s_FeatReleaseDimSumPhoto": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "A release page that links its code name photo in the public dim sum catalogue instead of carrying a copy: exact English and Traditional Chinese names, alt text, and an asset list with no photo files. Turn the catalogue off to see the release go out with the version alone, run the repository checks, search the assets and play the publish preview. The release, its assets and the photo are sample data and drawn sample art: this product has no release yet.\nMotion, dramatic: steam rises from the drawn basket and it floats gently, assets rise in; publishing bursts rings and drops confetti, checks zoom in one by one, an unavailable catalogue shakes its card.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-1",
+   "fill": "purple"
+  },
+  "t_req-release-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Release pipeline, part 1 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-release-1"
+  },
+  "s_FeatDimSumCodeNames": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The About surface with the build's dim sum code name in exact English and Traditional Chinese, plus the ledger that maps every build to one dish, never reused and only from dishes whose photo is published. Move the wording slider (names stay factual), search and filter the ledger, pick the next code name, and turn the catalogue off to see a build go out with its version alone. Versions, picks and the photo are sample data and sample art: no release exists yet.\nMotion, dramatic: panels slide in, ledger rows rise, the code name shimmers and the basket floats with rising steam; picking a name zooms the dish in with burst rings and confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-2",
+   "fill": "purple"
+  },
+  "s_FeatCiBootstrap": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "A build console for the release workflow: each job's dependency inventory, checked before anything is installed, bootstrapped from its canonical source into a job-local cache, plus the hand-written job list guard and the safe outputs step that always uploads without hiding a failure. Pick a job, search tools, switch to a fresh environment, replay the sample cache miss, simulate NSIS missing, or add an unlisted job. The log and every result are sample data: nothing has been run.\nMotion, dramatic: jobs, tools and log lines rise in turn, flowing progress bar, blinking caret, pulsing missing dots; a missing dependency stops the log in red with an alarm pulse, an unlisted job shakes the guard.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-2",
+   "fill": "purple"
+  },
+  "s_FeatRunnerSelection": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "A runner picker for the release workflow: the self-hosted inventory read with gh (state, platform, capacity, labels, access), and the route each job takes, a compatible free self-hosted runner or else the pinned GitHub-hosted image. Switch runners on and off, change the trigger to pull_request, pick another job, search runners and dispatch a sample job. Runners, times and images are sample data and nothing is dispatched.\nMotion, normal: runner rows rise in, idle dots pulse, capacity bars grow, the chosen route marches and its tile glows; dispatching bursts rings on the target, a pull_request trigger shakes the reason card.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-2",
+   "fill": "purple"
+  },
+  "s_FeatEncryptedPublicBuilder": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "How a private repository would build and release: the private side keeps no workflow folder and receives the release, a public builder with a meaningless name holds only encrypted, name-free payloads behind opaque ids. Switch to the public visitor view, search the builder's files, run the leak scan, and simulate the builder being down to see the exact blocker with no unencrypted fallback. Whether this product's repository is private is not stated here; names, ids, sizes and tags are sample data.\nMotion, dramatic: payload dots travel between the flow tiles, files rise in, a scan line sweeps the file list and the result zooms a tick with burst rings; an unavailable builder pulses red and shakes the builder card.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-release-2",
+   "fill": "purple"
+  },
+  "t_req-release-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Release pipeline, part 2 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-release-2"
+  }
+ },
+ "designSystems": []
+}

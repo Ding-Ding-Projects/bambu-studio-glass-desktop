@@ -1,0 +1,315 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T21:20:00Z"
+ },
+ "title": "Bambu Studio Glass desktop: full screen map",
+ "launch": {
+  "view": "canvas",
+  "page": "map"
+ },
+ "pages": [
+  {
+   "id": "map",
+   "name": "Move map"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "prepare",
+   "name": "Prepare"
+  },
+  {
+   "id": "preview",
+   "name": "Preview"
+  },
+  {
+   "id": "device",
+   "name": "Device and sending"
+  },
+  {
+   "id": "multi",
+   "name": "Multi-device"
+  },
+  {
+   "id": "project",
+   "name": "Project"
+  },
+  {
+   "id": "calibration",
+   "name": "Calibration"
+  },
+  {
+   "id": "preferences",
+   "name": "Preferences"
+  },
+  {
+   "id": "firststart",
+   "name": "First start"
+  },
+  {
+   "id": "problems",
+   "name": "Problem states"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The move in eight stages",
+   "page": "map",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Home",
+   "page": "home",
+   "is_interactive": true
+  },
+  "Prepare.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Prepare workspace",
+   "page": "prepare",
+   "is_interactive": true
+  },
+  "Parameters.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Process parameter editor",
+   "page": "prepare",
+   "is_interactive": true
+  },
+  "Preview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Preview: sliced layer view",
+   "page": "preview",
+   "is_interactive": true
+  },
+  "Device.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Device: live printer control",
+   "page": "device",
+   "is_interactive": true
+  },
+  "SendPrint.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Send print job",
+   "page": "device",
+   "is_interactive": true
+  },
+  "MultiDevice.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Multi-device: printer farm",
+   "page": "multi",
+   "is_interactive": true
+  },
+  "Project.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Project page",
+   "page": "project",
+   "is_interactive": true
+  },
+  "Calibration.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Guided calibration",
+   "page": "calibration",
+   "is_interactive": true
+  },
+  "Preferences.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Preferences",
+   "page": "preferences",
+   "is_interactive": true
+  },
+  "FirstStart.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "First start",
+   "page": "firststart",
+   "is_interactive": true
+  },
+  "Problems.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Problem states",
+   "page": "problems",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Home.dc.html",
+  "Prepare.dc.html",
+  "Parameters.dc.html",
+  "Preview.dc.html",
+  "Device.dc.html",
+  "SendPrint.dc.html",
+  "MultiDevice.dc.html",
+  "Project.dc.html",
+  "Calibration.dc.html",
+  "Preferences.dc.html",
+  "FirstStart.dc.html",
+  "Problems.dc.html"
+ ],
+ "notes": {
+  "s_Main": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The map of the move from the native fork to the desktop web app: eight stages on one route, smallest first, each with its size, what it takes, when it is done and the boards that cover it. Pick a node or use the arrows. Stage 7 now counts the shared catalogue of 136 required features the new app owes, almost none of which exist in the new shell yet. Status lines describe the plan, not finished work.\nMotion, dramatic: the route draws itself in, stage nodes pop in one after another, a glowing marker travels the route, the picked stage pulses and the catalogue bars grow.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "map",
+   "fill": "green"
+  },
+  "s_Home": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The first screen with no project open: recent projects as rich tiles with their printer, time, weight and ink, quick starts, the printers on the network and an update notice with its build stages. Try the project search, the All, Pinned and This week views, the update tabs and Show the published state. All data is sample data; nothing here is built yet.\nMotion, dramatic: tiles rise in a stagger, project models float, the print and build bars flow, and publishing the update zooms in a check with burst rings, a glow and a toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "home",
+   "fill": "green"
+  },
+  "s_Prepare": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The main workspace: the object list with its search, the build plate with floating models and glass toolbars, and the printer, ink and process presets with the key settings beside it. Try Slice plate for the slicing moment, change layer height, infill, walls or supports and slice again to see the result follow, pick objects and plates, and open the right-click menu. The 3D stage is a drawing; no engine or WebGL scene behind it is built yet.\nMotion, dramatic: models float over the plate, the selection outline marches, and Slice plate runs a flowing progress bar, a scanning layer line and ticking steps, then a success burst with confetti and the time, grams and layers.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "prepare",
+   "fill": "green"
+  },
+  "s_Parameters": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The full parameter editor for process, ink and printer presets: sections with their own filter, one search across every parameter, and each setting as a slider, stepper, switch or dropdown with a one-line explanation and where its default comes from. Change a value to see its changed marker and reset button, then compare against another preset in the strip below. Values and estimates are sample data; the editor is not built yet.\nMotion, normal: rows rise in a stagger, changed markers pop and pulse, difference chips slide in, estimate bars grow and the saved toast slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "prepare",
+   "fill": "green"
+  },
+  "t_prepare": {
+   "x": 0,
+   "y": -300,
+   "text": "Screens: Prepare",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "prepare"
+  },
+  "s_Preview": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The sliced result of plate 1 as a layer view that builds up as you drag the vertical layer slider; the move slider walks the nozzle along the current layer. Try Colour by, the line type switches and their search, Only the current layer, and Play print. Design only: the drawing and the numbers are sample data, and none of this is built yet.\nMotion, dramatic: Play print stacks every layer in order with a rising scan plane and a filling slider, then a completion chip zooms in; legend rows rise in turn, chart bars grow, nozzle glow pulses, travel moves march.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "preview",
+   "fill": "purple"
+  },
+  "s_Device": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Live control of one printer: camera, job progress, temperatures with targets and short history, speed, part fan, Ink Dispenser slots and the chamber light. Try the printer dropdown, the steppers, Pause, Stop (type stop, then press Stop print) and Simulate failure for the alarm state. Design only: the camera is a drawing and every reading is sample data; nothing talks to a printer yet.\nMotion, dramatic: Simulate failure shakes the board, pulses a red border three times and drops in the alarm with recovery actions; otherwise the toolhead sweeps at the chosen speed, a scan line crosses the camera, live dots pulse, progress and the feeding slot flow, sparklines draw in, the fan spins with its setting.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "device",
+   "fill": "teal"
+  },
+  "s_SendPrint": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The send dialog over a dimmed Prepare screen: pick the printer and connection route, map each ink to an Ink Dispenser slot, set the pre-print checks, then Send. Try a slot that does not match, turning off the Ink Dispenser, the offline A1 mini, and Send for the sending and success moment. Design only: nothing is sent and the sizes and times are sample data.\nMotion, dramatic: Send shows an upload bar, then burst rings, confetti and a zooming check with Sent to the printer, and a toast slides in; the dialog rises in, route dashes march, the plate preview floats, a blocked Send nudges the status line.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "device",
+   "fill": "teal"
+  },
+  "t_device": {
+   "x": 0,
+   "y": -300,
+   "text": "Screens: Device and sending",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "device"
+  },
+  "s_MultiDevice": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The printer farm as live glass tiles: state, job, flowing progress, time left and a moving print head per printer, with a tiles or list view, search, state and model filters, bulk pause, resume and send on the selected printers, and the queue of waiting jobs. Try ticking tiles, the bulk buttons, the filters, then Play finish and Simulate jam in the queue panel. Design only: no printer is contacted and nothing here is built.\nMotion, dramatic: staggered tile entrance, parts grow and heads sweep, flowing bars and pulsing live dots; Play finish bursts rings, a zooming check and confetti on Farm 02; Simulate jam shakes Farm 04 with a red alarm pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "multi",
+   "fill": "teal"
+  },
+  "s_Project": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The project page for Hinge bracket set.3mf: a live cover, description and provenance line, the print profile with its time and ink, and sub-tabs for plates, the bill of materials, attached files and pictures, and versions, each with its own search. Try the cover switch, the profile dropdown, the sets stepper in the bill of materials, a file's more button and Save as new version. Design only: nothing is read from or written to a real 3MF.\nMotion, normal: cover scene floats in, plates float with parts rising onto the plate, staggered rows and cards, a drawing version line, toast on save.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "project",
+   "fill": "blue"
+  },
+  "s_Calibration": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Guided calibration: pick a kind on the left, step through preset, test print, result and save. The test pattern is drawn per kind, and the result step offers a line slider, a fine adjust stepper and a suggested-line switch; history and a K value trend sit on the right, each list with its own search. Try moving the slider, then Next and Save to play the saved moment. Design only: no test print, camera scan or preset write happens.\nMotion, dramatic: pattern strokes draw in row by row, scan line and live dots while printing, flowing step bar, the pick marker springs between lines; Save plays burst rings, a drawing check, a zooming value and confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "calibration",
+   "fill": "orange"
+  },
+  "s_Preferences": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Settings as a glass workspace: nine categories on the left with a search across every setting, and rows with real switches, house dropdowns, sliders and segmented choices. Each row explains itself and says where its value came from; once you change it, the row shows the old default instead. Try the Language dropdown, the Motion choice and the Glass blur slider and watch the live preview. Design only: nothing here is built or saved.\nMotion, normal: rail and cards rise in, rows re-stagger on every category change, the header icon floats, the saved dot pulses, the preview blur and scale ease, toast slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "preferences",
+   "fill": "gray"
+  },
+  "s_FirstStart": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The first-run flow as a full-window welcome: six steps on a vertical stepper whose line fills as you go, from welcome through region, terms, printers and the network plug-in choice to a finish. The terms are shown for the owner to read and accept with their own tick; Continue will not pass the terms step without it. Try the region dropdown (the pin flies across the globe), the printer search and tiles, the plug-in cards, and Finish setup for the finale. Design only: nothing is installed, downloaded or saved.\nMotion, dramatic: steps slide in with a blur, the stepper line and progress bar grow, current step halo pulses, welcome scene floats and draws, region pin flies, finale has burst rings, a zooming check and falling confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "firststart",
+   "fill": "blue"
+  },
+  "s_Problems": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Four problem states in one place: a slicing error, a lost printer connection, a failed upload and an update that failed and rolled back. Each row opens to say what happened, what was kept and how to recover, and the focus panel shows the problem with its own event log. Mild cases answer with toasts; Show full-screen alarm plays the full-window failure with a two-key confirmation (type RESET, then Unlock) before Discard and reset. Design only: the errors, files and recovery actions are sample data, nothing is built.\nMotion, dramatic: rows stagger in, status dots and open-edge markers pulse, connection dashes march, the rollback arc draws; the alarm washes the window red, shakes the dialog, pulses an alarm glow and bursts rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "problems",
+   "fill": "red"
+  }
+ },
+ "designSystems": []
+}

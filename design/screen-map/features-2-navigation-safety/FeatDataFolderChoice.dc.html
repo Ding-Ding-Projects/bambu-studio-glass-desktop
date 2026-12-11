@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile folder and save folder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+
+@keyframes nb-ring{0%{box-shadow:0 0 0 0 var(--acc)}100%{box-shadow:0 0 0 14px transparent}}
+@keyframes nb-redpulse{0%,100%{opacity:0}30%{opacity:1}}
+@keyframes nb-type{from{opacity:0;transform:translateX(-14px);filter:blur(4px)}}
+@keyframes nb-tick{0%{transform:scale(0);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes nb-dash{to{stroke-dashoffset:-24}}
+@keyframes nb-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes nb-glowbox{0%,100%{box-shadow:0 0 0 0 var(--acc),var(--shadow)}50%{box-shadow:0 0 0 6px var(--sel),0 0 46px -6px var(--acc)}}
+@keyframes nb-fill{from{transform:scaleX(0)}}
+.bsg-anim .nb-ib{animation:nb-ring 2.8s ease-out 1.4s 2 backwards}
+.bsg-anim .nb-shake.nb-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) backwards}
+.bsg-anim .nb-red{animation:nb-redpulse 1.4s ease-in-out 2 backwards}
+.bsg-anim .nb-line{animation:nb-type .5s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .nb-tick{animation:nb-tick .5s cubic-bezier(.3,1.5,.5,1) backwards}
+.bsg-anim .nb-dash{animation:nb-dash 1.1s linear infinite}
+.bsg-anim .nb-bob{animation:nb-bob 7s ease-in-out infinite}
+.bsg-anim .nb-glow{animation:nb-glowbox 1.6s ease-in-out infinite}
+.bsg-anim .nb-once{animation:g-burst 1.3s ease-out 2 backwards}
+.bsg-anim .nb-fill{transform-origin:left;animation:nb-fill 2.4s cubic-bezier(.4,.1,.2,1) .3s backwards}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+<header data-g="bar" style="margin:12px;height:52px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><div class="g-logo" aria-hidden="true" style="width:26px;height:26px;border-radius:9px;flex:none"></div><strong style="font-size:15px;font-weight:800;white-space:nowrap">Bambu Studio Glass</strong><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis">Hinge bracket set.3mf</span><div style="flex:1"></div><a href="FeatCommandPalette.dc.html" aria-label="Open the command palette" style="width:340px;height:40px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--field);color:var(--muted);text-decoration:none;font-size:13px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><span style="flex:1">Search or run a command</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">Ctrl+Shift+F</span></a><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Accessibility tools" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><path d="M4 9h16M12 9v5M8 21l4-7 4 7"></path></svg></a><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Notification centre" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></a><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Preferences" class="g-gear" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a><button aria-label="Minimize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button aria-label="Maximize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button><button aria-label="Close" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+<div style="flex:1;min-height:0;display:flex"><nav aria-label="Workspace tabs" data-g="rail" style="width:76px;flex:none;margin:0 0 12px 12px;padding:6px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Home</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg><span>Prepare</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path></svg><span>Preview</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg><span>Device</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg><span>Multi-device</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg><span>Project</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>Calibration</span></a><div style="flex:1"></div><a href="FeatTabs.dc.html" aria-label="New tab" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a></nav>
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;margin:0 12px 12px 12px">
+  <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:84px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;gap:16px;flex:none">
+    <span style="display:inline-flex;color:var(--acc)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle></svg></span>
+    <div style="flex:1;min-width:0"><h1 style="margin:0;font-size:24px;font-weight:800">Where your data lives</h1>
+    <p style="margin:2px 0 0;font-size:13px;color:var(--muted)">Preferences, Storage. A new folder is checked first. Nothing moves until you confirm, and the old folder stays until the move is verified.</p></div>
+    <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">Version 0.1 design</span>
+  </section>
+  <div style="flex:1;min-height:0;display:flex;gap:12px">
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+    <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:352px;box-sizing:border-box;padding:20px 24px;display:flex;flex-direction:column;gap:10px;flex:none">
+      <div style="display:flex;align-items:center;gap:14px;height:44px"><span style="width:44px;height:44px;border-radius:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span>
+        <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:19px;font-weight:800">Profile folder</h2><div style="font-size:12px;color:var(--muted)">Settings, printers, presets, history and encrypted secrets</div></div><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:var(--acc)">{{pf.badge}}</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;height:44px;box-sizing:border-box;border-radius:14px;border:1px solid {{pf.edge}};background:var(--field);padding:0 0 0 14px;box-shadow:{{pf.glow}};min-width:0"><input type="text" aria-label="Profile folder path" value="{{pf.val}}" onChange="{{pf.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px;font-family:Consolas,'Cascadia Mono',monospace;"><button aria-label="Clear Profile folder path (Ctrl+Backspace)" onClick="{{pf.clear}}" style="width:44px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0 13px 13px 0;background:transparent;color:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+        <button onClick="{{pf.browse}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg> Browse</button>
+        <button onClick="{{pf.reset}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px">Reset to default</button></div>
+      <div style="font-size:12px;color:var(--muted);height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{pf.where}}</div>
+      <div style="display:flex;gap:6px;height:28px;flex-wrap:nowrap;overflow:hidden">
+        <sc-for list="{{pf.checks}}" as="c" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:{{c.fg}};border-color:{{c.edge}}">{{c.label}}</span></sc-for></div>
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:430px;flex:none"><div role="group" aria-label="Profile folder: what happens to existing data" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{pf.mode}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div></div><span style="font-size:12px;color:var(--muted);line-height:1.35">{{pf.modeNote}}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;height:44px"><span aria-live="polite" style="flex:1;min-width:0;font-size:13px;line-height:1.35;font-weight:700;color:{{pf.msgFg}}">{{pf.msg}}</span><button onClick="{{failMove}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px">Simulate a failed move</button>
+        <button data-g="cta" onClick="{{pf.go}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc)">{{pf.goLabel}}</button></div>
+    </section><section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:352px;box-sizing:border-box;padding:20px 24px;display:flex;flex-direction:column;gap:10px;flex:none">
+      <div style="display:flex;align-items:center;gap:14px;height:44px"><span style="width:44px;height:44px;border-radius:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg></span>
+        <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:19px;font-weight:800">Save folder</h2><div style="font-size:12px;color:var(--muted)">Where new projects and exported G-code are saved</div></div><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:var(--acc)">{{sf.badge}}</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;height:44px;box-sizing:border-box;border-radius:14px;border:1px solid {{sf.edge}};background:var(--field);padding:0 0 0 14px;box-shadow:{{sf.glow}};min-width:0"><input type="text" aria-label="Save folder path" value="{{sf.val}}" onChange="{{sf.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px;font-family:Consolas,'Cascadia Mono',monospace;"><button aria-label="Clear Save folder path (Ctrl+Backspace)" onClick="{{sf.clear}}" style="width:44px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0 13px 13px 0;background:transparent;color:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
+        <button onClick="{{sf.browse}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg> Browse</button>
+        <button onClick="{{sf.reset}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px">Reset to default</button></div>
+      <div style="font-size:12px;color:var(--muted);height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{sf.where}}</div>
+      <div style="display:flex;gap:6px;height:28px;flex-wrap:nowrap;overflow:hidden">
+        <sc-for list="{{sf.checks}}" as="c" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:{{c.fg}};border-color:{{c.edge}}">{{c.label}}</span></sc-for></div>
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:430px;flex:none"><div role="group" aria-label="Save folder: what happens to existing data" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{sf.mode}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div></div><span style="font-size:12px;color:var(--muted);line-height:1.35">{{sf.modeNote}}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;height:44px"><span aria-live="polite" style="flex:1;min-width:0;font-size:13px;line-height:1.35;font-weight:700;color:{{sf.msgFg}}">{{sf.msg}}</span>
+        <button data-g="cta" onClick="{{sf.go}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc)">{{sf.goLabel}}</button></div>
+    </section>
+    </div>
+    <aside data-g="panel-r" style="width:470px;flex:none;box-sizing:border-box;padding:20px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px;height:44px"><span style="display:inline-flex;color:var(--acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 7v10M18 10c0 4-6 3-6 7"></path></svg></span><h2 style="margin:0;font-size:19px;font-weight:800;flex:1">Profile history</h2>
+        <span class="g-dot" style="width:9px;height:9px;border-radius:5px;background:var(--ok)"></span><span style="font-size:12px;color:var(--muted)">{{repoState}}</span></div>
+      <p style="margin:0;font-size:13px;line-height:1.4;color:var(--muted);height:36px">The profile folder is a Git repository. Settled changes are committed at safe points in the background; nothing waits for it.</p>
+      <div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search profile history" placeholder="Search commits" value="{{cm.q}}" onChange="{{cm.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search profile history" aria-pressed="{{cm.rx}}" onClick="{{cm.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{cm.rxBg}};color:{{cm.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{cm.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a href="FeatRegexSearch.dc.html" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{commits}}" as="c" hint-placeholder-count="3">
+          <div class="{{c.cls}}" style="height:52px;display:flex;align-items:center;gap:12px;border-top:1px solid {{c.line}}">
+            <span style="width:10px;height:10px;border-radius:5px;flex:none;background:{{c.dot}}"></span>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.msg}}</div><div style="font-size:12px;color:var(--muted)">{{c.meta}}</div></div>
+            <span style="font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;color:var(--muted)">{{c.sha}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{noCm}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 0;font-size:13px;color:var(--muted)">No commit matches this search.</p></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Left out by .gitignore</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">cache/</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">*.lock</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">logs/</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">thumbnails/</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">slicer-temp/</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">downloads/firmware/</span></div></div>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:12px;height:44px"><span style="font-size:14px;font-weight:700;flex:1">Back up to a private remote</span><button role="switch" aria-checked="{{remote.on}}" aria-label="Back up the profile history to a private remote" onClick="{{remote.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{remote.border}};background:{{remote.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{remote.left}};width:20px;height:20px;border-radius:10px;background:{{remote.knob}}"></span></button></div>
+      <div style="position:relative;width:100%;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{host.exp}}" aria-label="Remote host" onClick="{{host.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{host.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{host.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{host.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;bottom:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Remote host" placeholder="Filter" value="{{host.q}}" onChange="{{host.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Remote host" aria-pressed="{{host.rx}}" onClick="{{host.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{host.rxBg}};color:{{host.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{host.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a href="FeatRegexSearch.dc.html" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{host.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{host.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{host.count}}</div></div></sc-if></div>
+      <div style="display:flex;align-items:center;gap:12px;height:44px"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">Include secret files</div><div style="font-size:12px;color:var(--muted)">Access codes and the cloud token. Off for every push by default.</div></div><button role="switch" aria-checked="{{secrets.on}}" aria-label="Include secret files in pushes" onClick="{{secrets.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{secrets.border}};background:{{secrets.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{secrets.left}};width:20px;height:20px;border-radius:10px;background:{{secrets.knob}}"></span></button></div>
+      <div style="display:flex;gap:10px;padding:12px 14px;border-radius:16px;background:{{recBg}};border:1px solid var(--edge);min-height:64px;box-sizing:border-box"><span style="display:inline-flex;color:{{recFg}};flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg></span><span style="font-size:12px;line-height:1.45">{{rec}}</span></div>
+    </aside>
+  </div>
+</div>
+<sc-if value="{{moving}}" hint-placeholder-val="{{ false }}"><div data-g="scrim" style="position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"><div data-g="dialog" class="{{dlgCls}}" style="background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border-radius:28px;padding:28px;border:1px solid {{dlgEdge}};box-shadow:var(--shadow),0 0 80px -20px {{dlgGlow}};width:640px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;position:relative">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div style="position:relative;width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center">
+      <span class="g-burst" aria-hidden="true" style="position:absolute;inset:8px;border-radius:50%;border:3px solid {{dlgGlow}};animation-delay:2.4s"></span>
+      <span class="g-zoom" style="width:64px;height:64px;border-radius:32px;display:inline-flex;align-items:center;justify-content:center;background:{{dlgBadge}};color:var(--on);animation-delay:2.3s"><sc-if value="{{dlgOk}}" hint-placeholder-val="{{ true }}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{dlgFail}}" hint-placeholder-val="{{ false }}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if></span>
+    </div>
+    <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:22px;font-weight:800">{{dlgTitle}}</h2><div style="font-size:12px;color:var(--muted);margin-top:4px;font-family:Consolas,'Cascadia Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{dlgPath}}</div></div>
+  </div>
+  <div style="height:10px;border-radius:5px;background:var(--field);overflow:hidden"><div class="nb-fill" style="height:100%;width:{{dlgPct}};border-radius:5px;background:{{dlgBar}}"></div></div>
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{dlgSteps}}" as="s" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:14px;background:{{s.bg}}">
+        <span class="nb-tick" style="width:28px;height:28px;border-radius:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:{{s.badge}};color:var(--on);animation-delay:{{s.delay}}">
+          <sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{s.bad}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{s.skip}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></sc-if></span>
+        <span style="flex:1;font-size:14px;font-weight:700">{{s.label}}</span><span style="font-size:12px;color:var(--muted)">{{s.sub}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin:0;font-size:13px;line-height:1.5;color:{{dlgNoteFg}}">{{dlgNote}}</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button onClick="{{dlgSecond}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">{{dlgSecondLabel}}</button><button onClick="{{dlgClose}}" data-g="cta" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc)">{{dlgCloseLabel}}</button></div>
+</div></div></sc-if>
+<sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}"><div role="status" data-g="toast" style="position:absolute;right:24px;bottom:24px;z-index:25;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:16px;font-size:13px;font-weight:700;color:var(--text);padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><span style="display:inline-flex;color:var(--ok)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span>{{toastTxt}}</span></div></sc-if>
+</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#146c2e","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pfMode: 0, sfMode: 0 }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#146c2e';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const tf = (key, init, edge, glow) => { const val = this.state[key] ?? init; return { val, edge, glow,
+      type: (e) => this.setState({ [key]: e.target.value }), clear: () => this.setState({ [key]: '' }) }; };
+    const st = this.state;
+    const pfCur = st.pfCur ?? 'C:\\Users\\mira\\AppData\\Roaming\\Bambu Studio Glass';
+    const sfCur = st.sfCur ?? 'C:\\Users\\mira\\Documents\\Bambu Studio Glass projects';
+    const pfDef = '%APPDATA%\\Bambu Studio Glass', sfDef = 'Documents\\Bambu Studio Glass projects';
+    const picks = { pf: ['D:\\Printing\\BSG profile', 'C:\\Program Files\\Bambu Studio Glass\\data', '\\\\studio-nas\\printing\\profile'],
+      sf: ['D:\\Printing\\Projects', 'C:\\Users\\mira\\OneDrive\\Projects', 'C:\\Windows\\Temp\\projects'] };
+    const check = (p, cur) => {
+      if (!p.trim()) return { ok: false, why: 'Type a folder path or use Browse.', chips: [['No folder chosen', 'bad']] };
+      if (/[*?"<>|]/.test(p)) return { ok: false, why: 'Refused: a folder name cannot contain * ? " < > or |. Nothing changed.', chips: [['Invalid characters', 'bad']] };
+      if (/^C:\\(Program Files|Windows)/i.test(p)) return { ok: false, why: 'Refused: Windows protects this folder, so the app cannot write there. Nothing changed.', chips: [['Not writable', 'bad'], ['Protected by Windows', 'bad']] };
+      if (p === cur) return { ok: false, same: true, why: 'This is the folder in use now.', chips: [['In use now', 'ok'], ['Writable', 'ok']] };
+      if (/^\\\\/.test(p)) return { ok: true, why: 'Network folder accepted. Commits may be slower when the share is busy.', chips: [['Writable', 'ok'], ['Network share', 'warn'], ['1.8 TB free', 'ok'], ['Empty folder', 'ok']] };
+      if (/OneDrive|Dropbox/i.test(p)) return { ok: true, why: 'Accepted, with a warning: a synced folder can lock files while the app writes.', chips: [['Writable', 'ok'], ['Synced by OneDrive', 'warn'], ['96 GB free', 'ok']] };
+      return { ok: true, why: 'Checked: writable, empty and on a local drive.', chips: [['Writable', 'ok'], ['412 GB free', 'ok'], ['Empty folder', 'ok'], ['Local drive', 'ok']] };
+    };
+    const tone = (k) => k === 'bad' ? t.danger : k === 'warn' ? t.warn : t.ok;
+    const mk = (k, cur, def, defShow, modes, notes, goLabels) => {
+      const val = st[k] ?? picks[k][0];
+      const r = check(val, cur);
+      const m = st[k + 'Mode'] ?? 0;
+      return Object.assign(tf(k, picks[k][0], r.ok || r.same ? t.outline : t.danger, 'none'), {
+        badge: k === 'pf' ? 'Git repository' : '38 projects, 1.6 GB',
+        browse: () => { const i = ((st[k + 'Pick'] ?? 0) + 1) % 3; this.setState({ [k]: picks[k][i], [k + 'Pick']: i, toast: '' }); },
+        reset: () => this.setState({ [k]: cur === def ? cur : def, toast: '' }),
+        where: 'In use: ' + cur + '.  Default: ' + defShow,
+        checks: r.chips.map((c) => ({ label: c[0], fg: tone(c[1]), edge: c[1] === 'ok' ? t.edge : tone(c[1]) })),
+        mode: this.seg(k + 'Mode', modes, b), modeNote: notes[m],
+        msg: r.why, msgFg: r.ok ? t.muted : r.same ? t.muted : t.danger,
+        go: () => r.ok ? this.setState(k === 'pf' ? { moving: 'ok', toast: '' } : { sfCur: val, toast: 'sf' }) : this.setState({ toast: 'refused' }),
+        goLabel: goLabels[m] });
+    };
+    const pf = mk('pf', pfCur, 'C:\\Users\\mira\\AppData\\Roaming\\Bambu Studio Glass', pfDef, ['Move data', 'Copy data', 'Start fresh'],
+      ['Moves 1,284 files and the history. The old folder is kept until verified.', 'Copies everything. Both folders keep working copies.', 'Creates an empty profile with a new repository and .gitignore.'],
+      ['Move profile folder', 'Copy profile folder', 'Start fresh here']);
+    const sf = mk('sf', sfCur, 'C:\\Users\\mira\\Documents\\Bambu Studio Glass projects', sfDef, ['Move projects', 'Leave them'],
+      ['Moves 38 projects. Recent files and shortcuts are updated.', 'Only new projects are saved in the new folder.'], ['Use this save folder', 'Use this save folder']);
+    const cok = this.tester('cm');
+    const commits = [['Change nozzle temperature in PETG HF @BBL X1C', '4 min ago, 1 file', 'a41c9e2'], ['Add printer A1 mini, bench', '2 h ago, 3 files', '7be0d13'],
+      ['Save process preset 0.16 mm Fine, hinges', 'Yesterday, 1 file', 'c09f5a8'], ['Import ink profile TPU 95A', '3 days ago, 2 files', '55d2e71'], ['Profile created with .gitignore', '11 Dec 2026, 14 files', '0f3a6bd']]
+      .filter((c) => cok(c[0] + ' ' + c[2])).slice(0, 3).map((c, n) => ({ msg: c[0], meta: c[1], sha: c[2], line: n ? t.edge : 'transparent', dot: n ? t.outline : accent, cls: n ? '' : 'g-swap' }));
+    const remoteOn = !!st.remote;
+    const host = this.combo('host', ['GitHub, private repository', 'Local GitLab on this network', 'Other Git address'], b, 0);
+    const local = host.index === 1;
+    const secretsOn = !!st.secrets;
+    const secSw = this.sw('secrets', b);
+    if (!local) secSw.flip = () => this.setState({ secrets: false, secTry: true });
+    const rec = !remoteOn ? 'History stays on this computer only. 2 secret files are present (printer access codes, cloud token) and are committed locally as they sit on disk.'
+      : local ? (secretsOn ? 'Secrets will be pushed to your local GitLab at gitlab.lan only, on this network. You chose this; turn it off at any time.' : 'Local GitLab chosen. Secrets stay out unless you turn on Include secret files.')
+      : host.index === 0 ? (st.secTry ? 'Secrets cannot be pushed to GitHub from here. To back them up, choose Local GitLab on this network.' : 'Sign in to GitHub with a one-time device code; a private repository is created. 2 secret files stay out of every push. For those, a local GitLab on your network is recommended.')
+      : 'Pushes go to the address you give. Secret files stay out of every push.';
+    // the move dialog
+    const mv = st.moving ?? '';
+    const fail = mv === 'fail', mode = st.pfMode ?? 0;
+    const dst = st.pf ?? 'D:\\Printing\\BSG profile';
+    const stepsAll = mode === 2 ? [['Check the new folder', 'Writable, empty'], ['Create the repository', '.gitignore, first commit'], ['Switch to the new folder', 'Old profile kept']]
+      : [['Check the new folder', 'Writable, empty, 412 GB free'], [mode === 1 ? 'Copy 1,284 files' : 'Move 1,284 files', '212 MB'], ['Copy the repository', '146 commits'], ['Verify files and history', 'Hashes and commit list'], ['Switch to the new folder', mode === 1 ? 'Old folder stays live' : 'Old folder kept until you remove it']];
+    const failAt = fail ? 3 : 99;
+    const dlgSteps = stepsAll.map((s, i) => ({ label: s[0], sub: i === failAt ? '3 commits missing in the copy' : i > failAt ? 'Not started' : s[1],
+      ok: i < failAt, bad: i === failAt, skip: i > failAt, delay: (0.4 + i * 0.4).toFixed(1) + 's',
+      badge: i < failAt ? b.grad : i === failAt ? t.danger : t.outline, bg: i === failAt ? t.selFill : 'transparent' }));
+    const toasts = { sf: 'Save folder changed. New projects go to ' + sfCur + '.', refused: 'Refused. The folder was not changed.', moved: 'Profile folder in use: ' + pfCur + '.' };
+    return Object.assign(b, { pf, sf, cm: this.search('cm', b), commits, noCm: commits.length === 0, repoState: 'Committed 4 min ago',
+      remote: this.sw('remote', b), host, secrets: secSw, rec, recBg: st.secTry && !local ? t.selFill : t.field, recFg: st.secTry && !local ? t.warn : accent,
+      failMove: () => this.setState({ moving: 'fail', toast: '' }),
+      moving: mv !== '', dlgCls: fail ? 'nb-shake' : '', dlgEdge: fail ? t.danger : t.edge, dlgGlow: fail ? t.danger : accent,
+      dlgBadge: fail ? t.danger : b.grad, dlgOk: !fail, dlgFail: fail, dlgPct: fail ? '64%' : '100%', dlgBar: fail ? t.danger : b.grad,
+      dlgTitle: fail ? 'Move stopped, nothing switched' : mode === 2 ? 'Fresh profile ready' : mode === 1 ? 'Profile folder copied' : 'Profile folder moved',
+      dlgPath: pfCur + '  to  ' + dst, dlgSteps,
+      dlgNote: fail ? 'Verify found 3 commits missing in the copy. The app is still using the old folder, which was not touched. The partial copy is left in place so you can inspect it.' : 'Files and all 146 commits match. The old folder is kept until you remove it yourself, and the move is a History entry you can undo.',
+      dlgNoteFg: fail ? t.danger : t.muted,
+      dlgSecondLabel: fail ? 'Try again' : 'Undo move', dlgSecond: fail ? () => this.setState({ moving: 'ok' }) : () => this.setState({ moving: '', toast: '' }),
+      dlgCloseLabel: fail ? 'Keep the old folder' : 'Done', dlgClose: fail ? () => this.setState({ moving: '', toast: 'refused' }) : () => this.setState({ moving: '', pfCur: dst, pf: dst, toast: 'moved' }),
+      showToast: !!toasts[st.toast], toastTxt: toasts[st.toast] || '' });
+  }
+}
+</script>
+</body>
+</html>

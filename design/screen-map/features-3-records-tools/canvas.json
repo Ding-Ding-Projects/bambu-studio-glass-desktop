@@ -1,0 +1,595 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T21:20:00Z"
+ },
+ "title": "Bambu Studio Glass required features 3: records and tools",
+ "launch": {
+  "view": "canvas",
+  "page": "req-records-1"
+ },
+ "pages": [
+  {
+   "id": "req-records-1",
+   "name": "Records and history 1 of 3"
+  },
+  {
+   "id": "req-records-2",
+   "name": "Records and history 2 of 3"
+  },
+  {
+   "id": "req-records-3",
+   "name": "Records and history 3 of 3"
+  },
+  {
+   "id": "req-tools-1",
+   "name": "Built-in tools 1 of 5"
+  },
+  {
+   "id": "req-tools-2",
+   "name": "Built-in tools 2 of 5"
+  },
+  {
+   "id": "req-tools-3",
+   "name": "Built-in tools 3 of 5"
+  },
+  {
+   "id": "req-tools-4",
+   "name": "Built-in tools 4 of 5"
+  },
+  {
+   "id": "req-tools-5",
+   "name": "Built-in tools 5 of 5"
+  }
+ ],
+ "boards": {
+  "FeatLocalHistory.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Local version history of a project",
+   "page": "req-records-1",
+   "is_interactive": true
+  },
+  "FeatExports.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Export print history in every format",
+   "page": "req-records-1",
+   "is_interactive": true
+  },
+  "FeatBulkActions.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Bulk actions on print jobs",
+   "page": "req-records-1",
+   "is_interactive": true
+  },
+  "FeatChangelog.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Changelog viewer with dates and commit references",
+   "page": "req-records-1",
+   "is_interactive": true
+  },
+  "FeatOfflineDocs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Offline help browser",
+   "page": "req-records-2",
+   "is_interactive": true
+  },
+  "FeatRenderedProviderText.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Release notes and reports drawn as Markdown",
+   "page": "req-records-2",
+   "is_interactive": true
+  },
+  "FeatNotifications.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Non-blocking toasts and the notification centre",
+   "page": "req-records-2",
+   "is_interactive": true
+  },
+  "FeatDockviewWorkspace.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Dockable panels around the 3D stage",
+   "page": "req-records-2",
+   "is_interactive": true
+  },
+  "FeatRichTextEditor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Rich text editor for project notes",
+   "page": "req-records-3",
+   "is_interactive": true
+  },
+  "FeatFileConverter.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Universal file converter",
+   "page": "req-tools-1",
+   "is_interactive": true
+  },
+  "FeatBase64Tools.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Base64 toolkit",
+   "page": "req-tools-1",
+   "is_interactive": true
+  },
+  "FeatQuicktypeStudio.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Type generator and JSON editor",
+   "page": "req-tools-1",
+   "is_interactive": true
+  },
+  "FeatVirtualDiskManager.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Virtual disk manager and Quick pack",
+   "page": "req-tools-1",
+   "is_interactive": true
+  },
+  "FeatRemoteQuickPack.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Quick pack on a hosted runner",
+   "page": "req-tools-2",
+   "is_interactive": true
+  },
+  "FeatTestVmManager.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Throwaway test machine manager",
+   "page": "req-tools-2",
+   "is_interactive": true
+  },
+  "FeatInstallerBuilder.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Visual installer studio",
+   "page": "req-tools-2",
+   "is_interactive": true
+  },
+  "FeatDockerAppBuilder.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Docker-hosted web app builder",
+   "page": "req-tools-2",
+   "is_interactive": true
+  },
+  "FeatMinecraftServerManager.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Minecraft server creator and manager",
+   "page": "req-tools-3",
+   "is_interactive": true
+  },
+  "FeatMinecraftWhitelistApproval.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Minecraft whitelist approval (out of scope)",
+   "page": "req-tools-3",
+   "is_interactive": true
+  },
+  "FeatMinecraftWorldGenerator.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Minecraft world generator (out of scope)",
+   "page": "req-tools-3",
+   "is_interactive": true
+  },
+  "FeatOllamaSuite.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Local model manager (Ollama)",
+   "page": "req-tools-3",
+   "is_interactive": true
+  },
+  "FeatApiRunningMachine.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "API runner",
+   "page": "req-tools-4",
+   "is_interactive": true
+  },
+  "FeatExternalEditor.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "External editor and VS Code hand-off",
+   "page": "req-tools-4",
+   "is_interactive": true
+  },
+  "FeatDownloadHandoff.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Browser download hand-off",
+   "page": "req-tools-4",
+   "is_interactive": true
+  },
+  "FeatForgePublishing.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Publishing to a forge",
+   "page": "req-tools-4",
+   "is_interactive": true
+  },
+  "FeatProgressRecovery.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Progress where it started, recovery where it broke",
+   "page": "req-tools-5",
+   "is_interactive": true
+  },
+  "FeatDrawesomeDrawing.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Drawing and annotation",
+   "page": "req-tools-5",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "FeatLocalHistory.dc.html",
+  "FeatExports.dc.html",
+  "FeatBulkActions.dc.html",
+  "FeatChangelog.dc.html",
+  "FeatOfflineDocs.dc.html",
+  "FeatRenderedProviderText.dc.html",
+  "FeatNotifications.dc.html",
+  "FeatDockviewWorkspace.dc.html",
+  "FeatRichTextEditor.dc.html",
+  "FeatFileConverter.dc.html",
+  "FeatBase64Tools.dc.html",
+  "FeatQuicktypeStudio.dc.html",
+  "FeatVirtualDiskManager.dc.html",
+  "FeatRemoteQuickPack.dc.html",
+  "FeatTestVmManager.dc.html",
+  "FeatInstallerBuilder.dc.html",
+  "FeatDockerAppBuilder.dc.html",
+  "FeatMinecraftServerManager.dc.html",
+  "FeatMinecraftWhitelistApproval.dc.html",
+  "FeatMinecraftWorldGenerator.dc.html",
+  "FeatOllamaSuite.dc.html",
+  "FeatApiRunningMachine.dc.html",
+  "FeatExternalEditor.dc.html",
+  "FeatDownloadHandoff.dc.html",
+  "FeatForgePublishing.dc.html",
+  "FeatProgressRecovery.dc.html",
+  "FeatDrawesomeDrawing.dc.html"
+ ],
+ "notes": {
+  "s_FeatLocalHistory": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the project's own history kept beside the app data folder: revisions labelled by what changed, a date range, action filters with counts and a search that compose, and a field-by-field diff. Try the filters, pick a revision, then Restore this revision: it adds a new revision on top instead of rewriting anything. Design only: no history store exists yet, and the encryption and recovery behaviour shown is the intended rule, not something tested.\nMotion, dramatic: revision rows rise in sequence, bars grow, and Restore sweeps the action bar with a ringing check and a new row arriving at the top.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-1",
+   "fill": "teal"
+  },
+  "s_FeatExports": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Shows exporting the printer job history in nine formats, chosen per job, with what a format cannot carry stated before the export runs. Pick a format tile to see its losses, encoding and line endings or its archive options (7z can encrypt file names), and the preview of the first lines. Export plays the finished moment; Re-import to compare stands for the round-trip check. Design only: no exporter exists and no file is written.\nMotion, dramatic: format tiles pop in, a scan line runs over the preview, and Export lands a zooming check with burst rings over the right column.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-1",
+   "fill": "teal"
+  },
+  "s_FeatBulkActions": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Shows multi-select over the farm's print jobs: select this page, invert, clear, and an honestly worded select-all of every matching job across pages. The panel on the right previews the exact count and every skipped job with its reason before anything runs; Delete asks for a typed phrase and a second key. Try Re-queue, Move to the A1 mini, then Delete. Design only: no queue is changed and the undo route is the intended behaviour.\nMotion, dramatic: running a batch flashes each changed row and zooms in the result bar; the delete confirmation pulses red with a halo.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-1",
+   "fill": "teal"
+  },
+  "s_FeatChangelog": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the changelog reached from Help or About: every release with its date, changes grouped as added, changed or fixed, and each change's commit as a short reference that expands to the full one. Type a date (try 2026-11 or a word) to see the inline problem that keeps your text, pick two days in the calendar, search, and copy or export exactly the filtered view. The releases and commit references here are sample data for the design, and nothing is checked against a repository yet.\nMotion, normal: release cards rise in order, the Latest badge shimmers, the open release turns its chevron and full references slide in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-1",
+   "fill": "teal"
+  },
+  "t_req-records-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Records, history, and messages, part 1 of 3 (9 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-records-1"
+  },
+  "s_FeatOfflineDocs": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows Help as a full documentation browser bundled into the app: an article list with its own search across titles and text (matches show the sentence that hit), the rendered article, links between articles that open inside Help, and an outline. Try searching for PETG or lidar, follow a Related link, and switch the text size. Design only: the eight articles are sample content and the bundle count and build check describe the intended rule.\nMotion, normal: article rows rise in order, the title shimmers, the reading bar grows, and the offline dot pulses.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-2",
+   "fill": "teal"
+  },
+  "s_FeatRenderedProviderText": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Shows firmware release notes, the app's own release notes, a GitHub problem report and a pull request drawn as real Markdown in an isolated view, with a switch to the raw source. The network plugin entry shows the honest empty state. Try Show what was blocked on the firmware notes, the emoji switch, and Markdown source. Design only: the renderer and its sandbox are not built, and the texts are sample data.\nMotion, dramatic: blocks rise in reading order; Show what was blocked shakes in a red notice while the text area pulses with a red glow.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-2",
+   "fill": "teal"
+  },
+  "s_FeatNotifications": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the Device screen with the notification centre open: search, filters, select-all and bulk dismiss, and a Dismissed view that keeps old messages reviewable. Toasts stack in the bottom right without covering each other: success closes on its own, progress stays while it runs, warnings and failures stay until dismissed. Press Simulate a print failure for the failure toast; no dialog interrupts. Design only: no printer is connected and nothing is announced yet.\nMotion, dramatic: the success toast counts down, the upload flows, and a simulated failure shakes in with a red glow around the screen.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-2",
+   "fill": "teal"
+  },
+  "s_FeatDockviewWorkspace": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the Prepare workspace built from docked groups: named, coloured groups with tabs that carry a text Close button, a pinned tab and a locked tab, a floating Measure group, dock targets over the stage, saved layouts and Reset layout. Try closing tabs, switching layouts, searching tabs, the tab menu, and Narrow window for the one-group collapse. Design only: the docking library is planned as a pinned dependency and nothing here is wired to it.\nMotion, dramatic: groups resize smoothly between layouts, dock targets march and pulse, and Reset layout flashes the default group outlines into place.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-2",
+   "fill": "teal"
+  },
+  "t_req-records-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Records, history, and messages, part 2 of 3 (9 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-records-2"
+  },
+  "s_FeatRichTextEditor": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows project notes in the planned bundled rich text editor, themed like the rest of the app: block format dropdown, bold, italic, underline, lists, links, undo and redo acting on the selected words, autosave and a spelling language. The plate label beside it stays a plain text box. Paste from a web page shows the cleaning step that strips scripts and foreign styles. Design only: the editor is drawn, not running, and the cleaning report is sample text.\nMotion, dramatic: notes rise in order, the caret blinks, toolbar toggles ease, and a paste sends a scan line over the note with the cleaning report rising in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-records-3",
+   "fill": "teal"
+  },
+  "s_FeatFileConverter": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The built-in converter with Hinge bracket set.3mf loaded: categories with search, converters that lack a library shown greyed with the missing library named, a lossy-change warning per format, a never-overwrite output name and a streaming queue. Try the format dropdown (STEP shows the blocked path), Pause, the queue filter and Convert. Design only: no converter, library check or queue exists yet.\nMotion, dramatic: success takeover with burst rings and confetti, a shake for the blocked STEP export, flowing queue bars, floating model in the drop zone.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-1",
+   "fill": "orange"
+  },
+  "s_FeatBase64Tools": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "A working Base64 encoder and decoder on the board: type in the field, switch Encode and Decode, Standard, URL-safe and MIME, padding, line length and text encoding. Decode mode starts with a bad character so strict decoding shows its exact offset; lenient skips it. The file drop strip, history and round trip check show the planned flow. Design only: file streaming, hashing and history are not built.\nMotion, dramatic: round-trip success takeover with burst rings, shake on a strict decoding error, typed-in output lines, flowing file progress.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-1",
+   "fill": "orange"
+  },
+  "s_FeatQuicktypeStudio": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "A print job record open in the JSON editor beside live generated types. Switch the view (Tree, Code, Split, Table), filter by JSONPath, collapse nodes, pick a value and change its type: the code and the inferred types follow. Turn on the shape lock, then change a type to see the validation alarm. Six target languages are drawn; the real generator, every engine option and file open and save are not built.\nMotion, dramatic: shake and pulsing alarm when the shape lock catches a type change, code lines stream in on every change, tree rows press and slide.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-1",
+   "fill": "orange"
+  },
+  "s_FeatVirtualDiskManager": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "A Microsoft Windows tool for VHD, VHDX, VHD Set and ISO files: pick a disk, attach or detach, resize, compact or convert, and read the equivalent diskpart script for each action. Merge needs two keys (type MERGE, then press Merge). Quick pack on the right shows the automatic growth and SHA-256 check. On macOS and Linux the panel only states the Windows requirement. Design only: nothing here touches a disk yet.\nMotion, dramatic: Quick pack success with burst rings, confetti and a bar that grows past its planned size; usage ring draws in, merge button shakes without the typed key.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-1",
+   "fill": "orange"
+  },
+  "t_req-tools-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Built-in tools and hand-off, part 1 of 5 (18 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-tools-1"
+  },
+  "s_FeatRemoteQuickPack": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Quick pack sent to a public GitHub Actions Windows runner: the eight-stage pipeline (step through it with the stage buttons), encrypted parts of at most 1.5 GB, the limit checks, the GitHub CLI device sign-in and a public log without file names. Try Run sample job and Simulate a tampered part. Microsoft Windows only. Design only: no repository, runner, encryption or sign-in exists, and the device code is a sample.\nMotion, dramatic: success takeover with burst rings and confetti, a red wash and shake for the tampered part; flowing pipeline links, pulsing current stage, streaming log lines.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-2",
+   "fill": "orange"
+  },
+  "s_FeatTestVmManager": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Creates and manages throwaway test guests on a Microsoft Windows host, with VMware Workstation or VirtualBox. Try the machine search, the group dropdown and pins, then change the provider and guest to see what the setup needs. The right panel is the guided domain controller run. Create machine plays the boot and ready moment. Design only: no machine, download or provider hand-off exists, and other hosts only see the Windows requirement.\nMotion, dramatic: boot takeover with a zooming screen, filling bar and confetti; pulsing running dots, staggered dependency and health rows.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-2",
+   "fill": "orange"
+  },
+  "s_FeatInstallerBuilder": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The installer studio with this app's own payload: a searchable payload explorer that opens as a virtual disk, the setup flow with a live page preview, and pinned toolchains for Inno Setup, NSIS, WiX MSI, Squirrel, 7-Zip and portable zip (MSIX shown as unavailable with its reason). Try the build location, signing, page switches and Build. Microsoft Windows hosts only. Design only: nothing is built, converted or signed.\nMotion, dramatic: build takeover with a rocket burst, confetti and output bars filling one after another; marching flow line, floating page preview.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-2",
+   "fill": "orange"
+  },
+  "s_FeatDockerAppBuilder": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The builder studio with a print farm status page: element palette with search, layers, a live canvas and an inspector. Switch Desktop, Tablet and Phone, change the columns, radius and colour for the selected card grid, edit the heading, add an element, open the element menu, pick a deployment target and press Deploy. Design only: no project, image, Git history or deployment exists.\nMotion, dramatic: deployment takeover with rocket burst and confetti; canvas frame resizes between breakpoints, new elements pop in, live printer dots and flowing progress.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-2",
+   "fill": "orange"
+  },
+  "t_req-tools-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Built-in tools and hand-off, part 2 of 5 (18 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-tools-2"
+  },
+  "s_FeatMinecraftServerManager": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The shared feature list asks every app for this tool, so it appears here beside the slicer. Pick Java or Bedrock, a channel, a version and a flavour: the runtime line and the honest gap line follow (try Forge on a snapshot, or NeoForge on 1.12.2). Settings are typed per version. The console has search, commands and Start or Stop. Design only: no server, runtime, Docker or SSH target exists.\nMotion, dramatic: start takeover with burst rings and confetti; pulsing running dots, console lines slide in, staggered card entrances.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-3",
+   "fill": "orange"
+  },
+  "s_FeatMinecraftWhitelistApproval": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "This rule is for apps that host Minecraft servers, so it is out of scope for this slicer, and the board says so. The right side only illustrates the rule: try the switches, the code lifetime slider, Play the visitor flow and Try a reused code. A Minecraft server manager in this app would bring it in scope; none is planned or built.\nMotion, dramatic: steps light in sequence with a burst and confetti on approval, the flow shakes red on a reused code.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-3",
+   "fill": "orange"
+  },
+  "s_FeatMinecraftWorldGenerator": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The rule asks every Minecraft server tab for a world generator; this slicer has no server tabs, so the board marks it out of scope. The controls illustrate the rule: change the size stepper, switch Square or Drawn area, pick Folder or ZIP, accept the EULA and press Show the batch order. Nothing runs, and a server manager in this app would be needed first.\nMotion, normal: scanning line over the chunk grid, outline draws in, batch bands sweep in order on request.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-3",
+   "fill": "orange"
+  },
+  "s_FeatOllamaSuite": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "A built-in panel for running local models through Ollama, to ask about print problems without uploading anything. Change a model's tag and watch its hardware fit verdict change, filter by verdict, search, add to the pull queue and press Pull; Simulate offline shows the stale catalogue state. Chat, installer and troubleshooter surfaces are not drawn here, and none of it is built or measured.\nMotion, dramatic: memory bars grow in, queued pulls fill in sequence with a burst and toast, live runtime dot pulses.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-3",
+   "fill": "orange"
+  },
+  "t_req-tools-3": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Built-in tools and hand-off, part 3 of 5 (18 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-tools-3"
+  },
+  "s_FeatApiRunningMachine": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "A built-in request runner with collections, environments, variables and code snippets, opened on the app's own example collection. Pick a request in the tree, switch request tabs, environment, run target and snippet language, press Send, and Run collection for the runner result. Secrets show only as variable names. The protocols, imports and the Docker and SSH runs are drawn, not built or tested.\nMotion, dramatic: response slides in on each Send, snippet types in, collection run fills three flowing bars with a burst and confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-4",
+   "fill": "orange"
+  },
+  "s_FeatExternalEditor": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Choosing an editor and opening the project folder, the current file or the last export in it. Search and choose an editor, switch what opens, press Open, and turn on Simulate no editor found to see the empty state with its download offer. Detection, launching and the add-editor picker are designed only, not built.\nMotion, normal: staged entrance, the folder flies toward the editor with a burst on Open, toast slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-4",
+   "fill": "orange"
+  },
+  "s_FeatDownloadHandoff": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The three app-side surfaces a browser extension hand-off would open: Start download, Downloading and Download complete. Press Start download, Pause or Resume, Skip to the end, then Open in Prepare, or jump with the stage buttons. This needs a companion browser extension that this design set does not include, and nothing here is built.\nMotion, dramatic: flowing progress and connection bars, live dot while receiving, completion burst and toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-4",
+   "fill": "orange"
+  },
+  "s_FeatForgePublishing": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Publishing a project's profiles as a repository, with several forge accounts signed in at once. Search and select accounts, Set active, Sign out, choose the publishing account and owner, then pick a route: the self-hosted sample has no fork support, so only Copy and push is offered. Publish shows the reported route. Account names and the credential key are invented samples; nothing is built.\nMotion, dramatic: steps check off in sequence, route report rises with a burst, refresh icon spins.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-4",
+   "fill": "orange"
+  },
+  "t_req-tools-4": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Built-in tools and hand-off, part 4 of 5 (18 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-tools-4"
+  },
+  "s_FeatProgressRecovery": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "A publish dialog that shows its own progress, ignores a second submit while running and offers a slow optional phase that says what declining leaves undone. Press the submit button twice, then Simulate failure: recovery appears beside the failed step, with sign in again and a hand-off brief that forbids force-pushing, rewriting commits and switching branches. Pull, then push again shows the recovery. Design only.\nMotion, dramatic: flowing progress, the dialog shakes with a red edge glow on failure, confetti and toast after recovery.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-5",
+   "fill": "orange"
+  },
+  "s_FeatDrawesomeDrawing": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Drawing on a Preview capture to mark a print problem: seven pens with their own width behaviour plus a partial eraser, each with its shortcut in the label and tooltip. Pick pens and colours, switch the toolbar to sliders or a minimised disc, turn on Shift lock, undo and redo, export SVG or PNG at 1x to 3x, and clear with type-to-confirm. Pointer drawing, persistence and exports are not built.\nMotion, normal: strokes draw themselves in, toolbar changes shape, toasts slide in on export and clear.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-tools-5",
+   "fill": "orange"
+  },
+  "t_req-tools-5": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Built-in tools and hand-off, part 5 of 5 (18 boards in this category)",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "req-tools-5"
+  }
+ },
+ "designSystems": []
+}

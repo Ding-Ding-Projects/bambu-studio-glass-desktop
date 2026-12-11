@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First start</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+@keyframes sd-in{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(6px)}}
+@keyframes sd-step{from{opacity:0;transform:translateX(70px) scale(.97);filter:blur(10px)}}
+@keyframes sd-alarm{0%,100%{box-shadow:0 0 0 1px var(--danger),0 30px 80px -30px var(--danger)}50%{box-shadow:0 0 0 2px var(--danger),0 0 120px 6px var(--danger)}}
+@keyframes sd-redpulse{0%,100%{opacity:.35}50%{opacity:.85}}
+@keyframes sd-wash{0%{opacity:0}18%{opacity:1}100%{opacity:.75}}
+.bsg-anim .sd-in{animation:sd-in .6s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .sd-step{animation:sd-step .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .sd-fill{transition:height .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1),background-color .3s}
+.bsg-anim .sd-move{transition:left .9s cubic-bezier(.3,1.3,.4,1),top .9s cubic-bezier(.3,1.3,.4,1)}
+.bsg-anim .sd-blur{transition:backdrop-filter .4s,transform .4s}
+.bsg-anim .sd-alarmbox{animation:g-dialog .8s cubic-bezier(.2,.9,.2,1) backwards,g-shake .7s cubic-bezier(.3,.7,.3,1) .85s,sd-alarm 1.8s ease-in-out 1.6s infinite}
+.bsg-anim .sd-redpulse{animation:sd-redpulse 1.6s ease-in-out infinite}
+.bsg-anim .sd-wash{animation:sd-wash .9s ease-out backwards}
+.bsg-anim .sd-pulse{transform-box:fill-box;transform-origin:center;animation:g-pulse 1.4s ease-in-out infinite}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div style="flex:1;min-height:0;display:flex;gap:24px;padding:40px;box-sizing:border-box">
+  <aside data-g="panel-l" style="background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);width:360px;flex:none;box-sizing:border-box;padding:28px;border-radius:30px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;align-items:center;gap:14px;height:48px"><span class="g-logo" style="width:42px;height:42px;border-radius:14px;flex:none;box-shadow:0 10px 26px -10px var(--acc)"></span>
+      <div><strong style="font-size:18px;font-weight:800">Bambu Studio Glass</strong><div style="font-size:12px;color:var(--muted)">First start, about two minutes</div></div></div>
+    <div><h2 style="margin:0;font-size:22px;font-weight:800">Set up in six steps</h2><p style="margin:4px 0 0;font-size:12px;color:var(--muted)">Every answer can be changed later in Preferences.</p></div>
+    <nav aria-label="Setup steps" style="position:relative;display:flex;flex-direction:column">
+      <span aria-hidden="true" style="position:absolute;left:21px;top:38px;width:4px;height:380px;border-radius:2px;background:var(--field)"></span>
+      <span aria-hidden="true" class="sd-fill" style="position:absolute;left:21px;top:38px;width:4px;height:{{fillH}};border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2));box-shadow:0 0 16px var(--acc)"></span>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <button aria-current="{{s.cur}}" onClick="{{s.go}}" style="position:relative;height:76px;flex:none;display:flex;align-items:center;gap:16px;padding:0;border:0;background:transparent;color:var(--text);text-align:left;opacity:{{s.dim}}">
+          <span class="{{s.halo}}" style="position:relative;width:46px;height:46px;flex:none;box-sizing:border-box;border-radius:23px;display:inline-flex;align-items:center;justify-content:center;background:{{s.bg}};color:{{s.fg}};border:2px solid {{s.border}};font-weight:800;font-size:16px;box-shadow:{{s.glow}};--tone:{{s.tone}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}"><span>{{s.no}}</span></sc-if></span>
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong style="font-size:15px;font-weight:800">{{s.title}}</strong><span style="font-size:12px;color:var(--muted)">{{s.sub}}</span></span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="flex:1"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>{{progLabel}}</span><span style="color:var(--acc)">{{progPct}}</span></div>
+      <div style="height:8px;border-radius:4px;background:var(--field);overflow:hidden"><div class="sd-fill g-flow" style="height:8px;width:{{progW}};border-radius:4px;background-color:var(--acc)"></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;min-height:44px">
+      <button onClick="{{quit}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px;padding:0 6px">{{quitLabel}}</button>
+      <sc-if value="{{quitAsk}}" hint-placeholder-val="{{ false }}"><span class="g-swap" style="font-size:12px;color:var(--muted);flex:1;min-width:0">Setup opens again next time. Nothing has been saved yet.</span></sc-if>
+    </div>
+  </aside>
+  <main data-g="card" style="background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);flex:1;min-width:0;box-sizing:border-box;padding:40px;border-radius:32px;display:flex;flex-direction:column;gap:24px;position:relative">
+    <div style="flex:1;min-height:0;position:relative" aria-live="polite">
+      <sc-if value="{{is0}}" hint-placeholder-val="{{ true }}">
+        <div class="sd-step" style="height:100%;display:flex;gap:32px;align-items:center">
+          <div style="width:472px;flex:none;display:flex;flex-direction:column;gap:16px">
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Step 1 of 6</div>
+            <h1 class="g-hero" style="margin:0;font-size:46px;line-height:52px;font-weight:800">Welcome to Bambu Studio Glass</h1>
+            <p style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px">A desktop slicer and printer manager built on the Bambu Studio engine. This takes about two minutes, and you can change every answer later.</p>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+              <div class="sd-in" style="display:flex;align-items:center;gap:14px;height:60px"><span style="width:44px;height:44px;flex:none;border-radius:14px;background:var(--sel);color:var(--acc);display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg></span><div><strong style="font-size:15px;font-weight:800">Slices on this computer</strong><div style="font-size:12px;color:var(--muted)">The slicing engine ships with the app and runs offline.</div></div></div>
+              <div class="sd-in" style="display:flex;align-items:center;gap:14px;height:60px"><span style="width:44px;height:44px;flex:none;border-radius:14px;background:var(--sel);color:var(--acc);display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg></span><div><strong style="font-size:15px;font-weight:800">Prints over your own network</strong><div style="font-size:12px;color:var(--muted)">LAN printing needs no account and no plug-in.</div></div></div>
+              <div class="sd-in" style="display:flex;align-items:center;gap:14px;height:60px"><span style="width:44px;height:44px;flex:none;border-radius:14px;background:var(--sel);color:var(--acc);display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg></span><div><strong style="font-size:15px;font-weight:800">Nothing leaves without you</strong><div style="font-size:12px;color:var(--muted)">No usage data is sent unless you turn it on.</div></div></div>
+            </div>
+          </div>
+          <div data-g="stage" style="flex:1;min-width:0;height:440px;position:relative;border-radius:28px;background:var(--stage);border:1px solid var(--edge);overflow:hidden">
+            <span class="g-scan" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent)"></span>
+            <svg viewBox="0 0 392 440" width="100%" height="100%" aria-hidden="true">
+              <ellipse cx="196" cy="300" rx="170" ry="70" style="fill:var(--acc);opacity:.16"></ellipse>
+              <polygon points="36,300 196,220 356,300 196,380" style="fill:var(--plate);stroke:var(--grid);stroke-width:1.5"></polygon>
+              <path d="M76 280 L236 360 M116 260 L276 340 M156 240 L316 320 M76 320 L236 240 M116 340 L276 260 M156 360 L316 280" style="stroke:var(--grid);stroke-width:1"></path>
+              <g class="g-float">
+                <polygon points="136,270 196,240 256,270 196,300" style="fill:var(--acc2)"></polygon>
+                <polygon points="136,270 196,300 196,330 136,300" style="fill:var(--acc);opacity:.85"></polygon>
+                <polygon points="196,300 256,270 256,300 196,330" style="fill:var(--acc3);opacity:.85"></polygon>
+                <polygon points="136,270 166,255 166,195 136,210" style="fill:var(--acc);opacity:.9"></polygon>
+                <polygon points="166,255 196,270 196,210 166,195" style="fill:var(--acc3);opacity:.9"></polygon>
+                <polygon points="136,210 166,195 196,210 166,225" style="fill:var(--acc2)"></polygon>
+                <circle cx="166" cy="225" r="8" style="fill:var(--stage)"></circle>
+              </g>
+              <path class="g-draw" pathLength="100" d="M60 300 L196 232 L332 300 L196 368 Z M196 232 L196 120" style="fill:none;stroke:var(--acc3);stroke-width:2.5;stroke-linecap:round"></path>
+              <g class="g-float" style="animation-delay:-3s">
+                <rect x="176" y="70" width="40" height="34" rx="8" style="fill:var(--raised);stroke:var(--edge)"></rect>
+                <polygon points="186,104 206,104 196,120" style="fill:var(--acc)"></polygon>
+              </g>
+              <circle cx="196" cy="124" r="5" class="sd-pulse" style="fill:var(--acc3)"></circle>
+            </svg>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{is1}}" hint-placeholder-val="{{ false }}">
+        <div class="sd-step" style="height:100%;display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Step 2 of 6</div>
+          <h1 style="margin:0;font-size:34px;line-height:42px;font-weight:800">Where are you printing from?</h1>
+          <p style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px">Your region decides which Bambu Lab servers the account and cloud printing use. Printing over your own network works the same everywhere.</p>
+          <div style="display:flex;gap:32px;margin-top:8px">
+            <div style="width:420px;flex:none;display:flex;flex-direction:column;gap:10px">
+              <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Region</div>
+              <div style="position:relative;width:100%;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{region.exp}}" aria-label="Region" onClick="{{region.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{region.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{region.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{region.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;top:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Region" placeholder="Filter" value="{{region.q}}" onChange="{{region.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Region" aria-pressed="{{region.rx}}" onClick="{{region.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{region.rxBg}};color:{{region.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{region.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{region.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{region.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{region.count}}</div></div></sc-if></div>
+              <p style="margin:0 0 14px;font-size:12px;color:var(--muted);line-height:18px">{{regHelp}}</p>
+              <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Units</div>
+              <div role="group" aria-label="Units" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{units}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div>
+              <p style="margin:0;font-size:12px;color:var(--muted)">{{unitHelp}}</p>
+            </div>
+            <div data-g="stage" style="flex:1;min-width:0;height:380px;position:relative;border-radius:28px;background:var(--stage);border:1px solid var(--edge);overflow:hidden">
+              <svg viewBox="0 0 444 380" width="100%" height="100%" aria-hidden="true">
+                <circle cx="222" cy="190" r="160" style="fill:var(--sel);stroke:var(--edge);stroke-width:1.5"></circle>
+                <ellipse cx="222" cy="190" rx="60" ry="160" style="fill:none;stroke:var(--edge)"></ellipse>
+                <ellipse cx="222" cy="190" rx="115" ry="160" style="fill:none;stroke:var(--edge)"></ellipse>
+                <path d="M62 190 H382 M82 110 H362 M82 270 H362" style="stroke:var(--edge)"></path>
+                <circle class="g-march" cx="222" cy="190" r="176" style="fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 12;opacity:.6"></circle>
+              </svg>
+              <span class="sd-move" style="position:absolute;left:{{pin.x}};top:{{pin.y}};width:0;height:0">
+                <span class="g-halo" style="position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));--tone:var(--acc)"></span>
+                <span style="position:absolute;left:-60px;top:18px;width:120px;text-align:center"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;background:var(--dialog)">{{pin.label}}</span></span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{is2}}" hint-placeholder-val="{{ false }}">
+        <div class="sd-step" style="height:100%;display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Step 3 of 6</div>
+          <h1 style="margin:0;font-size:34px;line-height:42px;font-weight:800">Read the terms, then accept them yourself</h1>
+          <p style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px">Accepting is your choice. Accepting sends nothing and downloads nothing: the network plug-in is a separate choice two steps on.</p>
+          <div style="padding:22px 26px;border-radius:22px;background:var(--field);border:1px solid var(--edge);display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px;font-weight:800">Licence</strong><span style="font-size:14px;line-height:21px">Bambu Studio Glass is free software under the GNU Affero General Public License, version 3 (AGPL-3.0). You may use, study, share and change it under that licence.</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px;font-weight:800">What the app does on this computer</strong><span style="font-size:14px;line-height:21px">It reads the model files you open, slices them with the engine that ships with it, and talks to the printers you add.</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px;font-weight:800">What it downloads, and only if you say so</strong><span style="font-size:14px;line-height:21px">Bambu Lab’s network plug-in, from Bambu Lab’s own servers. The plug-in has its own terms, shown before it installs.</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px;font-weight:800">What it never does</strong><span style="font-size:14px;line-height:21px">It sends no usage data unless you turn that on in Preferences, Privacy.</span></div>
+          </div>
+          <button role="checkbox" aria-checked="{{acc.on}}" onClick="{{acc.flip}}" style="align-self:flex-start;min-height:52px;display:flex;align-items:center;gap:14px;padding:0 18px 0 12px;border-radius:18px;border:1px solid {{acc.border}};background:{{acc.bg}};color:var(--text);font-size:15px;font-weight:700">
+            <span style="width:28px;height:28px;flex:none;box-sizing:border-box;border-radius:9px;border:2px solid {{acc.border}};background:{{acc.box}};color:var(--on);display:inline-flex;align-items:center;justify-content:center">
+              <sc-if value="{{acc.ticked}}" hint-placeholder-val="{{ false }}"><span class="g-swap" style="display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if></span>
+            I have read these terms and I accept them
+          </button>
+          <sc-if value="{{needAccept}}" hint-placeholder-val="{{ false }}"><p class="g-swap" style="margin:0;font-size:14px;font-weight:700;color:var(--warn)">Tick the box to accept, or quit setup. Setup cannot go on without it.</p></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{is3}}" hint-placeholder-val="{{ false }}">
+        <div class="sd-step" style="height:100%;display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Step 4 of 6</div>
+          <h1 style="margin:0;font-size:34px;line-height:42px;font-weight:800">Which printers do you own?</h1>
+          <p style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px">Their profiles load now so Prepare opens with the right machine. You connect each one later on Device, by IP address and access code or through your account.</p>
+          <div style="display:flex;align-items:flex-start;gap:16px;margin-top:4px"><div style="position:relative;width:420px;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search printer models" placeholder="Search printer models" value="{{pfind.q}}" onChange="{{pfind.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search printer models" aria-pressed="{{pfind.rx}}" onClick="{{pfind.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{pfind.rxBg}};color:{{pfind.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{pfind.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div><span style="flex:1"></span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:36px;padding:0 14px;color:var(--acc)">{{picked}}</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+            <sc-for list="{{models}}" as="m" hint-placeholder-count="6">
+              <button aria-pressed="{{m.pressed}}" onClick="{{m.flip}}" class="sd-in" style="animation-delay:{{m.delay}};position:relative;height:132px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:22px;border:2px solid {{m.border}};background:{{m.bg}};box-shadow:{{m.glow}};color:var(--text);text-align:left">
+                <span style="display:inline-flex;color:var(--acc)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg></span>
+                <strong style="font-size:16px;font-weight:800">{{m.name}}</strong><span style="font-size:12px;color:var(--muted)">{{m.bed}}</span><span style="font-size:12px;color:var(--muted)">{{m.kind}}</span>
+                <sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><span class="g-swap" style="position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{noModels}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:var(--muted)">No printer model matches this search. Pick Another printer to add a custom profile later.</p></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{is4}}" hint-placeholder-val="{{ false }}">
+        <div class="sd-step" style="height:100%;display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Step 5 of 6</div>
+          <h1 style="margin:0;font-size:34px;line-height:42px;font-weight:800">Cloud printing, or your own network only?</h1>
+          <p style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px">The account and cloud printing need Bambu Lab’s network plug-in, which has its own terms. Without it, everything on your own network still works.</p>
+          <div style="display:flex;gap:24px;margin-top:4px">
+            <button aria-pressed="{{pA.on}}" onClick="{{pA.pick}}" style="flex:1;min-width:0;height:330px;box-sizing:border-box;padding:24px;border-radius:26px;border:2px solid {{pA.border}};background:{{pA.bg}};box-shadow:{{pA.glow}};color:var(--text);text-align:left;display:flex;flex-direction:column;gap:14px"><span style="display:flex;align-items:center;gap:12px"><span style="width:56px;height:56px;flex:none;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:inline-flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A4.5 4.5 0 0 1 17 18z"></path></svg></span><span style="flex:1"></span><sc-if value="{{pA.chosen}}" hint-placeholder-val="{{ false }}"><span class="g-swap" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:30px;color:var(--acc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Chosen</span></sc-if></span><strong style="font-size:20px;font-weight:800">Install the network plug-in</strong><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Sign in with a Bambu account</span><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Print and watch the camera from anywhere</span><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Firmware updates through the cloud</span><span style="flex:1"></span><span style="font-size:12px;color:var(--muted);line-height:18px">Downloaded from Bambu Lab’s servers after you finish setup. Its terms are shown first, for you to accept.</span></button>
+            <button aria-pressed="{{pB.on}}" onClick="{{pB.pick}}" style="flex:1;min-width:0;height:330px;box-sizing:border-box;padding:24px;border-radius:26px;border:2px solid {{pB.border}};background:{{pB.bg}};box-shadow:{{pB.glow}};color:var(--text);text-align:left;display:flex;flex-direction:column;gap:14px"><span style="display:flex;align-items:center;gap:12px"><span style="width:56px;height:56px;flex:none;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:inline-flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"></rect><rect x="4" y="13" width="16" height="7" rx="2"></rect><path d="M8 7.5h.5M8 16.5h.5"></path></svg></span><span style="flex:1"></span><sc-if value="{{pB.chosen}}" hint-placeholder-val="{{ false }}"><span class="g-swap" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:30px;color:var(--acc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Chosen</span></sc-if></span><strong style="font-size:20px;font-weight:800">LAN only, no plug-in</strong><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Print by IP address and access code</span><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Nothing is sent to the cloud</span><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="display:inline-flex;color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Add the plug-in later in Preferences</span><span style="flex:1"></span><span style="font-size:12px;color:var(--muted);line-height:18px">Some printers need LAN mode turned on at the printer screen first.</span></button>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--muted)">Nothing is downloaded until you press Finish setup.</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{is5}}" hint-placeholder-val="{{ false }}">
+        <div class="sd-step" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center">
+          <div style="position:relative;width:160px;height:160px;flex:none">
+            <span class="g-burst" style="position:absolute;inset:0;border-radius:80px;border:3px solid var(--acc)"></span>
+            <span class="g-burst" style="position:absolute;inset:0;border-radius:80px;border:3px solid var(--acc2);animation-delay:.7s"></span>
+            <span class="g-burst" style="position:absolute;inset:0;border-radius:80px;border:3px solid var(--acc3);animation-delay:1.4s"></span>
+            <span class="g-zoom" style="position:absolute;left:20px;top:20px;width:120px;height:120px;border-radius:60px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px -16px var(--acc)"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+          </div>
+          <h1 class="g-hero g-rise" style="margin:0;font-size:46px;line-height:52px;font-weight:800;animation-delay:.6s">You are ready to print</h1>
+          <p class="g-rise" style="margin:0;font-size:15px;line-height:23px;color:var(--muted);max-width:760px;animation-delay:.75s">Setup is complete. Here is what you chose, and three ways to begin.</p>
+          <div class="g-rise" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;animation-delay:.9s">
+            <sc-for list="{{summary}}" as="x" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:32px;padding:0 14px">{{x.text}}</span></sc-for>
+          </div>
+          <div style="display:flex;gap:20px;margin-top:8px">
+            <a href="Prepare.dc.html" class="g-rise" style="animation-delay:1.05s;width:280px;height:140px;box-sizing:border-box;padding:20px;border-radius:24px;background:var(--raised);border:1px solid var(--edge);box-shadow:var(--shadow);color:var(--text);text-decoration:none;display:flex;flex-direction:column;gap:6px"><span style="display:inline-flex;color:var(--acc)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg></span><strong style="font-size:16px;font-weight:800">Open a model</strong><span style="font-size:12px;color:var(--muted)">STL, OBJ, STEP or a .3mf project</span></a>
+            <a href="Device.dc.html" class="g-rise" style="animation-delay:1.15s;width:280px;height:140px;box-sizing:border-box;padding:20px;border-radius:24px;background:var(--raised);border:1px solid var(--edge);box-shadow:var(--shadow);color:var(--text);text-decoration:none;display:flex;flex-direction:column;gap:6px"><span style="display:inline-flex;color:var(--acc)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg></span><strong style="font-size:16px;font-weight:800">Connect a printer</strong><span style="font-size:12px;color:var(--muted)">By IP address and access code</span></a>
+            <a href="Home.dc.html" class="g-rise" style="animation-delay:1.25s;width:280px;height:140px;box-sizing:border-box;padding:20px;border-radius:24px;background:var(--raised);border:1px solid var(--edge);box-shadow:var(--shadow);color:var(--text);text-decoration:none;display:flex;flex-direction:column;gap:6px"><span style="display:inline-flex;color:var(--acc)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg></span><strong style="font-size:16px;font-weight:800">Go to Home</strong><span style="font-size:12px;color:var(--muted)">Recent projects and printers</span></a>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <div style="height:44px;flex:none;display:flex;align-items:center;gap:12px">
+      <button onClick="{{back}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px;visibility:{{backVis}}">Back</button>
+      <span style="flex:1"></span>
+      <div aria-hidden="true" style="display:flex;align-items:center;gap:6px"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><span class="sd-fill" style="width:{{d.w}};height:8px;border-radius:4px;background:{{d.bg}}"></span></sc-for></div>
+      <span style="flex:1"></span>
+      <sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><button onClick="{{next}}" data-g="cta" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc);display:inline-flex;align-items:center;gap:8px">{{nextLabel}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></sc-if>
+      <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}"><a href="Home.dc.html" data-g="cta" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc);display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box;gap:8px">Open Bambu Studio Glass<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></sc-if>
+    </div>
+  </main>
+</div>
+<sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none"><span class="g-fall" style="position:absolute;top:-24px;left:3%;width:8px;height:12px;border-radius:3px;background:var(--acc);animation-delay:0.00s"></span><span class="g-fall" style="position:absolute;top:-24px;left:40%;width:11px;height:15px;border-radius:3px;background:var(--acc2);animation-delay:0.35s"></span><span class="g-fall" style="position:absolute;top:-24px;left:77%;width:14px;height:18px;border-radius:3px;background:var(--acc3);animation-delay:0.70s"></span><span class="g-fall" style="position:absolute;top:-24px;left:20%;width:8px;height:21px;border-radius:3px;background:var(--acc);animation-delay:1.05s"></span><span class="g-fall" style="position:absolute;top:-24px;left:57%;width:11px;height:12px;border-radius:3px;background:var(--acc2);animation-delay:1.40s"></span><span class="g-fall" style="position:absolute;top:-24px;left:94%;width:14px;height:15px;border-radius:3px;background:var(--acc3);animation-delay:1.75s"></span><span class="g-fall" style="position:absolute;top:-24px;left:37%;width:8px;height:18px;border-radius:3px;background:var(--acc);animation-delay:2.10s"></span><span class="g-fall" style="position:absolute;top:-24px;left:74%;width:11px;height:21px;border-radius:3px;background:var(--acc2);animation-delay:2.45s"></span><span class="g-fall" style="position:absolute;top:-24px;left:17%;width:14px;height:12px;border-radius:3px;background:var(--acc3);animation-delay:2.80s"></span><span class="g-fall" style="position:absolute;top:-24px;left:54%;width:8px;height:15px;border-radius:3px;background:var(--acc);animation-delay:0.00s"></span><span class="g-fall" style="position:absolute;top:-24px;left:91%;width:11px;height:18px;border-radius:3px;background:var(--acc2);animation-delay:0.35s"></span><span class="g-fall" style="position:absolute;top:-24px;left:34%;width:14px;height:21px;border-radius:3px;background:var(--acc3);animation-delay:0.70s"></span><span class="g-fall" style="position:absolute;top:-24px;left:71%;width:8px;height:12px;border-radius:3px;background:var(--acc);animation-delay:1.05s"></span><span class="g-fall" style="position:absolute;top:-24px;left:14%;width:11px;height:15px;border-radius:3px;background:var(--acc2);animation-delay:1.40s"></span><span class="g-fall" style="position:absolute;top:-24px;left:51%;width:14px;height:18px;border-radius:3px;background:var(--acc3);animation-delay:1.75s"></span><span class="g-fall" style="position:absolute;top:-24px;left:88%;width:8px;height:21px;border-radius:3px;background:var(--acc);animation-delay:2.10s"></span><span class="g-fall" style="position:absolute;top:-24px;left:31%;width:11px;height:12px;border-radius:3px;background:var(--acc2);animation-delay:2.45s"></span><span class="g-fall" style="position:absolute;top:-24px;left:68%;width:14px;height:15px;border-radius:3px;background:var(--acc3);animation-delay:2.80s"></span><span class="g-fall" style="position:absolute;top:-24px;left:11%;width:8px;height:18px;border-radius:3px;background:var(--acc);animation-delay:0.00s"></span><span class="g-fall" style="position:absolute;top:-24px;left:48%;width:11px;height:21px;border-radius:3px;background:var(--acc2);animation-delay:0.35s"></span><span class="g-fall" style="position:absolute;top:-24px;left:85%;width:14px;height:12px;border-radius:3px;background:var(--acc3);animation-delay:0.70s"></span><span class="g-fall" style="position:absolute;top:-24px;left:28%;width:8px;height:15px;border-radius:3px;background:var(--acc);animation-delay:1.05s"></span><span class="g-fall" style="position:absolute;top:-24px;left:65%;width:11px;height:18px;border-radius:3px;background:var(--acc2);animation-delay:1.40s"></span><span class="g-fall" style="position:absolute;top:-24px;left:8%;width:14px;height:21px;border-radius:3px;background:var(--acc3);animation-delay:1.75s"></span><span class="g-fall" style="position:absolute;top:-24px;left:45%;width:8px;height:12px;border-radius:3px;background:var(--acc);animation-delay:2.10s"></span><span class="g-fall" style="position:absolute;top:-24px;left:82%;width:11px;height:15px;border-radius:3px;background:var(--acc2);animation-delay:2.45s"></span><span class="g-fall" style="position:absolute;top:-24px;left:25%;width:14px;height:18px;border-radius:3px;background:var(--acc3);animation-delay:2.80s"></span><span class="g-fall" style="position:absolute;top:-24px;left:62%;width:8px;height:21px;border-radius:3px;background:var(--acc);animation-delay:0.00s"></span><span class="g-fall" style="position:absolute;top:-24px;left:5%;width:11px;height:12px;border-radius:3px;background:var(--acc2);animation-delay:0.35s"></span><span class="g-fall" style="position:absolute;top:-24px;left:42%;width:14px;height:15px;border-radius:3px;background:var(--acc3);animation-delay:0.70s"></span></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#146c2e","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 0, maxStep: 0, region: 0, units: 0, plugin: 1, accepted: false, sel: { 0: true } }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#146c2e';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const sc = this.state.step ?? 0, max = Math.max(this.state.maxStep ?? 0, sc);
+    const defs = [['Welcome', 'What this app does'], ['Region', 'Servers and units'], ['Terms', 'Read and accept'], ['Printers', 'The machines you own'], ['Network plug-in', 'Cloud or LAN only'], ['Ready', 'Start printing']];
+    const steps = defs.map((d, i) => {
+      const done = i < sc, cur = i === sc, reach = i <= max;
+      return { title: d[0], sub: d[1], no: String(i + 1), done, notDone: !done, cur: cur ? 'step' : 'false', dim: '1',
+        bg: done ? b.grad : (cur ? t.selFill : t.dialog), fg: done ? t.onAccent : (cur ? accent : t.muted), border: done || cur ? accent : t.edge,
+        glow: cur ? '0 0 0 6px ' + t.selFill : 'none', tone: accent, halo: cur ? 'g-halo' : '',
+        go: () => { if (reach) this.setState({ step: i, needAccept: false }); } };
+    });
+    const regions = ['Global', 'China', 'Europe', 'North America', 'Asia Pacific'];
+    const ri = this.state.region ?? 0;
+    const regHelps = ['Uses the global Bambu Lab servers. Pick this if your region is not listed.', 'Uses the Bambu Lab servers in China. Accounts there are separate from global accounts.',
+      'Uses the global Bambu Lab servers, with data handled for Europe.', 'Uses the global Bambu Lab servers, closest to North America.', 'Uses the global Bambu Lab servers, closest to Asia Pacific.'];
+    const pins = [['50%', '50%'], ['70%', '36%'], ['47%', '28%'], ['27%', '32%'], ['72%', '62%']];
+    const units = this.state.units ?? 0;
+    const accepted = !!this.state.accepted;
+    const sel = this.state.sel ?? { 0: true };
+    const mdefs = [['X1 Carbon', '256 x 256 x 256 mm', 'Enclosed, lidar, Ink Dispenser ready'], ['P1S', '256 x 256 x 256 mm', 'Enclosed, Ink Dispenser ready'], ['A1', '256 x 256 x 256 mm', 'Open frame, Ink Dispenser lite'],
+      ['A1 mini', '180 x 180 x 180 mm', 'Open frame, compact'], ['H2D', '350 x 320 x 325 mm', 'Enclosed, two nozzles'], ['Another printer', 'Any size', 'Add a custom profile later']];
+    const pok = this.tester('pfind');
+    const models = mdefs.map((d, i) => ({ d, i })).filter((x) => pok(x.d[0] + ' ' + x.d[2])).map((x, n) => {
+      const on = !!sel[x.i];
+      return { name: x.d[0], bed: x.d[1], kind: x.d[2], on, pressed: String(on), delay: (0.1 + n * 0.06).toFixed(2) + 's', border: on ? accent : t.edge, bg: on ? t.selFill : t.raised,
+        glow: on ? '0 16px 34px -18px ' + accent : 'none', flip: () => this.setState({ sel: Object.assign({}, sel, { [x.i]: !on }) }) };
+    });
+    const chosen = mdefs.filter((d, i) => sel[i]).map((d) => d[0]);
+    const plugin = this.state.plugin ?? 1;
+    const card = (i) => ({ on: String(plugin === i), chosen: plugin === i, border: plugin === i ? accent : t.edge, bg: plugin === i ? t.selFill : t.raised,
+      glow: plugin === i ? '0 22px 50px -24px ' + accent : 'none', pick: () => this.setState({ plugin: i }) });
+    const labels = ['Get started', 'Continue', 'Accept and continue', 'Continue', 'Finish setup', ''];
+    const next = () => {
+      if (sc === 2 && !accepted) { this.setState({ needAccept: true }); return; }
+      const n = Math.min(5, sc + 1); this.setState({ step: n, maxStep: Math.max(max, n), needAccept: false });
+    };
+    const quitAsk = !!this.state.quitAsk;
+    return Object.assign(b, { steps, fillH: (sc * 76) + 'px', is0: sc === 0, is1: sc === 1, is2: sc === 2, is3: sc === 3, is4: sc === 4, is5: sc === 5,
+      progLabel: 'Step ' + (sc + 1) + ' of 6', progPct: Math.round(sc / 5 * 100) + '%', progW: Math.max(4, Math.round(sc / 5 * 100)) + '%',
+      region: this.combo('region', regions, b, 0), regHelp: regHelps[ri], pin: { x: pins[ri][0], y: pins[ri][1], label: regions[ri] },
+      units: this.seg('units', ['Metric', 'Imperial'], b), unitHelp: units ? 'Sizes in inches, speeds in inches per second, ink in feet.' : 'Sizes in millimetres, speeds in mm/s, ink in metres.',
+      acc: { on: String(accepted), ticked: accepted, border: accepted ? accent : t.outline, box: accepted ? b.grad : 'transparent', bg: accepted ? t.selFill : t.field,
+        flip: () => this.setState({ accepted: !accepted, needAccept: false }) },
+      needAccept: !!this.state.needAccept && !accepted,
+      pfind: this.search('pfind', b), models, noModels: models.length === 0,
+      picked: chosen.length === 0 ? 'No printer chosen yet' : chosen.length + (chosen.length === 1 ? ' printer chosen' : ' printers chosen'),
+      pA: card(0), pB: card(1),
+      summary: [{ text: 'Region: ' + regions[ri] }, { text: chosen.length ? chosen.join(', ') : 'No printers yet' }, { text: plugin === 0 ? 'Network plug-in after you accept its terms' : 'LAN only, no plug-in' }, { text: units ? 'Imperial units' : 'Metric units' }],
+      dots: defs.map((d, i) => ({ w: i === sc ? '32px' : '8px', bg: i <= sc ? accent : t.edge })),
+      back: () => this.setState({ step: Math.max(0, sc - 1), needAccept: false }), backVis: sc === 0 ? 'hidden' : 'visible',
+      next, nextLabel: labels[sc], notLast: sc < 5, isLast: sc === 5,
+      quitAsk, quitLabel: quitAsk ? 'Keep setting up' : 'Quit setup', quit: () => this.setState({ quitAsk: !quitAsk }) });
+  }
+}
+</script>
+</body>
+</html>

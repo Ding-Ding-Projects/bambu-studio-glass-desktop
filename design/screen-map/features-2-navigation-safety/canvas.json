@@ -1,0 +1,507 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T21:20:00Z"
+ },
+ "title": "Bambu Studio Glass required features 2: navigation and safety",
+ "launch": {
+  "view": "canvas",
+  "page": "req-navigation-1"
+ },
+ "pages": [
+  {
+   "id": "req-navigation-1",
+   "name": "Navigation and search 1 of 4"
+  },
+  {
+   "id": "req-navigation-2",
+   "name": "Navigation and search 2 of 4"
+  },
+  {
+   "id": "req-navigation-3",
+   "name": "Navigation and search 3 of 4"
+  },
+  {
+   "id": "req-navigation-4",
+   "name": "Navigation and search 4 of 4"
+  },
+  {
+   "id": "req-safety-1",
+   "name": "Safety and locks 1 of 2"
+  },
+  {
+   "id": "req-safety-2",
+   "name": "Safety and locks 2 of 2"
+  }
+ ],
+ "boards": {
+  "FeatOnboardingWizard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "First-run setup wizard",
+   "page": "req-navigation-1",
+   "is_interactive": true
+  },
+  "FeatExtensionSupport.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Extensions manager and consent",
+   "page": "req-navigation-1",
+   "is_interactive": true
+  },
+  "FeatTabs.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Browser-style tabs: pin, reorder, dock, overflow",
+   "page": "req-navigation-1",
+   "is_interactive": true
+  },
+  "FeatRegexSearch.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Regex builder workbench",
+   "page": "req-navigation-1",
+   "is_interactive": true
+  },
+  "FeatCommandPalette.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Command palette (Ctrl+Shift+F)",
+   "page": "req-navigation-2",
+   "is_interactive": true
+  },
+  "FeatContextMenus.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Context menus on every element",
+   "page": "req-navigation-2",
+   "is_interactive": true
+  },
+  "FeatMenuShortcuts.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Menu shortcuts from one registry",
+   "page": "req-navigation-2",
+   "is_interactive": true
+  },
+  "FeatRichControls.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Rich controls in a long object table",
+   "page": "req-navigation-2",
+   "is_interactive": true
+  },
+  "FeatGuidedForms.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Guided forms: adding a printer",
+   "page": "req-navigation-3",
+   "is_interactive": true
+  },
+  "FeatInfoIconGuidance.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Info buttons above every process control",
+   "page": "req-navigation-3",
+   "is_interactive": true
+  },
+  "FeatSettingsExplanations.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ink settings that explain themselves",
+   "page": "req-navigation-3",
+   "is_interactive": true
+  },
+  "FeatSettingsQuickAdd.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Quick add beside every Settings pointer",
+   "page": "req-navigation-3",
+   "is_interactive": true
+  },
+  "FeatDataFolderChoice.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Choosing the profile folder and save folder",
+   "page": "req-navigation-4",
+   "is_interactive": true
+  },
+  "FeatPathDropHelper.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A drop helper beside every path box",
+   "page": "req-navigation-4",
+   "is_interactive": true
+  },
+  "FeatBlankEditors.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Presets for an empty G-code editor",
+   "page": "req-navigation-4",
+   "is_interactive": true
+  },
+  "FeatSuperConfirmation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Two-key super confirmation",
+   "page": "req-safety-1",
+   "is_interactive": true
+  },
+  "FeatElementLocks.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Locks on every element",
+   "page": "req-safety-1",
+   "is_interactive": true
+  },
+  "FeatSupportTickets.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Support Tickets recovery desk",
+   "page": "req-safety-1",
+   "is_interactive": true
+  },
+  "FeatUnlockLadder.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The unlock ladder",
+   "page": "req-safety-1",
+   "is_interactive": true
+  },
+  "FeatAuthenticator.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Built-in authenticator",
+   "page": "req-safety-2",
+   "is_interactive": true
+  },
+  "FeatQrPairing.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "QR pairing for an authenticator",
+   "page": "req-safety-2",
+   "is_interactive": true
+  },
+  "FeatHonestMonetization.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Free by default, never nagging",
+   "page": "req-safety-2",
+   "is_interactive": true
+  },
+  "FeatFirstAccountOwner.dc.html": {
+   "x": 6240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The first account becomes the owner",
+   "page": "req-safety-2",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "FeatOnboardingWizard.dc.html",
+  "FeatExtensionSupport.dc.html",
+  "FeatTabs.dc.html",
+  "FeatRegexSearch.dc.html",
+  "FeatCommandPalette.dc.html",
+  "FeatContextMenus.dc.html",
+  "FeatMenuShortcuts.dc.html",
+  "FeatRichControls.dc.html",
+  "FeatGuidedForms.dc.html",
+  "FeatInfoIconGuidance.dc.html",
+  "FeatSettingsExplanations.dc.html",
+  "FeatSettingsQuickAdd.dc.html",
+  "FeatDataFolderChoice.dc.html",
+  "FeatPathDropHelper.dc.html",
+  "FeatBlankEditors.dc.html",
+  "FeatSuperConfirmation.dc.html",
+  "FeatElementLocks.dc.html",
+  "FeatSupportTickets.dc.html",
+  "FeatUnlockLadder.dc.html",
+  "FeatAuthenticator.dc.html",
+  "FeatQrPairing.dc.html",
+  "FeatHonestMonetization.dc.html",
+  "FeatFirstAccountOwner.dc.html"
+ ],
+ "notes": {
+  "s_FeatOnboardingWizard": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The first-start wizard that does real setup work (create the data folder, scan for printers, queue ink presets) and logs each result on the right. Try Back, Next, Skip, the language dropdown (it translates the frame and buttons), the printer switches, Save and finish later, and Finish on the last step for the arrival moment. Design only: nothing here scans, writes or installs, and the translations are samples.\nMotion, dramatic: steps and log rows rise in, scanning radar spins, progress bar grows; Finish brings confetti, burst rings and a drawn check.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-1",
+   "fill": "blue"
+  },
+  "s_FeatExtensionSupport": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The searchable extensions manager: built-in and added extensions, each running as its own process over a versioned protocol with declared permissions, call time and answer size limits, and a fixed list of values never sent to extensions. Spool inventory sync has an update that asks for a new permission, so it waits for Allow; try Run now before and after, the permission switches, the limit sliders, and Install from file for a refused manifest. Design only: no extension host, protocol or sample extensions exist yet.\nMotion, dramatic: cards rise in, the header tile floats, the consent warning blinks, log lines rise; Install from file shakes in a red refusal with a burst ring.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-1",
+   "fill": "blue"
+  },
+  "s_FeatTabs": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The tab behaviours behind the workspace strip, which docks left by default: pin and unpin, move up and down, close, the overflow list, Open every tab, a dock-edge picker whose small layout preview moves the strip, and Close tabs by text with a preview that never runs on an empty query or invalid pattern and skips pinned tabs. Try them all. Design only: tab persistence, grouping and drag reorder are not built.\nMotion, normal: tab rows rise in order, the layout preview glides the strip to the chosen edge, overflow menu pops, toast slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-1",
+   "fill": "blue"
+  },
+  "s_FeatRegexSearch": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "The full builder that opens from the small regex button beside every search field, here the Objects search in Prepare. Plain text is the default; this field has been switched to regex. Type a pattern, flip flags, insert tokens, edit the test text, or break the pattern to see the error; matches are computed live and the Objects list filters with the same pattern. Design only: replacement, debugging, benchmarking and engine comparison from the full parity list are not shown or built.\nMotion, normal: panels slide in from both sides, a scan line sweeps the test text, explain rows rise in order, an invalid pattern shakes.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-1",
+   "fill": "blue"
+  },
+  "t_req-navigation-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Navigation, search, and commands, part 1 of 4 (15 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-navigation-1"
+  },
+  "s_FeatCommandPalette": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The palette that Ctrl+Shift+F opens over Prepare: one search (with its own regex builder) across commands, settings, pages, articles and printers, grouped, with shortcuts as keycaps. Settings rows are live controls on the same values as the Print settings panel behind. Type to filter, switch Card or Full window, change a setting in place, pick a row to jump to its element with a highlight, or pick the locked access code to see the lock prompt. Design only: the command index and jumping are not built.\nMotion, dramatic: the palette rises out of a blur over the dimmed workspace; picking a row closes it and flies a glowing ring onto the target with ripples.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-2",
+   "fill": "blue"
+  },
+  "s_FeatContextMenus": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Right-click menus on five kinds of element in Prepare: an object, a small plate tab, an ink slot, a disabled button and a live status chip. Each menu has its own filter and regex builder, shortcuts on the right, and ends with Edit appearance and Lock this element. The object's settings submenu holds live controls (switch, segmented, slider, stepper) that change the values shown on the right without closing. Pick a target above or click the element itself. Design only: no real menu system is built.\nMotion, normal: stage fades in, the targeted element glows, menus and the submenu pop in from the element, the object floats.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-2",
+   "fill": "blue"
+  },
+  "s_FeatMenuShortcuts": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Right-click menus show each item's working shortcut on the right, read from the same registry that binds the key, in the platform's own notation. Change a key in a row's dropdown and the live menu redraws; pick clashing keys to see the warning; switch Windows, macOS or Linux; switch the menu context. Simulate a drift to see the release check block a menu whose keycap no longer matches its key. Design only: no registry or release check exists yet.\nMotion, dramatic: cards rise, the menu pops, the preview floats; Simulate a drift shakes the warning and pulses the check card red.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-2",
+   "fill": "blue"
+  },
+  "s_FeatRichControls": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "A table of 1,240 objects where every value is its real control: an ink dropdown, a layer height stepper, an infill slider and a supports switch, all writing the same value as the object settings panel on the right, so the two never disagree. The time column is a read-only estimate with its reason named and Slice one step away. Try a row's controls, pick a row to load the panel, change it there, search, sort, and drag the row slider. Design only: virtualization and slicing estimates are not built.\nMotion, normal: table card rises and the panel slides in, dropdowns pop, switches slide, the agreement dot pulses.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-2",
+   "fill": "blue"
+  },
+  "t_req-navigation-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Navigation, search, and commands, part 2 of 4 (15 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-navigation-2"
+  },
+  "s_FeatGuidedForms": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Add printer form in Device, with suggested values instead of blank boxes, inline validation, a clear button on every editable box, and a beginner quality level whose Custom state never overwrites advanced values. Every box has an info button that binds the guided steps panel to it, each step with a worked example and a session-only playground; switch to Direct form to see that both routes run the same checks. Try a wrong address, then Add printer. Design only: no printer is contacted and nothing here is built.\nMotion, dramatic: staged entrance, halo on the bound box, info buttons ring twice; a failed add shakes the form with a red pulse, a successful add zooms in a check with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-3",
+   "fill": "blue"
+  },
+  "s_FeatInfoIconGuidance": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "The Prepare process panel, where each control (layer height, first layer, wall loops, seam, ironing) has its own small info button directly above it. Pressing one opens a panel bound to that control with its own explanation, default, worked example, guided steps and a playground that never touches the project. Try the info buttons, the Guided steps tab, the playground slider and Reset, and the real layer height slider, which restacks the model. Design only, not built.\nMotion, normal: staged entrance, info buttons ring twice, popover pops in beside its control, model bobs with a scan line, layer bands restack.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-3",
+   "fill": "blue"
+  },
+  "s_FeatSettingsExplanations": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "An ink profile editor where every row says what the setting does in one line, opens a fuller explanation with range, effect, example and a help topic id, and carries a provenance line naming whether the value came from the profile file (with its line) or the built-in default, and what that default is. Try the chevrons, the steppers, Reset (the provenance line changes), the group list, the Changed filter, and searching for words inside explanations. The 20 of 20 coverage ring illustrates the hand-written inventory rule; nothing here is built or checked.\nMotion, normal: panels slide in, rows rise, coverage ring draws, chevrons turn and the explanation panel rises open, toast on save.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-3",
+   "fill": "blue"
+  },
+  "s_FeatSettingsQuickAdd": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Device, where an alerts switch that needs a Discord webhook and a camera that needs an access code each carry the quick entry and Save right where the pointer is. The right column mirrors the Settings rows: saving writes the same stored key, masked and encrypted, and the row lights up. Try Save, Paste a wrong address then Save, Change, and an access code of 8 digits. Design only: nothing is stored or sent.\nMotion, normal: cards rise, printer floats with a flowing progress bar, saved values tick in with a burst, the mirrored Settings row glows, a refused save shakes its card.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-3",
+   "fill": "blue"
+  },
+  "t_req-navigation-3": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Navigation, search, and commands, part 3 of 4 (15 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-navigation-3"
+  },
+  "s_FeatDataFolderChoice": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Preferences, Storage: the profile folder and the save folder each show the folder in use and the default, with Browse, typed paths that share one check, Reset to default, and a choice to move, copy or start fresh. The right panel shows the profile folder as a Git repository with background commits, its .gitignore, and an optional private remote that keeps secret files out unless a local GitLab is chosen. Try Browse (the second pick is refused), Move profile folder, and Simulate a failed move. Design only: no folder is read, moved or pushed.\nMotion, dramatic: staged entrance; the move dialog fills its progress bar and ticks each step in turn, ending in a zoomed badge with a burst ring; a failed move shakes red and keeps the old folder.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-4",
+   "fill": "blue"
+  },
+  "s_FeatPathDropHelper": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Preferences, Files: each folder or file path box has a drop helper beside it, with typing and Browse unchanged. The right panel simulates a drag: pick an item, Start dragging, press a helper once to hover (the window-wide drop target steps aside around it) and again to drop. The right kind fills the box; a wrong kind, wrong extension or two items is refused with the reason and the box keeps its value. Design only: no real drag and drop is wired.\nMotion, dramatic: staged entrance; while dragging a veil covers the window except the hovered helper, matching helpers float and glow; an accepted drop bursts green, a refused drop shakes the row with a warning toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-4",
+   "fill": "blue"
+  },
+  "s_FeatBlankEditors": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "Printer settings, Machine G-code: the Layer change editor is empty, so it offers presets built only from the printer defaults and templates, each saying exactly how many lines it creates and what else it sets. Apply one and the lines cascade in, with a local history entry and Undo; Reset to defaults writes the same lines as the Printer default preset. Try other editors, Apply, Undo, Clear editor and the history search. Design only: the code view is a static preview and nothing is saved.\nMotion, normal: panels slide in, preset tiles pop, applied lines cascade in one by one, the history entry rises in, undo toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-navigation-4",
+   "fill": "blue"
+  },
+  "t_req-navigation-4": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Navigation, search, and commands, part 4 of 4 (15 boards in this category)",
+   "kind": "title1",
+   "maxW": 6160,
+   "page": "req-navigation-4"
+  },
+  "s_FeatSuperConfirmation": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Deleting finished jobs from print history with the two-key confirmation anchored beside the Delete button: it names the exact action and data, needs a held key and a typed phrase before the full-range slider unlocks, and always offers Emergency exit and Escape. Try sliding too early, the Jump to states, both keys then a full slide, and the problem outcome. Design only: nothing is deleted and none of this is built yet.\nMotion, dramatic: key bars grow, the panel shakes when slid too early, a full slide brings a burst and zooming check, or a shaking problem dialog.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-1",
+   "fill": "red"
+  },
+  "s_FeatElementLocks": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Any tab, tab group, panel or appearance value can be locked from its own Lock this element command, through an anchored, non-modal wizard with exactly one of six credential mixes. The wizard says plainly that it is just for fun, never security, and names deleting the app data folder as the recovery. Try picking an element and a mix, Lock this element, and the locked Printer settings panel (sample PIN 0000). Design only: no credential is stored and nothing is built yet.\nMotion, dramatic: the padlock zooms in with burst rings and its shackle snaps shut; wrong PINs shake, credential fields swap in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-1",
+   "fill": "red"
+  },
+  "s_FeatSupportTickets": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The local ticket desk a locked-out person reaches from the unlock prompt, the lock setting or Help. Its resolution opens the app data folder with the exact path shown and copyable; the desk never deletes, and the plain line about nothing being sent stays the same at both funny levels. Try the entry route and funny level, the ticket search and bulk select, the platform dropdown, Copy path and Open. Design only: no folder is opened and nothing is built yet.\nMotion, dramatic: messages rise in turn, the live ticket dot pulses, Open slams a Resolved stamp onto the ticket and a toast slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-1",
+   "fill": "red"
+  },
+  "s_FeatUnlockLadder": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "After a lockout the person can play their way out of the wait: name a dish, ten easy sums, hit three moles, or wait out the clock. Winning clears only the waiting; the PIN is still needed, used tries are not refunded, the doubling waits stay, and uses are capped per hour. Try each rung (a wrong answer moves you down), School mode, and winning a rung. Design only: no grading service exists yet.\nMotion, dramatic: steam rises from the dish, sums flip in, moles pop up, the clock hand turns; winning a rung brings confetti and a zooming check, losing shakes.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-1",
+   "fill": "red"
+  },
+  "t_req-safety-1": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Safety, locks, and authentication, part 1 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-safety-1"
+  },
+  "s_FeatAuthenticator": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The authenticator as an ordinary searchable destination: entries for any account, a large code with copy, a readable countdown, a next-code peek, a plain warning for a skewed clock, five ways to add an entry, and exports that leave secrets out unless the two-key confirmation is passed. All codes shown are obvious samples (000 000 and the like). Try search, group, move up, peek, skewed clock and Show a rollover. Design only: no code is computed yet.\nMotion, normal: code digits flip in one by one, a rollover replays the flip with burst rings around the countdown, the skew warning shakes in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-2",
+   "fill": "red"
+  },
+  "s_FeatQrPairing": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "text": "Pairing an authenticator for a lock: the secret is revealed only on request, drawn as a QR on a white plate with its quiet zone kept in both themes, beside the grouped secret, algorithm, digits and period. The factor arms only after one current code is typed back. The QR and secret are obvious sample art that encode nothing; the sample code is 000 000. Try Reveal, a wrong code, then 000 000. Design only: no secret is generated.\nMotion, dramatic: a scan beam sweeps the revealed QR, a wrong code shakes, the right one brings confetti and a zooming check.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-2",
+   "fill": "red"
+  },
+  "s_FeatHonestMonetization": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "text": "The price and support page: the app is free, six categories can never sit behind a payment, every flow is audited for unasked prompts, donations point at the projects this app is built on, and any future purchase screen would have to show exact price, stock and licence limits. Try putting a protected category behind a payment, the flow search and Run the nag audit. Design only: the audit result is sample data and nothing is sold.\nMotion, dramatic: the price shimmers, a refusal shakes in red with burst rings, the audit sweeps a scan line and lands on a zooming check.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-2",
+   "fill": "red"
+  },
+  "s_FeatFirstAccountOwner": {
+   "x": 7760,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for the desktop slicer today: it has no sign-in accounts. The board shows how the rule would look on a hypothetical hosted print-farm server: a setup form with no setup code, two people racing to register where one transaction picks a single owner and the other is refused with a pointer to sign in, every surface that states the rule, and a startup log that removes old setup-code files. Try the race, Arrives first and Create.\nMotion, dramatic: two lanes race, the transaction lock pulses, the winner zooms in with a check while the loser shakes; Create brings confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-safety-2",
+   "fill": "red"
+  },
+  "t_req-safety-2": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features: Safety, locks, and authentication, part 2 of 2 (8 boards in this category)",
+   "kind": "title1",
+   "maxW": 8240,
+   "page": "req-safety-2"
+  }
+ },
+ "designSystems": []
+}

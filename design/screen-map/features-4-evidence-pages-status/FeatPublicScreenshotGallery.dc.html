@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Public screen capture gallery</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+
+@keyframes ev-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.bsg-anim .ev-bob{animation:ev-bob 5s ease-in-out infinite}
+@keyframes ev-in{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(4px)}}
+.bsg-anim .ev-in{animation:ev-in .6s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes ev-redglow{0%,100%{box-shadow:0 0 0 0 rgba(255,80,80,0)}50%{box-shadow:0 0 46px 4px rgba(255,90,90,.45)}}
+.bsg-anim .ev-alarm{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) backwards,ev-redglow 1.6s ease-in-out .7s 3}
+
+@keyframes pg-tick{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:none}}
+.bsg-anim .pg-tick{animation:pg-tick .5s cubic-bezier(.2,.9,.2,1) backwards}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box">
+<div style="flex:1;min-height:0;display:flex;gap:12px">
+<section data-g="card" style="flex:1;min-width:0;border-radius:26px;overflow:hidden;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:0">
+  <div style="height:52px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--edge);background:var(--field)"><span style="width:12px;height:12px;border-radius:6px;background:var(--field);border:1px solid var(--edge)"></span><span style="width:12px;height:12px;border-radius:6px;background:var(--field);border:1px solid var(--edge)"></span><span style="width:12px;height:12px;border-radius:6px;background:var(--field);border:1px solid var(--edge)"></span><strong style="font-size:13px;white-space:nowrap">Public gallery</strong><div style="flex:1;min-width:0;max-width:560px;height:32px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:16px;border:1px solid var(--edge);background:var(--field);font-size:12px;color:var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Public gallery site, Bambu Studio Glass screen captures</span></div><span style="flex:1"></span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:var(--warn);flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Sample data</span></div>
+  <div style="flex:1;min-height:0;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:14px;height:56px;flex:none"><span style="width:48px;height:48px;flex:none;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 10px 26px -10px var(--acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><div style="flex:1;min-width:0"><h1 style="margin:0;font-family:Manrope,Inter,sans-serif;font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Bambu Studio Glass, screen captures</h1><div style="font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Reviewed and publishable pictures only. On this board every picture is a drawn placeholder.</div></div></div>
+    <div style="display:flex;align-items:flex-start;gap:12px;flex:none">
+      <div style="position:relative;width:340px;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search captions" placeholder="Search captions" value="{{gal.q}}" onChange="{{gal.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search captions" aria-pressed="{{gal.rx}}" onClick="{{gal.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{gal.rxBg}};color:{{gal.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{gal.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div>
+      <div style="flex:1;min-width:0"><div role="group" aria-label="Category" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{catSeg}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div></div>
+      <button onClick="{{flipMenu}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px;flex:none">Picture actions</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-content:flex-start;flex:1;min-height:0;overflow:hidden">
+      <sc-for list="{{pics}}" as="p" hint-placeholder-count="8">
+        <button onClick="{{p.open}}" data-g="tile" style="width:226px;height:200px;box-sizing:border-box;padding:8px;border-radius:20px;border:1px solid var(--edge);background:var(--field);color:var(--text);text-align:left;display:flex;flex-direction:column;gap:8px">
+          <div aria-hidden="true" style="position:relative;flex:none;width:208px;height:124px;border-radius:14px;overflow:hidden;background:{{p.th.bg}};border:1px solid var(--edge)"><span style="position:absolute;left:0;right:0;top:0;height:11%;background:var(--field)"></span><span class="g-logo" style="position:absolute;left:3%;top:3%;width:4%;height:5%;border-radius:3px"></span><span style="position:absolute;left:10%;top:4%;width:{{p.th.bar}};height:3%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;left:2%;top:15%;width:6%;bottom:4%;border-radius:6px;background:var(--raised)"></span><span style="position:absolute;left:3%;top:18%;width:4%;height:6%;border-radius:4px;background:linear-gradient(135deg,var(--acc),var(--acc2))"></span><span style="position:absolute;left:10%;top:15%;right:{{p.th.pr}};bottom:4%;border-radius:8px;background:var(--plate)"></span><span class="ev-bob" style="position:absolute;left:{{p.th.mx}};top:{{p.th.my}};width:{{p.th.mw}};height:{{p.th.mh}};border-radius:28%;background:{{p.th.mc}};box-shadow:0 6px 14px -6px rgba(0,0,0,.5)"></span><span style="position:absolute;right:2%;top:15%;width:{{p.th.pw}};bottom:4%;border-radius:8px;background:var(--raised)"></span><span style="position:absolute;right:4%;top:20%;width:{{p.th.pi}};height:4%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;right:4%;top:28%;width:{{p.th.pi}};height:4%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;right:4%;bottom:8%;width:{{p.th.pi}};height:8%;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2))"></span></div>
+          <span style="display:block;font-size:13px;font-weight:700;line-height:1.3;min-width:0">{{p.cap}}</span>
+          <span style="display:block;font-size:12px;color:var(--muted)">{{p.date}}</span></button>
+      </sc-for>
+      <sc-if value="{{noPics}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 4px;font-size:14px;color:var(--muted)">No published capture matches this search and category.</p></sc-if>
+    </div>
+  </div>
+</section>
+<aside data-g="panel-r" style="width:400px;flex:none;box-sizing:border-box;padding:20px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden">
+  <div style="height:48px;flex:none"><h2 style="margin:0;font-size:20px;font-weight:800">Publication review</h2><div style="font-size:12px;color:var(--muted);margin-top:4px">The source repository stays private. Only this gallery is public.</div></div>
+  <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Withheld, with reasons</div>
+  <sc-for list="{{withheld}}" as="w" hint-placeholder-count="3">
+    <div style="flex:none;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:var(--field);border:1px solid var(--edge)">
+      <span style="display:inline-flex;color:var(--warn);margin-top:2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:700">{{w.name}}</div><div style="font-size:12px;color:var(--muted)">{{w.why}}</div></div></div>
+  </sc-for>
+  <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:4px">Visibility checks</div>
+  <sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
+    <div style="height:40px;flex:none;display:flex;align-items:center;gap:10px">
+      <span class="{{c.cls}}" style="width:28px;height:28px;flex:none;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:{{c.bg}};color:{{c.fg}};animation-delay:{{c.delay}}"><sc-if value="{{c.done}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{c.todo}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;font-weight:800">{{c.num}}</span></sc-if></span>
+      <span style="flex:1;min-width:0;font-size:13px;font-weight:600">{{c.label}}</span></div>
+  </sc-for>
+  <div style="flex:1"></div>
+  <div style="font-size:12px;color:var(--muted)">{{checkNote}}</div>
+  <div style="position:relative;flex:none">
+    <sc-if value="{{checked}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px"><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc)"></span><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc2);animation-delay:.5s"></span><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc3);animation-delay:1s"></span></span></sc-if>
+    <button data-g="cta" onClick="{{runChecks}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc);width:100%">{{checkCta}}</button></div>
+</aside>
+</div>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><div data-g="pop" aria-label="Gallery picture menu" style="position:absolute;z-index:40;left:560px;top:190px;width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Gallery picture menu" placeholder="Filter" value="{{menu.q}}" onChange="{{menu.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Gallery picture menu" aria-pressed="{{menu.rx}}" onClick="{{menu.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{menu.rxBg}};color:{{menu.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{menu.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{menu.items}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left"><span style="flex:1">{{o.label}}</span><sc-if value="{{o.hasKey}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">{{o.key}}</span></sc-if></button></sc-for><sc-if value="{{menu.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{menu.count}}</div></div></sc-if>
+<sc-if value="{{lightbox}}" hint-placeholder-val="{{ false }}"><div data-g="scrim" style="position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"><div data-g="dialog" role="dialog" aria-label="Capture preview" style="background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border-radius:28px;padding:24px;border:1px solid var(--edge);box-shadow:var(--shadow);width:820px;display:flex;flex-direction:column;gap:14px">
+  <div aria-hidden="true" style="position:relative;flex:none;width:772px;height:420px;border-radius:18px;overflow:hidden;background:{{lb.th.bg}};border:1px solid var(--edge)"><span style="position:absolute;left:0;right:0;top:0;height:11%;background:var(--field)"></span><span class="g-logo" style="position:absolute;left:3%;top:3%;width:4%;height:5%;border-radius:3px"></span><span style="position:absolute;left:10%;top:4%;width:{{lb.th.bar}};height:3%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;left:2%;top:15%;width:6%;bottom:4%;border-radius:6px;background:var(--raised)"></span><span style="position:absolute;left:3%;top:18%;width:4%;height:6%;border-radius:4px;background:linear-gradient(135deg,var(--acc),var(--acc2))"></span><span style="position:absolute;left:10%;top:15%;right:{{lb.th.pr}};bottom:4%;border-radius:8px;background:var(--plate)"></span><span class="ev-bob" style="position:absolute;left:{{lb.th.mx}};top:{{lb.th.my}};width:{{lb.th.mw}};height:{{lb.th.mh}};border-radius:28%;background:{{lb.th.mc}};box-shadow:0 6px 14px -6px rgba(0,0,0,.5)"></span><span style="position:absolute;right:2%;top:15%;width:{{lb.th.pw}};bottom:4%;border-radius:8px;background:var(--raised)"></span><span style="position:absolute;right:4%;top:20%;width:{{lb.th.pi}};height:4%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;right:4%;top:28%;width:{{lb.th.pi}};height:4%;border-radius:2px;background:var(--edge)"></span><span style="position:absolute;right:4%;bottom:8%;width:{{lb.th.pi}};height:8%;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2))"></span></div>
+  <div style="display:flex;align-items:flex-start;gap:16px">
+    <div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">{{lb.cap}}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">{{lb.meta}}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Capture date from validated provenance. This one is a drawn placeholder.</div></div>
+    <button onClick="{{closeLb}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">Close</button></div>
+</div></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6750a4","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 0 }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#6750a4';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const COLS = ['#e7c64b', '#4b9be7', '#e76f4b', '#7bd389', '#c58af9', '#f0a3c0'];
+    const thumbOf = (s) => { const pw = 18 + (s % 3) * 4; return { bg: s % 2 ? 'var(--stage)' : 'var(--field)', bar: (24 + (s * 11) % 30) + '%',
+      mx: (18 + (s * 13) % 34) + '%', my: (32 + (s * 7) % 30) + '%', mw: (12 + (s * 5) % 10) + '%', mh: (18 + (s * 3) % 16) + '%', mc: COLS[s % 6],
+      pw: pw + '%', pr: (pw + 4) + '%', pi: (pw - 4) + '%' }; };
+    const P = [['Prepare with Hinge bracket set on plate 1', 'Prepare', '9 Dec 2026'], ['Prepare, object settings for Cable clip x12', 'Prepare', '9 Dec 2026'],
+      ['Preview at layer 112 of 240, PETG HF', 'Preview', '10 Dec 2026'], ['Preview with the ink colour legend', 'Preview', '10 Dec 2026'],
+      ['Device, X1 Carbon printing, 42 percent', 'Device', '11 Dec 2026'], ['Device, A1 mini, bench, idle', 'Device', '11 Dec 2026'],
+      ['Send print dialog with plate 2 selected', 'Prepare', '11 Dec 2026'], ['Preview, light theme, layer slider', 'Preview', '11 Dec 2026']];
+    const cats = ['All', 'Prepare', 'Preview', 'Device'];
+    const cat = this.state.cat ?? 0;
+    const ok = this.tester('gal');
+    const lbi = this.state.lb ?? -1;
+    const pics = P.map((p, i) => ({ p, i })).filter((x) => (cat === 0 || x.p[1] === cats[cat]) && ok(x.p[0])).map((x) => ({ cap: x.p[0], date: 'Captured ' + x.p[2],
+      th: thumbOf(x.i), open: () => this.setState({ lb: x.i }) }));
+    const lp = P[lbi >= 0 ? lbi : 0];
+    const ck = !!this.state.checked;
+    const checks = ['Repository visible without signing in', 'Gallery site is live', 'Each image loads from the live site', 'Source repository still private'].map((l, i) => ({
+      label: l, done: ck, todo: !ck, num: String(i + 1), bg: ck ? t.ok : t.field, fg: ck ? t.onAccent : t.muted, cls: ck ? 'pg-tick' : '', delay: (i * 0.15).toFixed(2) + 's' }));
+    return Object.assign(b, { gal: this.search('gal', b), catSeg: this.seg('cat', cats, b), pics, noPics: pics.length === 0,
+      withheld: [['Device, P1S office, camera view', 'Shows a printer serial number'], ['Preferences, data folder', 'Shows a personal folder path'],
+        ['Project list, full', 'Holds a client file name']].map((w) => ({ name: w[0], why: w[1] })),
+      checks, checked: ck, checkCta: ck ? 'Run checks again' : 'Run visibility checks',
+      checkNote: ck ? 'Sample result for this design board. Nothing was published or checked.' : 'Each check runs separately from the source push.',
+      runChecks: () => this.setState({ checked: !ck }), lightbox: lbi >= 0,
+      lb: { cap: lp[0], meta: lp[1] + ', 1440 x 900, dark theme, source a3f9c21', th: thumbOf(lbi >= 0 ? lbi : 0) }, closeLb: () => this.setState({ lb: -1 }),
+      menu: this.menu('menu', [['Open the preview', 'Enter', () => this.setState({ lb: 0, menuOpen: false })], ['Copy picture link', 'Ctrl+C'], ['Show capture record', 'Ctrl+I'], ['Report a problem with this picture', '']], b),
+      menuOpen: !!this.state.menuOpen, flipMenu: () => this.setState({ menuOpen: !this.state.menuOpen }) });
+  }
+}
+</script>
+</body>
+</html>

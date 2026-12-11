@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calibration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+@keyframes sccb-val{0%{transform:scale(.6);filter:blur(10px);opacity:0}60%{transform:scale(1.12);filter:blur(0);opacity:1}100%{transform:none}}
+.bsg-anim .sccb-pick{transition:transform .35s cubic-bezier(.3,1.4,.4,1)}
+.bsg-anim .sccb-conf{animation:g-fall 3.4s linear 2 backwards}
+.bsg-anim .sccb-val{animation:sccb-val 1s cubic-bezier(.2,.9,.2,1) .7s backwards,g-shimmer 10s linear 1.7s infinite}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+<header data-g="bar" style="margin:12px;height:52px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><div class="g-logo" aria-hidden="true" style="width:26px;height:26px;border-radius:9px;flex:none"></div><strong style="font-size:15px;font-weight:800;white-space:nowrap">Bambu Studio Glass</strong><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis">Hinge bracket set.3mf</span><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Open the command palette" style="width:340px;height:40px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--field);color:var(--muted);text-decoration:none;font-size:13px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><span style="flex:1">Search or run a command</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">Ctrl+Shift+F</span></a><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Accessibility tools" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><path d="M4 9h16M12 9v5M8 21l4-7 4 7"></path></svg></a><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Notification centre" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></a><a href="Preferences.dc.html" aria-label="Preferences" class="g-gear" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a><button aria-label="Minimize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button aria-label="Maximize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button><button aria-label="Close" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+<div style="flex:1;min-height:0;display:flex"><nav aria-label="Workspace tabs" data-g="rail" style="width:76px;flex:none;margin:0 0 12px 12px;padding:6px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><a href="Home.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Home</span></a><a href="Prepare.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg><span>Prepare</span></a><a href="Preview.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path></svg><span>Preview</span></a><a href="Device.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg><span>Device</span></a><a href="MultiDevice.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg><span>Multi-device</span></a><a href="Project.dc.html" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg><span>Project</span></a><a href="Calibration.dc.html" aria-current="page" data-g="tabon" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 8px 22px -8px var(--acc)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>Calibration</span></a><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="New tab" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a></nav>
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div style="flex:1;min-height:0;display:flex;gap:12px;margin:0 12px 12px 12px">
+  <aside data-g="panel-l" style="width:300px;flex:none;box-sizing:border-box;padding:14px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;height:20px;display:flex;align-items:center">Calibrations</div>
+    <div style="flex:none"><div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search calibrations" placeholder="Search calibrations" value="{{kfind.q}}" onChange="{{kfind.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search calibrations" aria-pressed="{{kfind.rx}}" onClick="{{kfind.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{kfind.rxBg}};color:{{kfind.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{kfind.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:none">
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="5">
+        <button aria-pressed="{{k.pressed}}" onClick="{{k.pick}}" style="height:76px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:20px;border:1px solid {{k.border}};background:{{k.bg}};color:var(--text);text-align:left;box-shadow:{{k.glow}}">
+          <span style="width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:{{k.icoBg}};color:{{k.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><b style="font-size:14px;font-weight:800;white-space:nowrap">{{k.name}}</b><span style="font-size:12px;color:var(--muted);white-space:nowrap">{{k.line}}</span><span style="font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap">{{k.last}}</span></span>
+        </button>
+      </sc-for>
+      <sc-if value="{{kNone}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 4px;font-size:13px;color:var(--muted)">No calibration matches this search.</p></sc-if>
+    </div>
+    <div style="flex:1"></div>
+    <div data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);padding:14px;height:208px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;flex:none">
+      <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;height:16px">Before the test print</div>
+      <sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+        <button aria-pressed="{{c.on}}" onClick="{{c.flip}}" style="height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:{{c.bg}};color:var(--text);font-size:13px;font-weight:600;text-align:left">
+          <span style="width:26px;height:26px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid {{c.border}};background:{{c.fill}};color:var(--on)"><sc-if value="{{c.done}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>{{c.label}}</button>
+      </sc-for>
+    </div>
+  </aside>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+    <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:96px;box-sizing:border-box;padding:16px 22px;display:flex;align-items:center;gap:16px;flex:none">
+      <div style="flex:1;min-width:0"><h1 style="margin:0;font-size:26px;line-height:32px;font-weight:800">{{cur.name}}</h1><p style="margin:4px 0 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{cur.about}}</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{cur.time}}</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path></svg>{{cur.grams}}</span></div>
+    </section>
+    <section data-g="card" aria-label="Steps" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:90px;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:8px;flex:none">
+      <ol style="list-style:none;margin:0;padding:0;display:flex;gap:8px;height:56px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+          <li style="flex:1;min-width:0"><button aria-current="{{s.current}}" onClick="{{s.pick}}" style="width:100%;height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:18px;border:1px solid {{s.border}};background:{{s.bg}};color:var(--text);text-align:left">
+            <span style="width:32px;height:32px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:{{s.dot}};color:{{s.dotFg}};box-shadow:{{s.glow}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{s.todo}}" hint-placeholder-val="{{ true }}">{{s.n}}</sc-if></span>
+            <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14px;font-weight:800;white-space:nowrap">{{s.label}}</b><span style="font-size:12px;color:var(--muted);white-space:nowrap">{{s.note}}</span></span></button></li>
+        </sc-for>
+      </ol>
+      <div style="height:6px;border-radius:3px;background:var(--field);overflow:hidden;flex:none"><div class="g-flow" style="height:100%;width:{{stepW}};border-radius:3px;background-color:var(--acc)"></div></div>
+    </section>
+    <section data-g="card" aria-live="polite" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);flex:1;min-height:0;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:3">
+      <div style="height:48px;flex:none"><h2 style="margin:0;font-size:16px;font-weight:700;font-size:19px">{{stepNow.title}}</h2><p style="margin:4px 0 0;font-size:12px;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{stepNow.text}}</p></div>
+
+      <sc-if value="{{s0}}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none">
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Printer</span><div style="position:relative;width:100%;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{printer.exp}}" aria-label="Printer" onClick="{{printer.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{printer.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{printer.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{printer.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;top:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Printer" placeholder="Filter" value="{{printer.q}}" onChange="{{printer.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Printer" aria-pressed="{{printer.rx}}" onClick="{{printer.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{printer.rxBg}};color:{{printer.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{printer.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{printer.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{printer.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{printer.count}}</div></div></sc-if></div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Ink</span><div style="position:relative;width:100%;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{fil.exp}}" aria-label="Ink" onClick="{{fil.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{fil.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{fil.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{fil.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;top:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Ink" placeholder="Filter" value="{{fil.q}}" onChange="{{fil.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Ink" aria-pressed="{{fil.rx}}" onClick="{{fil.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{fil.rxBg}};color:{{fil.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{fil.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{fil.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{fil.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{fil.count}}</div></div></sc-if></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;height:84px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);flex:none">
+          <div style="display:flex;align-items:center;gap:12px"><b style="flex:1;font-size:14px">Nozzle temperature</b><strong style="font-size:16px;color:var(--acc)">{{nozT}}</strong></div>
+          <input type="range" min="190" max="260" value="{{noz}}" onChange="{{setNoz}}" aria-label="Nozzle temperature" style="width:100%;accent-color:var(--acc);height:20px;margin:0">
+          <div style="font-size:12px;color:var(--muted)">Used for the whole test print. Default from the ink preset.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;height:84px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);flex:none">
+          <div style="display:flex;align-items:center;gap:12px"><b style="flex:1;font-size:14px">Bed temperature</b><strong style="font-size:16px;color:var(--acc)">{{bedT}}</strong></div>
+          <input type="range" min="30" max="90" value="{{bed}}" onChange="{{setBed}}" aria-label="Bed temperature" style="width:100%;accent-color:var(--acc);height:20px;margin:0">
+          <div style="font-size:12px;color:var(--muted)">Keeps the test lines stuck down. Default from the ink preset.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;height:56px;flex:none">
+          <div style="flex:1;min-width:0"><b style="font-size:14px">Calibrate every Ink Dispenser slot with this ink</b><div style="font-size:12px;color:var(--muted)">Prints one test per slot, one after another. Default off.</div></div>
+          <button role="switch" aria-checked="{{allSlots.on}}" aria-label="Calibrate every Ink Dispenser slot with this ink" onClick="{{allSlots.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{allSlots.border}};background:{{allSlots.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{allSlots.left}};width:20px;height:20px;border-radius:10px;background:{{allSlots.knob}}"></span></button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+        <div data-g="stage" style="position:relative;overflow:hidden;height:300px;flex:none;border-radius:20px;border:1px solid var(--edge);background:var(--stage)">
+          <span class="g-scan" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 18px var(--acc)"></span>
+          <svg viewBox="0 0 640 260" width="100%" height="100%" aria-label="Test pattern being printed">
+            <sc-for list="{{pat}}" as="p" hint-placeholder-count="9"><path class="g-draw" pathLength="100" d="{{p.d}}" style="fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8;animation-delay:{{p.delay}}"></path></sc-for>
+          </svg>
+          <span data-g="hud" style="position:absolute;left:14px;top:14px;background:var(--hud);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);padding:6px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px"><span class="g-dot" style="width:8px;height:8px;border-radius:4px;background:var(--ok)"></span>Live camera, {{printerName}}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;height:60px;justify-content:center;flex:none">
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700"><span class="g-dot" style="width:10px;height:10px;border-radius:5px;background:var(--acc)"></span>Printing the test plate<span style="flex:1"></span><span style="color:var(--muted);font-weight:600">64%, about 4 min left</span></div>
+          <div style="height:10px;border-radius:5px;background:var(--field);overflow:hidden"><div class="g-flow" style="width:64%;height:100%;border-radius:5px;background-color:var(--acc)"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex:none"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">Nozzle {{nozT}}</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">Bed {{bedT}}</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">{{filName}}</span></div>
+      </sc-if>
+
+      <sc-if value="{{s2}}" hint-placeholder-val="{{ true }}">
+        <div data-g="stage" style="position:relative;overflow:hidden;height:252px;flex:none;border-radius:20px;border:1px solid var(--edge);background:var(--stage)">
+          <svg viewBox="0 0 640 260" width="100%" height="100%" aria-label="Test pattern with the picked line highlighted">
+            <sc-if value="{{showRec}}" hint-placeholder-val="{{ true }}"><rect class="g-march" x="104" y="{{recY}}" width="500" height="{{recH}}" rx="8" style="fill:none;stroke:var(--acc2);stroke-width:1.5;stroke-dasharray:6 5"></rect></sc-if>
+            <sc-for list="{{pat}}" as="p" hint-placeholder-count="9">
+              <path class="g-draw" pathLength="100" d="{{p.d}}" style="fill:none;stroke:{{p.col}};stroke-width:{{p.w}};stroke-linecap:round;stroke-linejoin:round;opacity:{{p.op}};filter:{{p.fx}};animation-delay:{{p.delay}}"></path>
+              <text x="96" y="{{p.ty}}" text-anchor="end" style="font-size:12px;font-weight:700;fill:{{p.col}}">{{p.label}}</text>
+            </sc-for>
+            <g class="sccb-pick" style="transform:translateY({{pickY}})"><rect x="612" y="-11" width="22" height="22" rx="11" style="fill:var(--acc)"></rect><path d="M618 0 l4 4 l7 -8" style="fill:none;stroke:var(--on);stroke-width:2.2;stroke-linecap:round"></path></g>
+          </svg>
+        </div>
+        <div style="display:flex;align-items:stretch;gap:12px;height:110px;flex:none">
+          <div style="width:190px;flex:none;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--sel);display:flex;flex-direction:column;justify-content:center">
+            <span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">{{cur.short}}</span>
+            <strong class="g-hero" aria-live="polite" style="font-size:40px;line-height:46px;font-weight:800">{{valTxt}}</strong>
+            <span style="font-size:12px;color:var(--muted)">{{cur.unit}}</span>
+          </div>
+          <div style="flex:1;min-width:0;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);display:flex;flex-direction:column;justify-content:center;gap:8px">
+            <div style="display:flex;align-items:center"><b style="flex:1;font-size:14px">Cleanest line on the print</b><span style="font-size:13px;font-weight:700;color:var(--acc)">{{lineTxt}}</span></div>
+            <input type="range" min="0" max="{{maxIdx}}" value="{{pick}}" onChange="{{setPick}}" aria-label="Cleanest line on the test print" style="width:100%;accent-color:var(--acc);height:20px;margin:0">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>{{firstLbl}}</span><span>{{lastLbl}}</span></div>
+          </div>
+          <div style="width:170px;flex:none;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--field);display:flex;flex-direction:column;justify-content:center;gap:8px">
+            <b style="font-size:14px">Fine adjust</b>
+            <div role="group" aria-label="Fine adjust" style="display:flex;align-items:center;justify-content:space-between">
+              <button onClick="{{fineDown}}" aria-label="Lower by one fine step" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none;border:1px solid var(--edge);color:var(--acc)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="font-size:15px">{{fineTxt}}</strong>
+              <button onClick="{{fineUp}}" aria-label="Raise by one fine step" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none;border:1px solid var(--edge);color:var(--acc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;height:44px;flex:none">
+          <div style="flex:1;min-width:0"><b style="font-size:14px">Show the suggested line</b><span style="font-size:12px;color:var(--muted);margin-left:8px">{{recNote}}</span></div>
+          <button role="switch" aria-checked="{{rec.on}}" aria-label="Show the suggested line" onClick="{{rec.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{rec.border}};background:{{rec.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{rec.left}};width:20px;height:20px;border-radius:10px;background:{{rec.knob}}"></span></button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:none">
+          <div data-g="tile" style="height:72px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);display:flex;flex-direction:column;justify-content:center"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Printer</span><b style="font-size:15px">{{printerName}}</b></div>
+          <div data-g="tile" style="height:72px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);display:flex;flex-direction:column;justify-content:center"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Ink</span><b style="font-size:15px">{{filName}}</b></div>
+          <div data-g="tile" style="height:72px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--field);display:flex;flex-direction:column;justify-content:center"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Calibration</span><b style="font-size:15px">{{cur.name}}</b></div>
+          <div data-g="tile" style="height:72px;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--sel);display:flex;flex-direction:column;justify-content:center"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">New value</span><b style="font-size:18px;color:var(--acc)">{{valFull}}</b></div>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px;flex:none"><span style="font-size:14px;font-weight:700">Save into ink preset</span>
+          <input value="{{preset}}" onChange="{{setPreset}}" aria-label="Ink preset name" style="height:40px;box-sizing:border-box;border-radius:12px;border:1px solid var(--outline);background:var(--field);color:var(--text);padding:0 10px;font-size:14px;height:44px;font-size:14px"></label>
+        <div style="display:flex;align-items:center;gap:14px;height:56px;flex:none">
+          <div style="flex:1;min-width:0"><b style="font-size:14px">Use it for every print with this ink</b><div style="font-size:12px;color:var(--muted)">Replaces the value in the preset. Default on.</div></div>
+          <button role="switch" aria-checked="{{useAll.on}}" aria-label="Use it for every print with this ink" onClick="{{useAll.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{useAll.border}};background:{{useAll.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{useAll.left}};width:20px;height:20px;border-radius:10px;background:{{useAll.knob}}"></span></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;height:56px;flex:none">
+          <div style="flex:1;min-width:0"><b style="font-size:14px">Keep the old value in history</b><div style="font-size:12px;color:var(--muted)">Lets you go back to it later. Default on.</div></div>
+          <button role="switch" aria-checked="{{keepOld.on}}" aria-label="Keep the old value in history" onClick="{{keepOld.flip}}" style="width:52px;height:32px;flex:none;border-radius:16px;border:2px solid {{keepOld.border}};background:{{keepOld.track}};position:relative;padding:0"><span class="g-knob" style="position:absolute;top:4px;left:{{keepOld.left}};width:20px;height:20px;border-radius:10px;background:{{keepOld.knob}}"></span></button>
+        </div>
+      </sc-if>
+
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:8px;height:44px;flex:none">
+        <button onClick="{{back}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">Back</button>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:var(--muted)">Step {{stepNum}} of 4</span>
+        <button data-g="cta" onClick="{{next}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc);display:inline-flex;align-items:center;gap:8px">{{nextLabel}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </div>
+    </section>
+  </main>
+  <aside data-g="panel-r" style="width:320px;flex:none;box-sizing:border-box;padding:14px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px">
+    <div style="height:44px;flex:none"><h2 style="margin:0;font-size:16px;font-weight:700;font-size:18px">History</h2><div style="font-size:12px;color:var(--muted)">Saved calibration values on this computer</div></div>
+    <div style="flex:none"><div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search calibration history" placeholder="Search ink, printer, kind" value="{{hfind.q}}" onChange="{{hfind.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search calibration history" aria-pressed="{{hfind.rx}}" onClick="{{hfind.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{hfind.rxBg}};color:{{hfind.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{hfind.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div></div>
+    <div data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:140px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:2px;flex:none">
+      <b style="font-size:13px">PLA Basic Jade, flow dynamics</b><span style="font-size:12px;color:var(--muted)">K value over the last six runs</span>
+      <svg viewBox="0 0 280 80" width="100%" height="76" aria-label="K value trend" style="margin-top:4px">
+        <path d="M0 70 H280" style="stroke:var(--edge);stroke-width:1"></path>
+        <path class="g-draw" pathLength="100" d="{{spark}}" style="fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></path>
+        <sc-for list="{{sparkPts}}" as="d"><circle cx="{{d.x}}" cy="{{d.y}}" r="{{d.r}}" style="fill:{{d.fill}};stroke:var(--acc);stroke-width:2"></circle></sc-for>
+      </svg>
+    </div>
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+      <sc-for list="{{hist}}" as="h" hint-placeholder-count="6">
+        <div data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);position:relative;overflow:hidden;padding:10px 14px;height:72px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1px;flex:none;border-color:{{h.edge}}">
+          <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:14px;white-space:nowrap">{{h.fil}}</b><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:var(--acc)">{{h.val}}</span></div>
+          <span style="font-size:12px;color:var(--muted);white-space:nowrap">{{h.kind}}, {{h.printer}}</span>
+          <span style="font-size:12px;color:var(--muted)">{{h.when}}</span>
+          <sc-if value="{{h.fresh}}" hint-placeholder-val="{{ false }}"><span class="g-bar" style="position:absolute;left:0;right:0;bottom:0;height:3px;background-color:var(--acc)"></span></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{hNone}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 4px;font-size:13px;color:var(--muted)">No saved value matches this search.</p></sc-if>
+    </div>
+  </aside>
+</div>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div data-g="scrim" style="position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"><div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="sccb-conf" style="position:absolute;left:6%;top:14%;width:8px;height:14px;border-radius:3px;background:var(--acc);transform:rotate(20deg);animation-delay:0.00s"></span><span class="sccb-conf" style="position:absolute;left:14%;top:62%;width:10px;height:6px;border-radius:3px;background:var(--acc2);transform:rotate(-30deg);animation-delay:0.20s"></span><span class="sccb-conf" style="position:absolute;left:22%;top:30%;width:6px;height:12px;border-radius:3px;background:var(--ok);transform:rotate(50deg);animation-delay:0.45s"></span><span class="sccb-conf" style="position:absolute;left:30%;top:80%;width:9px;height:9px;border-radius:3px;background:var(--warn);transform:rotate(10deg);animation-delay:0.10s"></span><span class="sccb-conf" style="position:absolute;left:38%;top:8%;width:8px;height:14px;border-radius:3px;background:var(--acc3);transform:rotate(-15deg);animation-delay:0.60s"></span><span class="sccb-conf" style="position:absolute;left:46%;top:70%;width:10px;height:6px;border-radius:3px;background:var(--acc);transform:rotate(35deg);animation-delay:0.30s"></span><span class="sccb-conf" style="position:absolute;left:60%;top:22%;width:6px;height:12px;border-radius:3px;background:var(--acc2);transform:rotate(-40deg);animation-delay:0.50s"></span><span class="sccb-conf" style="position:absolute;left:68%;top:86%;width:9px;height:9px;border-radius:3px;background:var(--ok);transform:rotate(25deg);animation-delay:0.15s"></span><span class="sccb-conf" style="position:absolute;left:76%;top:40%;width:8px;height:14px;border-radius:3px;background:var(--warn);transform:rotate(-10deg);animation-delay:0.70s"></span><span class="sccb-conf" style="position:absolute;left:84%;top:12%;width:10px;height:6px;border-radius:3px;background:var(--acc3);transform:rotate(45deg);animation-delay:0.25s"></span><span class="sccb-conf" style="position:absolute;left:92%;top:66%;width:6px;height:12px;border-radius:3px;background:var(--acc);transform:rotate(-25deg);animation-delay:0.55s"></span><span class="sccb-conf" style="position:absolute;left:52%;top:46%;width:8px;height:8px;border-radius:3px;background:var(--acc2);transform:rotate(15deg);animation-delay:0.80s"></span><span class="sccb-conf" style="position:absolute;left:10%;top:90%;width:10px;height:6px;border-radius:3px;background:var(--ok);transform:rotate(-35deg);animation-delay:0.40s"></span><span class="sccb-conf" style="position:absolute;left:88%;top:90%;width:8px;height:14px;border-radius:3px;background:var(--acc);transform:rotate(30deg);animation-delay:0.65s"></span></div><div role="dialog" aria-label="Calibration saved" data-g="dialog" style="background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);position:relative;border-radius:28px;padding:30px 32px;border:1px solid var(--edge);box-shadow:var(--shadow);width:520px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><div style="position:relative;width:140px;height:120px;display:flex;align-items:center;justify-content:center"><span class="g-burst" style="position:absolute;width:90px;height:90px;border-radius:45px;border:3px solid var(--ok)"></span><span class="g-burst" style="position:absolute;width:90px;height:90px;border-radius:45px;border:2px solid var(--acc);animation-delay:.6s"></span><span class="g-burst" style="position:absolute;width:90px;height:90px;border-radius:45px;border:2px solid var(--acc2);animation-delay:1.2s"></span><span class="g-zoom" style="position:relative;width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ok),var(--acc));color:var(--on);box-shadow:0 0 50px var(--acc)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="g-draw" pathLength="100" d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></div><h2 style="margin:0;font-size:24px;font-weight:800">Calibration saved</h2><strong class="g-hero sccb-val" style="font-size:56px;line-height:62px;font-weight:800">{{valFull}}</strong><p style="margin:0;font-size:14px;line-height:20px;color:var(--muted)">{{savedLine}}</p><div style="display:flex;gap:10px;margin-top:8px"><button onClick="{{again}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">Calibrate another ink</button><button data-g="cta" onClick="{{closeSaved}}" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc)">Done</button></div></div></div></sc-if>
+</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6750a4","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 0, step: 2, pick: 5, fine: 0, rec: true, useAll: true, keepOld: true, saved: false }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#6750a4';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const D = [
+      ['Flow dynamics', 'Sharp corners, even lines', 'Prints lines at two speeds; pick the one with clean corners.', 'About 12 min', 'Uses about 6 g', 'K value', 'Pressure advance', 0, 0.005, 11, 3, 0.001, 'lines', 'K'],
+      ['Flow rate', 'Smooth, full top surfaces', 'Prints patches with different flow; pick the smoothest top.', 'About 9 min', 'Uses about 8 g', 'Flow ratio', 'Extrusion multiplier', 0.95, 0.01, 9, 3, 0.001, 'patch', ''],
+      ['Max volumetric speed', 'How fast it can melt', 'Prints a tower that speeds up until the walls start to fail.', 'About 22 min', 'Uses about 14 g', 'Speed limit', 'mm³ per second', 10, 2, 9, 1, 0.5, 'tower', 'mm³/s'],
+      ['Temperature tower', 'Best nozzle temperature', 'Prints a tower with a different nozzle temperature per floor.', 'About 35 min', 'Uses about 21 g', 'Nozzle', 'Degrees Celsius', 240, -5, 9, 0, 1, 'floors', '°C'],
+      ['Retraction', 'Stops strings between parts', 'Prints two towers with a different retraction at each height.', 'About 18 min', 'Uses about 7 g', 'Retraction', 'Millimetres pulled back', 0, 0.2, 9, 1, 0.1, 'strings', 'mm']
+    ];
+    const lastV = ['Last: K 0.020, 3 Dec', 'Last: 0.98, 12 Nov', 'Last: 22 mm³/s, 2 Nov', 'Last: 250 °C, 28 Oct', 'Last: 0.8 mm, 19 Oct'];
+    const kc = this.state.kind ?? 0;
+    const kok = this.tester('kfind');
+    const kinds = D.map((d, i) => ({ d, i })).filter((x) => kok(x.d[0] + ' ' + x.d[1])).map((x) => { const on = x.i === kc; return {
+      name: x.d[0], line: x.d[1], last: lastV[x.i], pressed: String(on), bg: on ? t.selFill : 'transparent', border: on ? accent : 'transparent',
+      glow: on ? '0 14px 30px -18px ' + accent : 'none', icoBg: on ? b.grad : t.field, icoFg: on ? t.onAccent : accent,
+      pick: () => this.setState({ kind: x.i, step: 0, pick: Math.floor((D[x.i][9] - 1) / 2), fine: 0, saved: false }) }; });
+    const d = D[kc];
+    const N = d[9], dec = d[10], kind = d[12];
+    const pick = Math.max(0, Math.min(N - 1, this.state.pick ?? 5));
+    const fine = this.state.fine ?? 0;
+    const rec = Math.floor((N - 1) / 2) - (kind === 'lines' ? 1 : 0);
+    const fmt = (v) => v.toFixed(dec);
+    const val = d[7] + pick * d[8] + fine * d[11];
+    const valTxt = fmt(val);
+    const valFull = (d[13] === 'K' ? 'K ' : '') + valTxt + (d[13] && d[13] !== 'K' ? ' ' + d[13] : '');
+    const top = 22, gapY = N > 9 ? 21 : 27;
+    const rowY = (i) => top + i * gapY;
+    const pathFor = (i) => {
+      const y = rowY(i);
+      if (kind === 'lines') return 'M120 ' + y + ' H250 L262 ' + (y - 6) + ' L274 ' + y + ' H420 L432 ' + (y - 6) + ' L444 ' + y + ' H596';
+      if (kind === 'patch') return 'M140 ' + (y - 8) + ' H580 V' + (y - 4) + ' H140 V' + y + ' H580 V' + (y + 4) + ' H140';
+      if (kind === 'tower') { let s = 'M250 ' + y; const a = 2 + i * 1.3; for (let k = 1; k <= 10; k++) s += ' L' + (250 + k * 16) + ' ' + (y - (k % 2 ? a : 0)).toFixed(1); return s; }
+      if (kind === 'floors') return 'M230 ' + (y + 8) + ' V' + (y - 10) + ' H410 V' + (y + 8) + ' M410 ' + (y - 2) + ' H560';
+      const amp = (N - 1 - i) * 1.6;
+      return 'M240 ' + (y + 9) + ' V' + (y - 9) + ' M400 ' + (y + 9) + ' V' + (y - 9) + ' M240 ' + y + ' Q320 ' + (y + amp).toFixed(1) + ' 400 ' + y;
+    };
+    const pat = Array.from({ length: N }, (_, i) => { const on = i === pick; return {
+      d: pathFor(i), label: fmt(d[7] + i * d[8]), ty: String(rowY(i) + 4), delay: (0.3 + i * 0.07).toFixed(2) + 's',
+      col: on ? accent : t.muted, w: on ? '4' : '2.5', op: on ? '1' : '.7', fx: on ? 'drop-shadow(0 0 6px ' + accent + ')' : 'none' }; });
+    const sc = this.state.step ?? 2;
+    const SD = [['Preset', 'Choose printer and ink', 'The values start from the ink preset. Change them only if you know you need to.'],
+      ['Print', 'Print the test plate', 'The test plate is sliced here and sent to the printer. Watch it on the live camera.'],
+      ['Result', 'Pick the cleanest line', 'Look at the corners of each line on the plate. Pick the one with no bulge and no gap.'],
+      ['Save', 'Save the value', 'The value goes into the ink preset and is used for the next print with it.']];
+    const steps = SD.map((s, i) => ({ n: String(i + 1), label: s[0], note: i < sc ? 'Done' : i === sc ? 'Now' : 'Next', current: i === sc ? 'step' : 'false',
+      done: i < sc, todo: i >= sc, border: i === sc ? accent : t.edge, bg: i === sc ? t.selFill : 'transparent',
+      dot: i <= sc ? b.grad : t.field, dotFg: i <= sc ? t.onAccent : t.muted, glow: i === sc ? '0 0 18px ' + accent : 'none', pick: () => this.setState({ step: i }) }));
+    const printers = ['X1 Carbon, workshop', 'P1S, office', 'A1 mini, bench', 'A1, garage'];
+    const fils = ['Ink Dispenser slot 1: PLA Basic White', 'Ink Dispenser slot 2: PLA Basic Jade', 'Ink Dispenser slot 3: PETG HF Black', 'Ink Dispenser slot 4: TPU 95A'];
+    const pc = this.state.printer ?? 0, fc = this.state.fil ?? 1;
+    const filName = fils[fc].split(': ')[1];
+    const nozD = [220, 220, 255, 230][fc], bedD = [55, 55, 70, 35][fc];
+    const noz = this.state.noz ?? nozD, bed = this.state.bed ?? bedD;
+    const num = (e, lo, hi) => { const v = Number(e.target.value); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null; };
+    const H = [['PLA Basic Jade', 'Flow dynamics', 'X1 Carbon, workshop', 'K 0.020', '3 Dec 2026'], ['PETG HF Black', 'Flow dynamics', 'X1 Carbon, workshop', 'K 0.035', '18 Nov 2026'],
+      ['PLA Basic White', 'Flow rate', 'P1S, office', '0.98', '12 Nov 2026'], ['TPU 95A', 'Max volumetric speed', 'A1 mini, bench', '22 mm³/s', '2 Nov 2026'],
+      ['PETG HF Black', 'Temperature tower', 'X1 Carbon, workshop', '250 °C', '28 Oct 2026'], ['PLA Basic Jade', 'Retraction', 'P1S, office', '0.8 mm', '19 Oct 2026']];
+    const added = this.state.added ?? [];
+    const hok = this.tester('hfind');
+    const hist = added.concat(H.map((h) => h.concat([false]))).filter((h) => hok(h.slice(0, 4).join(' '))).slice(0, 6)
+      .map((h) => ({ fil: h[0], kind: h[1], printer: h[2], val: h[3], when: h[4], fresh: !!h[5], edge: h[5] ? accent : t.edge }));
+    const sv = [0.018, 0.020, 0.019, 0.022, 0.020].concat(added.length && added[0][1] === 'Flow dynamics' && added[0][0] === 'PLA Basic Jade' ? [val] : [0.020]);
+    const sparkPts = sv.map((v, i) => ({ x: String(10 + i * 52), y: Math.max(6, Math.min(74, 70 - (v - 0.012) * 4000)).toFixed(1), r: i === sv.length - 1 ? '5' : '3.5', fill: i === sv.length - 1 ? accent : t.ok }));
+    sparkPts.forEach((p) => { p.fill = p.r === '5' ? accent : 'transparent'; });
+    const spark = sparkPts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
+    const preset = this.state.preset ?? (filName + ' @' + printers[pc]);
+    const checks = [['Textured PEI plate is clean'], ['Ink is dry and loaded'], ['Front door and lid are closed']].map((c, i) => {
+      const done = !!(this.state.chk ?? { 0: true, 1: true })[i];
+      return { label: c[0], done, on: String(done), bg: done ? t.selFill : 'transparent', border: done ? accent : t.outline, fill: done ? b.grad : 'transparent',
+        flip: () => this.setState({ chk: Object.assign({}, this.state.chk ?? { 0: true, 1: true }, { [i]: !done }) }) };
+    });
+    const saveNow = () => this.setState({ saved: true, added: [[filName, d[0], printers[pc], valFull, 'Just now', true]].concat(added).slice(0, 3) });
+    return Object.assign(b, {
+      kfind: this.search('kfind', b), hfind: this.search('hfind', b), kinds, kNone: kinds.length === 0, checks,
+      cur: { name: d[0], about: d[2], time: d[3], grams: d[4], short: d[5], unit: d[6] },
+      steps, stepW: Math.round(sc / 3 * 100) + '%', stepNum: String(sc + 1), stepNow: { title: SD[sc][1], text: SD[sc][2] },
+      s0: sc === 0, s1: sc === 1, s2: sc === 2, s3: sc === 3,
+      printer: this.combo('printer', printers, b, 0), fil: this.combo('fil', fils, b, 1), printerName: printers[pc], filName,
+      noz: String(noz), bed: String(bed), nozT: noz + ' °C', bedT: bed + ' °C',
+      setNoz: (e) => { const v = num(e, 190, 260); if (v !== null) this.setState({ noz: v }); },
+      setBed: (e) => { const v = num(e, 30, 90); if (v !== null) this.setState({ bed: v }); },
+      allSlots: this.sw('allSlots', b), rec: this.sw('rec', b), useAll: this.sw('useAll', b), keepOld: this.sw('keepOld', b),
+      pat, pick: String(pick), maxIdx: String(N - 1), setPick: (e) => { const v = num(e, 0, N - 1); if (v !== null) this.setState({ pick: Math.round(v), fine: 0 }); },
+      pickY: rowY(pick) + 'px', lineTxt: 'Line ' + (pick + 1) + ' of ' + N, firstLbl: fmt(d[7]), lastLbl: fmt(d[7] + (N - 1) * d[8]),
+      showRec: !!this.state.rec, recY: String(rowY(rec) - gapY / 2), recH: String(gapY), recNote: 'Suggested: line ' + (rec + 1) + ', from the camera scan of the print',
+      valTxt, valFull, fineTxt: (fine > 0 ? '+' : '') + fmt(fine * d[11]),
+      fineDown: () => this.setState({ fine: Math.max(-4, fine - 1) }), fineUp: () => this.setState({ fine: Math.min(4, fine + 1) }),
+      preset, setPreset: (e) => this.setState({ preset: e.target.value }),
+      spark, sparkPts, hist, hNone: hist.length === 0,
+      back: () => this.setState({ step: Math.max(0, sc - 1) }),
+      next: sc === 3 ? saveNow : () => this.setState({ step: sc + 1 }),
+      nextLabel: ['Next: print the test', 'The print is done', 'Next: save', 'Save ' + valFull][sc],
+      saved: !!this.state.saved, savedLine: 'Saved to ' + preset + '. Used from the next print with ' + filName + '.',
+      again: () => this.setState({ saved: false, step: 0, fine: 0 }), closeSaved: () => this.setState({ saved: false })
+    });
+  }
+}
+</script>
+</body>
+</html>

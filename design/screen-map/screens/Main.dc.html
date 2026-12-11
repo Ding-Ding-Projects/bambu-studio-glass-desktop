@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The move in eight stages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+@keyframes ma-pop{0%{opacity:0;transform:translateY(26px) scale(.6);filter:blur(8px)}70%{opacity:1;transform:translateY(-4px) scale(1.06);filter:blur(0)}100%{transform:none}}
+@keyframes ma-travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes ma-glowline{0%,100%{opacity:.18}50%{opacity:.34}}
+.bsg-anim .ma-node{animation:ma-pop .9s cubic-bezier(.2,.9,.2,1) backwards}
+.bsg-anim .ma-comet{animation:ma-travel 11s cubic-bezier(.45,.05,.55,.95) 1.8s infinite backwards}
+.bsg-anim .ma-glow{animation:ma-glowline 5s ease-in-out infinite}
+.bsg-anim .ma-path{stroke-dasharray:100;animation:g-draw 2.2s cubic-bezier(.3,.7,.2,1) .3s backwards}
+.bsg-anim .ma-bar{transform-origin:left;animation:g-grow 1s cubic-bezier(.2,.8,.2,1) backwards}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div style="flex:1;min-height:0;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:16px">
+  <header style="height:96px;flex:none;display:flex;align-items:center;gap:24px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Bambu Studio Glass desktop, move map</div>
+      <h1 class="g-hero" style="margin:6px 0 0;font-size:34px;font-weight:800;line-height:40px;white-space:nowrap">The move in eight stages, smallest first</h1>
+      <p style="margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)">From the native Windows app in the fork to a desktop web app. Pick a stage to see what it takes.</p>
+    </div>
+    <div style="width:540px;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <sc-for list="{{stats}}" as="k" hint-placeholder-count="4">
+        <div data-g="tile" style="height:42px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:21px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)">
+          <span class="g-dot" style="width:8px;height:8px;border-radius:4px;flex:none;background:{{k.tone}}"></span>
+          <strong style="font-size:15px;white-space:nowrap;color:{{k.fg}}">{{k.value}}</strong>
+          <span style="font-size:12px;color:var(--muted);white-space:nowrap">{{k.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </header>
+  <section data-g="stage" aria-label="Route of the eight stages" style="height:320px;flex:none;position:relative;overflow:hidden;border-radius:28px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)">
+    <svg width="1376" height="320" viewBox="0 0 1376 320" aria-hidden="true" style="position:absolute;left:0;top:0"><defs><linearGradient id="maGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--acc3)"></stop><stop offset=".5" style="stop-color:var(--acc)"></stop><stop offset="1" style="stop-color:var(--acc2)"></stop></linearGradient></defs><path class="ma-glow" d="M 24 268 C 57 268 57 205 90 205 C 176 205 176 150 261 150 C 346 150 346 195 432 195 C 518 195 518 125 603 125 C 688 125 688 180 774 180 C 860 180 860 110 945 110 C 1030 110 1030 165 1116 165 C 1202 165 1202 98 1287 98 C 1320 98 1320 60 1352 60" fill="none" stroke="url(#maGrad)" stroke-width="22" stroke-linecap="round" style="filter:blur(10px);opacity:.26"></path><path class="ma-path" pathLength="100" d="M 24 268 C 57 268 57 205 90 205 C 176 205 176 150 261 150 C 346 150 346 195 432 195 C 518 195 518 125 603 125 C 688 125 688 180 774 180 C 860 180 860 110 945 110 C 1030 110 1030 165 1116 165 C 1202 165 1202 98 1287 98 C 1320 98 1320 60 1352 60" fill="none" stroke="url(#maGrad)" stroke-width="5" stroke-linecap="round"></path><path class="g-march" d="M 24 268 C 57 268 57 205 90 205 C 176 205 176 150 261 150 C 346 150 346 195 432 195 C 518 195 518 125 603 125 C 688 125 688 180 774 180 C 860 180 860 110 945 110 C 1030 110 1030 165 1116 165 C 1202 165 1202 98 1287 98 C 1320 98 1320 60 1352 60" fill="none" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round" style="stroke:var(--text);opacity:.4"></path></svg><div style="position:absolute;left:24px;top:16px;display:flex;align-items:center;gap:10px;height:32px"><span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Size</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--outline);box-sizing:border-box"></span>S</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)"><span style="width:16px;height:16px;border-radius:50%;border:2px solid var(--outline);box-sizing:border-box"></span>M</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)"><span style="width:20px;height:20px;border-radius:50%;border:2px solid var(--outline);box-sizing:border-box"></span>L</span><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)"><span style="width:24px;height:24px;border-radius:50%;border:2px solid var(--outline);box-sizing:border-box"></span>XL</span></div><span class="ma-comet" aria-hidden="true" style="position:absolute;left:0;top:0;width:14px;height:14px;border-radius:7px;background:var(--acc);box-shadow:0 0 18px 6px var(--acc);offset-path:path('M 24 268 C 57 268 57 205 90 205 C 176 205 176 150 261 150 C 346 150 346 195 432 195 C 518 195 518 125 603 125 C 688 125 688 180 774 180 C 860 180 860 110 945 110 C 1030 110 1030 165 1116 165 C 1202 165 1202 98 1287 98 C 1320 98 1320 60 1352 60');offset-distance:0%"></span>
+    <sc-for list="{{stages}}" as="s" hint-placeholder-count="8">
+      <button class="ma-node" aria-pressed="{{s.pressed}}" aria-label="{{s.aria}}" onClick="{{s.pick}}" style="position:absolute;left:{{s.left}};top:{{s.top}};width:160px;padding:0;border:0;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;animation-delay:{{s.delay}}">
+        <span class="{{s.halo}}" style="--tone:var(--acc);width:{{s.d}};height:{{s.d}};box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{s.bg}};color:{{s.fg}};border:2px solid {{s.ring}};box-shadow:{{s.glow}};font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:{{s.fs}};backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)">{{s.n}}</span>
+        <span style="font-size:13px;font-weight:700;line-height:17px;text-align:center">{{s.name}}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;color:{{s.chipFg}}">{{s.size}}</span>
+      </button>
+    </sc-for>
+  </section>
+  <section data-g="card" aria-live="polite" style="flex:1;min-height:0;box-sizing:border-box;padding:22px 24px;border-radius:28px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px">
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:16px">
+      <span style="width:56px;height:56px;flex:none;border-radius:18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);display:flex;align-items:center;justify-content:center;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:26px;box-shadow:0 12px 28px -10px var(--acc)">{{sel.n}}</span>
+      <div style="flex:1;min-width:0">
+        <h2 style="margin:0;font-size:24px;font-weight:800;line-height:30px">Stage {{sel.n}}: {{sel.name}}</h2>
+        <p style="margin:2px 0 0;font-size:14px;line-height:20px;color:var(--muted)">{{sel.line}}</p>
+      </div>
+      <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:32px">Size {{sel.size}}</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;height:32px;color:{{sel.stateFg}}">{{sel.state}}</span>
+      <button aria-label="Previous stage" onClick="{{prev}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none;border:1px solid var(--edge);color:var(--text)"><span style="display:inline-flex;transform:rotate(180deg)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></button>
+      <button aria-label="Next stage" onClick="{{next}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none;border:1px solid var(--edge);color:var(--text)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    </div>
+    <div style="flex:1;min-height:0;display:flex;gap:28px">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">What it takes</div>
+        <sc-for list="{{sel.takes}}" as="k" hint-placeholder-count="4">
+          <div style="display:flex;gap:10px;font-size:14px;line-height:19px"><span style="display:inline-flex;flex:none;width:22px;height:22px;border-radius:11px;align-items:center;justify-content:center;background:var(--sel);color:var(--acc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="min-width:0">{{k.text}}</span></div>
+        </sc-for>
+      </div>
+      <div style="width:320px;flex:none;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Done when</div>
+        <p style="margin:0 0 6px;font-size:14px;line-height:19px">{{sel.done}}</p>
+        <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Boards on this canvas</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{sel.links}}" as="l" hint-placeholder-count="3"><a href="{{l.href}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box;padding:0 14px;font-size:13px">{{l.label}}</a></sc-for>
+        </div>
+      </div>
+      <div style="width:340px;flex:none;display:flex;flex-direction:column;gap:10px;padding-left:24px;border-left:1px solid var(--edge)">
+        <sc-if value="{{notCat}}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">At a glance</div>
+          <sc-for list="{{sel.facts}}" as="f" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:14px;min-height:72px">
+              <strong class="g-hero" style="width:96px;flex:none;font-size:30px;font-weight:800;line-height:36px">{{f.v}}</strong>
+              <span style="font-size:13px;line-height:18px;color:var(--muted)">{{f.l}}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isCat}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Shared catalogue: 136 required features</div>
+          <sc-for list="{{cat}}" as="c" hint-placeholder-count="8">
+            <div style="display:flex;align-items:center;gap:10px;height:26px">
+              <span style="width:150px;flex:none;font-size:12px;font-weight:600;white-space:nowrap">{{c.label}}</span>
+              <span style="flex:1;height:10px;border-radius:5px;background:var(--field);overflow:hidden"><span class="ma-bar" style="display:block;height:100%;width:{{c.w}};border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2));animation-delay:{{c.delay}}"></span></span>
+              <span style="width:26px;text-align:right;font-size:12px;font-weight:700">{{c.n}}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#146c2e","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { stage: 0 }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#146c2e';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const data = [
+      ['0', 'Green release pipeline', 'S', 'Fix the release workflow so every push publishes a build.',
+        ['build.bat stops at the CMake configure step on the hosted runner: no C++ compiler is found.', 'Prove build.bat and build-installer.bat on a fresh Windows machine.', 'Publish the first release and check its hashes.'],
+        'A release with the installer, the portable app and SHA256SUMS.txt exists.', [['Update coming soon', 'FeatUpdateComingSoon.dc.html'], ['Problems', 'Problems.dc.html']],
+        'Started, release run failing', 'danger', [['1', 'failing step: CMake cannot find the C++ compiler'], ['3', 'files per release: installer, portable app, SHA256SUMS.txt'], ['0', 'releases published so far']]],
+      ['1', 'The real slicing engine', 'XL', 'Swap the walls-only engine for the fork’s own slicing library.',
+        ['Build libslic3r from the fork without the native interface (its SLIC3R_GUI switch), with the third-party libraries it needs out of the fork’s 32.', 'Keep the bridge the app already has: one JSON object per engine command.', 'Open and save .3mf projects, and load the 4,202 printer, ink and process profile files.', 'Decide between a separate engine process, as today, and an in-process addon.'],
+        'A real project slices to the same G-code as the fork.', [['Problems', 'Problems.dc.html'], ['Prepare', 'Prepare.dc.html']],
+        'Walls-only stand-in today', 'warn', [['32', 'third-party libraries in the fork'], ['4,202', 'printer, ink and process profile files'], ['1', 'JSON object per engine command']]],
+      ['2', 'Prepare at parity', 'L', 'Presets, objects, plates and the full parameter editor.',
+        ['Printer, ink and process presets with inheritance and marks for changed values.', 'Object list, several plates, arrange and auto-orient.', 'A parameter editor for every process, ink and printer option, with search.'],
+        'A multi-plate project can be set up without the native app.', [['Prepare', 'Prepare.dc.html'], ['Parameters', 'Parameters.dc.html']],
+        'Partly drawn in the shell', 'warn', [['3', 'preset kinds, each with inheritance'], ['2', 'boards: Prepare and Parameters'], ['1', 'search across every option']]],
+      ['3', 'Preview at parity', 'M', 'Every view type, both sliders and per-plate estimates.',
+        ['View by line type, speed, layer height, ink and more.', 'A layer slider and a move slider that stay smooth on large G-code.', 'Time, ink and cost per plate from the real engine.'],
+        'Preview matches the fork for the same plate.', [['Preview', 'Preview.dc.html']],
+        'Partly drawn in the shell', 'warn', [['2', 'sliders: one for layers, one for moves'], ['3', 'estimates per plate: time, ink and cost'], ['4+', 'view types, from line type to ink']]],
+      ['4', 'Device and sending', 'L', 'Camera, Ink Dispenser, printer notices and the send dialog.',
+        ['The send dialog with Ink Dispenser mapping and checks before printing.', 'Camera view, Ink Dispenser status, temperatures, fans and speed modes.', 'Cloud printer list and cloud printing through Bambu Lab’s plugin.', 'Proof on a real printer and a real Bambu Lab account. Only a simulated printer has been used so far.'],
+        'A plate prints on a real printer from the app, over LAN and over the cloud.', [['Device', 'Device.dc.html'], ['Send print job', 'SendPrint.dc.html']],
+        'Simulated printer only', 'warn', [['2', 'routes to a printer: LAN and cloud'], ['0', 'real printers used so far'], ['1', 'simulated printer used for testing']]],
+      ['5', 'The other workspaces', 'M', 'Home, Project, Multi-device, Calibration and Preferences.',
+        ['Home with recent projects and the account.', 'Project files, Multi-device sending and the calibration wizards.', 'Preferences beyond today’s six switches, and a fuller first start.'],
+        'All seven workspace tabs open and work.', [['Home', 'Home.dc.html'], ['Project', 'Project.dc.html'], ['Multi-device', 'MultiDevice.dc.html'], ['Calibration', 'Calibration.dc.html'], ['Preferences', 'Preferences.dc.html'], ['First start', 'FirstStart.dc.html']],
+        'Mostly not started', 'muted', [['5', 'workspaces still to add'], ['6', 'Preferences switches today'], ['7', 'workspace tabs when this stage is done']]],
+      ['6', '3D tools', 'XL', 'Move, rotate, scale, cut, paint, measure and the rest.',
+        ['About 20 in-scene tools in the fork, from move and cut to support painting, measuring and text.', 'A WebGL scene that can pick faces and paint on meshes.', 'Mesh work stays in the engine. The window only draws.'],
+        'Each tool gives the same result as the fork on a test model.', [['Prepare, tool rail', 'Prepare.dc.html']],
+        'Not started', 'muted', [['20', 'in-scene tools in the fork, roughly'], ['1', 'WebGL scene that picks and paints faces'], ['0', 'mesh edits made by the window itself']]],
+      ['7', 'The fork’s own features', 'XL', 'The fork’s extras, and the 136 shared features the new app also owes.',
+        ['The fork adds more than 40 feature folders on top of Bambu Studio. Most of them overlap a shared catalogue of 136 required features.', 'The new app owes all 136: language modes, the command palette, regex search everywhere, locks, history, built-in tools and more.', 'Almost none of them exist in the new shell yet. Each one gets its own board on this canvas.', 'Every fork-only extra that is not in the catalogue gets a written decision: port it, drop it, or leave it in the native app.'],
+        'All 136 shared features work in the new app, and every fork-only extra has a written decision.', [['Command palette', 'FeatCommandPalette.dc.html'], ['Regex search', 'FeatRegexSearch.dc.html'], ['Tabs', 'FeatTabs.dc.html'], ['Notifications', 'FeatNotifications.dc.html']],
+        'Almost none built yet', 'muted', []]
+    ];
+    const pos = [[90, 205], [261, 150], [432, 195], [603, 125], [774, 180], [945, 110], [1116, 165], [1287, 98]];
+    const dia = { S: 44, M: 56, L: 68, XL: 80 };
+    const fsz = { S: '16px', M: '19px', L: '22px', XL: '26px' };
+    const tone = { danger: t.danger, warn: t.warn, muted: t.muted };
+    const cur = this.state.stage ?? 0;
+    const stages = data.map((d, i) => {
+      const dd = dia[d[2]]; const on = i === cur;
+      return { n: d[0], name: d[1], size: d[2], line: d[3], takes: d[4].map((text) => ({ text })), done: d[5],
+        links: d[6].map((l) => ({ label: l[0], href: l[1] })), state: d[7], stateFg: tone[d[8]],
+        facts: d[9].map((f) => ({ v: f[0], l: f[1] })),
+        aria: 'Stage ' + d[0] + ': ' + d[1] + ', size ' + d[2],
+        left: (pos[i][0] - 80) + 'px', top: (pos[i][1] - dd / 2) + 'px', d: dd + 'px', fs: fsz[d[2]],
+        pressed: String(on), bg: on ? b.grad : t.raised, fg: on ? t.onAccent : t.text, ring: on ? accent : t.edge,
+        glow: on ? '0 14px 34px -8px ' + accent : t.shadow, halo: on ? 'g-halo' : '', chipFg: on ? accent : t.muted,
+        delay: (0.5 + i * 0.08).toFixed(2) + 's', pick: () => this.setState({ stage: i }) };
+    });
+    const groups = [['Language and voice', 13], ['Appearance and layout', 13], ['Navigation and search', 15], ['Safety and locks', 8],
+      ['Records and history', 9], ['Built-in tools', 18], ['Build and release', 19], ['Pages, records, other', 41]];
+    const cat = groups.map((g, i) => ({ label: g[0], n: String(g[1]), w: Math.round(g[1] / 41 * 100) + '%', delay: (0.1 + i * 0.06).toFixed(2) + 's' }));
+    const stats = [['3 of 7', 'workspaces built so far', t.warn, t.text], ['Walls only', 'engine today', t.warn, t.text],
+      ['302', 'native screen classes', accent, t.text], ['Failing', 'release pipeline', t.danger, t.danger]].map((s) => ({ value: s[0], label: s[1], tone: s[2], fg: s[3] }));
+    return Object.assign(b, { stats, stages, sel: stages[cur], cat, isCat: cur === 7, notCat: cur !== 7,
+      prev: () => this.setState({ stage: Math.max(0, cur - 1) }), next: () => this.setState({ stage: Math.min(7, cur + 1) }) });
+  }
+}
+</script>
+</body>
+</html>

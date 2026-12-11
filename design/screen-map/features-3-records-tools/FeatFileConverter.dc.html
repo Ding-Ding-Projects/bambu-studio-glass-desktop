@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Universal file converter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#146c2e}a:hover{color:#0e4f21}
+button,select,input{font-family:inherit}
+h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-spacing:-.015em}
+@keyframes g-drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10%,8%) scale(1.18)}}
+@keyframes g-drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-12%,10%) scale(.88)}}
+@keyframes g-drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(7%,-14%) scale(1.22)}}
+@keyframes g-rise{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}}
+@keyframes g-slide-l{from{opacity:0;transform:translateX(-48px)}}
+@keyframes g-slide-r{from{opacity:0;transform:translateX(48px)}}
+@keyframes g-drop{from{opacity:0;transform:translateY(-32px)}}
+@keyframes g-pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes g-dialog{0%{opacity:0;transform:translateY(70px) scale(.82);filter:blur(14px)}60%{opacity:1;transform:translateY(-8px) scale(1.02);filter:blur(0)}100%{transform:none}}
+@keyframes g-fade{from{opacity:0}}
+@keyframes g-sheen{0%{transform:translateX(-160%) skewX(-20deg)}55%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes g-glow{0%,100%{box-shadow:0 10px 24px -10px var(--acc)}50%{box-shadow:0 14px 46px -6px var(--acc)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes g-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes g-halo{0%{box-shadow:0 0 0 0 var(--tone)}100%{box-shadow:0 0 0 22px transparent}}
+.g-logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--acc))}
+.g-hero{background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-g=cta]{position:relative;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{display:none}
+button{cursor:pointer}
+@keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes g-march{to{stroke-dashoffset:-32}}
+@keyframes g-draw{from{stroke-dashoffset:100}}
+@keyframes g-burst{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes g-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes g-fall{0%{transform:translateY(-12vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes g-flow{to{background-position:44px 0}}
+@keyframes g-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes g-grow{from{transform:scaleX(0)}}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile],.bsg-anim button,.bsg-anim a,.bsg-anim input,.bsg-anim .g-knob,.bsg-anim .g-chev{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s,left .32s cubic-bezier(.3,1.6,.5,1)}
+.bsg-anim [data-g=rail]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .05s backwards}
+.bsg-anim [data-g=toast]{animation:g-slide-r .7s cubic-bezier(.2,.9,.2,1) .6s backwards}
+.bsg-anim [data-g=pop]{animation:g-popin .32s cubic-bezier(.2,.9,.2,1) backwards;transform-origin:top left}
+.bsg-anim .g-float{animation:g-float 6s ease-in-out infinite}
+.bsg-anim .g-scan{animation:g-scan 3.4s ease-in-out infinite}
+.bsg-anim .g-march{animation:g-march 1.2s linear infinite}
+.bsg-anim .g-draw{stroke-dasharray:100;animation:g-draw 1.1s ease-out .5s backwards}
+.bsg-anim .g-burst{animation:g-burst 2.2s ease-out infinite}
+.bsg-anim .g-shake{animation:g-shake .7s cubic-bezier(.3,.7,.3,1) .4s backwards}
+.bsg-anim .g-fall{animation:g-fall 4.5s linear infinite}
+.bsg-anim .g-flow{background-image:repeating-linear-gradient(110deg,rgba(255,255,255,.28) 0 11px,transparent 11px 22px);background-size:44px 100%;animation:g-flow 1s linear infinite}
+.bsg-anim .g-blink{animation:g-blink 1.2s ease-in-out infinite}
+.bsg-anim .g-grow{transform-origin:left;animation:g-grow 1.2s cubic-bezier(.2,.8,.2,1) .4s backwards}
+.bsg-anim .g-zoom{animation:g-zoom 1s cubic-bezier(.2,.9,.2,1) .25s backwards}
+.bsg-anim .g-spin{animation:g-spin 2.4s linear infinite}
+.bsg-anim .g-rise{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-orb1{animation:g-drift1 19s ease-in-out infinite}
+.bsg-anim .g-orb2{animation:g-drift2 23s ease-in-out infinite}
+.bsg-anim .g-orb3{animation:g-drift3 27s ease-in-out infinite}
+.bsg-anim .g-logo{animation:g-spin 9s linear infinite}
+.bsg-anim .g-hero{animation:g-shimmer 10s linear infinite}
+.bsg-anim .g-gear:hover svg{animation:g-spin 1.2s cubic-bezier(.3,.9,.3,1)}
+.bsg-anim [data-g=bar]{animation:g-drop .8s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim [data-g=tabon]{animation:g-pop .7s cubic-bezier(.3,1.4,.4,1) .35s backwards}
+.bsg-anim [data-g=panel-l]{animation:g-slide-l .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=panel-r]{animation:g-slide-r .9s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.bsg-anim [data-g=stage]{animation:g-fade 1.2s ease-out .15s backwards}
+.bsg-anim [data-g=card],.bsg-anim [data-g=tile]{animation:g-rise .85s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.bsg-anim [data-g=card]:nth-child(2),.bsg-anim [data-g=tile]:nth-child(2){animation-delay:.22s}
+.bsg-anim [data-g=card]:nth-child(3),.bsg-anim [data-g=tile]:nth-child(3){animation-delay:.29s}
+.bsg-anim [data-g=card]:nth-child(4),.bsg-anim [data-g=tile]:nth-child(4){animation-delay:.36s}
+.bsg-anim [data-g=card]:nth-child(5),.bsg-anim [data-g=tile]:nth-child(5){animation-delay:.43s}
+.bsg-anim [data-g=card]:nth-child(6),.bsg-anim [data-g=tile]:nth-child(6){animation-delay:.5s}
+.bsg-anim [data-g=card]:nth-child(7),.bsg-anim [data-g=tile]:nth-child(7){animation-delay:.57s}
+.bsg-anim [data-g=card]:nth-child(8),.bsg-anim [data-g=tile]:nth-child(8){animation-delay:.64s}
+.bsg-anim [data-g=hud]{animation:g-rise .9s cubic-bezier(.2,.8,.2,1) .45s backwards}
+.bsg-anim [data-g=dialog]{animation:g-dialog 1s cubic-bezier(.2,.9,.2,1) .2s backwards}
+.bsg-anim [data-g=scrim]{animation:g-fade .6s ease-out backwards}
+.bsg-anim [data-g=cta]{animation:g-glow 2.6s ease-in-out infinite}
+.bsg-anim [data-g=cta]::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:g-sheen 3.6s ease-in-out infinite;pointer-events:none}
+.bsg-anim [data-g=tile]:hover{transform:translateY(-6px) scale(1.015)}
+.bsg-anim button:hover,.bsg-anim a[data-g=cta]:hover{transform:translateY(-1px)}
+.bsg-anim button:active,.bsg-anim a[data-g=cta]:active{transform:scale(.95)}
+.bsg-anim .g-swap{animation:g-rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .g-dot{animation:g-pulse 1.6s ease-in-out infinite}
+.bsg-anim .g-halo{animation:g-halo 1.8s ease-out infinite}
+.bsg-anim .g-bar{background-image:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:200% 100%;animation:g-shimmer 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bsg-anim *,.bsg-anim *::after{animation:none!important;transition:none!important}}
+
+@keyframes ta-alarm{0%,100%{box-shadow:0 0 0 0 var(--danger)}50%{box-shadow:0 0 0 16px transparent}}
+@keyframes ta-redwash{0%{opacity:0}20%{opacity:.5}100%{opacity:.18}}
+@keyframes ta-dash{to{stroke-dashoffset:-40}}
+@keyframes ta-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes ta-type{from{opacity:0;transform:translateX(-10px)}}
+@keyframes ta-fill{from{transform:scaleX(0)}}
+.bsg-anim .ta-alarm{animation:ta-alarm 1.4s ease-out infinite}
+.bsg-anim .ta-redwash{animation:ta-redwash 1.2s ease-out backwards}
+.bsg-anim .ta-dash{animation:ta-dash 1.6s linear infinite}
+.bsg-anim .ta-bob{animation:ta-bob 5s ease-in-out infinite}
+.bsg-anim .ta-type{animation:ta-type .5s cubic-bezier(.2,.8,.2,1) backwards}
+.bsg-anim .ta-fill{transform-origin:left;animation:ta-fill 1.1s cubic-bezier(.2,.8,.2,1) .3s backwards}
+
+.bsg-anim .fc-drop{animation:ta-bob 6s ease-in-out infinite}
+</style>
+</helmet>
+<div class="{{animClass}}" style="width:1440px;height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:Inter,Roboto,'Segoe UI',system-ui,sans-serif;font-size:14px;color:{{t.text}};background:{{t.ground}};--text:{{t.text}};--muted:{{t.muted}};--glass:{{t.glass}};--side:{{t.glass}};--raised:{{t.raised}};--hud:{{t.hud}};--field:{{t.field}};--edge:{{t.edge}};--outline:{{t.outline}};--sel:{{t.selFill}};--scene:{{t.scene}};--plate:{{t.plate}};--grid:{{t.grid}};--solid:{{t.dialog}};--dialog:{{t.dialog}};--stage:{{t.stage}};--shadow:{{t.shadow}};--on:{{t.onAccent}};--acc:{{accent}};--acc2:{{accent2}};--acc3:{{accent3}};--danger:{{t.danger}};--warn:{{t.warn}};--ok:{{t.ok}}">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><span class="g-orb1" style="position:absolute;left:-10%;top:-22%;width:54%;height:78%;border-radius:50%;background:{{orb1}};filter:blur(90px);opacity:{{orbA}}"></span><span class="g-orb2" style="position:absolute;right:-12%;top:8%;width:48%;height:72%;border-radius:50%;background:{{orb2}};filter:blur(100px);opacity:{{orbA}}"></span><span class="g-orb3" style="position:absolute;left:26%;bottom:-36%;width:52%;height:74%;border-radius:50%;background:{{orb3}};filter:blur(110px);opacity:{{orbA}}"></span></div>
+<div style="position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column">
+<header data-g="bar" style="margin:12px;height:52px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><div class="g-logo" aria-hidden="true" style="width:26px;height:26px;border-radius:9px;flex:none"></div><strong style="font-size:15px;font-weight:800;white-space:nowrap">Bambu Studio Glass</strong><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis">Hinge bracket set.3mf</span><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Open the command palette" style="width:340px;height:40px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--field);color:var(--muted);text-decoration:none;font-size:13px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><span style="flex:1">Search or run a command</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">Ctrl+Shift+F</span></a><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Accessibility tools" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><path d="M4 9h16M12 9v5M8 21l4-7 4 7"></path></svg></a><a href="FeatNotifications.dc.html" aria-label="Notification centre" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></a><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="Preferences" class="g-gear" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a><button aria-label="Minimize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><button aria-label="Maximize" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></button><button aria-label="Close" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:22px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header>
+<div style="flex:1;min-height:0;display:flex"><nav aria-label="Workspace tabs" data-g="rail" style="width:76px;flex:none;margin:0 0 12px 12px;padding:6px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)"><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Home</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg><span>Prepare</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path></svg><span>Preview</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path></svg><span>Device</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg><span>Multi-device</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg><span>Project</span></a><a aria-disabled="true" title="Static preview: this board is on another canvas" style="width:64px;min-height:58px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-radius:18px;text-decoration:none;font-size:11px;line-height:1.1;font-weight:700;text-align:center;color:var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>Calibration</span></a><div style="flex:1"></div><a aria-disabled="true" title="Static preview: this board is on another canvas" aria-label="New tab" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a></nav>
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div style="flex:1;min-height:0;display:flex;gap:12px;margin:0 12px 12px 12px">
+  <section data-g="panel-l" style="width:340px;flex:none;display:flex;flex-direction:column;gap:10px;padding:16px;box-sizing:border-box;border-radius:26px;background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)">
+    <div style="flex:none;min-width:0"><h2 style="margin:0;font-size:16px;font-weight:700">Converters</h2><div style="font-size:12px;color:var(--muted);margin-top:2px">Every format runs on this computer. Grey rows name what is missing.</div></div>
+    <div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search converters" placeholder="Search formats and tools" value="{{fcFind.q}}" onChange="{{fcFind.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search converters" aria-pressed="{{fcFind.rx}}" onClick="{{fcFind.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{fcFind.rxBg}};color:{{fcFind.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{fcFind.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div>
+    <div style="display:flex;flex-direction:column;gap:2px;flex:none">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+        <button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="min-height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:14px;background:{{c.bg}};color:var(--text);font-size:13px;font-weight:700;text-align:left">
+          <span style="width:10px;height:10px;border-radius:5px;flex:none;background:{{c.dot}}"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.label}}</span><span style="font-size:11px;color:var(--muted);font-weight:700">{{c.count}}</span></button>
+      </sc-for>
+      <sc-if value="{{noCats}}" hint-placeholder-val="{{ false }}"><p style="margin:10px 12px;font-size:13px;color:var(--muted)">No converter matches this search.</p></sc-if>
+    </div>
+    <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:4px">{{catTitle}}</div>
+    <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px">
+      <sc-for list="{{adapters}}" as="a" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border-radius:12px;background:var(--field)">
+          <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:{{a.fg}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{a.label}}</div>
+          <sc-if value="{{a.off}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:var(--muted)">{{a.note}}</div></sc-if></div>
+          <span style="font-size:11px;font-weight:800;color:{{a.tagFg}}">{{a.tag}}</span></div>
+      </sc-for>
+    </div>
+  </section>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;position:relative">
+    <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);height:214px;box-sizing:border-box;padding:18px 22px;display:flex;gap:20px;align-items:center;flex:none">
+      <div style="width:190px;height:170px;flex:none;border-radius:22px;border:2px dashed var(--outline);display:flex;align-items:center;justify-content:center;background:var(--field)"><svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true" class="fc-drop">
+  <path d="M15 80 L75 50 L135 80 L75 110 Z" style="fill:var(--plate);stroke:var(--grid)"></path>
+  <path d="M40 78 L70 63 L100 78 L70 93 Z" fill="#e7c64b"></path><path d="M40 78 L40 52 L70 37 L70 63 Z" fill="#b8962d"></path><path d="M70 63 L70 37 L100 52 L100 78 Z" fill="#d4b33f"></path>
+  <path d="M86 92 L104 83 L122 92 L104 101 Z" fill="#4b9be7"></path><path d="M86 92 L86 80 L104 71 L104 83 Z" fill="#2f6fae"></path><path d="M104 83 L104 71 L122 80 L122 92 Z" fill="#3d86cc"></path>
+</svg></div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Source, never changed</span>
+        <h1 style="margin:0;font-size:24px;font-weight:800">Hinge bracket set.3mf</h1>
+        <div style="font-size:12px;color:var(--muted)">D:\Prints\Brackets, 2.4 MB, 4 objects on 2 plates</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Detected from the first 4 KB</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">ZIP container with a 3D model part</span></div>
+        <div style="font-size:12px;color:var(--muted)">Type comes from the file bytes, not its name.</div>
+      </div>
+    </section>
+
+    <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);flex:1;min-height:0;padding:20px 22px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:3">
+      <div style="display:flex;align-items:center;gap:12px;flex:none"><div style="flex:none;min-width:0"><h2 style="margin:0;font-size:16px;font-weight:700">Convert to</h2><div style="font-size:12px;color:var(--muted);margin-top:2px">Converters with a missing library stay visible but cannot run.</div></div><span style="flex:1"></span>
+        <button onClick="{{flipMenu}}" aria-label="More actions" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:22px;border:0;background:transparent;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="19" cy="12" r="1.2"></circle></svg></button></div>
+      <div style="display:flex;gap:12px;align-items:center;flex:none"><div style="position:relative;width:260px;min-width:0"><button aria-haspopup="listbox" aria-expanded="{{fcTo.exp}}" aria-label="Output format" onClick="{{fcTo.toggle}}" style="width:100%;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--text);font-size:14px;font-weight:600"><span style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{fcTo.label}}</span><span class="g-chev" style="display:inline-flex;color:var(--muted);transform:{{fcTo.turn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></button><sc-if value="{{fcTo.open}}" hint-placeholder-val="{{ false }}"><div data-g="pop" style="position:absolute;z-index:40;top:48px;left:0;width:max(100%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Output format" placeholder="Filter" value="{{fcTo.q}}" onChange="{{fcTo.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Output format" aria-pressed="{{fcTo.rx}}" onClick="{{fcTo.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{fcTo.rxBg}};color:{{fcTo.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{fcTo.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto"><sc-for list="{{fcTo.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:{{o.bg}};color:{{o.fg}};font-size:14px;font-weight:600;text-align:left">{{o.label}}</button></sc-for><sc-if value="{{fcTo.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{fcTo.count}}</div></div></sc-if></div>
+        <div style="flex:1;min-width:0"><div role="group" aria-label="Where to write" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{whereSeg}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div></div></div>
+      <div class="ta-type" style="flex:none;display:flex;gap:12px;padding:14px 16px;border-radius:18px;background:{{lossBg}};border:1px solid {{lossEdge}}">
+        <span style="display:inline-flex;color:{{lossFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg></span>
+        <div style="min-width:0"><div style="font-size:14px;font-weight:800">{{lossHead}}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">{{lossText}}</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;flex:none;min-height:56px;padding:0 16px;border-radius:18px;background:var(--field)">
+        <span style="display:inline-flex;color:var(--acc)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path></svg></span>
+        <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{outName}}</div>
+        <div style="font-size:12px;color:var(--muted)">{{outNote}}</div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;min-height:56px;flex:none"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">Reopen and check the output</div><div style="font-size:12px;color:var(--muted);margin-top:1px">The written file is opened again and compared with the source model.</div><div style="font-size:11px;color:var(--muted);margin-top:1px">Default from the converter rules, always on</div></div><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--edge);background:var(--field);font-size:12px;font-weight:700;white-space:nowrap">Always on</span></div>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:12px;flex:none">
+        <span style="font-size:12px;color:var(--muted);flex:1;min-width:0">Writes to a temporary file first, then swaps it in. Overwriting an existing file needs the two-key confirmation.</span>
+        <button onClick="{{convert}}" data-g="cta" style="height:44px;padding:0 22px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700;font-size:14px;box-shadow:0 10px 24px -10px var(--acc)">{{convertLabel}}</button></div>
+    </section>
+
+    <sc-if value="{{doneOk}}" hint-placeholder-val="{{ false }}">
+      <div data-g="dialog" style="position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px;box-sizing:border-box;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shadow);background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%)"><div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"><sc-for list="{{confetti}}" as="c" hint-placeholder-count="6"><span class="g-fall" style="position:absolute;top:-20px;left:{{c.left}};width:9px;height:15px;border-radius:3px;background:{{c.bg}};animation-delay:{{c.delay}}"></span></sc-for></div><div style="position:relative;width:120px;height:120px;flex:none"><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc)"></span><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc2);animation-delay:.5s"></span><span class="g-burst" style="position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc3);animation-delay:1s"></span><span class="g-zoom" style="position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 20px 50px -12px var(--acc)"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></div>
+        <h2 style="margin:8px 0 0;font-size:26px;font-weight:800">{{doneHead}}</h2>
+        <p style="margin:0;max-width:440px;font-size:14px;color:var(--muted)">Reopened after writing: 4 bodies, 12,480 triangles, every body closed. Hinge bracket set.3mf was not touched.</p>
+        <button onClick="{{closeDone}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">Back to the converter</button></div>
+    </sc-if>
+    <sc-if value="{{doneBad}}" hint-placeholder-val="{{ false }}">
+      <div data-g="dialog" class="g-shake" style="position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px;box-sizing:border-box;border-radius:26px;border:1px solid var(--edge);box-shadow:var(--shadow);background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%)"><div class="ta-alarm" style="position:relative;width:110px;height:110px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--danger);color:var(--danger);background:var(--field)"><svg width="55" height="55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v5M12 17.5v.5"></path></svg></div>
+        <h2 style="margin:8px 0 0;font-size:26px;font-weight:800">This converter cannot run yet</h2>
+        <p style="margin:0;max-width:440px;font-size:14px;color:var(--muted)">STEP output needs the OpenCascade library, and it is not bundled with the app. Nothing was written. Pick STL, OBJ, PLY or AMF instead.</p>
+        <button onClick="{{closeDone}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">Choose another format</button></div>
+    </sc-if>
+  </main>
+
+  <section data-g="panel-r" style="width:360px;flex:none;display:flex;flex-direction:column;gap:12px">
+    <div data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);padding:16px;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px;flex:none"><div style="flex:none;min-width:0"><h2 style="margin:0;font-size:16px;font-weight:700">Queue</h2><div style="font-size:12px;color:var(--muted);margin-top:2px">{{qSummary}}</div></div><span style="flex:1"></span>
+        <button onClick="{{pauseAll}}" style="height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:22px;background:var(--sel);color:var(--acc);font-weight:700;font-size:14px">{{pauseLabel}}</button></div>
+      <div style="position:relative;width:100%;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Search the queue" placeholder="Search the queue" value="{{qFind.q}}" onChange="{{qFind.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Search the queue" aria-pressed="{{qFind.rx}}" onClick="{{qFind.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{qFind.rxBg}};color:{{qFind.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{qFind.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if></div>
+      <div role="group" aria-label="Queue filter" style="display:flex;padding:2px;border-radius:24px;background:var(--field);border:1px solid var(--edge)"><sc-for list="{{qSeg}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="flex:1;height:40px;padding:0 14px;border:0;border-radius:20px;background:{{o.bg}};color:{{o.fg}};font-weight:700;font-size:13px;white-space:nowrap;box-shadow:{{o.glow}}">{{o.label}}</button></sc-for></div>
+      <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{queue}}" as="q" hint-placeholder-count="5">
+          <div style="flex:none;padding:8px 12px;border-radius:14px;background:var(--field)">
+            <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{q.name}}</span><span style="font-size:11px;font-weight:800;color:{{q.stFg}}">{{q.st}}</span></div>
+            <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{q.op}}</div>
+            <div style="margin-top:6px;height:6px;border-radius:3px;background:var(--edge);overflow:hidden"><div class="{{q.cls}}" style="height:6px;border-radius:3px;width:{{q.pct}};background-color:{{q.bar}}"></div></div>
+          </div>
+        </sc-for>
+        <sc-if value="{{noQueue}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 4px;font-size:13px;color:var(--muted)">No queued file matches.</p></sc-if>
+      </div>
+    </div>
+    <div data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);padding:16px;height:176px;box-sizing:border-box;flex:none;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5"></circle></svg><strong style="font-size:15px">Storage check before starting</strong></div>
+      <div style="font-size:12px;color:var(--muted)">The queue needs about 412 MB on D:. 118 GB is free.</div>
+      <div style="height:10px;border-radius:5px;background:var(--field);overflow:hidden;display:flex"><span class="ta-fill" style="width:62%;background:var(--muted);opacity:.5"></span><span class="ta-fill" style="width:4%;background:var(--acc)"></span></div>
+      <div style="display:flex;gap:14px;font-size:12px;color:var(--muted)"><span>Used 62%</span><span style="color:var(--acc);font-weight:700">This queue 0.4%</span></div>
+      <div style="font-size:12px;color:var(--muted)">Files stream from disk in small parts, so a long queue does not fill memory.</div>
+    </div>
+  </section>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><div data-g="pop" aria-label="Converter menu" style="position:absolute;z-index:40;left:520px;top:330px;width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><div style="display:flex;gap:6px;align-items:center"><label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid var(--outline);background:var(--field);color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg><input type="search" aria-label="Filter Converter menu" placeholder="Filter" value="{{fcMenu.q}}" onChange="{{fcMenu.type}}" style="flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:14px"></label><button aria-label="Regex builder for Converter menu" aria-pressed="{{fcMenu.rx}}" onClick="{{fcMenu.flipRx}}" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--edge);background:{{fcMenu.rxBg}};color:{{fcMenu.rxFg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path></svg></button></div><sc-if value="{{fcMenu.rxOn}}" hint-placeholder-val="{{ false }}"><div class="g-swap" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:var(--sel);font-size:12px"><strong style="font-size:12px">Regex on</strong><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">ECMAScript</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">i</span><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">u</span><span style="flex:1"></span><a aria-disabled="true" title="Static preview: this board is on another canvas" style="color:var(--acc);font-weight:700;min-height:28px;display:inline-flex;align-items:center">Full builder</a></div></sc-if><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{fcMenu.items}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="min-height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left"><span style="flex:1">{{o.label}}</span><sc-if value="{{o.hasKey}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap">{{o.key}}</span></sc-if></button></sc-for><sc-if value="{{fcMenu.none}}" hint-placeholder-val="{{ false }}"><div style="padding:12px;font-size:13px;color:var(--muted)">Nothing matches this filter.</div></sc-if></div><div aria-live="polite" style="padding:0 6px 2px;font-size:12px;color:var(--muted)">{{fcMenu.count}}</div></div></sc-if>
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}"><div role="status" data-g="toast" style="position:absolute;right:24px;bottom:24px;z-index:25;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:16px;font-size:13px;font-weight:700;color:var(--text);padding:8px;border-radius:18px;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14)"><span style="display:inline-flex;color:var(--ok)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span>Added to the queue. Source files stay where they are.</span></div></sc-if>
+</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#006a6a","options":["#146c2e","#6750a4","#006a6a","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 0 }; }
+  base() {
+    const dark = (this.props.theme ?? 'dark') === 'dark';
+    const raw = this.props.accent ?? '#006a6a';
+    const fam = {
+      '#146c2e': { lift: '#8bd89b', l2: ['#0d7a6b', '#3a7d0a'], d2: ['#7fe3d2', '#c3e88d'], orbs: ['#1fa84f', '#0aa6a6', '#6c5ce7'] },
+      '#6750a4': { lift: '#cfbcff', l2: ['#9a3fb5', '#3f5fc0'], d2: ['#f2b8ff', '#a9c7ff'], orbs: ['#7c5cff', '#d946ef', '#3b82f6'] },
+      '#006a6a': { lift: '#80d5d4', l2: ['#0b5fa8', '#0a7d4f'], d2: ['#9ecbff', '#8ee6b0'], orbs: ['#06b6b6', '#3b82f6', '#34d399'] },
+      '#b3261e': { lift: '#ffb4ab', l2: ['#b8430b', '#a3238f'], d2: ['#ffc58f', '#ffb1e6'], orbs: ['#ef4444', '#f97316', '#c026d3'] }
+    }[raw];
+    const accent = dark && fam ? fam.lift : raw;
+    const two = fam ? (dark ? fam.d2 : fam.l2) : [accent, accent];
+    const orbs = fam ? fam.orbs : [raw, '#3b82f6', '#a855f7'];
+    const ok6 = /^#[0-9a-fA-F]{6}$/.test(accent);
+    const n = ok6 ? parseInt(accent.slice(1), 16) : 0x146c2e;
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    const t = dark ? {
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02))', stage: 'rgba(8,10,16,.30)',
+      plate: 'rgba(255,255,255,.07)', grid: 'rgba(255,255,255,.16)', dialog: 'rgba(22,24,33,.76)', onAccent: '#08120c',
+      danger: '#ffb4ab', warn: '#ffc46b', ok: '#8bd89b', shadow: '0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16)'
+    } : {
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      scene: 'linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.30))', stage: 'rgba(255,255,255,.26)',
+      plate: 'rgba(255,255,255,.55)', grid: 'rgba(30,40,70,.18)', dialog: 'rgba(255,255,255,.80)', onAccent: '#ffffff',
+      danger: '#b3261e', warn: '#8a5100', ok: '#146c2e', shadow: '0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85)'
+    };
+    t.selFill = 'rgba(' + rgb + (dark ? ',.18)' : ',.12)');
+    const grad = 'linear-gradient(135deg,' + accent + ',' + two[0] + ')';
+    return { t, accent, accent2: two[0], accent3: two[1], grad, orb1: orbs[0], orb2: orbs[1], orb3: orbs[2], orbA: dark ? '.42' : '.46', dark, animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
+  }
+  seg(key, labels, b) {
+    return labels.map((label, i) => {
+      const on = (this.state[key] ?? 0) === i;
+      return { label, pressed: String(on), bg: on ? b.grad : 'transparent', fg: on ? b.t.onAccent : b.t.muted, glow: on ? '0 8px 20px -8px ' + b.accent : 'none', pick: () => this.setState({ [key]: i }) };
+    });
+  }
+  sw(key, b) {
+    const on = !!this.state[key];
+    return { on: String(on), border: on ? b.accent : b.t.outline, track: on ? b.accent : 'transparent', knob: on ? b.t.onAccent : b.t.outline, left: on ? '24px' : '4px', flip: () => this.setState({ [key]: !on }) };
+  }
+  rxState(key, b) {
+    const q = this.state[key + 'Q'] ?? '';
+    const rx = !!this.state[key + 'Rx'];
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+      type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
+  }
+  tester(key) {
+    const q = this.state[key + 'Q'] ?? '';
+    if (!q) return () => true;
+    if (this.state[key + 'Rx']) { try { const r = new RegExp(q, 'iu'); return (s) => r.test(String(s)); } catch (e) { return () => false; } }
+    const low = q.toLowerCase();
+    return (s) => String(s).toLowerCase().includes(low);
+  }
+  search(key, b) { return this.rxState(key, b); }
+  combo(key, labels, b, init) {
+    const sel = this.state[key] ?? (init ?? 0);
+    const open = !!this.state[key + 'Open'];
+    const ok = this.tester(key);
+    const opts = labels.map((label, i) => ({ label, i })).filter((o) => ok(o.label)).map((o) => ({
+      label: o.label, on: String(o.i === sel), bg: o.i === sel ? b.t.selFill : 'transparent', fg: o.i === sel ? b.accent : b.t.text,
+      pick: () => this.setState({ [key]: o.i, [key + 'Open']: false, [key + 'Q']: '' }) }));
+    return Object.assign(this.rxState(key, b), { label: labels[sel], index: sel, open, exp: String(open), turn: open ? 'rotate(180deg)' : 'none',
+      toggle: () => this.setState({ [key + 'Open']: !open }), opts, none: opts.length === 0,
+      count: opts.length + ' of ' + labels.length + ' shown' });
+  }
+  menu(key, items, b) {
+    const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
+    const ok = this.tester(key);
+    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
+  }
+  renderVals() {
+    const b = this.base(); const t = b.t; const accent = b.accent;
+    const C = [
+      ['3D models', [['3MF to STL, OBJ, PLY, AMF', ''], ['STL repair and merge', ''], ['STEP export', 'Needs OpenCascade, not bundled']]],
+      ['Documents and PDF', [['Inspect and edit metadata', ''], ['Split, merge, reorder, rotate', ''], ['Extract pages and images', ''], ['DOCX to PDF', 'Needs LibreOffice, not bundled']]],
+      ['Images', [['PNG, JPEG, WebP', ''], ['SVG to PNG', ''], ['HEIC to JPEG', 'Needs libheif, not bundled']]],
+      ['Audio', [['WAV and FLAC', ''], ['MP3, AAC, Opus', 'Needs FFmpeg, not bundled']]],
+      ['Video', [['Timelapse frames to MP4', 'Needs FFmpeg, not bundled'], ['MP4 to WebM', 'Needs FFmpeg, not bundled']]],
+      ['Archives', [['ZIP pack and unpack', ''], ['TAR and GZIP', ''], ['7z archives', 'Needs the 7-Zip library, not bundled']]],
+      ['Structured data and sheets', [['CSV, TSV, JSON, YAML', ''], ['XLSX to CSV', '']]],
+      ['Code and text', [['Text encodings', ''], ['Line endings', ''], ['G-code to annotated text', '']]],
+      ['Binary encodings', [['Base64', ''], ['Hex dump', '']]]];
+    const ok = this.tester('fcFind');
+    const cat = this.state.cat ?? 0;
+    const cats = C.map((c, i) => ({ i, c })).filter((x) => ok(x.c[0] + ' ' + x.c[1].map((a) => a[0]).join(' '))).map((x) => ({
+      label: x.c[0], on: String(x.i === cat), bg: x.i === cat ? t.selFill : 'transparent',
+      dot: x.c[1].every((a) => !a[1]) ? accent : t.warn,
+      count: x.c[1].filter((a) => !a[1]).length + ' of ' + x.c[1].length + ' ready', pick: () => this.setState({ cat: x.i }) }));
+    const adapters = C[cat][1].filter((a) => ok(a[0]) || ok(C[cat][0])).map((a) => ({ label: a[0], note: a[1] || ' ', off: !!a[1],
+      fg: a[1] ? t.muted : t.text, tag: a[1] ? 'Missing library' : 'Ready', tagFg: a[1] ? t.warn : t.ok }));
+    const fmts = ['STL, one mesh per object', 'OBJ with materials', 'PLY', 'AMF', 'STEP, needs OpenCascade'];
+    const to = this.state.fcTo ?? 0;
+    const ext = ['stl', 'obj', 'ply', 'amf', 'step'][to];
+    const loss = [
+      ['Lossy: STL keeps shape only', 'Colours, plate layout, print settings and object names are dropped. The 3MF keeps them.'],
+      ['Lossy: settings are dropped', 'OBJ keeps shapes and ink colours as materials. Plate layout and print settings are dropped.'],
+      ['Lossy: STL-like output', 'PLY keeps shapes and vertex colours. Plates and print settings are dropped.'],
+      ['Mostly kept', 'AMF keeps shapes, objects and colours. Bambu print settings are dropped.'],
+      ['Cannot run on this computer', 'This converter needs OpenCascade, which is not bundled. It is listed so you know it exists.']][to];
+    const where = this.state.whereSeg ?? 0;
+    const paused = !!this.state.paused;
+    const Q = [['Hinge bracket set.3mf', '3MF to STL, beside the source', 100, 'Done'], ['Cable clip x12.3mf', '3MF to OBJ with materials', 64, 'Running'],
+      ['X1 Carbon manual.pdf', 'Split into 6 PDFs, pages 1 to 48', 22, 'Running'], ['Timelapse plate 2.zip', 'Unpack 1,240 frames', 0, 'Waiting'],
+      ['Ink log.xlsx', 'XLSX to CSV, UTF-8', 0, 'Waiting']];
+    const qOk = this.tester('qFind');
+    const qs = this.state.qSeg ?? 0;
+    const queue = Q.filter((q) => qOk(q[0] + ' ' + q[1])).filter((q) => qs === 0 || (qs === 1 ? q[3] !== 'Done' : q[3] === 'Done')).map((q) => {
+      const st = q[3] === 'Running' && paused ? 'Paused' : q[3];
+      return { name: q[0], op: q[1], st, pct: q[2] + '%', cls: st === 'Running' ? 'g-flow' : '',
+        bar: st === 'Done' ? t.ok : st === 'Paused' ? t.warn : accent, stFg: st === 'Done' ? t.ok : st === 'Paused' ? t.warn : t.muted };
+    });
+    const done = this.state.done ?? 0;
+    const confetti = Array.from({ length: 22 }, (_, i) => ({ left: ((i * 37) % 100) + '%', delay: ((i * 0.23) % 2.6).toFixed(2) + 's',
+      bg: ['var(--acc)', 'var(--acc2)', 'var(--acc3)', 'var(--warn)'][i % 4] }));
+    return Object.assign(b, { fcFind: this.search('fcFind', b), cats, noCats: cats.length === 0, catTitle: C[cat][0] + ' converters', adapters,
+      fcTo: this.combo('fcTo', fmts, b, 0), whereSeg: this.seg('whereSeg', ['Beside the source', 'Choose a folder'], b),
+      lossHead: loss[0], lossText: loss[1], lossBg: to === 4 ? t.field : t.selFill, lossEdge: to === 4 ? t.warn : t.edge, lossFg: to === 4 ? t.warn : accent,
+      outName: where === 0 ? 'Hinge bracket set (2).' + ext : 'D:\\Exports\\Hinge bracket set.' + ext,
+      outNote: where === 0 ? 'Hinge bracket set.' + ext + ' already exists, so a new name is used. Nothing is overwritten.' : 'Folder chosen by you. A name clash asks for the two-key confirmation.',
+      convertLabel: to === 4 ? 'Try STEP export' : 'Convert to ' + ext.toUpperCase(),
+      convert: () => this.setState({ done: to === 4 ? 2 : 1 }), doneOk: done === 1, doneBad: done === 2,
+      doneHead: 'Hinge bracket set (2).' + ext + ' is ready', closeDone: () => this.setState({ done: 0, toast: done === 1 }), confetti,
+      qSummary: '5 files, ' + (paused ? 'paused' : '2 running'), pauseLabel: paused ? 'Resume' : 'Pause', pauseAll: () => this.setState({ paused: !paused }),
+      qFind: this.search('qFind', b), qSeg: this.seg('qSeg', ['All', 'Open', 'Done'], b), queue, noQueue: queue.length === 0,
+      menuOpen: !!this.state.menuOpen, flipMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
+      fcMenu: this.menu('fcMenu', [['Add files to the queue', 'Ctrl+O', () => this.setState({ toast: true, menuOpen: false })], ['Open the output folder', 'Ctrl+Shift+O'], ['Show converter details', 'F1'], ['Copy the conversion summary', 'Ctrl+C']], b),
+      toastOn: !!this.state.toast });
+  }
+}
+</script>
+</body>
+</html>
