@@ -37,8 +37,9 @@ Done in this round:
   publishes it to GitHub Pages on each push to main and after each Release run. The download
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
-  Tests: node --test site/tests/*.test.mjs. Not checked: the published address, Firefox and
-  Safari, the boards in the Claude Design viewer.
+  Tests: node --test site/tests/*.test.mjs. Home and Download were opened at the published address
+  (https://ding-ding-projects.github.io/bambu-studio-glass-desktop/). Not checked: the other
+  pages at that address, Firefox and Safari, the boards in the Claude Design viewer.
 
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.

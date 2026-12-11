@@ -88,5 +88,5 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [x] Feature docs by category in `docs/` (API collections: not applicable, no HTTP API)
 - [x] Design boards in `design/`, one category per page
 - [ ] Wiki published (pages ready in `docs/wiki/pending`; the wiki needs its first page)
-- [ ] Project website, with the repository's About link pointing to it
+- [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
 - [ ] Hosted and appliance delivery forms: not applicable so far. This is a desktop app that drives a local printer, so a container or server form would have nothing to run; to be decided with a written reason per form.
