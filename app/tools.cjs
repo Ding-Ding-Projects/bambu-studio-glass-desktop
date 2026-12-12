@@ -214,6 +214,17 @@ function registerToolsIpc({ ipcMain, dialog, shell, getWin }) {
     made.delete(p);
     return { ok: true };
   });
+  // Opens one text file for the Type generator and JSON editor. Large files are refused: the editor holds the whole text.
+  ipcMain.handle('tools:text-open', async () => {
+    const r = await dialog.showOpenDialog(getWin(), { title: 'Open JSON, JSON Schema, TypeScript or GraphQL', properties: ['openFile'],
+      filters: [{ name: 'Data and type files', extensions: ['json', 'ts', 'graphql', 'gql'] }, { name: 'All files', extensions: ['*'] }] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const p = r.filePaths[0];
+    const st = await fs.promises.stat(p).catch(() => null);
+    if (!st || !st.isFile()) return { ok: false, error: 'That file could not be read.' };
+    if (st.size > 20 * 1024 * 1024) return { ok: false, error: 'That file is over 20 MB, too large to edit here.' };
+    return { ok: true, name: path.basename(p), size: st.size, text: await fs.promises.readFile(p, 'utf8') };
+  });
   ipcMain.handle('tools:b64-save', async (_e, data, name) => {
     const r = await dialog.showSaveDialog(getWin(), { title: 'Save the result', defaultPath: String(name || 'result.txt').replace(/[\\/:*?"<>|]/g, '_') });
     if (r.canceled || !r.filePath) return { ok: false, canceled: true };

@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 const { app, dialog } = require('electron');
+// Pictures show times on the Eastern clock, as the owner reads them, whatever zone this machine is in.
+process.env.TZ = process.env.BSG_SHOTS_TZ || 'America/Toronto';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

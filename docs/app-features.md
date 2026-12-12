@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 30, Part 35, Not yet 56, Website 9, Not for this app 8, 138 in all.
+Counts: Built 31, Part 35, Not yet 55, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -97,7 +97,7 @@ Counts: Built 30, Part 35, Not yet 56, Website 9, Not for this app 8, 138 in all
 | --- | --- | --- |
 | File converter (`file-converter`) | Not yet |  |
 | Base64 tools (`base64-tools`) | Built | The Base64 toolkit (plus menu, or the command Base64 toolkit): encode or decode text with the standard, URL-safe or MIME variant, padding, line length, strict decoding with the exact offset or lenient decoding that skips and counts, and UTF-8, UTF-16 LE, Latin-1 or Windows-1252 text. Import from a file or the clipboard; copy, save, copy as a data: URL or as a JSON record; check the round trip by SHA-256. A dropped file is streamed beside itself in pieces, with pause, cancel and undo, and never replaces a file. A history lists each step, with undo. Nothing leaves the computer. |
-| Type generator and JSON editor (`quicktype-studio`) | Not yet |  |
+| Type generator and JSON editor (`quicktype-studio`) | Built | The tab menu's Type generator and JSON editor (or the palette): a JSON document edited as a tree (expand, collapse, edit in place, add a key, duplicate, delete, keyboard arrows), as text with the line and column of any error, split, or as a table of a list of objects with cells edited in place. A JSONPath filter, a shape lock that flags and can undo any change of type, a type picker for the selected value, and unlimited undo and redo with a history to jump back to. Types are generated as you type in TypeScript, Python, Rust, C#, Go, Kotlin, Swift, Java, JSON Schema and GraphQL, from the whole document or the selected node, with or without serializers, and every option has its own control with its default. JSON Schema, TypeScript or GraphQL can be the source instead. Copy or save the code. Nothing leaves the computer. |
 | Virtual disk manager (`virtual-disk-manager`) | Not yet |  |
 | Packing on a hosted machine (`remote-quick-pack`) | Not yet |  |
 | Throwaway test machines (`test-vm-manager`) | Not yet |  |

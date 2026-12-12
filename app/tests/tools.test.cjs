@@ -127,7 +127,7 @@ test('the window wiring: workspace, scripts, menu, preload and no page code from
   assert.match(html, /<section id="ws-tools" class="g-ws" role="tabpanel" aria-label="Tools" hidden><\/section>/);
   assert.ok(html.indexOf('lib/base64.js') < html.indexOf('"tools.js"'));
   const shell = ui('shell.js');
-  assert.match(shell, /'help', 'tools'\]/);
+  assert.match(shell, /'help', 'tools'[,\]]/);
   assert.match(shell, /label: 'Base64 toolkit', icon: 'code', run: \(\) => showWorkspace\('tools'\)/);
   const js = ui('tools.js');
   assert.match(js, /const Kit = window\.Kit;/);

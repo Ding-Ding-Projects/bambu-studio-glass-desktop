@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('bsg', {
     b64Cancel: (id) => ipcRenderer.invoke('tools:b64-cancel', id),
     b64Undo: (p) => ipcRenderer.invoke('tools:b64-undo', p),
     b64Save: (data, name) => ipcRenderer.invoke('tools:b64-save', data, name),
+    textOpen: () => ipcRenderer.invoke('tools:text-open'),
+    textSave: (text, name) => ipcRenderer.invoke('tools:b64-save', { text: String(text) }, name),
     onB64Progress: (fn) => ipcRenderer.on('tools:b64-progress', (_e, p) => fn(p)),
   },
   help: {
