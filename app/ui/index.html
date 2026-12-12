@@ -20,6 +20,7 @@
     </button>
     <span class="g-spacer"></span>
     <button class="g-ibtn" id="btn-a11y" type="button" aria-label="Accessibility" title="Accessibility"><span data-icon="a11y"></span></button>
+    <button class="g-ibtn" id="btn-problems" type="button" aria-label="Problems, none open" aria-pressed="false" title="Problems"><span data-icon="shield"></span><span class="g-badge" id="problem-count" hidden>0</span></button>
     <button class="g-ibtn" id="btn-notices" type="button" aria-label="Notifications" title="Notifications"><span data-icon="bell"></span><span class="g-badge" id="notice-count" hidden>0</span></button>
     <button class="g-ibtn g-gear" id="btn-settings" type="button" aria-label="Preferences" title="Preferences"><span data-icon="gear"></span></button>
     <div class="g-winctl">
@@ -76,9 +77,9 @@
             <div id="object-empty" class="g-cap">Open or drop an STL or OBJ file.</div>
             <div id="object-info" hidden>
               <div class="g-row"><b id="obj-name">Model</b></div>
-              <div class="g-row">Size<span class="g-mono" id="obj-size"></span></div>
-              <div class="g-row">Volume<span class="g-mono" id="obj-volume"></span></div>
-              <div class="g-row">Triangles<span class="g-mono" id="obj-tris"></span></div>
+              <div class="g-row">Size<span class="g-num" id="obj-size"></span></div>
+              <div class="g-row">Volume<span class="g-num" id="obj-volume"></span></div>
+              <div class="g-row">Triangles<span class="g-num" id="obj-tris"></span></div>
             </div>
           </div>
         </aside>
@@ -182,6 +183,7 @@
       </section>
 
       <section id="ws-preferences" class="g-ws" role="tabpanel" aria-label="Preferences" hidden></section>
+      <section id="ws-problems" class="g-ws" role="tabpanel" aria-label="Problems" hidden></section>
     </main>
   </div>
 
@@ -206,10 +208,12 @@
   <script src="lib/prefs.js"></script>
   <script src="lib/recents.js"></script>
   <script src="lib/firststart.js"></script>
+  <script src="lib/problems.js"></script>
   <script src="kit.js"></script>
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
   <script src="shell.js"></script>
+  <script src="problems.js"></script>
   <script src="app.js"></script>
   <script src="device.js"></script>
   <script src="cloud.js"></script>

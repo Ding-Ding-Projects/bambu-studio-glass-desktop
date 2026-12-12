@@ -37,6 +37,11 @@
 .g-seg button { padding: 0 4px; }
 .g-row > .g-field { width: 132px; text-align: right; }
 .g-side .g-row > .g-combo { width: 190px; }
+/* The printer choices are long, so each one sits under its label and gets the full width of the card. */
+#card-printer .g-row { flex-direction: column; align-items: stretch; gap: 4px; min-height: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+#object-info .g-row { min-height: 28px; }
+#card-printer .g-row > .g-combo { width: auto; }
+.g-num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
 
 /* ---------- Stages ---------- */
 .g-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -119,6 +124,44 @@
 .g-palette-box .g-opts { max-height: 380px; }
 .g-palette-box .g-dialog-actions { display: none; }
 
+/* ---------- Problems ---------- */
+.g-prob-page { flex: 1; min-width: 0; display: flex; gap: 10px; }
+.g-prob-main { flex: 1; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px 4px 12px; }
+.g-prob-side { width: 340px; flex: none; }
+.g-prob-list { display: flex; flex-direction: column; gap: 10px; }
+.g-prob { border-left: 4px solid var(--edge); cursor: default; }
+.g-prob.is-blocking { border-left-color: var(--danger); }
+.g-prob.is-needs { border-left-color: var(--warn); }
+.g-prob.is-info { border-left-color: var(--acc); }
+.g-prob[aria-current=true] { border-color: var(--acc); box-shadow: var(--shadow), 0 0 0 1px var(--acc); }
+.g-prob-head { display: flex; align-items: flex-start; gap: 12px; }
+.g-prob-ic { width: 42px; height: 42px; border-radius: 14px; flex: none; display: grid; place-items: center; background: var(--field); color: var(--acc); }
+.g-prob-ic.is-danger { color: var(--danger); } .g-prob-ic.is-warn { color: var(--warn); }
+.g-prob-title { flex: 1; min-width: 0; }
+.g-prob-title h2 { font-size: 17px; }
+.g-prob-title p { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.g-prob-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.g-prob-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.g-prob-part { padding: 10px 12px; border-radius: 16px; background: var(--field); border: 1px solid var(--edge); }
+.g-prob-part h3 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.g-prob-part p { font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.g-prob-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.g-prob-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.g-prob-code { font-size: 12px; color: var(--muted); padding: 4px 8px; border-radius: 8px; background: var(--field); border: 1px solid var(--edge); user-select: all; }
+.g-prob-focus { display: flex; flex-direction: column; gap: 2px; }
+.g-prob-focus .g-hrow { min-height: 32px; }
+.g-prob-focus .g-hrow span:first-child { width: 86px; flex: none; }
+.g-prob-logcard { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.g-prob-log { display: flex; flex-direction: column; gap: 2px; max-height: 340px; overflow: auto; }
+.g-prob-line { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.4; padding: 4px 6px; border-radius: 8px; }
+.g-prob-line time { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
+.g-prob-line span { overflow-wrap: anywhere; }
+.g-prob-line.is-danger span { color: var(--danger); } .g-prob-line.is-warn span { color: var(--warn); }
+.g-alarm .g-prob-part { margin-top: 10px; }
+.g-ibtn.is-alert { color: var(--danger); }
+.bsg-anim .g-ibtn.is-alert { animation: g-nudge 1.6s ease-in-out infinite; }
+@keyframes g-nudge { 0%, 100% { transform: none } 50% { transform: scale(1.14) } }
+
 /* ---------- Density and narrow windows ---------- */
 body[data-density=compact] .g-card { padding: 10px; border-radius: 18px; }
 body[data-density=compact] .g-row { min-height: 40px; }
@@ -128,6 +171,8 @@ body[data-density=compact] .g-plist button, body[data-density=compact] .g-opt { 
   .g-side { width: 300px; }
   .g-palette .g-kbd, .g-appname { display: none; }
   .g-home-cols { grid-template-columns: 1fr; }
+  .g-prob-parts { grid-template-columns: 1fr; }
+  .g-prob-side { width: 280px; }
   .g-pcats { width: 220px; }
 }
 body:not(.is-ready) .g-main { visibility: hidden; }

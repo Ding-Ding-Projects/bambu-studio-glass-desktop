@@ -41,14 +41,14 @@
 
   // ---------- Views ----------
   let viewer = null, preview = null;
-  const no3d = (why) => {
+  const no3d = (why, lost = false) => {
     $('ws-prepare').classList.add('no-3d');
     $('scene').hidden = true;
     $('drop-hint').lastElementChild.textContent = 'The 3D view could not start on this computer. Slicing and the layer preview still work.';
-    if (why) toast(why, { error: true, ms: 10000 });
+    ui.problems.report('view-3d', { error: why, lost });
   };
   try { viewer = new window.PlateViewer($('scene')); } catch (err) { no3d(err.message); }
-  $('scene').addEventListener('webglcontextlost', () => no3d('The 3D view stopped. Restart the app to bring it back.'));
+  $('scene').addEventListener('webglcontextlost', () => no3d('The 3D view stopped while the app was running', true));
   preview = new window.LayerPreview($('layers'));
   $('btn-reset-view').addEventListener('click', () => viewer && viewer.resetView());
   $('btn-top-view').addEventListener('click', () => viewer && viewer.topView());
@@ -75,7 +75,8 @@
     setBusy(true, 'Reading model');
     try {
       const res = await api.modelInfo(p, { bed: Number($('opt-bed').value) });
-      if (!res.ok) { toast(res.error, { error: true }); return false; }
+      if (!res.ok) { ui.problems.report('file-unreadable', { key: 'model', name: baseName(p), error: res.error, fileKind: 'model' }); return false; }
+      ui.problems.resolve('file-unreadable', 'model');
       state.modelPath = p;
       $('project-name').textContent = baseName(p);
       $('object-empty').hidden = true;
@@ -87,7 +88,8 @@
       $('ws-prepare').classList.remove('is-empty');
       viewer && viewer.setMesh(res.positions, res.indices);
       const bed = Number($('opt-bed').value);
-      if (res.size[0] > bed || res.size[1] > bed) toast('The model is bigger than the bed.', { error: true });
+      if (res.size[0] > bed || res.size[1] > bed) ui.problems.report('model-too-big', { name: baseName(p), x: res.size[0], y: res.size[1], bed });
+      else ui.problems.resolve('model-too-big');
       if (recent) remember(p);
       return true;
     } finally {
@@ -97,7 +99,8 @@
 
   async function loadGcode(p, { switchTo = true, recent = false } = {}) {
     const res = await api.readGcode(p);
-    if (!res.ok) { toast(res.error, { error: true }); return false; }
+    if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return false; }
+    ui.problems.resolve('file-unreadable', 'gcode');
     state.gcodePath = p;
     preview.bed = Number($('opt-bed').value);
     preview.set(res);
@@ -166,8 +169,10 @@
     setBusy(true, 'Slicing');
     try {
       const res = await api.slice(state.modelPath, options());
-      if (!res.ok) { toast(res.error, { error: true }); return; }
-      if (res.open_chains > 0) toast(`The model has holes in its surface, so ${res.open_chains} contours did not close.`, { tone: 'warn' });
+      if (!res.ok) { ui.problems.report('slice-failed', { error: res.error }); return; }
+      ui.problems.resolve('slice-failed');
+      if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
+      else ui.problems.resolve('open-contours');
       const shown = await loadGcode(res.gcode, { switchTo: ui.prefs().previewAfterSlice });
       if (shown) { Kit.celebrate(); if (!ui.prefs().previewAfterSlice) toast('Sliced. Open Preview to see the layers.'); }
     } finally {
@@ -234,6 +239,6 @@
     $('engine-version').textContent = v.ok ? `Engine ${v.version}` : 'Engine not found';
     ui.engine = v;
     document.dispatchEvent(new CustomEvent('bsg:engine'));
-    if (!v.ok) toast(v.error, { error: true, ms: 12000 });
+    if (!v.ok) ui.problems.report('engine-missing', { error: v.error });
   });
 })();

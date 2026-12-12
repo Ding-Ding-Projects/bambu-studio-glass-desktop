@@ -25,7 +25,8 @@ module.exports = {
     { name: 'first-start-ready', run: click('#fs-next') },
     { run: click('#fs-next'), wait: 7000 },
     { name: 'home-empty', run: go('home') },
-    { name: 'plugin-terms', run: `window.bsgUi.cloud.showTerms();`, after: click('#terms-decline') },
+    { name: 'problems-empty', run: click('#btn-problems') },
+    { name: 'plugin-terms', run: go('home') + `window.bsgUi.cloud.showTerms();`, after: click('#terms-decline') },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
@@ -48,5 +49,9 @@ module.exports = {
     { name: 'preview-light', run: go('preview') },
     { run: pref('accent', 'violet'), wait: 300 },
     { name: 'preferences-light-violet', run: go('preferences', { category: 'appearance' }) },
+    // The stand-in printer now reports that its print failed, which raises the full-screen alarm.
+    { run: pref('theme', 'dark') + pref('accent', 'green') + go('device'), wait: 500 },
+    { printer: { gcode_state: 'FAILED', print_error: 50364419 }, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1800 },
+    { name: 'problem-printer-fault', after: `[...document.querySelectorAll('.g-alarm button')].find((b) => b.textContent.trim() === 'Not now').click();` },
   ],
 };

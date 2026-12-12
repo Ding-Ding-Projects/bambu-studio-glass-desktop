@@ -68,7 +68,7 @@
     const a = $('btn-cloud').dataset.action;
     if (a === 'terms') showTerms(true);
     else if (a === 'download') await api.downloadNow();
-    else if (a === 'signin') { const r = await api.signIn(); if (!r.ok) ui.toast(r.error, { error: true }); }
+    else if (a === 'signin') { const r = await api.signIn(); if (!r.ok) ui.problems.report('signin-failed', { error: r.error }); else ui.problems.resolve('signin-failed'); }
     else if (a === 'signout') { st.account = await api.signOut(); render(); }
   });
 
@@ -78,9 +78,10 @@
     render();
     // Non-blocking notices only; nothing here waits for a click.
     if (p.state === 'ready' && p.justInstalled && (!was || was.state !== 'ready')) ui.toast(`Bambu network plug-in ${p.version} installed.`);
-    if (p.state === 'error' && (!was || was.state !== 'error')) ui.toast(`Bambu network plug-in: ${p.error}`, { error: true, ms: 9000 });
+    if (p.state === 'ready') ui.problems.resolve('plugin-failed');
+    if (p.state === 'error' && (!was || was.state !== 'error')) ui.problems.report('plugin-failed', { error: p.error });
   });
-  api.onAccount((a) => { if (st) st.account = a; render(); });
+  api.onAccount((a) => { if (st) st.account = a; if (a && a.signedIn) ui.problems.resolve('signin-failed'); render(); });
   api.onError((m) => ui.toast(m, { error: true }));
 
   // Shared with Preferences and Home.

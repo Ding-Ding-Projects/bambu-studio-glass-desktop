@@ -30,7 +30,11 @@ Done in this round:
   with a regex builder, right-click menu, two-key confirmation, dark and light themes.
   First start in six steps (region, terms the person ticks, printers owned, plug-in or own
   network only); nothing is saved before the last step. npm run shots in app/ retakes
-  docs/screenshots from the running app. Not built: Problems screen, Project screen.
+  docs/screenshots from the running app. Problems screen (title-bar button with a count): each
+  open problem says what happened, what was kept and how to recover, with a code and a session
+  event log; blocking ones open as a full-screen alarm; damaged settings are restored from the
+  backup or reset with two keys. Pictures of it come from tools/screenshots/plan-damaged.cjs
+  (set BSG_SHOTS_PLAN). Not built: Project screen, Ink runout problems.
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
   Home, Screens, Roadmap, Move map, Docs, Download, Settings and a not-found page from the

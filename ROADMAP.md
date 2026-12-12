@@ -47,7 +47,9 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Two-key confirmation for removing a printer, stopping a print and resetting settings
 - [x] Dark and light themes, four accent colours, glass strength, reduced motion, interface size, compact lists
 - [x] First start in six steps: welcome, region, the app's terms (the box is ticked only by the person), printers owned, plug-in or own network only, summary. Nothing is saved before the last step (`app/tests/firststart.test.cjs`)
-- [ ] Problems screen and the damaged-settings alarm (today a notice at start says the settings could not be read and offers the backup or the defaults; the screen and the alarm are drawn, not built)
+- [x] Problems screen and the damaged-settings alarm: every open problem says what happened, what was kept and how to recover; a blocking one opens as a full-screen alarm; a damaged settings file is restored from the backup or reset with two keys (`app/tests/problems.test.cjs`, pictures `problems.png`, `damaged-settings.png`, `problem-reset.png`, `problem-printer-fault.png`)
+- [ ] Problems seen in the running app for a lost printer, a failed send, a failed slice, a missing engine, a failed plug-in download and a failed sign-in (reported by the code and covered by the catalogue tests; only damaged settings, a refused access code, an unreadable file and a printer fault were walked through in the app)
+- [ ] Ink runout and other Ink Dispenser problems on the Problems screen (drawn on the `Problems` board, not built: the app does not read those reports yet)
 - [ ] Project screen for `.3mf` files (drawn, not built)
 - [x] First-start terms dialog
 - [x] Fresh screenshots of Prepare and Preview for the README (`npm run shots` retakes every picture in `docs/screenshots` from the running app)

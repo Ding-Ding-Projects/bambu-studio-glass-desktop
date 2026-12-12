@@ -215,6 +215,7 @@
     const refresh = () => {
       const o = select.options[select.selectedIndex];
       text.textContent = o ? o.textContent : '';
+      btn.title = o ? o.textContent : '';   // the full choice, in case the button is too narrow for it
       btn.disabled = select.disabled;
     };
     // Code elsewhere sets select.value directly, so keep the button text in step.
@@ -332,7 +333,7 @@
     ] });
   }
 
-  function alarm({ title, body, actions }) { return dialog({ title, body, actions, alarm: true, dismissValue: null }); }
+  function alarm({ title, body, actions, wide = false }) { return dialog({ title, body, actions, alarm: true, wide, dismissValue: null }); }
 
   // ---------- Celebration: confetti and a burst ring, only when motion is on ----------
   function celebrate(x = window.innerWidth / 2, y = window.innerHeight / 2) {

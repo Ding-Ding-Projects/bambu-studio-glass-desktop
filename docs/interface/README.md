@@ -12,12 +12,13 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Device:** printers on your network, with a search, and your Bambu account.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
+- **Problems:** everything that went wrong and is still open, described below.
 
-Not built yet: the Problems screen and the Project screen. The stages are in [the move map](../move-map.md).
+Not built yet: the Project screen. The stages are in [the move map](../move-map.md).
 
 ## The window
 
-- A glass title bar with the project name, the command search, accessibility, notices, Preferences and the window buttons. The workspaces are in a rail on the left.
+- A glass title bar with the project name, the command search, accessibility, Problems, notices, Preferences and the window buttons. The workspaces are in a rail on the left.
 - **Command search** (`Ctrl+Shift+F`): type to filter every command and setting category, press Enter to run it. `Ctrl+,` opens Preferences.
 - **Notices:** every toast is kept in the list behind the bell for the session.
 - **Themes:** dark, light or the same as the system; four accent colours; glass strength; full or reduced motion; interface size from 90% to 150%; compact lists.
@@ -45,17 +46,34 @@ A new profile opens on six steps: a welcome, the region, the app's own terms, th
 - **Terms:** setup cannot go on until you tick "I have read these terms and I accept them". The app never ticks that box, and opening first start again never carries the tick over.
 - **Printers:** pick every model you own, or none. The first one with a known plate sets the bed size in Prepare, and Preferences shows that setting as "Chosen by you during first start".
 - **Network:** "Install the network plug-in" or "Your network only, no plug-in". Nothing is downloaded during setup. If you pick the plug-in, Bambu Lab's terms are shown when setup ends, with the focus on "Not now, local only", and the download starts only after you agree there.
-- A settings file that cannot be read is not treated as a new profile: the notice about it comes first.
+- A settings file that cannot be read is not treated as a new profile: the alarm about it comes first.
 
 ![First start, the network step](../screenshots/first-start-network.png)
 
+## Problems
+
+The shield button in the title bar opens the Problems screen and shows how many problems are open. Each problem is a card with three parts: what happened, what was kept, and how to recover, followed by its actions and a code such as `BSG-SET-01`.
+
+![The Problems screen](../screenshots/problems.png)
+
+- **Severity:** Blocking, Needs you or Information. The list shows the most serious first, with a search and a filter by severity.
+- **Alarm:** a blocking problem opens as a full-screen alarm, with the safe action first and the destructive one last. "Not now" closes the alarm and leaves the problem open; "Show full-screen alarm" brings it back.
+- **Damaged settings:** "Restore settings from the backup" when a backup exists, or "Discard and reset", which takes two keys. The unreadable file is never deleted.
+- **Printer fault:** a print that stops with a fault raises an alarm with the job, the percentage and the printer's fault code.
+- **Where problems come from:** a file that cannot be opened, a model larger than the bed, a failed slice, open contours, a missing engine, a 3D view that cannot start, a printer that refuses the connection, goes offline or reports a fault, a failed send, a failed plug-in download and a failed sign-in.
+- **In focus and the event log:** the side panel shows the chosen problem with "Copy report", and a searchable log of this session. The log is not saved.
+
+![The alarm for a print that stopped with a fault](../screenshots/problem-printer-fault.png)
+
+Not built: Ink runout and other Ink Dispenser problems, which the app does not read yet.
+
 ## Settings on disk
 
-Settings are saved in `prefs.json` in the app's data folder (shown under Preferences, Developer). Each save is written to a temporary file and renamed, and the copy from before the change is kept as `prefs.json.bak`; "Restore settings from the backup" brings it back. A file that cannot be read is set aside as `prefs.damaged.json` and the defaults are used. A notice at start says so and offers the backup, or the defaults when there is no backup. Recent files are in `recents.json`; the page can only ask to reopen a path that is already in that list.
+Settings are saved in `prefs.json` in the app's data folder (shown under Preferences, Developer). Each save is written to a temporary file and renamed, and the copy from before the change is kept as `prefs.json.bak`; "Restore settings from the backup" brings it back. A file that cannot be read is set aside as `prefs.damaged.json` and the defaults are used. An alarm at start says so and offers the backup when there is one, or a reset; the problem stays open on the Problems screen until one of the two is chosen. Recent files are in `recents.json`; the page can only ask to reopen a path that is already in that list.
 
 ## Pictures
 
-`npm run shots` in `app/` starts the real app with a throwaway profile, a sample model and a stand-in printer, walks through the screens in `tools/screenshots/plan.cjs` and saves a picture of each one to `docs/screenshots/`. On Linux without a display, run it under `xvfb-run -a` with `--no-sandbox`.
+`npm run shots` in `app/` starts the real app with a throwaway profile, a sample model and a stand-in printer, walks through the screens in `tools/screenshots/plan.cjs` and saves a picture of each one to `docs/screenshots/`. Set `BSG_SHOTS_PLAN=plan-damaged.cjs` for the pictures of the Problems screen and the damaged-settings alarm, which start from a settings file that cannot be read. The runner prints `pictures done: N` when every picture is saved; with software drawing the window can still crash while closing after that line. On Linux without a display, run it under `xvfb-run -a` with `--no-sandbox`.
 
 ## Safety
 

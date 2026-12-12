@@ -28,11 +28,12 @@ app.commandLine.appendSwitch('password-store', 'basic');
 app.setAppPath(appDir);
 
 // A stand-in printer on this machine, so the Device screen has a live print to show.
-process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: {
+const printerReport = {
   gcode_state: 'RUNNING', mc_percent: 42, mc_remaining_time: 73, layer_num: 189, total_layer_num: 450,
   nozzle_temper: 219.6, nozzle_target_temper: 220, bed_temper: 54.8, bed_target_temper: 55, chamber_temper: 31,
   subtask_name: 'Twisted vase', wifi_signal: '-48dBm', spd_lvl: 2, lights_report: [{ node: 'chamber_light', mode: 'on' }],
-} });
+};
+process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: printerReport });
 const fake = require(path.join(appDir, 'tests', 'fake-printer.cjs'));
 const broker = fake.fakeBroker();
 broker.server.on('error', (e) => console.error(`stand-in printer: ${e.message}`));
@@ -40,6 +41,9 @@ broker.server.listen(8883, '127.0.0.1');
 
 // File dialogs cannot be clicked here, so the next one answers with the file a step names.
 const files = { model: sampleStl(path.join(profile, 'Twisted vase.stl')) };
+// A file that is not a model, to show what the app says when one cannot be read.
+files.broken = path.join(profile, 'Bracket v2.stl');
+fs.writeFileSync(files.broken, 'this is not a model\n');
 let nextPick = null;
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 
@@ -57,6 +61,8 @@ app.on('browser-window-created', (_e, win) => {
       await sleep(1200);
       for (const step of plan.steps) {
         nextPick = step.pick ? files[step.pick] : null;
+        // A step can change what the stand-in printer reports from then on, such as a print that fails.
+        if (step.printer) process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: { ...printerReport, ...step.printer } });
         if (step.run) await run(step.run);
         await sleep(step.wait ?? 1100);
         if (step.name && (!only.length || only.includes(step.name))) {
@@ -70,9 +76,11 @@ app.on('browser-window-created', (_e, win) => {
         if (step.after) { await run(step.after); await sleep(300); }
       }
       broker.server.close();
+      // Every picture is on disk at this point. Under software drawing on Linux the shutdown of the
+      // 3D drawing can trap after this line, so the line below is the sign that the run worked.
+      console.log(`pictures done: ${plan.steps.filter((x) => x.name && (!only.length || only.includes(x.name))).length}`);
       win.destroy();
       await sleep(300);
-      // A plain exit: the pictures are saved, and a full shutdown of the software 3D drawing can trap.
       process.exit(0);
     } catch (e) {
       console.error(e);

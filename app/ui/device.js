@@ -10,6 +10,12 @@
   let printers = [];
   let selected = null;
   const connected = new Set();
+  const leaving = new Set();      // printers the person is disconnecting on purpose
+  const lastState = new Map();    // the last state each printer reported, to spot a print that fails
+  const ACTIVE = ['RUNNING', 'PREPARE', 'PAUSE'];
+  const baseName = (p) => String(p).split(/[\\/]/).pop();
+  const byId = (id) => printers.find((x) => x.id === id) || {};
+  function clearProblems(id) { for (const k of ['printer-connect', 'printer-lost', 'printer-fault', 'send-failed']) ui.problems.resolve(k, id); }
 
   const STATE_TEXT = { OFFLINE: 'Offline', IDLE: 'Idle', PREPARE: 'Preparing', RUNNING: 'Printing', PAUSE: 'Paused', FINISH: 'Finished', FAILED: 'Failed', SLICING: 'Slicing' };
   const text = (s) => STATE_TEXT[s] || s || 'Unknown';
@@ -86,11 +92,17 @@
 
   $('d-connect').addEventListener('click', async () => {
     const id = selected; if (!id) return;
-    if (connected.has(id)) { await api.disconnect(id); connected.delete(id); renderList(); renderDetail(); changed(); return; }
+    if (connected.has(id)) {
+      leaving.add(id);
+      await api.disconnect(id);
+      connected.delete(id); leaving.delete(id); lastState.delete(id);
+      renderList(); renderDetail(); changed(); return;
+    }
     $('d-connect').disabled = true; $('d-state').textContent = 'Connecting';
     const r = await api.connect(id);
     $('d-connect').disabled = false;
-    if (!r.ok) { ui.toast(r.error, { error: true, ms: 9000 }); renderDetail(); return; }
+    if (!r.ok) { ui.problems.report('printer-connect', { key: id, printerId: id, name: byId(id).name, host: byId(id).host, error: r.error }); renderDetail(); return; }
+    ui.problems.resolve('printer-connect', id); ui.problems.resolve('printer-lost', id);
     connected.add(id); renderList(); renderDetail(); changed();
   });
 
@@ -98,7 +110,9 @@
     const p = printers.find((x) => x.id === selected); if (!p) return;
     const yes = await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', word: 'REMOVE', confirmLabel: 'Remove printer' });
     if (!yes) return;
-    await api.remove(p.id); connected.delete(p.id); selected = null; await refresh();
+    leaving.add(p.id);
+    await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id);
+    selected = null; await refresh();
     ui.toast(`${p.name} removed.`);
   });
 
@@ -118,9 +132,11 @@
     }
     const start = $('d-start').checked;
     $('d-upload').textContent = 'Uploading';
-    const r = await api.send(selected, path, { start });
+    const id = selected;
+    const r = await api.send(id, path, { start });
     $('d-upload').textContent = r.ok ? `${r.name} uploaded${start ? ' and started' : ''}.` : '';
-    if (!r.ok) ui.toast(r.error, { error: true, ms: 9000 });
+    if (!r.ok) ui.problems.report('send-failed', { key: id, printerId: id, name: byId(id).name, file: baseName(path), error: r.error });
+    else ui.problems.resolve('send-failed', id);
   }
   $('d-send-plate').addEventListener('click', () => send(ui.gcodePath(), { experimental: true }));
   $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) send(p, { experimental: false }); });
@@ -128,7 +144,18 @@
   api.onStatus(({ id, status }) => {
     const p = printers.find((x) => x.id === id); if (!p) return;
     p.status = status;
-    if (status.state === 'OFFLINE') connected.delete(id);
+    const before = lastState.get(id);
+    lastState.set(id, status.state);
+    if (status.state === 'OFFLINE') {
+      // A printer that drops off by itself is a problem; one the person disconnected is not.
+      if (connected.has(id) && !leaving.has(id)) ui.problems.report('printer-lost', { key: id, printerId: id, name: p.name });
+      connected.delete(id);
+    } else if (status.state === 'FAILED') {
+      // Only a print that was seen running and then failed raises the alarm, not an old failure the printer still shows.
+      if (ACTIVE.includes(before)) ui.problems.report('printer-fault', { key: id, printerId: id, name: p.name, job: status.job, percent: status.percent, fault: status.error });
+    } else if (before === 'FAILED') {
+      ui.problems.resolve('printer-fault', id);
+    }
     if (id === selected) renderDetail();
     renderList(); changed();
   });
@@ -140,7 +167,7 @@
   ui.printers = () => ({ list: printers, connected: [...connected] });
   ui.selectPrinter = (id) => { selected = id; renderList(); renderDetail(); };
   ui.forgetPrinters = async () => {
-    for (const p of [...printers]) { await api.remove(p.id); connected.delete(p.id); }
+    for (const p of [...printers]) { leaving.add(p.id); await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id); }
     selected = null;
     await refresh();
   };

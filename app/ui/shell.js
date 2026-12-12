@@ -50,7 +50,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device'];
-  const ALL = [...RAIL, 'preferences'];
+  const ALL = [...RAIL, 'preferences', 'problems'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {
@@ -64,6 +64,7 @@
       $(`ws-${key}`).hidden = !on;
     }
     $('btn-settings').setAttribute('aria-pressed', String(name === 'preferences'));
+    $('btn-problems').setAttribute('aria-pressed', String(name === 'problems'));
     if (name === 'preview') document.body.dataset.scheme = 'preview'; else delete document.body.dataset.scheme;
     for (const fn of showHooks[name] || []) fn(detail);
     if (prefs.startOn === 'last' && RAIL.includes(name) && prefs.lastWorkspace !== name) api.prefs.set('lastWorkspace', name).then(take);
@@ -144,9 +145,10 @@
   });
   $('btn-notices').addEventListener('click', () => {
     unseen = 0; $('notice-count').hidden = true;
-    const items = notices.length
+    const open = ui.problems ? ui.problems.counts().all : 0;
+    const items = [{ label: open ? `Open Problems, ${open} open` : 'Open Problems', run: () => ui.problems.open(null) }, { sep: true }].concat(notices.length
       ? notices.map((n) => ({ label: `${clock(n.at)}  ${n.text}`, danger: n.tone === 'danger' }))
-      : [{ label: 'No notices yet.', disabled: true }];
+      : [{ label: 'No notices yet.', disabled: true }]);
     popAt($('btn-notices'), 'notices', items);
   });
 
@@ -193,22 +195,10 @@
     const start = prefs.startOn === 'last' ? prefs.lastWorkspace : prefs.startOn;
     showWorkspace(RAIL.includes(start) ? start : 'home');
     document.body.classList.add('is-ready');
-    if (prefState.damaged) damagedNotice();
     return prefs;
   });
 
-  // The saved settings could not be read: say so, and offer the way back that exists.
-  function damagedNotice() {
-    const text = 'The saved settings could not be read, so the defaults are in use. The unreadable file was kept beside them.';
-    if (prefState.hasBackup) {
-      Kit.toast(text, { tone: 'warn', ms: 0, action: { label: 'Restore the backup', run: async () => {
-        const r = take(await api.prefs.restoreBackup());
-        Kit.toast(r && r.ok ? 'Settings restored from the backup.' : (r && r.error) || 'The backup could not be read.', { error: !(r && r.ok) });
-      } } });
-    } else {
-      Kit.toast(text, { tone: 'warn', ms: 0, action: { label: 'Keep the defaults', run: async () => { take(await api.prefs.acknowledgeDamage()); } } });
-    }
-  }
+  // A settings file that could not be read is reported by problems.js, as a blocking problem.
 
   Kit.enhance(document);
 })();
