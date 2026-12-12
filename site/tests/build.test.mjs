@@ -503,3 +503,10 @@ test('no page stays blank when a script fails or never arrives', async () => {
   assert.doesNotMatch(js, /(dark|calm)\.addEventListener/);
   assert.match(js, /ready: true/);
 });
+
+test('phones get drifting glows with no huge blur filter', async () => {
+  const css = await readFile(join(out, 'site.css'), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width:760px),(pointer:coarse){'));
+  assert.match(phone, /\.aurora span\{filter:none!important;will-change:transform\}/);
+  assert.match(phone, /@keyframes rise\{from\{opacity:0;transform:translateY\(28px\) scale\(\.96\)\}\}/);
+});

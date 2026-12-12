@@ -713,3 +713,15 @@ html[data-motion=full] .tk-stripes{animation:tk-slide calc(1.6s - var(--p)*1.3s)
 html[data-motion=full] .twokey.is-hot{animation:tk-quiver calc(.24s - var(--p)*.12s) linear infinite}
 html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
 @media (max-width:400px){.tk-slide .tk-lock{display:none}.tk-slide{gap:.5rem;padding:.625rem}}
+
+/* ---------- phones: same look, lighter on the graphics chip.
+   Huge blurred, moving shapes can make a phone browser drop the page, so phones get soft
+   gradient glows that still drift, and entrance motion without a blur filter. */
+@media (max-width:760px),(pointer:coarse){
+  .aurora span{filter:none!important;will-change:transform}
+  .aurora .o1{background:radial-gradient(closest-side,var(--orb1),transparent)}
+  .aurora .o2{background:radial-gradient(closest-side,var(--orb2),transparent)}
+  .aurora .o3{background:radial-gradient(closest-side,var(--orb3),transparent)}
+  @keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96)}}
+  @keyframes dialog{0%{opacity:0;transform:translateY(70px) scale(.82)}60%{opacity:1;transform:translateY(-8px) scale(1.02)}100%{transform:none}}
+}
