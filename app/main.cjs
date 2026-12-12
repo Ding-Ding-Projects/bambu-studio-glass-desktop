@@ -19,7 +19,7 @@ const { registerShellIpc } = require('./shell-ipc.cjs');
 const { registerProjectIpc } = require('./project.cjs');
 const { registerProjectHistoryIpc } = require('./project-history.cjs');
 const { registerProjectMeshIpc } = require('./project-meshes.cjs');
-const { registerMelodyIpc } = require('./melodies.cjs');
+const { registerMelodyIpc, registerPrinterMelodyIpc } = require('./melodies.cjs');
 const { readGcodeFile } = require('./gcode-reader.cjs');
 const { watchStart } = require('./start-check.cjs');
 const { writePlate } = require('./plate.cjs');
@@ -120,6 +120,8 @@ function registerIpc() {
     return runEngine(enginePath, args);
   });
 
+  // Tunes added to a printer's start or end G-code in the Melody creator go into its slices.
+  const printerMelodies = registerPrinterMelodyIpc({ ipcMain, app });
   ipcMain.handle('model:slice', async (_e, p, options = {}) => {
     const { plate, estimate, ...opts } = options && typeof options === 'object' ? options : {};
     // An estimate (Compare to preset on Process settings) slices on this computer into a file of its own,
@@ -144,6 +146,15 @@ function registerIpc() {
     const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send(tag ? 'slicer:estimate' : 'slicer:progress', tag ? { ...m, estimate: tag } : m))
       || await runEngine(enginePath, sliceArgs(model, out, opts));
     if (res.ok) allowed.add(path.resolve(out));
+    // An estimate only compares times, so it keeps the slice as the engine wrote it.
+    if (res.ok && !tag && opts.presets && opts.presets.printer) {
+      try {
+        const placed = await printerMelodies.applyToFile(out, opts.presets.printer);
+        if (placed) res.printerMelodies = placed;
+      } catch (err) {
+        res.printerMelodies = { start: null, end: null, note: `The printer melody could not be added: ${String(err && err.message || err)}` };
+      }
+    }
     return res;
   });
 

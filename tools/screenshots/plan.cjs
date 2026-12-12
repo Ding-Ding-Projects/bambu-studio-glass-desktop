@@ -189,7 +189,9 @@ module.exports = {
     { run: fill('#mc-quick', 'g4/8 g4/8 a4/16 g4/16 c5/16 b4/30 r/10 g4/8 g4/8 a4/16 g4/16 d5/16 c5/30') + click('#mc-quick-go'), wait: 700 },
     { run: `[...document.querySelectorAll('.g-dialog button')].find((b) => b.textContent.includes('Replace steps'))?.click();`, wait: 700 },
     { name: 'melody-creator-quick', run: `document.querySelector('#mc-rows tr[data-i="5"]')?.click();` + click('#mc-voice-2'), wait: 900 },
-    { name: 'melody-creator-narrow', size: { width: 1040, height: 700 }, wait: 800 },
+    // Add to start G-code: the tune kept for the Prepare printer, named under the buttons.
+    { name: 'melody-creator-start-gcode', run: click('#mc-add-start') + `setTimeout(() => document.getElementById('mc-kept')?.scrollIntoView({ block: 'end' }), 300);`, wait: 5800 },
+    { name: 'melody-creator-narrow', size: { width: 1040, height: 700 }, wait: 800, after: click('#mc-takeout-start') },
     { size: { width: 1440, height: 900 }, wait: 400 },
     // Several objects on the plate and the first 3D tools: a second model added beside the first,
     // Move, Rotate and Scale with typed values, an object pushed past the edge, then Arrange all.

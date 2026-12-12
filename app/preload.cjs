@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('bsg', {
     draftSet: (melody) => ipcRenderer.invoke('melody:draft-set', melody),
     saveTune: (melody) => ipcRenderer.invoke('melody:save', melody),
     openTune: () => ipcRenderer.invoke('melody:open'),
+    printerGet: () => ipcRenderer.invoke('printer-melodies:get'),
+    printerSet: (printer, side, melody) => ipcRenderer.invoke('printer-melodies:set', printer, side, melody),
   },
   project: {
     pick: () => ipcRenderer.invoke('project:pick'),

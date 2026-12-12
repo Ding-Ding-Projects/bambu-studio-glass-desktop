@@ -1,6 +1,8 @@
 // Melody creator: write a tune of up to three voices that the printer plays through M1006 lines,
 // hear it on this computer, play it on an idle printer, copy its G-code, or save and open it as
-// a file the source fork's creator reads too. Rules: ui/lib/melody-model.js.
+// a file the source fork's creator reads too, or add it to the chosen printer's start or end
+// G-code so every slice for that printer plays it. Rules: ui/lib/melody-model.js and
+// ui/lib/printer-melodies.js.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function () {
   'use strict';
@@ -110,6 +112,10 @@
     printerSel,
     el('div', { class: 'g-mc-pair' }, previewBtn, btn({ id: 'mc-play-printer', dataset: { g: 'cta' } }, 'printer', 'Play on printer', 'is-filled')),
     el('div', { class: 'g-mc-trio' }, btn({ id: 'mc-copy' }, 'copy', 'Copy G-code'), btn({ id: 'mc-save' }, 'download', 'Save'), btn({ id: 'mc-open' }, 'folder', 'Open')),
+    el('div', { class: 'g-mc-pair g-mc-addgc' },
+      btn({ id: 'mc-add-start', title: 'Put the melody into the printer preset\'s start G-code (an earlier melody block is replaced)' }, 'plus', 'Add to start G-code'),
+      btn({ id: 'mc-add-end', title: 'Put the melody into the printer preset\'s end G-code (an earlier melody block is replaced)' }, 'plus', 'Add to end G-code')),
+    el('div', { class: 'g-mc-kept', id: 'mc-kept', hidden: true }),
     el('p', { class: 'g-cap g-mc-status', id: 'mc-status', role: 'status', 'aria-live': 'polite' }),
     sideLen);
 
@@ -446,17 +452,77 @@
     if (await replace(r.melody, `Opening ${r.name}`)) setStatus(`Opened ${r.name}: ${r.melody.steps.length} steps.`);
   });
 
+  // ---------- Start and end G-code ----------
+  // The fork writes the block into the printer preset's start or end G-code; here it is kept for
+  // the printer preset chosen in Prepare and put into every slice for that printer.
+  let kept = {};
+  const SIDE_WORD = { start: 'start G-code', end: 'end G-code' };
+  const prepPrinter = () => (ui.preparePanel && ui.preparePanel.state ? ui.preparePanel.state().printer || '' : '');
+  const shortPrinter = (name) => String(name).replace(/^Bambu Lab /, '');
+  function renderKept() {
+    const box = $('mc-kept');
+    const printer = prepPrinter();
+    const mine = (printer && kept[printer]) || {};
+    const sides = ['start', 'end'].filter((s) => mine[s]);
+    box.textContent = '';
+    box.hidden = !sides.length;
+    if (!sides.length) return;
+    box.append(el('p', { class: 'g-cap', id: 'mc-kept-text', text: `${shortPrinter(printer)}: ${sides.map((s) => `"${mine[s].name || 'Untitled tune'}" in the ${SIDE_WORD[s]}`).join(', ')}. Every slice for this printer plays it.` }));
+    box.append(el('div', { class: 'g-mc-keptbtns' }, ...sides.map((s) => btn({ id: `mc-takeout-${s}`, onclick: () => takeOut(s) }, 'x', `Take out of ${s}`, 'is-text'))));
+  }
+  async function loadKept() {
+    try { kept = (await api.printerGet()) || {}; } catch { kept = {}; }
+    renderKept();
+  }
+  async function addTo(side, origin) {
+    const printer = prepPrinter();
+    if (!printer) { setStatus('Choose a printer preset in Prepare first; the melody goes into that printer\'s G-code.', true); return; }
+    const p = MM.problem(tune, true);
+    if (p) { setStatus(MM.problemText(p), true); return; }
+    const r = await api.printerSet(printer, side, tune);
+    if (!r || !r.ok) { setStatus((r && r.error) || 'The melody could not be added.', true); return; }
+    kept = r.printers || kept;
+    renderKept();
+    const where = `the ${shortPrinter(printer)} ${SIDE_WORD[side]}`;
+    setStatus(r.replaced
+      ? `The melody replaced the earlier one in ${where}. Every slice for this printer plays it; slice again to hear it.`
+      : `Added to ${where} between its melody markers. Every slice for this printer plays it; slice again to hear it.`);
+    ui.toast(`Melody added to the ${SIDE_WORD[side]}.`);
+    if (origin && Kit.celebrate) {
+      const b = origin.getBoundingClientRect();
+      Kit.celebrate(b.left + b.width / 2, b.top + b.height / 2);
+    }
+  }
+  async function takeOut(side) {
+    const printer = prepPrinter();
+    if (!printer) return;
+    const r = await api.printerSet(printer, side, null);
+    if (!r || !r.ok) { setStatus((r && r.error) || 'The melody could not be taken out.', true); return; }
+    kept = r.printers || {};
+    renderKept();
+    setStatus(`The melody is out of the ${shortPrinter(printer)} ${SIDE_WORD[side]}. Slices play the usual tune again.`);
+  }
+  // The Melodies page names these tunes beside the Print start and Print finished stages.
+  ui.printerTunes = () => { const printer = prepPrinter(); return (printer && kept[printer]) || {}; };
+  $('mc-add-start').addEventListener('click', (e) => addTo('start', e.currentTarget));
+  $('mc-add-end').addEventListener('click', (e) => addTo('end', e.currentTarget));
+
   $('mc-back').addEventListener('click', () => { stopPreview(); ui.showWorkspace('prepare'); if (ui.melodies) ui.melodies.open(); });
 
   // ---------- Start ----------
-  ui.onShow('melody', () => { fillPrinters(); renderAll(); });
+  ui.onShow('melody', () => { fillPrinters(); renderAll(); loadKept(); });
   ui.melodyCreator = { open: () => ui.showWorkspace('melody') };
   ui.addCommand({ label: 'Open the Melody creator', run: () => ui.showWorkspace('melody') });
+  ui.addCommand({ label: 'Melody creator: add the melody to the start G-code', run: () => { ui.showWorkspace('melody'); addTo('start'); } });
+  ui.addCommand({ label: 'Melody creator: add the melody to the end G-code', run: () => { ui.showWorkspace('melody'); addTo('end'); } });
+  ui.addCommand({ label: 'Melody creator: take the melody out of the start G-code', run: () => { ui.showWorkspace('melody'); takeOut('start'); } });
+  ui.addCommand({ label: 'Melody creator: take the melody out of the end G-code', run: () => { ui.showWorkspace('melody'); takeOut('end'); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   ui.ready.then(async () => {
     try { const d = await api.draftGet(); if (d) tune = d; } catch { /* keep the scale */ }
     renderAll();
     fillPrinters();
+    loadKept();
   });
   renderAll();
 })();

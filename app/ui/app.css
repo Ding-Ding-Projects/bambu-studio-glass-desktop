@@ -1209,6 +1209,15 @@ body.bsg-anim .g-mel-page.is-in .g-mel-side { animation-delay: 90ms; }
 .g-mc-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .g-mc-pair .g-btn, .g-mc-trio .g-btn { justify-content: center; min-width: 0; padding-inline: 8px; }
 .g-mc-trio .g-btn { font-size: 14px; gap: 6px; }
+.g-mc-addgc { margin-top: 0; }
+.g-mc-addgc .g-btn { font-size: 13px; gap: 5px; white-space: nowrap; }
+.g-mc-addgc .g-btn > span, .g-mc-addgc .g-btn { overflow: hidden; text-overflow: ellipsis; }
+.g-mc-kept { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--edge); background: var(--sel); }
+.g-mc-kept .g-cap { margin: 0; }
+.g-mc-keptbtns { display: flex; flex-wrap: wrap; gap: 4px; }
+.g-mc-keptbtns .g-btn { min-height: 32px; height: 32px; padding: 0 10px; font-size: 12px; }
+body.bsg-anim .g-mc-kept:not([hidden]) { animation: g-mc-kept-in .42s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes g-mc-kept-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
 .g-mc-status { margin: 0; min-height: 18px; }
 .g-mc-status.is-bad { color: var(--warn); }
 .g-mc-sidelen { margin: auto 0 0; }

@@ -209,14 +209,17 @@
           const shown = rows.filter((r) => m.test(`${r.name} ${r.tune}`));
           stageNone.hidden = shown.length > 0;
           stageList.textContent = '';
+          // A tune added to the printer's start or end G-code in the Melody creator plays in place of these two.
+          const own = ui.printerTunes ? ui.printerTunes() : {};
           for (const r of shown) {
             const picked = !!draft[r.id];
+            const mine = r.id === 'start' ? own.start : r.id === 'print_finish' ? own.end : null;
             const silent = r.next === 'silent';
             const row = el('div', { class: 'g-mel-stage' + (f.stage === r.id ? ' is-focus' : '') + (r.changed ? ' is-changed' : ''), role: 'listitem' },
               el('button', { type: 'button', class: 'g-mel-stage-main', 'aria-label': `Show the tunes for ${r.name}`, onclick: () => { f.stage = r.id; stageSel.value = r.id; renderList(); renderStages(); } },
                 Kit.icon(silent ? 'mute' : 'music', 18),
                 el('span', { class: 'g-mel-stage-txt' }, el('b', { text: r.name }), ' ',
-                  el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', waiting to be kept' : ''}` }))),
+                  el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', waiting to be kept' : ''}${mine ? `. "${mine.name || 'Untitled tune'}" from the Melody creator plays in its place on this printer` : ''}` }))),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Preview the tune for ${r.name}`, disabled: silent, onclick: () => preview(r.next, () => { renderList(); renderStages(); }) }, Kit.icon(playing && playing.id === r.next ? 'stop' : 'play', 18)),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Make ${r.name} silent`, 'aria-pressed': String(silent), onclick: () => use(r.id, !silent ? 'silent' : usual(r.id) !== 'silent' ? usual(r.id) : defaultOf(r.id)) }, Kit.icon('mute', 18)),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Use the usual tune for ${r.name}`, disabled: !picked, onclick: () => { delete draft[r.id]; setStatus(`${r.name} goes back to its usual tune.`); renderAll(); } }, Kit.icon('undo', 18)));

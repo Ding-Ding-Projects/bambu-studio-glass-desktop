@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const M = require('./ui/lib/melodies.js');
 const MM = require('./ui/lib/melody-model.js');
+const PM = require('./ui/lib/printer-melodies.js');
 const { createStore } = require('./store.cjs');
 
 function createMelodyStore(file) {
@@ -80,4 +81,76 @@ function registerMelodyIpc({ ipcMain, app, dialog, getWin }) {
   return store;
 }
 
-module.exports = { createMelodyStore, createDraftStore, readImport, readMelodyFile, registerMelodyIpc };
+// ---------- Printer start and end G-code ----------
+// "Add to start G-code" and "Add to end G-code": a creator tune kept for each printer preset and
+// side, put into every slice for that printer (see ui/lib/printer-melodies.js).
+const MAX_PRINTERS = 100;
+const printerName = (v) => typeof v === 'string' && v.length > 0 && v.length <= 200 && !/[\u0000-\u001f\u007f\u2028\u2029]/.test(v);
+function cleanPrinterMelodies(raw) {
+  const out = {};
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  for (const name of Object.keys(src).slice(0, MAX_PRINTERS)) {
+    if (!printerName(name)) continue;
+    const entry = {};
+    for (const side of PM.SIDES) {
+      const m = MM.clean(src[name] && src[name][side]);
+      if (m && m.steps.length && !MM.problem(m, true)) entry[side] = m;
+    }
+    if (Object.keys(entry).length) out[name] = entry;
+  }
+  return out;
+}
+
+function createPrinterMelodyStore(file) {
+  const store = createStore(file, { defaults: () => ({ printers: {} }), sanitize: (v) => ({ printers: cleanPrinterMelodies(v && v.printers) }) });
+  const all = () => store.get().printers;
+  return {
+    file,
+    all,
+    get: (printer) => (printerName(printer) && all()[printer]) || {},
+    // melody null takes the tune out. Returns { ok, replaced } or { ok: false, error }.
+    set(printer, side, melody) {
+      if (!printerName(printer)) return { ok: false, error: 'Choose a printer in Prepare first.' };
+      if (!PM.SIDES.includes(side)) return { ok: false, error: 'Only the start and end G-code take a melody.' };
+      const printers = all();
+      if (!printers[printer] && melody != null && Object.keys(printers).length >= MAX_PRINTERS) return { ok: false, error: 'Too many printers keep a melody already.' };
+      const entry = { ...(printers[printer] || {}) };
+      const replaced = !!entry[side];
+      if (melody == null) delete entry[side];
+      else {
+        const m = MM.clean(melody);
+        const p = m ? MM.problem(m, true) : 'empty';
+        if (!m || p || !m.steps.length) return { ok: false, error: m && p ? MM.problemText(p) : 'This tune cannot go into the G-code.' };
+        entry[side] = m;
+      }
+      if (Object.keys(entry).length) printers[printer] = entry; else delete printers[printer];
+      store.set('printers', printers);
+      return { ok: true, replaced, printers: all() };
+    },
+  };
+}
+
+// Puts the printer's kept tunes into a sliced G-code file. Leaves the file as it is when the
+// printer keeps none. Returns { start, end } saying how each went in, or null.
+async function applyPrinterMelodies(file, printer, store) {
+  const kept = store.get(printer);
+  const blocks = { start: kept.start ? MM.toGcode(kept.start) : '', end: kept.end ? MM.toGcode(kept.end) : '' };
+  if (!blocks.start && !blocks.end) return null;
+  const text = await fs.promises.readFile(file, 'utf8');
+  const r = PM.apply(text, blocks);
+  if (r.skipped) return { start: null, end: null, note: r.skipped };
+  await fs.promises.writeFile(file, r.text);
+  return { start: r.start, end: r.end };
+}
+
+function registerPrinterMelodyIpc({ ipcMain, app }) {
+  const store = createPrinterMelodyStore(path.join(app.getPath('userData'), 'printer-melodies.json'));
+  ipcMain.handle('printer-melodies:get', () => store.all());
+  ipcMain.handle('printer-melodies:set', (_e, printer, side, melody) => store.set(printer, side, melody));
+  return { store, applyToFile: (file, printer) => applyPrinterMelodies(file, printer, store) };
+}
+
+module.exports = {
+  createMelodyStore, createDraftStore, readImport, readMelodyFile, registerMelodyIpc,
+  cleanPrinterMelodies, createPrinterMelodyStore, applyPrinterMelodies, registerPrinterMelodyIpc,
+};
