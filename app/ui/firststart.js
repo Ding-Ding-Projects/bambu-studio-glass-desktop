@@ -32,31 +32,51 @@
     const hint = el('p', { class: 'g-cap g-fs-hint', role: 'status' });
     const back = el('button', { type: 'button', class: 'g-btn is-text', onclick: () => go(at - 1) }, Kit.icon('undo', 18), 'Back');
     const nextLabel = el('span');
-    const next = el('button', { type: 'button', class: 'g-btn is-filled', id: 'fs-next', dataset: { g: 'cta' }, onclick: () => (at === FS.STEPS.length - 1 ? finish('home') : go(at + 1)) }, Kit.icon('arrow', 18), nextLabel);
+    const next = el('button', { type: 'button', class: 'g-btn is-filled', id: 'fs-next', dataset: { g: 'cta' }, onclick: () => (at === FS.STEPS.length - 1 ? finish('home') : go(at + 1)) }, nextLabel, Kit.icon('arrow', 18));
     const quit = el('button', { type: 'button', class: 'g-btn is-text', id: 'fs-quit', onclick: leave }, Kit.icon('x', 18), rerun ? 'Close without changes' : 'Quit setup');
-    const box = el('div', { class: 'g-fs-box g-glass', dataset: { g: 'dialog' } },
-      el('header', { class: 'g-fs-head' },
-        el('span', { class: 'g-logo', 'aria-hidden': 'true' }),
-        el('div', {}, el('h1', { id: 'fs-title', text: 'Set up in six steps' }), el('p', { class: 'g-cap', text: 'Every answer can be changed later in Preferences.' })),
-        el('span', { class: 'g-spacer' }), quit),
-      el('div', { class: 'g-fs-body' }, stepList, pane),
-      el('footer', { class: 'g-fs-foot' },
-        el('div', { class: 'g-progress', role: 'progressbar', 'aria-label': 'Setup progress', 'aria-valuemin': '1', 'aria-valuemax': String(FS.STEPS.length) }, bar),
-        el('div', { class: 'g-fs-actions' }, hint, el('span', { class: 'g-spacer' }), back, next)));
+    const pct = el('b', { class: 'g-fs-pct' });
+    const stepOf = el('b');
+    const dots = el('div', { class: 'g-fs-dots', 'aria-hidden': 'true' }, FS.STEPS.map(() => el('span')));
+    const eyebrow = el('p', { class: 'g-fs-eyebrow' });
+    // Two panels, as on the board: the steps on the left, the current step on the right.
+    const box = el('div', { class: 'g-fs-box', dataset: { g: 'dialog' } },
+      el('aside', { class: 'g-fs-side g-glass' },
+        el('div', { class: 'g-fs-brand' },
+          el('span', { class: 'g-logo g-fs-logo', 'aria-hidden': 'true' }),
+          el('div', {}, el('strong', { text: 'Bambu Studio Glass' }), el('span', { class: 'g-cap', text: rerun ? 'Setup again' : 'First start, about two minutes' }))),
+        el('div', { class: 'g-fs-head' }, el('h1', { id: 'fs-title', text: 'Set up in six steps' }), el('p', { class: 'g-cap', text: 'Every answer can be changed later in Preferences.' })),
+        stepList,
+        el('span', { class: 'g-spacer' }),
+        el('div', { class: 'g-fs-meter' },
+          el('div', { class: 'g-fs-meterline' }, stepOf, pct),
+          el('div', { class: 'g-progress', role: 'progressbar', 'aria-label': 'Setup progress', 'aria-valuemin': '1', 'aria-valuemax': String(FS.STEPS.length) }, bar)),
+        el('div', { class: 'g-fs-quit' }, quit)),
+      el('section', { class: 'g-fs-main g-glass' },
+        el('div', { class: 'g-fs-body' }, eyebrow, pane),
+        el('footer', { class: 'g-fs-foot' },
+          el('div', { class: 'g-fs-actions' }, hint, el('span', { class: 'g-spacer' }), dots, el('span', { class: 'g-spacer' }), back, next))));
     overlay = el('div', { class: 'g-fs', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'fs-title', dataset: { g: 'scrim' } }, box);
 
     // ---------- Steps ----------
     const head = (title, lead) => [el('h2', { text: title }), lead ? el('p', { class: 'g-fs-lead', text: lead }) : null];
-    const point = (icon, title, text) => el('div', { class: 'g-card g-fs-point', dataset: { g: 'card' } },
-      el('span', { class: 'g-tile-ic' }, Kit.icon(icon, 24)), el('div', {}, el('strong', { text: title }), el('p', { class: 'g-cap', text })));
+    const point = (icon, title, text) => el('div', { class: 'g-fs-point' },
+      el('span', { class: 'g-fs-pic' }, Kit.icon(icon, 20)), el('div', {}, el('strong', { text: title }), el('p', { class: 'g-cap', text })));
+    // The board's drawing: a plate seen from above at an angle, a part on it and the nozzle over it.
+    // The board's drawing: a plate seen at an angle, a part on it and the nozzle over it.
+    const ART = '<svg viewBox="0 0 390 440" width="390" height="440"><ellipse class="g-fs-art-glow" cx="195" cy="300" rx="168" ry="68"></ellipse><g class="g-fs-art-grid"><path d="M195 210 L330 300 L195 390 L60 300 Z"></path><path d="M128 255 L263 345 M161 233 L296 323 M229 233 L94 323 M262 255 L127 345 M195 210 L195 390 M60 300 L330 300"></path></g><path class="g-fs-art-plate" d="M195 225 L305 300 L195 375 L85 300 Z"></path><g class="g-fs-art-part"><path class="is-top" d="M195 230 L255 266 L195 302 L135 266 Z"></path><path class="is-left" d="M135 266 L195 302 L195 330 L135 294 Z"></path><path class="is-right" d="M255 266 L195 302 L195 330 L255 294 Z"></path><path class="is-top" d="M135 205 L165 187 L195 205 L165 223 Z"></path><path class="is-left" d="M135 205 L165 223 L165 290 L135 272 Z"></path><path class="is-right" d="M195 205 L165 223 L165 290 L195 272 Z"></path></g><line class="g-fs-art-line" x1="195" y1="140" x2="195" y2="250"></line><circle class="g-fs-art-dot" cx="195" cy="140" r="5"></circle><circle class="g-fs-art-bead" cx="160" cy="226" r="7"></circle><rect class="g-fs-art-nozzle" x="175" y="88" width="40" height="34" rx="8"></rect><path class="g-fs-art-tip" d="M185 122 L205 122 L195 136 Z"></path></svg>';
+    const welcomeArt = () => { const box = el('div', { class: 'g-fs-art', 'aria-hidden': 'true' }); box.innerHTML = ART; return box; };
 
     const STEP = {
       welcome: () => [
-        ...head('Welcome to Bambu Studio Glass', 'A slicer for Bambu Lab printers that runs on this computer. Setup takes about a minute.'),
-        el('div', { class: 'g-fs-points' },
-          point('cube', 'Slices on this computer', 'Models are sliced here. Nothing is uploaded to slice.'),
-          point('plug', 'Prints over your own network', 'Printers you add are reached directly, with the access code shown on the printer screen.'),
-          point('shield', 'Nothing leaves without you', 'No usage statistics. Bambu Lab services stay off unless you turn them on.')),
+        el('div', { class: 'g-fs-hello' },
+          el('div', { class: 'g-fs-hello-text' },
+            el('h2', { class: 'g-fs-big', text: 'Welcome to Bambu Studio Glass' }),
+            el('p', { class: 'g-fs-lead', text: 'A slicer for Bambu Lab printers that runs on this computer. Setup takes about two minutes, and you can change every answer later.' }),
+            el('div', { class: 'g-fs-points' },
+              point('cube', 'Slices on this computer', 'Models are sliced here. Nothing is uploaded to slice.'),
+              point('plug', 'Prints over your own network', 'Printers you add are reached directly, with the access code shown on the printer screen.'),
+              point('shield', 'Nothing leaves without you', 'No usage statistics. Bambu Lab services stay off unless you turn them on.'))),
+          welcomeArt()),
       ],
 
       region: () => {
@@ -179,11 +199,16 @@
           el('span', { class: 'g-fs-num' }, done ? Kit.icon('check', 16) : String(i + 1)),
           el('span', {}, el('strong', { text: s.title }), el('small', { text: s.sub })))));
       });
-      bar.style.width = `${((at + 1) / FS.STEPS.length) * 100}%`;
+      const done = Math.round((at / FS.STEPS.length) * 100);
+      bar.style.width = `${done}%`;
+      stepOf.textContent = `Step ${at + 1} of ${FS.STEPS.length}`;
+      pct.textContent = `${done}%`;
+      eyebrow.textContent = `Step ${at + 1} of ${FS.STEPS.length}`;
+      [...dots.children].forEach((d, i) => d.classList.toggle('is-on', i === at));
       bar.parentNode.setAttribute('aria-valuenow', String(at + 1));
-      hint.textContent = why || `Step ${at + 1} of ${FS.STEPS.length}`;
+      hint.textContent = why || '';
       back.hidden = at === 0;
-      nextLabel.textContent = at === FS.STEPS.length - 1 ? 'Open Bambu Studio Glass' : 'Next';
+      nextLabel.textContent = at === FS.STEPS.length - 1 ? 'Open Bambu Studio Glass' : at === 0 ? 'Get started' : 'Next';
       next.disabled = !!why || busy;
       back.disabled = quit.disabled = busy;
     }
