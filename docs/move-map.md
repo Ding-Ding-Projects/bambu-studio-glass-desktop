@@ -97,6 +97,32 @@ What moving them takes:
 - "Play on printer" needs a live G-code command over the LAN route. This app only starts a G-code file or a project file today. The fork has not observed whether a printer plays `M1006` sent that way.
 - Express print mode and Lubricate mode change the start G-code too, so they arrive with stage 7 as well.
 
+## Door chimes and the door monitor
+
+Added on 12 December 2026 from the source fork at commit `c97a7f6` (its guide `docs/features/device/door-chime.md` and the code in `src/slic3r/GUI/DoorChime/`) and from the door monitor's own repository, `Ding-Ding-Projects/printer-door-monitor`, at commit `e610591` (version 1.4.0). Both were read; neither was run for this section.
+
+What the fork has:
+
+- **Door chime card** on the Device page: one switch (off until turned on), a chime for the door opening and one for it closing (seven tunes and Silent in each list), Preview beside each list, and a line that says what will happen now. The app reads the door of the selected printer twice a second, rings on a change, stays quiet for the first reading, and never rings while the printer is printing, paused, preparing or slicing, because the tune turns the motors on and off (`M17`, `M400 S1`, `M1006` notes, `M18`).
+- **Door monitor section** in that card: sets up the door monitor web app in one click, on this computer or on a Docker host over SSH. It checks Docker, pulls the image, starts it with Docker Compose, waits for the health check, hands over the selected printer (IP address, serial number, LAN access code), the two chimes and the cool down, checks the page from this computer and opens it signed in. Open, Copy password and Set password work on a monitor that is already set up.
+- **Queue button** in Send print job: when the printer is busy, the sliced file goes to the monitor's print queue instead.
+
+What the door monitor web app is (its own repository, not the fork):
+
+- A small Node server in a Docker container, with one package (`mqtt`). It keeps watching while every computer with the slicer is closed.
+- Four doors (front door, top cover, left and right doors) read from the printer's LAN status reports, a log of every opening and closing with how long the door stayed open, and chimes for each door and movement (19 tunes and Silent in each list).
+- Cool down after a print, a print queue that sends the next job when the printer is idle and the plate is clear, and a history of every state change kept in a Git repository inside the data volume.
+- A page password, first-run setup, English, Cantonese and both together, light and dark themes.
+- Three ways to run it: a portable setup wizard, `host.bat`, and Docker Compose. Setup from another app goes through `docker exec` and answers with a one-time sign-in link.
+- Its own roadmap says the door readings, the chimes, the cool down and the queue have not been confirmed on a physical printer.
+
+How it moves here (stage 11):
+
+- The door monitor comes into this repository as `door-monitor/`, with every feature it has today and its tests, and its page redrawn in this app's glass look. Nothing is dropped.
+- A **deployment assistant** (`door-monitor/assistant/`), a small desktop app like the build assistant: choose this computer or a Docker host over SSH, check Docker, build the image from the source the assistant carries or pull a published one, start it, wait for the health check, check the page from this computer and open it signed in. It also updates, stops and removes the monitor and shows its logs.
+- The Door chime card and its Door monitor section belong to the Device page, and the Queue button to Send print (stage 6). The card needs a live G-code command over the LAN route, which this app does not have yet.
+- The boards are in [`design/door-monitor`](../design/door-monitor/README.md).
+
 ## Stages, smallest first
 
 Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months. "Needs" names the stage that has to land first.
@@ -113,6 +139,7 @@ Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months
 | 8 | Prepare parity: plates, object list, every parameter, arrangement, project files | L | 7 |
 | 9 | The 3D tools on a WebGL plate | XL | 8 |
 | 10 | The 136 required features | XL | Spread across all stages; almost none exists in the app yet |
+| 11 | The door monitor web app in Docker (`door-monitor/`) with its deployment assistant; the Door chime card on the Device page and the Queue button in Send print | M | The web app and the assistant need nothing else; the card and the button need 6 |
 
 ## Things worth knowing before starting
 
@@ -123,3 +150,4 @@ Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months
 5. The required-feature catalogue has 136 features and none is optional. It is larger than the screen work.
 6. The boards in `design/screen-map` were not rendered where they were made, so their look is unchecked.
 7. The source fork's own printer-side features (print melodies, the Melody creator, Express print mode, Lubricate mode, door chimes) are not in the stage table. Of these, only the melody list and the Melody creator have boards. They sit on top of stages 6 and 7.
+8. Since 12 December 2026 door chimes and the door monitor are in the stage table as stage 11 and have boards in `design/door-monitor`. Point 7 still holds for the other features it names.

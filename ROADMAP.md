@@ -100,6 +100,22 @@ The items above are for the small built-in engine. The full engine is the source
 - [ ] Self-hosted runner check before falling back to GitHub-hosted runners
 - [ ] Publication-language check in GitHub Actions (needs the protected word list secret)
 
+## Door monitor (Docker web app, `door-monitor/`)
+
+The source fork sets up a separate web app, the Printer Door Monitor, from its Device page. It moves into this repository with every feature it has (see "Door chimes and the door monitor" in `docs/move-map.md`). Boards: `design/door-monitor`.
+
+- [ ] Boards for the door monitor pages, the deployment assistant and the Door chime card, drawn before the build
+- [ ] The door monitor server in `door-monitor/server` with all of its features: four doors, the door log, chimes for each door and movement, cool down, the print queue, the history kept in Git, the page password, first-run setup, setup from another app, three language modes, light and dark
+- [ ] Its page in this app's glass look, with the house dropdown and the house search on every list
+- [ ] Image built from `door-monitor/Dockerfile` and started with `door-monitor/compose.yaml`; the page answers on the network address and the health check passes
+- [ ] `host.bat` for the door monitor (menu, background, logs, stop, set password, over SSH)
+- [ ] Deployment assistant (`door-monitor/assistant`): this computer or a Docker host over SSH, Docker check, build from the carried source or pull, start, health, reach, open signed in, update, stop, remove, logs
+- [ ] Deployment assistant shipped as one portable `.exe` in the releases
+- [ ] Image published to a registry
+- [ ] Door chime card and its Door monitor section on the Device page (needs a live G-code command over the LAN route)
+- [ ] Queue button in Send print that hands a job to the door monitor
+- [ ] Door readings, chimes, cool down and the print queue confirmed on a real printer (the source project has not confirmed them either)
+
 ## Records and publishing
 
 - [x] `README.md`, `AGENTS.md`, `HANDOFF.md`, `CLOSEOUT_PROMPT.md`
@@ -107,4 +123,4 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Design boards in `design/`, one category per page
 - [ ] Wiki published (pages ready in `docs/wiki/pending`; the wiki needs its first page)
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
-- [ ] Hosted and appliance delivery forms: not applicable so far. This is a desktop app that drives a local printer, so a container or server form would have nothing to run; to be decided with a written reason per form.
+- [ ] Hosted and appliance delivery forms. Decided on 12 December 2026 for one form: the door monitor runs as a Docker web app on the network, because it has to keep watching the printer while this desktop app is closed (see "Door monitor" below). The other forms are not applicable so far: the desktop app itself drives a local printer, so a server form of it would have nothing to run; to be decided with a written reason per form.
