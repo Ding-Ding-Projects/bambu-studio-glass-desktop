@@ -7,6 +7,7 @@ const { fail } = require('./auth.cjs');
 const { createWorkspace } = require('./workspace.cjs');
 const { createPreferences } = require('./preferences.cjs');
 const { createDevices } = require('./devices.cjs');
+const { createFileTools } = require('./file-tools.cjs');
 
 function createServices(options) {
   const { dataDir } = options;
@@ -17,6 +18,7 @@ function createServices(options) {
     ...createWorkspace({ ...options, printerMelodies }),
     ...createPreferences({ ...options, printerMelodies }),
     ...devices.actions,
+    ...createFileTools(options),
     'discover:list': async (query) => {
       if (!discover) {
         try { discover = require('../app/discover.cjs').createDiscover({ dataDir }); }

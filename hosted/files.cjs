@@ -9,7 +9,9 @@ const { fail } = require('./auth.cjs');
 const kinds = {
   '.stl': 'model', '.obj': 'model', '.3mf': 'project', '.gcode': 'gcode', '.gco': 'gcode', '.g': 'gcode',
   '.json': 'data', '.txt': 'data', '.csv': 'data', '.md': 'data', '.xlsx': 'data', '.png': 'data',
-  '.jpeg': 'data', '.jpg': 'data', '.webp': 'data', '.pdf': 'data', '.bin': 'data', '.b64': 'data',
+  '.jpeg': 'data', '.jpg': 'data', '.webp': 'data', '.pdf': 'data', '.bin': 'data', '.b64': 'data', '.ply': 'data',
+  '.amf': 'data', '.gz': 'data', '.zip': 'data', '.xml': 'data', '.html': 'data',
+  '.svg': 'data', '.ts': 'data', '.graphql': 'data', '.gql': 'data', '.docx': 'data',
 };
 const MAX_BYTES = 64 * 1024 * 1024;
 const MAX_FILES = 256;
@@ -26,7 +28,7 @@ function createFiles(dir) {
   const folder = (id) => path.join(dir, id);
   async function create(name, expectedKind) {
     const safe = safeName(name);
-    const kind = kinds[path.extname(safe).toLowerCase()];
+    const kind = kinds[path.extname(safe).toLowerCase()] || 'data';
     if (!kind || (expectedKind && kind !== expectedKind)) throw fail(415, 'This file type is unavailable.');
     if (writing >= 4) throw fail(429, 'Wait for the active file operations to finish.');
     writing += 1;
@@ -65,7 +67,7 @@ function createFiles(dir) {
       if (error.code === 'ENOENT') throw fail(404, 'The file is unavailable.');
       throw error;
     }
-    const kind = kinds[path.extname(name).toLowerCase()];
+    const kind = kinds[path.extname(name).toLowerCase()] || 'data';
     if (name !== safeName(name) || (requestedName && requestedName !== name) || !kind || (expectedKind && kind !== expectedKind)) throw fail(404, 'The file is unavailable.');
     return { id, name, kind, path: path.join(folder(id), name) };
   }
@@ -80,4 +82,3 @@ function createFiles(dir) {
 const reference = (file) => file.id + '/' + file.name;
 
 module.exports = { createFiles, safeName, MAX_BYTES, reference };
-

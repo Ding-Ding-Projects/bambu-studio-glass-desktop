@@ -90,7 +90,7 @@ function createPreferences({ dataDir, files, printerMelodies }) {
     'melodies:random-get': melodyStore.getRandom,
     'melodies:random-set': melodyStore.setRandom,
     'melodies:import': (raw) => Melodies.importText(String(raw || '')),
-    'melodies:export': (picks) => ({ ok: true, text: JSON.stringify(Melodies.clean(picks).picks, null, 2), name: 'print-melodies.json' }),
+    'melodies:export': (picks) => ({ ok: true, text: Melodies.exportText(picks), name: 'print-melodies.json' }),
     'melody:draft-get': draft.get,
     'melody:draft-set': draft.set,
     'melody:open': (text) => ({ ok: true, melody: Melody.fromJson(String(text || '')) }),
@@ -128,7 +128,7 @@ function createPreferences({ dataDir, files, printerMelodies }) {
     'updates:check': () => updates,
     'paths:check': () => ({ ok: false, error: 'Host paths are set during deployment.' }),
     'paths:browse': () => ({ ok: false, error: 'Host paths are set during deployment.' }),
-    'destinations:list': () => ({ ok: true, selected: 'local', destinations: [{ id: 'local', kind: 'local', name: 'Hosted engine' }] }),
+    'destinations:list': () => ({ ok: true, selected: 'local', waitMinutes: 20, fallBack: 'never', kinds: [], list: [{ id: 'local', kind: 'local', label: 'Hosted engine', settings: {}, secrets: [], remote: false, ready: true }] }),
   };
 }
 

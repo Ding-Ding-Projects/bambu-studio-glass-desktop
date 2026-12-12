@@ -231,7 +231,7 @@
     list: () => call('history:list'),
     remove: (id) => call('history:remove', id),
     clear: () => call('history:clear'),
-    onChange: (fn) => ipcRenderer.on('history:changed', () => fn()),
+    onChange: (fn) => listen('history:changed', fn),
   },
   printers: {
     list: () => call('printer:list'),
@@ -386,7 +386,12 @@
     } catch { return { ok: false, error: 'The file could not be read.' }; }
   };
   api.tools.textSave = (text, name) => Promise.resolve(saveContent(String(text), name));
-  api.tools.b64Save = (data, name) => Promise.resolve(saveContent(data?.text || '', name));
+  api.tools.b64Save = (data, name) => Promise.resolve(saveContent(data?.base64 == null ? data?.text || '' : Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0)), name, 'application/octet-stream'));
+  api.tools.b64File = async (id, ref, options) => {
+    const result = await call('tools:b64-file', id, ref, options);
+    if (result?.ok) saveLink('/api/files/' + encodeURIComponent(result.out), result.name);
+    return result;
+  };
   api.tools.b64Pick = async () => api.tools.b64Dropped(await pick(''));
   api.tools.b64Dropped = async (file) => {
     const result = await upload(file);
@@ -400,7 +405,7 @@
   window.bsg = api;
   document.addEventListener('DOMContentLoaded', () => {
     const titlebar = document.getElementById('titlebar');
-    for (const button of titlebar?.querySelectorAll('#btn-min, #btn-max, #btn-close, .window-controls') || []) button.hidden = true;
+    for (const button of titlebar?.querySelectorAll('.g-winctl') || []) button.hidden = true;
     if (!titlebar) return;
     const button = document.createElement('button');
     button.className = 'g-btn is-tonal';
@@ -408,7 +413,7 @@
     button.textContent = 'Sign out';
     button.addEventListener('click', async () => {
       const result = await api.logout();
-      if (!result.ok) window.BsgUI?.problems?.report('sign-out', result);
+      if (!result.ok) window.bsgUi?.problems?.report('sign-out', result);
     });
     titlebar.append(button);
   }, { once: true });

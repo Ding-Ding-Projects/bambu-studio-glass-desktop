@@ -192,6 +192,7 @@ async function createServer(options = {}) {
 }
 
 if (require.main === module) {
+  process.umask(0o077);
   const host = process.env.BSG_HOST || '127.0.0.1';
   const loopback = ['127.0.0.1', '::1', 'localhost'].includes(host);
   const proxy = process.env.BSG_INTERNAL_PROXY === '1' && process.env.BSG_PUBLIC_ORIGIN?.startsWith('https://') && process.env.BSG_SECURE_COOKIE === '1';
@@ -205,4 +206,3 @@ if (require.main === module) {
 }
 
 module.exports = { createServer };
-
