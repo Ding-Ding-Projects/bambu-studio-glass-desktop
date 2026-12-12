@@ -8,6 +8,7 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { MqttClient } = require('./mqtt.cjs');
 const { FtpsUploader } = require('./ftps.cjs');
+const Models = require('../ui/lib/printer-models.js');
 const { readDoors } = require('../door.cjs');
 
 const SERIAL_RE = /^[0-9A-Z]{8,20}$/;
@@ -41,6 +42,8 @@ function makePeerCheck(serial, knownFingerprint, onFirst) {
 function mergeStatus(prev, report) {
   const next = { ...prev };
   const p = report && report.print;
+  const model = Models.known(p?.model_id || p?.printer_type || report?.model_id || report?.printer_type || report?.info?.model_id);
+  if (model) next.model = model;
   if (!p || typeof p !== 'object') return next;
   const pick = (k, name, f = Number) => { if (p[k] !== undefined) next[name] = f(p[k]); };
   pick('nozzle_temper', 'nozzle'); pick('nozzle_target_temper', 'nozzleTarget');

@@ -7,6 +7,7 @@
   const ui = window.bsgUi;
   const Kit = window.Kit;
   const Match = window.BsgMatch;
+  const Models = window.BsgPrinterModels;
   let printers = [];
   let selected = null;
   const connected = new Set();
@@ -29,11 +30,11 @@
 
   // The printer chooser at the top: one entry a printer, searchable like every list.
   function renderList() {
-    const want = printers.map((p) => `${p.id}\u0000${p.name}\u0000${connected.has(p.id)}`).join('|');
+    const want = printers.map((p) => `${p.id}\u0000${Models.label(p)}\u0000${connected.has(p.id)}`).join('|');
     if (pick.dataset.list !== want) {
       pick.dataset.list = want;
       pick.textContent = '';
-      for (const p of printers) pick.append(Kit.el('option', { value: p.id, text: connected.has(p.id) ? p.name : `${p.name}, not connected` }));
+      for (const p of printers) pick.append(Kit.el('option', { value: p.id, text: connected.has(p.id) ? Models.label(p) : `${Models.label(p)}, not connected` }));
     }
     if (selected && pick.value !== selected) pick.value = selected;
     pick.disabled = printers.length === 0;
@@ -228,15 +229,53 @@
     renderList(); renderDetail(); changed();
   }
 
-  $('printer-form').addEventListener('submit', async (e) => {
+  // Device and Send share one form, one validation boundary and one saved list.
+  const addForm = $('printer-form');
+  const addButton = addForm.querySelector('[type=submit]');
+  const modelPick = $('pf-model');
+  const addError = Kit.el('div', { class: 'g-pf-error', role: 'alert' });
+  addButton.parentElement.before(addError);
+  modelPick.append(Kit.el('option', { value: '', text: 'Detect automatically' }));
+  for (const model of Models.names) modelPick.append(Kit.el('option', { value: model, text: model }));
+  let editor = null;
+  function useForm(onAdded) {
+    const owner = {
+      form: addForm, onAdded, saving: false,
+      release() {
+        if (editor !== owner) return;
+        editor = null;
+        addForm.reset();
+        modelPick.value = '';
+        addError.replaceChildren();
+        $('dv-hold').append(addForm);
+      },
+    };
+    editor = owner;
+    return owner;
+  }
+  addForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = await api.add({ name: $('pf-name').value, host: $('pf-host').value, serial: $('pf-serial').value, accessCode: $('pf-code').value });
-    if (!r.ok) { ui.toast(r.errors.join(' '), { error: true }); return; }
-    $('printer-form').reset();
-    if (addDone) addDone(true);
-    selected = r.printer.id;
-    await refresh();
-    ui.toast(`${r.printer.name} added. Connect to see its status.`);
+    const owner = editor;
+    if (!owner || owner.saving) return;
+    owner.saving = true;
+    addButton.disabled = true;
+    addError.replaceChildren();
+    try {
+      const result = await api.add({ name: $('pf-name').value, model: modelPick.value, host: $('pf-host').value,
+        serial: $('pf-serial').value, accessCode: $('pf-code').value });
+      if (!result.ok) {
+        if (editor === owner) addError.replaceChildren(...result.errors.map((text) => Kit.el('div', { text })));
+        return;
+      }
+      selected = result.printer.id;
+      await refresh();
+      if (editor === owner) owner.onAdded(result.printer, printers.slice());
+    } catch {
+      if (editor === owner) addError.textContent = 'Could not confirm the saved printer. Check Device before trying again.';
+    } finally {
+      owner.saving = false;
+      addButton.disabled = false;
+    }
   });
 
   // Connect one printer; Send print uses this too, so a printer connected there shows as connected here.
@@ -305,14 +344,15 @@
   });
 
   // Adding a printer and the Bambu account open in dialogs, so the page keeps the board's layout.
-  let addDone = null;
   async function openAdd() {
     ui.showWorkspace('device');
-    if (addDone) { $('pf-name').focus(); return; }
-    const form = $('printer-form');
-    await Kit.dialog({ title: 'Add a printer on your network', body: (done) => { addDone = done; return form; }, actions: [{ label: 'Cancel', value: null }] });
-    addDone = null;
-    $('dv-hold').append(form);
+    if (editor) { $('pf-name').focus(); return; }
+    let active;
+    await Kit.dialog({ title: 'Add a printer on your network', body: (done) => {
+      active = useForm(() => { done(true); ui.toast('Printer added. Connect to see its status.'); });
+      return active.form;
+    }, actions: [{ label: 'Cancel', value: null }] });
+    active.release();
   }
   let accountDone = null;
   async function openAccount() {
@@ -351,6 +391,7 @@
 
   ui.device = {
     openAdd,
+    useForm,
     openAccount,
     remove: removePrinter,
     isConnected: (id) => connected.has(id),

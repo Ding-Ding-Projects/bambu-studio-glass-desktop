@@ -81,6 +81,7 @@
     const inks = () => (job.kind === '3mf' ? ((plateFacts() || {}).inks || []) : []);
     const trays = () => ((printer() || {}).status || {}).trays || [];
 
+    let cleanupAdd = () => {};
     return Kit.dialog({
       title: 'Send print job',
       wide: true,
@@ -114,6 +115,14 @@
         // ---------- Right: the printer, the route, the slots and the options ----------
         const printerSel = el('select', { id: 'sp-printer', 'aria-label': 'Printer' });
         const printerNote = el('span', { class: 'g-chip g-sp-note', id: 'sp-printer-note' });
+        const addBtn = el('button', { type: 'button', id: 'sp-add-printer', class: 'g-btn is-tonal',
+          'aria-label': 'Quick add printer', title: 'Quick add printer', 'aria-controls': 'sp-add-panel', 'aria-expanded': 'false' }, Kit.icon('plus', 20));
+        const cancelAdd = el('button', { type: 'button', id: 'sp-add-cancel', class: 'g-btn is-text' }, Kit.icon('x', 18), 'Cancel');
+        const addPanel = el('section', { id: 'sp-add-panel', hidden: true, 'aria-label': 'Quick add printer' },
+          el('div', { class: 'g-sp-addhead' }, el('strong', { text: 'Quick add printer' }), cancelAdd),
+          el('p', { class: 'g-cap', text: 'Saving selects this printer. Nothing is sent until you choose Send.' }));
+        let editor = null;
+        let busy = false;
         const tick = () => el('span', { class: 'g-sp-segtick', 'aria-hidden': 'true' }, Kit.icon('check', 14));
         const routeNode = (icon, cls = '') => el('span', { class: `g-sp-node ${cls}` }, Kit.icon(icon, 18));
         const route = el('div', { class: 'g-sp-routerow' },
@@ -154,7 +163,7 @@
           eyebrow('Before the print starts'),
           el('div', { class: 'g-sp-opts' }, ...Object.values(sw).map((s) => s.row), melodyRow()), swNote);
         const printerCard = el('section', { class: 'g-sp-block', 'aria-label': 'Printer' },
-          eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), printerNote),
+          eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), addBtn), printerNote, addPanel,
           eyebrow('Connection route'), route, routeNote);
 
         // ---------- Banner and actions ----------
@@ -200,6 +209,53 @@
           printerSel.disabled = !printers.length;
         }
         printerSel.addEventListener('change', () => { st.printerId = printerSel.value || null; st.picks = null; lastPrinter = st.printerId; render(); });
+
+        function closeAdd() {
+          if (!editor || editor.saving) return;
+          editor.release();
+          editor = null;
+          addPanel.hidden = true;
+          addBtn.setAttribute('aria-expanded', 'false');
+          render();
+          addBtn.focus();
+        }
+        function openAdd() {
+          if (busy) return;
+          if (editor) { closeAdd(); return; }
+          editor = dev.useForm((added, list) => {
+            printers = list;
+            st.printerId = lastPrinter = added.id;
+            st.picks = null;
+            fillPrinters();
+            // Allow the submit handler to finish before releasing the shared form.
+            queueMicrotask(() => {
+              if (!box.isConnected) return;
+              closeAdd();
+              bannerText.textContent = 'Printer saved and selected. Review the job before sending.';
+            });
+          });
+          addPanel.append(editor.form);
+          addPanel.hidden = false;
+          addBtn.setAttribute('aria-expanded', 'true');
+          render();
+          editor.form.querySelector('#pf-name').focus();
+        }
+        addBtn.addEventListener('click', openAdd);
+        cancelAdd.addEventListener('click', closeAdd);
+        // Registered before the parent dialog's listener. The kit handles open dropdowns first.
+        function escapeAdd(e) {
+          if (editor && e.key === 'Escape' && box.isConnected) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeAdd();
+          }
+        }
+        document.addEventListener('keydown', escapeAdd, true);
+        cleanupAdd = () => {
+          document.removeEventListener('keydown', escapeAdd, true);
+          editor?.release();
+          editor = null;
+        };
 
         function renderJob() {
           const pf = plateFacts();
@@ -269,13 +325,25 @@
             : 'Guessed by Ink type and colour. Change any slot before you send.';
         }
 
+        function review() {
+          return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: job.kind, useAms: job.kind === '3mf' && st.useAms,
+            inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from });
+        }
+
+        function updateActions(stop = review().stop) {
+          sendBtn.disabled = busy || !!editor || stop;
+          addBtn.disabled = busy;
+          printerSel.disabled = busy || !!editor || !printers.length;
+          queueBtn.disabled = busy || !!editor || job.kind !== 'gcode';
+        }
+
         function render() {
           const p = printer();
           const on = p && isOn(p.id);
           renderJob();
           const line = p ? S.printerLine(p, on) : null;
           const noz = p && p.status && p.status.nozzleDiameter;
-          printerNote.textContent = !p ? 'Add a printer on Device first.'
+          printerNote.textContent = !p ? 'Choose Quick add printer to get started.'
             : !on ? 'Not connected. Send connects first.'
             : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
           printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
@@ -289,14 +357,13 @@
           swNote.textContent = three ? (st.start ? 'Defaults come from the printer profile. Change them for this print only.' : 'These run only when the print starts.')
             : 'A G-code file runs as it is, so these do not apply. Send a .3mf print project to choose them.';
           renderMaps();
-          const b = S.banner({ printer: p, connected: on, kind: job.kind, useAms: three && st.useAms, inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from });
+          const b = review();
           bannerEl.className = `g-sp-banner is-${b.tone}`;
           bannerEl.querySelector('.g-sp-banner-ic').replaceChildren(Kit.icon(b.tone === 'ok' ? 'check' : 'warn', 18));
           bannerText.textContent = b.text;
           plan.textContent = S.plan({ kind: job.kind, ...st });
-          sendBtn.disabled = b.stop;
+          updateActions(b.stop);
           queueBtn.hidden = !(ui.doorQueue && ui.doorQueue.available());
-          queueBtn.disabled = job.kind !== 'gcode';
           queueBtn.title = job.kind === 'gcode' ? 'Hands the plate to the door monitor, which prints it when the printer is free' : 'The door monitor queue takes G-code files';
         }
 
@@ -315,7 +382,8 @@
             printers = await api.list();
             st.picks = null;
             render();
-            if (sendBtn.disabled) return;
+            if (!box.isConnected || st.printerId !== p.id || !isOn(p.id)) return;
+            if (review().stop) return;
           }
           const three = job.kind === '3mf';
           const opts = {
@@ -354,16 +422,26 @@
           sent.querySelector('[data-g="cta"]').focus({ preventScroll: true });
         }
         sendBtn.addEventListener('click', async () => {
+          if (busy || editor || sendBtn.disabled) return;
           if (from === 'walls-only') {
             const yes = await Kit.confirm({ title: 'Send this plate?', body: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.', confirmLabel: 'Send anyway' });
             if (!yes) return;
           }
-          send();
+          if (!box.isConnected || busy || editor || sendBtn.disabled) return;
+          busy = true;
+          render();
+          try { await send(); } finally {
+            busy = false;
+            if (box.isConnected && !form.hidden) updateActions();
+          }
         });
         queueBtn.addEventListener('click', async () => {
-          queueBtn.disabled = true;
-          const r = await ui.doorQueue.queue(path, st.plate);
-          queueBtn.disabled = false;
+          if (busy || editor) return;
+          busy = true;
+          render();
+          let r;
+          try { r = await ui.doorQueue.queue(path, st.plate); }
+          finally { busy = false; updateActions(); }
           if (!r.ok) { bannerEl.className = 'g-sp-banner is-danger'; bannerText.textContent = r.error; return; }
           form.hidden = true; sent.hidden = false;
           sentTitle.textContent = 'Queued on the door monitor';
@@ -373,10 +451,10 @@
         fillPrinters();
         render();
         Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
-        setTimeout(() => { (sendBtn.disabled ? cancelBtn : sendBtn).focus({ preventScroll: true }); box.scrollTop = 0; }, 0);
+        setTimeout(() => { (!printers.length ? addBtn : sendBtn.disabled ? cancelBtn : sendBtn).focus({ preventScroll: true }); box.scrollTop = 0; }, 0);
         return [head, form, sending, sent];
       },
-    }).finally(() => { onUpload = null; });
+    }).finally(() => { cleanupAdd(); onUpload = null; });
   }
 
   ui.sendPrint = { open };

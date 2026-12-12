@@ -7,6 +7,7 @@
   <title>Bambu Studio Glass</title>
   <link rel="stylesheet" href="kit.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="printer-form.css">
 </head>
 <body class="g-root bsg-anim" data-theme="dark">
   <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
@@ -423,6 +424,7 @@
         <div hidden id="dv-hold">
           <form class="g-dv-form" id="printer-form" autocomplete="off">
             <label class="g-row">Name<input class="g-field" id="pf-name" maxlength="40" data-autofocus placeholder="Workshop X1C"></label>
+            <label class="g-row">Printer model<select id="pf-model" aria-label="Printer model"></select></label>
             <label class="g-row">IP address<input class="g-field" id="pf-host" inputmode="decimal" placeholder="192.168.1.40" required></label>
             <label class="g-row">Serial<input class="g-field" id="pf-serial" placeholder="01S00C..." required></label>
             <label class="g-row">Access code<input class="g-field" id="pf-code" type="password" placeholder="8 characters" required></label>
@@ -560,6 +562,7 @@
   <script src="destinations.js"></script>
   <script src="app.js"></script>
   <script src="plate.js"></script>
+  <script src="lib/printer-models.js"></script>
   <script src="device.js"></script>
   <script src="doorcards.js"></script>
   <script src="lib/sendprint.js"></script>
