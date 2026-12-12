@@ -239,11 +239,23 @@
   modelPick.append(Kit.el('option', { value: '', text: 'Detect automatically' }));
   for (const model of Models.names) modelPick.append(Kit.el('option', { value: model, text: model }));
   let editor = null;
+  // Move a single approval panel beside the live form. Keeping it outside the
+  // form ensures Enter on an address can never submit printer credentials.
+  const approvals = window.BsgApprovedDevices?.create(window, (busy) => {
+    if (editor) {
+      editor.saving = busy;
+      addForm.inert = busy;
+      editor.onSaving(busy);
+    }
+    $('d-add').disabled = $('d-add-empty').disabled = busy;
+  });
+  if (approvals) $('dv-top').after(approvals.panel);
   function useForm(onAdded, onSaving) {
     const owner = {
-      form: addForm, onAdded, saving: false,
+      form: addForm, onAdded, onSaving, saving: false,
       setSaving(saving) {
         owner.saving = saving;
+        if (approvals) approvals.panel.inert = saving;
         addStatus.hidden = !saving;
         addStatus.textContent = saving ? 'Saving printer…' : '';
         addForm.setAttribute('aria-busy', String(saving));
@@ -257,9 +269,22 @@
         addForm.reset();
         modelPick.value = '';
         addError.replaceChildren();
+        if (approvals) {
+          approvals.collapse();
+          $('dv-top').after(approvals.panel);
+        }
         $('dv-hold').append(addForm);
       },
     };
+    if (approvals) {
+      approvals.collapse();
+      owner.form = Kit.el('div', { class: 'g-target-pair' }, approvals.panel, addForm);
+      if (approvals.busy()) {
+        owner.saving = true;
+        addForm.inert = true;
+        queueMicrotask(() => { if (editor === owner && approvals.busy()) onSaving(true); });
+      }
+    }
     editor = owner;
     return owner;
   }
@@ -360,6 +385,7 @@
   async function openAdd() {
     ui.showWorkspace('device');
     if (editor) { $('pf-name').focus(); return; }
+    if (approvals?.busy()) return;
     let active;
     const keepOpen = (event) => {
       if (active?.saving && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); }
