@@ -59,7 +59,8 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
   const first = named ? checked(named.path) : null;
   const full = format === 'full';
   const name = cleanPlateName(plateName) || (first ? path.basename(first, path.extname(first)) : 'Text plate');
-  const stem = name.replace(/[<>:"/\\|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100) || 'Plate';
+  let stem = name.replace(/[<>:"/\\|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100) || 'Plate';
+  if (/^(?:CON|PRN|AUX|NUL|(?:COM|LPT)[1-9¹²³])(?:\.|$)/i.test(stem)) stem = `Plate ${stem}`;
   if (full) await fs.promises.mkdir(dir, { recursive: true });
   const parent = full ? await fs.promises.mkdtemp(path.join(dir, 'plate-')) : path.join(dir, 'plate');
   const out = path.join(parent, `${stem}.${full ? 'bsgp' : 'stl'}`);

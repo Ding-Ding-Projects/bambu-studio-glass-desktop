@@ -205,13 +205,13 @@ test('the positioned plate writer carries each object name, Ink slot and absolut
   const { writePlate } = require('../plate.cjs');
   const dir = tmp();
   const model = { positions: [0, 0, 0, 2, 0, 0, 0, 2, 0], indices: [0, 1, 2] };
-  const options = { checked: () => { throw new Error('No source file expected'); }, dir, format: 'full', plateName: 'Shelf' };
+  const options = { checked: () => { throw new Error('No source file expected'); }, dir, format: 'full', plateName: 'LPT1' };
   try {
     const file = await writePlate([
       { name: 'A', x: 20, y: 30, mesh: model },
       { name: '試', x: 80, y: 100, scale: [2, 3, 1], inkSlot: 2, mesh: model },
     ], options);
-    assert.equal(path.extname(file), '.bsgp');
+    assert.equal(path.basename(file), 'Plate LPT1.bsgp');
     const b = fs.readFileSync(file);
     assert.equal(b.subarray(0, 8).toString(), 'BSGPLT01');
     assert.equal(b.readUInt32LE(8), 2);
