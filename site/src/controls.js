@@ -909,15 +909,72 @@
 
   // ---------------------------------------------------------------- accent colour of your own
   const SKEY = 'bsg-site-settings';
+  // The rainbow walks the accent round the wheel: a timer sets the same variables an own colour sets,
+  // about twelve times a second (each held colour once when stepped), pauses while the tab is hidden and
+  // holds the first colour when motion is reduced or off.
+  const rb = { cfg: C.cleanRainbow(null), timer: 0, start: performance.now(), last: '' };
+  const readSettings = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch { /* defaults */ } return s; };
+  function rbFrame() {
+    rb.timer = 0;
+    if (root.dataset.accent !== 'rainbow') return;
+    const still = root.dataset.motion !== 'full';
+    const h = still ? C.rainbowRest(rb.cfg) : C.rainbowHue(performance.now() - rb.start, rb.cfg);
+    const css = C.rainbowVars(h, rb.cfg)[root.dataset.theme === 'light' ? 'light' : 'dark'];
+    if (css !== rb.last) { root.style.cssText = css; rb.last = css; }
+    if (!still && !document.hidden) rb.timer = setTimeout(() => requestAnimationFrame(rbFrame), rb.cfg.stepped ? 250 : 80);
+  }
+  function rbRun() { clearTimeout(rb.timer); rb.timer = 0; rb.last = ''; rbFrame(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && root.dataset.accent === 'rainbow' && !rb.timer) rbRun(); });
   function paintOwnAccent() {
-    let s = {}; try { s = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch { /* defaults */ }
-    const v = s.accent === 'own' && s.own && typeof s.own === 'object' ? C.accentVars(s.own.hex) : null;
-    root.style.cssText = v ? v[root.dataset.theme === 'light' ? 'light' : 'dark'] : '';
-    for (const b of $$('[data-own-accent] i')) b.style.background = v ? v.hex : '';
-    for (const b of $$('[data-own-accent]')) b.setAttribute('aria-pressed', String(Boolean(v)));
+    const s = readSettings();
+    rb.cfg = C.cleanRainbow(s.rainbow);
+    if (root.dataset.accent === 'rainbow') {
+      rbRun();
+    } else {
+      clearTimeout(rb.timer); rb.timer = 0; rb.last = '';
+      const v = s.accent === 'own' && s.own && typeof s.own === 'object' ? C.accentVars(s.own.hex) : null;
+      root.style.cssText = v ? v[root.dataset.theme === 'light' ? 'light' : 'dark'] : '';
+      for (const b of $$('[data-own-accent] i')) b.style.background = v ? v.hex : '';
+      for (const b of $$('[data-own-accent]')) b.setAttribute('aria-pressed', String(Boolean(v)));
+    }
+    paintRainbowBox();
+  }
+  new MutationObserver(paintOwnAccent).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-motion'] });
+
+  // ---------------------------------------------------------------- the rainbow panel in Settings
+  const rbBox = $('[data-rb-box]'); const rbBtn = $('[data-rb-accent]');
+  const RB_WAY = { forward: 'forward', backward: 'backward', bounce: 'back and forth' };
+  const RB_COL = { full: 'every colour', warm: 'warm colours', cool: 'cool colours', range: 'your range' };
+  function paintRainbowBox() {
+    if (!rbBox) return;
+    const on = root.dataset.accent === 'rainbow';
+    rbBox.hidden = !on; if (rbBtn) rbBtn.setAttribute('aria-expanded', String(on));
+    const c = rb.cfg;
+    const setR = (k, v, out) => { const r = $(`[data-rb-${k}]`, rbBox); if (r && document.activeElement !== r) r.value = String(v); const o = $(`[data-rb-${k}-out]`, rbBox); if (o) o.textContent = out; };
+    setR('level', c.level, `One lap ${C.RB_LAPS[c.level - 1]} s`);
+    setR('from', c.from, `${c.from}°`); setR('to', c.to, `${c.to}°`);
+    setR('sat', c.sat, `${c.sat}%`); setR('bright', c.bright, `${c.bright}%`);
+    const press = (k, v) => { for (const b of $$(`[data-rb-${k}] button`, rbBox)) b.setAttribute('aria-pressed', String(b.dataset.value === v)); };
+    press('dir', c.dir); press('col', c.colours); press('step', c.stepped ? 'stepped' : 'smooth');
+    $('[data-rb-range]', rbBox).hidden = c.colours !== 'range';
+    $('[data-rb-strip]', rbBox).style.setProperty('--rb-stops', C.rainbowStops(c, 9).join(','));
+    $('[data-rb-line]', rbBox).textContent = `${RB_COL[c.colours][0].toUpperCase()}${RB_COL[c.colours].slice(1)}, ${RB_WAY[c.dir]}, one lap every ${C.RB_LAPS[c.level - 1]} seconds${c.stepped ? ', in eight steps' : ''}.${root.dataset.motion === 'full' ? '' : ' Motion is not full, so it holds its first colour.'}`;
+  }
+  function rbSave(patch, say) {
+    const next = C.cleanRainbow(Object.assign({}, rb.cfg, patch));
+    B.set({ rainbow: next });
+    rb.cfg = next; 
+    paintOwnAccent();
+    if (say) toast(say);
+  }
+  if (rbBox) {
+    const num = (k, field) => { const r = $(`[data-rb-${k}]`, rbBox); r.addEventListener('input', () => { rb.cfg = C.cleanRainbow(Object.assign({}, rb.cfg, { [field]: Number(r.value) })); paintRainbowBox(); if (root.dataset.accent === 'rainbow') rbRun(); }); r.addEventListener('change', () => rbSave({ [field]: Number(r.value) })); };
+    num('level', 'level'); num('from', 'from'); num('to', 'to'); num('sat', 'sat'); num('bright', 'bright');
+    const pick = (k, fn) => $(`[data-rb-${k}]`, rbBox).addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) rbSave(fn(b.dataset.value)); });
+    pick('dir', (v) => ({ dir: v })); pick('col', (v) => ({ colours: v })); pick('step', (v) => ({ stepped: v === 'stepped' }));
+    $('[data-rb-reset]', rbBox).addEventListener('click', () => { B.set({ rainbow: C.cleanRainbow(null) }); rb.cfg = C.cleanRainbow(null); paintOwnAccent(); toast('The rainbow is back to its first settings'); });
   }
   paintOwnAccent();
-  new MutationObserver(paintOwnAccent).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
 
   // ---------------------------------------------------------------- the Settings page parts
   const parts = $('[data-parts]');

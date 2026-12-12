@@ -7,7 +7,7 @@
   // What a schedule rule may change, and the time and date shapes it accepts.
   const SET_OPTS = {
     theme: { label: 'Theme', values: [['light', 'Light'], ['dark', 'Dark']] },
-    accent: { label: 'Accent colour', values: [['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']] },
+    accent: { label: 'Accent colour', values: [['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red'], ['rainbow', 'Rainbow']] },
     motion: { label: 'Motion', values: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
     glass: { label: 'Glass', values: [['regular', 'Regular'], ['soft', 'Soft'], ['strong', 'Strong']] },
     text: { label: 'Text size', values: [['regular', 'Regular'], ['large', 'Large'], ['larger', 'Larger']] },

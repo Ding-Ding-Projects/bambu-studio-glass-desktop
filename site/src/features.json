@@ -391,14 +391,14 @@
       "title": "Colour picker and translator",
       "state": "here",
       "sum": "A picker with a continuous colour field and number entry, which also translates between colour notations.",
-      "site": "The restyle panel and the own accent colour use a picker with a colour square, hue and see-through sliders, eight quick hues, hex and number fields that work from the keyboard, the same colour in HSL, OKLCH and HWB, and its contrast on the theme. Tools has a colour translator that reads hex, RGB, HSL, HWB, OKLCH, OKLab, CMYK and colour names, writes it back in each, checks contrast, and can make it the accent.",
+      "site": "The restyle panel and the own accent colour use a picker with a colour square, hue and see-through sliders, eight quick hues, hex and number fields that work from the keyboard, the same colour in HSL, OKLCH and HWB, and its contrast on the theme. Tools has a colour translator that reads hex, RGB, HSL, HWB, OKLCH, OKLab, CMYK and colour names, writes it back in each, checks contrast, and can make it the accent. Beside the four accents and your own sits Rainbow, which walks the accent round the colour wheel: its panel sets the speed (one lap a minute to one every two seconds), the way round (forward, backward or back and forth), every colour, warm, cool or a range of your own, saturation, brightness and smooth or eight held steps. It holds its first colour when motion is reduced or off, pauses while the tab is hidden, and the setup guide and Settings on a schedule offer it too.",
       "rel": [
         "appearance-editor",
         "motion",
         "logo-customization"
       ],
       "link": "tools.html",
-      "checked": "Tests check that a colour written in each notation reads back as the same colour. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
+      "checked": "Tests check that a colour written in each notation reads back as the same colour, and that the rainbow walks the wheel each way, never jumps on a part of the wheel, holds eight steps when stepped and stays readable in both themes; the rainbow was seen moving in Chromium at 1440 and 390 pixels wide. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "logo-customization",

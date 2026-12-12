@@ -17,7 +17,7 @@
   const FIELDS = {
     theme: 'Theme', accent: 'Accent colour', motion: 'Motion', glass: 'Glass', text: 'Text size', lang: 'Language', funEn: 'Playful level, English', funYue: 'Playful level, Cantonese',
     emoji: 'Emoji in messages', narr: 'Narrator', rules: 'Schedule rules', focus: 'Focus modes', dim: 'Dim sum surprise', mess: 'Clean-up reminder', on: 'School mode', name: 'School mode name',
-    lock: 'PIN or password', entries: 'Words', schemaVersion: 'Words file version', own: 'Your own accent colour', parts: 'Parts', kind: 'Logo', img: 'Logo picture',
+    lock: 'PIN or password', entries: 'Words', schemaVersion: 'Words file version', own: 'Your own accent colour', rainbow: 'Rainbow', parts: 'Parts', kind: 'Logo', img: 'Logo picture',
   };
   const S = Storage.prototype;
   const set0 = S.setItem; const rem0 = S.removeItem; const get0 = S.getItem;

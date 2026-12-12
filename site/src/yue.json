@@ -292,7 +292,21 @@
   "Ready when you are": "你準備好就得",
   "Try the newest checked release, or build it yourself from the repository with one command.": "試吓最新檢查過嘅版本，或者一個指令由代碼庫自己砌。",
   "There is no checked release to download yet. You can build it yourself from the repository with one command.": "仲未有檢查過嘅版本可以下載。你可以一個指令由代碼庫自己砌。",
-  "Build it yourself": "自己砌"
+  "Build it yourself": "自己砌",
+  "Rainbow": "彩虹",
+  "Reset rainbow": "彩虹還原",
+  "Way": "方向",
+  "Forward": "向前",
+  "Backward": "向後",
+  "Bounce": "來回",
+  "Warm": "暖色",
+  "Cool": "冷色",
+  "Range": "範圍",
+  "Saturation": "飽和度",
+  "Brightness": "光暗",
+  "Moves": "郁法",
+  "Smooth": "順滑",
+  "Stepped": "一格格"
  },
  "patterns": [
   {

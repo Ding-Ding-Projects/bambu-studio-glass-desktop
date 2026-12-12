@@ -155,6 +155,66 @@
     return { hex: hex({ ...c, a: 1 }), dark: css(dark), light: css(light) };
   }
 
+  // ---------------------------------------------------------------- the rainbow accent
+  // Rainbow walks the accent round the colour wheel. Speed is a level from 1 (one lap a minute) to 13
+  // (a lap every two seconds). A part of the wheel (warm, cool or a range) is walked there and back so
+  // the colour never jumps. Stepped holds eight colours in turn. Everything here is pure, so it is tested.
+  const RB_LAPS = [60, 45, 34, 26, 20, 15, 11, 8, 6, 5, 4, 3, 2];
+  const RB_DIRS = ['forward', 'backward', 'bounce'];
+  const RB_COLOURS = ['full', 'warm', 'cool', 'range'];
+  const RB_DEFAULT = Object.freeze({ level: 7, dir: 'forward', colours: 'full', from: 0, to: 360, sat: 100, bright: 100, stepped: false });
+  const wrapDeg = (x) => ((Math.round(x) % 360) + 360) % 360;
+  function cleanRainbow(x) {
+    const o = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    return {
+      level: clamp(Math.round(num(o.level, RB_DEFAULT.level)), 1, RB_LAPS.length),
+      dir: RB_DIRS.includes(o.dir) ? o.dir : RB_DEFAULT.dir,
+      colours: RB_COLOURS.includes(o.colours) ? o.colours : RB_DEFAULT.colours,
+      from: typeof o.from === 'number' && Number.isFinite(o.from) ? wrapDeg(o.from) : RB_DEFAULT.from,
+      to: typeof o.to === 'number' && Number.isFinite(o.to) ? (o.to === 360 ? 360 : wrapDeg(o.to)) : RB_DEFAULT.to,
+      sat: clamp(Math.round(num(o.sat, RB_DEFAULT.sat)), 40, 150),
+      bright: clamp(Math.round(num(o.bright, RB_DEFAULT.bright)), 80, 120),
+      stepped: o.stepped === true,
+    };
+  }
+  /** The stretch of the wheel the rainbow walks, as [start, end] in degrees with end above start. */
+  function rainbowSpan(rb) {
+    if (rb.colours === 'warm') return [345, 415];
+    if (rb.colours === 'cool') return [150, 290];
+    if (rb.colours === 'range') { const a = rb.from % 360; let b = rb.to % 360; if (b <= a) b += 360; return [a, b]; }
+    return [0, 360];
+  }
+  /** The hue shown ms milliseconds after the rainbow started. */
+  function rainbowHue(ms, rb) {
+    const lap = RB_LAPS[rb.level - 1] * 1000;
+    let p = ((ms % lap) + lap) % lap / lap;
+    if (rb.stepped) p = Math.floor(p * 8) / 8;
+    const [a, b] = rainbowSpan(rb);
+    const full = b - a >= 360;
+    let f;
+    if (full && rb.dir !== 'bounce') f = rb.dir === 'backward' ? 1 - p : p;
+    else { const tri = p < 0.5 ? p * 2 : 2 - p * 2; f = !full && rb.dir === 'backward' ? 1 - tri : tri; }
+    return ((a + f * (b - a)) % 360 + 360) % 360;
+  }
+  /** The colour shown when motion is off. */
+  const rainbowRest = (rb) => rainbowSpan(rb)[0] % 360;
+  /** Accent variables for one hue, in the same shape as an own colour's, shaped by saturation and brightness. */
+  function rainbowVars(h, rb) {
+    const s = rb.sat / 100; const br = (rb.bright - 100) / 100;
+    const dL = clamp(0.83 + br * 0.45, 0.74, 0.92); const lL = clamp(0.47 - br * 0.3, 0.4, 0.5);
+    const dC = clamp(0.13 * s, 0.02, 0.2); const lC = clamp(0.14 * s, 0.03, 0.19);
+    const dark = { acc: hexOf(dL, dC, h), acc2: hexOf(dL + 0.01, dC * 0.9, h + 35), acc3: hexOf(dL + 0.02, dC * 0.9, h - 40), orb1: hexOf(0.62, clamp(0.16 * s, 0.04, 0.22), h), orb2: hexOf(0.6, clamp(0.16 * s, 0.04, 0.22), h + 40), orb3: hexOf(0.55, clamp(0.17 * s, 0.04, 0.22), h - 70) };
+    const light = { acc: hexOf(lL, lC, h), acc2: hexOf(lL + 0.01, lC * 0.95, h + 35), acc3: hexOf(lL + 0.02, lC * 0.95, h - 40) };
+    const css = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';') + `;--acc-rgb:${rgbList(o.acc)}`;
+    return { hex: hexOf(0.7, clamp(0.16 * s, 0.03, 0.22), h), dark: css(dark), light: css(light) };
+  }
+  /** n colours across what the rainbow walks, for the strip in its panel. */
+  function rainbowStops(rb, n = 12) {
+    const [a, b] = rainbowSpan(rb); const full = b - a >= 360;
+    return Array.from({ length: n }, (_, i) => rainbowVars(a + (b - a) * (full ? i / n : i / Math.max(1, n - 1)), rb).hex);
+  }
+
   // ---------------------------------------------------------------- shortcuts
   // The one list behind both the menus' key hints and the keys themselves.
   const SHORTCUTS = [
@@ -472,6 +532,7 @@
 
   (typeof window !== 'undefined' ? window : globalThis).BSG_CTRL_CORE = Object.freeze({
     NAMES, FORMATS, parse, format, hex, contrast, toOklch, fromOklch, rgbToHsv, hsvToRgb, rgbToHsl, accentVars,
+    RB_LAPS, RB_DEFAULT, cleanRainbow, rainbowSpan, rainbowHue, rainbowRest, rainbowVars, rainbowStops,
     SHORTCUTS, matches, keysOf,
     LOOK, SEL, validKey, cleanLook, cleanLooks, cssFor, cleanFolds, cleanName, LOGOS, cleanLogo,
     KINDS, base32, unbase32, randomBytes, totp, checkNew, makeLock, openLock, cleanLocks, publicLock, otpAddress,
