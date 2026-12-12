@@ -17,6 +17,7 @@
   let focus = null;
   let alarmOpen = false;
 
+  const clockSec = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
   // ---------- What each action does ----------
@@ -128,15 +129,17 @@
 
   // ---------- The screen ----------
   const search = Kit.search({ label: 'problems', placeholder: 'Search problems', onChange: () => render() });
-  const logSearch = Kit.search({ label: 'the event log', placeholder: 'Search the event log', onChange: () => renderLog() });
+  const logSearch = Kit.search({ label: 'the event log', placeholder: 'Search the log', onChange: () => renderLog() });
   const seg = el('div', { class: 'g-seg', role: 'group', 'aria-label': 'Which problems to show' });
   const count = el('span', { class: 'g-cap', 'aria-live': 'polite' });
   const cards = el('div', { class: 'g-prob-list' });
-  const alarmBtn = el('button', { type: 'button', class: 'g-btn is-tonal is-danger', id: 'problems-alarm', onclick: () => {
+  const alarmBtn = el('button', { type: 'button', class: 'g-btn is-filled g-prob-alarmbtn', id: 'problems-alarm', onclick: () => {
     const p = (focus && list.get(focus) && list.get(focus).severity === 'blocking') ? list.get(focus) : list.list().find((x) => x.severity === 'blocking');
     showAlarm(p);
   } }, Kit.icon('warn', 18), 'Show full-screen alarm');
   const focusBox = el('div', { class: 'g-prob-focus' });
+  const focusTitle = el('h2', { class: 'g-prob-ftitle' });
+  const focusDot = el('i', { class: 'g-prob-fdot' });
   const logBox = el('div', { class: 'g-prob-log', role: 'log', 'aria-label': 'Event log' });
   const logCount = el('span', { class: 'g-cap', 'aria-live': 'polite' });
 
@@ -148,8 +151,25 @@
     }
   }
 
+  // The icon of the place a problem comes from.
+  const WHERE_ICON = { Settings: 'gear', Device: 'printer', Files: 'folder', Prepare: 'layers', Preview: 'layers', 'Bambu account': 'cloud' };
+  const whereIcon = (p) => WHERE_ICON[p.where] || 'warn';
+
+  // One problem: a row with its title, where it comes from, how bad it is and when; the one in
+  // focus opens to what happened, what was kept, how to recover and what to do.
   function card(p) {
     const s = Problems.severity(p.severity);
+    const open = p.id === focus;
+    const row = el('div', { class: 'g-prob-row' },
+      el('span', { class: `g-prob-ic is-${s.tone}` }, Kit.icon(whereIcon(p), 22), el('i', { class: 'g-prob-sevdot', 'aria-hidden': 'true' })),
+      el('div', { class: 'g-prob-title' }, el('h2', { text: p.title }), el('p', { text: p.summary })),
+      el('span', { class: 'g-chip g-prob-where', text: p.where }),
+      el('span', { class: `g-chip is-${s.tone}`, text: s.label }),
+      el('time', { class: 'g-prob-time', text: `${clock(p.at)}${p.times > 1 ? `, ${p.times} times` : ''}` }));
+    const art = el('article', { class: `g-prob is-${p.severity}${open ? ' is-open' : ''}`, tabindex: '0', 'aria-current': String(open), 'aria-expanded': String(open), dataset: { problem: p.id },
+      onclick: () => { if (focus !== p.id) { focus = p.id; render(); } },
+      onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) { focus = p.id; render(); } } }, row);
+    if (!open) return art;
     const acts = el('div', { class: 'g-prob-actions' });
     p.actions.forEach((a, i) => {
       const b = el('button', { type: 'button', class: `g-btn ${a.danger ? 'is-tonal is-danger' : i === 0 ? 'is-filled' : 'is-tonal'}`, onclick: (e) => { e.stopPropagation(); act(p, a); } }, Kit.icon(ACTION_ICON[a.id] || 'arrow', 18), a.label);
@@ -161,44 +181,49 @@
     } else {
       acts.append(el('button', { type: 'button', class: 'g-btn is-text', onclick: (e) => { e.stopPropagation(); list.resolve(p.id, 'Dismissed'); } }, Kit.icon('x', 18), 'Dismiss'));
     }
-    return el('article', { class: `g-card g-prob is-${p.severity}`, tabindex: '0', 'aria-current': String(p.id === focus), dataset: { g: 'card', problem: p.id },
-      onclick: () => { focus = p.id; render(); },
-      onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) { focus = p.id; render(); } } },
-      el('div', { class: 'g-prob-head' },
-        el('span', { class: `g-prob-ic is-${s.tone}` }, Kit.icon(p.severity === 'info' ? 'info' : 'warn', 22)),
-        el('div', { class: 'g-prob-title' }, el('h2', { text: p.title }), el('p', { text: p.summary })),
-        el('div', { class: 'g-prob-meta' },
-          el('span', { class: `g-chip is-${s.tone}`, text: s.label }),
-          el('span', { class: 'g-cap', text: `${p.where}, ${clock(p.at)}${p.times > 1 ? `, seen ${p.times} times` : ''}` }))),
+    art.append(el('div', { class: 'g-prob-body' },
       el('div', { class: 'g-prob-parts' }, part('What happened', p.happened), part('What was kept', p.kept), part('How to recover', p.recover)),
-      el('div', { class: 'g-prob-foot' }, acts, el('span', { class: 'g-spacer' }), el('code', { class: 'g-prob-code', text: p.code })));
+      el('div', { class: 'g-prob-foot' }, acts, el('span', { class: 'g-spacer' }), el('span', { class: 'g-prob-codewrap' }, el('span', { class: 'g-cap', text: 'Code' }), el('code', { class: 'g-prob-code', text: p.code })))));
+    return art;
   }
 
   function renderFocus() {
     focusBox.textContent = '';
     const p = focus && list.get(focus);
-    if (!p) { focusBox.append(el('p', { class: 'g-cap', text: list.counts().all ? 'Pick a problem to see it here.' : 'Nothing is in focus.' })); return; }
+    focusTitle.textContent = p ? p.title : 'Nothing in focus';
+    focusDot.className = `g-prob-fdot is-${p ? Problems.severity(p.severity).tone : 'ok'}`;
+    if (!p) {
+      focusBox.append(el('div', { class: 'g-prob-stage is-calm' },
+        el('span', { class: 'g-prob-orb' }, Kit.icon('shield', 44)),
+        el('p', { class: 'g-cap', text: list.counts().all ? 'Pick a problem to see it here.' : 'Everything is working. Anything that goes wrong shows up here.' })));
+      return;
+    }
+    const s = Problems.severity(p.severity);
     const copy = el('button', { type: 'button', class: 'g-btn is-text', onclick: async () => {
       const text = `${p.code}  ${p.title}\nWhat happened: ${p.happened}\nWhat was kept: ${p.kept}\nHow to recover: ${p.recover}`;
       try { await navigator.clipboard.writeText(text); Kit.toast('Copied the problem report.'); } catch { Kit.toast('The report could not be copied.', { error: true }); }
     } }, Kit.icon('copy', 18), 'Copy report');
-    const row = (k, v) => el('div', { class: 'g-hrow' }, el('span', { class: 'g-cap', text: k }), el('span', { text: v }));
-    focusBox.append(el('strong', { text: p.title }),
-      row('Severity', Problems.severity(p.severity).label), row('Where', p.where), row('Code', p.code),
-      row('First seen', clock(p.firstAt)), row('Last seen', clock(p.at)), row('Times', String(p.times)),
-      el('div', { class: 'g-ctl' }, copy));
+    const fact = (k, v) => el('div', { class: 'g-prob-fact' }, el('span', { class: 'g-cap', text: k }), el('strong', { text: v }));
+    focusBox.append(
+      el('div', { class: `g-prob-stage is-${s.tone}` },
+        el('span', { class: 'g-prob-ring' }), el('span', { class: 'g-prob-ring is-b' }),
+        el('span', { class: 'g-prob-orb' }, Kit.icon(whereIcon(p), 44)),
+        el('div', { class: 'g-prob-callout' }, el('strong', { text: p.where }), el('span', { text: p.summary }))),
+      el('div', { class: 'g-prob-facts' },
+        fact('Severity', s.label), fact('Code', p.code), fact('Times', String(p.times)),
+        fact('First seen', clock(p.firstAt)), fact('Last seen', clock(p.at)), el('div', { class: 'g-prob-fact' }, copy)));
   }
 
   function renderLog() {
     const all = list.log();
     const m = logSearch.matcher();
     const shown = all.filter((n) => m.test(`${clock(n.at)} ${n.text}`));
-    logCount.textContent = all.length ? Match.countText(shown.length, all.length) : '';
+    logCount.textContent = all.length ? `${Match.countText(shown.length, all.length)}.` : '';
     logBox.textContent = '';
     if (!all.length) { logBox.append(el('p', { class: 'g-cap', text: 'Nothing has happened yet in this session.' })); return; }
     if (!shown.length) { logBox.append(el('div', { class: 'g-none', text: 'No log line matches this search.' })); return; }
     for (const n of shown.slice(0, 120)) {
-      logBox.append(el('div', { class: `g-prob-line is-${n.tone}` }, el('time', { text: clock(n.at) }), el('span', { text: n.text })));
+      logBox.append(el('div', { class: `g-prob-line is-${n.tone}` }, el('time', { text: clockSec(n.at) }), el('i', { class: 'g-prob-ldot', 'aria-hidden': 'true' }), el('span', { text: n.text })));
     }
   }
 
@@ -208,6 +233,8 @@
     const m = search.matcher();
     const shown = list.shown(sev, (t) => m.test(t));
     if (focus && !list.has(focus)) focus = null;
+    // The first problem shown opens by itself, so the page always shows one in full.
+    if ((!focus || !shown.some((p) => p.id === focus)) && shown.length) focus = shown[0].id;
     count.textContent = c.all ? Match.countText(shown.length, c.all) : '';
     alarmBtn.disabled = c.blocking === 0;
     cards.textContent = '';
@@ -233,18 +260,16 @@
   }
 
   root.append(el('div', { class: 'g-prob-page' },
-    el('div', { class: 'g-prob-main' },
-      el('div', { class: 'g-home-head', dataset: { g: 'view' } },
-        el('div', {}, el('h1', { class: 'g-hero', text: 'Problems' }), el('p', { text: 'Each one says what happened, what was kept, and how to recover.' })),
-        el('span', { class: 'g-spacer' }), alarmBtn),
-      el('div', { class: 'g-filterline' }, search.el, seg),
-      count, cards),
-    el('aside', { class: 'g-glass g-panel g-prob-side', 'aria-label': 'In focus and event log', dataset: { g: 'panel-r' } },
-      el('div', { class: 'g-card', id: 'card-problem-focus', dataset: { g: 'card', lockable: 'In focus card' } },
-        el('div', { class: 'g-card-head' }, el('h2', { text: 'In focus' })), focusBox),
-      el('div', { class: 'g-card g-prob-logcard', id: 'card-problem-log', dataset: { g: 'card', lockable: 'Event log card' } },
-        el('div', { class: 'g-card-head' }, el('h2', { text: 'Event log' }), el('span', { class: 'g-spacer' }), logCount),
-        logSearch.el, logBox, el('p', { class: 'g-cap', text: 'The log covers this session and is not saved.' })))));
+    el('header', { class: 'g-card g-prob-top', dataset: { g: 'card' } },
+      el('div', { class: 'g-prob-heading' }, el('h1', { text: 'Problems' }), el('p', { class: 'g-cap', text: 'Each one says what happened, what was kept, and how to recover.' })),
+      seg, el('div', { class: 'g-prob-find' }, search.el), alarmBtn),
+    el('section', { class: 'g-card g-prob-main', 'aria-label': 'Problems', dataset: { g: 'card' } }, count, cards),
+    el('aside', { class: 'g-card g-prob-side', 'aria-label': 'In focus and event log', dataset: { g: 'card' } },
+      el('div', { id: 'card-problem-focus', class: 'g-prob-focuscard', dataset: { lockable: 'In focus card' } },
+        el('span', { class: 'g-prob-eyebrow' }, focusDot, 'In focus'), focusTitle, focusBox),
+      el('div', { class: 'g-prob-logcard', id: 'card-problem-log', dataset: { lockable: 'Event log card' } },
+        el('div', { class: 'g-prob-loghead' }, el('span', { class: 'g-prob-eyebrow', text: 'Event log' }), el('div', { class: 'g-prob-logfind' }, logSearch.el)),
+        logBox, el('p', { class: 'g-cap' }, logCount, ' The log covers this session and is not saved.')))));
 
   list.onChange(() => { render(); document.dispatchEvent(new CustomEvent('bsg:problems')); });
   ui.onShow('problems', render);
