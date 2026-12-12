@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 65 work on the website, 16 work there in part, 57 are described only.
+Every feature this project has to account for, one article each: 138 in all. 66 work on the website, 15 work there in part, 57 are described only.
 
 ## Language and voice
 
@@ -83,7 +83,7 @@ Every feature this project has to account for, one article each: 138 in all. 65 
 | [Select many, act once](bulk-actions.md) | Works here | Every list lets you tick several rows, or all that match, and act on them together. |
 | [Changelog](changelog.md) | Works here | A viewer of every released version with its date, its changes and its commit. |
 | [Help that works offline](offline-docs.md) | Works here | The app carries every article inside it, so help opens with no connection. |
-| [Markdown shown as it should look](rendered-provider-text.md) | Partly here | Release notes and other Markdown text are drawn as formatted text by one safe renderer. |
+| [Markdown shown as it should look](rendered-provider-text.md) | Works here | Release notes and other Markdown text are drawn as formatted text by one safe renderer. |
 | [Toasts and a notification centre](notifications.md) | Works here | Small messages appear in a corner without blocking you, and a centre keeps the ones you missed. |
 | [Dockable panels](dockview-workspace.md) | Works here | Panels can be moved, split, docked and floated, and the layout is saved. |
 | [Rich text editor](rich-text-editor.md) | Works here | Any field for formatted text uses one bundled rich text editor. |

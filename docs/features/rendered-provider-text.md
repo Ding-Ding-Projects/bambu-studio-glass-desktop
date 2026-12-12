@@ -2,7 +2,7 @@
 
 # Markdown shown as it should look
 
-Records and history · **Partly here**. Part of it works on this website.
+Records and history · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,13 +10,13 @@ Release notes and other Markdown text are drawn as formatted text by one safe re
 
 ## On this website
 
-The articles, the roadmap and the move map are Markdown files drawn by the website's own renderer, and raw HTML in them is shown as text. Release notes are not shown here.
+The articles, the roadmap, the move map and every release's notes are Markdown drawn by the website's own renderer. Release notes sit folded under each release on the Changes page and under the newest one on the Download page; raw HTML in them is shown as text, only https links stay links, and headings are made small.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
 ## How it was checked
 
-A test renders Markdown and checks that raw HTML comes out as text.
+Tests render release notes holding a script tag, a javascript: link, a heading and a code block, and check the tag comes out as text, the link as its plain label, the heading small with no id and the code block kept. The Changes and Download pages were looked at with the notes open at 1440 and 320 pixels wide, Chromium only.
 
 ## Related
 

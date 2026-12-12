@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, roadmapTimes, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
-import { actionsState, changelog, newest, parseSums, verifyRelease } from '../release.mjs';
+import { actionsState, changelog, newest, parseSums, releaseNotes, verifyRelease } from '../release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
@@ -117,7 +117,7 @@ const SHA_C = 'c3'.repeat(20);
 const commitRow = (sha, subject) => ({ sha, commit: { message: `${subject}\n\nbody`, committer: { date: '2026-01-02T00:00:00Z' } } });
 const COMMITS = [commitRow(SHA_A, 'Add the door monitor page'), commitRow(SHA_B, 'Fix the slider'), commitRow(SHA_C, 'First release')];
 const RELEASES = [
-  release('v9.9.9-ci.2', '2026-01-02T00:00:00Z', { body: `Built, built from ${SHA_A}.\n\nCode name: Har Gow · x ([photo](https://example.invalid/p.png)).\n\nWorkflow duration: 00:12:23\n` }),
+  release('v9.9.9-ci.2', '2026-01-02T00:00:00Z', { body: `Built, built from ${SHA_A}.\n\nCode name: Har Gow · x ([photo](https://example.invalid/p.png)).\n\nWorkflow duration: 00:12:23\n\n<script>alert(1)</script> See [bad](javascript:x) and [the run](https://github.com/x/y/actions).\n\n# Big heading\n\n\`\`\`\nabc  Setup.exe\n\`\`\`\n` }),
   release('v9.9.9-ci.1', '2026-01-01T00:00:00Z', { body: `Built, built from ${SHA_C}.\n` }),
 ];
 const checked = { ...verifyRelease([release('v9.9.9-ci.1', '2026-01-02T00:00:00Z')], () => sums), history: changelog(RELEASES, COMMITS) };
@@ -133,6 +133,17 @@ test('the changelog lists each release with the commits it added, and never a cu
   assert.equal(changelog(RELEASES, null)[0].changes, null, 'no commit list, no change list');
   assert.equal(changelog(RELEASES, COMMITS.slice(0, 2))[0].changes, null, 'the older end is missing, so nothing is listed');
   assert.equal(changelog([{ ...RELEASES[0], tag_name: 'engine-1' }], COMMITS).length, 0, 'other packages are not app releases');
+});
+
+test('release notes leave out the code name and every link that is not https', () => {
+  const n = releaseNotes(RELEASES[0].body);
+  assert.ok(!/Code name|Har Gow|example\.invalid/.test(n), 'the code name line is shown on its own, where School mode can hide it');
+  assert.ok(n.includes('See bad and [the run](https://github.com/x/y/actions)'));
+  assert.ok(!n.includes('javascript:'));
+  assert.equal(releaseNotes('a\n```\n' + 'x\n'.repeat(40), 20).match(/^```/gm).length, 2, 'a cut never leaves a code block open');
+  assert.match(releaseNotes('a\n'.repeat(4000)), /The rest of these notes is on GitHub\.$/);
+  assert.equal(releaseNotes(''), '');
+  assert.equal(releaseNotes('# Notes\n```\n# a comment\n```'), '#### Notes\n```\n# a comment\n```', 'headings get small, code stays as written');
 });
 before(async () => {
   out = await mkdtemp(join(tmpdir(), 'bsg-site-'));
@@ -162,8 +173,16 @@ test('the Changes page lists every release and the Download page the newest chan
   assert.ok(html.includes('Add the door monitor page') && html.includes('Fix the slider'));
   assert.ok(html.includes(`/commit/${SHA_A}`));
   assert.ok(html.includes('were not in the list read when this page was built'), 'a release without its commits says so');
+  const notes = html.match(/<details class="relnotes">[\s\S]*?<\/details>/g) || [];
+  assert.equal(notes.length, 2, 'each release has its notes, folded');
+  assert.ok(notes[0].includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !notes[0].includes('<script'), 'raw HTML in notes is shown as text');
+  assert.ok(notes[0].includes('<a href="https://github.com/x/y/actions" rel="noopener">the run</a>') && !notes[0].includes('javascript:'));
+  assert.ok(notes[0].includes('<h4>Big heading</h4>') && !/<h[1-3][ >]/.test(notes[0]) && !/<h4 id=/.test(notes[0]), 'headings in notes are small and carry no id');
+  assert.ok(notes[0].includes('<pre><code>abc  Setup.exe</code></pre>'));
+  assert.ok(!/Har Gow/.test(notes.join('')), 'the code name stays out of the notes');
   const dl = await page('download.html');
   assert.ok(dl.includes('What changed in v9.9.9-ci.2') && dl.includes('Fix the slider'));
+  assert.ok(dl.includes('<details class="relnotes">'), 'the newest notes are on the Download page too');
 });
 
 test('the pages show the numbers that are in the repository', async () => {

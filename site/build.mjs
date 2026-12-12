@@ -905,6 +905,14 @@ ${a.html}
     : r.changes.length
       ? `<ul class="clist">${r.changes.map((c) => `<li><a href="${GH}/commit/${esc(c.sha)}" rel="noopener"><code>${esc(c.sha.slice(0, 7))}</code></a> <span>${esc(c.subject)}</span></li>`).join('')}</ul>`
       : `<p class="cap">No new commits since the release before it.</p>`);
+  // Release notes from GitHub, drawn by the same safe renderer as the articles: raw HTML stays text,
+  // only https links stay links, and headings are made small and id-free so they cannot clash.
+  const relNotes = (r, open = false) => {
+    if (!r.notes) return '';
+    const html = render(r.notes, (href) => ({ href, external: true })).html
+      .replace(/<h[1-4][^>]*>/g, '<h4>').replace(/<\/h[1-4]>/g, '</h4>');
+    return `<details class="relnotes"${open ? ' open' : ''}><summary>${icon('article', 's')}<span>Release notes</span>${icon('down', 's')}</summary><div class="prose">${html}</div></details>`;
+  };
   // GitHub Actions turned off for the account: a drumroll, then the account it was. Only
   // GitHub's own word that Actions is disabled shows it (actionsState in release.mjs).
   const acts = release.actions && typeof release.actions === 'object' ? release.actions : null;
@@ -977,7 +985,7 @@ ${drum}<div class="dl">
     ${dlMain}
   <div class="side">
     ${buildIt}
-    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
+    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
     <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>
       <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
     </section>
@@ -992,6 +1000,7 @@ ${drum}<div class="dl">
       <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
       ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}</header>
     ${changeList(r)}
+    ${relNotes(r)}
     <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>
   </article>`;
   page({

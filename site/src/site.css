@@ -747,6 +747,16 @@ html[data-motion=full] .otp{animation:rise .5s var(--spring) both}
 .clist li span{min-width:0;overflow-wrap:anywhere}
 .clist code{font-size:.75rem}
 .rel .row{display:flex;flex-wrap:wrap;gap:.5rem}
+.relnotes{border-top:1px solid var(--outline);padding-top:.5rem;min-width:0;max-width:100%}
+.relnotes>summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:2.75rem;cursor:pointer;font-weight:700;font-size:.875rem;color:var(--acc);border-radius:.75rem}
+.relnotes>summary::-webkit-details-marker{display:none}
+.relnotes>summary>span{flex:1}
+.relnotes>summary>svg:last-child{transition:transform .25s var(--spring)}
+.relnotes[open]>summary>svg:last-child{transform:rotate(180deg)}
+.relnotes>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.relnotes .prose{font-size:.875rem;min-width:0;overflow-wrap:anywhere}
+.relnotes .prose pre{max-width:100%;overflow-x:auto;font-size:.75rem}
+.relnotes .prose h4{font-size:.9375rem;font-weight:800;margin:.75rem 0 .25rem}
 @media (max-width:520px){.relhead .chip{display:none}}
 
 /* Reset: two keys, then the slide. Nothing is typed. */

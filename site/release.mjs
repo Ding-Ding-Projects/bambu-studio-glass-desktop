@@ -83,10 +83,32 @@ export const PHOTO = /\(\[photo\]\((https:\/\/github\.com\/Ding-Ding-Projects\/d
 const LINE = (body, label) => (new RegExp(`^${label}: (.+)$`, 'm').exec(String(body || '')) || [])[1] || null;
 
 /**
+ * The release notes as GitHub keeps them, ready for the safe Markdown renderer: the code name
+ * line is left out (the page shows it on its own, so School mode can hide it), links that are
+ * not https become their plain label, and very long notes are cut at a line with a mark.
+ * @returns {string}
+ */
+export function releaseNotes(body, max = 6000) {
+  let s = String(body || '').replace(/\r\n?/g, '\n').replace(/^Code name: .*$\n?/m, '');
+  s = s.replace(/(!?)\[([^\]]*)\]\(([^)\s]*)\)/g, (all, bang, label, href) => (/^https:\/\/[^\s<>"']+$/.test(href) && !bang ? all : label));
+  // Every heading small, so none can take the page's own place; lines inside code blocks stay as they are.
+  let fence = false;
+  s = s.split('\n').map((l) => { if (/^\s*```/.test(l)) fence = !fence; return fence ? l : l.replace(/^#{1,6}[ \t]+/, '#### '); }).join('\n');
+  s = s.replace(/\n{3,}/g, '\n\n').trim();
+  if (s.length > max) {
+    const cut = s.lastIndexOf('\n', max);
+    s = s.slice(0, cut > 0 ? cut : max).trimEnd();
+    if ((s.match(/^```/gm) || []).length % 2) s += '\n```'; // close a code block the cut left open
+    s += '\n\nThe rest of these notes is on GitHub.';
+  }
+  return s;
+}
+
+/**
  * The app's releases, newest first, each with the commits it added since the release before it.
  * @param releases the list from GET /repos/{repo}/releases
  * @param commits  the list from GET /repos/{repo}/commits on main, newest first, or null
- * @returns {{tag,name,publishedAt,htmlUrl,commit,duration,codeName,photo,changes:{sha,subject,date}[]|null}[]}
+ * @returns {{tag,name,publishedAt,htmlUrl,commit,duration,codeName,photo,notes,changes:{sha,subject,date}[]|null}[]}
  */
 export function changelog(releases, commits, limit = 30) {
   const list = [...(Array.isArray(releases) ? releases : [])]
@@ -116,6 +138,7 @@ export function changelog(releases, commits, limit = 30) {
       duration: LINE(r.body, 'Workflow duration'),
       codeName: (LINE(r.body, 'Code name') || '').replace(/\s*\(\[photo\].*$/, '') || null,
       photo: (PHOTO.exec(LINE(r.body, 'Code name') || '') || [])[1] || null,
+      notes: releaseNotes(r.body),
       changes,
     };
   });
