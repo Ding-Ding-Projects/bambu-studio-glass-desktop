@@ -16,6 +16,10 @@ for port in "$app_port" "$login_port"; do
     fi
 done
 if [[ $app_port == "$login_port" ]]; then echo 'Smoke-test ports must differ.' >&2; exit 2; fi
+if [[ $arch == arm64 ]] && ! qemu-system-aarch64 -machine help | grep -E '^raspi4b[[:space:]]' >/dev/null; then
+    echo 'Pi smoke requires qemu-system-aarch64 with the raspi4b machine (QEMU 9.0 or later).' >&2
+    exit 1
+fi
 
 scratch=$(mktemp -d)
 umask 077
@@ -27,7 +31,7 @@ cleanup() {
     rm -rf -- "$scratch"
 }
 trap cleanup EXIT
-gzip -dc -- "$image" > "$scratch/disk.raw"
+gzip -dc -- "$image" | dd of="$scratch/disk.raw" bs=1M conv=sparse status=none
 common=(-display none -no-reboot -serial "file:$scratch/serial.log"
     -netdev "user,id=lan,restrict=on,hostfwd=tcp:127.0.0.1:$app_port-:8080,hostfwd=tcp:127.0.0.1:$login_port-:8099")
 if [[ $arch == x86_64 ]]; then

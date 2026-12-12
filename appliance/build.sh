@@ -98,22 +98,25 @@ docker buildx build --pull --platform "$platform" --load \
 mkdir -p payload/packages
 package_container=$(docker create --platform "$platform" "$ubuntu" bash -ec '
     apt-get update
-    apt-get -y --no-install-recommends --download-only install docker.io nginx curl openssl
+    apt-get -y --no-install-recommends --download-only install docker.io nginx curl openssl python3
     mkdir /packages
     cp /var/cache/apt/archives/*.deb /packages/
 ')
 docker start -a "$package_container"
 test "$(docker inspect --format '{{.State.ExitCode}}' "$package_container")" = 0
 docker cp "$package_container:/packages/." payload/packages
-docker image save --platform "$platform" --output payload/images.tar "$app_local" "$tailscale_local" "$login"
+docker rm "$package_container" >/dev/null
+package_container=
+docker image save --platform "$platform" "$app_local" "$tailscale_local" "$login" | gzip -1n > payload/images.tar.gz
 printf 'APP_IMAGE=%s\nTAILSCALE_IMAGE=%s\nLOGIN_IMAGE=%s\n' "$app_local" "$tailscale_local" "$login" > payload/images.env
 printf 'BASE_MEDIA=%s\nBASE_MEDIA_SHA256=%s\nSOURCE_IMAGE=%s\nTAILSCALE_SOURCE_IMAGE=%s\n' "$media" "$hash" "$image" "$tailscale" > payload/media.env
 
 if [[ $arch == x86_64 ]]; then
-    qemu-img convert -f qcow2 -O raw "$media" appliance.raw
+    qemu-img convert -S 4k -f qcow2 -O raw "$media" appliance.raw
 else
-    xz -dc -- "$media" > appliance.raw
+    xz -dc -- "$media" | dd of=appliance.raw bs=1M conv=sparse status=none
 fi
+rm -- "$media"
 
 if [[ $arch == x86_64 ]]; then
     # virt-resize writes only a newly created image. Partition 1 is the Noble cloud root.
@@ -131,6 +134,8 @@ virt-customize --no-network --format raw -a appliance.raw \
     --mkdir /opt/glass-appliance --copy-in payload:/opt/glass-appliance \
     --upload "$root/guest/start.sh:/opt/glass-appliance/start.sh" \
     --upload "$root/guest/nginx.conf.in:/opt/glass-appliance/nginx.conf.in" \
+    --upload "$root/guest/tailnet.conf.in:/opt/glass-appliance/tailnet.conf.in" \
+    --upload "$root/guest/network-status.py:/opt/glass-appliance/network-status.py" \
     --upload "$root/guest/network.yaml:/etc/netplan/90-glass-appliance.yaml" \
     --chmod 0600:/etc/netplan/90-glass-appliance.yaml \
     --upload "$root/guest/glass-appliance.service:/etc/systemd/system/glass-appliance.service" \
@@ -141,14 +146,17 @@ virt-customize --no-network --format raw -a appliance.raw \
     --write /etc/cloud/cloud-init.disabled:disabled \
     --write /etc/machine-id: \
     --edit '/etc/shadow:s/^([^:]+):[^:]*:/$1:!:/'
+rm -r -- payload
 
 raw_name="BambuStudio-Glass-Appliance-$arch.img.gz"
 gzip -n -c appliance.raw > "$raw_name"
 files=("$raw_name")
 if [[ $arch == x86_64 ]]; then
     ova_name=BambuStudio-Glass-Appliance-x86_64.ova
+    raw_size=$(stat --format=%s appliance.raw)
     qemu-img convert -f raw -O vmdk -o subformat=streamOptimized appliance.raw appliance.vmdk
-    python3 "$root/write-ova.py" appliance.raw appliance.vmdk "$ova_name"
+    rm -- appliance.raw
+    python3 "$root/write-ova.py" "$raw_size" appliance.vmdk "$ova_name"
     files+=("$ova_name")
 fi
 for file in "${files[@]}"; do

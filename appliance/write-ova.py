@@ -87,9 +87,9 @@ def archive_entry(name, size):
     return entry
 
 
-def write_ova(raw, vmdk, output):
+def write_ova(raw_size, vmdk, output):
     vmdk_size = vmdk.stat().st_size
-    ovf = descriptor(raw.stat().st_size, vmdk_size)
+    ovf = descriptor(raw_size, vmdk_size)
     manifest = (
         f"SHA256(appliance.ovf)= {hashlib.sha256(ovf).hexdigest()}\n"
         f"SHA256(appliance.vmdk)= {digest(vmdk)}\n"
@@ -103,5 +103,5 @@ def write_ova(raw, vmdk, output):
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        raise SystemExit("Usage: write-ova.py RAW VMDK OVA")
-    write_ova(*(Path(arg) for arg in sys.argv[1:]))
+        raise SystemExit("Usage: write-ova.py RAW_BYTES VMDK OVA")
+    write_ova(int(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
