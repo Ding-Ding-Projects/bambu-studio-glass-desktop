@@ -79,7 +79,10 @@ module.exports = {
     // Two settings changed from the process preset, so the panel marks them.
     { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },
     // All process settings opens the Process settings page: Quality first, then Strength with the two changes, then the Ink heat.
-    { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 1400 },
+    { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 1600 },
+    { name: 'prepare-all-settings-edit', run: click('#pd-list .g-pd-row[data-key=sparse_infill_density]'), wait: 1300 },
+    { name: 'prepare-all-settings-search', run: type('#prep-all input[type=search]', 'brim'), wait: 1300, after: type('#prep-all input[type=search]', '') },
+    { name: 'process-settings', run: click('#pd-full'), wait: 1400 },
     { name: 'process-settings-strength', run: click('#ps-sections .g-ps-sec:nth-child(2)'), wait: 1400 },
     { name: 'process-settings-ink', run: click('#ps-tab-ink'), wait: 1200, after: click('#ps-tab-process') + escape },
     { name: 'prepare-ink', run: click('#ink-slots .is-add') + `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 1200 },

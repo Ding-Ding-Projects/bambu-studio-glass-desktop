@@ -170,7 +170,7 @@
             <p class="g-prov" id="prov-nozzle_temperature"></p>
             <label class="g-row">Bed temperature (°C)<input class="g-field" id="opt-btemp" type="number" min="0" max="130" step="5" value="55"></label>
             <p class="g-prov" id="prov-bed_temperature"></p>
-            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button"><span id="all-settings-label">All process settings</span><span data-icon="arrow" data-size="18"></span></button>
+            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button" aria-controls="prep-all" aria-expanded="false"><span id="all-settings-label">All process settings</span><span data-icon="arrow" data-size="18"></span></button>
             <p class="g-cap only-walls" id="walls-note">This engine prints walls only. Infill, supports and more walls come with the full slicing engine.</p>
           </div>
           <div class="g-card g-mel-card" id="card-melodies" data-g="card" data-lockable="Melodies card">
@@ -541,6 +541,7 @@
   <script src="lib/calibration.js"></script>
   <script src="preparepanel.js"></script>
   <script src="processpage.js"></script>
+  <script src="processdock.js"></script>
   <script src="destinations.js"></script>
   <script src="app.js"></script>
   <script src="plate.js"></script>

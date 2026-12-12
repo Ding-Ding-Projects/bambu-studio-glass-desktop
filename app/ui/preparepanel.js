@@ -334,7 +334,7 @@
   }
 
   // ---------- All process settings: they open on the Process settings page ----------
-  $('btn-all-settings').addEventListener('click', () => ui.showWorkspace('process'));
+  $('btn-all-settings').addEventListener('click', () => (ui.processDock ? ui.processDock.open() : ui.showWorkspace('process')));
   function resetSetting(key) { state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
   // What processpage.js reads and changes; it never keeps its own copy of the values.
   ui.prepareSettings = {

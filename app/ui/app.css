@@ -1919,3 +1919,73 @@ body.bsg-anim .g-cal-savedico i + i { animation-delay: .7s; }
 @media (max-width: 1300px) { .g-ws.g-cal { grid-template-columns: 260px minmax(0, 1fr) 280px; } .g-cal-readrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .g-cal-fine { grid-column: span 2; } }
 @media (max-width: 1050px) { .g-ws.g-cal { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .g-cal-main { overflow: visible; } .g-cal-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .g-cal-ro { width: 100%; height: 44px; font-size: 15px; font-weight: 600; }
+
+/* ---------- Prepare: the right dock is a properties dock beside the 3D view ---------- */
+.g-prep-settings { width: clamp(290px, 25vw, 360px); transition: width .5s cubic-bezier(.2,.9,.25,1.15); }
+.g-prep-settings.is-all { width: clamp(360px, 30vw, 440px); overflow: hidden; display: flex; flex-direction: column; }
+.g-prep-settings.is-all > .g-card:not(.g-pd) { display: none; }
+.g-pd-dock { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 0 4px; }
+.g-pd-dockhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 40px; }
+.g-pd-dockic { display: inline-flex; color: var(--acc); }
+.g-pd-dockhead h2 { margin: 0; flex: 1; font-size: 16px; font-weight: 700; }
+.g-pd-docked { height: 28px; gap: 5px; padding: 0 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.g-pd-tabs button { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; font-size: 12.5px; transition: background .3s ease, color .3s ease, box-shadow .3s ease; }
+.g-pd-tablabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.g-pd-tabs .g-ck { display: inline-flex; width: 0; overflow: hidden; opacity: 0; transition: width .25s ease, opacity .25s ease; }
+.g-pd-tabs button[aria-pressed=true] .g-ck { width: 14px; opacity: 1; }
+.g-prep-settings > .g-pd { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 0 14px; }
+.g-prep-settings > .g-card.g-pd + .g-card, .g-prep-settings > .g-pd-dock + .g-card { border-top: 0; }
+.g-pd[hidden] { display: none !important; }
+.g-pd-presetf .g-combo { width: 100%; }
+.g-pd-count { height: 18px; font-size: 12px; color: var(--muted); }
+.g-pd-scroll { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
+.g-pd-list { display: flex; flex-direction: column; gap: 2px; }
+.g-pd-sec { display: flex; align-items: center; gap: 8px; height: 32px; margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+.g-pd-sec .g-ps-badge { min-width: 22px; height: 22px; font-size: 11px; letter-spacing: 0; }
+.g-pd-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.g-pd-row:hover { background: color-mix(in srgb, var(--acc) 8%, var(--field)); }
+.g-pd-row.is-changed { background: var(--sel); }
+.g-pd-row.is-open { background: color-mix(in srgb, var(--acc) 16%, var(--field)); }
+.g-pd-rowtext { flex: 1; min-width: 0; }
+.g-pd-rowtext strong { display: block; font-size: 14px; }
+.g-pd-prov { font-size: 12px; color: var(--muted); }
+.g-pd-row.is-changed .g-pd-prov, .g-pd-row.is-changed .g-pd-val { color: var(--acc); }
+.g-pd-val { font-size: 14px; font-weight: 800; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.g-pd-chev { display: inline-flex; color: var(--muted); transform: rotate(-90deg); transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.g-pd-row.is-open .g-pd-chev { transform: rotate(0deg); color: var(--acc); }
+/* An opened setting shows the Process settings page's own card, as a name over its control. */
+.g-pd .g-ps-set { margin: 2px 0 6px; padding: 8px 10px 10px 12px; border-radius: 14px; }
+.g-pd .g-ps-sethead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; min-height: 0; }
+.g-pd .g-ps-sethead h3 { display: none; }
+.g-pd .g-ps-ctl { justify-self: start; }
+.g-pd .g-ps-ctl.is-choice { justify-self: stretch; }
+.g-pd .g-ps-ctl.is-choice .g-combo { width: 100%; }
+.g-pd .g-ps-round { width: 40px; height: 40px; }
+.g-pd .g-ps-help { font-size: 12.5px; }
+.g-pd .g-ps-from { font-size: 12px; }
+.g-pd-none { padding: 16px 8px; font-size: 13px; }
+.g-pd-foot { flex: none; display: flex; align-items: center; gap: 8px; }
+.g-pd-back { height: 44px; padding: 0 14px; gap: 6px; color: var(--acc); }
+.g-pd-full { height: 44px; padding: 0 18px 0 22px; gap: 6px; }
+body.bsg-anim .g-prep-settings.is-opening > .g-pd > * { animation: g-pd-slide .5s cubic-bezier(.2,.9,.25,1.1) both; }
+body.bsg-anim .g-prep-settings.is-opening > .g-pd > :nth-child(2) { animation-delay: .05s; }
+body.bsg-anim .g-prep-settings.is-opening > .g-pd > :nth-child(3) { animation-delay: .1s; }
+body.bsg-anim .g-prep-settings.is-opening > .g-pd > :nth-child(5) { animation-delay: .18s; }
+body.bsg-anim .g-prep-settings.is-opening .g-pd-tabs button[aria-pressed=true], body.bsg-anim .g-prep-settings.is-closing .g-pd-tabs button[aria-pressed=true] { animation: g-mc-pop .45s ease-out; }
+body.bsg-anim .g-prep-settings.is-opening .g-pd-dockic > svg, body.bsg-anim .g-prep-settings.is-closing .g-pd-dockic > svg { animation: g-pd-flip .7s cubic-bezier(.3,1.5,.5,1); }
+body.bsg-anim .g-prep-settings.is-closing > .g-card { animation: g-pd-back .45s cubic-bezier(.2,.9,.25,1.1) both; }
+body.bsg-anim .g-prep-settings.is-closing > .g-card:nth-child(3) { animation-delay: .04s; }
+body.bsg-anim .g-prep-settings.is-closing > .g-card:nth-child(4) { animation-delay: .08s; }
+body.bsg-anim .g-prep-settings.is-closing > .g-card:nth-child(5) { animation-delay: .12s; }
+body.bsg-anim .g-pd-list.is-in > * { animation: g-pd-rise .45s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(min(var(--i, 0), 26) * 30ms + .08s); }
+body.bsg-anim .g-pd-edit { animation: g-pd-open .4s cubic-bezier(.2,.9,.25,1.15) both; transform-origin: top; }
+body.bsg-anim .g-pd-row.is-changed .g-pd-val { animation: g-pd-glow 2.4s ease-in-out infinite; }
+@keyframes g-pd-slide { from { opacity: 0; transform: translateX(40px); } }
+@keyframes g-pd-back { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes g-pd-rise { from { opacity: 0; transform: translateY(12px) scale(.98); filter: blur(2px); } }
+@keyframes g-pd-open { from { opacity: 0; transform: scaleY(.6) translateY(-8px); } }
+@keyframes g-pd-flip { from { transform: rotateY(180deg) scale(.6); } }
+@keyframes g-pd-glow { 50% { text-shadow: 0 0 14px color-mix(in srgb, var(--acc) 70%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .g-prep-settings { transition: none; } .g-pd *, .g-pd-dock * { animation: none !important; } }
+/* In a narrow window the dock's two view names wrap rather than cut off. */
+@media (max-width: 1240px) { .g-pd-tabs button { white-space: normal; height: auto; min-height: 40px; padding: 4px 8px; line-height: 1.15; } .g-pd-tablabel { overflow: visible; text-align: center; } .g-pd-tabs .g-ck { display: none; } }

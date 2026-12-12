@@ -402,5 +402,22 @@
   ui.onShow('process', () => { render(); animateIn(); readCompare(); });
   ui.ready.then(() => { if (S()) S().onChange(() => { if (!root.hidden) render(); }); });
   ui.addCommand({ label: 'Open every process setting', run: () => ui.showWorkspace('process') });
+
+  // Prepare's dock shows these same setting cards beside the 3D view (processdock.js), and its
+  // Open the full page button lands here on the section and search it had.
+  ui.processCards = {
+    groups: () => GROUPS.slice(),
+    info,
+    card: (def, i) => settingCard(def, info(), i),
+    changedIn: (g) => changedIn(g),
+    changedAll: () => changedAll(),
+    presetName: () => presetName(info()),
+    openPage: (g, query) => {
+      tab = 'process';
+      if (g && GROUPS.includes(g)) group = g;
+      find.input.value = query || '';
+      ui.showWorkspace('process');
+    },
+  };
   render();
 })();
