@@ -103,20 +103,31 @@ function uninstallCommand(localAppData) {
   if (next !== cur.value) runPs('write', next);
 }
 
+// What a Squirrel argument asks for. The first run after setup (--squirrel-firstrun) is an
+// ordinary start: the setup program launches the app with it, so the window must open.
+function squirrelAction(arg) {
+  switch (arg) {
+    case '--squirrel-install': case '--squirrel-updated': return 'install';
+    case '--squirrel-uninstall': return 'uninstall';
+    case '--squirrel-obsolete': return 'quit';
+    default: return null;
+  }
+}
+
 // Returns true when the app should quit right away (a Squirrel event was handled).
 function handleSquirrelEvent(app) {
   if (process.platform !== 'win32') return false;
   const cmd = process.argv[1];
-  if (!cmd || !cmd.startsWith('--squirrel-')) return false;
+  if (!squirrelAction(cmd)) return false;
   const exe = process.execPath;
   const updateExe = path.resolve(path.dirname(exe), '..', 'Update.exe');
   const local = process.env.LOCALAPPDATA || path.join(require('node:os').homedir(), 'AppData', 'Local');
   const shortcut = (flag) => spawnSync(updateExe, [flag, path.basename(exe)], { windowsHide: true });
   try {
-    if (cmd === '--squirrel-install' || cmd === '--squirrel-updated') {
+    if (squirrelAction(cmd) === 'install') {
       shortcut('--createShortcut');
       try { installCommand(exe, local); } catch (e) { logFailure(local, e); }
-    } else if (cmd === '--squirrel-uninstall') {
+    } else if (squirrelAction(cmd) === 'uninstall') {
       shortcut('--removeShortcut');
       try { uninstallCommand(local); } catch (e) { logFailure(local, e); }
     }
@@ -126,4 +137,4 @@ function handleSquirrelEvent(app) {
   return true;
 }
 
-module.exports = { handleSquirrelEvent, addEntry, removeEntry, launcherText, samePath, COMMAND };
+module.exports = { handleSquirrelEvent, squirrelAction, addEntry, removeEntry, launcherText, samePath, COMMAND };

@@ -15,6 +15,7 @@ const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
 const { registerProjectIpc } = require('./project.cjs');
 const { readGcodeFile } = require('./gcode-reader.cjs');
+const { watchStart } = require('./start-check.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -156,6 +157,7 @@ if (!squirrelEvent) app.whenReady().then(() => {
   slicer = createSlicer({ resourcesPath: process.resourcesPath, userDataDir: app.getPath('userData'), safeStorage });
   registerIpc();
   createWindow();
+  if (process.env.BSG_START_CHECK) watchStart(app, win, process.env.BSG_START_CHECK);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 

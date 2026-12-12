@@ -40,6 +40,29 @@ jobs:
           npm run dist:win
           if ($LASTEXITCODE -ne 0) { throw 'Packaging the portable app failed' }
 
+      - name: Start check (the packaged app must open its window)
+        shell: pwsh
+        working-directory: app
+        run: |
+          # Runs the packaged app as setup does after installing (--squirrel-firstrun) and as a plain
+          # start. Each run writes what its window showed and quits. A build that cannot open its
+          # window stops the release here, before anything is published.
+          $exe = Get-ChildItem -Path dist -Recurse -Filter 'Bambu Studio Glass.exe' | Where-Object { $_.DirectoryName -like '*win-unpacked*' } | Select-Object -First 1
+          if (-not $exe) { throw 'The packaged app was not found under app/dist' }
+          foreach ($run in @(@{ name = 'first-run'; args = @('--squirrel-firstrun') }, @{ name = 'plain'; args = @() })) {
+            $out = Join-Path $env:RUNNER_TEMP "start-check-$($run.name).json"
+            Remove-Item $out -ErrorAction SilentlyContinue
+            $env:BSG_START_CHECK = $out
+            $p = if ($run.args.Count) { Start-Process -FilePath $exe.FullName -ArgumentList $run.args -PassThru } else { Start-Process -FilePath $exe.FullName -PassThru }
+            if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw "The $($run.name) start did not finish in two minutes" }
+            if (-not (Test-Path $out)) { throw "The $($run.name) start quit before its window opened (exit code $($p.ExitCode))" }
+            $seen = Get-Content $out -Raw | ConvertFrom-Json
+            Get-Content $out -Raw | Write-Host
+            if (-not $seen.ok) { throw "The $($run.name) start opened with problems: $($seen.errors -join '; ')" }
+            Write-Host "The $($run.name) start opened the window."
+          }
+          Remove-Item Env:BSG_START_CHECK
+
       - name: Build assistant (portable exe with the source inside)
         shell: pwsh
         working-directory: tools/build-assistant
