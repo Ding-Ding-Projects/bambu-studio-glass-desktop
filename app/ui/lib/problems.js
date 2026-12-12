@@ -93,7 +93,7 @@
       code: 'BSG-MDL-01', severity: 'needs', where: 'Prepare',
       title: () => 'The model is bigger than the bed',
       summary: (d) => ([d.x, d.y, d.bed].every((n) => Number.isFinite(Number(n)) && n !== null && n !== '' && n !== undefined)
-        ? `${say(d.name, 'The model')} is ${mm(d.x)} x ${mm(d.y)} mm and the bed is ${mm(d.bed)} x ${mm(d.bed)} mm.`
+        ? `${say(d.name, 'The model')} is ${mm(d.x)} x ${mm(d.y)} mm and the bed is ${mm(d.bed)} x ${mm(d.depth || d.bed)} mm.`
         : 'The model does not fit on the chosen bed.'),
       happened: () => 'The model was opened, but it does not fit on the chosen bed.',
       kept: () => 'The model is open and unchanged.',
@@ -102,11 +102,16 @@
     },
     'off-plate': {
       code: 'BSG-MDL-02', severity: 'needs', where: 'Prepare',
-      title: (d) => (Number(d.count) > 1 ? `${d.count} objects are past the edge of the plate` : 'An object is past the edge of the plate'),
-      summary: (d) => `${say(d.names, 'An object')} ${Number(d.count) > 1 ? 'go' : 'goes'} past the edge of the ${mm(d.bed || 256)} x ${mm(d.bed || 256)} mm plate.`,
-      happened: () => 'An object was moved, turned or scaled so part of it is off the plate.',
+      title: (d) => d.limited ? 'Check the printable area' :
+        (Number(d.count) > 1 ? `${d.count} objects are past the edge of the plate` : 'An object is past the edge of the plate'),
+      summary: (d) => d.limited
+        ? `${say(d.names, 'The selection')} exceeds the printable limits on the ${mm(d.bed || 256)} x ${mm(d.depth || d.bed || 256)} mm plate.`
+        : `${say(d.names, 'An object')} ${Number(d.count) > 1 ? 'go' : 'goes'} past the edge of the ${mm(d.bed || 256)} x ${mm(d.depth || d.bed || 256)} mm plate.`,
+      happened: (d) => d.limited ? 'A model exceeds the height limit, enters an excluded zone or extends beyond its nozzle reach.' :
+        'An object was moved, turned or scaled so part of it is off the plate.',
       kept: () => 'The objects are on the plate as they were left; nothing was sliced.',
-      recover: () => 'Move it back with the Move tool, make it smaller with the Scale tool, or press Arrange all.',
+      recover: (d) => d.limited ? 'Check the nozzle assignment, move the model away from excluded areas or reduce its height.' :
+        'Move it back with the Move tool, make it smaller with the Scale tool, or press Arrange all.',
       actions: () => [{ id: 'go-prepare', label: 'Open Prepare' }],
     },
     'view-3d': {

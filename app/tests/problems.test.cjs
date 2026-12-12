@@ -122,3 +122,11 @@ test('the window: every action in the catalogue can be run, and the reset takes 
   assert.doesNotMatch(reset, /word:/, 'two keys never ask for a typed word');
   assert.match(reset, /if \(!yes\) return false;/);
 });
+
+test('rectangular plate reports use both dimensions and distinguish restricted areas from edge crossings', () => {
+  const detail = { ...SAMPLE, bed: 330, depth: 320 };
+  for (const kind of ['off-plate', 'model-too-big']) assert.match(Problems.make(kind, detail).summary, /330 x 320 mm/);
+  const limited = Problems.make('off-plate', { ...detail, limited: true });
+  assert.match(limited.happened, /height limit.*excluded zone.*nozzle/);
+  assert.doesNotMatch(limited.title, /edge/);
+});
