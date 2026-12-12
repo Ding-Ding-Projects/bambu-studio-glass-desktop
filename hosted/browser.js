@@ -334,7 +334,7 @@
     onWindowState: () => {},
     close: () => {},
     discoverList: (options) => call('discover:list', options),
-    discoverOpen: (url) => Promise.resolve({ ok: openTrusted(url, ['https://makerworld.com', 'https://makerworld.com.cn']) }),
+    discoverOpen: (url) => Promise.resolve(openTrusted(url, ['https://makerworld.com', 'https://makerworld.com.cn'])),
     onDiscoverImport: () => {},
     logout: async () => {
       const result = await post('/api/logout');

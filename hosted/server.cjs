@@ -11,6 +11,7 @@ const { createAuth, fail } = require('./auth.cjs');
 const { createFiles, MAX_BYTES, reference } = require('./files.cjs');
 const { createServices } = require('./services.cjs');
 const root = path.resolve(__dirname, '..');
+const discoverImages = ' https://makerworld.bblmw.com https://public-cdn.bblmw.com https://makerworld.bblmw.cn https://public-cdn.bblmw.cn';
 const types = new Map(Object.entries({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff',
@@ -41,6 +42,30 @@ async function body(req, max) {
   return Buffer.concat(chunks, size);
 }
 
+async function writeUpload(req, filename) {
+  if (Number(req.headers['content-length']) > MAX_BYTES) {
+    req.resume();
+    throw fail(413, 'The file exceeds the size limit.');
+  }
+  const file = await fsp.open(filename, 'wx', 0o600);
+  let size = 0;
+  try {
+    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+      size += chunk.length;
+      if (size > MAX_BYTES) {
+        req.resume();
+        throw fail(413, 'The file exceeds the size limit.');
+      }
+      let offset = 0;
+      while (offset < chunk.length) {
+        const { bytesWritten } = await file.write(chunk, offset, chunk.length - offset);
+        if (!bytesWritten) throw fail(507, 'The file could not be stored.');
+        offset += bytesWritten;
+      }
+    }
+  } finally { await file.close(); }
+}
+
 async function readJson(req, max = 1024 * 1024) {
   if (String(req.headers['content-type'] || '').split(';')[0].trim() !== 'application/json') throw fail(415, 'Send JSON.');
   const raw = await body(req, max);
@@ -59,8 +84,9 @@ async function serve(res, file, inject = false) {
   if (!contentType) throw fail(404, 'Page not found.');
   try {
     const data = await fsp.readFile(file);
+    if (inject) res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy').replace(/img-src 'self' data: blob:/, (sources) => sources + discoverImages));
     res.writeHead(200, { 'Content-Type': contentType });
-    res.end(inject ? data.toString('utf8').replace('</head>', '<script src="/host-api.js"></script>\n</head>') : data);
+    res.end(inject ? data.toString('utf8').replace(/img-src 'self' data: blob:/, (sources) => sources + discoverImages).replace('</head>', '<script src="/host-api.js"></script>\n</head>') : data);
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'EISDIR') throw fail(404, 'Page not found.');
     throw error;
@@ -84,6 +110,7 @@ async function createServer(options = {}) {
   const files = createFiles(fileDir);
   const streams = new Map();
   let activeUploads = 0;
+  let activeActions = 0;
   const services = createServices({ ...options, dataDir, files, emit(channel, payload) {
     for (const [res, req] of streams) {
       if (!auth.session(req) || res.writableLength > 1024 * 1024) res.end();
@@ -155,7 +182,7 @@ async function createServer(options = {}) {
       let file;
       try {
         file = await files.create(target.searchParams.get('name'));
-        await fsp.writeFile(file.path, await body(req, MAX_BYTES), { mode: 0o600, flag: 'wx' });
+        await writeUpload(req, file.path);
         await files.finish(file);
         return json(res, 201, { path: reference(file), name: file.name, kind: file.kind });
       } catch (error) {
@@ -170,9 +197,13 @@ async function createServer(options = {}) {
       return pipeline(fs.createReadStream(file.path), res);
     }
     if (method === 'POST' && pathname === '/api/actions') {
-      const input = await readJson(req, 32 * 1024 * 1024);
-      if (!Array.isArray(input?.args) || typeof input.action !== 'string' || input.args.length > 8) throw fail(400, 'Invalid action input.');
-      return json(res, 200, { result: await services.invoke(input.action, input.args) });
+      if (activeActions >= 8) throw fail(429, 'Wait for an active request to finish.');
+      activeActions += 1;
+      try {
+        const input = await readJson(req, 32 * 1024 * 1024);
+        if (!Array.isArray(input?.args) || typeof input.action !== 'string' || input.args.length > 8) throw fail(400, 'Invalid action input.');
+        return json(res, 200, { result: await services.invoke(input.action, input.args) });
+      } finally { activeActions -= 1; }
     }
     if (method !== 'GET' || pathname.startsWith('/api/')) throw fail(404, 'Page not found.');
     if (pathname === '/host-api.js') return serve(res, path.join(__dirname, 'browser.js'));

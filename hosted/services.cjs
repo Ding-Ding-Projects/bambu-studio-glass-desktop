@@ -19,12 +19,16 @@ function createServices(options) {
     ...createPreferences({ ...options, printerMelodies }),
     ...devices.actions,
     ...createFileTools(options),
+    'cloud:state': () => ({ available: false, termsAccepted: false, termsDeclined: true, autoPlugin: false, region: 'US',
+      plugin: { state: 'unavailable', error: 'Bambu Lab account sign-in is available in the desktop edition.' },
+      account: { signedIn: false },
+    }),
     'discover:list': async (query) => {
       if (!discover) {
         try { discover = require('../app/discover.cjs').createDiscover({ dataDir }); }
         catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
       }
-      return discover ? discover.list(query) : { staff: [], labs: [], state: 'offline', updatedAt: null };
+      return discover ? discover.list({ region: query?.region === 'cn' ? 'cn' : 'global', refresh: query?.refresh === true }) : { staff: [], labs: [], state: 'offline', updatedAt: null };
     },
   }));
   let active = 0;
