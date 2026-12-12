@@ -144,6 +144,47 @@ export function changelog(releases, commits, limit = 30) {
   });
 }
 
+// Steps GitHub adds around every job; they are listed, but drawn quieter than the build's own parts.
+const RUNNER_STEP = /^(?:Set up job|Complete job|Post .+|Run actions\/(?:checkout|upload-artifact|download-artifact|setup-node|cache)@.+)$/;
+const RUN_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d{1,20}$/;
+
+/**
+ * How long each part of a release's build took, from the run that built it and that run's jobs.
+ * Steps without both a start and an end time (not run yet, or skipped before starting) are left
+ * out and counted, so a list is never silently short.
+ * @param run  one item of GET /repos/{repo}/actions/runs
+ * @param jobs the jobs list of GET /repos/{repo}/actions/runs/{id}/jobs
+ * @returns {{total:number|null,url:string|null,left:number,parts:{job,name,seconds,state,runner}[]}|null}
+ */
+export function buildTiming(run, jobs) {
+  if (!run || typeof run !== 'object' || !Array.isArray(jobs)) return null;
+  const secs = (a, b) => {
+    const s = (Date.parse(b) - Date.parse(a)) / 1000;
+    return Number.isFinite(s) && s >= 0 && s < 7 * 86400 ? Math.round(s) : null;
+  };
+  const text = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120);
+  const parts = [];
+  let left = 0;
+  for (const j of jobs) {
+    for (const s of Array.isArray(j?.steps) ? j.steps : []) {
+      const seconds = secs(s?.started_at, s?.completed_at);
+      if (seconds === null) { left++; continue; }
+      const name = text(s.name);
+      parts.push({ job: text(j.name), name, seconds, state: ['success', 'failure', 'skipped', 'cancelled'].includes(s.conclusion) ? s.conclusion : 'other', runner: RUNNER_STEP.test(name) });
+    }
+  }
+  if (!parts.length) return null;
+  return { total: secs(run.run_started_at, run.updated_at), url: RUN_URL.test(String(run.html_url || '')) ? run.html_url : null, left, parts };
+}
+
+/** Seconds as 4 s, 2 min 5 s or 1 h 3 min. */
+export function spell(seconds) {
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
+  return `${Math.floor(s / 3600)} h${Math.floor((s % 3600) / 60) ? ` ${Math.floor((s % 3600) / 60)} min` : ''}`;
+}
+
 /**
  * Reads what GitHub answered for the repository's Actions runs and says whether the build
  * service is on. Only an answer that says Actions is disabled counts as off; any other

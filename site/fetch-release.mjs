@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO, actionsState, changelog, newest, verifyRelease } from './release.mjs';
+import { REPO, actionsState, buildTiming, changelog, newest, verifyRelease } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '.cache', 'release.json');
@@ -50,6 +50,23 @@ try {
   }
   result = verifyRelease(releases, () => sumsText);
   result.history = changelog(releases, commits);
+  // How long each part of the newest releases' builds took, from the Release run of the commit
+  // each was built from. A release whose run cannot be read simply shows its total only.
+  const timings = process.env.SITE_TIMINGS_FILE ? JSON.parse(await readFile(process.env.SITE_TIMINGS_FILE, 'utf8')) : null;
+  for (const h of result.history.slice(0, 10)) {
+    if (!h.commit) continue;
+    try {
+      let run; let jobs;
+      if (timings) ({ run, jobs } = timings[h.commit] || {});
+      else if (!process.env.SITE_RELEASES_FILE) {
+        const runs = await (await get(`https://api.github.com/repos/${REPO}/actions/runs?head_sha=${h.commit}&per_page=30`, 'application/vnd.github+json')).json();
+        run = (runs.workflow_runs || []).find((r) => r.path === '.github/workflows/release.yml' && r.status === 'completed');
+        if (run) jobs = (await (await get(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=50`, 'application/vnd.github+json')).json()).jobs;
+      }
+      const t = buildTiming(run, jobs);
+      if (t) h.timing = t;
+    } catch { /* the total from the release notes still shows */ }
+  }
 } catch (err) {
   result = { state: 'failed', reason: 'GitHub could not be read when this page was built (' + String(err.message || err).slice(0, 120) + ').' };
 }

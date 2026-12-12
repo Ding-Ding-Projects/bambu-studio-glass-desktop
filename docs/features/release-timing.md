@@ -2,7 +2,7 @@
 
 # Build times in release notes
 
-Releases · **Partly here**. Part of it works on this website.
+Releases · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,9 +10,17 @@ Release notes say how long each part of the build took.
 
 ## On this website
 
-Each release on the Changes page says how long its whole build took, read from its release notes. The notes do not split the time by part of the build yet, so neither does the page.
+Each release on the Changes page says how long its whole build took, read from its release notes, and the ten newest also fold out how long each part of the build took: every step of the GitHub Actions run that built it, as a bar with its time, the longest part named on top, and the steps GitHub adds around the build drawn quieter. The Download page shows the same for the newest release.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
+
+## When it goes wrong
+
+A release whose build run cannot be read when the website is built shows only its total. A step with no start or end time is left out and counted under the bars. The release notes themselves still give the total only.
+
+## How it was checked
+
+On 12 December 2026 the ten newest releases' runs were read with the GitHub API into the build's release record and the Changes and Download pages were looked at in Electron's Chromium at 1440, 390 and 320 pixels. The reader is tested with made-up runs, including a step with no times, an end before its start and an address that is not GitHub's.
 
 ## Related
 

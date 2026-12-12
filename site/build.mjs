@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
 import { thumbnail } from './thumbs.mjs';
 import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
-import { PHOTO, REPO } from './release.mjs';
+import { PHOTO, REPO, spell } from './release.mjs';
 import { DIR as FEATURE_DOCS, staleFeatureDocs } from './feature-docs.mjs';
 import { STATES } from './states.mjs';
 
@@ -1007,6 +1007,19 @@ ${a.html}
       : `<p class="cap">No new commits since the release before it.</p>`);
   // Release notes from GitHub, drawn by the same safe renderer as the articles: raw HTML stays text,
   // only https links stay links, and headings are made small and id-free so they cannot clash.
+  const relTiming = (r) => {
+    const t = r.timing;
+    if (!t || !Array.isArray(t.parts) || !t.parts.length) return '';
+    const most = Math.max(1, ...t.parts.map((p) => p.seconds));
+    const jobs = new Set(t.parts.map((p) => p.job)).size;
+    const own = t.parts.filter((p) => !p.runner);
+    const slow = own.length ? own.reduce((a, b) => (b.seconds > a.seconds ? b : a)) : null;
+    return `<details class="reltime" data-timing>
+      <summary>${icon('time', 's')}<span>How long each part took${t.total !== null ? `: ${esc(spell(t.total))} in all` : ''}</span>${slow ? `<span class="cap">Longest: ${esc(slow.name)}, ${esc(spell(slow.seconds))}</span>` : ''}</summary>
+      <ol class="tbars">${t.parts.map((p) => `<li class="${p.runner ? 'runner' : ''}${p.state === 'failure' ? ' bad' : ''}${p.state === 'skipped' ? ' skip' : ''}"><span class="tname">${jobs > 1 ? `<span class="cap">${esc(p.job)}</span> ` : ''}${esc(p.name)}</span><span class="tsec">${esc(spell(p.seconds))}${p.state === 'skipped' ? ', skipped' : p.state === 'failure' ? ', failed' : ''}</span><span class="tbar" aria-hidden="true"><i style="width:${Math.max(1, Math.round((p.seconds / most) * 100))}%"></i></span></li>`).join('')}</ol>
+      <p class="cap">Read from the GitHub Actions run that built this release.${t.left ? ` ${t.left} step${t.left === 1 ? '' : 's'} without a start and end time ${t.left === 1 ? 'is' : 'are'} left out.` : ''} Steps GitHub adds around the build are drawn quieter.${t.url ? ` <a href="${esc(t.url)}" rel="noopener">Open the run on GitHub</a>.` : ''}</p>
+    </details>`;
+  };
   const relNotes = (r, open = false) => {
     if (!r.notes) return '';
     const html = render(r.notes, (href) => ({ href, external: true })).html
@@ -1085,7 +1098,7 @@ ${drum}<div class="dl">
     ${dlMain}
   <div class="side">
     ${buildIt}
-    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
+    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relTiming(history[0])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
     <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>
       <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
     </section>
@@ -1110,6 +1123,7 @@ ${drum}<div class="dl">
       <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
       ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}${relDish(r)}</header>
     ${changeList(r)}
+    ${relTiming(r)}
     ${relNotes(r)}
     <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>
   </article>`;
