@@ -1,0 +1,305 @@
+// Process settings: every process setting Prepare can change, by section, with what
+// each does, where its value comes from and a reset to the preset value; the Ink heat
+// of the picked slot; the printer preset's facts; and a comparison with another
+// process preset. The values themselves live in preparepanel.js (ui.prepareSettings).
+// SPDX-License-Identifier: AGPL-3.0-only
+'use strict';
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const ui = window.bsgUi;
+  const Kit = window.Kit;
+  const P = window.BsgPrepare;
+  const el = Kit.el;
+  const root = $('ws-process');
+  const S = () => ui.prepareSettings;
+
+  const GROUPS = [...new Set(P.SETTINGS.map((d) => d.group))];
+  let tab = 'process';            // process, ink or printer
+  let group = GROUPS[0];
+  let compareName = '';
+  let compareSet = null;          // the other preset's settings, once read
+
+  const btn = (props, iconName, label, cls = 'is-tonal') =>
+    el('button', { type: 'button', class: `g-btn ${cls}`, ...props }, Kit.icon(iconName, 18), label);
+  const roundBtn = (props, iconName, label) =>
+    el('button', { type: 'button', class: 'g-ibtn g-ps-round', 'aria-label': label, title: label, ...props }, Kit.icon(iconName, 18));
+
+  // ---------- The page ----------
+  const subLine = el('p', { class: 'g-cap', id: 'ps-sub' });
+  const presetSel = el('select', { id: 'ps-preset', 'aria-label': 'Process preset' });
+  const find = Kit.search({ label: 'Search every setting', placeholder: 'Search every setting', onChange: () => render() });
+  const head = el('header', { class: 'g-card g-ps-head', dataset: { g: 'card' } },
+    el('span', { class: 'g-ps-headic' }, Kit.icon('gear', 26)),
+    el('div', { class: 'g-ps-title' }, el('h1', { text: 'Process settings' }), subLine),
+    el('div', { class: 'g-ps-presetf' }, presetSel),
+    el('div', { class: 'g-ps-find' }, find.el));
+
+  const tabs = el('div', { class: 'g-seg g-ps-tabs', role: 'tablist', 'aria-label': 'Settings for' },
+    ...[['process', 'Process'], ['ink', 'Ink'], ['printer', 'Printer']].map(([v, label]) =>
+      el('button', { type: 'button', role: 'tab', id: `ps-tab-${v}`, dataset: { tab: v }, 'aria-pressed': String(v === tab), 'aria-selected': String(v === tab) }, label)));
+  const listFind = Kit.search({ label: 'Search sections', placeholder: 'Search sections', onChange: () => renderSections() });
+  const sections = el('nav', { class: 'g-ps-sections', id: 'ps-sections', 'aria-label': 'Sections' });
+  const leftNote = el('p', { class: 'g-cap g-ps-note', text: 'Values come from the slicing engine\'s presets, so they always match what the slicer does. Only the values you change go to the engine.' });
+  const left = el('aside', { class: 'g-card g-ps-left', dataset: { g: 'card' } },
+    tabs,
+    el('div', { class: 'g-ps-listfind' }, listFind.el),
+    el('span', { class: 'g-ps-eyebrow', text: 'Sections' }),
+    sections,
+    el('span', { class: 'g-spacer' }),
+    leftNote,
+    btn({ id: 'ps-back' }, 'arrow', 'Back to Prepare', 'is-tonal g-ps-back g-mc-flip'));
+
+  const mainTitle = el('h2', { id: 'ps-title' });
+  const mainCount = el('span', { class: 'g-chip', id: 'ps-count' });
+  const grid = el('div', { class: 'g-ps-grid', id: 'ps-grid' });
+  const none = el('p', { class: 'g-cap g-ps-none', id: 'ps-none', hidden: true });
+  const mainCard = el('section', { class: 'g-card g-ps-main', 'aria-labelledby': 'ps-title', dataset: { g: 'card' } },
+    el('div', { class: 'g-ps-mainhead' }, mainTitle, mainCount, el('span', { class: 'g-spacer' }),
+      el('span', { class: 'g-ps-legend' }, el('i', { class: 'g-pdot', dataset: { from: 'you' } }), 'Changed from the preset'),
+      el('span', { class: 'g-ps-legend' }, Kit.icon('undo', 16), 'Reset to the preset value')),
+    el('div', { class: 'g-ps-scroll' }, grid, none));
+
+  const compareSel = el('select', { id: 'ps-compare', 'aria-label': 'Compare with the preset' });
+  const differ = el('span', { class: 'g-chip g-ps-differ', id: 'ps-differ' });
+  const chips = el('div', { class: 'g-ps-chips', id: 'ps-diffs' });
+  const compareCard = el('section', { class: 'g-card g-ps-compare', 'aria-label': 'Compare to preset', dataset: { g: 'card' } },
+    el('div', { class: 'g-ps-comparehead' }, Kit.icon('layers', 20), el('h3', { text: 'Compare to preset' }), el('div', { class: 'g-ps-comparef' }, compareSel), differ),
+    chips);
+
+  root.append(head, el('div', { class: 'g-ps-body' }, left, el('div', { class: 'g-ps-right' }, mainCard, compareCard)));
+  Kit.enhance(root);
+
+  // ---------- Reading what Prepare holds ----------
+  const info = () => (S() ? S().info() : { full: false, values: {}, preset: {} });
+  const changedIn = (g, inf = info()) => P.SETTINGS.filter((d) => d.group === g && P.provenance(d, inf.values[d.key], inf.preset[d.key]).changed).length;
+  const changedAll = (inf = info()) => Object.keys(P.overrides(inf.values, inf.preset)).length;
+  const presetName = (inf) => inf.process || 'the process preset';
+
+  // ---------- Sections on the left ----------
+  function sectionList() {
+    if (tab === 'ink') return [{ id: 'heat', label: 'Heat' }];
+    if (tab === 'printer') return [{ id: 'machine', label: 'Machine' }];
+    return GROUPS.map((g) => ({ id: g, label: g }));
+  }
+  function renderSections() {
+    const inf = info();
+    const m = listFind.matcher();
+    sections.textContent = '';
+    for (const s of sectionList()) {
+      if (!m.test(s.label)) continue;
+      const total = tab === 'process' ? P.SETTINGS.filter((d) => d.group === s.id).length : tab === 'ink' ? 2 : machineRows(inf).length;
+      const ch = tab === 'process' ? changedIn(s.id, inf) : tab === 'ink' ? inkChanged() : 0;
+      const on = s.id === group;
+      sections.append(el('button', { type: 'button', class: `g-ps-sec${on ? ' is-on' : ''}`, 'aria-current': on ? 'true' : 'false', dataset: { g: on ? 'cta' : '' },
+        onclick: () => { group = s.id; render(); } },
+      el('span', { class: 'g-ps-secname', text: s.label }),
+      ch ? el('span', { class: 'g-ps-badge is-changed', title: `${ch} changed`, text: String(ch) }) : null,
+      el('span', { class: 'g-ps-badge', title: `${total} settings`, text: String(total) })));
+    }
+  }
+
+  // ---------- One setting card ----------
+  function control(def, value) {
+    if (def.kind === 'choice') {
+      const sel = el('select', { 'aria-label': def.label }, ...def.choices.map((c) => el('option', { value: c.value, text: c.label })));
+      sel.value = P.normal(def, value) || def.choices[0].value;
+      sel.addEventListener('change', () => S().change(def.key, sel.value));
+      Kit.dropdown(sel);
+      return el('div', { class: 'g-ps-ctl is-choice' }, sel.closest('.g-combo') || sel);
+    }
+    if (def.kind === 'switch') {
+      const on = P.normal(def, value) === '1';
+      const box = el('input', { type: 'checkbox', role: 'switch', 'aria-label': def.label });
+      box.checked = on;
+      box.addEventListener('change', () => S().change(def.key, box.checked ? '1' : '0'));
+      return el('label', { class: 'g-ps-ctl is-switch' }, el('span', { class: 'g-ps-onoff', text: on ? 'On' : 'Off' }), el('span', { class: 'g-switch' }, box, el('span')));
+    }
+    const n = parseFloat(P.normal(def, value) || '0') || 0;
+    const input = el('input', { class: 'g-field g-ps-num', type: 'number', min: String(def.min), max: String(def.max), step: String(def.step), value: String(n), 'aria-label': def.unit ? `${def.label} in ${def.unit}` : def.label });
+    input.addEventListener('change', () => S().change(def.key, input.value));
+    const by = (d) => S().change(def.key, String(Number((n + d * def.step).toFixed(4))));
+    return el('div', { class: 'g-ps-ctl is-num' },
+      roundBtn({ disabled: n <= def.min, onclick: () => by(-1) }, 'minus', `Lower ${def.label.toLowerCase()}`),
+      el('label', { class: 'g-ps-val' }, input, def.unit ? el('span', { class: 'g-ps-unit', text: def.unit }) : ''),
+      roundBtn({ disabled: n >= def.max, onclick: () => by(1) }, 'plus', `Raise ${def.label.toLowerCase()}`));
+  }
+
+  function settingCard(def, inf, i) {
+    const value = inf.values[def.key];
+    const preset = inf.preset[def.key];
+    const p = P.provenance(def, value, preset, presetName(inf));
+    const hasPreset = P.normal(def, preset) !== '';
+    const from = p.changed ? `Changed by you. Preset value: ${P.display(def, preset)}` : hasPreset ? `Default from ${presetName(inf)}` : 'The preset does not set this, so the engine uses its own default.';
+    const card = el('article', { class: `g-ps-set${p.changed ? ' is-changed' : ''}`, dataset: { key: def.key } },
+      el('div', { class: 'g-ps-sethead' },
+        el('h3', {}, p.changed ? el('i', { class: 'g-pdot', dataset: { from: 'you' }, 'aria-hidden': 'true' }) : null, def.label),
+        control(def, value),
+        roundBtn({ class: 'g-ibtn g-ps-round g-ps-reset', disabled: !p.changed, onclick: () => S().reset(def.key) }, 'undo', `Reset ${def.label.toLowerCase()} to the preset value`)),
+      el('p', { class: 'g-ps-help', text: P.HELP[def.key] || '' }),
+      el('p', { class: 'g-ps-from', text: from }));
+    card.style.setProperty('--i', String(i));
+    return card;
+  }
+
+  // ---------- Ink heat and printer facts ----------
+  function inkChanged() {
+    if (!S()) return 0;
+    const t = S().inkTemps();
+    let n = 0;
+    if (t.preset.nozzle !== undefined && Number(t.nozzle) !== Number(t.preset.nozzle)) n++;
+    if (t.preset.bed !== undefined && Number(t.bed) !== Number(t.preset.bed)) n++;
+    return n;
+  }
+  function heatCards(inf) {
+    const t = S().inkTemps();
+    const slot = inf.slots[inf.picked] || 'the Ink preset';
+    const rows = [
+      { field: 'nozzle', label: 'Nozzle temperature', help: 'How hot the nozzle is while it prints this Ink.', now: t.nozzle, preset: t.preset.nozzle, max: 350 },
+      { field: 'bed', label: 'Bed temperature', help: 'How hot the plate is under this Ink, for the plate type chosen in Prepare.', now: t.bed, preset: t.preset.bed, max: 130 },
+    ];
+    return rows.map((r, i) => {
+      const changed = r.preset !== undefined && Number(r.now) !== Number(r.preset);
+      const n = Number(r.now) || 0;
+      const input = el('input', { class: 'g-field g-ps-num', type: 'number', min: '0', max: String(r.max), step: '1', value: String(n), 'aria-label': `${r.label} in °C` });
+      input.addEventListener('change', () => S().setInkTemp(r.field, input.value));
+      const card = el('article', { class: `g-ps-set${changed ? ' is-changed' : ''}`, dataset: { key: r.field } },
+        el('div', { class: 'g-ps-sethead' },
+          el('h3', {}, changed ? el('i', { class: 'g-pdot', dataset: { from: 'you' }, 'aria-hidden': 'true' }) : null, r.label),
+          el('div', { class: 'g-ps-ctl is-num' },
+            roundBtn({ disabled: n <= 0, onclick: () => S().setInkTemp(r.field, n - 5) }, 'minus', `Lower ${r.label.toLowerCase()}`),
+            el('label', { class: 'g-ps-val' }, input, el('span', { class: 'g-ps-unit', text: '°C' })),
+            roundBtn({ disabled: n >= r.max, onclick: () => S().setInkTemp(r.field, n + 5) }, 'plus', `Raise ${r.label.toLowerCase()}`)),
+          roundBtn({ class: 'g-ibtn g-ps-round g-ps-reset', disabled: !changed, onclick: () => S().setInkTemp(r.field, r.preset) }, 'undo', `Reset ${r.label.toLowerCase()} to the preset value`)),
+        el('p', { class: 'g-ps-help', text: r.help }),
+        el('p', { class: 'g-ps-from', text: changed ? `Changed by you. Preset value: ${r.preset}°C` : `Default from ${slot}` }));
+      card.style.setProperty('--i', String(i));
+      return card;
+    });
+  }
+  function machineRows(inf) {
+    const set = inf.printerSet || {};
+    const rows = [['Printer preset', inf.printer || 'None chosen', 'The printer the slice is made for.']];
+    if (inf.bed) rows.push(['Bed size', `${Math.round(inf.bed.x)} x ${Math.round(inf.bed.y)} mm`, 'The printable area of the plate.']);
+    const nozzle = P.first(set.nozzle_diameter);
+    if (nozzle) rows.push(['Nozzle', `${Number(nozzle)} mm`, 'The nozzle the printer preset is made for.']);
+    const height = P.first(set.printable_height);
+    if (height) rows.push(['Printable height', `${Number(height)} mm`, 'The tallest part the printer can make.']);
+    rows.push(['Plate type', P.plate(inf.plate).label, 'Chosen in Prepare. It sets the bed heat of each Ink.']);
+    return rows;
+  }
+  function machineCards(inf) {
+    return machineRows(inf).map(([label, value, help], i) => {
+      const card = el('article', { class: 'g-ps-set is-fact' },
+        el('div', { class: 'g-ps-sethead' }, el('h3', { text: label }), el('span', { class: 'g-ps-fact', text: value })),
+        el('p', { class: 'g-ps-help', text: help }),
+        el('p', { class: 'g-ps-from', text: 'From the printer preset. Change the printer in Prepare.' }));
+      card.style.setProperty('--i', String(i));
+      return card;
+    });
+  }
+
+  // ---------- The main card ----------
+  function render() {
+    const inf = info();
+    root.classList.toggle('is-walls', !inf.full);
+    const file = ($('project-name') || {}).textContent || '';
+    const plateNo = ui.plate && ui.plate.number ? ui.plate.number() : 1;
+    const ch = changedAll(inf);
+    subLine.textContent = inf.full
+      ? `Plate ${plateNo}${file && file !== 'No model open' ? ` of ${file}` : ''}. ${ch ? `${ch} ${ch === 1 ? 'value' : 'values'} changed.` : 'Every value is the preset\'s.'}`
+      : 'Install the full slicing engine on Home to change every process setting. The walls-only engine uses the Process card on Prepare.';
+    if (S()) {
+      const opts = S().processOptions();
+      presetSel.textContent = '';
+      for (const o of opts) presetSel.append(el('option', { value: o.value, text: o.label }));
+      presetSel.value = inf.process || '';
+      compareSel.textContent = '';
+      for (const o of opts) compareSel.append(el('option', { value: o.value, text: o.label }));
+      if (!compareName || !opts.some((o) => o.value === compareName)) compareName = inf.process || '';
+      compareSel.value = compareName;
+    }
+    presetSel.disabled = compareSel.disabled = !inf.full;
+    for (const b of tabs.querySelectorAll('button')) { const on = b.dataset.tab === tab; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); }
+    if (!sectionList().some((s) => s.id === group)) group = sectionList()[0].id;
+    renderSections();
+
+    const m = find.matcher();
+    const searching = find.el.querySelector('input') && find.el.querySelector('input').value.trim() !== '';
+    grid.textContent = '';
+    let cards = [];
+    if (!inf.full) cards = [];
+    else if (tab === 'ink') { mainTitle.textContent = `Heat for slot ${inf.picked + 1}`; cards = heatCards(inf); }
+    else if (tab === 'printer') { mainTitle.textContent = 'Machine'; cards = machineCards(inf); }
+    else {
+      const defs = P.SETTINGS.filter((d) => (searching ? m.test(`${d.label} ${d.group} ${P.HELP[d.key] || ''}`) : d.group === group));
+      mainTitle.textContent = searching ? 'Search results' : group;
+      cards = defs.map((d, i) => settingCard(d, inf, i));
+    }
+    grid.append(...cards);
+    mainCount.textContent = `${cards.length} ${cards.length === 1 ? 'setting' : 'settings'}`;
+    none.hidden = !!cards.length;
+    none.textContent = inf.full ? 'No setting matches this search.' : 'Process settings open once the full slicing engine is installed.';
+    if (!inf.full) { mainTitle.textContent = 'Full engine needed'; mainCount.textContent = '0 settings'; }
+    renderCompare(inf);
+  }
+
+  // ---------- Compare to preset ----------
+  async function readCompare() {
+    const inf = info();
+    if (!inf.full || !S()) { compareSet = null; return; }
+    compareSet = compareName === inf.process ? inf.preset : await S().presetSettings(compareName);
+    renderCompare(info());
+  }
+  function renderCompare(inf) {
+    chips.textContent = '';
+    if (!inf.full) { differ.textContent = '0 differ'; return; }
+    const base = compareSet || inf.preset;
+    const diffs = P.SETTINGS.filter((d) => {
+      const mine = P.normal(d, inf.values[d.key]);
+      const theirs = P.normal(d, base[d.key]);
+      return mine !== '' && theirs !== '' && mine !== theirs;
+    });
+    differ.textContent = `${diffs.length} differ`;
+    differ.classList.toggle('is-same', !diffs.length);
+    if (!diffs.length) chips.append(el('p', { class: 'g-cap', text: `Your values match ${compareName || 'the preset'}.` }));
+    diffs.forEach((d, i) => {
+      const chip = el('button', { type: 'button', class: 'g-ps-diff', title: `Open ${d.label}`, onclick: () => { tab = 'process'; group = d.group; find.clear(); render(); flash(d.key); } },
+        el('span', { class: 'g-ps-difflabel', text: d.label }),
+        el('span', { class: 'g-ps-old', text: P.display(d, base[d.key]) }),
+        Kit.icon('arrow', 14),
+        el('strong', { text: P.display(d, inf.values[d.key]) }));
+      chip.style.setProperty('--i', String(i));
+      chips.append(chip);
+    });
+  }
+  function flash(key) {
+    const card = grid.querySelector(`[data-key="${key}"]`);
+    if (!card) return;
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    card.classList.remove('is-flash'); void card.offsetWidth; card.classList.add('is-flash');
+  }
+
+  // ---------- Wiring ----------
+  // Cards fly in when a section opens, not each time a value changes.
+  function animateIn() {
+    grid.classList.remove('is-in'); void grid.offsetWidth; grid.classList.add('is-in');
+    clearTimeout(grid.inTimer); grid.inTimer = setTimeout(() => grid.classList.remove('is-in'), 1400);
+  }
+  tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    tab = b.dataset.tab; group = sectionList()[0].id;
+    render(); animateIn();
+  });
+  sections.addEventListener('click', animateIn);
+  presetSel.addEventListener('change', async () => { if (S() && presetSel.value) { await S().chooseProcess(presetSel.value); readCompare(); } });
+  compareSel.addEventListener('change', () => { compareName = compareSel.value; readCompare(); });
+  $('ps-back').addEventListener('click', () => ui.showWorkspace('prepare'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && !document.querySelector('.g-pop, dialog[open]')) ui.showWorkspace('prepare'); });
+
+  ui.onShow('process', () => { render(); animateIn(); readCompare(); });
+  ui.ready.then(() => { if (S()) S().onChange(() => { if (!root.hidden) render(); }); });
+  ui.addCommand({ label: 'Open every process setting', run: () => ui.showWorkspace('process') });
+  render();
+})();

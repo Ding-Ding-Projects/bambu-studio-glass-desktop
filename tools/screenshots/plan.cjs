@@ -75,7 +75,10 @@ module.exports = {
     { name: 'context-menu', run: rightClick('#card-process'), wait: 600, after: escape },
     // Two settings changed from the process preset, so the panel marks them.
     { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },
-    { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 700, after: escape },
+    // All process settings opens the Process settings page: Quality first, then Strength with the two changes, then the Ink heat.
+    { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 1400 },
+    { name: 'process-settings-strength', run: click('#ps-sections .g-ps-sec:nth-child(2)'), wait: 1400 },
+    { name: 'process-settings-ink', run: click('#ps-tab-ink'), wait: 1200, after: click('#ps-tab-process') + escape },
     { name: 'prepare-ink', run: click('#ink-slots .is-add') + `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 1200 },
     // Print melodies: the card, the window for one stage, a pick with its preview playing, a seasonal theme.
     { name: 'prepare-melodies', run: `document.querySelector('#card-melodies').scrollIntoView({ block: 'center' });`, wait: 500 },

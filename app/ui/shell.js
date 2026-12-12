@@ -50,7 +50,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project'];
-  const ALL = [...RAIL, 'melody', 'preferences', 'problems'];
+  const ALL = [...RAIL, 'melody', 'process', 'preferences', 'problems'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {
@@ -60,7 +60,9 @@
     for (const key of ALL) {
       const on = key === name;
       const tab = $(`tab-${key}`);
-      if (tab) { tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; if (on) tab.dataset.g = 'tabon'; else delete tab.dataset.g; }
+      // Process settings belongs to Prepare, so Prepare's tab stays lit there.
+      const lit = on || (key === 'prepare' && name === 'process');
+      if (tab) { tab.setAttribute('aria-selected', String(lit)); tab.tabIndex = lit ? 0 : -1; if (lit) tab.dataset.g = 'tabon'; else delete tab.dataset.g; }
       $(`ws-${key}`).hidden = !on;
     }
     $('btn-settings').setAttribute('aria-pressed', String(name === 'preferences'));

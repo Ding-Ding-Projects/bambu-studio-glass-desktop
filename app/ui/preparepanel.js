@@ -48,6 +48,7 @@
     } catch { return {}; }
   }
   const isFull = () => state.mode === 'full';
+  const listeners = [];   // told after every change to the process or the Ink heat
 
   // ---------- Plate type ----------
   fill($('opt-plate'), P.PLATES.map((p) => ({ value: p.value, label: p.label })), state.plate);
@@ -222,6 +223,7 @@
     for (const key of P.ON_CARD) prov(key, P.setting(key), v[key], set[key]);
     const changed = Object.keys(P.overrides(v, set)).length;
     $('all-settings-label').textContent = changed ? `All process settings, ${changed} changed` : 'All process settings';
+    for (const fn of listeners) fn();
   }
   function change(key, value) {
     const def = P.setting(key);
@@ -257,6 +259,7 @@
     if (pre.bed !== undefined || t.bed) $('opt-btemp').value = t.bed || pre.bed;
     prov('nozzle_temperature', NOZZLE, $('opt-ntemp').value, pre.nozzle, 'the Ink preset');
     prov('bed_temperature', BED, $('opt-btemp').value, pre.bed, `the Ink preset for this plate`);
+    for (const fn of listeners) fn();
   }
   $('opt-ntemp').addEventListener('change', (e) => { if (!isFull()) return; (state.temps[state.picked] ||= {}).nozzle = P.clampValue(NOZZLE, e.target.value); renderTemps(); });
   $('opt-btemp').addEventListener('change', (e) => { if (!isFull()) return; (state.temps[state.picked] ||= {}).bed = P.clampValue(BED, e.target.value); renderTemps(); });
@@ -275,50 +278,21 @@
     return out;
   }
 
-  // ---------- All process settings ----------
-  $('btn-all-settings').addEventListener('click', () => {
-    const btn = $('btn-all-settings');
-    const items = [];
-    let group = '';
-    for (const def of P.SETTINGS) {
-      if (def.group !== group) { if (group) items.push({ sep: true }); group = def.group; }
-      const p = P.provenance(def, state.values[def.key], state.processSet[def.key]);
-      items.push({ label: `${def.label}: ${P.display(def, state.values[def.key])}${p.changed ? ' (changed)' : ''}`, key: def.group, value: def.key });
-    }
-    const list = Kit.choiceList({ label: 'All process settings', items, onPick: (it) => { Kit.closePop(); editSetting(it.value); } });
-    const rect = btn.getBoundingClientRect();
-    btn.setAttribute('aria-expanded', 'true');
-    Kit.showPop(list.el, { rect, width: Math.max(rect.width, 340), owner: btn, onClose: () => btn.setAttribute('aria-expanded', 'false') });
-    list.search.focus();
-  });
-  async function editSetting(key) {
-    const def = P.setting(key);
-    const preset = state.processSet[key];
-    let control;
-    if (def.kind === 'choice') {
-      control = el('select', { class: 'g-field', 'aria-label': def.label, 'data-autofocus': '' }, ...def.choices.map((c) => el('option', { value: c.value, text: c.label })));
-      control.value = state.values[key] || P.normal(def, preset) || def.choices[0].value;
-    } else if (def.kind === 'switch') {
-      control = el('input', { type: 'checkbox', role: 'switch', 'aria-label': def.label, 'data-autofocus': '' });
-      control.checked = state.values[key] === '1';
-    } else {
-      control = el('input', { class: 'g-field', type: 'number', min: def.min, max: def.max, step: def.step, 'aria-label': def.label, 'data-autofocus': '' });
-      control.value = parseFloat(state.values[key] || preset || '0');
-    }
-    const p = P.provenance(def, state.values[key], preset);
-    const row = def.kind === 'switch'
-      ? el('label', { class: 'g-row' }, el('span', { text: def.label }), el('span', { class: 'g-switch' }, control, el('span')))
-      : el('label', { class: 'g-row' }, el('span', { text: def.unit ? `${def.label} (${def.unit})` : def.label }), control);
-    const body = [row, el('p', { class: `g-prov${p.changed ? ' is-changed' : ''}`, text: P.normal(def, preset) === '' ? 'The process preset does not set this.' : `Preset value ${P.display(def, preset)}.` })];
-    if (def.kind === 'choice') Kit.dropdown(control);
-    const answer = await Kit.dialog({ title: def.label, body, actions: [
-      { label: 'Use the preset value', value: 'reset', icon: 'undo', disabled: P.normal(def, preset) === '' },
-      { label: 'Cancel', value: null },
-      { label: 'Set', value: 'set', kind: 'filled', cta: true },
-    ] });
-    if (answer === 'reset') { state.values[key] = P.normal(def, preset); renderProcess(); }
-    else if (answer === 'set') change(key, def.kind === 'switch' ? (control.checked ? '1' : '0') : control.value);
-  }
+  // ---------- All process settings: they open on the Process settings page ----------
+  $('btn-all-settings').addEventListener('click', () => ui.showWorkspace('process'));
+  function resetSetting(key) { state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
+  // What processpage.js reads and changes; it never keeps its own copy of the values.
+  ui.prepareSettings = {
+    info: () => ({ full: isFull(), process: state.process, values: state.values, preset: state.processSet,
+      printer: state.printer, printerSet: state.printerSet, plate: state.plate, bed: state.bed, slots: state.slots.slice(), picked: state.picked }),
+    processOptions: () => [...$('opt-process').options].map((o) => ({ value: o.value, label: o.textContent })),
+    change, reset: resetSetting,
+    chooseProcess: (name) => { $('opt-process').value = name; return chooseProcess(name); },
+    presetSettings: (name) => presetSettings('process', name),
+    inkTemps: () => ({ nozzle: $('opt-ntemp').value, bed: $('opt-btemp').value, preset: inkPreset(state.picked), changed: { ...(state.temps[state.picked] || {}) } }),
+    setInkTemp: (field, v) => { const box = field === 'nozzle' ? $('opt-ntemp') : $('opt-btemp'); box.value = v; box.dispatchEvent(new Event('change', { bubbles: true })); },
+    onChange: (fn) => listeners.push(fn),
+  };
 
   // ---------- Objects ----------
   const finder = Kit.search({ label: 'Search objects', placeholder: 'Search objects', onChange: renderObjects });

@@ -56,6 +56,34 @@
   ];
   const setting = (key) => SETTINGS.find((s) => s.key === key) || null;
 
+  // One line under each setting on the Process settings page, saying what it does.
+  const HELP = {
+    layer_height: 'Lower gives smoother walls and a longer print.',
+    initial_layer_print_height: 'A thicker first layer grips the plate better.',
+    line_width: 'Width of a line when no other width applies.',
+    seam_position: 'Where each layer starts and ends on the outer wall.',
+    ironing_type: 'Runs the hot nozzle over top surfaces again to smooth them.',
+    wall_loops: 'How many lines make each wall. More is stronger and heavier.',
+    top_shell_layers: 'Solid layers that close the top of the print.',
+    bottom_shell_layers: 'Solid layers at the bottom of the print.',
+    sparse_infill_density: 'How full the inside is. More is stronger, slower and uses more Ink.',
+    sparse_infill_pattern: 'The shape the inside is printed in.',
+    outer_wall_speed: 'Slower outer walls look cleaner.',
+    inner_wall_speed: 'Speed of the walls you do not see.',
+    sparse_infill_speed: 'Speed of the inside fill.',
+    initial_layer_speed: 'A slow first layer sticks better.',
+    travel_speed: 'How fast the nozzle moves when it is not printing.',
+    enable_support: 'Prints supports under overhangs so they do not droop.',
+    support_type: 'Normal supports are blocks; tree supports branch and come off more easily.',
+    support_threshold_angle: 'Overhangs steeper than this get support.',
+    brim_type: 'Extra lines around the base that help it stay on the plate.',
+    brim_width: 'How far the brim reaches out from the part.',
+    skirt_loops: 'Lines drawn around the parts first, to start the flow of Ink.',
+    print_sequence: 'Print all parts layer by layer, or one whole part after another.',
+    spiral_mode: 'Prints one continuous wall with no top, for vases.',
+    enable_prime_tower: 'A small tower that cleans the nozzle when the Ink changes.',
+  };
+
   // The settings the Process card shows itself; the rest sit behind All process settings.
   const ON_CARD = ['layer_height', 'initial_layer_print_height', 'sparse_infill_density', 'wall_loops', 'enable_support'];
 
@@ -215,7 +243,7 @@
   }
 
   return {
-    PLATES, SETTINGS, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize,
+    PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize,
     plateLabel, printerOptions, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };

@@ -172,7 +172,7 @@
             <p class="g-prov" id="prov-nozzle_temperature"></p>
             <label class="g-row">Bed temperature (°C)<input class="g-field" id="opt-btemp" type="number" min="0" max="130" step="5" value="55"></label>
             <p class="g-prov" id="prov-bed_temperature"></p>
-            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button" aria-haspopup="listbox"><span data-icon="tune" data-size="18"></span><span id="all-settings-label">All process settings</span></button>
+            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button"><span data-icon="tune" data-size="18"></span><span id="all-settings-label">All process settings</span></button>
             <p class="g-cap only-walls" id="walls-note">This engine prints walls only. Infill, supports and more walls come with the full slicing engine.</p>
           </div>
           <div class="g-card g-mel-card" id="card-melodies" data-g="card" data-lockable="Melodies card">
@@ -485,6 +485,7 @@
         </aside>
       </section>
       <section id="ws-melody" class="g-ws g-mc" role="tabpanel" aria-label="Melody creator" hidden></section>
+      <section id="ws-process" class="g-ws g-ps" role="tabpanel" aria-label="Process settings" hidden></section>
       <section id="ws-project" class="g-ws" role="tabpanel" aria-labelledby="tab-project" hidden></section>
       <section id="ws-preferences" class="g-ws" role="tabpanel" aria-label="Preferences" hidden></section>
       <section id="ws-problems" class="g-ws" role="tabpanel" aria-label="Problems" hidden></section>
@@ -528,6 +529,7 @@
   <script src="previewpage.js"></script>
   <script src="lib/destinations.js"></script>
   <script src="preparepanel.js"></script>
+  <script src="processpage.js"></script>
   <script src="destinations.js"></script>
   <script src="app.js"></script>
   <script src="plate.js"></script>
