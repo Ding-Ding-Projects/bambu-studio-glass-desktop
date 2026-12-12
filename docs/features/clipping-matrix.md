@@ -2,7 +2,7 @@
 
 # Nothing cut off at any size
 
-Proof and captures · **Partly here**. Part of it works on this website.
+Proof and captures · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,11 @@ Every screen is checked for cut-off text and overflow across sizes, themes and t
 
 ## On this website
 
-The capture script measures sideways scroll, cut-off labels and parts past the screen edge at 1440, 390 and 320 pixels wide. It does not cover every mix of text size and theme.
+Every main page of this website is checked at 1440, 390 and 320 pixels wide, in the dark and light themes, with regular, large and larger text: 288 mixes in all. The check looks for sideways scrolling, labels cut off without an ellipsis and parts that reach past the screen. The table below shows its latest result, and a test fails when a page is missing or a mix has a fault.
+
+## How it was checked
+
+The check ran on every main page at all 288 mixes with reduced motion and found no faults after the fixes it led to: the Tools tabs, the Roadmap entries, the Docs search and the Move map buttons. A test reads its result and fails on a missing page or a fault.
 
 ## Related
 

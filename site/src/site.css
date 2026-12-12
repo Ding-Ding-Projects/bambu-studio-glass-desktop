@@ -2187,3 +2187,21 @@ html[data-motion=reduced] :is(.startc,.nrow,.erow,.wsdrop span){transform:none!i
 .oneshot figcaption{margin-top:.5rem}
 .shotview .alist{max-height:calc(100dvh - 6rem);overflow:auto;overscroll-behavior:contain}
 @media (max-width:60rem){.shotview .alist{max-height:60dvh}.shotnav{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'p n' 'a a'}.shotnav .btn{justify-content:center;margin:0}.shotnav [rel=prev]{grid-area:p}.shotnav [rel=next]{grid-area:n}.shotnav .btn.text{grid-area:a}}
+
+/* ---------- clipping fixes found by the clipping matrix */
+.rsec li > span{min-width:0;overflow-wrap:anywhere}
+.rsec li code,.docs code{overflow-wrap:anywhere}
+@media (max-width:40rem){
+  .seg.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.25rem,1fr));border-radius:1.375rem;gap:.125rem}
+  .seg.tabs button{min-width:0}
+  .seg.tabs button > span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.head > div:first-child{min-width:min(14rem,100%)}
+.detail .nav{flex-wrap:wrap}
+.detail .nav .btn{flex:1 1 auto;white-space:nowrap;justify-content:center}
+.cliptable td{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cliptable td.ok{color:var(--acc)}
+.cliptable td.bad{color:var(--err,#ffb4ab)}
+.cliptable th[scope=row] code{font-size:.75rem}
+.cliptable thead th{white-space:nowrap}
+.cliptable th[scope=row] code{word-break:break-all}

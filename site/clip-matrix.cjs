@@ -30,11 +30,12 @@ const MEASURE = `(() => {
   const own = (e) => !e.closest('.tablewrap, .tyscroll, pre, .aurora, .pvbox .o, [aria-hidden="true"]');
   // hidden on purpose: not laid out, invisible, faded out to nothing or folded to no width
   const visible = (e) => { if (e.offsetParent === null || e.clientWidth === 0) return false; for (let a = e; a; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.visibility === 'hidden' || cs.opacity === '0') return false; } return true; };
-  // a part held inside a box that clips or scrolls it is not past the screen, as long as that box is not
-  const held = (e, r) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflow === 'clip') { const b = a.getBoundingClientRect(); return b.right <= innerWidth + 1 && b.left >= -1; } } return false; };
+  // a part held inside a box that clips or scrolls it is not past the screen, as long as one such box around it is on the screen
+  const held = (e, r) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflow === 'clip') { const b = a.getBoundingClientRect(); if (b.right <= innerWidth + 1 && b.left >= -1) return true; } } return false; };
   const name = (e) => { const c = e.getAttribute('class') || ''; const t = (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30); return e.tagName.toLowerCase() + (c ? '.' + c.trim().split(/\\s+/).join('.') : '') + (t ? ' "' + t + '"' : ''); };
+  // only labels that show words: an icon button's wider hit area and a label kept for screen readers alone are not cut off
   const LABELS = 'h1, h2, h3, .lbl, .chip, .tab, .tabbar a, .ttl, button, a.btn, label, .frow strong, th';
-  const clipped = [...document.querySelectorAll(LABELS)].filter((e) => visible(e) && own(e) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis').map(name);
+  const clipped = [...document.querySelectorAll(LABELS)].filter((e) => visible(e) && own(e) && !e.matches('.vh, .sr-only') && e.textContent.trim() !== '' && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis').map(name);
   const spill = [...document.querySelectorAll('main *, header *, nav *, aside *')].filter((e) => { if (!visible(e) || !own(e)) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !held(e, r); }).map(name);
   return { overflowX: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth), clipped: [...new Set(clipped)].slice(0, 6), spill: [...new Set(spill)].slice(0, 6) };
 })()`;
@@ -72,7 +73,7 @@ app.whenReady().then(async () => {
     win.destroy();
   }
   const result = { checkedAt: new Date().toISOString(), widths: WIDTHS.map((s) => s.w), themes: THEMES, text: TEXT, pages: PAGES, rows };
-  if (!only) writeFileSync(out, JSON.stringify(result, null, 1) + '\n');
+  if (!only || args[1]) writeFileSync(out, JSON.stringify(result, null, 1) + '\n');
   console.log(JSON.stringify({ combinations: rows.length, faults: rows.filter((r) => r.faults).length }));
   app.quit();
 });

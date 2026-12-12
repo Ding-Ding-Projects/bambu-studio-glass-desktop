@@ -187,6 +187,9 @@ export async function build(opts = {}) {
     release = existsSync(cache) ? JSON.parse(await readFile(cache, 'utf8')) : { state: 'failed', reason: 'The release check did not run when this page was built.' };
   }
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
+  // The latest clipping check (site/clip-matrix.cjs). Shown on the "Nothing cut off at any size" article.
+  const clipFile = join(here, 'src', 'clipping.json');
+  const clipping = opts.clipping !== undefined ? opts.clipping : (existsSync(clipFile) ? JSON.parse(await readFile(clipFile, 'utf8')) : null);
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
   const JS_ICONS = ['note', 'edit', 'list', 'dockleft', 'dockright', 'dockbottom', 'tab', 'float', 'dash', 'okcircle', 'warn', 'webapp', 'eye', 'stack', 'plus', 'x', 'off', 'layers', 'tune', 'paste', 'paint', 'wrapin', 'redo', 'up', 'down', 'edit', 'trash', 'more', 'chev', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book',
@@ -688,11 +691,25 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
 </div>`,
   });
   const PARTS = [['set', 'settings', 'Settings'], ['wrong', 'wrong', 'When it goes wrong'], ['privacy', 'privacy', 'Privacy'], ['checked', 'checked', 'How it was checked']];
+  // One row per page, one cell per width: how many of its theme and text-size mixes came out clean.
+  function clipMatrix(m) {
+    const faulty = m.rows.filter((r) => r.faults);
+    const per = m.themes.length * m.text.length;
+    const cell = (page, w) => { const rs = m.rows.filter((r) => r.page === page && r.width === w); const ok = rs.filter((r) => !r.faults).length; return `<td class="${ok === rs.length && rs.length ? 'ok' : 'bad'}">${rs.length ? `${ok} of ${rs.length}` : 'not run'}</td>`; };
+    return `      <h2 id="matrix">The latest check</h2>
+      <p>${m.rows.length} mixes of page, width, theme and text size, checked ${esc(stamp(m.checkedAt, 'hm'))}. ${faulty.length ? `${faulty.length} had something cut off or spilling past the screen.` : 'Nothing was cut off and nothing spilled past the screen.'} Each cell counts the ${per} mixes of ${m.themes.join(' and ')} theme with ${m.text.join(', ')} text.</p>
+      <div class="tablewrap"><table class="cliptable"><thead><tr><th scope="col">Page</th>${m.widths.map((w) => `<th scope="col">${w} px</th>`).join('')}</tr></thead><tbody>
+${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m.widths.map((w) => cell(p, w)).join('')}</tr>`).join('\n')}
+      </tbody></table></div>
+      <p>The check is <a href="${GH}/blob/main/site/clip-matrix.cjs" rel="noopener"><code>site/clip-matrix.cjs</code></a>, and its last result is <a href="${GH}/blob/main/site/src/clipping.json" rel="noopener"><code>site/src/clipping.json</code></a>. A test fails when a page is missing from it or a mix has a fault.</p>`;
+  }
+
   feats.forEach((f, n) => {
     const next = feats[(n + 1) % feats.length];
     const group = groups.find((g) => g.id === f.group);
     const parts = PARTS.filter(([k]) => f[k]);
-    const secs = [['what', 'What it is'], ['here', 'On this website'], ...parts.map(([, id, t]) => [id, t]), ['board', 'Its design board']];
+    const matrix = f.id === 'clipping-matrix' && clipping ? clipMatrix(clipping) : '';
+    const secs = [['what', 'What it is'], ['here', 'On this website'], ...(matrix ? [['matrix', 'The latest check']] : []), ...parts.map(([, id, t]) => [id, t]), ['board', 'Its design board']];
     const sugg = (f.rel || []).map((id) => featById.get(id));
     page({
       file: f.file, title: f.title, active: 'features', school: SCHOOL_OFF.has(f.id),
@@ -711,6 +728,7 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
       <p>${esc(f.site)}</p>
       ${f.link ? `<p><a class="btn tone" href="../${esc(f.link)}">${icon('open', 's')}<span>See it on this website</span></a></p>` : ''}
       ${f.state === 'todo' ? '<p>This article is short because the feature is not built here. It will grow when the feature lands.</p>' : ''}
+${matrix}
 ${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>`).join('\n')}
       <h2 id="board">Its design board</h2>
       <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
