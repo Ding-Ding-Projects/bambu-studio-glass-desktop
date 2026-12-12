@@ -43,7 +43,7 @@ function createWindow() {
 function sourceInfo() {
   const checkout = core.findCheckout([process.env.PORTABLE_EXECUTABLE_DIR, process.cwd(), path.resolve(__dirname, '..', '..')]);
   let bundle = null;
-  try { const m = core.readBundle(bundleDir()); if (m) bundle = { commit: m.commit, files: m.files.length }; } catch (err) { bundle = { error: err.message }; }
+  try { const m = core.readBundle(bundleDir()); if (m) bundle = { commit: m.commit, files: m.files.length, bytes: m.files.reduce((a, f) => a + f.size, 0) }; } catch (err) { bundle = { error: err.message }; }
   return { checkout, bundle, platform: process.platform };
 }
 

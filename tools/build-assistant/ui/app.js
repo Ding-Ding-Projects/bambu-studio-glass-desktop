@@ -125,7 +125,9 @@ async function useBundle() {
   try {
     const r = await window.ba.useBundle();
     $('publish').checked = false;
-    await setFolder(r.dir, `Built-in source, commit ${r.commit.slice(0, 7)}. Every file was checked against its SHA-256. Publishing needs a git checkout, so installers from this source are built only.`, 'Built-in source');
+    const b = state.info?.bundle;
+    const size = b && b.files ? `${b.files} files, ${(b.bytes / 1048576).toFixed(1)} MB, ` : '';
+    await setFolder(r.dir, `Built into this app: ${size}commit ${r.commit.slice(0, 7)}. Nothing to download or clone; every file was checked against its SHA-256. Publishing needs a git checkout, so installers from this source are built only.`, 'Built-in source');
   } catch (err) { toast(err.message, { error: true }); }
 }
 

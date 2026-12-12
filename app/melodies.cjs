@@ -10,10 +10,16 @@ const PM = require('./ui/lib/printer-melodies.js');
 const { createStore } = require('./store.cjs');
 
 function createMelodyStore(file) {
-  const store = createStore(file, { defaults: () => ({ picks: {} }), sanitize: (v) => ({ picks: M.clean(v && v.picks).picks }) });
+  // random: the stages that play a different tune at every slice, with the next and last tune of each.
+  const store = createStore(file, {
+    defaults: () => ({ picks: {}, random: M.cleanRandom(null) }),
+    sanitize: (v) => ({ picks: M.clean(v && v.picks).picks, random: M.cleanRandom(v && v.random) }),
+  });
   return {
     get: () => store.get().picks,
     set: (picks) => store.set('picks', M.clean(picks).picks).picks,
+    getRandom: () => store.get().random,
+    setRandom: (r) => store.set('random', M.cleanRandom(r)).random,
     file,
   };
 }
@@ -42,6 +48,8 @@ function registerMelodyIpc({ ipcMain, app, dialog, getWin }) {
   const store = createMelodyStore(path.join(app.getPath('userData'), 'melody-picks.json'));
   ipcMain.handle('melodies:get', () => store.get());
   ipcMain.handle('melodies:set', (_e, picks) => store.set(picks));
+  ipcMain.handle('melodies:random-get', () => store.getRandom());
+  ipcMain.handle('melodies:random-set', (_e, r) => store.setRandom(r));
   ipcMain.handle('melodies:export', async (_e, picks) => {
     const r = await dialog.showSaveDialog(getWin(), { title: 'Export melody picks', defaultPath: 'print-melodies.json', filters: [{ name: 'Melody picks', extensions: ['json'] }] });
     if (r.canceled || !r.filePath) return { ok: false, canceled: true };

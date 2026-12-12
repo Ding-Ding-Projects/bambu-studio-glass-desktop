@@ -274,3 +274,10 @@ test('a project file that cannot be read asks for a project, not a model', () =>
   assert.match(text, /3MF project file/);
   assert.match(text, /open-project/);
 });
+
+test('plainText turns the HTML spaces and marks a model site leaves in a description into text', () => {
+  // As a project from a model site stores it: escaped twice, with an empty paragraph of a no-break space.
+  const s = plainText('&amp;lt;p&amp;gt;Grow&amp;lt;/p&amp;gt;&amp;lt;p&amp;gt;&amp;amp;nbsp;&amp;lt;/p&amp;gt;&amp;lt;p&amp;gt;Fold &amp;amp;amp; store&amp;amp;hellip; at 20&amp;amp;deg;C&amp;lt;/p&amp;gt;');
+  assert.ok(!/&[a-z]+;/.test(s), s);
+  assert.strictEqual(s, 'Grow\n\nFold & store... at 20°C');
+});

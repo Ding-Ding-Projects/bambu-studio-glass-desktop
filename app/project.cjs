@@ -14,7 +14,12 @@ const MAX_PICTURE = 12 * 1024 * 1024;
 const MAX_ATTACHMENT = 256 * 1024 * 1024;
 const MAX_PLATES = 64;
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+// The XML ones, and the HTML ones that descriptions copied from a model site often carry
+// (a project's description read "&nbsp;" word for word without them).
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', ndash: '-', mdash: '-', hellip: '...', lsquo: "'", rsquo: "'", ldquo: '"', rdquo: '"',
+  laquo: '«', raquo: '»', bull: '•', middot: '·', deg: '°', times: '×', divide: '÷', plusmn: '±', micro: 'µ', copy: '©', reg: '®', trade: '™',
+  euro: '€', pound: '£', cent: '¢', yen: '¥', sect: '§', para: '¶', frac12: '½', frac14: '¼', frac34: '¾', sup2: '²', sup3: '³' };
 function decode(s) {
   return String(s).replace(/&(#x[0-9a-fA-F]+|#\d+|[a-z]+);/g, (all, name) => {
     if (name[0] === '#') {

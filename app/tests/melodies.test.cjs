@@ -112,3 +112,67 @@ test('the window is wired: the Prepare card, the scripts, the slice setting and 
   assert.match(js, /id: 'mel-slice', 'data-g': 'cta'/);
   assert.match(js, /Undo import/);
 });
+
+test('Random gives a stage a different tune at every slice, never the one it played last', () => {
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const stage = C.stages.find((s) => M.canRandom(s.id)).id;
+  let r = M.setRandom(null, stage, true, rand);
+  assert.deepEqual(r.stages, [stage]);
+  assert.ok(M.isPick(stage, r.next[stage]));
+  const played = [];
+  for (let i = 0; i < 30; i++) {
+    const picks = M.slicePicks({}, r);
+    played.push(picks[stage]);
+    assert.equal(picks[stage], r.next[stage], 'the slice plays the tune shown as next');
+    r = M.afterSlice(r, rand);
+    assert.equal(r.last[stage], played[played.length - 1]);
+  }
+  for (let i = 1; i < played.length; i++) assert.notEqual(played[i], played[i - 1], `slice ${i} repeated ${played[i]}`);
+  assert.ok(new Set(played).size > 3);
+  // Preview next slice picks a tune that is neither the one shown nor the last one played.
+  const before = r.next[stage];
+  const again = M.rerollRandom(r, rand);
+  assert.ok(M.tunesOf(stage).length < 3 || (again.next[stage] !== before && again.next[stage] !== r.last[stage]));
+  assert.deepEqual(M.setRandom(again, stage, false).stages, []);
+});
+
+test('a random state from disk keeps only real stages and their own tunes', () => {
+  const stage = C.stages.find((s) => M.canRandom(s.id)).id;
+  const other = C.stages.find((s) => s.id !== stage && M.canRandom(s.id)).id;
+  const r = M.cleanRandom({ stages: [stage, 'nope', 7], next: { [stage]: M.tunesOf(other)[0] }, last: { [stage]: M.tunesOf(stage)[0] } });
+  assert.deepEqual(r.stages, [stage]);
+  assert.equal(r.next[stage], undefined, 'a tune of another stage is dropped');
+  assert.equal(r.last[stage], M.tunesOf(stage)[0]);
+  assert.deepEqual(M.cleanRandom('junk'), { stages: [], next: {}, last: {} });
+  assert.ok(!M.canRandom('nope'));
+});
+
+test('the Melody creator checklist names every stage, what it plays, and the printer\'s own melody', () => {
+  const stage = C.stages.find((s) => s.id !== 'start' && M.canRandom(s.id)).id;
+  const r = M.setRandom(null, stage, true, () => 0.3);
+  const rows = M.checklist({ print_finish: 'silent' }, r, { lubricateMode: false }, { start: { name: 'Fanfare' } });
+  assert.equal(rows.length, C.stages.length);
+  const by = Object.fromEntries(rows.map((x) => [x.id, x]));
+  assert.equal(by.print_finish.on, false);
+  assert.equal(by.print_finish.tune, 'No melody, silent');
+  assert.ok(by.start.on);
+  assert.match(by.start.tune, /your melody Fanfare$|^Your melody: Fanfare$/);
+  assert.equal(by.start.side, 'start');
+  assert.ok(by[stage].random && by[stage].on);
+  assert.equal(by[stage].tune, `Next slice: ${M.tuneName(r.next[stage])}`);
+  assert.equal(M.checklist({}, null, {}, {}).filter((x) => x.random).length, 0);
+});
+
+test('the store keeps the random stages with the picks', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-mel-rnd-'));
+  const file = path.join(dir, 'melodies.json');
+  const stage = C.stages.find((s) => M.canRandom(s.id)).id;
+  const a = createMelodyStore(file);
+  a.set({ [stage]: M.tunesOf(stage)[0] });
+  a.setRandom({ stages: [stage, 'nope'] });
+  const b = createMelodyStore(file);
+  assert.deepEqual(b.getRandom().stages, [stage]);
+  assert.equal(b.get()[stage], M.tunesOf(stage)[0]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

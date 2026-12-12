@@ -85,6 +85,38 @@ files.broken = path.join(profile, 'Bracket v2.stl');
 fs.writeFileSync(files.broken, 'this is not a model\n');
 // A project file with plates, a print profile and stored pictures, for the Project screen.
 files.project = require(path.join(appDir, 'tests', 'make-3mf.cjs')).makeProject(path.join(profile, 'Hinge bracket set.3mf'));
+// A real project of your own instead of the made-up ones: BSG_SHOTS_3MF names a Bambu Studio 3MF.
+// The pictures then show its objects on Prepare (the first plate's first object, and the second
+// smallest other object beside it later) and the project itself on Project and Send print. The file is copied
+// into the throwaway profile and never changed; a step that saves a newer made-up project is
+// skipped, so the Versions tab shows only the file's own version.
+const realProject = process.env.BSG_SHOTS_3MF && fs.existsSync(process.env.BSG_SHOTS_3MF) ? process.env.BSG_SHOTS_3MF : null;
+if (process.env.BSG_SHOTS_3MF && !realProject) console.error(`BSG_SHOTS_3MF: no file at ${process.env.BSG_SHOTS_3MF}, so the made-up models are used`);
+if (realProject) {
+  files.project = path.join(profile, path.basename(realProject).replace(/[^\w .()-]+/g, '_'));
+  fs.copyFileSync(realProject, files.project);
+  const plates = require(path.join(appDir, 'project-meshes.cjs')).projectToStl(files.project, path.join(profile, 'project-objects'));
+  const objs = plates.flatMap((p) => p.objects);
+  if (objs[0]) files.model = objs[0].path;
+  // The second model is the smallest other object, so the two fit on one plate.
+  // Footprint on the bed (X by Y) of a binary STL, the kind projectToStl writes.
+  const footprint = (file) => {
+    const b = fs.readFileSync(file);
+    const n = b.length >= 84 ? b.readUInt32LE(80) : 0;
+    if (!n || b.length < 84 + n * 50) return Infinity;
+    let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
+    for (let i = 0; i < n; i += 1) {
+      for (let v = 0; v < 3; v += 1) {
+        const at = 84 + i * 50 + 12 + v * 12;
+        const x = b.readFloatLE(at); const y = b.readFloatLE(at + 4);
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    return (x1 - x0) * (y1 - y0);
+  };
+  const others = objs.slice(1).map((o) => ({ ...o, area: footprint(o.path) })).sort((a, b) => a.area - b.area);
+  if (others[0]) files.model2 = others[0].path;
+}
 // A sliced file as Bambu Studio writes one, with line types, two Ink slots, fan and temperature changes.
 files.gcode = require(path.join(appDir, 'tests', 'make-gcode.cjs')).writeGcode(path.join(profile, 'Hinge bracket.gcode'), { layers: 60 });
 // A real door monitor from door-monitor/ on this machine, when a plan asks for one and its packages
@@ -132,7 +164,7 @@ app.on('browser-window-created', (_e, win) => {
         // A step can change the window size, to show how a screen copes with a small window.
         if (step.github) gh.setMode(step.github);
         // A later save of the project file, so the Versions tab has something new to keep.
-        if (step.project) { const m = require(path.join(appDir, 'tests', 'make-3mf.cjs')); m.makeProject(files.project, { ...m.SAMPLE, ...step.project(m.SAMPLE) }); }
+        if (step.project && !realProject) { const m = require(path.join(appDir, 'tests', 'make-3mf.cjs')); m.makeProject(files.project, { ...m.SAMPLE, ...step.project(m.SAMPLE) }); }
         if (step.size) { win.setContentSize(step.size.width, step.size.height); await sleep(500); }
         if (step.run) await run(step.run);
         await sleep(step.wait ?? 1100);

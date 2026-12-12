@@ -10,6 +10,7 @@
   const ui = window.bsgUi;
   const Kit = window.Kit;
   const MM = window.BsgMelodyModel;
+  const MS = window.BsgMelody;
   const api = window.bsg.melodies;
   const printers = window.bsg.printers;
   const el = Kit.el;
@@ -70,11 +71,13 @@
     el('div', { class: 'g-mc-tools' },
       el('div', { class: 'g-mc-find' }, stepFind.el),
       el('span', { class: 'g-spacer' }),
-      btn({ id: 'mc-add' }, 'plus', 'Add step'),
-      btn({ id: 'mc-dup' }, 'copy', 'Duplicate'),
-      btn({ id: 'mc-up' }, 'chev', 'Move up', 'is-tonal g-mc-flip'),
-      btn({ id: 'mc-down' }, 'chev', 'Move down'),
-      btn({ id: 'mc-remove' }, 'trash', 'Remove step', 'is-tonal is-danger')),
+      // The five step actions as one icon toolbar, each named for screen readers and on hover.
+      el('div', { class: 'g-mc-tb', role: 'toolbar', 'aria-label': 'Step actions' },
+        iconBtn({ id: 'mc-add' }, 'plus', 'Add step'),
+        iconBtn({ id: 'mc-dup' }, 'copy', 'Duplicate step'),
+        iconBtn({ id: 'mc-up', class: 'g-ibtn g-mc-ib g-mc-flip' }, 'chev', 'Move step up'),
+        iconBtn({ id: 'mc-down' }, 'chev', 'Move step down'),
+        iconBtn({ id: 'mc-remove', class: 'g-ibtn g-mc-ib is-danger' }, 'trash', 'Remove step'))),
     el('div', { class: 'g-mc-scroll' }, table, none),
     el('div', { class: 'g-mc-foot' }, lenText, undoBtn, el('span', { class: 'g-spacer' }), backBtn));
 
@@ -119,7 +122,27 @@
     el('p', { class: 'g-cap g-mc-status', id: 'mc-status', role: 'status', 'aria-live': 'polite' }),
     sideLen);
 
-  root.append(el('div', { class: 'g-mc-main' }, head, rollCard, tuneCard), side);
+  // Stage melodies: every print stage, whether it plays a tune and which, with a quick Set a melody
+  // and Random, which gives the stage a different tune from its own list at every slice.
+  const stFind = Kit.search({ label: 'stages', placeholder: 'Search stages and tunes', onChange: () => renderStages() });
+  const stCount = el('span', { class: 'g-chip g-mc-stcount', id: 'mc-st-count' });
+  const stFill = el('span', { class: 'g-mc-stfill', id: 'mc-st-fill' });
+  const stBar = el('div', { class: 'g-mc-stbar', role: 'progressbar', 'aria-label': 'Stages with a melody', 'aria-valuemin': '0' }, stFill);
+  const stList = el('div', { class: 'g-mc-stlist', id: 'mc-st-list', role: 'list', 'aria-label': 'Print stages' });
+  const stNone = el('p', { class: 'g-cap g-mc-none', id: 'mc-st-none', text: 'No stage matches this search.', hidden: true });
+  const stDie = Kit.icon('dice', 18);
+  const stageCard = el('section', { class: 'g-card g-mc-stages', id: 'mc-stages', 'aria-label': 'Stage melodies', dataset: { g: 'card' } },
+    el('div', { class: 'g-mc-sthead' }, el('h2', { text: 'Stage melodies' }), stCount),
+    stBar,
+    el('p', { class: 'g-cap g-mc-stcap', text: 'Tick a stage to give it a melody, untick it for silence. Random gives every slice a new tune.' }),
+    stFind.el,
+    el('div', { class: 'g-mc-stscroll' }, stList, stNone),
+    el('div', { class: 'g-mc-stfoot' },
+      el('button', { type: 'button', class: 'g-btn is-filled g-mc-stroll', id: 'mc-st-roll', dataset: { g: 'cta' } }, stDie, 'Preview next slice'),
+      btn({ id: 'mc-st-melodies' }, 'music', 'Melodies', 'is-text')));
+
+  root.append(el('div', { class: 'g-mc-main' }, head,
+    el('div', { class: 'g-mc-body' }, el('div', { class: 'g-mc-left' }, rollCard, tuneCard), stageCard)), side);
   Kit.enhance(root);
 
   // ---------- Showing the tune ----------
@@ -473,16 +496,18 @@
   async function loadKept() {
     try { kept = (await api.printerGet()) || {}; } catch { kept = {}; }
     renderKept();
+    renderStages();
   }
   async function addTo(side, origin) {
     const printer = prepPrinter();
-    if (!printer) { setStatus('Choose a printer preset in Prepare first; the melody goes into that printer\'s G-code.', true); return; }
+    if (!printer) { setStatus('Choose a printer preset in Prepare first; the melody goes into that printer\'s G-code.', true); return false; }
     const p = MM.problem(tune, true);
-    if (p) { setStatus(MM.problemText(p), true); return; }
+    if (p) { setStatus(MM.problemText(p), true); return false; }
     const r = await api.printerSet(printer, side, tune);
-    if (!r || !r.ok) { setStatus((r && r.error) || 'The melody could not be added.', true); return; }
+    if (!r || !r.ok) { setStatus((r && r.error) || 'The melody could not be added.', true); return false; }
     kept = r.printers || kept;
     renderKept();
+    renderStages();
     const where = `the ${shortPrinter(printer)} ${SIDE_WORD[side]}`;
     setStatus(r.replaced
       ? `The melody replaced the earlier one in ${where}. Every slice for this printer plays it; slice again to hear it.`
@@ -492,6 +517,7 @@
       const b = origin.getBoundingClientRect();
       Kit.celebrate(b.left + b.width / 2, b.top + b.height / 2);
     }
+    return true;
   }
   async function takeOut(side) {
     const printer = prepPrinter();
@@ -500,6 +526,7 @@
     if (!r || !r.ok) { setStatus((r && r.error) || 'The melody could not be taken out.', true); return; }
     kept = r.printers || {};
     renderKept();
+    renderStages();
     setStatus(`The melody is out of the ${shortPrinter(printer)} ${SIDE_WORD[side]}. Slices play the usual tune again.`);
   }
   // The Melodies page names these tunes beside the Print start and Print finished stages.
@@ -507,16 +534,123 @@
   $('mc-add-start').addEventListener('click', (e) => addTo('start', e.currentTarget));
   $('mc-add-end').addEventListener('click', (e) => addTo('end', e.currentTarget));
 
+  // ---------- Stage melodies ----------
+  const STAGE_SIDE = { start: 'start', print_finish: 'end' };
+  let stFlash = '';         // the stage row to flash once after a change
+  let stSlot = false;       // drop the tune lines in after Preview next slice
+  function stageRows() {
+    if (!ui.melodies || !MS) return [];
+    return MS.checklist(ui.melodies.picks(), ui.melodies.random(), ui.melodies.ctx(), ui.printerTunes ? ui.printerTunes() : {});
+  }
+  function renderStages() {
+    const all = stageRows();
+    const on = all.filter((r) => r.on).length;
+    stCount.textContent = `${on} of ${all.length} set`;
+    stFill.style.width = all.length ? `${Math.round((on / all.length) * 100)}%` : '0%';
+    stBar.setAttribute('aria-valuemax', String(all.length));
+    stBar.setAttribute('aria-valuenow', String(on));
+    const m = stFind.matcher();
+    const shown = all.filter((r) => m.test(`${r.name} ${r.tune}`));
+    stNone.hidden = shown.length > 0;
+    stList.textContent = '';
+    for (const r of shown) {
+      const row = el('div', { class: 'g-mc-st' + (r.on ? ' is-on' : '') + (r.random ? ' is-rnd' : '') + (stFlash === r.id ? ' is-hit' : ''), role: 'listitem', dataset: { stage: r.id } },
+        el('button', { type: 'button', class: 'g-mc-sttick', role: 'checkbox', 'aria-checked': String(r.on), 'aria-label': r.on ? `Make ${r.name} silent` : `Give ${r.name} a melody`, onclick: () => toggleStage(r) },
+          el('span', { class: 'g-mc-badge' }, Kit.icon('check', 14))),
+        el('div', { class: 'g-mc-sttxt' }, el('b', { text: r.name }),
+          el('span', { class: 'g-cap g-mc-sttune' + (stSlot && r.random ? ' is-slot' : '') }, r.random ? Kit.icon('dice', 14) : null, el('span', { text: r.tune }))),
+        el('div', { class: 'g-mc-stbtns' },
+          el('button', { type: 'button', class: 'g-btn is-tonal g-mc-stset', 'aria-label': `Set a melody for ${r.name}`, onclick: (e) => setMelody(r, e.currentTarget) }, Kit.icon('music', 16), 'Set a melody'),
+          el('button', { type: 'button', class: 'g-btn is-text g-mc-strnd', 'aria-pressed': String(r.random), disabled: !r.canRandom,
+            'aria-label': `Random tune for ${r.name}, a new one at every slice`, title: r.canRandom ? 'A different tune from this stage\'s list at every slice' : 'This stage has only one tune',
+            onclick: () => randomStage(r) }, el('span', { class: 'g-mc-spin' }, Kit.icon('shuffle', 16)), 'Random')));
+      stList.append(row);
+    }
+    stFlash = '';
+    stSlot = false;
+    const any = all.some((r) => r.random);
+    $('mc-st-roll').disabled = !any;
+    $('mc-st-roll').title = any ? 'Each Random stage picks again, never its last tune' : 'Turn on Random for a stage first';
+  }
+  async function toggleStage(r) {
+    if (!ui.melodies) return;
+    stFlash = r.id;
+    if (r.on) {
+      if (r.random) await ui.melodies.setRandom(r.id, false);
+      await ui.melodies.setPick(r.id, 'silent');
+      if (r.own && STAGE_SIDE[r.id]) await takeOut(STAGE_SIDE[r.id]);
+      setStatus(`${r.name} is silent now. Set a melody brings one back.`);
+    } else {
+      const usual = MS.effective({}, r.id, ui.melodies.ctx());
+      const def = (MS.catalog.stages.find((s) => s.id === r.id) || {}).defaultTune;
+      await ui.melodies.setPick(r.id, usual !== 'silent' ? null : def || MS.tunesOf(r.id)[0] || null);
+      const now = MS.effective(ui.melodies.picks(), r.id, ui.melodies.ctx());
+      setStatus(`${r.name} plays ${MS.tuneName(now)} from the next slice.`);
+    }
+    renderStages();
+  }
+  // Set a melody: a quick list of the stage's own tunes. Print start and Print finished can also
+  // take the tune on this page, added to the printer's start or end G-code.
+  function setMelody(r, origin) {
+    if (!ui.melodies) return;
+    const box = origin.getBoundingClientRect();
+    const items = [];
+    if (STAGE_SIDE[r.id]) {
+      const name = tune.name || 'Untitled tune';
+      items.push({ label: `Your melody: ${name}`, run: async () => { stFlash = r.id; if (!(await addTo(STAGE_SIDE[r.id], origin))) return; await ui.melodies.setPick(r.id, 'silent'); setStatus(`${name} set for ${r.name}. It plays from the next slice.`); renderStages(); } });
+      items.push({ sep: true });
+    }
+    for (const id of MS.tunesOf(r.id)) {
+      items.push({ label: MS.tuneName(id) + (id === r.now && !r.random && !r.own ? ' (playing now)' : ''), run: async () => {
+        stFlash = r.id;
+        if (r.own && STAGE_SIDE[r.id]) await takeOut(STAGE_SIDE[r.id]);
+        await ui.melodies.setPick(r.id, id);
+        setStatus(`${MS.tuneName(id)} set for ${r.name}. It plays from the next slice.`);
+        renderStages();
+      } });
+    }
+    items.push({ sep: true }, { label: 'More tunes on the Melodies page', run: () => openMelodies() });
+    Kit.menu(box.left, box.bottom + 6, items, { label: `Melodies for ${r.name}` });
+  }
+  async function randomStage(r) {
+    if (!ui.melodies || !r.canRandom) return;
+    stFlash = r.id;
+    const on = !r.random;
+    if (on && r.own && STAGE_SIDE[r.id]) await takeOut(STAGE_SIDE[r.id]);
+    await ui.melodies.setRandom(r.id, on);
+    setStatus(on ? `${r.name} picks a new tune from ${MS.tunesOf(r.id).length} at every slice.` : `Random off. ${r.name} keeps one tune again.`);
+    renderStages();
+  }
+  async function previewNextSlice() {
+    if (!ui.melodies) return;
+    const r0 = ui.melodies.random();
+    if (!r0.stages.length) { setStatus('No stage is on Random yet. Turn on Random for a stage first.', true); return; }
+    stDie.classList.remove('is-rolling');
+    void stDie.getBoundingClientRect();
+    stDie.classList.add('is-rolling');
+    const r = await ui.melodies.reroll();
+    stSlot = true;
+    renderStages();
+    const first = r.stages[0];
+    setStatus(`Next slice: ${MS.stageName(first)} plays ${MS.tuneName(r.next[first])}${r.stages.length > 1 ? `, and ${r.stages.length - 1} more stage${r.stages.length > 2 ? 's' : ''} pick again` : ''}. Every slice picks again.`);
+  }
+  function openMelodies() { stopPreview(); ui.showWorkspace('prepare'); if (ui.melodies) ui.melodies.open(); }
+  $('mc-st-roll').addEventListener('click', previewNextSlice);
+  $('mc-st-melodies').addEventListener('click', openMelodies);
+  if (ui.melodies) ui.melodies.onChange(() => renderStages());
+
   $('mc-back').addEventListener('click', () => { stopPreview(); ui.showWorkspace('prepare'); if (ui.melodies) ui.melodies.open(); });
 
   // ---------- Start ----------
-  ui.onShow('melody', () => { fillPrinters(); renderAll(); loadKept(); });
+  ui.onShow('melody', () => { fillPrinters(); renderAll(); loadKept(); renderStages(); });
   ui.melodyCreator = { open: () => ui.showWorkspace('melody') };
   ui.addCommand({ label: 'Open the Melody creator', run: () => ui.showWorkspace('melody') });
   ui.addCommand({ label: 'Melody creator: add the melody to the start G-code', run: () => { ui.showWorkspace('melody'); addTo('start'); } });
   ui.addCommand({ label: 'Melody creator: add the melody to the end G-code', run: () => { ui.showWorkspace('melody'); addTo('end'); } });
   ui.addCommand({ label: 'Melody creator: take the melody out of the start G-code', run: () => { ui.showWorkspace('melody'); takeOut('start'); } });
   ui.addCommand({ label: 'Melody creator: take the melody out of the end G-code', run: () => { ui.showWorkspace('melody'); takeOut('end'); } });
+  ui.addCommand({ label: 'Melody creator: preview the next slice\'s random tunes', run: () => { ui.showWorkspace('melody'); previewNextSlice(); } });
+  ui.addCommand({ label: 'Melody creator: show the stage melodies', run: () => { ui.showWorkspace('melody'); stFind.focus(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   ui.ready.then(async () => {
     try { const d = await api.draftGet(); if (d) tune = d; } catch { /* keep the scale */ }

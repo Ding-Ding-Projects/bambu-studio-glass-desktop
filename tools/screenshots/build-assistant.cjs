@@ -138,6 +138,14 @@ app.on('browser-window-created', (_e, win) => {
       await sleep(900);
       await shot('build-assistant-failed');
 
+      // The source built into the app (needs npm run bundle first): copied out, checked, ready to build.
+      if (fs.existsSync(path.join(baDir, 'source-bundle', 'source-manifest.json'))) {
+        await run(`document.getElementById('use-bundle').click()`);
+        await sleep(2500);
+        await run(`for (const t of document.querySelectorAll('.g-toast')) t.remove();`);
+        await shot('build-assistant-built-in');
+      }
+
       console.log('pictures done');
       win.destroy();
       await sleep(300);

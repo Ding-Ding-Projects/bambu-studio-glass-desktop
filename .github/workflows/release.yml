@@ -74,8 +74,21 @@ jobs:
           $env:Path = "$env:LOCALAPPDATA\BambuStudioGlass\toolchain\node-22.12.0\node-v22.12.0-win-x64;$env:Path"
           npm ci
           if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
-          npm run dist
+          # The assistant carries the source of this commit in one archive and takes the app's
+          # version, so its file name says which release's source is inside.
+          $v = (Get-Content -Raw ../../app/package.json | ConvertFrom-Json).version
+          if ($env:BSG_BUILD_RUN) { $p = $v.Split('.'); $v = "$($p[0]).$($p[1]).$env:BSG_BUILD_RUN" }
+          node scripts/bundle-source.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Bundling the source failed' }
+          $env:BA_CHECK_BUNDLE = '1'
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'The bundled source did not unpack and check' }
+          npx electron-builder --win portable --x64 --publish never "-c.extraMetadata.version=$v"
           if ($LASTEXITCODE -ne 0) { throw 'Packaging the build assistant failed' }
+          $inside = Get-ChildItem -Path dist -Recurse -Filter 'source.pack' | Where-Object { $_.DirectoryName -like '*win-unpacked*resources*source' }
+          if (-not $inside) { throw 'The packaged build assistant has no source.pack inside' }
+          if ((Get-Content -Raw source-bundle/SOURCE_COMMIT).Trim() -ne $env:GITHUB_SHA) { throw 'The bundled source is not this commit' }
+          Get-ChildItem dist -Filter '*.exe' | ForEach-Object { Write-Host "$($_.Name): $([math]::Round($_.Length / 1MB, 1)) MB" }
 
       - name: Publish a normal release
         shell: pwsh

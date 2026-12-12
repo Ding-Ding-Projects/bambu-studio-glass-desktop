@@ -9,7 +9,19 @@ const core = require('../core.cjs');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-ba-'));
 const hex = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const zlib = require('node:zlib');
 
+// The format the bundler writes now: one gzipped archive, the files one after another.
+function makePack(files) {
+  const dir = tmp();
+  const entries = Object.entries(files).map(([p, text]) => ({ path: p, size: Buffer.byteLength(text), sha256: hex(text) }));
+  const pack = zlib.gzipSync(Buffer.concat(Object.values(files).map((t) => Buffer.from(t))));
+  fs.writeFileSync(path.join(dir, 'source.pack'), pack);
+  fs.writeFileSync(path.join(dir, 'source-manifest.json'), JSON.stringify({ schema: 2, commit: 'b'.repeat(40), pack: { name: 'source.pack', size: pack.length, sha256: hex(pack) }, files: entries }));
+  return dir;
+}
+
+// The format older builds wrote: loose files under files/.
 function makeBundle(files) {
   const dir = tmp();
   const entries = Object.entries(files).map(([p, text]) => {
@@ -68,6 +80,38 @@ test('refuses a tampered bundle and unsafe paths', () => {
   assert.throws(() => core.unpackBundle(evil, tmp()), /Bad entry/);
 });
 
+test('unpacks the one-file archive and checks every file', () => {
+  const bundle = makePack({ 'build.bat': '@echo off', 'scripts/build.ps1': 'Write-Host hi', 'empty.txt': '' });
+  const dest = tmp();
+  const r = core.unpackBundle(bundle, dest);
+  assert.equal(r.reused, false);
+  assert.equal(r.commit, 'b'.repeat(40));
+  assert.equal(fs.readFileSync(path.join(r.dir, 'scripts', 'build.ps1'), 'utf8'), 'Write-Host hi');
+  assert.equal(fs.readFileSync(path.join(r.dir, 'empty.txt'), 'utf8'), '');
+  assert.equal(fs.readFileSync(path.join(r.dir, 'SOURCE_COMMIT'), 'utf8').trim(), 'b'.repeat(40));
+  assert.equal(core.unpackBundle(bundle, dest).reused, true);
+});
+
+test('refuses an archive that was changed or does not match its manifest', () => {
+  const bundle = makePack({ 'build.bat': '@echo off' });
+  const packPath = path.join(bundle, 'source.pack');
+  const good = fs.readFileSync(packPath);
+  fs.writeFileSync(packPath, zlib.gzipSync(Buffer.from('@echo of!')));
+  const dest = tmp();
+  assert.throws(() => core.unpackBundle(bundle, dest), /archive does not match/);
+  assert.deepEqual(fs.readdirSync(dest), [], 'nothing is left behind');
+  // The archive itself is right but a file's hash in the manifest is not.
+  fs.writeFileSync(packPath, good);
+  const m = JSON.parse(fs.readFileSync(path.join(bundle, 'source-manifest.json')));
+  m.files[0].sha256 = 'c'.repeat(64);
+  fs.writeFileSync(path.join(bundle, 'source-manifest.json'), JSON.stringify(m));
+  assert.throws(() => core.unpackBundle(bundle, tmp()), /does not match its SHA-256: build.bat/);
+  // A size that does not add up.
+  m.files[0].sha256 = hex('@echo off'); m.files[0].size = 3;
+  fs.writeFileSync(path.join(bundle, 'source-manifest.json'), JSON.stringify(m));
+  assert.throws(() => core.unpackBundle(bundle, tmp()), /not the size/);
+});
+
 test('tool states come from the fetcher receipts', () => {
   const src = tmp(); const local = tmp();
   fs.writeFileSync(path.join(src, 'build.manifest.json'), JSON.stringify({ toolchainRoot: '%LOCALAPPDATA%\\BambuStudioGlass\\toolchain'.replace(/\\/g, path.sep),
@@ -87,5 +131,9 @@ test('the bundler output matches the committed files', { skip: !process.env.BA_C
   const m = core.readBundle(dir);
   assert.ok(m.files.some((f) => f.path === 'build.bat'));
   assert.ok(!m.files.some((f) => f.path.startsWith('.agent/')), 'local-only files are never bundled');
-  assert.deepEqual(core.verifyTree(path.join(dir, 'files'), m), []);
+  assert.equal(m.schema, 2, 'the source is one archive');
+  assert.ok(fs.existsSync(path.join(dir, 'source.pack')));
+  assert.ok(!fs.existsSync(path.join(dir, 'files')), 'no loose files next to the archive');
+  const r = core.unpackBundle(dir, tmp());
+  assert.deepEqual(core.verifyTree(r.dir, m), []);
 });

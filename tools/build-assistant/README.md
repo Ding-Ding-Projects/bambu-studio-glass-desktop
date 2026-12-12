@@ -52,13 +52,30 @@ xvfb-run -a node_modules/.bin/electron --no-sandbox ../screenshots/build-assista
 
 ## Building with no checkout
 
-The packaged exe carries the full source of the commit it was built from in
-`resources/source`, with a SHA-256 for every file in `source-manifest.json`.
-When no checkout is found next to the exe, "Use the source built into this
-app" copies those files to `%LOCALAPPDATA%\BambuStudioGlass\source\<commit>`,
-checks every file against its hash, writes `SOURCE_COMMIT`, and builds there.
-A copy that no longer matches is replaced. Publishing a release still needs a
-real git checkout, so installers built from the bundled source are built only.
+The packaged exe carries the full source of the commit it was built from, so
+building is one click: open the exe and press Build. Nothing is cloned or
+downloaded to get the source.
+
+- The source is one archive, `resources/source/source.pack`: the committed
+  bytes of every tracked file, one after another, gzipped. Next to it,
+  `source-manifest.json` gives the archive's SHA-256 and every file's path,
+  size and SHA-256, and `SOURCE_COMMIT` gives the commit. One file instead of
+  hundreds keeps the portable exe quick to start, because it unpacks its
+  resources each time it starts.
+- When no checkout is found next to the exe, the assistant checks the archive,
+  unpacks it to `%LOCALAPPDATA%\BambuStudioGlass\source\<commit>`, checks every
+  file against its hash, writes `SOURCE_COMMIT` and builds there. "Use the
+  source built into this app" does the same after another folder was chosen.
+  A copy that still matches is reused; one that no longer matches is replaced.
+- Each release names the assistant after the app's version
+  (`BambuStudio-Glass-Build-Assistant-<version>.exe`), and the release run
+  checks that the archive is inside and is that commit.
+- The build tools (Node.js, CMake, the GitHub CLI, the C++ compiler), the app's
+  npm packages and the prebuilt slicer are still downloaded on the first build
+  and checked against pinned hashes; they are not source and are not carried.
+
+Publishing a release still needs a real git checkout, so installers built from
+the bundled source are built only.
 
 ## Developing
 
@@ -69,6 +86,8 @@ npm start
 npm run dist
 ```
 
-`npm run dist` first runs `scripts/bundle-source.cjs`, which copies the
-committed bytes of every tracked file (not the working copy) and refuses to
-run on uncommitted changes unless given `--allow-dirty`. The exe is unsigned.
+`npm run dist` first runs `scripts/bundle-source.cjs`, which packs the
+committed bytes of every tracked file (not the working copy) into
+`source-bundle/source.pack` and refuses to run on uncommitted changes unless
+given `--allow-dirty`. `BA_CHECK_BUNDLE=1 npm test` then unpacks that archive
+into a scratch folder and checks every file. The exe is unsigned.

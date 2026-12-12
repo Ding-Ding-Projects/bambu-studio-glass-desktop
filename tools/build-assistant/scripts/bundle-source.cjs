@@ -1,10 +1,14 @@
 'use strict';
-// Copies every tracked file of the checkout into source-bundle/ with a per-file
-// SHA-256 manifest, so the packaged assistant can build with no checkout.
+// SPDX-License-Identifier: AGPL-3.0-only
+// Packs every tracked file of the checkout into one archive, source-bundle/source.pack,
+// with a per-file SHA-256 manifest, so the packaged assistant can build with no checkout
+// and nothing to download first. One file instead of hundreds keeps the portable exe quick
+// to start, because it unpacks its resources on every start.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const here = path.resolve(__dirname, '..');
 const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: here, encoding: 'utf8' }).trim();
@@ -18,15 +22,21 @@ const files = execFileSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'ut
   .filter((f) => !f.startsWith('tools/build-assistant/') && !f.startsWith('.agent/') && !f.startsWith('docs/screenshots/'));
 const out = path.join(here, 'source-bundle');
 fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
 const entries = [];
+const parts = [];
 for (const f of files) {
   // Bundle the committed bytes, not the working copy, so the hashes match the commit.
   const data = execFileSync('git', ['show', `HEAD:${f}`], { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
-  const to = path.join(out, 'files', ...f.split('/'));
-  fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.writeFileSync(to, data);
+  parts.push(data);
   entries.push({ path: f, size: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex') });
 }
-fs.writeFileSync(path.join(out, 'source-manifest.json'), JSON.stringify({ schema: 1, commit, files: entries }, null, 1));
+// The archive is the files' bytes one after another in manifest order, gzipped.
+const pack = zlib.gzipSync(Buffer.concat(parts), { level: 9 });
+fs.writeFileSync(path.join(out, 'source.pack'), pack);
+const packInfo = { name: 'source.pack', size: pack.length, sha256: crypto.createHash('sha256').update(pack).digest('hex') };
+fs.writeFileSync(path.join(out, 'source-manifest.json'), JSON.stringify({ schema: 2, commit, pack: packInfo, files: entries }, null, 1));
 fs.writeFileSync(path.join(out, 'SOURCE_COMMIT'), `${commit}\n`);
-console.log(`Bundled ${entries.length} files from ${commit.slice(0, 7)} into ${path.relative(process.cwd(), out)}`);
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+const total = entries.reduce((a, e) => a + e.size, 0);
+console.log(`Bundled ${entries.length} files (${mb(total)}) from ${commit.slice(0, 7)} into ${path.relative(process.cwd(), path.join(out, 'source.pack'))} (${mb(pack.length)})`);

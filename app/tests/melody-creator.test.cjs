@@ -187,10 +187,31 @@ test('the page is wired in, reached from Melodies and the command search, and ev
   // Text buttons are built by btn(props, icon, label), which puts the icon first; each names a kit icon.
   const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
   const made = [...page.matchAll(/\bbtn\(\{ id: '([a-z-]+)'[^}]*\}, '([a-z]+)'/g)];
-  assert.ok(made.length >= 12, `found ${made.length} text buttons`);
+  assert.ok(made.length >= 10, `found ${made.length} text buttons`);
   for (const m of made) assert.match(kit, new RegExp(`\\n    ${m[2]}: '`), `${m[1]} uses the ${m[2]} icon`);
   const mel = fs.readFileSync(path.join(UI, 'melodies.js'), 'utf8');
   assert.match(mel, /id: 'mel-creator'.*Kit\.icon\('edit', 18\), 'Melody creator'/);
   assert.match(mel, /ui\.melodyCreator\.open\(\)/);
   assert.ok(!/\bfilament\b|\bAMS\b/i.test(page));
+});
+
+test('the five step actions are one named icon toolbar, and Stage melodies lists every stage with Set a melody and Random', () => {
+  const page = fs.readFileSync(path.join(UI, 'melodycreator.js'), 'utf8');
+  assert.match(page, /role: 'toolbar', 'aria-label': 'Step actions'/);
+  for (const [id, label] of [['mc-add', 'Add step'], ['mc-dup', 'Duplicate step'], ['mc-up', 'Move step up'], ['mc-down', 'Move step down'], ['mc-remove', 'Remove step']]) {
+    assert.match(page, new RegExp(`iconBtn\\(\\{ id: '${id}'[^}]*\\}, '[a-z]+', '${label}'\\)`), `${id} is an icon button named ${label}`);
+  }
+  assert.match(page, /'aria-label': 'Stage melodies'/);
+  assert.match(page, /MS\.checklist\(ui\.melodies\.picks\(\), ui\.melodies\.random\(\), ui\.melodies\.ctx\(\)/);
+  assert.match(page, /role: 'checkbox', 'aria-checked': String\(r\.on\)/);
+  assert.match(page, /'Set a melody'/);
+  assert.match(page, /'aria-pressed': String\(r\.random\)/);
+  assert.match(page, /`\$\{on\} of \$\{all\.length\} set`/);
+  assert.match(page, /id: 'mc-st-roll', dataset: \{ g: 'cta' \}/);
+  assert.match(page, /ui\.melodies\.reroll\(\)/);
+  // A slice moves every random stage on, so the next slice plays another tune.
+  const prep = fs.readFileSync(path.join(UI, 'preparepanel.js'), 'utf8');
+  assert.match(prep, /ui\.melodies\.afterSlice\(\)/);
+  const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
+  for (const name of ['dice', 'shuffle']) assert.match(kit, new RegExp(`\\n    ${name}: '`));
 });

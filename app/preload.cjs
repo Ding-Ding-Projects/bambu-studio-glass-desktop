@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('bsg', {
   melodies: {
     get: () => ipcRenderer.invoke('melodies:get'),
     set: (picks) => ipcRenderer.invoke('melodies:set', picks),
+    randomGet: () => ipcRenderer.invoke('melodies:random-get'),
+    randomSet: (r) => ipcRenderer.invoke('melodies:random-set', r),
     exportFile: (picks) => ipcRenderer.invoke('melodies:export', picks),
     importFile: () => ipcRenderer.invoke('melodies:import'),
     draftGet: () => ipcRenderer.invoke('melody:draft-get'),

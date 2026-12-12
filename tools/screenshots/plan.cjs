@@ -71,7 +71,7 @@ module.exports = {
     { name: 'project-files', run: click('.g-project-tabs [data-tab="files"]'), wait: 700 },
     // Versions: the file is saved again with one more plate and a finer process, then looked at again.
     { project: (S) => ({ process: '0.16mm Optimal @BBL X1C', plates: [...S.plates, { ...S.plates[2], name: 'Spare pins' }] }), run: click('.g-project-tabs [data-tab="versions"]'), wait: 400 },
-    { name: 'project-versions', run: click('#btn-project-lookagain'), wait: 1500, after: click('.g-project-tabs [data-tab="plates"]') },
+    { name: 'project-versions', run: click('#btn-project-lookagain'), wait: 1500, after: click('.g-project-tabs [data-tab="plates"]') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());" },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
@@ -188,6 +188,9 @@ module.exports = {
     { name: 'calibration-saved', run: click('#cal-next'), wait: 1800, after: click('#cal-done') },
     // The Melody creator: the C major scale it starts with, its preview playing, and a tune typed in quick notation.
     { name: 'melody-creator', run: go('melody') + `document.querySelector('#mc-rows tr[data-i="2"]')?.click();`, wait: 1200 },
+    // Stage melodies: Homing on Random, Set a melody open for Bed heating, then Preview next slice rolling the dice.
+    { name: 'melody-creator-stages', run: click('.g-mc-st[data-stage="homing"] .g-mc-strnd') + `setTimeout(() => document.querySelector('.g-mc-st[data-stage="bed_heating"] .g-mc-stset')?.click(), 900);`, wait: 1700, after: escape },
+    { name: 'melody-creator-random', run: click('#mc-st-roll'), wait: 700, after: click('.g-mc-st[data-stage="homing"] .g-mc-strnd') },
     { name: 'melody-creator-playing', run: click('#mc-voice-1') + click('#mc-preview'), wait: 350, after: click('#mc-preview') },
     { run: fill('#mc-quick', 'g4/8 g4/8 a4/16 g4/16 c5/16 b4/30 r/10 g4/8 g4/8 a4/16 g4/16 d5/16 c5/30') + click('#mc-quick-go'), wait: 700 },
     { run: `[...document.querySelectorAll('.g-dialog button')].find((b) => b.textContent.includes('Replace steps'))?.click();`, wait: 700 },

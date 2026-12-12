@@ -14,7 +14,12 @@
   const C = M.catalog;
 
   let kept = {};
+  let random = M.cleanRandom(null); // the stages on Random, with the tune each plays next and last
   let slicedWith = null;   // the picks in the newest slice, to tell when a new slice is needed
+  const changeFns = [];
+  const changed = () => { renderCard(); for (const fn of changeFns) fn(); };
+  // Random stages roll at every slice, so a new roll alone never asks for a new slice.
+  const sliceKey = () => `${M.serialize(kept)}|${random.stages.join(',')}`;
 
   // ---------- Preview on this computer ----------
   let actx = null;
@@ -62,14 +67,15 @@
     return { lubricateMode: 'lubricate_mode' in v ? on(v.lubricate_mode) : undefined, lubricateMelody: typeof v.lubricate_melody === 'string' ? v.lubricate_melody : undefined };
   }
   function summary(picks) {
-    const ids = C.stages.map((s) => s.id).filter((id) => picks[id]);
-    if (!ids.length) return 'Every stage plays its usual tune.';
+    const ids = C.stages.map((s) => s.id).filter((id) => picks[id] && !random.stages.includes(id));
+    const rnd = random.stages.length ? ` ${random.stages.length === 1 ? `${M.stageName(random.stages[0])} plays` : `${random.stages.length} stages play`} a new tune at every slice.` : '';
+    if (!ids.length) return (random.stages.length ? 'The other stages play their usual tunes.' : 'Every stage plays its usual tune.') + rnd;
     const parts = ids.slice(0, 2).map((id) => `${M.stageName(id)}: ${M.tuneName(picks[id])}`);
-    return parts.join('; ') + (ids.length > 2 ? `; and ${ids.length - 2} more.` : '.');
+    return parts.join('; ') + (ids.length > 2 ? `; and ${ids.length - 2} more.` : '.') + rnd;
   }
   function renderCard() {
-    const n = Object.keys(kept).length;
-    const stale = slicedWith !== null && slicedWith !== M.serialize(kept) && !!ui.gcodePath();
+    const n = new Set([...Object.keys(kept), ...random.stages]).size;
+    const stale = slicedWith !== null && slicedWith !== sliceKey() && !!ui.gcodePath();
     $('mel-chip').textContent = stale ? 'Slice again' : n ? `${n} ${n === 1 ? 'stage' : 'stages'} picked` : 'Usual tunes';
     $('mel-chip').className = 'g-chip' + (stale ? ' is-warn' : n ? ' is-ok' : '');
     $('mel-line').textContent = full()
@@ -276,7 +282,11 @@
         undoBtn.addEventListener('click', () => { if (!undo) return; draft = undo; undo = null; setStatus('The import was undone.'); renderAll(); });
 
         async function keep() {
+          // A stage given a tune here stops playing a random one.
+          const moved = random.stages.filter((id) => (draft[id] || '') !== (kept[id] || ''));
           kept = await api.set(draft);
+          if (moved.length) random = await api.randomSet(moved.reduce((r, id) => M.setRandom(r, id, false), random));
+          for (const fn of changeFns) fn();
           draft = { ...kept };
           renderCard();
         }
@@ -305,13 +315,32 @@
   ui.melodies = {
     open,
     picks: () => ({ ...kept }),
-    serialized: () => { const s = M.serialize(kept); slicedWith = s; queueMicrotask(renderCard); return s; },
+    // The picks a slice sends: random stages send the tune shown as their next one.
+    serialized: () => { slicedWith = sliceKey(); queueMicrotask(renderCard); return M.serialize(M.slicePicks(kept, random)); },
+    random: () => M.cleanRandom(random),
+    ctx: () => ctx(),
+    // One stage's pick: a tune id, 'silent', or null for its usual tune. A pick ends Random there.
+    async setPick(stage, id) {
+      const next = { ...kept };
+      if (id) next[stage] = id; else delete next[stage];
+      kept = await api.set(next);
+      if (random.stages.includes(stage)) random = await api.randomSet(M.setRandom(random, stage, false));
+      changed();
+    },
+    async setRandom(stage, on) { random = await api.randomSet(M.setRandom(random, stage, on)); changed(); return random; },
+    // Preview next slice: each random stage picks again, unlike the tune shown and the last one.
+    async reroll() { random = await api.randomSet(M.rerollRandom(random)); changed(); return random; },
+    // After a slice: what it played becomes the last tune, and each random stage rolls again.
+    async afterSlice() { if (!random.stages.length) return; random = await api.randomSet(M.afterSlice(random)); changed(); },
+    onChange(fn) { changeFns.push(fn); },
+    reload() { changed(); },
   };
   $('btn-melodies').addEventListener('click', () => open());
   ui.addCommand({ label: 'Choose print melodies', run: () => open() });
   ui.ready.then(async () => {
     try { kept = await api.get(); } catch { kept = {}; }
-    renderCard();
+    try { random = M.readyRandom(await api.randomGet()); } catch { random = M.cleanRandom(null); }
+    changed();
   });
   document.addEventListener('bsg:engine', renderCard);
   document.addEventListener('bsg:presets', renderCard);

@@ -449,6 +449,8 @@
   });
   function sliceDone(data, info = {}) {
     state.slicing = false;
+    // Random melody stages roll a new tune for the next slice.
+    if (ui.melodies && ui.melodies.afterSlice) ui.melodies.afterSlice().catch(() => {});
     const r = P.result(View.summary(data), data && data.layers ? data.layers.length : 0);
     state.lastResult = r;
     $('slice-card').classList.add('is-done');

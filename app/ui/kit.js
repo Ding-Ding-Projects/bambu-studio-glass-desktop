@@ -29,6 +29,8 @@
     key: '<circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3"></path><path d="M16 7l3 3"></path><path d="M14 9l2 2"></path>',
     spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path>',
     play: '<path d="M8 5l11 7-11 7z"></path>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"></rect><circle cx="9" cy="9" r="1.1"></circle><circle cx="15" cy="15" r="1.1"></circle><circle cx="15" cy="9" r="1.1"></circle><circle cx="9" cy="15" r="1.1"></circle><circle cx="12" cy="12" r="1.1"></circle>',
+    shuffle: '<path d="M3 7h4l10 10h4"></path><path d="M3 17h4l3-3M14 10l3-3h4"></path><path d="M18 4l3 3-3 3M18 14l3 3-3 3"></path>',
     music: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>',
     mute: '<path d="M4 9h4l5-4v14l-5-4H4z"></path><path d="M16 9l5 6M21 9l-5 6"></path>',
     info: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path>',

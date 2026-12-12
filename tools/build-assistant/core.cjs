@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const JOBS = {
   build: { label: 'Build', bat: 'build.bat', args: ['/s'], output: ['app', 'dist'] },
@@ -57,13 +58,31 @@ function outputFolder(job, folder) {
   return path.join(folder, ...JOBS[job].output);
 }
 
-// Checks a bundled source copy against its per-file SHA-256 manifest.
+// Reads the manifest of the source built into the assistant. Schema 2 keeps every file in one
+// archive (source.pack); schema 1, from older builds, keeps them as loose files under files/.
 function readBundle(bundleDir) {
   const manifestPath = path.join(bundleDir, 'source-manifest.json');
   if (!fs.existsSync(manifestPath)) return null;
   const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  if (m.schema !== 1 || !/^[0-9a-f]{40}$/.test(m.commit) || !Array.isArray(m.files)) throw new Error('The bundled source manifest is not valid.');
+  const okPack = m.schema === 2 && m.pack && m.pack.name === 'source.pack' && /^[0-9a-f]{64}$/.test(m.pack.sha256) && Number.isInteger(m.pack.size);
+  if (!(m.schema === 1 || okPack) || !/^[0-9a-f]{40}$/.test(m.commit) || !Array.isArray(m.files)) throw new Error('The bundled source manifest is not valid.');
   return m;
+}
+
+// Every file of the bundle as [entry, bytes], checked against the manifest.
+function bundleFiles(bundleDir, m) {
+  if (m.schema === 1) {
+    return m.files.map((f) => [f, fs.readFileSync(path.join(bundleDir, 'files', ...f.path.split('/')))]);
+  }
+  const packed = fs.readFileSync(path.join(bundleDir, m.pack.name));
+  if (packed.length !== m.pack.size || crypto.createHash('sha256').update(packed).digest('hex') !== m.pack.sha256) {
+    throw new Error('The bundled source archive does not match its SHA-256.');
+  }
+  const all = zlib.gunzipSync(packed);
+  const want = m.files.reduce((a, f) => a + f.size, 0);
+  if (all.length !== want) throw new Error('The bundled source archive is not the size its manifest says.');
+  let at = 0;
+  return m.files.map((f) => { const b = all.subarray(at, at + f.size); at += f.size; return [f, b]; });
 }
 
 function safeRelative(rel) {
@@ -85,16 +104,18 @@ function verifyTree(root, manifest) {
 function unpackBundle(bundleDir, destRoot) {
   const m = readBundle(bundleDir);
   if (!m) throw new Error('This build of the assistant has no bundled source.');
-  for (const f of m.files) if (!safeRelative(f.path) || !/^[0-9a-f]{64}$/.test(f.sha256)) throw new Error(`Bad entry in the source manifest: ${f.path}`);
+  for (const f of m.files) {
+    if (!safeRelative(f.path) || !/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size) || f.size < 0) throw new Error(`Bad entry in the source manifest: ${f.path}`);
+  }
   const dest = path.join(destRoot, m.commit);
   if (fs.existsSync(dest) && verifyTree(dest, m).length === 0 && fs.existsSync(path.join(dest, 'SOURCE_COMMIT'))) return { dir: dest, commit: m.commit, reused: true };
   const stage = `${dest}.stage-${crypto.randomUUID()}`;
   try {
-    for (const f of m.files) {
-      const from = path.join(bundleDir, 'files', ...f.path.split('/'));
+    for (const [f, data] of bundleFiles(bundleDir, m)) {
+      if (crypto.createHash('sha256').update(data).digest('hex') !== f.sha256) throw new Error(`Bundled file does not match its SHA-256: ${f.path}`);
       const to = path.join(stage, ...f.path.split('/'));
       fs.mkdirSync(path.dirname(to), { recursive: true });
-      fs.copyFileSync(from, to);
+      fs.writeFileSync(to, data);
       if (sha256(to) !== f.sha256) throw new Error(`Bundled file does not match its SHA-256: ${f.path}`);
     }
     fs.writeFileSync(path.join(stage, 'SOURCE_COMMIT'), `${m.commit}\n`);
@@ -129,4 +150,4 @@ function toolStates(folder, { platform = process.platform, env = process.env, vs
   return out;
 }
 
-module.exports = { JOBS, isSourceFolder, findCheckout, jobCommand, outputFolder, readBundle, unpackBundle, verifyTree, toolStates, sha256, safeRelative };
+module.exports = { JOBS, isSourceFolder, findCheckout, jobCommand, outputFolder, readBundle, bundleFiles, unpackBundle, verifyTree, toolStates, sha256, safeRelative };

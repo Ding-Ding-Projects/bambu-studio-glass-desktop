@@ -116,5 +116,84 @@
     return C.stages.filter((s) => effective(a, s.id, ctx) !== effective(b, s.id, ctx)).length;
   }
 
-  return { catalog: C, FORMAT, words, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, ms, lengthText, hz, exportText, importText, diff };
+  // ---------- Random stages ----------
+  // A stage on Random plays a different tune from its own list at every slice. The state is
+  // { stages: [stage ids], next: { stage: tune }, last: { stage: tune } }: next is the tune the
+  // next slice plays (shown before slicing, so a preview is the truth), last the one before.
+  const tunesOf = (stage) => C.tunes.filter((t) => t.stage === stage).map((t) => t.id);
+  const canRandom = (stage) => byStage.has(stage) && tunesOf(stage).length >= 2;
+  // A tune of the stage that is none of avoid. With too few tunes, only the first rule holds.
+  function rollTune(stage, avoid = [], rand = Math.random) {
+    const all = tunesOf(stage);
+    const not = new Set((Array.isArray(avoid) ? avoid : [avoid]).filter(Boolean));
+    let opts = all.filter((id) => !not.has(id));
+    if (!opts.length && avoid && avoid[0]) opts = all.filter((id) => id !== avoid[0]);
+    if (!opts.length) opts = all;
+    if (!opts.length) return null;
+    const r = Number(rand());
+    return opts[Math.min(opts.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * opts.length)))];
+  }
+  const stageTune = (stage, id) => typeof id === 'string' && id !== 'silent' && isPick(stage, id);
+  function cleanRandom(r) {
+    const out = { stages: [], next: {}, last: {} };
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return out;
+    const want = new Set(Array.isArray(r.stages) ? r.stages.filter((x) => typeof x === 'string') : []);
+    out.stages = C.stages.map((s) => s.id).filter((id) => want.has(id) && canRandom(id));
+    for (const id of out.stages) {
+      if (r.next && stageTune(id, r.next[id])) out.next[id] = r.next[id];
+      if (r.last && stageTune(id, r.last[id])) out.last[id] = r.last[id];
+    }
+    return out;
+  }
+  // Every random stage gets a next tune, never the one it played last.
+  function readyRandom(r, rand = Math.random) {
+    const out = cleanRandom(r);
+    for (const id of out.stages) if (!out.next[id] || out.next[id] === out.last[id]) out.next[id] = rollTune(id, [out.last[id]], rand);
+    return out;
+  }
+  function setRandom(r, stage, on, rand = Math.random) {
+    const out = cleanRandom(r);
+    if (on && canRandom(stage) && !out.stages.includes(stage)) out.stages = C.stages.map((s) => s.id).filter((id) => id === stage || out.stages.includes(id));
+    if (!on) { out.stages = out.stages.filter((id) => id !== stage); delete out.next[stage]; delete out.last[stage]; }
+    return readyRandom(out, rand);
+  }
+  // The picks a slice uses: the kept picks, with each random stage's next tune in its place.
+  function slicePicks(picks, r) {
+    const out = { ...clean(picks).picks };
+    const ready = cleanRandom(r);
+    for (const id of ready.stages) if (ready.next[id]) out[id] = ready.next[id];
+    return out;
+  }
+  // After a slice: what it played becomes last, and each random stage rolls a new next.
+  function afterSlice(r, rand = Math.random) {
+    const out = readyRandom(r, rand);
+    for (const id of out.stages) { out.last[id] = out.next[id]; out.next[id] = rollTune(id, [out.last[id]], rand); }
+    return out;
+  }
+  // Preview next slice: a new next for each random stage, unlike the one shown and the last one.
+  function rerollRandom(r, rand = Math.random) {
+    const out = readyRandom(r, rand);
+    for (const id of out.stages) out.next[id] = rollTune(id, [out.next[id], out.last[id]], rand);
+    return out;
+  }
+
+  // The Melody creator's checklist: every stage, whether it plays something, and what.
+  // own: the printer's own melodies in its start and end G-code ({ start: { name }, end: { name } }).
+  function checklist(picks, r, ctx = {}, own = {}) {
+    const ready = cleanRandom(r);
+    return C.stages.map((s) => {
+      const random = ready.stages.includes(s.id);
+      const side = s.id === 'start' ? 'start' : s.id === 'print_finish' ? 'end' : '';
+      const mine = side && own && own[side] ? (own[side].name || 'Untitled tune') : '';
+      const now = effective(picks, s.id, ctx);
+      const next = random ? ready.next[s.id] || '' : '';
+      const on = random || now !== 'silent' || !!mine;
+      const tune = random ? (next ? `Next slice: ${tuneName(next)}` : 'A new tune each slice')
+        : now === 'silent' ? (mine ? `Your melody: ${mine}` : 'No melody, silent')
+          : mine ? `${tuneName(now)}, then your melody ${mine}` : tuneName(now);
+      return { id: s.id, name: stageName(s.id), on, random, canRandom: canRandom(s.id), next, now, own: mine, side, tune, usual: !random && now === s.defaultTune };
+    });
+  }
+
+  return { catalog: C, FORMAT, words, tunesOf, canRandom, rollTune, cleanRandom, readyRandom, setRandom, slicePicks, afterSlice, rerollRandom, checklist, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, ms, lengthText, hz, exportText, importText, diff };
 });
