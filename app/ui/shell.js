@@ -49,7 +49,7 @@
   $('titlebar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) api.toggleMaximize(); });
 
   // ---------- Workspaces ----------
-  const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project'];
+  const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
   const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems'];
   const showHooks = {};
   let current = 'prepare';
@@ -105,7 +105,7 @@
     else if (e.ctrlKey && !e.shiftKey && e.key === ',') { e.preventDefault(); showWorkspace('preferences'); }
   });
 
-  for (const [key, label] of [['home', 'Home'], ['prepare', 'Prepare'], ['preview', 'Preview'], ['device', 'Device'], ['farm', 'Multi-device'], ['project', 'Project']]) {
+  for (const [key, label] of [['home', 'Home'], ['prepare', 'Prepare'], ['preview', 'Preview'], ['device', 'Device'], ['farm', 'Multi-device'], ['project', 'Project'], ['calib', 'Calibration']]) {
     addCommand({ label: `Go to ${label}`, run: () => showWorkspace(key) });
   }
   addCommand({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
@@ -115,6 +115,15 @@
   }
   addCommand({ label: 'Minimize the window', run: () => api.minimize() });
   addCommand({ label: 'Maximize or restore the window', run: () => api.toggleMaximize() });
+
+  // ---------- The rail's plus: the pages that have no tab of their own ----------
+  $('tab-plus').addEventListener('click', () => popAt($('tab-plus'), 'pages', [
+    { label: 'Process settings', icon: 'tune', run: () => showWorkspace('process') },
+    { label: 'Melodies', icon: 'music', run: () => showWorkspace('melodies') },
+    { label: 'Melody creator', icon: 'edit', run: () => showWorkspace('melody') },
+    { label: 'Problems', icon: 'warn', run: () => showWorkspace('problems') },
+    { label: 'Preferences', icon: 'gear', run: () => showWorkspace('preferences') },
+  ]));
 
   // ---------- Accessibility menu ----------
   const SCALES = Prefs.rowFor('scale').options.map((o) => o.value);

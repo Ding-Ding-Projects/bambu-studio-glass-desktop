@@ -61,7 +61,7 @@ test('the Multi-device page is a workspace on the rail and its buttons have icon
   const shell = fs.readFileSync(path.join(__dirname, '../ui/shell.js'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../ui/farm.js'), 'utf8');
   assert.match(html, /id="tab-farm"[^>]*aria-controls="ws-farm"[\s\S]*?<span>Multi-device<\/span>/);
-  assert.match(shell, /const RAIL = \['home', 'prepare', 'preview', 'device', 'farm', 'project'\]/);
+  assert.match(shell, /const RAIL = \['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'\]/);
   assert.ok(html.indexOf('src="lib/farm.js"') < html.indexOf('src="farm.js"'));
   const ws = html.slice(html.indexOf('id="ws-farm"'), html.indexOf('id="ws-project"'));
   for (const b of ws.match(/<button[\s\S]*?<\/button>/g)) assert.match(b, /data-icon=/, b);

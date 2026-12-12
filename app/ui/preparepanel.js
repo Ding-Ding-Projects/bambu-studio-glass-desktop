@@ -281,10 +281,21 @@
   // ---------- Temperatures: they belong to the Ink in the picked slot ----------
   const NOZZLE = { key: 'nozzle_temperature', kind: 'int', unit: '°C', min: 0, max: 350 };
   const BED = { key: 'bed_temperature', kind: 'int', unit: '°C', min: 0, max: 130 };
+  // A nozzle temperature saved in Calibration for this printer and Ink comes before the Ink preset's.
   function inkPreset(i) {
     const set = state.inkSets[i] || {};
-    return { nozzle: P.first(set.nozzle_temperature), bed: P.first(set[P.plate(state.plate).temp]) };
+    const own = window.BsgCalibration ? window.BsgCalibration.nozzle(state.printer, state.slots[i], state.calibration) : undefined;
+    return { nozzle: own !== undefined ? own : P.first(set.nozzle_temperature), bed: P.first(set[P.plate(state.plate).temp]), ownNozzle: own !== undefined };
   }
+  // Values saved in Calibration with "Use it for every print with this Ink", by printer and Ink preset.
+  state.calibration = {};
+  async function loadCalibration() {
+    if (!api.calibration) return;
+    try { const r = await api.calibration.list(); state.calibration = r && r.ok ? r.applied || {} : {}; } catch { state.calibration = {}; }
+    if (isFull()) renderTemps();
+  }
+  loadCalibration();
+  document.addEventListener('bsg:calibration', loadCalibration);
   function renderTemps() {
     if (!isFull()) { prov('nozzle_temperature'); prov('bed_temperature'); return; }
     const i = state.picked;
@@ -292,7 +303,7 @@
     const t = state.temps[i] || {};
     if (pre.nozzle !== undefined || t.nozzle) $('opt-ntemp').value = t.nozzle || pre.nozzle;
     if (pre.bed !== undefined || t.bed) $('opt-btemp').value = t.bed || pre.bed;
-    prov('nozzle_temperature', NOZZLE, $('opt-ntemp').value, pre.nozzle, 'the Ink preset');
+    prov('nozzle_temperature', NOZZLE, $('opt-ntemp').value, pre.nozzle, pre.ownNozzle ? 'your calibration' : 'the Ink preset');
     prov('bed_temperature', BED, $('opt-btemp').value, pre.bed, `the Ink preset for this plate`);
     for (const fn of listeners) fn();
   }
@@ -301,19 +312,21 @@
   // One value for each Ink slot, as the slicing library keeps them, when any slot was changed.
   // What every slice of this plate carries whatever the process: plate type, Ink heat and melody picks.
   function extraOverrides() {
-    const out = { curr_bed_type: state.plate, ...tempOverrides() };
+    const cal = window.BsgCalibration ? window.BsgCalibration.overrides(state.printer, state.slots, state.inkSets, state.calibration) : {};
+    const out = { curr_bed_type: state.plate, ...cal, ...tempOverrides() };
     // The kept melody picks; stages without a pick keep their usual tune.
     if (ui.melodies) { const m = ui.melodies.serialized(); if (m) out.phase_melodies = m; }
     return out;
   }
   function tempOverrides() {
     const out = {};
-    const pick = (field, presetOf) => {
-      const changed = state.temps.some((t, i) => t && t[field] && P.normal(NOZZLE, t[field]) !== P.normal(NOZZLE, presetOf(i)));
+    const pick = (field, presetOf, own) => {
+      const changed = own || state.temps.some((t, i) => t && t[field] && P.normal(NOZZLE, t[field]) !== P.normal(NOZZLE, presetOf(i)));
       if (!changed) return null;
       return state.slots.map((_, i) => P.normal(NOZZLE, (state.temps[i] && state.temps[i][field]) || presetOf(i) || 0)).join(',');
     };
-    const nozzle = pick('nozzle', (i) => inkPreset(i).nozzle);
+    // A calibrated nozzle temperature differs from the Ink preset's, so it always goes with the slice.
+    const nozzle = pick('nozzle', (i) => inkPreset(i).nozzle, state.slots.some((_, i) => inkPreset(i).ownNozzle));
     if (nozzle) { out.nozzle_temperature = nozzle; out.nozzle_temperature_initial_layer = nozzle; }
     const bed = pick('bed', (i) => inkPreset(i).bed);
     if (bed) { const key = P.plate(state.plate).temp; out[key] = bed; out[`${key}_initial_layer`] = bed; }

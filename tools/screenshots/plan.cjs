@@ -178,6 +178,11 @@ module.exports = {
     // Preview the moments: the finish burst and the jam alarm on the first printer's tile. Nothing goes to a printer.
     { name: 'farm-moment-finish', run: click('#farm-m-finish'), wait: 700 },
     { name: 'farm-moment-jam', run: click('#farm-m-jam'), wait: 900, after: click('#farm-m-reset') },
+    { name: 'calibration', run: go('calib'), wait: 1800 },
+    { name: 'calibration-print', run: click('#cal-next'), wait: 1800 },
+    { name: 'calibration-result', run: click('#cal-next'), wait: 1600 },
+    { name: 'calibration-save', run: click('#cal-next'), wait: 1200 },
+    { name: 'calibration-saved', run: click('#cal-next'), wait: 1800, after: click('#cal-done') },
     // The Melody creator: the C major scale it starts with, its preview playing, and a tune typed in quick notation.
     { name: 'melody-creator', run: go('melody') + `document.querySelector('#mc-rows tr[data-i="2"]')?.click();`, wait: 1200 },
     { name: 'melody-creator-playing', run: click('#mc-voice-1') + click('#mc-preview'), wait: 350, after: click('#mc-preview') },

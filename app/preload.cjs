@@ -47,6 +47,12 @@ contextBridge.exposeInMainWorld('bsg', {
     removeMine: (q) => ipcRenderer.invoke('userPresets:remove', q),
     selectMine: (q) => ipcRenderer.invoke('userPresets:select', q),
   },
+  // Calibration values of your own, from the Calibration workspace, and the ones Prepare slices with.
+  calibration: {
+    list: () => ipcRenderer.invoke('calibration:list'),
+    save: (q) => ipcRenderer.invoke('calibration:save', q),
+    forget: (q) => ipcRenderer.invoke('calibration:forget', q),
+  },
   // Places a slice can run besides this computer. Slicing itself stays on
   // slice(path, { destination }); progress keeps coming through slicer.onProgress.
   destinations: {

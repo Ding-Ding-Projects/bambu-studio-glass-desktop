@@ -10,6 +10,7 @@ const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
 const { createSlicer, registerSlicerIpc } = require('./slicer.cjs');
 const { registerProfileIpc } = require('./profiles.cjs');
 const { registerUserPresetIpc } = require('./userpresets.cjs');
+const { registerCalibrationIpc } = require('./calibration.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
@@ -149,6 +150,7 @@ function registerIpc() {
   registerSlicerIpc({ ipcMain, slicer });
   registerProfileIpc({ ipcMain, slicer });
   registerUserPresetIpc({ ipcMain, app });
+  registerCalibrationIpc({ ipcMain, app });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });

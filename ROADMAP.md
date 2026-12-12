@@ -105,6 +105,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [ ] Find printers on the network automatically (SSDP)
 - [ ] Multi-device: every printer side by side as tiles or a list, with state and model filters, a search, pause, resume and send the sliced plate to several printers at once, and the door monitor queue (12 December 2026: built; the page, the filters, the selection and the list were seen with the stand-in printer and two unreachable ones; Pause selected and Send plate were not run end to end, and no real printer has been tried)
 - [ ] Multi-device moments: a finish burst and a jam alarm on a printer's tile, and Preview the moments to play them on a tile without sending anything (12 December 2026: built to the board; seen with the preview on the stand-in printer, not with a real print finishing or stopping)
+- [ ] Calibration workspace: flow dynamics, flow rate, max volumetric speed, temperature tower and retraction; read the test print, save a value per printer and Ink, Prepare slices with it, history with a small chart (12 December 2026; stand-in slicer and printer only, the test plates are not sliced here yet)
 
 ## Bambu account (Bambu Lab's network plugin)
 

@@ -39,6 +39,8 @@
       <button class="g-tab" role="tab" id="tab-device" type="button" aria-selected="false" aria-controls="ws-device"><span data-icon="printer" data-size="22"></span><span>Device</span></button>
       <button class="g-tab" role="tab" id="tab-farm" type="button" aria-selected="false" aria-controls="ws-farm"><span data-icon="grid" data-size="22"></span><span>Multi-device</span></button>
       <button class="g-tab" role="tab" id="tab-project" type="button" aria-selected="false" aria-controls="ws-project"><span data-icon="folder" data-size="22"></span><span>Project</span></button>
+      <button class="g-tab" role="tab" id="tab-calib" type="button" aria-selected="false" aria-controls="ws-calib"><span data-icon="target" data-size="22"></span><span>Calibration</span></button>
+      <button class="g-tab g-tab-plus" id="tab-plus" type="button" aria-haspopup="menu" aria-label="Open another page"><span data-icon="plus" data-size="22"></span><span>New tab</span></button>
       <span class="g-spacer"></span>
       <span class="g-rail-foot" id="engine-version">Engine: checking</span>
     </nav>
@@ -493,6 +495,7 @@
       <section id="ws-process" class="g-ws g-ps" role="tabpanel" aria-label="Process settings" hidden></section>
       <section id="ws-melodies" class="g-ws g-mel-ws" role="tabpanel" aria-label="Melodies" hidden></section>
       <section id="ws-project" class="g-ws" role="tabpanel" aria-labelledby="tab-project" hidden></section>
+      <section id="ws-calib" class="g-ws g-cal" role="tabpanel" aria-labelledby="tab-calib" hidden></section>
       <section id="ws-preferences" class="g-ws" role="tabpanel" aria-label="Preferences" hidden></section>
       <section id="ws-problems" class="g-ws" role="tabpanel" aria-label="Problems" hidden></section>
     </main>
@@ -534,6 +537,7 @@
   <script src="problems.js"></script>
   <script src="previewpage.js"></script>
   <script src="lib/destinations.js"></script>
+  <script src="lib/calibration.js"></script>
   <script src="preparepanel.js"></script>
   <script src="processpage.js"></script>
   <script src="destinations.js"></script>
@@ -549,6 +553,7 @@
   <script src="lib/melody-model.js"></script>
   <script src="lib/farm.js"></script>
   <script src="farm.js"></script>
+  <script src="calibration.js"></script>
   <script src="melodies.js"></script>
   <script src="melodycreator.js"></script>
   <script src="cloud.js"></script>
