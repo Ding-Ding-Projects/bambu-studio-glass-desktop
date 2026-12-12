@@ -1,0 +1,205 @@
+// The Print history page: every print a connected printer reported, with three sections that fold
+// away (search, filters and statistics) and a list that tells you when a folded filter narrows it.
+// Which sections are open, the filters and the sort are kept on this computer.
+// SPDX-License-Identifier: AGPL-3.0-only
+(() => {
+  'use strict';
+  const ui = window.bsgUi;
+  const Kit = window.Kit;
+  const H = window.BsgPrintHistory;
+  const el = Kit.el;
+  const api = window.bsg.history;
+  const root = document.getElementById('ws-prints');
+  const KEY = 'bsg.printHistory.view';
+
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
+  const saved = read();
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 40) : []);
+  const st = {
+    entries: [], page: 1,
+    open: { search: saved.open ? saved.open.search !== false : true, filters: !!(saved.open && saved.open.filters), stats: !!(saved.open && saved.open.stats) },
+    f: { printers: list(saved.printers), inks: list(saved.inks), results: list(saved.results), date: H.DATES.some((d) => d.id === saved.date) ? saved.date : 'any' },
+    sort: H.SORTS.some((s) => s.id === saved.sort) ? saved.sort : 'newest',
+  };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ open: st.open, ...st.f, sort: st.sort })); } catch { /* the view just is not remembered */ } };
+  const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  function when(t) {
+    if (!t) return '';
+    const d = new Date(t), now = new Date();
+    const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+    if (days === 0) return `Today ${clock(t)}`;
+    if (days === 1) return `Yesterday ${clock(t)}`;
+    if (days < 7) return `${d.toLocaleDateString([], { weekday: 'short' })} ${clock(t)}`;
+    return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${clock(t)}`;
+  }
+
+  // ---------- A section that folds away ----------
+  function section(id, icon, name, body, { extra } = {}) {
+    const sub = el('span', { class: 'g-cap g-ph-sub' });
+    const chev = el('span', { class: 'g-ph-chev' }, Kit.icon('chev', 20));
+    const head = el('button', { type: 'button', class: 'g-ph-head', 'aria-expanded': 'false', 'aria-controls': `ph-${id}`, onclick: () => toggle(id) },
+      el('span', { class: 'g-ph-tile' }, Kit.icon(icon, 20)), el('span', { class: 'g-grow' }, el('b', { text: name }), sub), chev);
+    const wrap = el('div', { id: `ph-${id}`, class: 'g-ph-body', role: 'region', 'aria-label': name }, body);
+    const card = el('section', { class: 'g-glass g-ph-sec', dataset: { g: 'panel', sec: id } }, el('div', { class: 'g-ph-top' }, head, extra || null), wrap);
+    return { card, head, sub, wrap };
+  }
+  function toggle(id, open = !st.open[id]) {
+    st.open[id] = open;
+    keep();
+    draw();
+    if (open && id === 'search') find.focus();
+  }
+
+  // ---------- Search ----------
+  const find = Kit.search({ label: 'Search print history', placeholder: 'File, printer, Ink or result', onChange: () => { st.page = 1; drawList(); } });
+  const sSearch = section('search', 'search', 'Search', find.el);
+
+  // ---------- Filters ----------
+  const chipBox = el('div', { class: 'g-ph-filters' });
+  const clearBtn = el('button', { type: 'button', class: 'g-btn is-text g-ph-clear', onclick: () => clearFilters() }, Kit.icon('x', 16), 'Clear');
+  const sFilters = section('filters', 'filter', 'Filters', chipBox, { extra: clearBtn });
+  function chipGroup(label, values, chosen, nameOf, onPick) {
+    if (!values.length) return null;
+    return el('div', { class: 'g-ph-group', role: 'group', 'aria-label': label }, el('span', { class: 'g-ph-lbl', text: label }),
+      el('div', { class: 'g-ph-chips' }, ...values.map((v) => {
+        const on = chosen.includes(v);
+        return el('button', { type: 'button', class: `g-ph-chip${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onclick: () => onPick(v) }, on ? Kit.icon('check', 14) : null, nameOf(v));
+      })));
+  }
+  const flip = (key, v) => { const a = st.f[key]; st.f[key] = a.includes(v) ? a.filter((x) => x !== v) : [...a, v]; st.page = 1; keep(); draw(); };
+  function drawFilters() {
+    const o = H.options(st.entries);
+    // A chosen value that no print has any more stays, so it can be cleared.
+    const withChosen = (all, chosen) => [...new Set([...all, ...chosen])];
+    chipBox.replaceChildren(
+      chipGroup('Printer', withChosen(o.printers, st.f.printers), st.f.printers, (v) => v, (v) => flip('printers', v)),
+      chipGroup('Ink', withChosen(o.inks, st.f.inks), st.f.inks, (v) => v, (v) => flip('inks', v)),
+      chipGroup('Result', withChosen(o.results, st.f.results), st.f.results, (v) => H.resultOf(v).label, (v) => flip('results', v)),
+      el('div', { class: 'g-ph-group', role: 'group', 'aria-label': 'When' }, el('span', { class: 'g-ph-lbl', text: 'When' }),
+        el('div', { class: 'g-seg g-ph-seg' }, ...H.DATES.map((d) => el('button', { type: 'button', 'aria-pressed': String(st.f.date === d.id), class: st.f.date === d.id ? 'is-on' : '',
+          onclick: () => { st.f.date = d.id; st.page = 1; keep(); draw(); } }, d.label)))));
+  }
+  function clearFilters() { st.f = { printers: [], inks: [], results: [], date: 'any' }; st.page = 1; keep(); draw(); }
+
+  // ---------- Statistics ----------
+  const statBox = el('div', { class: 'g-ph-stats' });
+  const sStats = section('stats', 'chart', 'Statistics', statBox);
+  function tile(label, value, sub) { return el('div', { class: 'g-ph-tilebox' }, el('span', { class: 'g-ph-lbl', text: label }), el('b', { text: value }), sub ? el('span', { class: 'g-cap', text: sub }) : null); }
+  function drawStats(rows, s) {
+    const bar = el('div', { class: 'g-ph-bar', role: 'img', 'aria-label': H.RESULTS.filter((r) => s.by[r.id]).map((r) => `${s.by[r.id]} ${r.label.toLowerCase()}`).join(', ') || 'No prints' },
+      ...H.RESULTS.filter((r) => s.by[r.id]).map((r) => el('i', { class: `is-${r.tone}`, style: { flexGrow: String(s.by[r.id]) }, title: `${r.label}: ${s.by[r.id]}` })));
+    statBox.replaceChildren(
+      el('div', { class: 'g-ph-tiles' },
+        tile('Prints', String(s.count), `${s.ended} ended`),
+        tile('Finished', s.rate == null ? 'None ended' : `${s.rate}%`, `${s.finished} of ${s.ended}`),
+        tile('Print time', H.fmtDuration(s.seconds) || '0 h 00 m', 'Measured from the printer'),
+        tile('Ink used', H.fmtGrams(s.grams) || '0 g', 'Finished prints sent from here')),
+      bar,
+      el('div', { class: 'g-ph-legend' }, ...H.RESULTS.filter((r) => s.by[r.id]).map((r) => el('span', {}, el('i', { class: `is-${r.tone}` }), `${r.label} ${s.by[r.id]}`))));
+    void rows;
+  }
+
+  const leftNote = el('p', { class: 'g-cap g-ph-note', text: 'Statistics describe the list, so they start folded away. Which sections are open is kept for Print history and comes back after a restart.' });
+  const left = el('div', { class: 'g-ph-left' }, sSearch.card, sFilters.card, sStats.card, el('div', { class: 'g-spacer' }), leftNote);
+
+  // ---------- The list ----------
+  const count = el('span', { class: 'g-cap g-ph-count', 'aria-live': 'polite' });
+  const hiddenChip = el('button', { type: 'button', class: 'g-ph-hidden', onclick: () => toggle('filters', true) }, Kit.icon('filter', 16), el('span'));
+  const sortSel = el('select', { 'aria-label': 'Sort prints' }, ...H.SORTS.map((s) => el('option', { value: s.id, text: s.label })));
+  sortSel.value = st.sort;
+  sortSel.addEventListener('change', () => { st.sort = sortSel.value; st.page = 1; keep(); drawList(); });
+  const table = el('div', { class: 'g-ph-table', role: 'table', 'aria-label': 'Prints' });
+  const headRow = el('div', { class: 'g-ph-row is-head', role: 'row' }, ...['File and plate', 'Printer', 'Ink', 'Time', 'Result', ''].map((t) => el('span', { role: 'columnheader', text: t })));
+  const rowsBox = el('div', { class: 'g-ph-rows', role: 'rowgroup' });
+  table.append(headRow, rowsBox);
+  const empty = el('div', { class: 'g-ph-empty' }, Kit.icon('printer', 34), el('b'), el('span', { class: 'g-cap' }));
+  const pageText = el('span', { class: 'g-cap' });
+  const prev = el('button', { type: 'button', class: 'g-ibtn g-ph-pg', 'aria-label': 'Previous page', onclick: () => { st.page -= 1; drawList(); } }, Kit.icon('chev', 20));
+  const next = el('button', { type: 'button', class: 'g-ibtn g-ph-pg', 'aria-label': 'Next page', onclick: () => { st.page += 1; drawList(); } }, Kit.icon('chev', 20));
+  prev.firstChild.style.transform = 'rotate(90deg)';
+  next.firstChild.style.transform = 'rotate(-90deg)';
+  const right = el('section', { class: 'g-glass g-ph-main', dataset: { g: 'panel' } },
+    el('div', { class: 'g-ph-mainhead' }, el('div', { class: 'g-grow g-ph-titles' }, el('h1', { text: 'Print history' }), count), hiddenChip, el('div', { class: 'g-ph-sort' }, sortSel)),
+    table, empty, el('div', { class: 'g-spacer' }), el('div', { class: 'g-ph-foot' }, pageText, el('span', { class: 'g-spacer' }), prev, next));
+  root.replaceChildren(el('div', { class: 'g-ph' }, left, right));
+  Kit.dropdown(sortSel);
+
+  function shown() {
+    const m = find.matcher();
+    const rows = H.filter(st.entries, { ...st.f, test: m.empty ? null : m.test });
+    return H.sort(rows, st.sort);
+  }
+  function drawList() {
+    const rows = shown();
+    const n = H.conditions(st.f);
+    const searching = !find.matcher().empty;
+    count.textContent = `${rows.length} of ${st.entries.length} ${st.entries.length === 1 ? 'print' : 'prints'} shown${n ? `, narrowed by ${n} ${n === 1 ? 'condition' : 'conditions'}` : ''}${searching ? ', and a search' : ''}`;
+    hiddenChip.hidden = !(n && !st.open.filters);
+    hiddenChip.lastChild.textContent = `${n} hidden ${n === 1 ? 'filter' : 'filters'} active`;
+    const pg = H.page(rows, st.page);
+    st.page = pg.page;
+    rowsBox.replaceChildren(...pg.rows.map((e, i) => {
+      const r = H.resultOf(e.result);
+      const secs = H.seconds(e);
+      const sub = [when(H.when(e)), H.fmtGrams(e.grams)].filter(Boolean).join(', ');
+      return el('div', { class: 'g-ph-row', role: 'row', style: { animationDelay: `${i * 35}ms` } },
+        el('span', { role: 'cell', class: 'g-ph-file' }, el('b', { text: H.title(e), title: H.title(e) }), el('small', { text: sub })),
+        el('span', { role: 'cell', text: e.printer || 'A printer' }),
+        el('span', { role: 'cell', class: 'g-ph-inks', title: e.inks.map((k) => k.name).join(', ') },
+          ...(e.inks.length ? [el('span', { class: 'g-ph-ink' }, ...e.inks.slice(0, 4).map((k) => el('i', { style: { background: k.colour || 'var(--muted)' } })), e.inks[0].name)] : [el('span', { class: 'g-cap', text: 'Not known' })]),
+          e.inks.length > 1 ? el('span', { class: 'g-cap', text: `+${e.inks.length - 1}` }) : null),
+        el('span', { role: 'cell', text: secs == null ? (e.estimate ? `About ${H.fmtDuration(e.estimate)}` : 'Not started') : H.fmtDuration(secs) }),
+        el('span', { role: 'cell' }, el('span', { class: `g-ph-pill is-${r.tone}`, text: r.short || r.label, title: r.label })),
+        el('span', { role: 'cell' }, el('button', { type: 'button', class: 'g-ibtn g-ph-del', 'aria-label': `Remove ${H.title(e)} from the history`, title: 'Remove from the history', onclick: () => removeEntry(e) }, Kit.icon('trash', 18))));
+    }));
+    const none = rows.length === 0;
+    table.hidden = none;
+    empty.hidden = !none;
+    if (none) {
+      empty.children[1].textContent = st.entries.length ? 'No print matches' : 'No prints yet';
+      empty.children[2].textContent = st.entries.length ? 'Clear the filters or the search to see more.' : 'Prints show here once a printer connected on the Device page reports one, whether it was sent from here or started on the printer.';
+    }
+    pageText.textContent = `Page ${pg.page} of ${pg.pages}, ${H.PAGE} per page`;
+    prev.disabled = pg.page <= 1;
+    next.disabled = pg.page >= pg.pages;
+    const s = H.stats(rows);
+    sStats.sub.textContent = st.open.stats ? 'For the prints shown' : `Folded: ${s.count} ${s.count === 1 ? 'print' : 'prints'}${s.rate == null ? '' : `, ${s.rate}% finished`}`;
+    if (st.open.stats) drawStats(rows, s);
+  }
+  async function removeEntry(e) {
+    const r = await api.remove(e.id);
+    if (!r || !r.ok) { Kit.toast('That print could not be removed.', { error: true }); return; }
+    Kit.toast(`${H.title(e)} is no longer in the history.`);
+  }
+
+  function draw() {
+    for (const [id, s] of [['search', sSearch], ['filters', sFilters], ['stats', sStats]]) {
+      s.card.classList.toggle('is-open', st.open[id]);
+      s.head.setAttribute('aria-expanded', String(st.open[id]));
+      s.wrap.hidden = !st.open[id];
+    }
+    sSearch.sub.textContent = 'Plain text, or a regular expression';
+    const n = H.conditions(st.f);
+    sFilters.sub.textContent = st.open.filters ? 'Printer, Ink, result and when' : (H.conditions(st.f) ? `Folded, ${H.conditions(st.f)} active` : 'Folded, none active');
+    sFilters.card.classList.toggle('is-active', n > 0);
+    clearBtn.hidden = n === 0;
+    if (st.open.filters) drawFilters();
+    drawList();
+  }
+
+  async function refresh() {
+    try { const r = await api.list(); st.entries = r && r.ok ? r.entries : []; } catch { st.entries = []; }
+    draw();
+  }
+  api.onChange(() => { if (!root.hidden) refresh(); });
+  ui.onShow('prints', () => refresh());
+  ui.addCommand({ label: 'Print history', run: () => ui.showWorkspace('prints') });
+  ui.printHistory = {
+    refresh, toggle, clearFilters,
+    filter(f) { Object.assign(st.f, f); st.page = 1; keep(); draw(); },
+    search(text) { find.input.value = text; find.input.dispatchEvent(new Event('input')); },
+    sort(id) { sortSel.value = id; sortSel.dispatchEvent(new Event('change')); },
+    state: () => ({ open: { ...st.open }, filters: { ...st.f }, sort: st.sort, shown: shown().length, total: st.entries.length }),
+  };
+  draw();
+})();

@@ -17,6 +17,7 @@ const { registerConvertIpc } = require('./convert.cjs');
 const { registerNotesIpc } = require('./notes.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
+const { registerPrintHistoryIpc } = require('./print-history.cjs');
 const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
@@ -170,7 +171,8 @@ function registerIpc() {
   registerToolsIpc({ ipcMain, dialog, shell, getWin: () => win });
   registerConvertIpc({ ipcMain, dialog, shell, getWin: () => win, BrowserWindow, nativeImage, session, workDir });
   registerNotesIpc({ ipcMain, clipboard, getWin: () => win, dir: path.join(app.getPath('userData'), 'project-notes') });
-  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
+  const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
+  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });

@@ -122,6 +122,12 @@ contextBridge.exposeInMainWorld('bsg', {
     setUp: (id) => ipcRenderer.invoke('destinations:setup', id),
     onSetUpStep: (fn) => ipcRenderer.on('destinations:setup-step', (_e, st) => fn(st)),
   },
+  history: {
+    list: () => ipcRenderer.invoke('history:list'),
+    remove: (id) => ipcRenderer.invoke('history:remove', id),
+    clear: () => ipcRenderer.invoke('history:clear'),
+    onChange: (fn) => ipcRenderer.on('history:changed', () => fn()),
+  },
   printers: {
     list: () => ipcRenderer.invoke('printer:list'),
     add: (p) => ipcRenderer.invoke('printer:add', p),

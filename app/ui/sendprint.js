@@ -321,6 +321,8 @@
             start: st.start, plate: st.plate, name: st.job,
             levelling: three ? st.levelling : true, flowCali: three && st.flowCali, timelapse: three && st.timelapse,
             useAms: three && st.useAms, amsMapping: three && st.useAms ? S.mappingArray(inks(), st.picks) : undefined,
+            // For Print history: the plate's Ink, weight and time as the file says.
+            record: { inks: inks().map((i) => ({ name: i.name || i.type || 'Ink', colour: i.colour })), grams: (plateFacts() || job.sum || {}).grams, seconds: (plateFacts() || job.sum || {}).seconds },
           };
           form.hidden = true; sending.hidden = false;
           sendingTitle.textContent = `Sending to ${p.name}`;

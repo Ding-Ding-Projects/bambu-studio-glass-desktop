@@ -76,6 +76,8 @@
     ruler: '<rect x="3" y="8" width="18" height="8" rx="1.5"></rect><path d="M7 8v3M11 8v4M15 8v3M19 8v2"></path>',
     target: '<circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect>',
+    filter: '<path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"></path>',
+    chart: '<path d="M4 4v16h16"></path><path d="M7 15l4-4 3 3 5-6"></path>',
   };
 
   function icon(name, size = 20) {

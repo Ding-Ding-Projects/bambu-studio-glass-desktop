@@ -16,7 +16,7 @@ Search and filter rows, filter chips and summary numbers have a Fold button, and
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. A Print history page (tab menu or command) lists every print a printer connected on the Device page reports, kept on this computer. A file sent from the app keeps its plate, Ink, weight and time estimate; the printer's reports mark it printing, finished, failed or cancelled. Search, Filters (printer, Ink, result, when) and Statistics are cards that fold away, and their open or folded state is kept. While Filters is folded, a chip beside the title says how many filters are still active. The list sorts and pages 10 at a time, and a print can be removed. Other long lists (the Problems list, slice queue) do not fold their filters yet.
 
 ## Settings
 

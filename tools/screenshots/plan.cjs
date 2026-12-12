@@ -22,6 +22,25 @@ const stroke = (which, part) => `{ const v = window.bsgUi.plateViewer, b = windo
     return v.rayAt(r.left + ((cx / cw + 1) / 2) * r.width, r.top + ((1 - cy / cw) / 2) * r.height); };
   if (v.hooks.down(at(0.2), {})) { for (let k = 1; k <= 24; k++) v.hooks.move(at(0.2 + 0.6 * k / 24)); v.hooks.up(at(0.8)); } }`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
+// Sample prints for Print history, spread over the last week from the moment the pictures are taken.
+const samplePrints = () => {
+  const now = Date.now(), h = 3600000, ink = (name, colour) => ({ name, colour });
+  const rows = [
+    ['Hinge bracket set.3mf', 1, 'X1 Carbon, workshop', [ink('PLA Basic', '#00AE42')], 38, 2, 1.7, 'finished'],
+    ['Phone stand.3mf', 1, 'X1 Carbon, workshop', [ink('PLA Basic', '#0086D6')], 84, 21, 3.08, 'finished'],
+    ['Shoe insole TPU.3mf', 1, 'P1S, garage', [ink('TPU 95A', '#161616')], 47, 26, 4.37, 'cancelled'],
+    ['Hinge bracket set.3mf', 2, 'X1 Carbon, workshop', [ink('PLA Basic', '#00AE42')], 36, 50, 1.63, 'finished'],
+    ['Cable clip x12.3mf', 1, 'P1S, garage', [ink('PLA Matte', '#7D6556')], 23, 75, 0.85, 'failed'],
+    ['Gridfinity bin 2x3.3mf', 1, 'X1 Carbon, workshop', [ink('PETG HF', '#2BB3B3')], 141, 98, 5.2, 'finished'],
+    ['Raspberry Pi case.3mf', 1, 'X1 Carbon, workshop', [ink('PLA Basic', '#161616'), ink('PLA Basic', '#FF6A13')], 54, 120, 2.03, 'finished'],
+    ['Desk organiser.3mf', 1, 'P1S, garage', [ink('PLA Matte', '#F55A74')], 212, 140, 7.5, 'finished'],
+  ];
+  const entries = rows.map(([file, plate, printer, inks, grams, ago, hours, result], i) => ({
+    id: `sample${i}`, printerId: printer.startsWith('X1') ? 'x1' : 'p1s', printer, file, job: file.replace(/\.3mf$/, ''), plate, inks, grams,
+    estimate: Math.round(hours * 3600), sentAt: now - ago * h - 60000, startedAt: now - ago * h, endedAt: result === 'cancelled' || result === 'failed' ? now - ago * h + hours * h * 0.4 : now - ago * h + hours * h, result, from: 'app' }));
+  entries.unshift({ id: 'sample-live', printerId: 'x1', printer: 'X1 Carbon, workshop', file: 'Twisted vase.3mf', job: 'Twisted vase', plate: 1, inks: [ink('PLA Silk', '#C0C0C0')], grams: 96, estimate: 13000, sentAt: now - 0.8 * h, startedAt: now - 0.78 * h, endedAt: null, result: 'printing', from: 'app' });
+  return JSON.stringify({ version: 1, entries });
+};
 const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify(sel)}); const r = n.getBoundingClientRect(); n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 120, clientY: r.top + 40 })); }`;
 
 module.exports = {
@@ -33,6 +52,7 @@ module.exports = {
   // The stand-in's small preset set holds X1 Carbon processes and Inks, so start on that printer.
   seed: {
     'slicer-presets.json': JSON.stringify({ vendor: 'BBL', printer: 'Bambu Lab X1 Carbon 0.4 nozzle' }),
+    'print-history.json': samplePrints(),
     // Slice places with sample names. No secrets are seeded, so GitHub Actions and the slice
     // service show as not set up; the host name of the Docker host ends in .invalid, so a slice
     // sent there fails for real without reaching any machine.
@@ -238,6 +258,10 @@ module.exports = {
     { name: 'gcode', run: go('gcode') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const g = window.bsgUi.machineGcode; await g.refresh(); g.pick('layer_change_gcode'); g.clear();`, wait: 1600 },
     { name: 'gcode-pause', run: `window.bsgUi.machineGcode.apply('pause');`, wait: 1400 },
     { run: `localStorage.removeItem('bsg.machineGcode'); localStorage.removeItem('bsg.machineGcode.history');`, wait: 200 },
+    { name: 'prints', run: go('prints') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const p = window.bsgUi.printHistory; p.toggle('stats', false); p.filter({ printers: ['X1 Carbon, workshop'] }); p.toggle('filters', false); await p.refresh();`, wait: 1500 },
+    { name: 'prints-open', run: `const p = window.bsgUi.printHistory; p.toggle('filters', true);`, wait: 1500 },
+    { name: 'prints-stats', run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', true);`, wait: 1500 },
+    { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },

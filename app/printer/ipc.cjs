@@ -45,7 +45,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -71,6 +71,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   const load = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; } };
   const save = (list) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(list, null, 2)); };
   const publicView = (p) => ({ id: p.id, name: p.name, host: p.host, serial: p.serial, trusted: !!p.fingerprint, status: live.get(p.id)?.status || { state: 'OFFLINE' } });
+  const nameOf = (id) => { try { const r = load().find((x) => x.id === id); return r ? r.name : ''; } catch { return ''; } };
   const emit = (ch, payload) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send(ch, payload); };
   const hasAsync = typeof safeStorage.isAsyncEncryptionAvailable === 'function';
   const canEncrypt = async () => (hasAsync ? safeStorage.isAsyncEncryptionAvailable() : safeStorage.isEncryptionAvailable());
@@ -117,7 +118,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const pr = new LanPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
     pr.on('trusted', (fp) => { const list = load(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
     trackers.delete(id);
-    pr.on('status', (s) => { emit('printer:status', { id, status: s }); onDoors(id, pr, s); });
+    pr.on('status', (s) => { emit('printer:status', { id, status: s }); onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
     pr.on('error', (e) => emit('printer:error', { id, error: e.message }));
     try { await pr.connect(); } catch (e) { return { ok: false, error: e.message }; }
     live.set(id, pr);
@@ -173,8 +174,10 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
     try {
-      const res = await pr.sendFile(local, sendOptions(opts),
+      const o = sendOptions(opts);
+      const res = await pr.sendFile(local, o,
         (sent, total) => emit('printer:upload', { id, sent, total }));
+      if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: res && res.name, plate: o.plate, start: o.start, record: opts && opts.record });
       return { ok: true, ...res };
     } catch (e) { return { ok: false, error: e.message }; }
   });

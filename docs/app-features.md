@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in all.
+Counts: Built 32, Part 39, Not yet 45, Website 14, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -39,7 +39,7 @@ Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in al
 | Colour picker and translator (`color-picker`) | Part | A Colour picker page (tab menu, or double-click an Ink slot in Prepare) sets an Ink slot's colour: a colour field and hue, saturation, brightness and see-through sliders in sRGB or OKLCH (OKLCH shows where sRGB ends), before and after, recent colours, an animated rainbow that holds when motion is reduced, and a translator that reads and writes hex, RGB, HSL, HWB, Lab, OKLCH, CMYK and colour names, checks contrast and finds the nearest Ink. The accent colour is still a list of choices, and the slot colour is not yet saved in the project. |
 | Changing the logo (`logo-customization`) | Not yet |  |
 | Menus and panels that stay on screen (`overlay-panels`) | Built | Kit popups, menus and dialogs are placed by their size and stay inside the window (`app/ui/kit.js`). |
-| Collapsible filters and numbers (`collapse-filters`) | Not yet |  |
+| Collapsible filters and numbers (`collapse-filters`) | Part | A Print history page (tab menu or command) lists every print a printer connected on the Device page reports, kept on this computer. A file sent from the app keeps its plate, Ink, weight and time estimate; the printer's reports mark it printing, finished, failed or cancelled. Search, Filters (printer, Ink, result, when) and Statistics are cards that fold away, and their open or folded state is kept. While Filters is folded, a chip beside the title says how many filters are still active. The list sorts and pages 10 at a time, and a print can be removed. Other long lists (the Problems list, slice queue) do not fold their filters yet. |
 | Accessibility tools and sizing (`accessibility-sizing`) | Part | Interface size, visible focus, the reduced-motion path and the Accessibility menu in the top bar; text cut-off checked at two window sizes only. |
 | Nothing fake on screen (`functional-ui`) | Part | Tools that are not built are listed as switched off with the reason; empty and failed states say so. Not checked control by control. |
 | Shiny highlight on important buttons (`important-button-shine`) | Built | Every important button carries `data-g="cta"` and its moving shine. |
