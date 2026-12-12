@@ -3,6 +3,7 @@
 
 const path = require('node:path');
 const { createPrinterMelodyStore } = require('../app/melodies.cjs');
+const { createPrintJobs } = require('../app/print-jobs.cjs');
 const { fail } = require('./auth.cjs');
 const { createWorkspace } = require('./workspace.cjs');
 const { createPreferences } = require('./preferences.cjs');
@@ -12,10 +13,11 @@ const { createFileTools } = require('./file-tools.cjs');
 function createServices(options) {
   const { dataDir } = options;
   const printerMelodies = createPrinterMelodyStore(path.join(dataDir, 'printer-melodies.json'));
-  const devices = createDevices(options);
+  const printJobs = createPrintJobs();
+  const devices = createDevices({ ...options, printJobs });
   let discover = options.discover;
   const actions = new Map(Object.entries({
-    ...createWorkspace({ ...options, printerMelodies }),
+    ...createWorkspace({ ...options, printerMelodies, printJobs }),
     ...createPreferences({ ...options, printerMelodies }),
     ...devices.actions,
     ...createFileTools(options),

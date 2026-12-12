@@ -46,6 +46,7 @@
     }
     const warning = el('div', { role: 'alert' });
     body.append(warning);
+    window.Kit.enhance(body);
     const pending = dialog({ title: title + ' plate ' + number, body, actions });
     const save = document.getElementById('plate-save');
     const parseRows = () => rows.value.trim() ? rows.value.trim().split(/\r?\n/).map((line) => {

@@ -228,7 +228,7 @@ function createDevices(options) {
   const bindPrinters = options.bindPrinters || registerPrinterIpc;
   bindPrinters({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, (...args) => handler(null, ...args)) },
-    safeStorage, history,
+    safeStorage, history, printJobs: options.printJobs,
     beforePrint(id, connection) {
       let ready;
       try { ready = assertPrintTarget(printer(id), id, sending?.verified); }

@@ -21,7 +21,7 @@ function opaque(res, fallback) {
   return rest;
 }
 
-function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, slicer: injectedSlicer }) {
+function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, printJobs, slicer: injectedSlicer }) {
   const engine = meshEngine || process.env.BSG_MESH_ENGINE || findEngine();
   const slicer = injectedSlicer || createSlicer({
     userDataDir: dataDir,
@@ -106,6 +106,7 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, sl
           if (!estimate && typeof opts?.presets?.printer === 'string') {
             result.printerMelodies = await applyPrinterMelodies(output, opts.presets.printer, printerMelodies, result.startup_mode);
           }
+          if (!estimate && printJobs) await printJobs.record(output, result);
           const { path: localPath, gcode, ...safe } = result;
           return { ...safe, gcode: null };
         }).then((result) => result.ok ? { ...result, gcode: result.path } : result);
