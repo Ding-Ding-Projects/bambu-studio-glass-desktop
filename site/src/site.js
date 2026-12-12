@@ -56,6 +56,8 @@
     const kind = KIND_ICON[opts.kind] ? opts.kind : 'ok';
     const sticky = opts.sticky ?? (kind === 'warn' || kind === 'problem');
     window.BSG_REC?.logNotice({ kind, text });
+    // Action sounds (prefs.js): saved for a done notice, a low pair of notes for a problem.
+    if (opts.sound !== false) window.BSG_SOUND?.(opts.sound || (kind === 'ok' ? 'saved' : kind === 'info' ? '' : 'problem'));
     const t = document.createElement('div');
     t.className = `toast k-${kind}`;
     t.setAttribute('role', kind === 'problem' ? 'alert' : 'status');
@@ -406,6 +408,7 @@
         full = true; range.disabled = true;
         tk.classList.add('is-open');
         refresh();
+        window.BSG_SOUND?.('confirm');
         setTimeout(() => { fire(); close(); }, moving() ? 750 : 120);
       }
     });

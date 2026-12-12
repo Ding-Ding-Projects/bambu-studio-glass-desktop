@@ -124,3 +124,19 @@ test('School mode can leave out every Cantonese, words file and dim sum part, wh
   assert.ok(marked.includes('features/dim-sum.html') && marked.includes('settings.html#language'));
   assert.ok(!marked.includes('settings.html#school'));
 });
+
+test('a name of your own, action sounds and a dropped words file are on the Settings page and need nothing from outside', async () => {
+  const html = await page('settings.html');
+  for (const id of ['name', 'sounds']) assert.match(html, new RegExp(`<section class="card rows" id="${id}"`), id);
+  for (const k of ['saved', 'problem', 'confirm', 'celebrate']) assert.match(html, new RegExp(`data-sound-test="${k}"><svg`), k);
+  for (const a of ['data-name-new', 'data-name-save', 'data-name-ship', 'data-name-recent', 'data-pref="sound"', 'data-sound-vol']) assert.ok(html.includes(a), a);
+  const js = await src('prefs.js');
+  // Sounds are made on the spot: no audio file, no network.
+  assert.doesNotMatch(js, /\.(mp3|ogg|wav|m4a)\b|new Audio\(|fetch\(/);
+  assert.match(js, /createOscillator/);
+  // Low stimulation keeps the sounds quiet; one switch turns them all off.
+  assert.match(js, /soundOn = \(\) => prefs\.sound\.on && !prefs\.focus\.low/);
+  // The window takes a dropped file only when no other drop area did.
+  assert.match(js, /if \(e\.defaultPrevented\) \{ showVeil\(false\); return; \}/);
+  assert.match(js, /if \(e\.defaultPrevented \|\| !hasFiles\(e\)\) return;/);
+});

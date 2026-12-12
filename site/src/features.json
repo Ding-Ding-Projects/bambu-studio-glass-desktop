@@ -131,14 +131,19 @@
       "id": "vocabulary-drop-apply",
       "group": "language",
       "title": "Drop a words file onto the window",
-      "state": "todo",
+      "state": "here",
       "sum": "Dropping a words file anywhere on the window checks it and applies it at once.",
-      "site": "Not built on this website yet.",
+      "site": "Dropping a words file anywhere on any page of this website checks it and uses it at once. A glass panel shows while the file is over the window, a toast says how many entries it holds, and Undo puts the earlier words back. Drop areas of their own, such as those on the Tools page, keep their files.",
       "rel": [
         "personal-vocabulary",
         "notifications",
         "motion"
-      ]
+      ],
+      "link": "settings.html#words",
+      "set": "Drag a .json words file over any page and let go. The Settings page under Your own words shows that it is in use.",
+      "wrong": "A file that is not .json, is over 256 KiB or does not have the words file shape is named with the reason, and nothing changes. School mode leaves the words file out, so a drop then is refused with that reason.",
+      "privacy": "The file is read in this browser and kept in its storage. It is never sent anywhere.",
+      "checked": "In a browser, a good file was dropped and used with the panel showing, Undo removed it, a picture file and a file with the wrong schema version were refused with their reasons, and a drop area on the Tools page kept its file without the panel."
     },
     {
       "id": "school-mode",
@@ -176,14 +181,19 @@
       "id": "action-sound-effects",
       "group": "language",
       "title": "Action sounds",
-      "state": "todo",
+      "state": "here",
       "sum": "Short sounds for a few meaningful actions, with one switch that turns them all off.",
-      "site": "Not built on this website yet. The website makes no sound.",
+      "site": "Settings has Action sounds: a short sound when something is saved, when something goes wrong, when a two-key confirmation goes through and when a build is ready, with one switch, a volume and a button to hear each sound. The sounds are made in the browser; no sound file is downloaded.",
       "rel": [
         "narration",
         "notifications",
         "vocabulary-drop-apply"
-      ]
+      ],
+      "link": "settings.html#sounds",
+      "set": "Open Settings and find Action sounds. Turn the switch off to silence every sound, or set the volume.",
+      "wrong": "A browser that cannot make sounds says so under the switch. Low stimulation mode keeps the sounds quiet without changing the switch, and a burst of actions plays one sound, not many.",
+      "privacy": "Nothing is recorded or sent. The choice stays in this browser.",
+      "checked": "In a browser, each test button made its notes, a done notice and a problem notice played their sounds, and with the switch off or Low stimulation on no sound was made. How the sounds feel was not judged by ear here."
     },
     {
       "id": "scheduled-settings",
@@ -205,14 +215,19 @@
       "id": "display-name",
       "group": "language",
       "title": "Renaming the app",
-      "state": "todo",
+      "state": "here",
       "sum": "You can change the name the app shows you, and put the original back in one step.",
-      "site": "Not built on this website yet.",
+      "site": "Settings has A name of your own: type a name and every page, the side menu and the browser tab use it instead of the shipped name. Undo, the earlier names and Put the shipped name back each bring a name back in one step.",
       "rel": [
         "local-history",
         "logo-customization",
         "scheduled-settings"
-      ]
+      ],
+      "link": "settings.html#name",
+      "set": "Open Settings, find A name of your own, type a name of up to 40 characters and press Use this name.",
+      "wrong": "Line breaks and angle brackets are taken out of a name, and it is cut at 40 characters. An empty name is refused with a note. School mode shows the shipped name until it is turned off, and your name is kept.",
+      "privacy": "The name stays in this browser and is never sent anywhere.",
+      "checked": "In a browser, a name was set and showed in the side menu, the tab title and the page text, a second name was set and undone, an earlier name was picked again, the shipped name came back in one step, and the Tools page showed the name too."
     },
     {
       "id": "adhd-modes",

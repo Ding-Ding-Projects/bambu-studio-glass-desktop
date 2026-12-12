@@ -1,7 +1,8 @@
 // Language, voice and comfort settings for the project website: three language modes,
 // a playful level for English and one for Cantonese, emoji beside dialog titles, your own
 // words file, School mode, the spoken narrator, settings on a schedule, five focus modes,
-// the dim sum surprise and the clean-up reminder. No dependencies; nothing is sent anywhere.
+// the dim sum surprise, the clean-up reminder, a name of your own for the website, short
+// action sounds, and a words file dropped anywhere on the window. No dependencies; nothing is sent anywhere.
 // Everything is kept in this browser (localStorage and sessionStorage) and works per visitor.
 // Loads after site.js and uses window.BSG.
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -25,6 +26,8 @@
     focus: { focus: false, low: false, time: false, one: false, momentum: false },
     mess: { on: true, quiet: false, from: '22:00', to: '07:00' },
     rules: [],
+    name: '', names: [],
+    sound: { on: true, vol: 0.5 },
   };
 
 
@@ -32,6 +35,8 @@
   const get = (k, store = localStorage) => { try { return JSON.parse(store.getItem(k) || 'null'); } catch { return null; } };
   const put = (k, v, store = localStorage) => { try { store.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const clamp = (n, lo, hi, d) => (Number.isFinite(Number(n)) ? Math.min(hi, Math.max(lo, Number(n))) : d);
+  // A name of your own for this website: plain text, one line, at most 40 characters.
+  const cleanName = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) : '');
   function loadPrefs() {
     const s = get(KEY.prefs) || {};
     const p = {
@@ -42,6 +47,9 @@
       focus: Object.assign({}, DEF.focus, s.focus || {}),
       mess: Object.assign({}, DEF.mess, s.mess || {}),
       rules: Array.isArray(s.rules) ? s.rules.filter(validRule).slice(0, 50) : [],
+      name: cleanName(s.name),
+      names: Array.isArray(s.names) ? [...new Set(s.names.map(cleanName).filter(Boolean))].slice(0, 5) : [],
+      sound: { on: s.sound?.on !== false, vol: clamp(s.sound?.vol, 0, 1, DEF.sound.vol) },
     };
     p.narr.rate = clamp(p.narr.rate, 0.5, 2, 1);
     p.narr.pitch = clamp(p.narr.pitch, 0, 2, 1);
@@ -107,7 +115,14 @@
     }
     return null;
   }
-  const renamed = (s) => (school.name.trim() ? s.replace(/School mode/g, school.name.trim()).replace(/school mode/g, school.name.trim()).replace(/上學模式/g, school.name.trim()) : s);
+  const SHIPPED_NAME = 'Bambu Studio Glass';
+  const appName = () => (prefs.name && !school.on ? prefs.name : '');
+  const renamed = (s) => {
+    let o = school.name.trim() ? s.replace(/School mode/g, school.name.trim()).replace(/school mode/g, school.name.trim()).replace(/上學模式/g, school.name.trim()) : s;
+    const n = appName();
+    if (n && o.includes(SHIPPED_NAME)) o = o.split(SHIPPED_NAME).join(n);
+    return o;
+  };
   // One shipped English string in, what this visitor sees out: { main, second }.
   function word(core) {
     const en = renamed(useWords(voiced(core, 'en') ?? core));
@@ -465,12 +480,143 @@
     return btoa(String.fromCharCode(...new Uint8Array(bits)));
   }
 
+  // ---------------------------------------------------------------- a name of your own
+  // The brand in the side menu is two lines; it gets the chosen name as one line and its
+  // shipped markup back when the name is cleared.
+  function brandApply() {
+    const n = appName();
+    for (const b of $$('.brand')) {
+      if (!('ship' in b.dataset)) b.dataset.ship = b.innerHTML;
+      if (n) { if (b.textContent !== n) { b.textContent = n; b.classList.add('named'); } }
+      else if (b.classList.contains('named')) { b.innerHTML = b.dataset.ship; b.classList.remove('named'); }
+    }
+  }
+  function setName(next, how) {
+    const before = prefs.name;
+    const n = cleanName(next);
+    if (n === before) { toast(sayBoth(n ? 'That is already the name' : 'The website already uses its shipped name'), { kind: 'info' }); return; }
+    const names = [before, ...prefs.names].map(cleanName).filter((x) => x && x !== n);
+    savePrefs({ name: n, names: [...new Set(names)].slice(0, 5) });
+    sound(n ? 'celebrate' : 'saved');
+    toast(n ? `${how || 'Renamed'}: this website now calls itself ${n}.` : `The shipped name ${SHIPPED_NAME} is back.`, {
+      sound: false,
+      actions: [{ label: 'Undo', icon: 'undo', run: () => { savePrefs({ name: before, names: [...new Set([n, ...prefs.names].filter((x) => x && x !== before))].slice(0, 5) }); toast(before ? `Back to ${before}.` : `Back to ${SHIPPED_NAME}.`, { kind: 'info' }); } }],
+    });
+  }
+
+  // ---------------------------------------------------------------- action sounds
+  // Made on the spot with the Web Audio API: no sound files, nothing downloaded.
+  // One switch turns them all off. Low stimulation mode keeps them quiet too.
+  const NOTES = {
+    saved: [[784, 0, 0.09, 'sine'], [1175, 0.07, 0.14, 'sine']],
+    problem: [[330, 0, 0.16, 'triangle'], [247, 0.13, 0.26, 'triangle']],
+    confirm: [[523, 0, 0.1, 'sine'], [659, 0.08, 0.1, 'sine'], [784, 0.16, 0.22, 'sine']],
+    celebrate: [[523, 0, 0.09, 'triangle'], [659, 0.07, 0.09, 'triangle'], [784, 0.14, 0.09, 'triangle'], [1047, 0.21, 0.32, 'sine'], [1568, 0.27, 0.28, 'sine']],
+  };
+  let actx = null;
+  let lastSound = 0;
+  const soundOn = () => prefs.sound.on && !prefs.focus.low && prefs.sound.vol > 0;
+  function sound(kind, force = false) {
+    const notes = NOTES[kind];
+    if (!notes || (!force && !soundOn()) || document.hidden) return false;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    const now0 = performance.now();
+    if (!force && now0 - lastSound < 120) return false; // one sound for a burst of actions
+    lastSound = now0;
+    try {
+      actx = actx || new Ctx();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + 0.01;
+      const peak = 0.22 * prefs.sound.vol;
+      for (const [f, at, len, type] of notes) {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t0 + at);
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+        o.connect(g).connect(actx.destination);
+        o.start(t0 + at); o.stop(t0 + at + len + 0.02);
+      }
+      root.dataset.sound = kind;
+      setTimeout(() => { if (root.dataset.sound === kind) delete root.dataset.sound; }, 700);
+      return true;
+    } catch { return false; }
+  }
+  window.BSG_SOUND = sound;
+
+  // ---------------------------------------------------------------- drop a words file on the window
+  // Any page: a .json words file dropped where no other drop area takes it is checked and used
+  // at once, with Undo. Drop areas of their own (Tools, the media manager) keep their files.
+  let veil = null;
+  let depth = 0;
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  const showVeil = (on) => {
+    if (on && !veil) {
+      veil = document.createElement('div');
+      veil.className = 'wdrop';
+      veil.setAttribute('aria-hidden', 'true');
+      veil.innerHTML = `<div class="wdrop-card">${icon('upload')}<strong>Drop your words file to use it</strong><span class="cap">A .json words file, at most 256 KiB. It stays in this browser.</span></div>`;
+      paint(veil);
+      document.body.append(veil);
+      requestAnimationFrame(() => veil?.classList.add('in'));
+    } else if (!on && veil) { const v = veil; veil = null; v.classList.remove('in'); setTimeout(() => v.remove(), B.moving() ? 260 : 0); }
+  };
+  addEventListener('dragenter', (e) => { if (hasFiles(e)) depth++; });
+  addEventListener('dragleave', (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; showVeil(false); } });
+  addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    if (e.defaultPrevented) { showVeil(false); return; } // another drop area wants it
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    showVeil(true);
+  });
+  addEventListener('drop', (e) => {
+    depth = 0; showVeil(false);
+    if (e.defaultPrevented || !hasFiles(e)) return;
+    e.preventDefault();
+    const f = e.dataTransfer.files?.[0];
+    if (f) useWordsFile(f, 'drop');
+  });
+  async function useWordsFile(f, how) {
+    const bad = (why) => {
+      sound('problem');
+      const ws = cap('[data-words-status]');
+      if (ws) { ws.textContent = `This file was not used, because ${why}. Nothing changed.`; ws.dataset.state = 'bad'; paint(ws); }
+      toast(`${f.name || 'This file'} was not used, because ${why}. Nothing changed.`, { kind: 'warn', sound: false });
+    };
+    if (school.on) { bad(`${schoolName()} is on, and it leaves your words file out`); return; }
+    if (!/\.json$/i.test(f.name || '') && !/json/.test(f.type || '')) { bad('only a words file ending in .json can be dropped here'); return; }
+    let entries;
+    try {
+      if (f.size > LIMIT.bytes) throw new Error('it is larger than 256 KiB');
+      entries = checkWords(await f.text());
+    } catch (err) { bad(err.message); return; }
+    const before = localStorage.getItem(KEY.words);
+    try { localStorage.setItem(KEY.words, JSON.stringify({ schemaVersion: 1, entries })); }
+    catch { bad('this browser has no room left to keep it'); return; }
+    wordsNote = '';
+    setWords(entries);
+    refresh();
+    const n = Object.keys(entries).length;
+    sound(how === 'drop' ? 'celebrate' : 'saved');
+    toast(`${sayBoth('Your words file is in use')} (${n} ${n === 1 ? 'entry' : 'entries'}).`, {
+      sound: false,
+      actions: [{ label: 'Undo', icon: 'undo', run: () => {
+        try { if (before === null) localStorage.removeItem(KEY.words); else localStorage.setItem(KEY.words, before); } catch { /* storage refused */ }
+        loadWords(); refresh(); toast(sayBoth(before === null ? 'The words file is gone again. The website shows its own wording.' : 'Your earlier words file is back.'), { kind: 'info' });
+      } }],
+    });
+  }
+
   // ---------------------------------------------------------------- refresh everything
   let lastSchool = school.on;
   function refresh() {
     schedule();
     if (school.on !== lastSchool || school.on) { schoolApply(); lastSchool = school.on; }
     paintAll();
+    brandApply();
     emojiIn(document.body);
     focusModes();
     syncSettings();
@@ -571,6 +717,30 @@
     if (clear) clear.hidden = !words;
     const pick = cap('[data-words-pick] span');
     if (pick) { pick.textContent = words ? 'Replace the words file' : 'Choose a words file'; paint(pick.parentElement); }
+    // name
+    const nmNow = cap('[data-name-now]');
+    if (nmNow) nmNow.textContent = prefs.name || SHIPPED_NAME;
+    const nmState = cap('[data-name-state]');
+    if (nmState) { nmState.textContent = prefs.name ? (school.on ? `Your name ${prefs.name} is kept and comes back when ${schoolName()} is off.` : `Every page, the side menu and the browser tab use ${prefs.name}.`) : 'The shipped name is in use.'; paint(nmState); }
+    const ship = cap('[data-name-ship]');
+    if (ship) ship.disabled = !prefs.name;
+    const rec = cap('[data-name-recent]');
+    if (rec) {
+      const key = prefs.names.join('\n');
+      if (rec.dataset.key !== key) {
+        rec.dataset.key = key;
+        rec.innerHTML = prefs.names.length ? `<span class="cap">Earlier names:</span>${prefs.names.map((x) => `<button type="button" class="chip btnchip" data-name="${esc(x)}" data-no-words>${icon('history', 's')}${esc(x)}</button>`).join('')}` : '';
+      }
+      rec.hidden = !prefs.names.length;
+    }
+    // sounds
+    sw(cap('[data-pref="sound"]'), prefs.sound.on);
+    const sv = cap('[data-sound-vol]');
+    if (sv && document.activeElement !== sv) sv.value = String(Math.round(prefs.sound.vol * 100));
+    const so = cap('[data-sound-vol-out]');
+    if (so) so.textContent = `${Math.round(prefs.sound.vol * 100)}%`;
+    const ss = cap('[data-sound-state]');
+    if (ss) { ss.textContent = !prefs.sound.on ? 'Off. The website makes no sound.' : prefs.focus.low ? 'On, but quiet while Low stimulation is on.' : prefs.sound.vol === 0 ? 'On, at volume 0, so nothing is heard.' : !(window.AudioContext || window.webkitAudioContext) ? 'On, but this browser cannot make sounds.' : 'On. Saving, a problem, a two-key confirmation and a finished build each have their own short sound.'; paint(ss); }
     // school
     const sn = cap('[data-school-name]');
     if (sn) { sn.textContent = schoolName(); }
@@ -622,25 +792,24 @@
     // words file
     const input = cap('[data-words-file]');
     on('[data-words-pick]', 'click', () => input?.click());
-    input?.addEventListener('change', async () => {
+    input?.addEventListener('change', () => {
       const f = input.files?.[0];
       input.value = '';
-      if (!f) return;
-      try {
-        if (f.size > LIMIT.bytes) throw new Error('it is larger than 256 KiB');
-        const text = await f.text();
-        const entries = checkWords(text);
-        localStorage.setItem(KEY.words, JSON.stringify({ schemaVersion: 1, entries }));
-        wordsNote = '';
-        setWords(entries);
-        refresh();
-        toast(sayBoth('Your words file is in use'));
-      } catch (err) {
-        const ws = cap('[data-words-status]');
-        if (ws) { ws.textContent = `This file was not used, because ${err.message}. Nothing changed.`; ws.dataset.state = 'bad'; paint(ws); }
-      }
+      if (f) useWordsFile(f, 'pick');
     });
     on('[data-words-clear]', 'click', () => { try { localStorage.removeItem(KEY.words); } catch { /* nothing stored */ } setWords(null); wordsNote = ''; refresh(); toast(sayBoth('Your words file was cleared. The website shows its own wording again.')); });
+    // a name of your own
+    const nm = cap('[data-name-new]');
+    const nameGo = () => { const v = cleanName(nm?.value); if (!v) { toast('Type a name first. It can be up to 40 characters.', { kind: 'info' }); nm?.focus(); return; } setName(v); if (nm) nm.value = ''; };
+    on('[data-name-save]', 'click', nameGo);
+    nm?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nameGo(); } });
+    on('[data-name-ship]', 'click', () => setName(''));
+    on('[data-name-recent]', 'click', (e) => { const b = e.target.closest('[data-name]'); if (b) setName(b.dataset.name, 'Name put back'); });
+    // action sounds
+    on('[data-pref="sound"]', 'click', () => { const on2 = !prefs.sound.on; savePrefs({ sound: Object.assign({}, prefs.sound, { on: on2 }) }); if (on2) sound('saved'); });
+    on('[data-sound-vol]', 'input', (e) => savePrefs({ sound: Object.assign({}, prefs.sound, { vol: clamp(Number(e.target.value) / 100, 0, 1, 0.5) }) }));
+    on('[data-sound-vol]', 'change', () => sound('saved', true));
+    on('[data-sound-tests]', 'click', (e) => { const b = e.target.closest('[data-sound-test]'); if (b && !sound(b.dataset.soundTest, true)) toast('This browser cannot make sounds here.', { kind: 'info', sound: false }); });
     // School mode
     const form = cap('[data-school-form]');
     const ask = (mode) => {
@@ -767,7 +936,7 @@
   messCheck();
   dimSumDraw();
   window.BSG_PREFS = Object.freeze({
-    say, sayBoth, word, checkWords, ruleOn, narrate, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
-    state: () => ({ lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
+    say, sayBoth, word, checkWords, ruleOn, narrate, sound, setName, useWordsFile, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
+    state: () => ({ name: prefs.name, sound: Object.assign({}, prefs.sound), lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
   });
 })();

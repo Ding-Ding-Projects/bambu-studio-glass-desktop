@@ -1119,6 +1119,20 @@ ${history.map(relCard).join('\n')}
     ${srow('Words file', 'A JSON file shaped like {"schemaVersion": 1, "entries": {"ordinary words": "your words"}}, at most 256 KiB. It stays in this browser and is never sent anywhere.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-words-pick>${icon('upload', 's')}<span>Choose a words file</span></button><button type="button" class="btn text" data-words-clear hidden>${icon('trash', 's')}Clear the words file</button><input type="file" accept=".json,application/json" data-words-file hidden></div>`)}
     <p class="cap wstat" role="status" data-words-status>No words file yet. The website shows its own wording.</p>
   </section>
+  <section class="card rows" id="name" aria-labelledby="h-name" data-school-hide>
+    <h2 class="ttl2" id="h-name">${icon('label', 's')}A name of your own</h2>
+    ${srow('Name this website shows', 'Every page, the side menu and the browser tab use it instead of <b data-no-words>Bambu Studio Glass</b>. It stays in this browser. The shipped name comes back in one step.', `<div class="ctl namectl"><label class="tf">${icon('label', 's')}<span class="vh">New name</span><input type="text" maxlength="40" autocomplete="off" spellcheck="false" data-name-new placeholder="New name"></label><button type="button" class="btn fill shine" data-name-save>${icon('check', 's')}Use this name</button><button type="button" class="btn text" data-name-ship disabled>${icon('undo', 's')}Put the shipped name back</button></div>`)}
+    <p class="namenow"><span class="cap">Now called</span><strong data-name-now data-no-words>Bambu Studio Glass</strong></p>
+    <p class="cap wstat" role="status" data-name-state>The shipped name is in use.</p>
+    <div class="namerecent" data-name-recent hidden></div>
+  </section>
+  <section class="card rows" id="sounds" aria-labelledby="h-sounds">
+    <h2 class="ttl2" id="h-sounds">${icon('sound', 's')}Action sounds</h2>
+    ${srow('Action sounds', 'A short sound when something is saved, when something goes wrong, when a two-key confirmation goes through and when a build is ready. Made in this browser; no sound file is downloaded.', psw('data-pref="sound"', 'Action sounds', true))}
+    ${srow('Volume', 'How loud the sounds are, from 0 to 100%.', `<div class="ctl fun"><input type="range" min="0" max="100" step="5" value="50" data-sound-vol aria-label="Sound volume"><b class="funv" data-sound-vol-out>50%</b></div>`)}
+    <div class="row soundtests" data-sound-tests>${[['saved', 'Saved', 'check'], ['problem', 'A problem', 'warn'], ['confirm', 'Two keys', 'key'], ['celebrate', 'Build ready', 'spark']].map(([k, l, i]) => `<button type="button" class="btn tone" data-sound-test="${k}">${icon(i, 's')}<span>${l}</span>${icon('play', 's')}</button>`).join('')}</div>
+    <p class="cap wstat" role="status" data-sound-state>On.</p>
+  </section>
   <section class="card rows" id="school" aria-labelledby="h-school">
     <h2 class="ttl2" id="h-school">${icon('school', 's')}<span data-school-name>School mode</span></h2>
     ${srow('School mode', 'Keeps English only and leaves out Cantonese, the playful levels, your words file and every dim sum part until it is turned off with its PIN or password.', psw('data-school-switch', 'School mode', false))}

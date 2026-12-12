@@ -104,6 +104,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Clear every stroke asks for two keys and a full slide](docs/screenshots/website/tools-draw-clear-dark.png) | ![The pens, colours and board on a phone in the dark theme](docs/screenshots/website/phone-draw-dark.png) |
 | ![The Web app tab: elements, layers, a live preview of a print farm page with printer cards and a queue table, and Make version](docs/screenshots/website/tools-webapp-dark.png) | ![The phone-width preview with the Element menu open and its keys, in the light theme](docs/screenshots/website/tools-webapp-phone-menu-light.png) |
 | ![Version 1 is ready: the ZIP's files, with Docker run steps](docs/screenshots/website/tools-webapp-done-dark.png) | ![The live preview and Make version on a phone in the dark theme](docs/screenshots/website/phone-webapp-dark.png) |
+| ![Settings: a name of your own, with earlier names, and Action sounds with a volume and a button for each sound, in the dark theme](docs/screenshots/website/settings-name-sounds-dark.png) | ![A words file held over the Home page: the glass panel that takes it](docs/screenshots/website/words-drop-light.png) |
+| ![A name of your own on a phone in the light theme](docs/screenshots/website/phone-settings-name-light.png) | |
 
 </details>
 

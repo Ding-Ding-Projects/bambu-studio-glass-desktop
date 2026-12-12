@@ -2341,6 +2341,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         el('donelist').innerHTML = out.files.filter((f) => main.includes(f.name) || f.name.startsWith('data/') || f.name.startsWith('images/')).map((f) => `<li>${icon(f.name.startsWith('data/') ? 'database' : f.name.startsWith('images/') ? 'image' : f.name === 'Dockerfile' || f.name === 'compose.yaml' ? 'docker' : 'file', 's')}<code>${esc(f.name)}</code></li>`).join('');
         const d = el('done');
         if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        window.BSG_SOUND?.('celebrate');
         el('back').focus();
       });
       el('back').addEventListener('click', () => el('done').close());
