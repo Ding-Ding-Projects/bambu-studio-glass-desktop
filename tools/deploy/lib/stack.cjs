@@ -16,6 +16,7 @@ function stack(p, payload) {
     Outputs.Registry = {Value:attr('Registry','RepositoryUri')};
   } else {
     R.ImportBucket = resource('S3::Bucket',{
+      BucketName:p.id + '-import',
       BucketEncryption:{ServerSideEncryptionConfiguration:[{ServerSideEncryptionByDefault:{SSEAlgorithm:'AES256'}}]},
       PublicAccessBlockConfiguration:{BlockPublicAcls:true,BlockPublicPolicy:true,IgnorePublicAcls:true,RestrictPublicBuckets:true},
       Tags:tags

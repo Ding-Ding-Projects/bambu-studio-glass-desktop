@@ -60,6 +60,9 @@ function provider(p,ctx) {
     const repo = p.outputs.Registry;
     const [host,name] = repo.split('/');
     check(host === p.account + '.dkr.ecr.' + p.region + '.amazonaws.com' && /^[a-z0-9-]+$/.test(name),'Invalid repository.');
+    const resource = 'arn:aws:ecr:' + p.region + ':' + p.account + ':repository/' + name;
+    const registry = await cli('ecr','list-tags-for-resource',['--resource-arn',resource]);
+    check(registry.tags?.some(t => t.Key === 'GlassInstance' && t.Value === p.id),'Registry ownership changed.');
     const docker = (args,options) => ctx.run('docker',['--context','default',...args],options);
     const id = await image(p,docker,await ctx.source());
     const tag = 'sha-' + p.commit;
@@ -68,8 +71,8 @@ function provider(p,ctx) {
     fs.mkdirSync(cfg,{mode:0o700});
     const password = await cli('ecr','get-login-password',[],'text');
     const authDocker = (args,opts) => ctx.run('docker',['--config',cfg,'--context','default',...args],opts);
-    await authDocker(['login','-u','AWS','--password-stdin',host],{input:password});
     try {
+      await authDocker(['login','-u','AWS','--password-stdin',host],{input:password});
       await authDocker(['tag',id,ref]);
       await authDocker(['push',ref],{timeout:1200000});
     } finally { fs.rmSync(cfg,{recursive:true,force:true}); }
@@ -81,11 +84,16 @@ function provider(p,ctx) {
   async function importDisk() {
     const file = await ctx.appliance(p);
     const bucket = p.outputs.Bucket;
-    check(/^[a-z0-9-]+$/.test(bucket),'Invalid import bucket.');
+    check(bucket === p.id + '-import','Invalid import bucket.');
     const key = p.id + '/' + p.commit + '.img';
     p.upload = {bucket,key};
     ctx.save(p);
-    await cli('s3','cp',[file,'s3://' + bucket + '/' + key,'--sse','AES256','--only-show-errors'],'text');
+    await cli('s3','cp',[file,'s3://' + bucket + '/' + key,'--sse','AES256','--metadata','glass-instance=' + p.id,'--only-show-errors'],'text');
+    const uploaded = await cli('s3api','head-object',['--bucket',bucket,'--key',key,'--expected-bucket-owner',p.account]);
+    check(uploaded.Metadata?.['glass-instance'] === p.id && uploaded.ContentLength === fs.statSync(file).size &&
+      uploaded.ETag, 'Import object is incomplete or has changed.');
+    p.upload.etag = uploaded.ETag;
+    ctx.save(p);
     const desc = JSON.stringify({Format:'RAW',UserBucket:{S3Bucket:bucket,S3Key:key}});
     const spec = type => JSON.stringify([{ResourceType:type,Tags:[{Key:'GlassInstance',Value:p.id}]}]);
     const task = await cli('ec2','import-snapshot',['--disk-container',desc,'--tag-specifications',spec('import-snapshot-task')]);
@@ -153,9 +161,17 @@ function provider(p,ctx) {
       return verify(p,ctx.signal);
     }
     if (action === 'discardImport') {
-      check(!ecs && p.upload && p.upload.bucket === o.Bucket && p.upload.key === p.id + '/' + p.commit + '.img' &&
-        p.ami && s.StackStatus === 'UPDATE_COMPLETE','No completed import to clear.');
-      await cli('s3api','delete-object',['--bucket',o.Bucket,'--key',p.upload.key,'--expected-bucket-owner',p.account]);
+      check(!ecs && p.upload?.etag && p.upload.bucket === o.Bucket && o.Bucket === p.id + '-import' &&
+        p.upload.key === p.id + '/' + p.commit + '.img','No verified import object to clear.');
+      if (p.task && !p.snapshot) {
+        const tasks = await cli('ec2','describe-import-snapshot-tasks',['--import-task-ids',p.task]);
+        check(['deleted','completed'].includes(tasks.ImportSnapshotTasks[0]?.SnapshotTaskDetail?.Status),
+          'Wait for the active import to finish.');
+      }
+      const subject = ['--bucket',o.Bucket,'--key',p.upload.key,'--expected-bucket-owner',p.account,'--if-match',p.upload.etag];
+      const stored = await cli('s3api','head-object',subject);
+      check(stored.ETag === p.upload.etag && stored.Metadata?.['glass-instance'] === p.id,'Import object changed.');
+      await cli('s3api','delete-object',subject);
       delete p.upload; ctx.save(p); return;
     }
     if (action === 'remove') {

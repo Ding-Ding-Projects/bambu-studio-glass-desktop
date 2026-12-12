@@ -1,0 +1,64 @@
+'use strict';
+// Exercise the renderer's event handlers with a small in-memory DOM and a
+// controlled IPC boundary. Real layout and platform acceptance are separate.
+// SPDX-License-Identifier: AGPL-3.0-only
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+function tree(tag, props = {}, ...kids) {
+  return {tag,...props,dataset:{},children:kids.flat(),
+    replaceChildren(...nodes) { this.children = nodes; },
+    append(...nodes) { this.children.push(...nodes); },
+    focus() {},scrollIntoView() {},remove() {}};
+}
+async function wizard() {
+  const root = new Map();
+  const byId = id => {
+    if (!root.has(id)) root.set(id,tree(id));
+    return root.get(id);
+  };
+  const calls = [];
+  const context = vm.createContext({
+    window:{},localStorage:{},matchMedia:()=>({matches:false}),
+    document:{getElementById:byId,documentElement:{},body:tree('body'),querySelectorAll:()=>[],querySelector:byId},
+    Kit:{el:tree,icon:key => tree('svg',{key}),search:()=>({el:tree('input')}),celebrate:()=>{}},
+    deploy:{progress:()=>{},invoke:async (action,raw) => {
+      calls.push(action);
+      const values = {inventory:{version:'0.1.0',commit:'a'.repeat(40),instances:[],addresses:['10.0.0.2']},
+        disks:[{name:'Test',id:'1'.repeat(64),bytes:512,number:3}],review:{...raw,id:'test'}};
+      if (!Object.hasOwn(values,action)) throw Error('Unexpected deployment request');
+      return {ok:true,result:values[action]};
+    }}
+  });
+  for (const script of ['copy.js','app.js']) await vm.runInContext(fs.readFileSync(path.join(__dirname,'../ui',script),'utf8'),context);
+  return {calls,byId,read:expr => vm.runInContext(expr,context)};
+}
+test('All destinations render in every language without starting provider operations', async () => {
+  const {read,byId,calls} = await wizard();
+  for (const lang of ['en','yue','both']) {
+    byId('language').value = lang;
+    byId('language').onchange();
+    const destinations = byId('content').children[0].children;
+    assert.equal(destinations.length,8);
+    for (const item of destinations) {
+      item.onclick();
+      assert.equal(read('stage'),1);
+      assert.ok(byId('title').textContent);
+      assert.equal(byId('actions').children.length,2);
+      await byId('actions').children[0].onclick();
+      assert.equal(read('stage'),0);
+    }
+  }
+  assert.deepEqual(calls,['inventory']);
+});
+test('Refreshing removable media cannot silently select a disk or start a write',async () => {
+  const {read,byId,calls} = await wizard();
+  byId('content').children[0].children[4].onclick();
+  assert.equal(read('settings.target'),'usb');
+  await byId('content').children[1].children[1].onclick();
+  assert.equal(read('settings.disk'),undefined);
+  assert.deepEqual(calls,['inventory','disks']);
+});

@@ -177,6 +177,7 @@ function summary(p) {
     ip:p.ip,port:p.port,user:p.user,bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,
     destination:p.subnets?.join(' · '),cert:p.cert,domain:p.domain,client:p.client,
+    S3:p.target === 'ami' ? p.id + '-import/' + p.id + '/' + p.commit + '.img' : undefined,
     public:cloud(p) ? text(p.public ? 'public' : 'internal') : undefined,pin:p.pin});
 }
 function approvals(p,input) {
@@ -218,7 +219,7 @@ function manage(p) {
   const options = {id:p.id,account:p.account};
   main.append(note('unknown'),summary(p));
   if (cloud(p)) {
-    main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,S3:p.upload && p.upload.bucket + '/' + p.upload.key}),approvals(p,options));
+    main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,Import:p.task,EFS:p.outputs?.Data,ECR:p.outputs?.Registry}),approvals(p,options));
   }
   if (vm(p)) main.append(card(note('pairHint'),fields(field('ip',null,options),field('pin',null,options))));
   const action = async key => {

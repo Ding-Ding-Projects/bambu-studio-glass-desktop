@@ -34,10 +34,13 @@ test('Cloud resources restrict ingress and retain data during rollback', () => {
     if (target === 'ecs') {
       assert.equal(R.Data.DeletionPolicy,'Retain');
       assert.equal(R.Data.Properties.Encrypted,true);
+      assert.equal(R.Access.Properties.PosixUser.Uid,'10001');
+      assert.deepEqual(R.Task.Properties.Volumes[0].EFSVolumeConfiguration.AuthorizationConfig.AccessPointId,{Ref:'Access'});
       assert.equal(R.Service.Properties.NetworkConfiguration.AwsvpcConfiguration.AssignPublicIp,'DISABLED');
     } else {
       assert.equal(R.Machine.Properties.NetworkInterfaces[0].AssociatePublicIpAddress,false);
       assert.equal(R.Machine.Properties.MetadataOptions.HttpTokens,'required');
+      assert.equal(R.ImportBucket.Properties.BucketName,p.id + '-import');
     }
   }
 });
@@ -64,4 +67,27 @@ test('SSO runs in the official CLI and returns only the selected identity', asyn
   });
   assert.deepEqual(result,{arn:raw.arn,account:raw.account});
   assert.deepEqual(calls,[['sso','login'],['sts','get-caller-identity']]);
+});
+test('Import cleanup rejects a replaced object and conditionally deletes the original upload only',async () => {
+  const p = plan({...raw,target:'ami'},commit);
+  p.stack = 'arn:aws:cloudformation:' + p.region + ':' + p.account + ':stack/' + p.id + '/id';
+  const bucket = p.id + '-import';
+  p.upload = {bucket,key:p.id + '/' + p.commit + '.img',etag:'original'};
+  const calls = [];
+  let etag = 'replacement';
+  const aws = provider(p,{save:()=>{},run:async (bin,args) => {
+    if (args[0] === 'sts') return JSON.stringify({Account:p.account,Arn:p.arn});
+    if (args[0] === 'cloudformation') return JSON.stringify({Stacks:[{
+      StackId:p.stack,Tags:[{Key:'GlassInstance',Value:p.id}],Outputs:[{OutputKey:'Bucket',OutputValue:bucket}]
+    }]});
+    calls.push(args[1]);
+    assert.equal(args[args.indexOf('--if-match') + 1],'original');
+    return JSON.stringify({ETag:etag,Metadata:{'glass-instance':p.id}});
+  }});
+  await assert.rejects(aws.act('discardImport'),/object changed/);
+  assert.deepEqual(calls,['head-object']);
+  etag = 'original';
+  await aws.act('discardImport');
+  assert.deepEqual(calls,['head-object','head-object','delete-object']);
+  assert.equal(p.upload,undefined);
 });
