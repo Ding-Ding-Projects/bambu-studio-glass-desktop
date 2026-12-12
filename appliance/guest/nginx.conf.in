@@ -1,0 +1,37 @@
+user www-data;
+pid /run/glass-appliance-nginx.pid;
+error_log stderr warn;
+events {}
+http {
+    access_log off;
+    server_tokens off;
+    server {
+        listen @ADDRESS@:8099 ssl;
+        ssl_certificate /var/lib/glass-appliance/login-cert.pem;
+        ssl_certificate_key /var/lib/glass-appliance/login-key.pem;
+        ssl_protocols TLSv1.2 TLSv1.3;
+
+        location = /health {
+            proxy_pass http://@LOGIN_ADDRESS@:8099/health;
+        }
+        location = /check-owner {
+            internal;
+            proxy_pass https://127.0.0.1:8080/api/session/owner;
+            proxy_ssl_verify on;
+            proxy_ssl_name localhost;
+            proxy_method GET;
+            proxy_ssl_trusted_certificate /var/lib/glass-appliance/login-cert.pem;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host @ADDRESS@:8080;
+            proxy_set_header Cookie $http_cookie;
+        }
+        location / {
+            auth_request /check-owner;
+            proxy_set_header Host $http_host;
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_pass http://@LOGIN_ADDRESS@:8099;
+        }
+    }
+}

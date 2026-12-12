@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if (($# != 2)) || [[ $1 != x86_64 && $1 != arm64 || ! -f ${2:-} ]]; then
+    echo 'Usage: appliance/smoke.sh x86_64|arm64 path/to/appliance.img.gz' >&2
+    exit 2
+fi
+arch=$1
+image=$(realpath -- "$2")
+app_port=${BSG_SMOKE_APP_PORT:-18443}
+login_port=${BSG_SMOKE_LOGIN_PORT:-18444}
+for port in "$app_port" "$login_port"; do
+    if [[ ! $port =~ ^[1-9][0-9]{3,4}$ ]] || ((port > 65535)); then
+        echo 'Smoke-test port must be an unprivileged TCP port.' >&2
+        exit 2
+    fi
+done
+if [[ $app_port == "$login_port" ]]; then echo 'Smoke-test ports must differ.' >&2; exit 2; fi
+
+scratch=$(mktemp -d)
+pid=
+cleanup() {
+    status=$?
+    if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+    if ((status != 0)) && [[ -f $scratch/serial.log ]]; then tail -n 80 "$scratch/serial.log" >&2; fi
+    rm -rf -- "$scratch"
+}
+trap cleanup EXIT
+gzip -dc -- "$image" > "$scratch/disk.raw"
+common=(-display none -no-reboot -serial "file:$scratch/serial.log"
+    -netdev "user,id=lan,restrict=on,hostfwd=tcp:127.0.0.1:$app_port-:8080,hostfwd=tcp:127.0.0.1:$login_port-:8099")
+if [[ $arch == x86_64 ]]; then
+    ovmf=${BSG_OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
+    vars=${BSG_OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}
+    test -r "$ovmf" -a -r "$vars"
+    cp -- "$vars" "$scratch/efi-vars.fd"
+    qemu-system-x86_64 -machine q35 -m 4096 -smp 2 "${common[@]}" \
+        -drive "if=pflash,format=raw,readonly=on,file=$ovmf" \
+        -drive "if=pflash,format=raw,file=$scratch/efi-vars.fd" \
+        -drive "if=virtio,format=raw,file=$scratch/disk.raw" -device virtio-net-pci,netdev=lan &
+else
+    # This exercises the released Pi kernel and filesystems on the QEMU Pi 4 model.
+    # QEMU does not emulate the VideoCore firmware. Native firmware boot remains a separate check.
+    export LIBGUESTFS_BACKEND=direct
+    guestfish --ro --format=raw -a "$scratch/disk.raw" -m /dev/sda1 \
+        download /vmlinuz "$scratch/vmlinuz" : \
+        download /initrd.img "$scratch/initrd.img" : \
+        download /bcm2711-rpi-4-b.dtb "$scratch/board.dtb" : \
+        download /cmdline.txt "$scratch/cmdline"
+    if gzip -t "$scratch/vmlinuz" 2>/dev/null; then
+        gzip -dc -- "$scratch/vmlinuz" > "$scratch/Image"
+    else
+        cp -- "$scratch/vmlinuz" "$scratch/Image"
+    fi
+    boot_args=$(< "$scratch/cmdline")
+    qemu-system-aarch64 -machine raspi4b -m 2048 -smp 4 "${common[@]}" \
+        -drive "if=sd,format=raw,file=$scratch/disk.raw" \
+        -kernel "$scratch/Image" -initrd "$scratch/initrd.img" -dtb "$scratch/board.dtb" \
+        -append "$boot_args console=ttyAMA0,115200" -device usb-net,netdev=lan &
+fi
+pid=$!
+
+for ((attempt=0; attempt<180; attempt++)); do
+    kill -0 "$pid" 2>/dev/null || { echo 'QEMU stopped before appliance readiness.' >&2; exit 1; }
+    if grep -q 'BSG_APPLIANCE_READY' "$scratch/serial.log" 2>/dev/null; then break; fi
+    sleep 5
+done
+if ((attempt == 180)); then echo 'Appliance readiness timed out.' >&2; exit 1; fi
+
+guest=$(sed -n 's/^Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | head -1)
+fingerprint=$(sed -n 's/^TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | head -1)
+[[ $guest =~ ^[0-9]+(\.[0-9]+){3}$ && $fingerprint =~ ^[0-9A-F]{2}(:[0-9A-F]{2}){31}$ ]]
+for port in "$app_port" "$login_port"; do
+    timeout 10 openssl s_client -connect "127.0.0.1:$port" -showcerts </dev/null 2>/dev/null |
+        openssl x509 -out "$scratch/cert-$port.pem"
+    served=$(openssl x509 -in "$scratch/cert-$port.pem" -noout -fingerprint -sha256 | cut -d= -f2)
+    test "$served" = "$fingerprint"
+done
+request() {
+    local port=$1; shift
+    curl --no-progress-meter --noproxy '*' --max-time 10 --cacert "$scratch/cert-$port.pem" \
+        --connect-to "$guest:$port:127.0.0.1:$port" "$@"
+}
+request "$app_port" --fail "https://$guest:$app_port/healthz" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'
+request "$login_port" --fail "https://$guest:$login_port/health" | grep -Fxq ok
+status=$(request "$login_port" --output /dev/null --write-out '%{http_code}' "https://$guest:$login_port/")
+[[ $status == 401 || $status == 403 ]]
+printf 'QEMU %s guest served both HTTPS health endpoints, matched the console certificate, and enforced owner access.\n' "$arch"
