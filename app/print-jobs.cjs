@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Only the engine can attest to a faster start. Imported files carry no such
+// privilege, even when a caller supplies a mode or reuses an old output name.
+'use strict';
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const Models = require('./ui/lib/printer-models.js');
+const { requiresFullSlice } = require('./plate-slice.cjs');
+
+function plateOptions(opts, items, engine) {
+  const positionedPlate = !!(engine?.plateProtocol === 1 && items?.length);
+  if (!positionedPlate && (requiresFullSlice(opts) || items?.some((item) => item?.inkSlot > 1))) {
+    throw new Error('This plate needs an updated full slicing engine. Update Glass before slicing.');
+  }
+  return { ...opts, positionedPlate, plateSettings: positionedPlate ? opts.plateSettings : undefined };
+}
+
+async function digest(file) {
+  const hash = crypto.createHash('sha256');
+  for await (const bytes of fs.createReadStream(file)) hash.update(bytes);
+  return hash.digest('hex');
+}
+
+function createPrintJobs() {
+  const jobs = new Map();
+  return {
+    async record(file, result) {
+      if (!result.ok || !['express', 'super-express'].includes(result.startup_mode)) return;
+      const profile = /^Bambu Lab (.+) (\d+(?:\.\d+)?) nozzle$/.exec(result.printer);
+      if (!profile || result.plate_protocol !== 1 || !Models.known(profile[1])) {
+        throw new Error('The engine did not confirm a compatible printer and preparation mode.');
+      }
+      jobs.set(path.resolve(file), { mode: result.startup_mode, model: profile[1], nozzle: Number(profile[2]), sha256: await digest(file) });
+    },
+    async check(file, printer, requested) {
+      const job = jobs.get(path.resolve(file));
+      if (!job) {
+        if (requested && requested !== 'normal') throw new Error('Select a preparation mode in Prepare and slice again.');
+        return 'normal';
+      }
+      if (job.mode !== requested) throw new Error('Review the preparation mode before sending this job.');
+      if (Models.forPrinter(printer) !== job.model || Number(printer.status?.nozzleDiameter) !== job.nozzle) {
+        throw new Error('Connect a printer matching the sliced model and nozzle before using quick preparation.');
+      }
+      if (!['IDLE', 'FINISH'].includes(printer.status?.state)) throw new Error('Wait for the printer to report that it is idle.');
+      if (await digest(file) !== job.sha256) throw new Error('The sliced file changed. Slice the plate again.');
+      return job.mode;
+    },
+  };
+}
+
+module.exports = { plateOptions, createPrintJobs };

@@ -112,6 +112,9 @@ test('a sliced file for the printer gets its tunes; other printers are left as t
   const file = path.join(dir, 'plate.gcode');
   fs.writeFileSync(file, SLICED);
   store.set('Bambu Lab P1S 0.4 nozzle', 'start', tune());
+  assert.equal(await applyPrinterMelodies(file, 'Bambu Lab P1S 0.4 nozzle', store, 'express'), null);
+  assert.equal(await applyPrinterMelodies(file, 'Bambu Lab P1S 0.4 nozzle', store, 'super-express'), null);
+  assert.equal(fs.readFileSync(file, 'utf8'), SLICED);
   assert.equal(await applyPrinterMelodies(file, 'Bambu Lab X1 Carbon 0.4 nozzle', store), null);
   assert.equal(fs.readFileSync(file, 'utf8'), SLICED);
   const r = await applyPrinterMelodies(file, 'Bambu Lab P1S 0.4 nozzle', store);
@@ -129,7 +132,7 @@ test('the page and the slice are wired to the kept tunes', () => {
   const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
   assert.ok(html.indexOf('lib/printer-melodies.js') > html.indexOf('lib/melody-model.js'));
   const main = fs.readFileSync(path.join(__dirname, '../main.cjs'), 'utf8');
-  assert.match(main, /printerMelodies\.applyToFile\(out, opts\.presets\.printer\)/);
+  assert.match(main, /printerMelodies\.applyToFile\(out, opts\.presets\.printer, res\.startup_mode\)/);
   assert.match(main, /res\.ok && !tag && opts\.presets/);
   const preload = fs.readFileSync(path.join(__dirname, '../preload.cjs'), 'utf8');
   assert.match(preload, /printer-melodies:set/);

@@ -212,6 +212,7 @@
   // Sends the sliced plate to each selected printer that is free, one at a time.
   $('farm-send').addEventListener('click', async () => {
     const path = ui.gcodePath(); if (!path) return;
+    const startupMode = ui.gcodeMode?.(path);
     const { send, busy: skip } = F.bulk(picked());
     const name = window.BsgSend ? window.BsgSend.jobNameFrom(path) : 'plate';
     const walls = ui.gcodeFrom && ui.gcodeFrom() === 'walls-only';
@@ -231,7 +232,7 @@
       const now = F.rows(ui.printers().list, ui.printers().connected).find((x) => x.id === r.id);
       if (now && !now.canSend) { ui.toast(`${r.name} is ${now.state.toLowerCase()}, so it was skipped.`, { tone: 'warn' }); continue; }
       ui.toast(`Sending to ${r.name}...`);
-      const res = await api.send(r.id, path, { start: true, name });
+      const res = await api.send(r.id, path, { start: true, name, startupMode });
       if (res.ok) { done++; ui.problems.resolve('send-failed', r.id); }
       else ui.problems.report('send-failed', { key: r.id, printerId: r.id, name: r.name, file: name, error: res.error });
     }

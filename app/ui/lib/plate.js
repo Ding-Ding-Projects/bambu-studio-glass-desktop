@@ -112,7 +112,7 @@
 
   function bedGeometry(value) {
     const width = clamp(num(value?.width ?? value, 256) || 256, 1, 4000);
-    const depth = clamp(num(value?.depth, width === 330 ? 320 : width) || width, 1, 4000);
+    const depth = clamp(num(value?.depth, width === 330 || width === 350 ? 320 : width) || width, 1, 4000);
     const rects = (rows) => (Array.isArray(rows) ? rows : []).filter((r) =>
       r && [r.x, r.y, r.width, r.height].every(Number.isFinite) && r.width > 0 && r.height > 0);
     return { width, depth, maxHeight: num(value?.maxHeight) || (width === 330 ? 325 : 0),

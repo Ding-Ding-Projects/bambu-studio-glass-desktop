@@ -104,7 +104,7 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, sl
           const result = full || await runEngine(engine, sliceArgs(model, output, opts), { timeoutMs: 120_000 });
           if (!result.ok) throw fail(422, 'The selected engine could not slice this plate. Review its geometry and print settings.');
           if (!estimate && typeof opts?.presets?.printer === 'string') {
-            result.printerMelodies = await applyPrinterMelodies(output, opts.presets.printer, printerMelodies);
+            result.printerMelodies = await applyPrinterMelodies(output, opts.presets.printer, printerMelodies, result.startup_mode);
           }
           const { path: localPath, gcode, ...safe } = result;
           return { ...safe, gcode: null };

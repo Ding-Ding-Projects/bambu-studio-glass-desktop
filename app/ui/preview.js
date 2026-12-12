@@ -11,6 +11,12 @@
   const SAFE = [24, 100, 100, 116];
 
   class LayerPreview {
+    get bedDepth() {
+      const active = window.bsgUi?.plate?.bed?.();
+      if (active?.width === this.bed && active.depth > 0) return active.depth;
+      return this.bed === 330 || this.bed === 350 ? 320 : this.bed;
+    }
+
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
@@ -81,7 +87,7 @@
     box3d() {
       const layers = (this.data && this.data.layers) || [];
       const zTop = layers.length ? layers[layers.length - 1].z || 0 : 0;
-      if (!layers.length || !this.fitBox) return [0, 0, this.bed, this.bed, 0, 0];
+      if (!layers.length || !this.fitBox) return [0, 0, this.bed, this.bedDepth, 0, 0];
       const b = this.fitBox;
       const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const half = Math.max(24, (b[2] - b[0]) * 0.62, (b[3] - b[1]) * 0.62, zTop * 0.6);
@@ -111,7 +117,7 @@
 
     // ---------- view ----------
     fit(w, h, dpr) {
-      let [x0, y0, x1, y1] = [0, 0, this.bed, this.bed];
+      let [x0, y0, x1, y1] = [0, 0, this.bed, this.bedDepth];
       // With a print open, the print fills the view, with a margin; the plate is still drawn around it.
       if (this.data && this.fitBox && this.data.layers.length) {
         const b = this.fitBox;
@@ -252,11 +258,12 @@
       const { s, ox, oy } = this.transform(w, h, dpr);
       ctx.setTransform(s, 0, 0, -s, ox, oy);
       ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
-      ctx.fillRect(0, 0, this.bed, this.bed);
+      ctx.fillRect(0, 0, this.bed, this.bedDepth);
       ctx.lineWidth = 1 / s;
       ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
       ctx.beginPath();
-      for (let v = 0; v <= this.bed; v += 10) { ctx.moveTo(v, 0); ctx.lineTo(v, this.bed); ctx.moveTo(0, v); ctx.lineTo(this.bed, v); }
+      for (let x = 0; x <= this.bed; x += 10) { ctx.moveTo(x, 0); ctx.lineTo(x, this.bedDepth); }
+      for (let y = 0; y <= this.bedDepth; y += 10) { ctx.moveTo(0, y); ctx.lineTo(this.bed, y); }
       ctx.stroke();
       if (!this.data || !this.data.layers.length) return;
 
@@ -366,10 +373,10 @@
       ctx.restore();
       const plate = t.at(0);
       const onPlate = (draw) => { ctx.setTransform(plate[0], plate[1], plate[2], plate[3], plate[4], plate[5]); ctx.beginPath(); draw(); ctx.setTransform(1, 0, 0, 1, 0, 0); };
-      onPlate(() => ctx.rect(0, 0, B, B));
+      onPlate(() => ctx.rect(0, 0, B, this.bedDepth));
       ctx.fillStyle = dark ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.02)'; ctx.fill();
       ctx.lineWidth = 1 * dpr; ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'; ctx.stroke();
-      const gx0 = Math.max(0, fx0), gy0 = Math.max(0, fy0), gx1 = Math.min(B, fx1), gy1 = Math.min(B, fy1);
+      const gx0 = Math.max(0, fx0), gy0 = Math.max(0, fy0), gx1 = Math.min(B, fx1), gy1 = Math.min(this.bedDepth, fy1);
       if (gx1 > gx0 && gy1 > gy0) {
         let step = 5; while (step * t.s < 34 * dpr && step < B) step *= 2;
         onPlate(() => ctx.rect(gx0, gy0, gx1 - gx0, gy1 - gy0));

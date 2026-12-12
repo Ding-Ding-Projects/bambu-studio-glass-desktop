@@ -29,6 +29,7 @@ const { registerMelodyIpc, registerPrinterMelodyIpc } = require('./melodies.cjs'
 const { readGcodeFile } = require('./gcode-reader.cjs');
 const { watchStart } = require('./start-check.cjs');
 const { writePlate } = require('./plate.cjs');
+const { plateOptions, createPrintJobs } = require('./print-jobs.cjs');
 const { registerUpdateIpc } = require('./updates.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
@@ -130,8 +131,12 @@ function registerIpc() {
 
   // Tunes added to a printer's start or end G-code in the Melody creator go into its slices.
   const printerMelodies = registerPrinterMelodyIpc({ ipcMain, app });
+  const printJobs = createPrintJobs();
   ipcMain.handle('model:slice', async (_e, p, options = {}) => {
-    const { plate, estimate, ...opts } = options && typeof options === 'object' ? options : {};
+    const { plate, estimate, ...input } = options && typeof options === 'object' ? options : {};
+    let opts;
+    try { opts = plateOptions(input, plate, await slicer.state()); }
+    catch (err) { return { ok: false, error: err.message }; }
     // An estimate (Compare to preset on Process settings) slices on this computer into a file of its own,
     // so the plate's sliced G-code and the slice card are left as they are.
     const tag = estimate === 'yours' || estimate === 'preset' ? estimate : '';
@@ -140,11 +145,11 @@ function registerIpc() {
     let model = Array.isArray(plate) && plate.length && p == null ? null : checked(p);
     // Identical basenames and repeated slices must never replace another tab’s printable file.
     const dir = fs.mkdtempSync(path.join(workDir(), 'slice-'));
-    // Several objects, or one moved, turned or scaled, are written as one STL file of the plate.
+    // Positioned plates retain each part and its Ink. Older engines receive one STL.
     if (Array.isArray(plate) && plate.length) {
       try {
         model = await writePlate(plate, {
-          checked, dir,
+          checked, dir, format: opts.positionedPlate ? 'full' : undefined, plateName: opts.plateSettings?.name,
           readMesh: (f) => runEngine(enginePath, ['info', f, '--mesh', '--bed', String(Number(opts.bed) || 256)]),
         });
       } catch (err) {
@@ -155,15 +160,19 @@ function registerIpc() {
     // The full slicing engine when it is installed, the small walls-only engine otherwise.
     const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send(tag ? 'slicer:estimate' : 'slicer:progress', tag ? { ...m, estimate: tag } : m))
       || await runEngine(enginePath, sliceArgs(model, out, opts));
-    if (res.ok) allowed.add(path.resolve(out));
     // An estimate only compares times, so it keeps the slice as the engine wrote it.
     if (res.ok && !tag && opts.presets && opts.presets.printer) {
       try {
-        const placed = await printerMelodies.applyToFile(out, opts.presets.printer);
+        const placed = await printerMelodies.applyToFile(out, opts.presets.printer, res.startup_mode);
         if (placed) res.printerMelodies = placed;
       } catch (err) {
         res.printerMelodies = { start: null, end: null, note: `The printer melody could not be added: ${String(err && err.message || err)}` };
       }
+    }
+    if (res.ok) {
+      try { if (!tag) await printJobs.record(out, res); }
+      catch (err) { return { ok: false, error: err.message }; }
+      allowed.add(path.resolve(out));
     }
     return res;
   });
@@ -178,7 +187,7 @@ function registerIpc() {
   registerNotesIpc({ ipcMain, clipboard, getWin: () => win, dir: path.join(app.getPath('userData'), 'project-notes') });
   registerPathIpc({ ipcMain, dialog, getWin: () => win });
   const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
-  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory });
+  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory, printJobs });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   const cloudState = registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   require('./discover-window.cjs').registerDiscover({

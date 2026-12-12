@@ -40,7 +40,8 @@ inline void apply_settings(DynamicPrintConfig &config, const json &settings, uns
         throw std::runtime_error("plate settings must be an object");
     ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
     std::vector<int> first, other;
-    unsigned count = 0;
+    // ConfigOptionInt takes a signed int. The number of sequences is capped at 64.
+    int count = 0;
     for (const auto &[key, value] : settings.items()) {
         if (key == "bedType") {
             const auto bed = value.get<std::string>();

@@ -255,7 +255,7 @@
 
   // Print plate opens Send print for the plate on show.
   $('btn-print-plate').addEventListener('click', () => {
-    if (ui.sendPrint && ui.gcodePath()) { ui.sendPrint.open({ path: ui.gcodePath(), from: ui.gcodeFrom ? ui.gcodeFrom() : 'file' }); return; }
+    if (ui.sendPrint && ui.gcodePath()) { ui.sendPrint.open({ path: ui.gcodePath(), from: ui.gcodeFrom ? ui.gcodeFrom() : 'file', startupMode: ui.gcodeMode?.(ui.gcodePath()) }); return; }
     ui.showWorkspace('device');
     Kit.toast('Connect a printer here, then send the sliced plate.');
   });

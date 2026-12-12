@@ -140,9 +140,9 @@ function createPrinterMelodyStore(file) {
 
 // Puts the printer's kept tunes into a sliced G-code file. Leaves the file as it is when the
 // printer keeps none. Returns { start, end } saying how each went in, or null.
-async function applyPrinterMelodies(file, printer, store) {
+async function applyPrinterMelodies(file, printer, store, startupMode = 'normal') {
   const kept = store.get(printer);
-  const blocks = { start: kept.start ? MM.toGcode(kept.start) : '', end: kept.end ? MM.toGcode(kept.end) : '' };
+  const blocks = { start: startupMode === 'normal' && kept.start ? MM.toGcode(kept.start) : '', end: kept.end ? MM.toGcode(kept.end) : '' };
   if (!blocks.start && !blocks.end) return null;
   const text = await fs.promises.readFile(file, 'utf8');
   const r = PM.apply(text, blocks);
@@ -155,7 +155,7 @@ function registerPrinterMelodyIpc({ ipcMain, app }) {
   const store = createPrinterMelodyStore(path.join(app.getPath('userData'), 'printer-melodies.json'));
   ipcMain.handle('printer-melodies:get', () => store.all());
   ipcMain.handle('printer-melodies:set', (_e, printer, side, melody) => store.set(printer, side, melody));
-  return { store, applyToFile: (file, printer) => applyPrinterMelodies(file, printer, store) };
+  return { store, applyToFile: (file, printer, mode) => applyPrinterMelodies(file, printer, store, mode) };
 }
 
 module.exports = {
