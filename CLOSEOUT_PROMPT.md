@@ -32,8 +32,8 @@ Done in this round:
   keeping the picks for the next project, with Import and Export, are now built, and so
   is the Melody creator (Add to start or end G-code is not).
 - Prepare holds several objects on one plate with Add model, Arrange all, Undo and Redo, and
-  the Move, Rotate and Scale tools (app/ui/plate.js, app/ui/lib/plate.js, app/plate.cjs).
-  The rest of the 3D tools and more than one plate are not built. Canvas pages are numbered and
+  the Move, Rotate, Scale, Lay on face (with Auto orient) and Measure tools (app/ui/plate.js,
+  app/ui/lib/plate.js, app/plate.cjs). Cut, painting, Text and more than one plate are not built. Canvas pages are numbered and
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
 
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent

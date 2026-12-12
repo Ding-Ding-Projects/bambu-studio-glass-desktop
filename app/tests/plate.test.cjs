@@ -103,6 +103,49 @@ test('picking: a ray from above finds the nearest object, and meets the plate wh
   near(ray.dir[2], 1);
 });
 
+test('angles read back from a turn give the same turn, also pointing straight up or down', () => {
+  const turn = (rot) => P.linear({ rot, scale: [1, 1, 1] });
+  for (const rot of [[10, 20, 30], [-170, 80, 45], [90, 0, 0], [0, 90, 30], [0, -90, -60], [45, 45, 45]]) {
+    const a = P.turnBetween([0, 0, 1], [0, 0, 1]);
+    assert.deepEqual(a, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    const back = turn(P.anglesOf(turn(rot)));
+    turn(rot).forEach((v, k) => near(back[k], v, 1e-9));
+  }
+  // Opposite directions take half a turn.
+  const flip = P.turnBetween([0, 0, 1], [0, 0, -1]);
+  near(flip[8], -1);
+});
+
+test('Lay on face puts the clicked face down, and Auto orient the biggest flat side', () => {
+  const m = P.localize(box(40, 20, 4).positions);
+  const mesh = { positions: m.positions, indices: box(40, 20, 4).indices };
+  // A flat slab stood on its long edge: its biggest side faces +Y, so Auto orient lays it down.
+  const standing = item({ rot: [90, 0, 0] });
+  near(P.placed(standing, mesh.positions).size[2], 20);
+  const rot = P.orient(standing, mesh.positions, mesh.indices);
+  assert.ok(rot, 'turns the slab');
+  near(P.placed(item({ rot }), mesh.positions).size[2], 4, 1e-6);
+  // Already lying on its biggest side: nothing to do.
+  assert.equal(P.orient(item(), mesh.positions, mesh.indices), null);
+  // Laying a side face (facing +X) down makes the slab 40 mm tall.
+  const side = P.layDown(item(), [1, 0, 0]);
+  near(P.placed(item({ rot: side }), mesh.positions).size[2], 40, 1e-6);
+  const sides = P.flatSides(item(), mesh.positions, mesh.indices);
+  assert.equal(sides.length, 6);
+  near(sides[0].area, 800, 1e-6);
+});
+
+test('a ray finds the face it meets first, and Measure gives the distance and each axis', () => {
+  const m = P.localize(box(20, 20, 10).positions);
+  const it = item();
+  const hit = P.hitFace({ origin: [128, 128, 50], dir: [0, 0, -1] }, it, 0, m.positions, box(20, 20, 10).indices);
+  near(hit.t, 40); near(hit.point[2], 10); assert.deepEqual(hit.normal.map((v) => Math.round(v)), [0, 0, 1]);
+  assert.equal(P.hitFace({ origin: [0, 0, 50], dir: [0, 0, -1] }, it, 0, m.positions, box(20, 20, 10).indices), null);
+  const side = P.hitFace({ origin: [0, 128, 5], dir: [1, 0, 0] }, it, 0, m.positions, box(20, 20, 10).indices);
+  near(side.point[0], 118); assert.deepEqual(side.normal.map((v) => Math.round(v)), [-1, 0, 0]);
+  assert.deepEqual(P.measure([0, 0, 0], [3, -4, 12]), { dx: 3, dy: 4, dz: 12, length: 13 });
+});
+
 test('the STL file of the plate holds every object, turned, scaled and placed', () => {
   const a = box(20, 10, 30), b = box(10, 10, 10);
   const objects = [
@@ -156,9 +199,9 @@ test('the page: the scripts load in order, the slice goes through the plate, and
   assert.match(main, /const \{ plate, \.\.\.opts \} =/);
   assert.match(main, /model = await writePlate\(plate,/);
   const page = fs.readFileSync(path.join(UI, 'plate.js'), 'utf8');
-  for (const id of ['tool-move', 'tool-rotate', 'tool-scale', 'btn-add-model', 'btn-arrange', 'btn-undo', 'btn-redo', 'tool-panel', 'sc-lock']) assert.ok(page.includes(`id: '${id}'`), id);
+  for (const id of ['tool-move', 'tool-rotate', 'tool-scale', 'tool-face', 'tool-measure', 'lf-auto', 'ms-clear', 'btn-add-model', 'btn-arrange', 'btn-undo', 'btn-redo', 'tool-panel', 'sc-lock']) assert.ok(page.includes(`id: '${id}'`), id);
   const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
-  for (const name of ['move', 'rotate', 'scale', 'grid']) assert.match(kit, new RegExp(`\\n    ${name}: '`), `${name} icon`);
+  for (const name of ['move', 'rotate', 'scale', 'grid', 'layflat', 'ruler']) assert.match(kit, new RegExp(`\\n    ${name}: '`), `${name} icon`);
   const panel = fs.readFileSync(path.join(UI, 'preparepanel.js'), 'utf8');
   assert.match(panel, /label: 'Duplicate', key: 'Ctrl\+D', disabled: !o, run:/);
   assert.match(panel, /label: 'Delete', key: 'Delete', disabled: !o, run:/);

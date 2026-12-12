@@ -121,6 +121,20 @@
       this.draw();
     }
 
+    // Lines drawn over everything, such as the two points of a measurement: [[from, to], ...].
+    setMarks(segments) {
+      if (this.marks) { this.gl.deleteBuffer(this.marks.pb); this.gl.deleteBuffer(this.marks.nb); this.marks = null; }
+      const list = (segments || []).filter((s) => s && s[0] && s[1]);
+      if (list.length) {
+        const pos = new Float32Array(list.length * 6);
+        list.forEach(([a, b], i) => { pos.set(a, i * 6); pos.set(b, i * 6 + 3); });
+        const nor = new Float32Array(pos.length);
+        for (let i = 2; i < nor.length; i += 3) nor[i] = 1;
+        this.marks = this.upload(pos, nor, list.length * 2);
+      }
+      this.draw();
+    }
+
     // positions: flat x,y,z list; indices: flat triangle list (from the engine)
     setMesh(positions, indices) { this.setObjects([{ positions, indices }]); }
     clearMesh() { this.setObjects([]); }
@@ -216,6 +230,11 @@
       gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
       gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);
       for (const o of this.objects) if (o.box) this.drawItem(o.box, gl.LINES, dark ? [0.62, 0.95, 0.78] : [0.0, 0.45, 0.22], 0);
+      if (this.marks) {
+        gl.disable(gl.DEPTH_TEST);
+        this.drawItem(this.marks, gl.LINES, dark ? [1.0, 0.78, 0.3] : [0.75, 0.42, 0.0], 0);
+        gl.enable(gl.DEPTH_TEST);
+      }
     }
 
     drawItem(item, mode, color, lit) {

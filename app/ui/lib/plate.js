@@ -217,6 +217,122 @@
     return best ? best.id : null;
   }
 
+  // ---------- Faces: lay on face, auto orient, measure ----------
+  const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return l ? [v[0] / l, v[1] / l, v[2] / l] : null; };
+  const mul3 = (A, B) => {
+    const C = new Array(9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+    return C;
+  };
+  // The turn alone (no scale) of an item, rows first.
+  const turnOf = (rot) => linear({ rot, scale: [1, 1, 1] });
+  // Angles (degrees, as cleanItem keeps them) for a turn matrix R = Rz * Ry * Rx.
+  function anglesOf(R) {
+    const deg = (v) => angle((v * 180) / Math.PI);
+    const sy = clamp(-R[6], -1, 1);
+    const y = Math.asin(sy);
+    if (Math.abs(Math.cos(y)) > 1e-6) return [deg(Math.atan2(R[7], R[8])), deg(y), deg(Math.atan2(R[3], R[0]))];
+    // Pointing straight up or down: the x and z turns are the same turn, so all of it goes to z.
+    return [0, deg(y), deg(Math.atan2(-R[1], R[4]))];
+  }
+  // The turn that takes one direction to another (both of length one).
+  function turnBetween(u, v) {
+    const c = dot(u, v);
+    if (c > 1 - 1e-12) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    if (c < -1 + 1e-12) {
+      // Opposite: half a turn about any line square to u.
+      const k = unit(Math.abs(u[0]) < 0.9 ? cross(u, [1, 0, 0]) : cross(u, [0, 1, 0]));
+      return [2 * k[0] * k[0] - 1, 2 * k[0] * k[1], 2 * k[0] * k[2], 2 * k[1] * k[0], 2 * k[1] * k[1] - 1, 2 * k[1] * k[2], 2 * k[2] * k[0], 2 * k[2] * k[1], 2 * k[2] * k[2] - 1];
+    }
+    const w = cross(u, v), f = 1 / (1 + c);
+    return [
+      c + w[0] * w[0] * f, w[0] * w[1] * f - w[2], w[0] * w[2] * f + w[1],
+      w[1] * w[0] * f + w[2], c + w[1] * w[1] * f, w[1] * w[2] * f - w[0],
+      w[2] * w[0] * f - w[1], w[2] * w[1] * f + w[0], c + w[2] * w[2] * f,
+    ];
+  }
+  // The new angles that put a face, whose outward direction on the plate is n, flat on the plate.
+  function layDown(item, n) {
+    const d = unit(n);
+    if (!d) return item.rot.slice();
+    return anglesOf(mul3(turnBetween(d, [0, 0, -1]), turnOf(item.rot)));
+  }
+  // A triangle's three corners where they are on the plate.
+  function worldTri(item, lift, p, idx, t) {
+    const m = linear(item);
+    const w = (i) => {
+      const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
+      return [m[0] * x + m[1] * y + m[2] * z + item.x, m[3] * x + m[4] * y + m[5] * z + item.y, m[6] * x + m[7] * y + m[8] * z + lift];
+    };
+    return [w(idx[t]), w(idx[t + 1]), w(idx[t + 2])];
+  }
+  // The face of an object a ray meets first: { t, point, normal } on the plate, or null.
+  function hitFace(r, item, lift, positions, indices) {
+    const m = linear(item);
+    const n = positions.length / 3;
+    const world = new Float64Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const x = positions[i * 3], y = positions[i * 3 + 1], z = positions[i * 3 + 2];
+      world[i * 3] = m[0] * x + m[1] * y + m[2] * z + item.x;
+      world[i * 3 + 1] = m[3] * x + m[4] * y + m[5] * z + item.y;
+      world[i * 3 + 2] = m[6] * x + m[7] * y + m[8] * z + lift;
+    }
+    const at = (i) => [world[i * 3], world[i * 3 + 1], world[i * 3 + 2]];
+    let best = null;
+    for (let t = 0; t < indices.length; t += 3) {
+      const a = at(indices[t]), b = at(indices[t + 1]), c = at(indices[t + 2]);
+      const e1 = sub(b, a), e2 = sub(c, a);
+      const pv = cross(r.dir, e2), det = dot(e1, pv);
+      if (Math.abs(det) < 1e-12) continue;
+      const tv = sub(r.origin, a), u = dot(tv, pv) / det;
+      if (u < 0 || u > 1) continue;
+      const qv = cross(tv, e1), v = dot(r.dir, qv) / det;
+      if (v < 0 || u + v > 1) continue;
+      const d = dot(e2, qv) / det;
+      if (d <= 1e-9 || (best && d >= best.t)) continue;
+      best = { t: d, tri: t / 3, normal: unit(cross(e1, e2)) };
+    }
+    if (!best || !best.normal) return null;
+    best.point = [r.origin[0] + r.dir[0] * best.t, r.origin[1] + r.dir[1] * best.t, r.origin[2] + r.dir[2] * best.t];
+    return best;
+  }
+  // The flat sides of an object as it stands: faces facing the same way (within about 3 degrees)
+  // added up. Returns [{ normal, area }] on the plate, biggest first.
+  function flatSides(item, positions, indices) {
+    const lift = placed(item, positions).lift;
+    const groups = new Map();
+    for (let t = 0; t < indices.length; t += 3) {
+      const [a, b, c] = worldTri(item, lift, positions, indices, t);
+      const nn = cross(sub(b, a), sub(c, a));
+      const area = Math.hypot(nn[0], nn[1], nn[2]) / 2;
+      const n = unit(nn);
+      if (!n || area <= 0) continue;
+      const key = n.map((v) => Math.round(v * 20)).join(',');
+      const g = groups.get(key) || { sum: [0, 0, 0], area: 0 };
+      g.sum = [g.sum[0] + n[0] * area, g.sum[1] + n[1] * area, g.sum[2] + n[2] * area];
+      g.area += area;
+      groups.set(key, g);
+    }
+    return [...groups.values()].map((g) => ({ normal: unit(g.sum) || [0, 0, -1], area: g.area })).filter((g) => g.normal).sort((x, y) => y.area - x.area);
+  }
+  // Auto orient: the angles that put the object's biggest flat side down. Returns null when it
+  // already sits on it.
+  function orient(item, positions, indices) {
+    const sides = flatSides(item, positions, indices);
+    if (!sides.length) return null;
+    const best = sides[0];
+    if (best.normal[2] < -0.999) return null;
+    return layDown(item, best.normal);
+  }
+  // The distance between two points, with how far apart they are along each axis.
+  function measure(a, b) {
+    const d = sub(b, a);
+    return { dx: Math.abs(d[0]), dy: Math.abs(d[1]), dz: Math.abs(d[2]), length: Math.hypot(d[0], d[1], d[2]) };
+  }
+
   // ---------- One STL file of the plate ----------
   // objects: [{ positions (own coordinates), indices, item }]. Returns the bytes of a binary STL.
   function toStl(objects) {
@@ -257,5 +373,6 @@
     MAX_OBJECTS, MIN_SCALE, MAX_SCALE, GAP,
     angle, cleanItem, isPlain, localize, linear, localBounds, placed, matrix, normalMatrix,
     arrange, checks, invert, ray, hitBox, hitPlane, pick, toStl, sizeText,
+    anglesOf, turnBetween, layDown, hitFace, flatSides, orient, measure,
   };
 });

@@ -9,6 +9,12 @@ const fill = (sel, value, raw) => `{ const i = document.querySelector(${JSON.str
 const choose = (sel, value) => `{ const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`;
 const layer = (index, move) => `window.bsgUi.previewPage.pause(); window.bsgUi.previewPage.setLayer(${index}, ${move === undefined ? 'undefined' : move});`;
 const commit = (sel, value) => `{ const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event('change', { bubbles: true })); }`;
+// Clicks the 3D view where a point on the plate shows, through the plate's own pointer hooks.
+const tap = (which, part) => `{ const v = window.bsgUi.plateViewer, b = window.bsgUi.plate.boxes()[${which}], m = v.viewProj;
+  const p = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2] * ${part}];
+  const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  const r = v.canvas.getBoundingClientRect(), ray = v.rayAt(r.left + ((cx / cw + 1) / 2) * r.width, r.top + ((1 - cy / cw) / 2) * r.height);
+  if (v.hooks.down(ray)) v.hooks.up(ray); else v.hooks.click(ray); }`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
 const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify(sel)}); const r = n.getBoundingClientRect(); n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 120, clientY: r.top + 40 })); }`;
 
@@ -163,6 +169,9 @@ module.exports = {
     { name: 'prepare-scale', run: click('#tool-scale') + commit('#sc-x', '150'), wait: 900 },
     { name: 'prepare-off-plate', run: click('#tool-move') + commit('#mv-x', '245'), wait: 1200 },
     { name: 'prepare-arranged', run: click('#btn-arrange'), wait: 1000 },
+    { run: click('#tool-rotate') + commit('#rt-x', '90'), wait: 600 },
+    { name: 'prepare-lay-flat', run: click('#tool-face') + click('#lf-auto'), wait: 1000 },
+    { name: 'prepare-measure', run: click('#tool-measure') + tap(0, 0.5) + tap(1, 0.5), wait: 1000 },
     { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
     { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },
     { run: go('device'), wait: 500 },

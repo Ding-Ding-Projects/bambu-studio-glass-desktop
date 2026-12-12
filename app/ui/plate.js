@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Prepare's plate: the objects on it and the first 3D tools. Open model starts a new plate, Add
+// Prepare's plate: the objects on it and the 3D tools. Open model starts a new plate, Add
 // model and a dropped file put another object beside the others. Move, Rotate and Scale work on
-// the picked object, by dragging it on the plate or by typing values; Arrange all spaces every
+// the picked object, by dragging it on the plate or by typing values; Lay on face puts a clicked
+// face down and Auto orient the biggest flat side; Measure gives the distance between two
+// clicked points; Arrange all spaces every
 // object out in the middle of the plate. Undo and Redo cover every change. The rules (turns,
 // bounds, arranging, picking) are in lib/plate.js; the main process writes the plate as one STL
 // file for the engines when it holds more than one object, or one that was moved, turned or scaled.
@@ -239,14 +241,19 @@
     { id: 'move', icon: 'move', label: 'Move', key: 'M', help: 'Drag the object on the plate, or type where its middle goes.' },
     { id: 'rotate', icon: 'rotate', label: 'Rotate', key: 'R', help: 'Type an angle for each axis. The object then rests on the plate again.' },
     { id: 'scale', icon: 'scale', label: 'Scale', key: 'S', help: 'Type a percentage or a size. Lock keeps the proportions.' },
+    { id: 'face', icon: 'layflat', label: 'Lay on face', key: 'F', help: 'Click a face of an object and that face goes flat on the plate.' },
+    { id: 'measure', icon: 'ruler', label: 'Measure', key: 'U', help: 'Click two points on the objects or the plate to see how far apart they are.' },
   ];
+  const KEYS = Object.fromEntries(TOOLS.map((t) => [t.key.toLowerCase(), t.id]));
   const toolButtons = {
     move: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-move', 'aria-pressed': 'false', 'aria-label': 'Move', title: 'Move (M)' }, Kit.icon('move', 22)),
     rotate: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-rotate', 'aria-pressed': 'false', 'aria-label': 'Rotate', title: 'Rotate (R)' }, Kit.icon('rotate', 22)),
     scale: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-scale', 'aria-pressed': 'false', 'aria-label': 'Scale', title: 'Scale (S)' }, Kit.icon('scale', 22)),
+    face: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-face', 'aria-pressed': 'false', 'aria-label': 'Lay on face', title: 'Lay on face (F)' }, Kit.icon('layflat', 22)),
+    measure: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-measure', 'aria-pressed': 'false', 'aria-label': 'Measure', title: 'Measure (U)' }, Kit.icon('ruler', 22)),
   };
   const rail = el('div', { class: 'g-hud g-tools3d', id: 'tools-3d', role: 'toolbar', 'aria-label': '3D tools', 'aria-orientation': 'vertical', dataset: { g: 'hud' } },
-    toolButtons.move, toolButtons.rotate, toolButtons.scale);
+    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure);
   for (const t of TOOLS) toolButtons[t.id].addEventListener('click', () => setTool(state.tool === t.id ? null : t.id));
 
   const num = (id, label, unit, attrs = {}) => {
@@ -270,6 +277,11 @@
   const turnBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'rt-turn' }, Kit.icon('rotate', 18), 'Turn 90°');
   const flatBtn = el('button', { type: 'button', class: 'g-btn is-text', id: 'rt-reset' }, Kit.icon('undo', 18), 'Upright again');
   const scaleReset = el('button', { type: 'button', class: 'g-btn is-text', id: 'sc-reset' }, Kit.icon('undo', 18), 'Back to 100%');
+  const autoBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'lf-auto', dataset: { g: 'cta' } }, Kit.icon('spark', 18), 'Auto orient');
+  const faceNote = el('p', { class: 'g-cap', id: 'lf-note', 'aria-live': 'polite', text: 'Auto orient puts the object\'s biggest flat side down.' });
+  const msLength = el('strong', { class: 'g-tp-big', id: 'ms-length', text: 'Pick the first point' });
+  const msAxes = el('div', { class: 'g-tp-axes', id: 'ms-axes' });
+  const msClear = el('button', { type: 'button', class: 'g-btn is-text', id: 'ms-clear' }, Kit.icon('refresh', 18), 'Start again');
 
   const panels = {
     move: el('div', { class: 'g-tp-body', id: 'tp-move' }, el('div', { class: 'g-tp-grid' }, moveX.row, moveY.row), el('div', { class: 'g-tp-acts' }, centreBtn)),
@@ -278,6 +290,8 @@
       el('div', { class: 'g-tp-grid g-tp-two' }, scX.row, szX.row, scY.row, szY.row, scZ.row, szZ.row),
       el('label', { class: 'g-tp-lock' }, lock, Kit.icon('lock', 16), el('span', { text: 'Keep proportions' })),
       el('div', { class: 'g-tp-acts' }, scaleReset)),
+    face: el('div', { class: 'g-tp-body', id: 'tp-face' }, faceNote, el('div', { class: 'g-tp-acts' }, autoBtn)),
+    measure: el('div', { class: 'g-tp-body', id: 'tp-measure' }, el('div', { class: 'g-tp-readout', 'aria-live': 'polite' }, msLength, msAxes), el('div', { class: 'g-tp-acts' }, msClear)),
   };
   const panelTitle = el('h3', { id: 'tp-title', text: 'Move' });
   const panelIcon = el('span', { class: 'g-tp-ic', id: 'tp-icon' });
@@ -286,11 +300,12 @@
   const panelNone = el('p', { class: 'g-cap', id: 'tp-none', text: 'Pick an object on the plate or in the list first.', hidden: true });
   const panel = el('section', { class: 'g-hud g-toolpanel', id: 'tool-panel', 'aria-labelledby': 'tp-title', hidden: true, dataset: { g: 'hud' } },
     el('div', { class: 'g-tp-head' }, panelIcon, panelTitle, el('span', { class: 'g-spacer' }), panelClose),
-    panelHelp, panelNone, panels.move, panels.rotate, panels.scale);
+    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure);
   panelClose.addEventListener('click', () => setTool(null));
   $('prepare-stage').append(rail, panel);
 
   function setTool(id) {
+    if (state.tool === 'measure' && id !== 'measure') clearMeasure();
     state.tool = id;
     renderTools();
     if (id) {
@@ -315,8 +330,11 @@
     arrangeBtn.disabled = !state.objects.length;
     panel.hidden = !state.tool;
     if (!state.tool) return;
-    panelNone.hidden = !!o;
-    for (const [id, body] of Object.entries(panels)) body.hidden = !o || id !== state.tool;
+    // Measure works without a picked object; the other tools work on the picked one.
+    const free = state.tool === 'measure';
+    panelNone.hidden = !!o || free;
+    for (const [id, body] of Object.entries(panels)) body.hidden = id !== state.tool || (!o && !free);
+    renderMeasure();
     if (!o) return;
     const b = bounds(o);
     show(moveX.input, round((b.min[0] + b.max[0]) / 2));
@@ -358,11 +376,89 @@
   flatBtn.addEventListener('click', () => change((o) => { o.rot = [0, 0, 0]; }));
   scaleReset.addEventListener('click', () => change((o) => { o.scale = [1, 1, 1]; }));
 
+  // Lay on face and Auto orient keep the object where it was on the plate: only its turn changes,
+  // and the middle of its footprint stays put.
+  function turnTo(o, rot, record = true) {
+    const b = bounds(o);
+    const mx = (b.min[0] + b.max[0]) / 2, my = (b.min[1] + b.max[1]) / 2;
+    if (record) commit();
+    o.rot = rot.map((a) => round(a, 3));
+    Object.assign(o, P.cleanItem(o));
+    const n = bounds(o);
+    o.x += mx - (n.min[0] + n.max[0]) / 2;
+    o.y += my - (n.min[1] + n.max[1]) / 2;
+    render();
+  }
+  autoBtn.addEventListener('click', () => {
+    const o = picked();
+    if (!o) return;
+    const rot = P.orient(o, o.mesh.positions, o.mesh.indices);
+    if (!rot) { faceNote.textContent = `${o.name} already sits on its biggest flat side.`; return; }
+    turnTo(o, rot);
+    faceNote.textContent = `${o.name} now sits on its biggest flat side.`;
+  });
+
+  // ---------- Measure ----------
+  const measureState = { a: null, b: null };
+  function clearMeasure() {
+    measureState.a = null; measureState.b = null;
+    if (ui.plateViewer && ui.plateViewer.setMarks) ui.plateViewer.setMarks([]);
+    renderMeasure();
+  }
+  msClear.addEventListener('click', clearMeasure);
+  const cross3 = (p, r = 4) => [[[p[0] - r, p[1], p[2]], [p[0] + r, p[1], p[2]]], [[p[0], p[1] - r, p[2]], [p[0], p[1] + r, p[2]]], [[p[0], p[1], p[2] - r], [p[0], p[1], p[2] + r]]];
+  function renderMeasure() {
+    const { a, b } = measureState;
+    if (!a) { msLength.textContent = 'Pick the first point'; msAxes.replaceChildren(); }
+    else if (!b) { msLength.textContent = 'Now pick the second point'; msAxes.replaceChildren(); }
+    else {
+      const m = P.measure(a, b);
+      msLength.textContent = `${fmt(m.length, 2)} mm`;
+      msAxes.replaceChildren(...[['X', m.dx], ['Y', m.dy], ['Z', m.dz]].map(([k, v]) =>
+        el('span', { class: `g-tp-ax is-${k.toLowerCase()}` }, el('b', { text: k }), el('span', { text: `${fmt(v, 2)} mm` }))));
+    }
+    if (ui.plateViewer && ui.plateViewer.setMarks) {
+      const segs = [];
+      if (a) segs.push(...cross3(a));
+      if (b) segs.push(...cross3(b), [a, b]);
+      ui.plateViewer.setMarks(segs);
+    }
+  }
+  // The nearest face of a shown object under the pointer: { o, hit }, or null.
+  function faceUnder(ray) {
+    let best = null;
+    for (const o of state.objects) {
+      if (!o.shown) continue;
+      const b = bounds(o);
+      if (P.hitBox(ray, b.min, b.max) === null) continue;
+      const hit = P.hitFace(ray, o, b.lift, o.mesh.positions, o.mesh.indices);
+      if (hit && (!best || hit.t < best.hit.t)) best = { o, hit };
+    }
+    return best;
+  }
+
   // ---------- Pointer on the 3D view ----------
   function hooks() {
     return {
       down(ray) {
         if (!ray) return false;
+        if (state.tool === 'face') {
+          const f = faceUnder(ray);
+          if (!f) return false;
+          state.selected = f.o.id;
+          turnTo(f.o, P.layDown(f.o, f.hit.normal));
+          faceNote.textContent = `That face of ${f.o.name} is now flat on the plate.`;
+          return true;
+        }
+        if (state.tool === 'measure') {
+          const f = faceUnder(ray);
+          const ground = P.hitPlane(ray, 0);
+          const point = f ? f.hit.point : ground ? [ground[0], ground[1], 0] : null;
+          if (!point) return false;
+          if (!measureState.a || measureState.b) { measureState.a = point; measureState.b = null; } else measureState.b = point;
+          renderMeasure();
+          return true;
+        }
         const id = P.pick(ray, state.objects.filter((o) => o.shown).map(bounds));
         if (id === null) return false;
         if (state.selected !== id) { state.selected = id; render({ changed: false }); }
@@ -388,6 +484,7 @@
         if (d && d.moved) { commit(d.before); render(); }
       },
       click(ray) {
+        if (state.tool === 'face' || state.tool === 'measure') return;
         const id = ray ? P.pick(ray, state.objects.filter((o) => o.shown).map(bounds)) : null;
         if (id !== state.selected) { state.selected = id; render({ changed: false }); }
       },
@@ -410,7 +507,7 @@
     else if (ctrl && e.shiftKey && k === 'c') centre();
     else if (ctrl || e.altKey) done = false;
     else if (k === 'delete' || k === 'backspace') remove();
-    else if (k === 'm' || k === 'r' || k === 's') { if (state.objects.length) setTool(state.tool === { m: 'move', r: 'rotate', s: 'scale' }[k] ? null : { m: 'move', r: 'rotate', s: 'scale' }[k]); }
+    else if (KEYS[k]) { if (state.objects.length) setTool(state.tool === KEYS[k] ? null : KEYS[k]); }
     else if (k === 'a') arrangeAll();
     else if (k === 'escape' && state.tool) setTool(null);
     else if (state.tool === 'move' && picked() && e.key.startsWith('Arrow')) {
@@ -425,6 +522,9 @@
   ui.addCommand({ label: 'Move the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('move'); } });
   ui.addCommand({ label: 'Rotate the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('rotate'); } });
   ui.addCommand({ label: 'Scale the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('scale'); } });
+  ui.addCommand({ label: 'Lay the picked object on a face', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
+  ui.addCommand({ label: 'Auto orient the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); autoBtn.click(); } });
+  ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
   ui.addCommand({ label: 'Undo the last change on the plate', when: () => state.past.length > 0, run: undo });
   ui.addCommand({ label: 'Redo on the plate', when: () => state.future.length > 0, run: redo });
 
@@ -434,6 +534,8 @@
     load, undo, redo, centre, duplicate, remove, setTool,
     arrange: () => arrangeAll(),
     count: () => state.objects.length,
+    // Where each object is on the plate, for the pictures and the tests.
+    boxes: () => state.objects.map(bounds),
     full: () => state.objects.length >= P.MAX_OBJECTS,
     title,
     select(id) { state.selected = find(id) ? id : null; render({ changed: false }); },

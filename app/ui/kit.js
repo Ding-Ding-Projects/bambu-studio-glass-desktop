@@ -65,6 +65,8 @@
     move: '<path d="M12 3v18M3 12h18"></path><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"></path>',
     rotate: '<path d="M20 12a8 8 0 1 1-2.4-5.7"></path><path d="M20 4v4h-4"></path><circle cx="12" cy="12" r="1.6"></circle>',
     scale: '<path d="M4 20l7-7"></path><path d="M4 14v6h6"></path><rect x="12" y="4" width="8" height="8" rx="1.5"></rect>',
+    layflat: '<path d="M7 4l9 3-2 8-9-3z"></path><path d="M3 20h18"></path><path d="M12 16v2"></path>',
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1.5"></rect><path d="M7 8v3M11 8v4M15 8v3M19 8v2"></path>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect>',
   };
 
