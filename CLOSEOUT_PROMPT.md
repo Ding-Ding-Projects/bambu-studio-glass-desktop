@@ -80,9 +80,10 @@ Done in this round:
   what the website does for it (45 work there, 20 in part, 57 described only, 16 not built yet)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
-  website, in ROADMAP.md: the rest of the tools page (one-time code accounts kept in the browser, reading a QR code, a JSON
+  website, in ROADMAP.md: the rest of the tools page (reading a QR code from a picture or the camera, a JSON
   editor, drawing on pictures; Base64 with its history, the file converter in site/src/convert-core.js,
-  one-time codes and the colour translator are in site/src/tools.js), export and select many on the other lists and encrypted 7z (the Activity
+  one-time codes with accounts kept sealed by a passphrase (site/tests/otp-keep.test.mjs) and the
+  colour translator are in site/src/tools.js), export and select many on the other lists and encrypted 7z (the Activity
   page in site/src/activity.js, record.js and exports-core.js has them for notices, history and settings;
   tests in site/tests/activity.test.mjs) (menus, restyling, colours, folds, the two-step lock wizard with its QR code
   and the help desk form are in site/src/controls.js and site/src/qr-core.js, tests in site/tests/controls.test.mjs and qr.test.mjs),

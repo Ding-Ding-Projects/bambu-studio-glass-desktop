@@ -1188,3 +1188,33 @@ html[data-motion=full] .cvrow.fit{animation:cvfit .7s var(--spring)}
 html[data-motion=full] .hrow:first-child{animation:rise .5s var(--spring) both}
 @media (max-width:980px){.tgrid.tconv{grid-template-columns:minmax(0,1fr)}.tdrop{min-height:0}.cvzone{min-height:14rem}}
 @media (prefers-reduced-motion:reduce){.cvzone,.cvicon,.cvfix,.cvout,.cvrow.fit,.hrow{animation:none!important}}
+/* Authenticator, to the SiteTools board: QR of the setup address, check one code, accounts kept locked */
+.oqr{align-self:center;width:12.5rem;aspect-ratio:1;border-radius:1rem;display:grid;place-items:center;border:1px dashed var(--edge);background:var(--field);overflow:hidden;transition:background .3s,border-color .3s}
+.oqr.on{background:#fff;border:1px solid var(--edge);padding:.5rem;box-shadow:0 .75rem 2rem -1rem rgba(var(--acc-rgb),.6)}
+.oqr svg{width:100%;height:100%;display:block}
+.oqrnone{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1rem;text-align:center;color:var(--muted);font-size:.75rem}
+.oqrnone>svg{width:2.5rem;height:2.5rem;color:var(--acc)}
+.ocenter{text-align:center}
+.omore{border-radius:1rem;border:1px solid var(--edge);background:var(--field);padding:0 .75rem}
+.omore>summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:2.75rem;cursor:pointer;font-weight:700;font-size:.875rem;color:var(--acc)}
+.omore>summary::-webkit-details-marker{display:none}
+.omore>summary>span{flex:1}
+.omore>summary>svg:last-child{transition:transform .25s var(--spring)}
+.omore[open]>summary>svg:last-child{transform:rotate(180deg)}
+.omore[open]{padding-bottom:.5rem}
+.ocheck{display:flex;flex-direction:column;gap:.625rem;padding:.875rem;border-radius:1.125rem;border:1px solid rgba(var(--acc-rgb),.45);background:rgba(var(--acc-rgb),.08)}
+.ocheck[hidden]{display:none}
+.ostep{display:flex;gap:.5rem;align-items:flex-start;margin:0;font-size:.875rem}
+.ostep>svg{flex:none;color:var(--acc);margin-top:.1rem}
+.ocodein{font-size:1.5rem;letter-spacing:.3em;text-align:center}
+.okeep{display:flex;flex-direction:column;gap:.375rem}
+.okrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.75rem .875rem;border-radius:1.125rem;border:1px solid var(--edge);background:var(--field)}
+.okrow>div{flex:1;min-width:12rem;display:flex;flex-direction:column}
+.okico{width:2.5rem;height:2.5rem;flex:none;border-radius:.875rem;display:grid;place-items:center;background:rgba(var(--acc-rgb),.14);color:var(--acc)}
+.okico.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
+.okform{display:flex;flex-direction:column;gap:.625rem;padding:.875rem;border-radius:1.125rem;border:1px solid var(--edge);background:var(--field)}
+.okform>strong{display:flex;align-items:center;gap:.5rem}
+.okline:empty{display:none}
+html[data-motion=full] .oqr.on svg{animation:qrin .6s var(--spring) both}
+html[data-motion=full] .ocheck:not([hidden]),html[data-motion=full] .okform{animation:rise .45s var(--spring) both}
+@keyframes qrin{0%{opacity:0;transform:scale(.85) rotate(-4deg);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}

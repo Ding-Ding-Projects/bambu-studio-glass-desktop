@@ -843,26 +843,37 @@ ${history.map(relCard).join('\n')}
 </div>
 <div class="tgrid" data-tool="authenticator" hidden>
   <section class="card tcard tcodes" aria-labelledby="otp-list">
-    <div class="thead"><h2 id="otp-list">One-time codes</h2><span class="chip mute" ${otp('count')}>No accounts</span><span class="grow"></span>${tbtn(otp('export') + ' disabled', 'download', 'Save the list without secrets')}</div>
-    <div ${otp('filterbox')} hidden>${searchBox('Filter the accounts', 'Filter by name or kind')}</div>
+    <div class="thead"><h2 id="otp-list">One-time codes</h2><span class="chip mute" ${otp('count')}>No accounts</span><span class="grow"></span><div class="cvfind" ${otp('filterbox')} hidden>${searchBox('Search accounts', 'Search accounts')}</div></div>
     <ul class="otps" ${otp('list')} aria-label="Accounts"></ul>
-    <p class="empty" ${otp('nomatch')} hidden>No account matches the filter.</p>
-    <div class="tempty" ${otp('empty')}>${icon('key')}<strong>No accounts yet</strong><p>Add one with the form, or try the test account from RFC 6238. Its secret is published in the standard and protects nothing.</p>${tbtn(otp('test'), 'spark', 'Add the test account', 'btn tone')}</div>
+    <p class="empty" ${otp('nomatch')} hidden>No account matches the search.</p>
+    <div class="tempty" ${otp('empty')}>${icon('key')}<strong>No accounts yet</strong><p>Add one with the card beside this one, or try the test account from RFC 6238. Its secret is published in the standard and protects nothing.</p>${tbtn(otp('test'), 'spark', 'Add the test account', 'btn tone')}</div>
+    <div class="okeep" ${otp('keep')} aria-live="polite"></div>
+    <div class="trow">${tbtn(otp('export') + ' disabled', 'download', 'Save the list without secrets')}</div>
     <p class="cap" ${otp('clock')}></p>
+    <p class="cap">Secrets are kept in this browser only and are left out of ordinary exports.</p>
   </section>
   <section class="card tcard tadd" aria-labelledby="otp-add">
     <div class="thead"><h2 id="otp-add">Add an account</h2></div>
-    <label class="tfield"><span>Setup address or secret</span><input class="tin mono" type="text" ${otp('secret')} placeholder="otpauth://totp/... or a base32 secret" autocomplete="off" spellcheck="false"></label>
+    <div class="oqr" ${otp('qr')}><span class="oqrnone">${icon('qr', 'l')}<span>The QR code of the setup address appears here once a secret is typed.</span></span></div>
+    <p class="cap ocenter" ${otp('qrline')}>Scan with a phone, or type the secret below.</p>
+    <label class="tfield"><span>Secret in base32</span><input class="tin mono" type="text" ${otp('secret')} placeholder="Secret in base32, or an otpauth:// address" autocomplete="off" spellcheck="false"></label>
     <p class="note" ${otp('fromaddr')} hidden></p>
     <label class="tfield"><span>Name</span><input class="tin" type="text" ${otp('name')} placeholder="Taken from the address when left empty" autocomplete="off"></label>
+    <details class="omore"><summary>${icon('tune', 's')}<span>Algorithm, digits and seconds</span>${icon('chev', 's')}</summary>
     <div class="orow" ${otp('algorithm')}><span>Algorithm</span>${combo('Algorithm', [{ value: 'SHA1', label: 'SHA-1 (usual)', icon: 'shieldlock' }, { value: 'SHA256', label: 'SHA-256', icon: 'shieldlock' }, { value: 'SHA512', label: 'SHA-512', icon: 'shieldlock' }])}</div>
     <div class="orow" ${otp('digits')}><span>Digits</span>${combo('Digits', [{ value: '6', label: '6 digits', icon: 'dialpad' }, { value: '7', label: '7 digits', icon: 'dialpad' }, { value: '8', label: '8 digits', icon: 'dialpad' }])}</div>
     <label class="orow"><span>Seconds per code</span><input class="tin num" type="number" ${otp('period')} value="30" min="1" max="3600" step="1"></label>
+    </details>
+    <div class="ocheck" ${otp('checkstep')} hidden>
+      <p class="ostep">${icon('verified', 's')}<span ${otp('checkfor')}></span></p>
+      <label class="tfield"><span>The code it shows now</span><input class="tin mono ocodein" type="text" inputmode="numeric" ${otp('typed')} autocomplete="one-time-code" spellcheck="false"></label>
+      <div class="trow">${tbtn(otp('confirm'), 'check', 'Check and add', 'btn fill shine')}${tbtn(otp('back'), 'undo', 'Back')}</div>
+    </div>
     <div class="terr" ${otp('error')} role="alert" hidden>${icon('error')}<span ${otp('errtext')}></span></div>
-    <div class="trow">${tbtn(otp('add'), 'plus', 'Add', 'btn fill')}${tbtn(otp('test2'), 'spark', 'Add the test account')}</div>
-    <p class="note">${icon('shieldlock', 's')}<span>Secrets stay in this tab. They are not saved, so closing or reloading the page forgets them, and nothing is sent anywhere.</span></p>
-    <div class="trow">${tbtn(otp('check'), 'verified', 'Check this browser', 'btn tone')}</div>
-    <p class="cap" ${otp('checked')} aria-live="polite">Runs the published test values of RFC 4226 and RFC 6238 here, so you can see the sums are right in this browser.</p>
+    <div class="trow" ${otp('addrow')}>${tbtn(otp('add'), 'plus', 'Add and check one code', 'btn fill shine')}</div>
+    <p class="cap">The account is saved only after you type back one current code.</p>
+    <div class="trow">${tbtn(otp('test2'), 'spark', 'Add the test account', 'btn text')}${tbtn(otp('check'), 'verified', 'Check this browser', 'btn text')}</div>
+    <p class="cap" ${otp('checked')} aria-live="polite">Check this browser runs the published test values of RFC 4226 and RFC 6238 here, so you can see the sums are right.</p>
   </section>
 </div>
 <div class="tgrid" data-tool="colour" hidden>

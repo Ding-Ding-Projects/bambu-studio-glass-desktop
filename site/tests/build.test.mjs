@@ -466,14 +466,17 @@ test('a setup address is read, and one this tool cannot use is refused with the 
   }
 });
 
-test('the Tools page carries both tools, loads its script and keeps secrets out of storage', async () => {
+test('the Tools page carries its tools, loads its script and keeps secrets only sealed', async () => {
   const html = await page('tools.html');
   assert.match(html, /<script src="tools\.js\?v=[A-Za-z0-9]+" defer><\/script>/);
   for (const hook of ['data-tool="base64"', 'data-tool="authenticator"', 'data-b64="in"', 'data-b64="out"', 'data-otp="list"', 'role="switch"']) assert.ok(html.includes(hook), hook);
   assert.ok((await page('index.html')).includes('href="tools.html"'), 'Tools is in the navigation');
   assert.ok(!html.includes('tools.js') || (await page('tools.js')).length > 1000);
   const src = await readFile(join(here, '..', 'src', 'tools.js'), 'utf8');
-  assert.ok(!/localStorage|sessionStorage|indexedDB/.test(src), 'nothing in the tools is kept in the browser');
+  assert.ok(!/sessionStorage|indexedDB/.test(src), 'no other browser storage');
+  assert.equal((src.match(/localStorage\.setItem\(/g) || []).length, 1, 'one place writes to the browser');
+  assert.ok(src.includes("const VKEY = 'bsg-otp-vault'") && src.includes('localStorage.setItem(VKEY, JSON.stringify(rec))'), 'and it writes only the sealed one-time code list');
+  assert.ok(/const rec = await sealVault\(/.test(src) && /store\(await sealVault\(/.test(src), 'what is stored comes straight from sealVault');
   const feats = JSON.parse(await readFile(join(here, '..', 'src', 'features.json'), 'utf8')).features;
   for (const id of ['base64-tools', 'authenticator']) assert.equal(feats.find((f) => f.id === id).link.split('#')[0], 'tools.html', id);
 });

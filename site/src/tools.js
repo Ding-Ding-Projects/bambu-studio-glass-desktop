@@ -396,6 +396,81 @@
   /** The public test secret of RFC 6238 for SHA-1, in base32. It protects nothing. */
   const TEST_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
+  /** Bytes to base32 (RFC 4648) without padding, the way setup addresses carry it. */
+  function base32Encode(bytes) {
+    let out = '', acc = 0, bits = 0;
+    for (const b of bytes) {
+      acc = (acc << 8) | b; bits += 8;
+      while (bits >= 5) { bits -= 5; out += B32[(acc >> bits) & 31]; }
+      acc &= (1 << bits) - 1;
+    }
+    if (bits) out += B32[(acc << (5 - bits)) & 31];
+    return out;
+  }
+  /** A new random secret of 20 bytes, the usual length for SHA-1. */
+  function newSecret(length = 20) {
+    const c = typeof globalThis !== 'undefined' && globalThis.crypto;
+    if (!c || !c.getRandomValues) throw new ToolError('This browser offers no random numbers on this page, so it cannot make a secret.');
+    return c.getRandomValues(new Uint8Array(length));
+  }
+  /** The otpauth:// setup address of an account, for a QR code a phone can scan. */
+  function otpAuthUrl(a) {
+    const label = a.issuer && a.name.indexOf(':') < 0 && a.name !== a.issuer ? `${a.issuer}:${a.name}` : a.name;
+    const q = new URLSearchParams({ secret: base32Encode(a.secret) });
+    if (a.issuer) q.set('issuer', a.issuer);
+    if (a.algorithm !== 'SHA1') q.set('algorithm', a.algorithm);
+    if (a.digits !== 6) q.set('digits', String(a.digits));
+    if (a.period !== 30) q.set('period', String(a.period));
+    return `otpauth://totp/${encodeURIComponent(label).replace(/%3A/gi, ':')}?${q}`;
+  }
+  /**
+   * Checks a code typed back against an account. The code of the step before and after counts too,
+   * so a phone clock a little off still works. Returns -1, 0 or 1 for the step that matched, or null.
+   */
+  async function checkCode(a, typed, unixSeconds) {
+    const code = String(typed || '').replace(/[\s-]/g, '');
+    if (!/^\d+$/.test(code)) throw new ToolError('Type only the digits of the code.');
+    if (code.length !== a.digits) throw new ToolError(`This account makes codes of ${a.digits} digits, and ${code.length} ${code.length === 1 ? 'was' : 'were'} typed.`);
+    const step = Math.floor(unixSeconds / a.period);
+    for (const d of [0, -1, 1]) if ((await hotp(a.secret, step + d, a.digits, a.algorithm)) === code) return d;
+    return null;
+  }
+
+  // Accounts kept in this browser are sealed with a passphrase: PBKDF2 with SHA-256 makes the key,
+  // AES-GCM seals the list. Other pages under the same github.io address share this storage, so a
+  // plain copy of the secrets would be readable by them.
+  const VAULT_ROUNDS = 600000;
+  const b64 = (u8) => encode(u8);
+  const unb64 = (s) => decode(s);
+  async function vaultKey(pass, salt, rounds) {
+    const subtle = subtleOf();
+    if (!subtle) throw new ToolError('This browser offers no cryptography on this page, so accounts cannot be kept locked.');
+    const base = await subtle.importKey('raw', textToBytes(pass, 'utf-8'), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  const passProblem = (pass) => (String(pass || '').length < 8 ? 'Use a passphrase of at least 8 characters.' : '');
+  /** Seals the accounts with a passphrase. The result holds no secret in the clear. */
+  async function sealVault(accounts, pass, { rounds = VAULT_ROUNDS } = {}) {
+    const problem = passProblem(pass);
+    if (problem) throw new ToolError(problem);
+    const salt = newSecret(16), iv = newSecret(12);
+    const key = await vaultKey(pass, salt, rounds);
+    const plain = JSON.stringify(accounts.map((a) => ({ name: a.name, issuer: a.issuer || '', secret: base32Encode(a.secret), algorithm: a.algorithm, digits: a.digits, period: a.period })));
+    const sealed = new Uint8Array(await subtleOf().encrypt({ name: 'AES-GCM', iv }, key, textToBytes(plain, 'utf-8')));
+    return { schema: 'bsg-otp-vault/1', kdf: 'PBKDF2-SHA-256', rounds, cipher: 'AES-256-GCM', salt: b64(salt), iv: b64(iv), data: b64(sealed) };
+  }
+  /** Opens a sealed list. A wrong passphrase or a changed record throws, and nothing is half read. */
+  async function openVault(rec, pass) {
+    if (!rec || rec.schema !== 'bsg-otp-vault/1' || rec.cipher !== 'AES-256-GCM' || !Number.isInteger(rec.rounds) || rec.rounds < 100000) throw new ToolError('The kept accounts are not in a form this page can read.');
+    const key = await vaultKey(pass, unb64(rec.salt), rec.rounds);
+    let plain;
+    try { plain = new Uint8Array(await subtleOf().decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.data))); }
+    catch { throw new ToolError('That passphrase does not open the kept accounts. Nothing was changed.'); }
+    const rows = JSON.parse(bytesToText(plain, 'utf-8'));
+    if (!Array.isArray(rows)) throw new ToolError('The kept accounts are not in a form this page can read.');
+    return rows.map((r) => ({ name: String(r.name), issuer: String(r.issuer || ''), secret: base32Decode(r.secret), algorithm: ALGORITHMS[r.algorithm] ? r.algorithm : 'SHA1', digits: [6, 7, 8].includes(r.digits) ? r.digits : 6, period: Number.isInteger(r.period) && r.period > 0 && r.period <= 3600 ? r.period : 30 }));
+  }
+
   /** Runs published test values in this very browser. Returns what passed and what did not. */
   async function selfCheck() {
     const seed = (n) => Uint8Array.from({ length: n }, (_, i) => 49 + (i % 10) - (i % 10 === 9 ? 10 : 0));
@@ -1222,17 +1297,24 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       let nextId = 1;
       let filter = () => true;
       const add = { algorithm: 'SHA1', digits: 6 };
+      const VKEY = 'bsg-otp-vault';
+      // The vault: none (nothing kept), locked (kept, not opened here) or open (kept, and every change is sealed again).
+      const vault = { state: 'none', pass: '', busy: false, form: false, line: '' };
+      let pending = null;
 
-      const say = (err) => {
-        el('errtext').textContent = (err instanceof ToolError && err.offset >= 0 ? `Character ${num(err.offset + 1)}: ` : '') + err.message;
-        errBox.hidden = false;
+      const say = (err, box = errBox, text = el('errtext')) => {
+        text.textContent = (err instanceof ToolError && err.offset >= 0 ? `Character ${num(err.offset + 1)}: ` : '') + (err && err.message ? err.message : String(err));
+        box.hidden = false;
       };
+      const readStored = () => { try { return JSON.parse(localStorage.getItem(VKEY) || 'null'); } catch { return null; } };
+      const store = (rec) => { try { if (rec) localStorage.setItem(VKEY, JSON.stringify(rec)); else localStorage.removeItem(VKEY); return true; } catch { return false; } };
+      if (readStored()) vault.state = 'locked';
+
       const draw = () => {
-        list.innerHTML = accounts.map((a) => `<li class="otp" data-id="${a.id}" data-text="${esc(a.name + ' ' + kindLine(a))}">
-  <span class="oico" aria-hidden="true">${icon('key')}</span>
+        list.innerHTML = accounts.map((a) => `<li class="otp" data-id="${a.id}" data-text="${esc(a.name + ' ' + (a.issuer || '') + ' ' + kindLine(a))}">
+  <span class="oleft" data-f="left" role="timer" aria-live="off"><span data-f="secs"></span></span>
   <div class="oname"><strong>${esc(a.name)}</strong><span class="cap">${esc(kindLine(a))}</span></div>
   <div class="ocode"><span class="codebig" data-f="code">······</span><span class="cap" data-f="next" hidden></span></div>
-  <span class="oleft" data-f="left" role="timer" aria-live="off"><span data-f="secs"></span></span>
   <div class="oacts" data-f="acts">
     <button type="button" class="ibtn" data-act="copy" aria-label="Copy the code for ${esc(a.name)}" title="Copy the code">${icon('copy')}</button>
     <button type="button" class="ibtn" data-act="next" aria-pressed="${a.peek}" aria-label="Show the next code for ${esc(a.name)}" title="Show the next code">${icon('eye')}</button>
@@ -1243,12 +1325,13 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
     <button type="button" class="btn text" data-act="no">${icon('undo', 's')}Keep</button>
   </div>
 </li>`).join('');
-        el('empty').hidden = accounts.length > 0;
-        el('count').textContent = accounts.length ? `${accounts.length} account${accounts.length === 1 ? '' : 's'}` : 'No accounts';
+        el('empty').hidden = accounts.length > 0 || vault.state === 'locked';
+        el('count').textContent = accounts.length ? `${accounts.length} account${accounts.length === 1 ? '' : 's'}` : vault.state === 'locked' ? 'Locked' : 'No accounts';
         el('export').disabled = !accounts.length;
-        el('filterbox').hidden = accounts.length < 2;
+        el('filterbox').hidden = accounts.length < 1;
         for (const a of accounts) a.counter = -1;
         applyFilter();
+        drawKeep();
         tick();
       };
       const applyFilter = () => {
@@ -1256,6 +1339,98 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         for (const li of $$('.otp', list)) { li.hidden = !filter(li.dataset.text); if (!li.hidden) shown++; }
         el('nomatch').hidden = !accounts.length || shown > 0;
       };
+
+      // ---------------------------------------------------------------- keeping the accounts, locked
+      const passField = (k, label, auto) => `<label class="tfield"><span>${label}</span><input class="tin" type="password" data-k="${k}" autocomplete="${auto}" spellcheck="false"></label>`;
+      const drawKeep = () => {
+        const box = el('keep');
+        const busy = vault.busy ? ' disabled' : '';
+        let h = '';
+        if (vault.state === 'none' && !vault.form) {
+          h = `<div class="okrow"><span class="okico" aria-hidden="true">${icon('history')}</span><div><strong>Forgotten when this tab closes</strong><span class="cap">Keep the accounts in this browser, locked with a passphrase only you know.</span></div><button type="button" class="btn tone" data-k="start"${accounts.length ? '' : ' disabled'}>${icon('lock', 's')}<span>Keep them</span></button></div>`;
+        } else if (vault.state === 'none') {
+          h = `<div class="okform"><strong>${icon('lock', 's')}Keep the accounts, locked</strong>${passField('p1', 'Passphrase, at least 8 characters', 'new-password')}${passField('p2', 'The passphrase again', 'new-password')}
+<p class="cap">The list is sealed with AES-256-GCM, with a key made from the passphrase by PBKDF2 and 600,000 rounds of SHA-256. Other pages under the same github.io address share this browser's storage, which is why the list is never kept in the clear. A forgotten passphrase cannot be got back.</p>
+<div class="trow"><button type="button" class="btn fill shine" data-k="seal"${busy}>${icon('lock', 's')}<span>Lock and keep</span></button><button type="button" class="btn text" data-k="cancel">${icon('cancel', 's')}<span>Cancel</span></button></div></div>`;
+        } else if (vault.state === 'locked') {
+          h = `<div class="okform"><strong>${icon('lock', 's')}Accounts are kept locked in this browser</strong>${passField('p', 'Passphrase', 'current-password')}
+<div class="trow"><button type="button" class="btn fill shine" data-k="open"${busy}>${icon('key', 's')}<span>Unlock</span></button><button type="button" class="btn text danger" data-k="forget">${icon('trash', 's')}<span>Forget them</span></button></div></div>`;
+        } else {
+          h = `<div class="okrow"><span class="okico on" aria-hidden="true">${icon('shieldlock')}</span><div><strong>Kept in this browser, locked</strong><span class="cap">Every change is sealed again with your passphrase.</span></div><button type="button" class="btn tone" data-k="lock"${busy}>${icon('lock', 's')}<span>Lock now</span></button><button type="button" class="btn text danger" data-k="stop">${icon('cancel', 's')}<span>Stop keeping</span></button></div>`;
+        }
+        box.innerHTML = h + `<p class="cap okline${vault.bad ? ' badtext' : ''}" role="status">${esc(vault.line)}</p>`;
+      };
+      const reseal = async () => {
+        if (vault.state !== 'open') return;
+        vault.busy = true; vault.line = 'Sealing the list again…'; drawKeep();
+        try { store(await sealVault(accounts, vault.pass)); vault.line = `Sealed ${accounts.length} account${accounts.length === 1 ? '' : 's'} at ${new Date().toLocaleTimeString()}.`; vault.bad = false; }
+        catch (err) { vault.line = err.message; vault.bad = true; }
+        vault.busy = false; drawKeep();
+      };
+      el('keep').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-k]');
+        if (!b) return;
+        const box = el('keep');
+        const val = (k) => { const i = $(`input[data-k="${k}"]`, box); return i ? i.value : ''; };
+        const k = b.dataset.k;
+        vault.bad = false;
+        if (k === 'start') { vault.form = true; vault.line = ''; drawKeep(); $('input[data-k=p1]', box).focus(); return; }
+        if (k === 'cancel') { vault.form = false; vault.line = ''; drawKeep(); return; }
+        if (k === 'seal') {
+          const p1 = val('p1'), p2 = val('p2');
+          if (passProblem(p1)) { vault.line = passProblem(p1); vault.bad = true; drawKeep(); return; }
+          if (p1 !== p2) { vault.line = 'The two passphrases are not the same.'; vault.bad = true; drawKeep(); return; }
+          vault.busy = true; vault.line = 'Making the key and sealing…'; drawKeep();
+          try {
+            const rec = await sealVault(accounts, p1);
+            if (!store(rec)) throw new ToolError('This browser does not let the page keep anything, so the accounts stay in this tab only.');
+            Object.assign(vault, { state: 'open', pass: p1, form: false, line: `Sealed ${accounts.length} account${accounts.length === 1 ? '' : 's'}.` });
+            toast('The accounts are kept, locked with your passphrase');
+          } catch (err) { vault.line = err.message; vault.bad = true; }
+          vault.busy = false; draw(); return;
+        }
+        if (k === 'open') {
+          const p = val('p');
+          vault.busy = true; vault.line = 'Opening…'; drawKeep();
+          try {
+            const rows = await openVault(readStored(), p);
+            let added = 0;
+            for (const r of rows) if (!accounts.some((x) => same(x, r))) { accounts.push(Object.assign({ id: nextId++, peek: false, counter: -1, code: '', nextCode: '' }, r)); added++; }
+            Object.assign(vault, { state: 'open', pass: p, line: `Opened ${rows.length} kept account${rows.length === 1 ? '' : 's'}.` });
+            vault.busy = false; draw();
+            if (added !== rows.length) reseal();
+            toast('The kept accounts are open');
+          } catch (err) { vault.busy = false; vault.line = err.message; vault.bad = true; drawKeep(); const i = $('input[data-k=p]', box); if (i) { i.select(); i.focus(); } }
+          return;
+        }
+        if (k === 'lock') {
+          accounts.length = 0;
+          Object.assign(vault, { state: 'locked', pass: '', line: 'Locked. The codes are hidden until the passphrase is typed again.' });
+          draw(); return;
+        }
+        if (k === 'stop' || k === 'forget') {
+          B.confirmKeys({
+            ask: k === 'stop' ? 'Stop keeping the accounts? The locked copy in this browser is deleted. The accounts stay in this tab until it closes.' : 'Forget the kept accounts? The locked copy in this browser is deleted and cannot be opened again.',
+            slideLabel: k === 'stop' ? 'Slide to stop keeping them' : 'Slide to forget them',
+            armedLine: 'Both keys turned. Armed: slide all the way to delete the locked copy.',
+            doneLine: 'The slide reached the end. Deleting the locked copy.',
+            keepLabel: 'Keep them',
+            fire: () => {
+              store(null);
+              Object.assign(vault, { state: 'none', pass: '', form: false, line: 'The locked copy is deleted from this browser.' });
+              draw();
+              toast('The locked copy is deleted');
+            },
+          });
+        }
+      });
+      el('keep').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || !e.target.matches('input[type=password]')) return;
+        e.preventDefault();
+        const b = $('button[data-k=seal], button[data-k=open]', el('keep'));
+        if (b && !b.disabled) b.click();
+      });
+
       const tick = async () => {
         const now = Date.now() / 1000;
         el('clock').textContent = `Codes follow the clock of this device: ${new Date().toISOString().slice(11, 19)} UTC. This page makes no network calls, so it cannot compare that clock with a server.`;
@@ -1289,13 +1464,12 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       };
       setInterval(tick, 500);
 
+      const same = (x, a) => x.name === a.name && hex(x.secret) === hex(a.secret) && x.algorithm === a.algorithm && x.digits === a.digits && x.period === a.period;
       const addAccount = (a) => {
-        if (accounts.some((x) => x.name === a.name && hex(x.secret) === hex(a.secret) && x.algorithm === a.algorithm && x.digits === a.digits && x.period === a.period)) {
-          toast(`${a.name} is already in the list`);
-          return false;
-        }
+        if (accounts.some((x) => same(x, a))) { toast(`${a.name} is already in the list`); return false; }
         accounts.push(Object.assign({ id: nextId++, peek: false, counter: -1, code: '', nextCode: '' }, a));
         draw();
+        reseal();
         toast(`${a.name} is added`);
         return true;
       };
@@ -1306,37 +1480,76 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       const secretIn = el('secret'), nameIn = el('name'), periodIn = el('period');
       const read = () => {
         const raw = secretIn.value.trim();
-        if (!raw) throw new ToolError('Type a setup address or a base32 secret first.');
+        if (!raw) throw new ToolError('Type a base32 secret or a setup address first.');
         if (/^otpauth:/i.test(raw)) {
           const p = parseOtpAuth(raw);
-          const name = nameIn.value.trim() || [p.issuer, p.account].filter(Boolean).join(': ') || 'Account';
+          const name = nameIn.value.trim() || p.account || p.issuer || 'Account';
           return { name, issuer: p.issuer, secret: base32Decode(p.secret), algorithm: p.algorithm, digits: p.digits, period: p.period, fromAddress: true };
         }
         const period = Number(periodIn.value);
         if (!Number.isInteger(period) || period < 1 || period > 3600) throw new ToolError('Seconds per code has to be a whole number from 1 to 3600.');
         return { name: nameIn.value.trim() || 'Account', issuer: '', secret: base32Decode(raw), algorithm: add.algorithm, digits: add.digits, period };
       };
-      secretIn.addEventListener('input', () => {
+      const qrBox = el('qr');
+      const emptyQr = qrBox.innerHTML;
+      const drawQr = () => {
+        let a = null;
+        try { a = secretIn.value.trim() ? read() : null; } catch { a = null; }
+        const Q = window.BSG_QR;
+        if (!a || !Q) { qrBox.innerHTML = emptyQr; qrBox.classList.remove('on'); el('qrline').textContent = 'Scan with a phone, or type the secret below.'; return; }
+        try {
+          qrBox.innerHTML = Q.svg(Q.make(otpAuthUrl(a), { level: 'M' }), { label: `QR code of the setup address for ${a.name}`, border: 3 });
+          qrBox.classList.add('on');
+          el('qrline').textContent = `Scan this with a phone to add ${a.name} there too, then type back the code it shows.`;
+        } catch { qrBox.innerHTML = emptyQr; qrBox.classList.remove('on'); }
+      };
+      const leaveCheck = () => { pending = null; el('checkstep').hidden = true; el('addrow').hidden = false; el('typed').value = ''; };
+      const onEdit = () => {
         errBox.hidden = true;
+        if (pending) leaveCheck();
         const note = el('fromaddr');
         note.hidden = true;
+        drawQr();
         if (!/^\s*otpauth:/i.test(secretIn.value)) return;
         try {
           const a = read();
-          note.textContent = `Read from the address: ${a.name}, ${kindLine(a)}. The three fields below are not used for it.`;
+          note.textContent = `Read from the address: ${a.name}, ${kindLine(a)}. The settings under the name are not used for it.`;
           note.hidden = false;
         } catch { /* said when Add is pressed */ }
-      });
+      };
+      secretIn.addEventListener('input', onEdit);
+      nameIn.addEventListener('input', () => { if (!pending) drawQr(); });
+      periodIn.addEventListener('input', () => { if (!pending) drawQr(); });
       el('add').addEventListener('click', () => {
         errBox.hidden = true;
         try {
           const a = read();
           delete a.fromAddress;
-          if (addAccount(a)) { secretIn.value = ''; nameIn.value = ''; el('fromaddr').hidden = true; }
+          if (accounts.some((x) => same(x, a))) { toast(`${a.name} is already in the list`); return; }
+          pending = a;
+          drawQr();
+          el('checkfor').textContent = `Type the code that your phone or the service shows now for ${a.name}. It proves the secret was copied right.`;
+          el('checkstep').hidden = false; el('addrow').hidden = true;
+          el('typed').focus();
         } catch (err) { say(err); secretIn.focus(); if (err.offset >= 0 && !/^\s*otpauth:/i.test(secretIn.value)) secretIn.setSelectionRange(err.offset, err.offset + 1); }
       });
-      B.wireCombo($('.combo', el('algorithm')), (v) => { add.algorithm = v; });
-      B.wireCombo($('.combo', el('digits')), (v) => { add.digits = Number(v); });
+      const confirmCheck = async () => {
+        if (!pending) return;
+        errBox.hidden = true;
+        try {
+          const step = await checkCode(pending, el('typed').value, Date.now() / 1000);
+          if (step === null) throw new ToolError(`That code does not match ${pending.name}. Check the secret, and that the clock of this device and the phone are right.`);
+          const a = pending;
+          leaveCheck();
+          if (addAccount(a)) { secretIn.value = ''; nameIn.value = ''; el('fromaddr').hidden = true; drawQr(); }
+          if (step !== 0) toast(`The code matched the ${step < 0 ? 'step before' : 'next step'}: the two clocks differ a little`);
+        } catch (err) { say(err); el('typed').select(); el('typed').focus(); }
+      };
+      el('confirm').addEventListener('click', confirmCheck);
+      el('typed').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmCheck(); } });
+      el('back').addEventListener('click', () => { leaveCheck(); errBox.hidden = true; secretIn.focus(); });
+      B.wireCombo($('.combo', el('algorithm')), (v) => { add.algorithm = v; if (!pending) drawQr(); });
+      B.wireCombo($('.combo', el('digits')), (v) => { add.digits = Number(v); if (!pending) drawQr(); });
       B.wireSearch($('.search', el('filterbox')), (s) => { filter = s.test; applyFilter(); });
 
       list.addEventListener('click', (e) => {
@@ -1350,7 +1563,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         else if (b.dataset.act === 'next') { a.peek = !a.peek; b.setAttribute('aria-pressed', String(a.peek)); tick(); }
         else if (b.dataset.act === 'remove') { ask(true); $('[data-act=no]', li).focus(); }
         else if (b.dataset.act === 'no') { ask(false); $('[data-act=remove]', li).focus(); }
-        else if (b.dataset.act === 'yes') { accounts.splice(accounts.indexOf(a), 1); draw(); toast(`${a.name} is removed`); }
+        else if (b.dataset.act === 'yes') { accounts.splice(accounts.indexOf(a), 1); draw(); reseal(); toast(`${a.name} is removed`); }
       });
       el('check').addEventListener('click', async () => {
         const out = el('checked');
@@ -1373,5 +1586,6 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
   return {
     ToolError, makeEncoder, makeDecoder, encode, decode, textToBytes, bytesToText, looksLikeText, buildDataUrl, parseDataUrl, percentDecode,
     makeSha256, sha256, sniff, base32Decode, hotp, totp, parseOtpAuth, groupCode, kindLine, selfCheck, ascii, concat, hex, TEST_SECRET, start,
+    base32Encode, newSecret, otpAuthUrl, checkCode, sealVault, openVault, passProblem,
   };
 });

@@ -94,6 +94,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The file converter on the Tools page: the drop card on the left and every conversion listed on the right, the ready ones with a green dot and the missing ones in grey with what they need](docs/screenshots/website/tools-converter-light.png) | ![A CSV of Inks converted to a JSON list of records, with the rows that fit this file marked](docs/screenshots/website/tools-converter-csv-dark.png) |
 | ![A broken CSV in the converter: the error names line 2, marks the character, and offers Read quotes as plain text, Try again and Choose another file](docs/screenshots/website/tools-converter-fix-dark.png) | ![A picture converted to WebP at quality 72 in the light theme, with its size before and after](docs/screenshots/website/tools-converter-picture-light.png) |
 | ![A 3MF project opened in the converter, listing the files inside with Save and Convert for each](docs/screenshots/website/tools-converter-zip-dark.png) | ![The Base64 history with two results, Undo clear ready, and Save as JSON or ZIP](docs/screenshots/website/tools-base64-history-light.png) |
+| ![Adding an account: the QR code of its setup address for a phone to scan, the code typed back, and the error when it does not match](docs/screenshots/website/tools-codes-check-light.png) | ![The accounts kept in this browser, sealed with a passphrase, with Lock now and Stop keeping](docs/screenshots/website/tools-codes-kept-dark.png) |
+| ![The kept accounts locked in the light theme, after a wrong passphrase that changed nothing](docs/screenshots/website/tools-codes-locked-light.png) | |
 
 </details>
 
@@ -107,7 +109,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | ![The Tools page on a phone with text typed for Base64](docs/screenshots/website/phone-tools-dark.png) | ![One-time codes on a phone in the light theme with the test account](docs/screenshots/website/phone-codes-light.png) |
 | ![The Changes page on a phone](docs/screenshots/website/phone-changes-dark.png) | ![The Reset slide on a phone in the light theme, both keys turned and the slide at 72 percent](docs/screenshots/website/phone-two-key-light.png) | |
 | ![The language settings on a phone with both languages on](docs/screenshots/website/phone-settings-language-dark.png) | ![Home on a phone in Cantonese, light theme](docs/screenshots/website/phone-home-cantonese-light.png) | ![The Activity page on a phone](docs/screenshots/website/phone-activity-dark.png) |
-| ![The menu of a part on a phone, opened as a sheet from the bottom](docs/screenshots/website/phone-controls-menu-dark.png)  | ![The file converter on a phone](docs/screenshots/website/phone-converter-dark.png) | |
+| ![The menu of a part on a phone, opened as a sheet from the bottom](docs/screenshots/website/phone-controls-menu-dark.png)  | ![The file converter on a phone](docs/screenshots/website/phone-converter-dark.png) | ![Adding a one-time code account on a phone, with the QR code of its setup address](docs/screenshots/website/phone-codes-check-dark.png) |
 
 </details>
 
