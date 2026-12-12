@@ -215,3 +215,19 @@ test('builders lead the right-click menu with their own actions and keep the sit
   assert.match(site, /pop\.classList\.add\('sheet'\)/, 'a combo opens as a sheet on a phone');
   assert.doesNotMatch(site.slice(site.indexOf('function wireCombo'), site.indexOf('// ---------- filtered lists')), /const open = \(\) => \{ pop\.hidden = false; btn\.setAttribute\('aria-expanded', 'true'\); inner\.input\.focus\(\); \};/);
 });
+
+test('every field on a page gets its own info button with what it is and the steps', async () => {
+  const js = await src('controls.js');
+  const css = await src('site.css');
+  for (const want of ['function addFieldInfo', 'const addFieldInfos', 'const FIELDS', 'MutationObserver', "data-has-info"]) {
+    assert.ok(js.includes(want), `controls.js has ${want}`);
+  }
+  for (const kind of ['search', 'date', 'time', 'text', 'number', 'range', 'color', 'file', 'textarea', 'select', 'combo', 'switch', 'check', 'seg']) {
+    assert.match(js, new RegExp(`\\b${kind}\\s*:\\s*\\[`), `controls.js explains the ${kind} kind`);
+  }
+  assert.match(js, /main input:not\(\[type=hidden\]\)/, 'every visible input in the page is covered');
+  assert.match(css, /\.withinfo\{display:flex/, 'a field and its info button sit on one line');
+  assert.match(css, /\.withinfo:has\(>\[hidden\]\),\[hidden\]\+\.infobtn\{display:none\}/, 'a hidden field hides its info button too');
+  const settings = await page('settings.html');
+  assert.match(settings, /src="[^"]*controls\.js/, 'the Settings page loads the controls');
+});

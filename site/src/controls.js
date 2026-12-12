@@ -864,6 +864,71 @@
   }
   const addInfos = (scope = document) => { for (const r of $$('main .srow, main .orow', scope)) addInfo(r); };
   addInfos();
+  // Every control outside a settings row gets an info button of its own as well: the words of its
+  // label, what kind of control it is, and the steps to use it. data-info on the control, or on the
+  // label around it, replaces the general sentence with its own.
+  const KINDS = {
+    search: ['Filters what this page lists as you type. Nothing is sent anywhere.', ['Type one or more words. A row stays when it holds every word.', 'Press the pattern button beside it to search with a regular expression, built from its helper.', 'Clear the box to see everything again.']],
+    date: ['Picks a day.', ['Type the date, or open the calendar beside the field and pick a day.', 'Clear the field to leave the day out.']],
+    time: ['Picks a time of day, on this device\'s clock and time zone.', ['Type the hours and minutes, or use the arrow keys on each part.', 'Times are on a 24 hour clock when this device uses one.']],
+    text: ['A text field.', ['Type in the field. It is checked as you type, and a note under it says what is wrong.']],
+    number: ['A number field.', ['Type a number, or use the arrow keys to step it up or down.', 'A number outside what it takes is named, and nothing changes.']],
+    range: ['A slider.', ['Drag the slider, or press it and use the arrow keys. Home and End jump to the ends.']],
+    color: ['A colour field.', ['Open the picker and choose a colour, or type its hex code.']],
+    file: ['Chooses a file from this device.', ['Press it and choose a file, or drop the file onto it.', 'The file is read in this browser and never sent anywhere.']],
+    textarea: ['A box for longer text.', ['Type or paste the text. Nothing is sent anywhere.']],
+    select: ['A list to pick from.', ['Open the list and pick one.']],
+    combo: ['A list to pick from.', ['Open the list, type to filter it, or turn on the pattern builder for a regular expression.', 'Pick one. It applies at once.']],
+    switch: ['A switch.', ['Press the switch to turn it on or off. A tick on the switch means on.']],
+    check: ['A tick box.', ['Press it to tick it or take the tick away.']],
+    seg: ['A set of buttons where one is picked.', []],
+  };
+  const kindOf = (el) => el.matches('.seg,[role=radiogroup]') ? 'seg' : el.matches('.combo') ? 'combo' : el.matches('[role=switch]') ? 'switch' : el.matches('select') ? 'select' : el.matches('textarea') ? 'textarea'
+    : el.type === 'checkbox' || el.type === 'radio' ? 'check' : KINDS[el.type] ? el.type : 'text';
+  const nameOfField = (el) => {
+    const lab = el.closest('label') || el.labels?.[0];
+    const words = lab ? [...lab.childNodes].filter((n) => n !== el && !(n.matches?.('input,select,textarea,button,svg,.infobtn'))).map((n) => n.textContent).join(' ') : '';
+    return (words.trim() || el.getAttribute('aria-label') || $('.combo-btn', el)?.getAttribute('aria-label') || el.placeholder || el.title || '').replace(/\s+/g, ' ').trim();
+  };
+  function addFieldInfo(el) {
+    if (el.hasAttribute('data-has-info') || el.closest('.srow,.orow,.ctxmenu,.palette,.infopop,header.top,nav.rail,[data-no-info]')) return;
+    if (el.type === 'hidden' || (el.type === 'checkbox' && el.closest('.switch'))) return;
+    const title = nameOfField(el);
+    if (!title) return;
+    const kind = kindOf(el);
+    const own = el.dataset.info || el.closest('[data-info]')?.dataset.info || '';
+    const [text, base] = KINDS[kind];
+    const steps = kind === 'seg' ? [`Press one of: ${$$('button,[role=radio]', el).map((x) => x.textContent.trim() || x.getAttribute('aria-label')).filter(Boolean).join(', ')}. It applies at once.`] : base;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'infobtn';
+    b.setAttribute('aria-label', `About ${title}`); b.title = `About ${title}`;
+    b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = icon('info', 's');
+    const filter = el.closest('.filter');
+    const lab = el.closest('label.tf');
+    const words = lab && $(':scope > span:not(.vh)', lab);
+    const prev = el.previousElementSibling;
+    if (filter) { b.classList.add('in'); ($(':scope > .rx', filter) || filter.lastChild).before(b); }
+    else if (words) words.after(b);
+    else if (lab) lab.append(b);
+    else if (prev?.matches('.lbl')) { b.classList.add('inl'); prev.append(b); }
+    else if (prev?.matches('span.cap')) prev.after(b);
+    else {
+      // The control and its button side by side, so a list or a set of buttons keeps its row.
+      const wrap = document.createElement('span');
+      wrap.className = 'withinfo';
+      el.before(wrap);
+      wrap.append(el, b);
+    }
+    el.setAttribute('data-has-info', '');
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); showPop(b, title, own || text, steps); });
+  }
+  const FIELDS = 'main input:not([type=hidden]), main select, main textarea, main [role=switch], main .combo, main .seg[aria-label], main [role=radiogroup][aria-label]';
+  const addFieldInfos = (scope = document) => { for (const el of $$(FIELDS, scope)) addFieldInfo(el); };
+  addFieldInfos();
+  let fieldTimer = 0;
+  const mainEl = $('main');
+  if (mainEl) new MutationObserver(() => { clearTimeout(fieldTimer); fieldTimer = setTimeout(addFieldInfos, 120); }).observe(mainEl, { childList: true, subtree: true });
   function explain(el) {
     const row = el.closest('.srow,.orow');
     const ib = row && $('.infobtn', row);

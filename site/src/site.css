@@ -731,7 +731,7 @@ html[data-motion=full] .otp{animation:rise .5s var(--spring) both}
   .codebig{font-size:1.5rem}
   .ocode{align-items:flex-start}
   .trow .btn{flex:1 1 auto}
-  .head:has(.tabs) .tools,.tabs{width:100%}
+  .head:has(.tabs) .tools,.tabs,.withinfo:has(>.tabs){width:100%}
 }
 
 /* Changes: every release and the commits it brought */
@@ -869,7 +869,7 @@ html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
 .wstat,[data-school-state],[data-dimsum-msg]{padding:.25rem .375rem .75rem}
 [data-state=bad],.cap.bad{color:var(--danger)}
 .rform{display:flex;flex-direction:column;gap:.625rem;padding:.5rem .375rem}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem;align-items:center}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.5rem;align-items:center}
 .rdays{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
 .seg.days{flex-wrap:wrap}.seg.days button{flex:0 0 auto;padding:0 .625rem}
 .rules{list-style:none;display:flex;flex-direction:column;gap:.375rem;padding:.25rem .375rem .5rem}
@@ -1117,6 +1117,16 @@ html[data-motion=full] dialog.nope,html[data-motion=full] dialog.aedialog.nope{a
 .infobtn{width:1.75rem;height:1.75rem;margin-left:.375rem;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--edge);background:var(--field);color:var(--muted);cursor:pointer;padding:0}
 .infobtn:hover,.infobtn[aria-expanded=true]{color:var(--acc);border-color:var(--acc);background:rgba(var(--acc-rgb),.14)}
 .infobtn svg{width:1rem;height:1rem}
+.filter .infobtn.in{margin:0;border:0;background:transparent;width:1.875rem;height:1.875rem;flex:none}
+.tf .infobtn{margin-left:0;width:1.375rem;height:1.375rem;flex:none}
+.withinfo>.combo .combo-btn{width:100%}
+.lbl .infobtn.inl{width:1.25rem;height:1.25rem;margin-left:.25rem}
+.lbl .infobtn.inl svg{width:.8125rem;height:.8125rem}
+.withinfo{display:flex;align-items:center;gap:.375rem;min-width:0;max-width:100%}
+.withinfo>:first-child{flex:1 1 auto;min-width:0}
+.withinfo>.infobtn{margin:0;flex:none}
+.withinfo:has(>.tabs){min-width:min(100%,19rem)}
+.withinfo:has(>[hidden]),[hidden]+.infobtn{display:none}
 .infopop{position:fixed;z-index:75;width:min(22rem,calc(100vw - 1rem));padding:.625rem .875rem .75rem;border-radius:1.25rem;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 26px 60px -20px rgba(0,0,0,.65);font-size:.875rem}
 .infopop .ip-head{display:flex;align-items:center;gap:.5rem;color:var(--acc)}
 .infopop .ip-head strong{flex:1;color:var(--text)}

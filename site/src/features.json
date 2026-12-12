@@ -641,15 +641,16 @@
       "id": "info-icon-guidance",
       "group": "nav",
       "title": "An info button above every control",
-      "state": "part",
+      "state": "here",
       "sum": "Each control has a small info button that opens an explanation and steps for that control.",
-      "site": "Every row on the Settings page and every option row has an info button that opens what the setting does and the steps to change it. The menu of any part also has What is this. Other controls do not have their own info button yet.",
+      "site": "Every control on every page has its own info button: settings rows, option rows, search boxes, dates, times, lists, button sets, switches, numbers, colours, files and text fields. Each opens what that control is and the steps to use it, and controls drawn later (a panel opening, a tab switching) get theirs a moment after they appear. The menu of any part also has What is this.",
+      "link": "settings.html",
+      "checked": "On 12 December 2026 a script opened the 13 main pages in Chromium (Home, Screens, Roadmap, Features, Tools, Move map, Docs, Download, Changes, Settings, Activity, Workspace, Board and build) and counted the visible controls without an info button: none on every page. The schedule form was looked at in captures at 1440, 1024 and 320 pixels.",
       "rel": [
         "guided-forms",
         "settings-explanations",
         "rich-controls"
-      ],
-      "link": "settings.html"
+      ]
     },
     {
       "id": "settings-explanations",

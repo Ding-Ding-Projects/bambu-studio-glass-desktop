@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 74 work on the website, 13 work there in part, 51 are described only.
+Every feature this project has to account for, one article each: 138 in all. 75 work on the website, 12 work there in part, 51 are described only.
 
 ## Language and voice
 
@@ -54,7 +54,7 @@ Every feature this project has to account for, one article each: 138 in all. 74 
 | [Shortcuts shown in menus](menu-shortcuts.md) | Works here | Menu items show their keyboard shortcut, taken from the same list that makes the shortcut work. |
 | [Real controls, not printouts](rich-controls.md) | Partly here | Where a value is shown, the real control for it is shown too, wired to the same checks. |
 | [Forms that guide you](guided-forms.md) | Works here | Forms offer real choices and sensible starting values, and check what you type as you type it. |
-| [An info button above every control](info-icon-guidance.md) | Partly here | Each control has a small info button that opens an explanation and steps for that control. |
+| [An info button above every control](info-icon-guidance.md) | Works here | Each control has a small info button that opens an explanation and steps for that control. |
 | [Settings that explain themselves](settings-explanations.md) | Works here | Each setting says what it does, not just its name, and says where its value came from. |
 | [Fix it right where it is mentioned](settings-quick-add.md) | Works here | When a message tells you to set something in Settings, the field and its Save button are right there. |
 | [Choosing where data is kept](data-folder-choice.md) | Article only | The app lets you choose its profile folder and its save folder with a real folder picker. |

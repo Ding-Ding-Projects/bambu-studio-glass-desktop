@@ -2,7 +2,7 @@
 
 # An info button above every control
 
-Finding your way · **Partly here**. Part of it works on this website.
+Finding your way · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,9 +10,13 @@ Each control has a small info button that opens an explanation and steps for tha
 
 ## On this website
 
-Every row on the Settings page and every option row has an info button that opens what the setting does and the steps to change it. The menu of any part also has What is this. Other controls do not have their own info button yet.
+Every control on every page has its own info button: settings rows, option rows, search boxes, dates, times, lists, button sets, switches, numbers, colours, files and text fields. Each opens what that control is and the steps to use it, and controls drawn later (a panel opening, a tab switching) get theirs a moment after they appear. The menu of any part also has What is this.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
+
+## How it was checked
+
+On 12 December 2026 a script opened the 13 main pages in Chromium (Home, Screens, Roadmap, Features, Tools, Move map, Docs, Download, Changes, Settings, Activity, Workspace, Board and build) and counted the visible controls without an info button: none on every page. The schedule form was looked at in captures at 1440, 1024 and 320 pixels.
 
 ## Related
 
