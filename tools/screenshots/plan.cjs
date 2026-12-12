@@ -133,6 +133,13 @@ module.exports = {
     // The stand-in printer prints again after Send print, then reports that its print failed, which raises the full-screen alarm.
     { run: pref('theme', 'dark') + pref('accent', 'green') + go('device'), wait: 500 },
     { printer: {}, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
+    // Multi-device: two more printers that are not on this network, beside the stand-in printer.
+    { run: fill('#pf-name', 'Garage A1') + fill('#pf-host', '127.0.0.2') + fill('#pf-serial', '03900A1GARAGE01') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
+    { run: fill('#pf-name', 'Bench P1S') + fill('#pf-host', '127.0.0.3') + fill('#pf-serial', '01P00B2BENCH001') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
+    { name: 'farm', run: go('farm'), wait: 1600 },
+    { name: 'farm-selected', run: `document.querySelectorAll('#farm-grid .g-farm-check').forEach((b) => b.click());`, wait: 900 },
+    { name: 'farm-list', run: click('#farm-list'), wait: 900, after: click('#farm-tiles') + click('#farm-all') },
+    { run: go('device'), wait: 500 },
     { printer: { gcode_state: 'FAILED', print_error: 50364419 }, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1800 },
     { name: 'problem-printer-fault', after: `[...document.querySelectorAll('.g-alarm button')].find((b) => b.textContent.trim() === 'Not now').click();` },
   ],

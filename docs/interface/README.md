@@ -10,6 +10,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
+- **Multi-device:** every printer you added, side by side, described below.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -159,6 +160,20 @@ X1 and H2 printers send video over RTSPS instead, which the app cannot show yet.
 ![Camera on Device](../screenshots/device-camera.png)
 
 The picture is a drawn stand-in (`app/tests/fixtures/stand-in-camera-*.jpg`) sent by the stand-in camera in `app/tests/fake-printer.cjs`. The camera code is `app/printer/camera.cjs`, the card `app/ui/camera.js`.
+
+## Multi-device
+
+The Multi-device tab shows every printer added on Device at once, as tiles or as a list. Each one shows its state (Printing, Preparing, Paused, Idle, Finished, Needs attention or Not connected), its model (read from the first characters of its serial number), the job, how far it is, the time left and the temperatures. A printer that is not connected shows a Connect button. The summary line counts the states, and the search, the State filter and the Model filter narrow the list.
+
+Tick printers, or use Select all shown, to act on several at once. Pause selected asks first and then pauses each printing one; Resume selected resumes each paused one. Send plate to N sends the sliced plate from Prepare to each selected printer that is free, one at a time, and starts it; it connects to a printer first if needed, skips a printer that turns out to be busy, and puts a failed send in Problems. The Queue card shows the door monitor queue, or how to set it up.
+
+![Multi-device as tiles](../screenshots/farm.png)
+
+![Three printers selected](../screenshots/farm-selected.png)
+
+![Multi-device as a list](../screenshots/farm-list.png)
+
+The rules are in `app/ui/lib/farm.js` and the page in `app/ui/farm.js`. The pictures use the stand-in printer with two more printers added that cannot be reached.
 
 ## Project
 

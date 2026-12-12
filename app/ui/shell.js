@@ -49,7 +49,7 @@
   $('titlebar').addEventListener('dblclick', (e) => { if (!e.target.closest('button')) api.toggleMaximize(); });
 
   // ---------- Workspaces ----------
-  const RAIL = ['home', 'prepare', 'preview', 'device', 'project'];
+  const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project'];
   const ALL = [...RAIL, 'preferences', 'problems'];
   const showHooks = {};
   let current = 'prepare';
@@ -102,7 +102,7 @@
     else if (e.ctrlKey && !e.shiftKey && e.key === ',') { e.preventDefault(); showWorkspace('preferences'); }
   });
 
-  for (const [key, label] of [['home', 'Home'], ['prepare', 'Prepare'], ['preview', 'Preview'], ['device', 'Device'], ['project', 'Project']]) {
+  for (const [key, label] of [['home', 'Home'], ['prepare', 'Prepare'], ['preview', 'Preview'], ['device', 'Device'], ['farm', 'Multi-device'], ['project', 'Project']]) {
     addCommand({ label: `Go to ${label}`, run: () => showWorkspace(key) });
   }
   addCommand({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });

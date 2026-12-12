@@ -414,6 +414,9 @@ body[data-density=compact] .g-plist button, body[data-density=compact] .g-opt { 
   .g-prep-objects { width: 210px; padding: 12px; }
   .g-prep-settings { width: 284px; }
   .g-prep-plateline { display: none; }
+  .g-actions .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .g-actions #btn-prep-print { width: 48px; padding: 0; justify-content: center; }
+  .g-actions .g-btn.is-filled { min-width: 0; flex: 0 1 auto; }
   .g-pv-read { gap: 12px; padding: 6px 12px; }
   .g-pv-read { max-width: calc(100% - 96px); }
   .g-pv-read .g-reading:last-child, .g-pv-movetext .g-lbl { display: none; }
@@ -662,3 +665,50 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
 @keyframes g-cam-breathe { 0%, 100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.1); opacity: 1 } }
 @keyframes g-cam-pulse { 70% { box-shadow: 0 0 0 8px rgba(255,77,77,0) } 100% { box-shadow: 0 0 0 0 rgba(255,77,77,0) } }
 @media (prefers-reduced-motion: reduce) { .g-cam-view.is-live img, .g-cam-empty > span, .g-cam-live i { animation: none; } }
+
+/* Multi-device: every printer side by side, the bulk actions and the queue. */
+.g-ws.g-farm { flex-direction: column; overflow-y: auto; padding-right: 4px; }
+.g-farm > .g-card { flex: none; }
+.g-farm-head { padding: 18px; display: grid; gap: 14px; }
+.g-farm-title h2 { margin: 0; }
+.g-farm-title .g-cap { margin: 2px 0 0; }
+.g-farm-view button { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.g-farm-tools { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.g-farm-find { flex: 1 1 280px; min-width: 220px; }
+.g-farm-filter { display: grid; gap: 4px; min-width: 190px; }
+.g-farm-selbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--edge); }
+.g-farm-grid { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.g-farm-tile { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; border: 1px solid var(--edge); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.g-farm-tile.is-new { animation: g-farm-in .55s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.g-farm-tile:hover { transform: translateY(-3px); }
+.g-farm-tile.is-sel { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 22px 44px -22px var(--acc); }
+.g-farm-tile.is-danger { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger), 0 22px 44px -18px var(--danger); }
+.g-farm-tile.is-off { opacity: .82; }
+.g-farm-tile-head { display: flex; gap: 10px; align-items: center; }
+.g-farm-name { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; flex: 1; }
+.g-farm-tile-head .g-chip { flex: none; white-space: nowrap; }
+.g-farm-name b, .g-farm-name .g-cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-farm-check { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--outline, var(--edge)); background: transparent; color: var(--on); cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.g-farm-check[aria-checked=true] { border-color: var(--acc); background: linear-gradient(135deg, var(--acc), var(--acc2)); animation: g-farm-tick .3s cubic-bezier(.2,.9,.25,1.4); }
+.g-farm-job { display: flex; gap: 14px; align-items: stretch; }
+.g-farm-part { width: 44px; height: 64px; flex: none; position: relative; border-radius: 10px; border: 1px solid var(--edge); background: var(--field); overflow: hidden; }
+.g-farm-part.is-off { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); border-style: dashed; }
+.g-farm-part > i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, var(--acc), var(--acc2)); transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.g-farm-tile.is-ok .g-farm-part > i { box-shadow: 0 -6px 16px -4px var(--acc); }
+.g-farm-tile.is-danger .g-farm-part > i { background: var(--danger); }
+.g-farm-tile.is-warn .g-farm-part > i { background: var(--warn); }
+.g-farm-jobtext { display: grid; gap: 4px; align-content: start; min-width: 0; flex: 1; }
+.g-farm-jobtext b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-farm-jobtext .g-progress { height: 8px; }
+.g-farm-tile-foot { display: flex; gap: 6px; align-items: center; }
+.g-farm-table { padding: 8px 12px; overflow-x: auto; }
+.g-farm-table table { width: 100%; border-collapse: collapse; }
+.g-farm-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px; }
+.g-farm-table td { padding: 10px 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
+.g-farm-table tr.is-sel td { background: var(--sel); }
+.g-farm-queue { padding: 18px; display: grid; gap: 10px; }
+.g-farm-queue p { margin: 0; }
+.g-farm-qactions { display: flex; gap: 8px; flex-wrap: wrap; }
+@keyframes g-farm-in { from { opacity: 0; transform: translateY(16px) scale(.97) } }
+@keyframes g-farm-tick { 0% { transform: scale(.7) } 60% { transform: scale(1.15) } }
+@media (prefers-reduced-motion: reduce) { .g-farm-tile.is-new, .g-farm-check[aria-checked=true] { animation: none; } }

@@ -36,6 +36,7 @@
       <button class="g-tab" role="tab" id="tab-prepare" type="button" aria-selected="true" aria-controls="ws-prepare"><span data-icon="cube" data-size="22"></span><span>Prepare</span></button>
       <button class="g-tab" role="tab" id="tab-preview" type="button" aria-selected="false" aria-controls="ws-preview"><span data-icon="layers" data-size="22"></span><span>Preview</span></button>
       <button class="g-tab" role="tab" id="tab-device" type="button" aria-selected="false" aria-controls="ws-device"><span data-icon="printer" data-size="22"></span><span>Device</span></button>
+      <button class="g-tab" role="tab" id="tab-farm" type="button" aria-selected="false" aria-controls="ws-farm"><span data-icon="copy" data-size="22"></span><span>Multi-device</span></button>
       <button class="g-tab" role="tab" id="tab-project" type="button" aria-selected="false" aria-controls="ws-project"><span data-icon="box" data-size="22"></span><span>Project</span></button>
       <span class="g-spacer"></span>
       <span class="g-rail-foot" id="engine-version">Engine: checking</span>
@@ -79,7 +80,7 @@
             <div class="g-prep-plateline"><strong id="plate-line">Plate 1, nothing on it yet</strong><span id="plate-sub">Open a model to start</span></div>
             <span class="g-spacer"></span>
             <button class="g-btn is-tonal g-dest-chip" id="btn-slice-where" type="button" aria-haspopup="dialog" aria-label="Where to slice: This computer" title="Where to slice: This computer" hidden><span id="slice-where-icon"><span data-icon="cube" data-size="20"></span></span><span class="g-sr" id="slice-where-label">This computer</span></button>
-            <button class="g-btn is-tonal" id="btn-prep-print" type="button" disabled><span data-icon="printer" data-size="18"></span>Print plate</button>
+            <button class="g-btn is-tonal" id="btn-prep-print" type="button" aria-label="Print plate" title="Print plate" disabled><span data-icon="printer" data-size="18"></span><span class="g-act-text">Print plate</span></button>
             <button class="g-btn is-filled" id="btn-slice" type="button" data-g="cta" disabled><span data-icon="layers" data-size="20"></span><span id="btn-slice-label">Slice plate</span></button>
           </div>
           <div class="g-prep-slicing" id="slice-card" role="status" aria-live="polite" hidden>
@@ -400,6 +401,54 @@
         </div>
       </section>
 
+      <section id="ws-farm" class="g-ws g-farm" role="tabpanel" aria-labelledby="tab-farm" hidden>
+        <div class="g-card g-farm-head" data-g="card">
+          <div class="g-card-head">
+            <span class="g-door-ic" data-icon="copy" data-size="20"></span>
+            <div class="g-farm-title"><h2>Multi-device</h2><p class="g-cap" id="farm-summary"></p></div>
+            <span class="g-spacer"></span>
+            <div class="g-seg g-farm-view" role="group" aria-label="View">
+              <button type="button" id="farm-tiles" aria-pressed="true"><span data-icon="copy" data-size="16"></span> Tiles</button>
+              <button type="button" id="farm-list" aria-pressed="false"><span data-icon="layers" data-size="16"></span> List</button>
+            </div>
+          </div>
+          <div class="g-farm-tools">
+            <div class="g-farm-find" id="farm-search"></div>
+            <label class="g-farm-filter"><span class="g-cap">State</span><select id="farm-state" aria-label="Filter by state"></select></label>
+            <label class="g-farm-filter"><span class="g-cap">Model</span><select id="farm-model" aria-label="Filter by model"></select></label>
+          </div>
+          <div class="g-farm-selbar">
+            <span class="g-chip" id="farm-sel">0 selected</span>
+            <button class="g-btn is-text" id="farm-all" type="button"><span data-icon="check" data-size="18"></span><span id="farm-all-label">Select all shown</span></button>
+            <span class="g-cap" id="farm-count"></span>
+            <span class="g-spacer"></span>
+            <button class="g-btn is-tonal" id="farm-pause" type="button" disabled><span data-icon="pause" data-size="18"></span>Pause selected</button>
+            <button class="g-btn is-tonal" id="farm-resume" type="button" disabled><span data-icon="play" data-size="18"></span>Resume selected</button>
+            <button class="g-btn is-filled" id="farm-send" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span><span id="farm-send-label">Send plate</span></button>
+          </div>
+        </div>
+        <div class="g-farm-grid" id="farm-grid" role="list" aria-label="Printers"></div>
+        <div class="g-card g-farm-table" id="farm-table" data-g="card" hidden>
+          <table>
+            <thead><tr><th scope="col"><span class="g-sr">Select</span></th><th scope="col">Printer</th><th scope="col">State</th><th scope="col">Job</th><th scope="col">Progress</th><th scope="col">Time left</th><th scope="col"><span class="g-sr">Open</span></th></tr></thead>
+            <tbody id="farm-rows"></tbody>
+          </table>
+        </div>
+        <div class="g-card g-empty" id="farm-none" data-g="card" hidden><span class="g-float" data-icon="search" data-size="36"></span><p id="farm-none-text">No printer matches this search and these filters.</p><button class="g-btn is-tonal" id="farm-add" type="button" hidden><span data-icon="plus" data-size="18"></span>Add a printer on Device</button></div>
+        <section class="g-card g-farm-queue" id="farm-queue" data-g="card" aria-labelledby="farm-q-title">
+          <div class="g-card-head">
+            <span class="g-door-ic" data-icon="clock" data-size="20"></span>
+            <div class="g-farm-title"><h2 id="farm-q-title">Queue</h2><p class="g-cap">Jobs waiting for a printer</p></div>
+            <span class="g-spacer"></span>
+            <span class="g-chip" id="farm-q-chip">Not set up</span>
+          </div>
+          <p id="farm-q-line"></p>
+          <div class="g-farm-qactions">
+            <button class="g-btn is-tonal" id="farm-q-open" type="button" hidden><span data-icon="globe" data-size="18"></span>Open the door monitor</button>
+            <button class="g-btn is-text" id="farm-q-setup" type="button"><span data-icon="printer" data-size="18"></span>Set it up on Device</button>
+          </div>
+        </section>
+      </section>
       <section id="ws-project" class="g-ws" role="tabpanel" aria-labelledby="tab-project" hidden></section>
       <section id="ws-preferences" class="g-ws" role="tabpanel" aria-label="Preferences" hidden></section>
       <section id="ws-problems" class="g-ws" role="tabpanel" aria-label="Problems" hidden></section>
@@ -446,6 +495,8 @@
   <script src="lib/sendprint.js"></script>
   <script src="sendprint.js"></script>
   <script src="camera.js"></script>
+  <script src="lib/farm.js"></script>
+  <script src="farm.js"></script>
   <script src="cloud.js"></script>
   <script src="preferences.js"></script>
   <script src="project.js"></script>

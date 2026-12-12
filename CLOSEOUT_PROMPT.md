@@ -113,6 +113,9 @@ Done in this round:
   outside spool, amount left, humidity, slot search. Stand-in printer only.
 - Camera card on Device (app/ui/camera.js, app/printer/camera.cjs): P1/A1 pictures on port 6000,
   X1/H2 stream address only. Stand-in camera only.
+- Multi-device tab (app/ui/farm.js, rules in app/ui/lib/farm.js): every printer as tiles or a list,
+  state and model filters, search, pause, resume and send the plate to several, door monitor
+  queue. Pause selected and Send plate not run end to end; stand-in printer only.
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

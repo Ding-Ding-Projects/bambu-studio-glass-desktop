@@ -94,6 +94,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Send print window: printer, job name, plate of a `.3mf`, bed levelling, flow calibration, timelapse, Ink Dispenser on or off, start after upload, a banner that stops a send to a busy printer, upload progress and a sent view (12 December 2026; tested against the stand-in printer only)
 - [x] Ink to Ink Dispenser slot for a `.3mf`, guessed by Ink type and colour and changeable, sent as the print's Ink mapping (12 December 2026; tested against the stand-in printer only, never against a real printer)
 - [ ] Find printers on the network automatically (SSDP)
+- [ ] Multi-device: every printer side by side as tiles or a list, with state and model filters, a search, pause, resume and send the sliced plate to several printers at once, and the door monitor queue (12 December 2026: built; the page, the filters, the selection and the list were seen with the stand-in printer and two unreachable ones; Pause selected and Send plate were not run end to end, and no real printer has been tried)
 
 ## Bambu account (Bambu Lab's network plugin)
 
