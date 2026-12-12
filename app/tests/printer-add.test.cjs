@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { registerPrinterIpc } = require('../printer/ipc.cjs');
+const { mergeStatus } = require('../printer/bambu-lan.cjs');
+const farm = require('../ui/lib/farm.js');
+const send = require('../ui/lib/sendprint.js');
+
+test('H2C uses one serial prefix, two firmware identifiers and a manual choice', () => {
+  for (const id of ['O1C', 'O1C2']) {
+    assert.equal(farm.modelOf(id), 'H2C');
+    const status = mergeStatus({}, { print: { model_id: id } });
+    assert.equal(mergeStatus(status, { print: { gcode_state: 'IDLE' } }).model, 'H2C');
+    const p = { name: 'Workshop', serial: 'UNKNOWN1', status };
+    assert.equal(farm.row(p, true).model, 'H2C');
+    assert.match(send.printerLine(p, true).label, /Workshop, H2C/);
+  }
+  assert.equal(farm.modelOf('31b00001'), 'H2C');
+  assert.equal(farm.modelOf('O1C2FAKE'), 'Other model');
+  assert.equal(farm.row({ serial: 'UNKNOWN1', model: 'H2C' }, false).model, 'H2C');
+});
+
+function setup(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glass-add-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const handlers = {};
+  const store = {
+    isAsyncEncryptionAvailable: async () => true,
+    encryptStringAsync: async () => Buffer.from('encrypted fixture'),
+  };
+  registerPrinterIpc({
+    ipcMain: { handle: (key, fn) => { handlers[key] = fn; } },
+    app: { getPath: () => dir, on: () => {} }, safeStorage: store,
+  });
+  const add = (input = {}) => handlers['printer:add'](null, { host: '192.0.2.1', serial: '31B00001', accessCode: 'TEST0001', ...input });
+  return { add, store, handlers, list: handlers['printer:list'], file: path.join(dir, 'printers.json') };
+}
+
+test('concurrent saves keep one record per serial, the previous trust and the other printers', async (t) => {
+  const { add, list, file } = setup(t);
+  const saved = await add();
+  assert.equal(saved.printer.model, 'H2C');
+  const [record] = JSON.parse(fs.readFileSync(file));
+  record.fingerprint = 'fixture';
+  fs.writeFileSync(file, JSON.stringify([record]));
+  const results = await Promise.all([add({ serial: '31b00001', host: '192.0.2.2' }),
+    add({ serial: 'TEST0002', model: 'H2C' }), add({ serial: 'TEST0002', model: 'H2C' }), add({ serial: 'TEST0003' })]);
+  assert.equal(results[0].ok, false);
+  assert.match(results[0].errors[0], /already saved/);
+  assert.equal(results.filter((r) => r.ok).length, 2);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file))[0], record);
+  assert.equal(list().length, 3);
+  assert.equal(list().find((p) => p.serial === 'TEST0002').model, 'H2C');
+  assert.ok(list().every((p) => !('code' in p) && !('accessCode' in p) && !('fingerprint' in p)));
+  assert.ok(!fs.readFileSync(file, 'utf8').includes('TEST0001'));
+});
+
+test('invalid input, unavailable encryption and an unreadable list never replace data', async (t) => {
+  const { add, file, store } = setup(t);
+  for (const input of [{ model: 'invented' }, { host: 'x' }, { serial: '' }, { accessCode: '' }]) assert.equal((await add(input)).ok, false);
+  store.isAsyncEncryptionAvailable = async () => false;
+  assert.equal((await add()).ok, false);
+  assert.ok(!fs.existsSync(file));
+  store.isAsyncEncryptionAvailable = async () => true;
+  fs.writeFileSync(file, 'damaged');
+  assert.equal((await add()).ok, false);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'damaged');
+});
+
+test('removing and adding the same serial invalidates a pending connection before it can reach the network', async (t) => {
+  const { add, store, handlers, list } = setup(t);
+  const { printer } = await add();
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  store.decryptStringAsync = () => { entered.resolve(); return release.promise; };
+  const { LanPrinter } = require('../printer/bambu-lan.cjs');
+  const connect = t.mock.method(LanPrinter.prototype, 'connect', async () => {});
+  const pending = handlers['printer:connect'](null, printer.id);
+  await entered.promise;
+  handlers['printer:remove'](null, printer.id);
+  assert.equal((await add({ name: 'Replacement' })).ok, true);
+  release.resolve('fixture');
+  assert.equal((await pending).ok, false);
+  assert.equal(connect.mock.callCount(), 0);
+  assert.equal(list()[0].name, 'Replacement');
+  assert.equal(list()[0].trusted, false);
+  assert.equal(list()[0].status.state, 'OFFLINE');
+});
+
+test('Quick add is inline, localized and has no network or upload action', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../ui/sendprint.js'), 'utf8');
+  const words = require('../ui/i18n/yue-HK.json').strings;
+  const form = source.slice(source.indexOf('function openAdd()'), source.indexOf('function renderJob()'));
+  assert.match(source, /id: 'sp-add-printer'.*is-tonal/);
+  assert.match(source, /printerSel\), addBtn\), printerNote, addPanel/);
+  assert.match(form, /dev\.useForm/);
+  assert.match(form, /st\.printerId = lastPrinter = added\.id/);
+  assert.match(form, /fillPrinters\(\)/);
+  assert.match(form, /e\.stopImmediatePropagation/);
+  assert.doesNotMatch(form, /Kit\.dialog|\.send\(|\.connect\(|\.queue\(/);
+  for (const text of ['Quick add printer', 'Detect automatically', 'Printer model', 'Printer saved and selected. Review the job before sending.']) {
+    assert.match(words[text], /[㐀-鿿]/);
+  }
+});

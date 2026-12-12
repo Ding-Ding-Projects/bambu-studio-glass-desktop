@@ -7,6 +7,7 @@ const path = require('node:path');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
+const Models = require('../ui/lib/printer-models.js');
 const MelodyModel = require('../ui/lib/melody-model.js');
 
 // The door chime picks, kept for every printer and every project. Off until the person turns it on.
@@ -68,9 +69,24 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     try { pr.send('gcode-line', { gcode: chimeGcode(chime) }); } catch { /* the connection dropped; nothing to play on */ }
   }
 
-  const load = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; } };
-  const save = (list) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(list, null, 2)); };
-  const publicView = (p) => ({ id: p.id, name: p.name, host: p.host, serial: p.serial, trusted: !!p.fingerprint, status: live.get(p.id)?.status || { state: 'OFFLINE' } });
+  function readPrinters() {
+    try {
+      const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!Array.isArray(list)) throw new Error('Invalid printer list');
+      return list;
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw err;
+    }
+  }
+  const load = () => { try { return readPrinters(); } catch { return []; } };
+  function save(list) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(list, null, 2), { mode: 0o600 });
+    fs.renameSync(tmp, file);
+  }
+  const publicView = (p) => ({ id: p.id, name: p.name, host: p.host, serial: p.serial, model: Models.modelOf(p.serial, live.get(p.id)?.status.model || p.model), trusted: !!p.fingerprint, status: live.get(p.id)?.status || { state: 'OFFLINE' } });
   const nameOf = (id) => { try { const r = load().find((x) => x.id === id); return r ? r.name : ''; } catch { return ''; } };
   const emit = (ch, payload) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send(ch, payload); };
   const hasAsync = typeof safeStorage.isAsyncEncryptionAvailable === 'function';
@@ -94,38 +110,69 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   ipcMain.handle('printer:add', async (_e, input) => {
     const p = { host: String(input?.host || '').trim(), serial: String(input?.serial || '').trim().toUpperCase(), accessCode: String(input?.accessCode || '').trim(), name: String(input?.name || '').trim().slice(0, 40) };
     const errors = validatePrinter(p);
+    const model = Models.known(input?.model);
+    if (input?.model && !model) errors.push('Choose a listed printer model or use automatic detection.');
     if (errors.length) return { ok: false, errors };
-    if (!(await canEncrypt())) return { ok: false, errors: ['This computer has no secure key store, so the access code cannot be saved.'] };
-    const list = load().filter((x) => x.serial !== p.serial);
-    const rec = { id: p.serial, name: p.name || p.serial, host: p.host, serial: p.serial, code: Buffer.from(await encrypt(p.accessCode)).toString('base64'), fingerprint: null };
-    list.push(rec); save(list);
-    return { ok: true, printer: publicView(rec) };
+    try {
+      if (!(await canEncrypt())) return { ok: false, errors: ['This computer has no secure key store, so the access code cannot be saved.'] };
+      const code = Buffer.from(await encrypt(p.accessCode)).toString('base64');
+      // Keep this read, duplicate check and save together after all asynchronous work.
+      const list = readPrinters();
+      if (live.has(p.serial) || list.some((x) => String(x.serial).toUpperCase() === p.serial || x.id === p.serial)) {
+        return { ok: false, errors: ['This serial is already saved. Choose the existing printer.'] };
+      }
+      const rec = { id: p.serial, name: p.name || p.serial, host: p.host, serial: p.serial, model, code, fingerprint: null };
+      list.push(rec); save(list);
+      return { ok: true, printer: publicView(rec) };
+    } catch {
+      return { ok: false, errors: ['The printer could not be saved. Check secure storage and try again.'] };
+    }
   });
+
+  // A disconnect, removal or newer connection invalidates every callback from the old peer.
+  const sessions = new Map();
+  function disconnect(id) {
+    const session = sessions.get(id);
+    sessions.delete(id);
+    live.delete(id);
+    session?.peer?.disconnect();
+  }
 
   ipcMain.handle('printer:remove', (_e, id) => {
     stopCamera(id); lastPicture.delete(id);
-    live.get(id)?.disconnect(); live.delete(id);
-    save(load().filter((x) => x.id !== id));
+    disconnect(id);
+    save(readPrinters().filter((x) => x.id !== id));
     return { ok: true };
   });
 
   ipcMain.handle('printer:connect', async (_e, id) => {
     const rec = load().find((x) => x.id === id);
     if (!rec) return { ok: false, error: 'Unknown printer' };
-    live.get(id)?.disconnect();
+    disconnect(id);
+    const session = {};
+    sessions.set(id, session);
+    const current = () => sessions.get(id) === session;
+    const cancelled = { ok: false, error: 'The connection was cancelled.' };
     let code = null; try { code = await secret(rec); } catch { code = null; }
+    if (!current()) return cancelled;
     if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
     const pr = new LanPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
-    pr.on('trusted', (fp) => { const list = load(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
+    session.peer = pr;
+    pr.on('trusted', (fp) => { if (!current()) return; const list = readPrinters(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
     trackers.delete(id);
-    pr.on('status', (s) => { emit('printer:status', { id, status: s }); onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
-    pr.on('error', (e) => emit('printer:error', { id, error: e.message }));
-    try { await pr.connect(); } catch (e) { return { ok: false, error: e.message }; }
+    pr.on('status', (s) => { if (!current()) return; emit('printer:status', { id, status: s }); onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
+    pr.on('error', (e) => current() && emit('printer:error', { id, error: e.message }));
+    pr.on('close', () => { if (current()) { sessions.delete(id); live.delete(id); } });
+    try { await pr.connect(); } catch (e) {
+      if (current()) disconnect(id);
+      return { ok: false, error: e.message };
+    }
+    if (!current()) { pr.disconnect(); return cancelled; }
     live.set(id, pr);
     return { ok: true };
   });
 
-  ipcMain.handle('printer:disconnect', (_e, id) => { stopCamera(id); live.get(id)?.disconnect(); live.delete(id); return { ok: true }; });
+  ipcMain.handle('printer:disconnect', (_e, id) => { stopCamera(id); disconnect(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
     if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan'].includes(kind)) return { ok: false, error: 'Unknown command' };
@@ -186,7 +233,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const rec = load().find((x) => x.id === id);
     if (!rec) return { ok: false, error: 'Unknown printer' };
     if (!live.has(id)) return { ok: false, error: 'Connect to the printer first.' };
-    if (cameraKind(rec.serial) === 'rtsp') return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
+    if (publicView(rec).model === 'H2C' || cameraKind(rec.serial) === 'rtsp') return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
     let code = null; try { code = await secret(rec); } catch { code = null; }
     if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer.' };
     stopCamera(id);
@@ -214,7 +261,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     try { fs.writeFileSync(r.filePath, pic); return { ok: true, path: r.filePath }; } catch (e) { return { ok: false, error: e.message }; }
   });
 
-  app.on('before-quit', () => { for (const c of cams.values()) c.stop(); for (const pr of live.values()) pr.disconnect(); });
+  app.on('before-quit', () => { for (const c of cams.values()) c.stop(); for (const id of sessions.keys()) disconnect(id); });
 }
 
 module.exports = { registerPrinterIpc, sendOptions, cleanChime, chimeForEdges, CHIME_DEFAULTS };

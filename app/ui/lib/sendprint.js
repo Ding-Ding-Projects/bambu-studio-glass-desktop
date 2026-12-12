@@ -3,10 +3,9 @@
 // says). Shared by the page and the tests. It never touches a file, a printer or the network.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.BsgSend = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./printer-models.js'));
+  else root.BsgSend = factory(root.BsgPrinterModels);
+})(typeof self !== 'undefined' ? self : this, function (Models) {
   'use strict';
 
   const BUSY = ['RUNNING', 'PREPARE', 'PAUSE', 'SLICING'];
@@ -39,7 +38,7 @@
   function printerLine(p, connected) {
     const st = connected ? ((p.status && p.status.state) || 'IDLE') : 'OFFLINE';
     const word = STATE_WORD[st] || 'idle';
-    return { label: `${p.name} (${word})`, state: st, busy: BUSY.includes(st), connected: !!connected };
+    return { label: `${Models.label(p)} (${word})`, state: st, busy: BUSY.includes(st), connected: !!connected };
   }
 
   const norm = (s) => String(s || '').trim().toLowerCase();
@@ -111,7 +110,7 @@
 
   // The line above Send: ok, a warning that still lets the person send, or a stop.
   function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, from } = {}) {
-    if (!printer) return { tone: 'danger', stop: true, text: 'Add a printer on Device first. Send print sends to printers on this network.' };
+    if (!printer) return { tone: 'danger', stop: true, text: 'Use Quick add printer to save a printer on this network.' };
     if (!kind) return { tone: 'danger', stop: true, text: 'Only .gcode and .3mf files can be sent to a printer.' };
     const line = printerLine(printer, connected);
     if (line.busy) return { tone: 'danger', stop: true, text: `${printer.name} is ${STATE_WORD[line.state]}. Wait until it finishes, or queue this plate.` };

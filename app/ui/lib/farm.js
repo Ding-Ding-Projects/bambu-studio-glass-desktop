@@ -1,19 +1,12 @@
 // Rules for the Multi-device page: printer models, states, the summary line and the filters.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.BsgFarm = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./printer-models.js'));
+  else root.BsgFarm = factory(root.BsgPrinterModels);
+})(typeof self !== 'undefined' ? self : this, function (Models) {
   'use strict';
 
-  // The model from the first three characters of the serial number.
-  const MODELS = [['00M', 'X1 Carbon'], ['00W', 'X1'], ['03W', 'X1E'], ['01S', 'P1P'], ['01P', 'P1S'], ['030', 'A1 mini'], ['039', 'A1'], ['094', 'H2D']];
-  function modelOf(serial) {
-    const s = String(serial || '').toUpperCase();
-    const hit = MODELS.find(([p]) => s.startsWith(p));
-    return hit ? hit[1] : 'Other model';
-  }
+  const { MODELS, modelOf } = Models;
 
   const STATES = ['Printing', 'Preparing', 'Paused', 'Idle', 'Finished', 'Needs attention', 'Not connected'];
   const WORD = { RUNNING: 'Printing', PREPARE: 'Preparing', SLICING: 'Preparing', PAUSE: 'Paused', IDLE: 'Idle', FINISH: 'Finished', FAILED: 'Needs attention' };
@@ -35,7 +28,7 @@
     const left = active && round(s.remainingMin) !== null ? round(s.remainingMin) : null;
     const nozzle = round(s.nozzle); const bed = round(s.bed);
     return {
-      id: p.id, name: p.name || p.serial, host: p.host || '', serial: p.serial || '', model: modelOf(p.serial),
+      id: p.id, name: p.name || p.serial, host: p.host || '', serial: p.serial || '', model: Models.forPrinter(p),
       state, tone: TONE[state] || '', connected: live,
       job: active || state === 'Finished' ? (s.job || 'Unnamed job') : (state === 'Idle' ? 'Plate clear' : state === 'Not connected' ? 'Not reachable' : ''),
       pct, left,

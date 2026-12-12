@@ -1,5 +1,7 @@
 # Printers on your network (LAN mode)
 
+[Set up H2C and add a printer without leaving Send print](h2c-and-quick-add.md)
+
 ![Device tab](../screenshots/device.png)
 
 Add a printer with its IP address, serial number and access code (on the printer: Settings, Network). Newer Bambu Lab firmware only lets other apps connect with **LAN Only Mode** and **Developer Mode** both turned on.

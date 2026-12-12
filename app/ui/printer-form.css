@@ -1,0 +1,18 @@
+/* Shared LAN form in Device and Send print. SPDX-License-Identifier: AGPL-3.0-only */
+#sp-add-printer { flex: none; width: 48px; min-width: 48px; height: 48px; padding: 0; }
+#sp-printer-note { align-self: flex-start; max-width: 100%; white-space: normal; height: auto; overflow-wrap: anywhere; }
+#sp-add-panel { border-radius: 16px; background: var(--field); padding: 12px; }
+#sp-add-panel .g-sp-addhead { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+#sp-add-panel .g-cap { margin: 4px 0 10px; }
+#printer-form { min-width: 0; width: 100%; }
+#printer-form .g-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; }
+#printer-form .g-field, #printer-form .g-combo { width: 100%; min-width: 0; }
+#printer-form .g-pf-error { color: var(--danger); overflow-wrap: anywhere; }
+#printer-form .g-pf-error:empty { display: none; }
+@media (max-width: 560px) {
+  .g-sp-dialog { padding: 14px !important; }
+  .g-sp-dialog .g-sp-split { grid-template-columns: minmax(0, 1fr); }
+  .g-sp-dialog .g-sp-actions, .g-sp-dialog .g-sp-routerow { flex-wrap: wrap; }
+  .g-sp-dialog .g-sp-blockhead { flex-wrap: wrap; }
+  #printer-form .g-field, #printer-form .g-btn, #printer-form .g-combo-btn, #sp-add-cancel { min-height: 48px; }
+}
