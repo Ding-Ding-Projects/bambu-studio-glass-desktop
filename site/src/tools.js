@@ -1518,6 +1518,112 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         } catch { /* said when Add is pressed */ }
       };
       secretIn.addEventListener('input', onEdit);
+
+      // Reading a setup address from a QR code: a picture, a pasted picture, a dropped picture or
+      // the camera. Every frame is read here with qr-read.js; nothing leaves the device.
+      const Rd = () => window.BSG_QR_READ;
+      const readLine = el('readline');
+      const readNote = readLine.textContent;
+      const fromCode = (text, how) => {
+        const t = String(text || '').trim();
+        if (!/^otpauth:\/\//i.test(t)) throw new ToolError(`The QR code ${how} holds text, but not a one-time code setup address: it does not start with otpauth://.`);
+        secretIn.value = t;
+        onEdit();
+        let a;
+        try { a = read(); } catch (err) { say(err); readLine.textContent = readNote; return; }
+        readLine.textContent = `Read the setup address for ${a.name} ${how}. Press Add and check one code to finish.`;
+        qrBox.classList.remove('got'); void qrBox.offsetWidth; qrBox.classList.add('got');
+        toast(`Read ${a.name} from the QR code`);
+      };
+      const pixelsOf = async (blob) => {
+        let bmp;
+        try { bmp = await createImageBitmap(blob); } catch { throw new ToolError('That picture could not be opened. Try a PNG, JPEG, GIF or WebP file.'); }
+        const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(bmp, 0, 0, c.width, c.height);
+        if (bmp.close) bmp.close();
+        return g.getImageData(0, 0, c.width, c.height);
+      };
+      const readPicture = async (file) => {
+        errBox.hidden = true;
+        try {
+          if (!file || (file.type && !/^image\//.test(file.type))) throw new ToolError('Choose a picture: a PNG, JPEG, GIF or WebP file.');
+          if (file.size > 25 * 1024 * 1024) throw new ToolError('That picture is larger than 25 MB. Choose a smaller one.');
+          if (!Rd()) throw new ToolError('The QR reader of this page did not load. Reload the page and try again.');
+          readLine.textContent = 'Reading the picture on this device.';
+          const r = Rd().read(await pixelsOf(file));
+          fromCode(r.text, 'from the picture');
+        } catch (err) {
+          readLine.textContent = readNote;
+          say(Rd() && err instanceof Rd().ReadError ? new ToolError(`${err.message} Try a sharper picture with the whole code in it.`) : err);
+        }
+      };
+      el('pick').addEventListener('click', () => el('file').click());
+      el('file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) readPicture(f); });
+      panel.addEventListener('paste', (e) => {
+        const item = Array.from((e.clipboardData && e.clipboardData.items) || []).find((i) => /^image\//.test(i.type));
+        if (!item) return;
+        e.preventDefault();
+        readPicture(item.getAsFile());
+      });
+      qrBox.addEventListener('dragover', (e) => { if (Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); qrBox.classList.add('drop'); } });
+      qrBox.addEventListener('dragleave', () => qrBox.classList.remove('drop'));
+      qrBox.addEventListener('drop', (e) => { e.preventDefault(); qrBox.classList.remove('drop'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readPicture(f); });
+
+      let cam = null;
+      const camBtn = el('camera');
+      const stopCam = () => {
+        if (!cam) return;
+        clearTimeout(cam.timer);
+        cam.stream.getTracks().forEach((t) => t.stop());
+        cam = null;
+        el('video').srcObject = null;
+        el('cam').hidden = true;
+        camBtn.setAttribute('aria-pressed', 'false');
+      };
+      camBtn.setAttribute('aria-pressed', 'false');
+      camBtn.addEventListener('click', async () => {
+        errBox.hidden = true;
+        if (cam) { stopCam(); return; }
+        try {
+          if (!Rd()) throw new ToolError('The QR reader of this page did not load. Reload the page and try again.');
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new ToolError('This browser does not let pages use the camera here. Read a picture instead.');
+          let stream;
+          try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); } catch (err) {
+            throw new ToolError(err && err.name === 'NotAllowedError' ? 'The camera was not allowed. Allow it for this page in the browser, or read a picture instead.'
+              : err && err.name === 'NotFoundError' ? 'No camera was found on this device. Read a picture instead.' : 'The camera could not be started. Read a picture instead.');
+          }
+          const video = el('video');
+          cam = { stream, timer: 0 };
+          video.srcObject = stream;
+          el('cam').hidden = false;
+          camBtn.setAttribute('aria-pressed', 'true');
+          el('camline').textContent = 'Hold the QR code inside the frame.';
+          try { await video.play(); } catch { /* muted inline video plays on most browsers; frames are read either way */ }
+          const c = document.createElement('canvas');
+          const g = c.getContext('2d', { willReadFrequently: true });
+          const tick = () => {
+            if (!cam) return;
+            if (video.videoWidth) {
+              const s = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+              c.width = Math.round(video.videoWidth * s); c.height = Math.round(video.videoHeight * s);
+              g.drawImage(video, 0, 0, c.width, c.height);
+              let text = null;
+              try { text = Rd().read(g.getImageData(0, 0, c.width, c.height)).text; } catch { /* no code in this frame yet */ }
+              if (text !== null) {
+                if (/^otpauth:\/\//i.test(text.trim())) { stopCam(); fromCode(text, 'with the camera'); return; }
+                el('camline').textContent = 'That QR code is not a one-time code setup address. Hold up the one the service shows.';
+              }
+            }
+            cam.timer = setTimeout(tick, 200);
+          };
+          tick();
+        } catch (err) { stopCam(); say(err); }
+      });
+      el('camstop').addEventListener('click', stopCam);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
       nameIn.addEventListener('input', () => { if (!pending) drawQr(); });
       periodIn.addEventListener('input', () => { if (!pending) drawQr(); });
       el('add').addEventListener('click', () => {

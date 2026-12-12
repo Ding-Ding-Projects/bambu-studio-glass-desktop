@@ -79,12 +79,13 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (45 work there, 20 in part, 57 described only, 16 not built yet)
+  what the website does for it (46 work there, 19 in part, 57 described only, 16 not built yet)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
   website, in ROADMAP.md: the rest of the tools page (reading a QR code from a picture or the camera, a JSON
   editor, drawing on pictures; Base64 with its history, the file converter in site/src/convert-core.js,
-  one-time codes with accounts kept sealed by a passphrase (site/tests/otp-keep.test.mjs) and the
+  one-time codes with accounts kept sealed by a passphrase (site/tests/otp-keep.test.mjs), a setup QR code
+  read from a picture or the camera by site/src/qr-read.js (site/tests/qr-read.test.mjs) and the
   colour translator are in site/src/tools.js), export and select many on the other lists and encrypted 7z (the Activity
   page in site/src/activity.js, record.js and exports-core.js has them for notices, history and settings;
   tests in site/tests/activity.test.mjs) (menus, restyling, colours, folds, the two-step lock wizard with its QR code

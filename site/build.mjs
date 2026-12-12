@@ -300,7 +300,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -771,7 +771,7 @@ ${history.map(relCard).join('\n')}
   const otp = (k) => `data-otp="${k}"`;
   const cv = (k) => `data-cv="${k}"`;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, and a colour picker that translates any colour. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
@@ -857,6 +857,9 @@ ${history.map(relCard).join('\n')}
     <div class="oqr" ${otp('qr')}><span class="oqrnone">${icon('qr', 'l')}<span>The QR code of the setup address appears here once a secret is typed.</span></span></div>
     <p class="cap ocenter" ${otp('qrline')}>Scan with a phone, or type the secret below.</p>
     <label class="tfield"><span>Secret in base32</span><input class="tin mono" type="text" ${otp('secret')} placeholder="Secret in base32, or an otpauth:// address" autocomplete="off" spellcheck="false"></label>
+    <div class="trow oread">${tbtn(otp('pick'), 'qrscan', 'Read a QR picture', 'btn tone')}${tbtn(otp('camera'), 'camera', 'Use the camera', 'btn tone')}<input type="file" accept="image/*" ${otp('file')} hidden aria-label="Choose a picture of a QR code"></div>
+    <div class="ocam" ${otp('cam')} hidden><div class="ocamview"><video ${otp('video')} playsinline muted aria-label="What the camera sees"></video><span class="ocamframe" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span></div><p class="cap ocenter" ${otp('camline')} aria-live="polite">Hold the QR code inside the frame.</p><div class="trow ocenter">${tbtn(otp('camstop'), 'close', 'Stop the camera')}</div></div>
+    <p class="cap" ${otp('readline')} aria-live="polite">Pictures and the camera are read on this device. Nothing is sent anywhere. You can also paste a picture or drop one on the QR box.</p>
     <p class="note" ${otp('fromaddr')} hidden></p>
     <label class="tfield"><span>Name</span><input class="tin" type="text" ${otp('name')} placeholder="Taken from the address when left empty" autocomplete="off"></label>
     <details class="omore"><summary>${icon('tune', 's')}<span>Algorithm, digits and seconds</span>${icon('chev', 's')}</summary>
@@ -1113,6 +1116,7 @@ ${history.map(relCard).join('\n')}
   const controlsJs = await readFile(join(here, 'src', 'controls.js'), 'utf8');
   const controlsCoreJs = await readFile(join(here, 'src', 'controls-core.js'), 'utf8');
   const qrCoreJs = await readFile(join(here, 'src', 'qr-core.js'), 'utf8');
+  const qrReadJs = await readFile(join(here, 'src', 'qr-read.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1149,6 +1153,7 @@ ${history.map(relCard).join('\n')}
     ['convert-core.js', convertJs, 'js'],
     ['controls-core.js', controlsCoreJs, 'js'],
     ['qr-core.js', qrCoreJs, 'js'],
+    ['qr-read.js', qrReadJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

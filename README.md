@@ -95,7 +95,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![A broken CSV in the converter: the error names line 2, marks the character, and offers Read quotes as plain text, Try again and Choose another file](docs/screenshots/website/tools-converter-fix-dark.png) | ![A picture converted to WebP at quality 72 in the light theme, with its size before and after](docs/screenshots/website/tools-converter-picture-light.png) |
 | ![A 3MF project opened in the converter, listing the files inside with Save and Convert for each](docs/screenshots/website/tools-converter-zip-dark.png) | ![The Base64 history with two results, Undo clear ready, and Save as JSON or ZIP](docs/screenshots/website/tools-base64-history-light.png) |
 | ![Adding an account: the QR code of its setup address for a phone to scan, the code typed back, and the error when it does not match](docs/screenshots/website/tools-codes-check-light.png) | ![The accounts kept in this browser, sealed with a passphrase, with Lock now and Stop keeping](docs/screenshots/website/tools-codes-kept-dark.png) |
-| ![The kept accounts locked in the light theme, after a wrong passphrase that changed nothing](docs/screenshots/website/tools-codes-locked-light.png) | |
+| ![The kept accounts locked in the light theme, after a wrong passphrase that changed nothing](docs/screenshots/website/tools-codes-locked-light.png) | ![A setup QR code read from a picture: the address filled in, its account named and its QR drawn again](docs/screenshots/website/tools-codes-read-light.png) |
+| ![The camera reading a QR code inside the glowing frame, saying the code is a web address and not a setup address](docs/screenshots/website/tools-codes-camera-dark.png) | ![The camera view on a phone in the dark theme](docs/screenshots/website/phone-codes-camera-dark.png) |
 
 </details>
 

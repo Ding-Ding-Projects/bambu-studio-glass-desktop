@@ -197,5 +197,5 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${e(label)}"><rect width="${n}" height="${n}" fill="${e(light)}"/><path d="${d}" fill="${e(dark)}"/></svg>`;
   }
 
-  (typeof window !== 'undefined' ? window : globalThis).BSG_QR = Object.freeze({ make, svg, capacity, LEVELS, LEVEL_NAMES, sizeOf, penalty, alignPositions, ecc: (data, degree) => remainder(toBytes(data), divisor(degree)) });
+  (typeof window !== 'undefined' ? window : globalThis).BSG_QR = Object.freeze({ make, svg, capacity, LEVELS, LEVEL_NAMES, sizeOf, penalty, alignPositions, ECC, BLOCKS, MASKS, rawModules, ecc: (data, degree) => remainder(toBytes(data), divisor(degree)) });
 })();
