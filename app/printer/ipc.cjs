@@ -45,7 +45,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, beforePrint }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -175,7 +175,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
     try {
       const o = sendOptions(opts);
-      const res = await pr.sendFile(local, o,
+      const res = await pr.sendFile(local, beforePrint ? { ...o, beforePrint: () => beforePrint(id, pr) } : o,
         (sent, total) => emit('printer:upload', { id, sent, total }));
       if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: res && res.name, plate: o.plate, start: o.start, record: opts && opts.record });
       return { ok: true, ...res };

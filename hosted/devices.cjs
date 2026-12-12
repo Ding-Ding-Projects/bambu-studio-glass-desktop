@@ -4,12 +4,176 @@
 const fs = require('node:fs');
 const { createCipheriv, createDecipheriv, randomBytes } = require('node:crypto');
 const { isIP } = require('node:net');
+const { networkInterfaces } = require('node:os');
 const path = require('node:path');
 const { registerPrinterIpc } = require('../app/printer/ipc.cjs');
-const { createDoorMonitor, normalizeUrl } = require('../app/door-monitor.cjs');
+const { createDoorMonitor } = require('../app/door-monitor.cjs');
 const { createPrintHistory } = require('../app/print-history.cjs');
+const { readProject } = require('../app/project.cjs');
+const { openZip } = require('../app/cloud/unzip.cjs');
+const { parseGcode, readGcodeFile } = require('../app/gcode-reader.cjs');
+const { MODELS, modelOf } = require('../app/ui/lib/farm.js');
 const { reference } = require('./files.cjs');
 const { fail } = require('./auth.cjs');
+
+
+const TARGET_LIMIT = 32;
+const STATUS_WINDOW_MS = 60_000;
+const IDLE = new Set(['IDLE', 'FINISH']);
+
+function privateAddress(raw, own) {
+  const address = typeof raw === 'string' ? raw.trim() : '';
+  if (isIP(address) !== 4 || own.has(address)) return null;
+  const [a, b, , d] = address.split('.').map(Number);
+  const privateRange = a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+  return privateRange && d !== 0 && d !== 255 ? address : null;
+}
+
+function monitorAddress(raw, own) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  const match = /^https:\/\/(\d{1,3}(?:\.\d{1,3}){3})(?::([1-9][0-9]{0,4}))?\/?$/i.exec(text);
+  const host = match && privateAddress(match[1], own);
+  const port = match?.[2] ? Number(match[2]) : 443;
+  if (!host || port > 65535) return null;
+  return 'https://' + host + (port === 443 ? '' : ':' + port) + '/';
+}
+
+function localEndpoints() {
+  let gateway = null;
+  try {
+    const line = fs.readFileSync('/proc/net/route', 'utf8').split('\n').find((row) => /^\S+\s+00000000\s+[0-9a-f]{8}\s/i.test(row));
+    if (line) gateway = [...Buffer.from(line.split(/\s+/)[2], 'hex')].reverse().join('.');
+  } catch { /* /proc is only available on Linux */ }
+  return [gateway, ...Object.values(networkInterfaces()).flat().map((entry) => entry.address), process.env.BSG_TLS_HOST, process.env.GLASS_BIND];
+}
+
+function deviceTargets({ dataDir, printerHosts, monitorUrls, allowOwnerTargets, localAddresses }) {
+  const own = new Set(localAddresses || localEndpoints());
+  const normalize = { printer: (value) => privateAddress(value, own), monitor: (value) => monitorAddress(value, own) };
+  const readConfigured = (value, kind) => new Set(String(value || '').split(',').map(normalize[kind]).filter(Boolean));
+  const fixed = {
+    printer: readConfigured(printerHosts ?? process.env.BSG_PRINTER_HOSTS, 'printer'),
+    monitor: readConfigured(monitorUrls ?? process.env.BSG_MONITOR_URLS, 'monitor'),
+  };
+  const canManage = allowOwnerTargets ?? (process.env.BSG_ALLOW_OWNER_TARGETS === '1');
+  const filename = path.join(dataDir, 'approved-device-targets.json');
+  let records = { printer: [], monitor: [] };
+  if (canManage) {
+    try {
+      const stored = JSON.parse(fs.readFileSync(filename, 'utf8'));
+      for (const kind of Object.keys(records)) {
+        if (!Array.isArray(stored[kind]) || stored[kind].length > TARGET_LIMIT) throw new Error('Invalid device target list.');
+        records[kind] = [...new Set(stored[kind].map(normalize[kind]).filter(Boolean))];
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw new Error('The approved device target list could not be read.');
+    }
+  }
+  const approved = (kind, value) => {
+    const target = normalize[kind](value);
+    return Boolean(target && (fixed[kind].has(target) || records[kind].includes(target)));
+  };
+  const list = () => ({
+    ok: true, canManage,
+    printers: [...new Set([...fixed.printer, ...records.printer])].sort().map((address) => ({ address, managed: fixed.printer.has(address) })),
+    monitors: [...new Set([...fixed.monitor, ...records.monitor])].sort().map((url) => ({ url, managed: fixed.monitor.has(url) })),
+  });
+  function change(input, remove, inUse) {
+    const { kind, target, confirmed } = input || {};
+    if (!canManage) return { ok: false, code: 'management-off', error: 'The deployment operator manages approved devices on this instance.' };
+    if (confirmed !== true) return { ok: false, code: 'approval-required', error: 'Review and confirm this exact device address first.' };
+    const value = (kind === 'printer' || kind === 'monitor') && normalize[kind](target);
+    if (!value) {
+      return { ok: false, code: 'invalid-target', error: kind === 'monitor'
+        ? 'Enter the exact private IPv4 HTTPS origin and port of the door monitor.'
+        : 'Enter the exact private IPv4 address of a printer other than this service.' };
+    }
+    if (fixed[kind].has(value)) return remove
+      ? { ok: false, code: 'managed-target', error: 'Only the deployment operator can remove this address.' } : list();
+    const previous = records[kind];
+    if (previous.includes(value) !== remove) return list();
+    if (remove && inUse(kind, value)) return { ok: false, code: 'target-busy', error: 'Disconnect this printer or forget this monitor before removing the address.' };
+    if (!remove && previous.length >= TARGET_LIMIT) return { ok: false, code: 'target-limit', error: 'Remove an unused approved address before adding another.' };
+    const next = { ...records, [kind]: remove ? previous.filter((item) => item !== value) : [...previous, value] };
+    const temp = filename + '.' + randomBytes(12).toString('hex') + '.tmp';
+    try {
+      fs.writeFileSync(temp, JSON.stringify(next), { flag: 'wx', mode: 0o600 });
+      fs.renameSync(temp, filename);
+    } finally { fs.rmSync(temp, { force: true }); }
+    records = next;
+    return list();
+  }
+  return { approved, list, change, canManage };
+}
+
+
+const modelNames = MODELS.map(([, name]) => name.toLowerCase()).sort((a, b) => b.length - a.length);
+function fileModel(raw) {
+  const model = typeof raw === 'string' ? raw.trim().replace(/^Bambu Lab\s+/i, '').toLowerCase() : '';
+  return modelNames.find((name) => model === name || model.startsWith(name + ' ')) || '';
+}
+
+async function verifyPrintFile(file, selectedPlate, start) {
+  const ext = path.extname(file.name).toLowerCase();
+  const isProject = file.kind === 'project' && ext === '.3mf';
+  if (!(isProject || file.kind === 'gcode' && ext === '.gcode')) throw fail(415, 'Choose a .gcode or sliced .3mf file.');
+  if (isProject && (!Number.isInteger(selectedPlate) || selectedPlate < 1 || selectedPlate > 64)) {
+    throw fail(422, 'Select the actual sliced 3MF plate before sending.');
+  }
+  if (!isProject && selectedPlate !== undefined && selectedPlate !== 1) throw fail(422, 'G-code contains one plate.');
+  const limit = { maxMoves: 64 };
+  let preview;
+  let project;
+  try {
+    if (isProject) {
+      project = readProject(file.path);
+      if (!project.ok || !project.plates.some((plate) => plate.index === selectedPlate && plate.sliced)) {
+        throw fail(422, 'The selected 3MF plate has no sliced G-code.');
+      }
+      const zip = openZip(file.path);
+      try {
+        const bytes = zip.read('Metadata/plate_' + selectedPlate + '.gcode', { maxBytes: 32 * 1024 * 1024 });
+        if (bytes.includes(0)) throw fail(422, 'The selected plate does not contain readable G-code.');
+        preview = parseGcode(bytes.toString('utf8'), limit);
+      } finally { zip.close(); }
+    } else {
+      const fd = fs.openSync(file.path, 'r');
+      try {
+        const header = Buffer.alloc(4096);
+        if (header.subarray(0, fs.readSync(fd, header)).includes(0)) throw fail(422, 'The file contains binary data instead of G-code.');
+      } finally { fs.closeSync(fd); }
+      preview = await readGcodeFile(file.path, limit);
+    }
+  } catch (error) {
+    if (error.status) throw error;
+    throw fail(422, 'The print file or its selected plate could not be verified.');
+  }
+  if (!preview?.ok) throw fail(422, 'The selected file has no readable printing moves.');
+  const embedded = fileModel(preview.meta?.printer);
+  const declared = fileModel(project?.printer);
+  if (embedded && declared && embedded !== declared) throw fail(422, 'The 3MF and its selected G-code name different printer models.');
+  const model = embedded || declared;
+  if (start && !model) throw fail(422, 'This file does not identify a supported printer model. Re-slice for the selected printer or choose upload only.');
+  return { model, nozzle: Number(preview.meta?.nozzle) || Number(/(\d+(?:\.\d+)?)\s*nozzle\s*$/i.exec(project?.printer || '')?.[1]) || 0 };
+}
+
+function assertPrintTarget(printer, id, verified) {
+  const status = printer?.status;
+  if (!printer || printer.id !== id || printer.serial !== id || !printer.trusted ||
+      !status || !Number.isFinite(status.updatedAt) || Math.abs(Date.now() - status.updatedAt) > STATUS_WINDOW_MS ||
+      status.state === 'OFFLINE') {
+    throw fail(409, 'Connect to the approved printer and wait for a fresh, verified status before sending.');
+  }
+  if (!IDLE.has(status.state)) throw fail(409, 'The printer is busy or needs attention. Wait until it reports idle before sending.');
+  if (verified?.model && modelOf(printer.serial).toLowerCase() !== verified.model) {
+    throw fail(422, 'This file was sliced for a different printer model.');
+  }
+  const nozzle = Number(status.nozzleDiameter);
+  if (verified?.nozzle > 0 && nozzle > 0 && Math.abs(verified.nozzle - nozzle) > 0.001) {
+    throw fail(422, 'This file was sliced for a different nozzle diameter.');
+  }
+  return printer;
+}
 
 function vault(dataDir) {
   const filename = path.join(dataDir, 'device-key');
@@ -41,16 +205,17 @@ function vault(dataDir) {
   };
 }
 
-function createDevices({ dataDir, files, emit, printerHosts, monitorUrls }) {
-  const hosts = new Set((printerHosts || process.env.BSG_PRINTER_HOSTS || '').split(',').map((s) => s.trim()).filter((s) => isIP(s) === 4));
-  const monitors = new Set((monitorUrls || process.env.BSG_MONITOR_URLS || '').split(',').filter((s) => s.trim()).map(normalizeUrl));
+function createDevices(options) {
+  const { dataDir, files, emit } = options;
+  const targets = deviceTargets(options);
+  const monitorFetch = options.monitorFetch || fetch;
   const safeStorage = vault(dataDir);
   const history = createPrintHistory(path.join(dataDir, 'print-history.json'), { onChange: () => emit('history:changed') });
   const monitor = createDoorMonitor({
     userDataDir: dataDir, safeStorage,
     fetchImpl(url, options) {
-      if (!monitors.has(url.origin + '/')) throw fail(403, 'The door monitor is outside the configured addresses.');
-      return fetch(url, options);
+      if (url.protocol !== 'https:' || !targets.approved('monitor', url.origin + '/')) throw fail(403, 'The door monitor is outside the approved HTTPS addresses.');
+      return monitorFetch(url, { ...options, redirect: 'error' });
     },
   });
 
@@ -60,9 +225,19 @@ function createDevices({ dataDir, files, emit, printerHosts, monitorUrls }) {
   const teardown = [];
   let captureFile = null;
   const fileToken = Symbol('validated printer file');
-  registerPrinterIpc({
+  const bindPrinters = options.bindPrinters || registerPrinterIpc;
+  bindPrinters({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, (...args) => handler(null, ...args)) },
     safeStorage, history,
+    beforePrint(id, connection) {
+      let ready;
+      try { ready = assertPrintTarget(printer(id), id, sending?.verified); }
+      catch (error) { throw fail(error.status, error.message + ' The uploaded file was not started.'); }
+      if (id !== sending?.id || ready.host !== sending.host || connection.cfg?.host !== ready.host ||
+          connection.cfg?.serial !== id || !connection.cfg?.fingerprint || !connection.mqtt?.connected) {
+        throw fail(409, 'The printer connection changed during upload. The uploaded file was not started.');
+      }
+    },
     getWin: () => ({ isDestroyed: () => false, webContents: { send(channel, msg) {
       if (channel === 'printer:camera-frame' && Buffer.isBuffer(msg.jpeg)) {
         emit(channel, { ...msg, jpeg: msg.jpeg.toString('base64'), encoding: 'base64' });
@@ -79,47 +254,73 @@ function createDevices({ dataDir, files, emit, printerHosts, monitorUrls }) {
     },
   });
   const method = (name) => handlers.get(name);
-  const printer = (id) => method('printer:list')().find((item) => item.id === id && hosts.has(item.host));
+  const printer = (id) => method('printer:list')().find((item) => item.id === id && targets.approved('printer', item.host));
   const byPrinter = (name) => (id, ...args) => {
     if (!printer(id)) return { ok: false, error: 'The printer address is unavailable on this hosted instance.' };
     return method(name)(id, ...args);
+  };
+  const withMonitor = (run) => (...args) => {
+    if (!targets.approved('monitor', monitor.info().url)) return { ok: false, error: 'Connect to an approved HTTPS monitor with a certificate trusted by this instance.' };
+    return run(...args);
   };
   const printFile = async (ref) => {
     const file = await files.get(ref);
     if (file.kind !== 'gcode' && file.kind !== 'project') throw fail(415, 'Choose a G-code or 3MF file.');
     return file;
   };
-  let sending = false;
+  let sending = null;
   let capturing = false;
   let connecting = false;
+  let monitorConnecting = null;
   return {
     actions: {
+      'targets:list': targets.list,
+      'targets:save': (input) => targets.change(input, false),
+      'targets:remove': (input) => targets.change(input, true, (kind, target) => kind === 'printer'
+        ? sending?.host === target || connecting || method('printer:list')().some((item) => item.host === target && item.status?.state !== 'OFFLINE')
+        : monitorConnecting === target || monitor.info().url === target),
       'history:list': () => ({ ok: true, entries: history.list().map(({ file, ...entry }) => ({ ...entry, file: path.basename(file || '') })) }),
       'history:remove': (id) => ({ ok: history.remove(String(id || '')) }),
       'history:clear': () => { history.clear(); return { ok: true }; },
       'printer:list': method('printer:list'),
       'printer:add': (input) => {
+        if (sending || connecting) throw fail(409, 'Wait for the current printer operation before changing the target.');
         const list = method('printer:list')();
-        if (!hosts.has(String(input?.host || '').trim())) return { ok: false, errors: ['The printer address must be enabled by the deployment operator.'] };
+        if (!targets.approved('printer', input?.host)) return { ok: false, errors: [targets.canManage ? 'Approve the exact printer IP in Approved devices on Device.' : 'The deployment operator must approve this printer address.'] };
         if (list.length >= 32 && !list.some((item) => item.id === String(input?.serial || '').toUpperCase())) return { ok: false, errors: ['The printer list is full.'] };
+        if (list.some((item) => item.id === String(input?.serial || '').trim().toUpperCase())) {
+          return { ok: false, errors: ['Remove the existing printer entry before replacing its network address or code.'] };
+        }
         return method('printer:add')(input);
       },
-      'printer:remove': method('printer:remove'),
+      'printer:remove': (id) => {
+        if (sending || connecting) throw fail(409, 'Wait for the current printer operation before removing a target.');
+        return method('printer:remove')(id);
+      },
       'printer:connect': async (id) => {
-        if (connecting) throw fail(429, 'Wait for the current printer connection.');
+        if (connecting || sending) throw fail(429, 'Wait for the current printer connection or upload.');
         connecting = true;
         try { return await byPrinter('printer:connect')(id); } finally { connecting = false; }
       },
-      'printer:disconnect': method('printer:disconnect'),
+      'printer:disconnect': (id) => {
+        if (sending?.id === id) throw fail(409, 'Wait for the current upload before disconnecting.');
+        return method('printer:disconnect')(id);
+      },
       'printer:command': byPrinter('printer:command'),
       'printer:melody-play': byPrinter('printer:melody-play'),
       'printer:send': async (id, ref, options) => {
-        if (sending) throw fail(429, 'Wait for the current print upload.');
-        sending = true;
+        if (typeof options?.start !== 'boolean') throw fail(422, 'Choose upload only or explicitly choose to start the print.');
+        if (options.startupMode != null) throw fail(422, 'Startup mode is set when slicing. G-code and 3MF print with their embedded preparation.');
+        if (sending || connecting) throw fail(429, 'Wait for the current printer connection or upload.');
+        const selected = assertPrintTarget(printer(id), id);
+        sending = { id, host: selected.host, verified: null };
         try {
           const file = await printFile(ref);
+          sending.verified = await verifyPrintFile(file, options.plate, options.start);
+          const current = assertPrintTarget(printer(id), id, sending.verified);
+          if (current.host !== selected.host) throw fail(409, 'The approved printer changed. Select it again.');
           return await byPrinter('printer:send')(id, { [fileToken]: file.path }, options);
-        } finally { sending = false; }
+        } finally { sending = null; }
       },
       'printer:camera-start': byPrinter('printer:camera-start'),
       'printer:camera-stop': method('printer:camera-stop'),
@@ -142,19 +343,41 @@ function createDevices({ dataDir, files, emit, printerHosts, monitorUrls }) {
       'door:chime-set': method('door:chime-set'),
       'door:chime-preview': byPrinter('door:chime-preview'),
       'monitor:info': monitor.info,
-      'monitor:connect': (input) => {
-        let allowed = false;
-        try { allowed = monitors.has(normalizeUrl(input?.url)); } catch { /* show hosted allowlist feedback */ }
-        return allowed ? monitor.connect(input) : { ok: false, error: 'The monitor URL must be enabled by the deployment operator.' };
+      'monitor:connect': async (input) => {
+        if (!targets.approved('monitor', input?.url)) {
+          return { ok: false, error: targets.canManage
+            ? 'Approve the exact private HTTPS origin in Approved devices on Device.'
+            : 'The deployment operator must approve this private HTTPS monitor origin.' };
+        }
+        if (typeof input?.password !== 'string' || input.password.length < 8 || input.password.length > 200) {
+          return { ok: false, error: 'The monitor password must be between 8 and 200 characters.' };
+        }
+        if (monitorConnecting) throw fail(409, 'Wait for the current monitor connection.');
+        monitorConnecting = monitorAddress(input.url, new Set());
+        try {
+          const result = await monitor.connect(input);
+          return !result.ok && !result.status
+            ? { ...result, error: 'The HTTPS monitor connection or certificate could not be verified. Use its trusted certificate.' }
+            : result;
+        } finally { monitorConnecting = null; }
       },
-      'monitor:state': monitor.state,
+      'monitor:state': withMonitor(monitor.state),
       'monitor:forget': monitor.forget,
-      'monitor:set-password': monitor.setPassword,
-      'monitor:cooldown': monitor.cooldown,
-      'monitor:queue': async (ref, options) => monitor.queue((await printFile(ref)).path, options),
+      'monitor:set-password': withMonitor(monitor.setPassword),
+      'monitor:cooldown': withMonitor(monitor.cooldown),
+      'monitor:queue': withMonitor(async (ref, options) => {
+        const file = await printFile(ref);
+        const job = await verifyPrintFile(file, options?.plate, true);
+        const linked = await monitor.state();
+        if (!linked.ok) return linked;
+        if (!linked.state?.printerSerial || modelOf(linked.state.printerSerial).toLowerCase() !== job.model) {
+          throw fail(422, 'The monitor does not report a printer matching the model in this print file.');
+        }
+        return monitor.queue(file.path, options);
+      }),
     },
     close: () => teardown.forEach((fn) => fn()),
   };
 }
 
-module.exports = { createDevices };
+module.exports = { createDevices, verifyPrintFile };
