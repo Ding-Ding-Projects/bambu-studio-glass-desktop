@@ -16,7 +16,8 @@ function workspace() {
     querySelector: () => null, closest: () => null, setAttribute: noop, getAttribute: (name) => props[name],
     classList: { add: noop, toggle: noop }, addEventListener: noop, after: noop, append: noop, replaceChildren: noop,
   });
-  const document = { querySelector: el, addEventListener: noop, getElementById(id) {
+  const document = { querySelector: el, querySelectorAll: () => [{ getClientRects: () => document.modal ? [{}] : [] }],
+    addEventListener(type, listener) { this[type] = listener; }, getElementById(id) {
     if (!nodes.has(id)) nodes.set(id, el());
     return nodes.get(id);
   } };
@@ -33,7 +34,7 @@ function workspace() {
   };
   vm.runInNewContext(source('plate'), { window, document, structuredClone });
   ui.plate.setBed({ width: 330, depth: 320, model: 'H2C' });
-  return { plate: ui.plate, viewer, command: (id, key) => ui.commands(id).find((c) => c.key === key) };
+  return { plate: ui.plate, viewer, document, command: (id, key) => ui.commands(id).find((c) => c.key === key) };
 }
 const triangle = { name: 'Sample', path: 'sample.stl', positions: [0,0,0, 4,0,0, 0,4,2], indices: [0,1,2] };
 const ray = (x, y) => ({ origin: [x,y,500], dir: [0,0,-1] });
@@ -112,4 +113,64 @@ test('a locked destination and a cancelled gesture roll the drag back', () => {
   plate.setBed(256);
   assert.equal(command(1, 'group').disabled, true);
   assert.equal(plate.layout().items[0].y, 128);
+});
+
+test('hidden terms do not block shortcuts, but visible dialogs and editable controls isolate the scene', () => {
+  const { plate, document } = workspace();
+  plate.load(triangle);
+  plate.duplicate();
+  const press = (key, target) => {
+    let handled = false;
+    document.keydown({ key, ctrlKey: key === 'z', target, preventDefault() { handled = true; } });
+    return handled;
+  };
+  for (const key of ['z', 's', 'a', 'Delete']) {
+    document.modal = true;
+    assert.equal(press(key), false);
+    document.modal = false;
+    for (const selector of ['input', 'textarea', 'select', '[contenteditable]', '[role=textbox]']) {
+      assert.equal(press(key, { closest: (query) => query.split(', ').includes(selector) }), false, selector);
+    }
+    assert.equal(plate.count(), 2);
+    assert.equal(plate.snapshotProject().tool, null);
+  }
+  assert.ok(press('z'));
+  assert.equal(plate.count(), 1);
+  assert.ok(press('s'));
+  assert.equal(plate.snapshotProject().tool, 'scale');
+  assert.ok(press('a'));
+  assert.ok(press('Delete'));
+  assert.equal(plate.count(), 0);
+});
+
+test('sequential imports replace the entire grid once and undo to the prior plate identity', () => {
+  const { plate, viewer } = workspace();
+  const project = (name, count) => Array.from({ length: count }, (_, i) => ({
+    name: name + i, index: i + 1, objects: i ? [{ ...triangle, name, x: 44, y: 50, path: name + '.stl' }] : [],
+    settings: { inkGrouping: [2], bedType: 'Cool Plate' },
+  }));
+  plate.importProject(project('First', 4), 4, false);
+  plate.importProject(project('Second', 2), 2, false);
+  assert.equal(plate.plateCount(), 2);
+  assert.equal(viewer.objects.length, 1);
+  assert.equal(plate.layout().path, 'Second.stl');
+  plate.undo();
+  assert.equal(plate.plateCount(), 4);
+  assert.equal(plate.number(), 4);
+  assert.equal(plate.layout().plateSettings.name, 'First3');
+  assert.equal(plate.layout().path, 'First.stl');
+  plate.redo();
+  assert.equal(plate.layout().plateSettings.name, 'Second1');
+  plate.addPlate();
+  assert.equal(plate.layout().plateSettings.name, '');
+});
+
+test('all six side controls, rename, focus and plate settings have Cantonese wording', () => {
+  const wording = require('../ui/lib/wording.js');
+  const { words } = wording.load(require('../ui/i18n/yue-HK.json'));
+  const { command } = workspace();
+  const labels = ['delete', 'orient', 'arrange', 'lock', 'custom', 'group'].map((key) => command(1, key).label);
+  labels.push('Rename plate 36', 'Focus plate 36', 'Unlock plate 36', 'Plate name', 'Bed type', 'First layer Ink order',
+    'Print sequence', 'Spiral vase', 'Other layers · one range per line', 'Actions for plate 3', 'Fit all plates (Home)');
+  for (const label of labels) assert.ok(wording.yueOf(words, label), label);
 });

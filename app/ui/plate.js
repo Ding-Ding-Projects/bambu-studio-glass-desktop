@@ -160,13 +160,21 @@
     // A problem is shown as a toast when it first comes up, then kept quietly up to date.
     const big = state.objects.find((o, i) => boxes[i].size[0] > state.bed.width || boxes[i].size[1] > state.bed.depth);
     const bigKey = big ? `${big.id}` : '';
-    if (big) { const b = bounds(big); ui.problems.report('model-too-big', { name: big.name, x: b.size[0], y: b.size[1], bed: state.bed.width }, { toast: bigKey !== state.bigKey }); }
+    if (big) { const b = bounds(big); ui.problems.report('model-too-big', { name: big.name, x: b.size[0], y: b.size[1], bed: state.bed.width, depth: state.bed.depth }, { toast: bigKey !== state.bigKey }); }
     else ui.problems.resolve('model-too-big');
     state.bigKey = bigKey;
     const off = invalid.filter((o) => o !== big);
     const offKey = off.map((o) => o.id).join(',');
-    if (off.length) ui.problems.report('off-plate', { names: off.map((o) => o.name).join(', '), count: off.length, bed: state.bed.width }, { toast: offKey !== state.offKey && !drag });
-    else ui.problems.resolve('off-plate');
+    if (off.length) {
+      const { width, depth } = state.bed;
+      const limited = off.some((o) => {
+        const { min, max } = bounds(o);
+        return min[0] >= -.01 && min[1] >= -.01 && max[0] <= width + .01 && max[1] <= depth + .01;
+      });
+      ui.problems.report('off-plate', {
+        names: off.map((o) => o.name).join(', '), count: off.length, bed: width, depth, limited,
+      }, { toast: offKey !== state.offKey && !drag });
+    } else ui.problems.resolve('off-plate');
     if (!drag) state.offKey = offKey;
     let note = '';
     if (invalid.length) note = `${invalid.length} outside the printable area, in a reserved zone or beyond nozzle reach`;
@@ -1156,10 +1164,11 @@
 
   // ---------- Keys ----------
   document.addEventListener('keydown', (e) => {
-    if ($('ws-prepare').hidden || e.defaultPrevented) return;
+    if ($('ws-prepare').hidden || e.defaultPrevented || e.isComposing || ui.sessions?.busy?.()) return;
     const t = e.target;
-    if (t && (t.closest('input, textarea, select, [contenteditable=true]') || t.closest('dialog, .g-dialog'))) return;
-    if (document.querySelector('dialog[open], .g-dialog')) return;
+    if (t?.isContentEditable || t?.closest?.('input, textarea, select, [contenteditable], [role=textbox], [role=combobox], dialog, .g-dialog, .g-pop')) return;
+    const dialogs = document.querySelectorAll('dialog[open], .g-dialog, [aria-modal=true], .g-pop');
+    if ([...dialogs].some((node) => node.getClientRects().length > 0)) return;
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     let done = true;

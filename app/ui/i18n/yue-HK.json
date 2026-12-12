@@ -405,6 +405,48 @@
   "Placing supports": "擺緊支撐",
   "Plain text, or a regular expression": "普通文字，或者正則表達式",
   "Plate": "板",
+  "Plate actions": "打印板操作",
+  "Plate name": "打印板名稱",
+  "Locked": "已鎖定",
+  "Bed type": "打印板種類",
+  "Use project plate": "跟專案嘅打印板",
+  "Use project sequence": "跟專案嘅打印次序",
+  "By layer": "逐層印",
+  "By object": "逐件印",
+  "Use project setting": "跟專案設定",
+  "Print sequence": "打印次序",
+  "First layer Ink order": "第一層 Ink 次序",
+  "Other layers · one range per line": "其餘層數 · 每行一個範圍",
+  "Automatic": "自動",
+  "Choose each nozzle": "逐個揀噴嘴",
+  "Left nozzle": "左噴嘴",
+  "Right nozzle": "右噴嘴",
+  "Left nozzle only": "只限左噴嘴",
+  "Grouping": "分組方式",
+  "Nozzle choices apply only to this plate on a compatible machine.": "噴嘴設定只適用於支援呢個功能嘅機款，而且只會改呢塊板。",
+  "Use every slot once. Ranges must start at layer 2 or later and cannot overlap.": "每個槽只用一次。範圍要由第 2 層或之後開始，唔可以重疊。",
+  "Fit all plates (Home)": "顯示全部打印板 (Home)",
+  "Focus active plate (End)": "放大而家呢塊板 (End)",
+  "Assign an Ink slot to the selected object": "幫揀咗嘅物件指定 Ink 槽",
+  "Object Ink": "物件用嘅 Ink",
+  "The destination plate is full.": "要搬去嗰塊板已經滿咗。",
+  "No visible objects need a new orientation.": "畫面上冇物件需要調整方向。",
+  "The objects do not all fit on this plate. Make some smaller or move them to another plate.": "呢塊板放唔晒所有物件。可以縮細一啲，或者搬去另一塊板。",
+  "Check the printable area": "檢查可打印範圍",
+  "A model exceeds the height limit, enters an excluded zone or extends beyond its nozzle reach.": "模型太高、入咗禁印區，或者超出噴嘴可達範圍。",
+  "Check the nozzle assignment, move the model away from excluded areas or reduce its height.": "檢查噴嘴分配、將模型移出禁印區，或者降低模型高度。",
+  "Reading the project": "讀緊專案",
+  "This project exceeds the plate or object limit.": "專案嘅打印板或者物件數量超出上限。",
+  "This project has no shapes that Prepare can open.": "呢個專案冇可以喺準備工作區打開嘅模型。",
+  "The project could not be opened in Prepare.": "準備工作區開唔到呢個專案。",
+  "Textured PEI Plate": "紋理 PEI 板",
+  "Cool Plate": "低溫板",
+  "Engineering Plate": "工程板",
+  "High Temp Plate": "高溫板",
+  "Supertack Plate": "超黏板",
+  "Cool plate SuperTack": "超黏低溫板",
+  "Arrange all": "全部排好",
+  "3D view of the plate": "打印板 3D 視圖",
   "Plate label, plain text": "板標籤，純文字",
   "Plate type": "板種類",
   "Plates": "板",
@@ -708,6 +750,98 @@
   "or press to browse": "或者撳一下去瀏覽"
  },
  "patterns": [
+  {
+   "re": "^Rename plate (\\d+)$",
+   "yue": "幫第 $1 塊板改名"
+  },
+  {
+   "re": "^Customize plate (\\d+)$",
+   "yue": "自訂第 $1 塊板"
+  },
+  {
+   "re": "^Group Ink on plate (\\d+)$",
+   "yue": "幫第 $1 塊板嘅 Ink 分組"
+  },
+  {
+   "re": "^Group Ink on plate (\\d+) \\(requires two nozzles\\)$",
+   "yue": "幫第 $1 塊板嘅 Ink 分組（需要雙噴嘴）"
+  },
+  {
+   "re": "^Focus plate (\\d+)$",
+   "yue": "放大第 $1 塊板"
+  },
+  {
+   "re": "^Actions for plate (\\d+)$",
+   "yue": "第 $1 塊板嘅操作"
+  },
+  {
+   "re": "^Delete plate (\\d+)$",
+   "yue": "刪除第 $1 塊板"
+  },
+  {
+   "re": "^Auto orient objects on plate (\\d+)$",
+   "yue": "自動調整第 $1 塊板上物件嘅方向"
+  },
+  {
+   "re": "^Arrange plate (\\d+)$",
+   "yue": "排好第 $1 塊板"
+  },
+  {
+   "re": "^Lock plate (\\d+)$",
+   "yue": "鎖定第 $1 塊板"
+  },
+  {
+   "re": "^Unlock plate (\\d+)$",
+   "yue": "解鎖第 $1 塊板"
+  },
+  {
+   "re": "^Plate (\\d+) is locked\\. Unlock it to make changes\\.$",
+   "yue": "第 $1 塊板鎖咗。解鎖先可以改。"
+  },
+  {
+   "re": "^Plate (\\d+), (\\d+) objects?$",
+   "yue": "第 $1 塊板，$2 件物件"
+  },
+  {
+   "re": "^List each Ink slot once \\(([\\d, ]+)\\)\\. Leave empty for automatic order\\.$",
+   "yue": "逐個列出 Ink 槽（$1），每個一次。留空就會自動排序。"
+  },
+  {
+   "re": "^(\\d+) outside the printable area, in a reserved zone or beyond nozzle reach$",
+   "yue": "有 $1 件物件超出可打印範圍、入咗禁印區或者噴嘴去唔到"
+  },
+  {
+   "re": "^([\\d. ×]+) mm · (\\d+) excluded areas$",
+   "yue": "$1 毫米 · $2 個禁印區"
+  },
+  {
+   "re": "^Nozzle (\\d+) · (.+) mm$",
+   "yue": "噴嘴 $1 · $2 毫米"
+  },
+  {
+   "re": "^Opened (\\d+) objects? on (\\d+) plates? in Prepare\\.$",
+   "yue": "已經喺準備工作區打開咗 $2 塊板，共 $1 件物件。"
+  },
+  {
+   "re": "^Deleted plate (\\d+)\\.$",
+   "yue": "刪除咗第 $1 塊板。"
+  },
+  {
+   "re": "^Deleted plate (\\d+) and its (\\d+) objects?\\.$",
+   "yue": "刪除咗第 $1 塊板同上面嘅 $2 件物件。"
+  },
+  {
+   "re": "^A project holds up to (\\d+) plates\\.$",
+   "yue": "一個專案最多可以有 $1 塊板。"
+  },
+  {
+   "re": "^A plate holds up to (\\d+) objects here\\.$",
+   "yue": "每塊板最多可以有 $1 件物件。"
+  },
+  {
+   "re": "^Show plate (\\d+)$",
+   "yue": "顯示第 $1 塊板"
+  },
   {
    "re": "^Plate (\\d+)$",
    "yue": "第 $1 塊板"
