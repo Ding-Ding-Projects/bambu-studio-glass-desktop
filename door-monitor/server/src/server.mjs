@@ -331,6 +331,16 @@ const STATIC = {
   '/i18n.js': ['i18n.js', 'text/javascript; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  // The glass look: the interface kit this repository's desktop app uses, and the layer over the page.
+  '/glass.css': ['glass.css', 'text/css; charset=utf-8'],
+  '/glass.js': ['glass.js', 'text/javascript; charset=utf-8'],
+  '/kit/kit.css': ['kit/kit.css', 'text/css; charset=utf-8'],
+  '/kit/kit.js': ['kit/kit.js', 'text/javascript; charset=utf-8'],
+  '/kit/match.js': ['kit/match.js', 'text/javascript; charset=utf-8'],
+  '/kit/fonts/inter-latin-wght-normal.woff2': ['kit/fonts/inter-latin-wght-normal.woff2', 'font/woff2'],
+  '/kit/fonts/inter-latin-ext-wght-normal.woff2': ['kit/fonts/inter-latin-ext-wght-normal.woff2', 'font/woff2'],
+  '/kit/fonts/manrope-latin-wght-normal.woff2': ['kit/fonts/manrope-latin-wght-normal.woff2', 'font/woff2'],
+  '/kit/fonts/manrope-latin-ext-wght-normal.woff2': ['kit/fonts/manrope-latin-ext-wght-normal.woff2', 'font/woff2'],
 };
 
 function chimeLists() {
@@ -344,6 +354,11 @@ async function route(req, res) {
 
   if (req.method === 'GET' && STATIC[p]) {
     const [file, type] = STATIC[p];
+    // Fonts are binary and never change, so they go out as bytes and may be cached.
+    if (type === 'font/woff2') {
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff' });
+      return res.end(await readFile(path.join(PUBLIC, file)));
+    }
     return send(res, 200, await readFile(path.join(PUBLIC, file), 'utf8'), { 'content-type': type, 'cache-control': 'no-cache' });
   }
   if (req.method === 'GET' && p === '/healthz') return send(res, 200, { ok: true, version: VERSION, features: ['queue', 'history'] });

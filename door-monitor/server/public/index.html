@@ -3,25 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#1b6b52">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#090b11">
   <title>Printer Door Monitor</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/kit/kit.css">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/glass.css">
 </head>
-<body>
+<body class="bsg-anim">
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
   <a class="skip" id="skip" href="#root">Skip to content</a>
-  <header class="top">
+  <aside class="rail" data-g="rail">
     <div class="brand">
-      <img src="/icon.svg" alt="" class="logo" width="32" height="32">
+      <img src="/icon.svg" alt="" class="logo" width="36" height="36">
       <span id="app-name" class="title">Printer Door Monitor</span>
     </div>
     <nav id="nav" class="nav" hidden></nav>
+    <span class="rail-gap"></span>
     <span id="conn" class="conn" role="status" aria-live="polite"></span>
     <button id="sign-out" class="btn text" type="button" hidden></button>
-  </header>
-  <main id="root" tabindex="-1"></main>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="topbar" data-g="bar">
+      <button id="cmd" class="cmd" type="button" aria-haspopup="menu">
+        <svg class="g-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg>
+        <span id="cmd-text">Search pages and actions</span>
+        <span class="g-kbd">Ctrl+Shift+F</span>
+      </button>
+    </div>
+    <main id="root" tabindex="-1"></main>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="fx" class="fx" aria-hidden="true"></div>
+  <script src="/kit/match.js"></script>
+  <script src="/kit/kit.js"></script>
+  <script type="module" src="/glass.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

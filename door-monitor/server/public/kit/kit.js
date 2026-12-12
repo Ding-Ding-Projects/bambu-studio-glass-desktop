@@ -1,0 +1,362 @@
+// Interface kit: the house dropdown, search bar with its regex builder, right-click menu,
+// toasts, dialogs, two-key confirmation, the alarm and the celebration.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function () {
+  'use strict';
+  const Match = window.BsgMatch;
+
+  const ICONS = {
+    gear: '<circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path>',
+    search: '<circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path>',
+    plus: '<path d="M12 5v14M5 12h14"></path>',
+    folder: '<path d="M3 7h6l2 2h10v10H3z"></path>',
+    cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path>',
+    warn: '<path d="M12 4l9 16H3z"></path><path d="M12 10v5M12 17.5v.5"></path>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
+    x: '<path d="M6 6l12 12M18 6L6 18"></path>',
+    printer: '<rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M9 14h6"></path>',
+    plug: '<path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4"></path>',
+    layers: '<path d="M12 4l9 5-9 5-9-5z"></path><path d="M3 14l9 5 9-5"></path>',
+    cloud: '<path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A4.5 4.5 0 0 1 17 18z"></path>',
+    min: '<path d="M5 12h14"></path>',
+    max: '<rect x="5" y="5" width="14" height="14" rx="2"></rect>',
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path>',
+    a11y: '<circle cx="12" cy="5" r="2"></circle><path d="M4 9h16M12 9v5M8 21l4-7 4 7"></path>',
+    chev: '<path d="M6 9l6 6 6-6"></path>',
+    regex: '<path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>',
+    spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path>',
+    play: '<path d="M8 5l11 7-11 7z"></path>',
+    info: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path>',
+    history: '<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"></path><path d="M4 4v4.5h4.5M12 8v4l3 2"></path>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path>',
+    upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"></path>',
+    globe: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2a4 4 0 0 0 4-4c0-5-4-10-9-10z"></path><circle cx="8" cy="10" r="1"></circle><circle cx="12" cy="7.5" r="1"></circle><circle cx="16" cy="10" r="1"></circle>',
+    clock: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path>',
+    edit: '<path d="M4 20h4l11-11-4-4L4 16z"></path>',
+    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"></path>',
+    file: '<path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"></path>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"></path>',
+    undo: '<path d="M8 5L4 9l4 4"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path>',
+    user: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>',
+    disk: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18"></path>',
+  };
+
+  function icon(name, size = 20) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'g-ic');
+    svg.style.width = svg.style.height = `${size}px`;
+    svg.innerHTML = ICONS[name] || ICONS.info;   // fixed strings from the table above only
+    return svg;
+  }
+
+  // el('div', { class: 'x', onclick: fn, text: 'hi' }, child, ...)
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'style') Object.assign(n.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+      else if (k === 'dataset') Object.assign(n.dataset, v);
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) {
+      if (kid === undefined || kid === null || kid === false) continue;
+      n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+
+  function layer() {
+    let l = document.getElementById('g-layer');
+    if (!l) { l = el('div', { id: 'g-layer', class: 'g-layer' }); document.body.append(l); }
+    return l;
+  }
+
+  // ---------- Popovers: one at a time, closed by Escape or a click outside ----------
+  let openPop = null;
+  function closePop() { if (openPop) { const p = openPop; openPop = null; p.node.remove(); p.onClose && p.onClose(); } }
+  function showPop(node, { rect, point, width, onClose, owner }) {
+    closePop();
+    node.dataset.g = 'pop';
+    layer().append(node);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (width) node.style.width = `${Math.min(width, vw - 16)}px`;
+    const size = node.getBoundingClientRect();
+    let left, top;
+    if (rect) {
+      left = rect.left; top = rect.bottom + 4;
+      if (top + size.height > vh - 8 && rect.top - size.height - 4 > 8) top = rect.top - size.height - 4;
+    } else { left = point.x; top = point.y; }
+    node.style.left = `${Math.max(8, Math.min(left, vw - size.width - 8))}px`;
+    node.style.top = `${Math.max(8, Math.min(top, vh - size.height - 8))}px`;
+    openPop = { node, onClose, owner };
+    return closePop;
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (openPop && !openPop.node.contains(e.target) && !(openPop.owner && openPop.owner.contains(e.target))) closePop();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openPop) { e.stopPropagation(); e.preventDefault(); const o = openPop.owner; closePop(); o && o.focus(); }
+  }, true);
+  window.addEventListener('resize', closePop);
+
+  // ---------- House search bar ----------
+  function search({ label = 'Search', placeholder = 'Search', onChange } = {}) {
+    let regex = false;
+    const input = el('input', { type: 'search', 'aria-label': label, placeholder, spellcheck: 'false', autocomplete: 'off' });
+    const rx = el('button', { type: 'button', class: 'g-rx', 'aria-label': `Regex builder for ${label}`, 'aria-pressed': 'false', title: 'Regex builder' }, icon('regex', 18));
+    const error = el('div', { class: 'g-rx-error', role: 'alert', hidden: true });
+    const strip = el('div', { class: 'g-rx-strip g-swap', hidden: true },
+      el('strong', { text: 'Regex on' }), el('span', { class: 'g-kbd', text: 'ECMAScript' }), el('span', { class: 'g-kbd', text: 'i' }), el('span', { class: 'g-kbd', text: 'u' }),
+      el('span', { class: 'g-spacer' }),
+      Match.BLOCKS.map((b) => el('button', { type: 'button', title: b.token, text: b.label, onclick: () => {
+        const r = Match.insertToken(input.value, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length, b.token);
+        input.value = r.text; input.focus(); input.setSelectionRange(r.cursor, r.cursor); changed();
+      } })),
+      error);
+    const root = el('div', { class: 'g-search' },
+      el('div', { class: 'g-search-line' }, el('label', { class: 'g-search-box' }, icon('search', 18), input), rx),
+      strip);
+    function matcher() { return Match.makeMatcher(input.value, { regex }); }
+    function changed() {
+      const m = matcher();
+      root.classList.toggle('has-error', !!m.error);
+      error.hidden = !m.error;
+      error.textContent = m.error ? `This pattern is not valid: ${m.error}` : '';
+      onChange && onChange(m);
+    }
+    input.addEventListener('input', changed);
+    rx.addEventListener('click', () => {
+      regex = !regex;
+      rx.setAttribute('aria-pressed', String(regex));
+      strip.hidden = !regex;
+      changed();
+    });
+    return {
+      el: root, input, matcher, isRegex: () => regex,
+      focus: () => input.focus(),
+      clear: () => { input.value = ''; changed(); },
+    };
+  }
+
+  // ---------- A filtered list of choices (used by the dropdown and the menu) ----------
+  function choiceList({ label, items, onPick, role = 'listbox' }) {
+    const opts = el('div', { class: 'g-opts', role, 'aria-label': label });
+    const count = el('div', { class: 'g-count', 'aria-live': 'polite' });
+    let shown = [], active = -1;
+    const s = search({ label: `Filter ${label}`, placeholder: 'Filter', onChange: render });
+    function render() {
+      const m = s.matcher();
+      opts.textContent = '';
+      shown = [];
+      const real = items.filter((it) => !it.sep);
+      let lastWasSep = true;
+      for (const it of items) {
+        if (it.sep) { if (m.empty && !lastWasSep) { opts.append(el('div', { class: 'g-sep', role: 'separator' })); lastWasSep = true; } continue; }
+        if (!m.test(it.label)) continue;
+        const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : ''), role: role === 'listbox' ? 'option' : 'menuitem',
+          'aria-selected': role === 'listbox' ? String(!!it.selected) : undefined, disabled: it.disabled,
+          onclick: () => onPick(it) },
+          el('span', { text: it.label }), it.key ? el('span', { class: 'g-kbd', text: it.key }) : null);
+        opts.append(b); shown.push(b); lastWasSep = false;
+      }
+      if (!shown.length) opts.append(el('div', { class: 'g-none', text: 'Nothing matches this filter.' }));
+      count.textContent = Match.countText(shown.length, real.length);
+      active = -1;
+    }
+    function move(d) {
+      if (!shown.length) return;
+      if (active >= 0) shown[active].classList.remove('is-active');
+      active = (active + d + shown.length) % shown.length;
+      shown[active].classList.add('is-active');
+      shown[active].scrollIntoView({ block: 'nearest' });
+    }
+    const root = el('div', { class: 'g-pop' }, s.el, opts, count);
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && e.target === s.input) { e.preventDefault(); (shown[Math.max(0, active)] || { click() {} }).click(); }
+    });
+    render();
+    return { el: root, search: s, render };
+  }
+
+  // ---------- House dropdown: wraps a <select>, which keeps working for code that reads or sets it ----------
+  function labelFor(control) {
+    const own = control.getAttribute('aria-label');
+    if (own) return own;
+    const lab = control.closest('label');
+    if (lab) { const t = [...lab.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim(); if (t) return t; }
+    return 'this list';
+  }
+  function dropdown(select) {
+    if (select.dataset.gDone) return;
+    select.dataset.gDone = '1';
+    const label = labelFor(select);
+    const text = el('span');
+    const btn = el('button', { type: 'button', class: 'g-combo-btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': label },
+      text, el('span', { class: 'g-chev' }, icon('chev', 18)));
+    const wrap = el('div', { class: 'g-combo' });
+    select.before(wrap);
+    wrap.append(btn, select);
+    select.hidden = true;
+    const refresh = () => {
+      const o = select.options[select.selectedIndex];
+      text.textContent = o ? o.textContent : '';
+      btn.title = o ? o.textContent : '';   // the full choice, in case the button is too narrow for it
+      btn.disabled = select.disabled;
+    };
+    // Code elsewhere sets select.value directly, so keep the button text in step.
+    const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(select, 'value', {
+      configurable: true,
+      get() { return proto.get.call(this); },
+      set(v) { proto.set.call(this, v); refresh(); },
+    });
+    new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    select.addEventListener('change', refresh);
+    function open() {
+      const items = [...select.options].map((o) => ({ label: o.textContent, value: o.value, selected: o.selected, disabled: o.disabled }));
+      const list = choiceList({ label, items, onPick: (it) => {
+        closePop();
+        if (select.value !== it.value) { select.value = it.value; select.dispatchEvent(new Event('change', { bubbles: true })); }
+        btn.focus();
+      } });
+      const rect = btn.getBoundingClientRect();
+      btn.setAttribute('aria-expanded', 'true');
+      showPop(list.el, { rect, width: Math.max(rect.width, 280), owner: btn, onClose: () => btn.setAttribute('aria-expanded', 'false') });
+      list.search.focus();
+    }
+    btn.addEventListener('click', () => { if (btn.getAttribute('aria-expanded') === 'true') closePop(); else open(); });
+    btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+    refresh();
+  }
+  function enhance(root = document) { for (const s of root.querySelectorAll('select')) dropdown(s); }
+
+  // ---------- House right-click menu ----------
+  function menu(x, y, items, { label = 'Menu' } = {}) {
+    const list = choiceList({ label, role: 'menu', items, onPick: (it) => { closePop(); it.run && it.run(); } });
+    list.el.setAttribute('aria-label', label);
+    showPop(list.el, { point: { x, y }, width: 300 });
+    list.search.focus();
+  }
+
+  // ---------- Toasts: never block the window ----------
+  const toastListeners = [];
+  function toast(text, { tone = 'ok', error = false, ms = 5000, action } = {}) {
+    if (error) tone = 'danger';
+    let box = document.getElementById('toasts');
+    if (!box) { box = el('div', { id: 'toasts', class: 'g-toasts', 'aria-live': 'polite' }); document.body.append(box); }
+    const t = el('div', { class: `g-toast is-${tone}`, role: tone === 'danger' ? 'alert' : 'status', dataset: { g: 'toast' } },
+      el('span', {}, icon(tone === 'ok' ? 'check' : 'warn', 18)), el('span', { text }), el('span', { class: 'g-spacer' }),
+      action ? el('button', { type: 'button', class: 'g-btn is-text', text: action.label, onclick: () => { t.remove(); action.run(); } }) : null,
+      el('button', { type: 'button', class: 'g-btn is-text', text: 'Dismiss', onclick: () => t.remove() }));
+    box.append(t);
+    if (ms > 0) setTimeout(() => t.remove(), ms);
+    for (const fn of toastListeners) fn({ text, tone, at: Date.now() });
+    return t;
+  }
+
+  // ---------- Dialogs ----------
+  function dialog({ title, body, actions, dismissValue = null, alarm = false, wide = false }) {
+    return new Promise((resolve) => {
+      const prev = document.activeElement;
+      const box = el('div', { class: 'g-dialog', role: alarm ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-label': title, dataset: { g: 'dialog' } });
+      if (wide) box.style.width = 'min(760px, 100%)';
+      const scrim = el('div', { class: alarm ? 'g-alarm' : 'g-scrim', dataset: { g: 'scrim' } }, box);
+      const done = (v) => { document.removeEventListener('keydown', onKey, true); scrim.remove(); prev && prev.focus && prev.focus(); resolve(v); };
+      const onKey = (e) => {
+        if (e.key === 'Escape' && !openPop) { e.stopPropagation(); done(dismissValue); }
+        if (e.key === 'Tab') {
+          const f = [...box.querySelectorAll('button:not(:disabled), input, a[href], [tabindex]')].filter((n) => !n.hidden);
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      };
+      if (alarm) box.append(el('div', { class: 'g-alarm-ic g-halo' }, icon('warn', 34)));
+      box.append(el('h2', { text: title }));
+      const content = typeof body === 'function' ? body(done, box) : body;
+      for (const part of [].concat(content || [])) box.append(typeof part === 'string' ? el('p', { text: part }) : part);
+      const row = el('div', { class: 'g-dialog-actions' });
+      for (const a of actions || []) {
+        const b = el('button', { type: 'button', class: `g-btn is-${a.kind || 'text'}${a.danger ? ' is-danger' : ''}`, text: a.label, disabled: a.disabled, id: a.id, onclick: () => done(a.value) });
+        if (a.cta) b.dataset.g = 'cta';
+        row.append(b);
+      }
+      box.append(row);
+      document.body.append(scrim);
+      document.addEventListener('keydown', onKey, true);
+      const focus = box.querySelector('[data-autofocus]') || row.querySelector('button:not(:disabled)') || box.querySelector('button');
+      focus && focus.focus();
+    });
+  }
+
+  function confirm({ title, body, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false }) {
+    return dialog({ title, body, dismissValue: false, actions: [
+      { label: cancelLabel, value: false },
+      { label: confirmLabel, value: true, kind: 'filled', danger, cta: !danger },
+    ] });
+  }
+
+  // Destructive actions take two keys: type the word and unlock, then press the action.
+  function confirmTwoKey({ title, body, word, confirmLabel }) {
+    return dialog({ title, dismissValue: false, body: (done, box) => {
+      const input = el('input', { class: 'g-field', 'aria-label': `Type ${word} to unlock`, placeholder: word, autocomplete: 'off', spellcheck: 'false', 'data-autofocus': true });
+      const unlock = el('button', { type: 'button', class: 'g-btn is-tonal', text: 'Unlock', disabled: true });
+      const state = el('p', { class: 'g-cap', 'aria-live': 'polite', text: `First key: type ${word} and press Unlock. Second key: press ${confirmLabel}.` });
+      input.addEventListener('input', () => { unlock.disabled = input.value.trim() !== word; });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !unlock.disabled) unlock.click(); });
+      unlock.addEventListener('click', () => {
+        const go = box.querySelector('#g-second-key');
+        go.disabled = false; input.disabled = true; unlock.disabled = true;
+        state.textContent = `Unlocked. Press ${confirmLabel} to go ahead, or Cancel.`;
+        go.focus();
+      });
+      return [].concat(body || [], el('div', { class: 'g-row g-twokey' }, input, unlock), state);
+    }, actions: [
+      { label: 'Cancel', value: false },
+      { label: confirmLabel, value: true, kind: 'filled', danger: true, disabled: true, id: 'g-second-key' },
+    ] });
+  }
+
+  function alarm({ title, body, actions, wide = false }) { return dialog({ title, body, actions, alarm: true, wide, dismissValue: null }); }
+
+  // ---------- Celebration: confetti and a burst ring, only when motion is on ----------
+  function celebrate(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+    if (!document.body.classList.contains('bsg-anim') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['var(--acc)', 'var(--acc2)', 'var(--acc3)', 'var(--warn)', 'var(--text)'];
+    const box = el('div', { class: 'g-confetti', 'aria-hidden': 'true' });
+    for (let i = 0; i < 36; i++) {
+      const p = el('i');
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = `${Math.random() * 0.6}s`;
+      p.style.animationDuration = `${2.2 + Math.random() * 1.6}s`;
+      box.append(p);
+    }
+    const ring = el('div', { class: 'g-burst', 'aria-hidden': 'true' });
+    ring.style.left = `${x}px`; ring.style.top = `${y}px`;
+    document.body.append(box, ring);
+    setTimeout(() => { box.remove(); ring.remove(); }, 4200);
+  }
+
+  window.Kit = {
+    icon, el, search, dropdown, enhance, menu, toast, dialog, confirm, confirmTwoKey, alarm, celebrate,
+    closePop, showPop, choiceList, labelFor,
+    onToast: (fn) => toastListeners.push(fn),
+  };
+})();

@@ -110,8 +110,8 @@ The items above are for the small built-in engine. The full engine is the source
 The source fork sets up a separate web app, the Printer Door Monitor, from its Device page. It moves into this repository with every feature it has (see "Door chimes and the door monitor" in `docs/move-map.md`). Boards: `design/door-monitor`.
 
 - [x] Boards for the door monitor pages, the deployment assistant and the Door chime card, drawn before the build (twelve boards in `design/door-monitor`; checked by script, not yet seen in the canvas viewer)
-- [ ] The door monitor server in `door-monitor/server` with all of its features: four doors, the door log, chimes for each door and movement, cool down, the print queue, the history kept in Git, the page password, first-run setup, setup from another app, three language modes, light and dark
-- [ ] Its page in this app's glass look, with the house dropdown and the house search on every list
+- [x] The door monitor server in `door-monitor/server` with all of its features: four doors, the door log, chimes for each door and movement, cool down, the print queue, the history kept in Git, the page password, first-run setup, setup from another app, three language modes, light and dark (the source project's server and its tests; run against a stand-in printer, not a real one)
+- [x] Its page in this app's glass look, with the house dropdown and the house search on every list (the app's own kit, a regex builder on every regex search, command search, motion for door events; every screen captured in `docs/screenshots/door-monitor` and checked for overflow and cut-off parts)
 - [ ] Image built from `door-monitor/Dockerfile` and started with `door-monitor/compose.yaml`; the page answers on the network address and the health check passes
 - [ ] `host.bat` for the door monitor (menu, background, logs, stop, set password, over SSH)
 - [ ] Deployment assistant (`door-monitor/assistant`): this computer or a Docker host over SSH, Docker check, build from the carried source or pull, start, health, reach, open signed in, update, stop, remove, logs

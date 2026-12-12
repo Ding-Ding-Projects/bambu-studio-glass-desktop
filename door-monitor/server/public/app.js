@@ -33,7 +33,14 @@ function applyTheme() {
   if (prefs.theme === 'light' || prefs.theme === 'dark') document.documentElement.dataset.theme = prefs.theme;
   else delete document.documentElement.dataset.theme;
   document.documentElement.lang = getMode() === 'yue' ? 'zh-HK' : 'en';
+  // The glass kit reads the theme from body, and runs its motion only under .bsg-anim.
+  const dark = prefs.theme === 'dark' || (prefs.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  document.body.classList.toggle('bsg-anim', prefs.motion !== false);
+  document.body.classList.toggle('still', prefs.motion === false);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#090b11' : '#eef1f7';
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 function locale() { return getMode() === 'yue' ? 'zh-HK' : undefined; }
 
@@ -176,6 +183,7 @@ function fmtTime(iso, withDate = true) {
 function refreshChrome() {
   document.getElementById('app-name').textContent = t('appName');
   document.getElementById('skip').textContent = t('skip');
+  document.getElementById('cmd-text').textContent = t('cmdSearch');
   document.title = t('appName');
   signOut.replaceChildren(icon('logout'), el('span', { class: 'tl' }, t('signOut')));
   signOut.setAttribute('aria-label', t('signOut'));
@@ -271,6 +279,7 @@ function connectStream() {
     const ev = JSON.parse(e.data);
     state.events.push(ev);
     freshEvent = ev.time;
+    if (window.Glass) window.Glass.door(ev);
     renderDoors();
     renderRecent();
     renderLog();
@@ -890,6 +899,7 @@ async function loadHistory() {
   const table = document.getElementById('h-table');
   if (!table) return;
   const r = await api(`/api/history?${historyQuery({ day: history.day })}`);
+  if (!document.getElementById('history-page')) return; // the person left the tab while it loaded
   const err = document.getElementById('h-err');
   const input = document.getElementById('h-search');
   if (r.status === 400) { setError(err, t('badRegex'), [input]); return; }
@@ -928,6 +938,7 @@ function noticeQueueChange(prev, next) {
     else if (j.state === 'retrying') toast(t('toastRetrying', { name: j.name }));
     else if (j.state === 'done') toast(t('toastDone', { name: j.name }));
     else if (j.state === 'failed') toast(t('toastFailed', { name: j.name }));
+    if (window.Glass) window.Glass.job(j.state);
   }
 }
 
@@ -942,6 +953,10 @@ function settingsPage() {
     el('h3', { id: 'theme-h' }, t('theme')),
     segmented(t('theme'), [['system', t('system')], ['light', t('light')], ['dark', t('dark')]], prefs.theme || 'system', (v) => {
       prefs.theme = v; savePrefs(); applyTheme();
+    }),
+    el('h3', { id: 'motion-h' }, t('motion')),
+    switchRow('motion-on', t('animations'), prefs.motion !== false, (input) => {
+      prefs.motion = input.checked; savePrefs(); applyTheme();
     }));
 
   const p = state.settings.printer;

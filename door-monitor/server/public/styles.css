@@ -1,81 +1,46 @@
-/* Printer Door Monitor styles. Material 3 tokens, light and dark, no external assets. */
+/* Printer Door Monitor styles: the components of the page. The tokens come from the glass kit
+   (kit/kit.css) and the glass look and motion are in glass.css. No external assets. */
 
 /* @tokens */
-:root {
-  --seed: #1b6b52;
-  --primary: var(--seed);
-  --on-primary: #ffffff;
-  --primary-container: color-mix(in oklab, var(--seed) 20%, white);
-  --on-primary-container: color-mix(in oklab, var(--seed) 70%, black);
-  --secondary-container: color-mix(in oklab, var(--seed) 10%, #e8ece9);
-  --on-secondary-container: #1d2420;
-  --surface: #f7faf7;
-  --surface-dim: #dbe1dc;
-  --surface-1: #f1f5f1;
-  --surface-2: #ebf0ec;
-  --surface-3: #e4eae5;
-  --surface-4: #dde4de;
-  --on-surface: #171d1a;
-  --on-surface-variant: #414944;
-  --outline: #717973;
-  --outline-variant: #c1c9c3;
-  --open: #b3261e;
-  --on-open: #ffffff;
-  --open-container: #fadcd8;
-  --on-open-container: #410e0b;
-  --closed: var(--primary);
-  --closed-container: var(--primary-container);
-  --on-closed-container: var(--on-primary-container);
-  --warn: #8a5100;
-  --warn-container: #ffdcbd;
-  --on-warn-container: #2c1600;
-  --info-container: #d7e3ff;
-  --on-info-container: #001a41;
-  --scrim: rgba(0, 0, 0, .32);
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .12), 0 1px 3px 1px rgba(0, 0, 0, .06);
-  --shadow-2: 0 2px 6px 2px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .14);
-  --r-xs: 8px; --r-s: 12px; --r-m: 16px; --r-l: 24px; --r-xl: 28px;
+/* The page's Material 3 tokens, mapped onto the glass kit's tokens (kit/kit.css). The kit sets
+   its tokens on body for dark and for body[data-theme=light], so these follow the theme. */
+body {
+  --primary: var(--acc);
+  --on-primary: var(--on);
+  --primary-container: color-mix(in srgb, var(--acc) 22%, transparent);
+  --on-primary-container: var(--text);
+  --secondary-container: color-mix(in srgb, var(--acc) 18%, transparent);
+  --on-secondary-container: var(--text);
+  --surface: var(--ground);
+  --surface-dim: var(--ground);
+  --surface-1: var(--raised);
+  --surface-2: color-mix(in srgb, var(--text) 5%, transparent);
+  --surface-3: color-mix(in srgb, var(--text) 8%, transparent);
+  --surface-4: color-mix(in srgb, var(--text) 15%, transparent);
+  --on-surface: var(--text);
+  --on-surface-variant: var(--muted);
+  --outline-variant: var(--edge);
+  --open: var(--danger);
+  --on-open: var(--ground);
+  --open-container: color-mix(in srgb, var(--danger) 24%, transparent);
+  --on-open-container: var(--text);
+  --closed: var(--acc);
+  --closed-container: color-mix(in srgb, var(--acc) 20%, transparent);
+  --on-closed-container: var(--text);
+  --warn-container: color-mix(in srgb, var(--warn) 24%, transparent);
+  --on-warn-container: var(--text);
+  --info-container: color-mix(in srgb, var(--acc2) 20%, transparent);
+  --on-info-container: var(--text);
+  --scrim: rgba(4, 6, 12, .55);
+  --shadow-1: 0 10px 22px -14px rgba(0, 0, 0, .6);
+  --shadow-2: var(--pop-shadow);
+  --r-xs: 12px; --r-s: 14px; --r-m: 18px; --r-l: 24px; --r-xl: 28px;
   --d-short: 150ms; --d-med: 300ms; --d-long: 500ms;
   --e-std: cubic-bezier(.2, 0, 0, 1);
   --e-emph: cubic-bezier(.05, .7, .1, 1);
   --e-spring: cubic-bezier(.34, 1.4, .64, 1);
-  --font: "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans HK", "Microsoft JhengHei", system-ui, sans-serif;
+  --font: Inter, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans HK", "Microsoft JhengHei", system-ui, sans-serif;
   --mono: "Cascadia Mono", Consolas, "Roboto Mono", ui-monospace, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --primary: color-mix(in oklab, var(--seed) 42%, white);
-    --on-primary: color-mix(in oklab, var(--seed) 40%, black);
-    --primary-container: color-mix(in oklab, var(--seed) 62%, black);
-    --on-primary-container: color-mix(in oklab, var(--seed) 18%, white);
-    --secondary-container: #2c3530;
-    --on-secondary-container: #d7e1db;
-    --surface: #0f1512; --surface-dim: #0f1512;
-    --surface-1: #171d1a; --surface-2: #1b211e; --surface-3: #252b28; --surface-4: #303632;
-    --on-surface: #dee4df; --on-surface-variant: #c1c9c3; --outline: #8b938d; --outline-variant: #414944;
-    --open: #ffb4ab; --on-open: #690005; --open-container: #6b1b16; --on-open-container: #ffdad6;
-    --warn: #ffb870; --warn-container: #5a3300; --on-warn-container: #ffdcbd;
-    --info-container: #1e3257; --on-info-container: #d7e3ff;
-    --shadow-1: 0 1px 3px rgba(0, 0, 0, .5); --shadow-2: 0 4px 12px rgba(0, 0, 0, .5);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --primary: color-mix(in oklab, var(--seed) 42%, white);
-  --on-primary: color-mix(in oklab, var(--seed) 40%, black);
-  --primary-container: color-mix(in oklab, var(--seed) 62%, black);
-  --on-primary-container: color-mix(in oklab, var(--seed) 18%, white);
-  --secondary-container: #2c3530;
-  --on-secondary-container: #d7e1db;
-  --surface: #0f1512; --surface-dim: #0f1512;
-  --surface-1: #171d1a; --surface-2: #1b211e; --surface-3: #252b28; --surface-4: #303632;
-  --on-surface: #dee4df; --on-surface-variant: #c1c9c3; --outline: #8b938d; --outline-variant: #414944;
-  --open: #ffb4ab; --on-open: #690005; --open-container: #6b1b16; --on-open-container: #ffdad6;
-  --warn: #ffb870; --warn-container: #5a3300; --on-warn-container: #ffdcbd;
-  --info-container: #1e3257; --on-info-container: #d7e3ff;
-  --shadow-1: 0 1px 3px rgba(0, 0, 0, .5); --shadow-2: 0 4px 12px rgba(0, 0, 0, .5);
-  color-scheme: dark;
 }
 /* @end-tokens */
 
