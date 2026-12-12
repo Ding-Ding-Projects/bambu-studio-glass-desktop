@@ -118,7 +118,7 @@ The round button beside Print plate says where the next slice goes, and opens Wh
 
 ![Where to slice](../screenshots/prepare-where.png)
 
-Slice places lists the saved places with a search and Add a place. Each place has its name and the settings its kind needs (GitHub Actions, a Windows server on AWS, a slice service, a Windows machine over SSH, a Docker host over SSH), and Save, Test this place and Remove, which asks for the word REMOVE. A GitHub place adds Sign in to GitHub, which shows the code to type at GitHub with a copy button, and Set up the repository, which first says the repository will be public and that only sealed files go there. The bottom of the window holds how long to wait for a far slice and what to do when one fails.
+Slice places lists the saved places with a search and Add a place. Each place has its name and the settings its kind needs (GitHub Actions, a Windows server on AWS, a slice service, a Windows machine over SSH, a Docker host over SSH), and Save, Test this place and Remove, which asks for the two-key confirmation: hold to turn both keys, then slide all the way, with nothing typed. A GitHub place adds Sign in to GitHub, which shows the code to type at GitHub with a copy button, and Set up the repository, which first says the repository will be public and that only sealed files go there. The bottom of the window holds how long to wait for a far slice and what to do when one fails.
 
 ![Slice places](../screenshots/prepare-places.png)
 
