@@ -251,7 +251,7 @@ async function receiveJob(req, res, url) {
   }
   const job = {
     id, name, plate: Number.isInteger(plate) && plate > 0 ? plate : 1, remote: remoteName(id, name), md5: hash.digest('hex'), size,
-    params, meta: params.meta && typeof params.meta === 'object' ? params.meta : {}, source: params.source || 'Bambu Studio',
+    params, meta: params.meta && typeof params.meta === 'object' ? params.meta : {}, source: params.source || 'Bambu Studio Glass',
     state: 'waiting', attempts: 0, createdAt: new Date().toISOString(),
   };
   await queue.add(job);

@@ -266,3 +266,7 @@ input.input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 
   .hexport .input.date { min-width: 0; width: 100%; padding: 0 10px; }
   .hexport .btn { grid-column: 1 / -1; }
 }
+
+/* The regex builder strip already says "Regex on" on screen, so the source page's own status
+   line is kept for screen readers only. */
+.toolbar .rx-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

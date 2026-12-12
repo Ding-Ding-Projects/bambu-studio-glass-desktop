@@ -39,6 +39,8 @@ The page uses the same interface kit as the desktop app (`app/ui/kit.css`, `app/
 - The command search button gets its text in the chosen language.
 - The History tab no longer throws an error when you leave it while it is loading.
 - The queue rules say "Ink mapping".
+- The page names this app, Bambu Studio Glass, as the sender of queued jobs and as the place for the Door chime card, and says a lost password can also be set with the deployment assistant.
+- The search status line "Regular expression on" is kept for screen readers only, because the regex builder below the search field already shows "Regex on".
 - New texts for the kit's own words, in English and Cantonese.
 
 Nothing was removed. `server/test/page.test.mjs` checks that every text, every element and every server call of the source page is still there.

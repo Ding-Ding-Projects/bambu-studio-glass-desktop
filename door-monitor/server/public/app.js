@@ -782,7 +782,7 @@ function jobRow(j, i, order) {
   const mins = Number(m.minutes);
   const time = m.time || (mins > 0 ? `${Math.floor(mins / 60)}h${String(Math.round(mins % 60)).padStart(2, '0')}m` : null);
   const grams = m.filament || (Number(m.grams) > 0 ? `${Number(m.grams).toFixed(2)} g` : null);
-  const meta = [t('plateN', { n: j.plate }), time, grams, j.size ? `${Math.max(1, Math.round(j.size / 1024))} KB` : null, t('fromSource', { s: j.source || 'Bambu Studio' })].filter(Boolean).join(' · ');
+  const meta = [t('plateN', { n: j.plate }), time, grams, j.size ? `${Math.max(1, Math.round(j.size / 1024))} KB` : null, t('fromSource', { s: j.source || 'Bambu Studio Glass' })].filter(Boolean).join(' · ');
   let detail = '';
   if (j.state === 'waiting') detail = order.indexOf(j) === 0 ? t('jobNext') : t('jobPosition', { n: order.indexOf(j) + 1 });
   else if (j.state === 'retrying') detail = t('jobRetry', { n: j.attempts, t: j.nextTryAt ? fmtTime(j.nextTryAt, false) : t('soon') });
