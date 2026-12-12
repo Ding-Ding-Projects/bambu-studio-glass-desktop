@@ -84,40 +84,48 @@
       "id": "language",
       "group": "language",
       "title": "Three language modes",
-      "state": "todo",
+      "state": "part",
       "sum": "A saved choice between English, playful Hong Kong Cantonese, and both together.",
-      "site": "Not built on this website yet. Every page is in English only.",
+      "site": "Settings has English, Cantonese and both. Both keeps the English first with the Cantonese under it, also on a 320 pixel screen.",
       "rel": [
         "funny-emoji",
         "school-mode",
         "narration"
-      ]
+      ],
+      "link": "settings.html#language",
+      "wrong": "About 250 menu names, buttons, titles and messages have Cantonese wording; longer paragraphs and articles stay in English until they are translated.",
+      "checked": "Captures show home in Cantonese and in both languages at desktop, phone and 320 pixels."
     },
     {
       "id": "funny-emoji",
       "group": "language",
       "title": "Playful levels and the emoji switch",
-      "state": "todo",
+      "state": "part",
       "sum": "Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages.",
-      "site": "Not built on this website yet. Messages here have one fixed tone.",
+      "site": "Two playful levels from 1 to 5, one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices.",
       "rel": [
         "language",
         "narration",
         "notifications"
-      ]
+      ],
+      "link": "settings.html#language",
+      "wrong": "The levels change the wording of the website's messages and notices; page text is not written in five voices.",
+      "checked": "A test reads the voice table; captures show the sliders and switch."
     },
     {
       "id": "personal-vocabulary",
       "group": "language",
       "title": "Your own words file",
-      "state": "todo",
+      "state": "here",
       "sum": "A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones.",
-      "site": "Not built on this website yet.",
+      "site": "Choose a words file in Settings. It is checked in full first (256 KiB, 8 levels deep, words up to 160 characters, replacements up to 1000), kept only in this browser and used on every page, button name, tooltip, title and later message. Clear brings the website's own wording back.",
       "rel": [
         "school-mode",
         "language",
         "exports"
-      ]
+      ],
+      "link": "settings.html#words",
+      "checked": "Tests refuse every bad shape: wrong version, a word listed twice, too long, too deep, too large, broken JSON."
     },
     {
       "id": "vocabulary-drop-apply",
@@ -136,27 +144,33 @@
       "id": "school-mode",
       "group": "language",
       "title": "School mode",
-      "state": "todo",
+      "state": "part",
       "sum": "One switch, which you can rename, that keeps playful extras out of the way while it is on.",
-      "site": "Not built on this website yet.",
+      "site": "One switch, renamable, shared by every tab of this website and live. While on, Cantonese, both languages, the playful levels, your words file and every dim sum part are left out, not greyed. Turning it off asks for its PIN or password.",
       "rel": [
         "unlock-ladder",
         "dim-sum",
         "personal-vocabulary"
-      ]
+      ],
+      "link": "settings.html#school",
+      "wrong": "A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.",
+      "checked": "A capture shows Settings with it on; a test checks the parts it leaves out."
     },
     {
       "id": "narration",
       "group": "language",
       "title": "Spoken narrator",
-      "state": "todo",
+      "state": "here",
       "sum": "A voice that reads events aloud, off until you turn it on, in English, Cantonese or both.",
-      "site": "Not built on this website yet. The website makes no sound.",
+      "site": "A narrator, off until turned on, reads messages in English, Cantonese or both, one line at a time, with a voice picker per language that lists this device's voices and Choose automatically, plus speed and pitch.",
       "rel": [
         "language",
         "funny-emoji",
         "notifications"
-      ]
+      ],
+      "link": "settings.html#narrator",
+      "wrong": "With no speech on the device it says so and stays quiet.",
+      "checked": "Checked in a browser with and without voices."
     },
     {
       "id": "action-sound-effects",
@@ -175,14 +189,17 @@
       "id": "scheduled-settings",
       "group": "language",
       "title": "Settings on a schedule",
-      "state": "todo",
+      "state": "part",
       "sum": "Look and language settings that change by themselves at times you choose.",
-      "site": "Not built on this website yet. Theme and motion can already follow this device, which may itself change by time of day.",
+      "site": "Rules switch theme, accent colour, motion, glass, text size or language between two times, every day or on chosen days, between optional dates, across midnight. Your own choices are never changed.",
       "rel": [
         "language",
         "appearance-editor",
         "local-history"
-      ]
+      ],
+      "link": "settings.html#schedule",
+      "wrong": "Rules from a web service or Home Assistant need the app; the website has only rules you add here.",
+      "checked": "Tests cover past midnight, chosen days, end dates, switched-off rules and refused rules."
     },
     {
       "id": "display-name",
@@ -201,40 +218,46 @@
       "id": "adhd-modes",
       "group": "language",
       "title": "Five focus modes",
-      "state": "todo",
+      "state": "here",
       "sum": "Five separate switches made for people with ADHD: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.",
-      "site": "Not built on this website yet.",
+      "site": "Five separate switches, all off at first: Focus, Low stimulation, Time awareness, One thing at a time and Momentum. No streaks, scores or praise.",
       "rel": [
         "motion",
         "notifications",
         "school-mode"
-      ]
+      ],
+      "link": "settings.html#focus",
+      "checked": "Captures show them on and off."
     },
     {
       "id": "dim-sum",
       "group": "language",
       "title": "Dim sum surprise",
-      "state": "todo",
+      "state": "here",
       "sum": "One start in ten shows a single dim sum dish with its English and Cantonese names and its picture, then goes away by itself.",
-      "site": "Not built on this website yet.",
+      "site": "About one visit in ten, once a visit and never on a first visit, a dish shows with both names and a photo, then goes away by itself. The switch in Settings springs back on: it cannot be turned off. School mode leaves it out.",
       "rel": [
         "dim-sum-photo-source",
         "dim-sum-code-names",
         "school-mode"
-      ]
+      ],
+      "link": "settings.html#surprises",
+      "checked": "A capture shows one; the photos come from the public catalogue only."
     },
     {
       "id": "dim-sum-photo-source",
       "group": "language",
       "title": "Where dim sum pictures come from",
-      "state": "article",
+      "state": "here",
       "sum": "Dim sum pictures come from one public picture repository and are never made up or copied from anywhere else.",
-      "site": "The website ships no dim sum picture today, so there is nothing to source.",
+      "site": "Photos are fetched when the website is built, only from the public catalogue's own release files, and kept with the address they came from. A dish with no photo shows by name.",
       "rel": [
         "dim-sum",
         "dim-sum-code-names",
         "release-dim-sum-photo"
-      ]
+      ],
+      "link": "settings.html#surprises",
+      "checked": "A test refuses any photo address that is not a catalogue release file."
     },
     {
       "id": "material-design",
@@ -305,14 +328,16 @@
       "id": "clean-mess-reminder",
       "group": "look",
       "title": "Clean-up reminder",
-      "state": "todo",
+      "state": "here",
       "sum": "A friendly reminder to tidy up, shown at most once every three hours.",
-      "site": "Not built on this website yet.",
+      "site": "\"Did you clean the mess yet?\" at most every 3 hours as a small notice that never takes focus. Dismiss, remind in an hour, or turn it off; quiet hours keep it away.",
       "rel": [
         "notifications",
         "action-sound-effects",
         "motion"
-      ]
+      ],
+      "link": "settings.html#surprises",
+      "checked": "Shown on demand in a capture."
     },
     {
       "id": "update-coming-soon",

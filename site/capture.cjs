@@ -27,6 +27,7 @@ const picture = `(() => { const c = document.createElement('canvas'); c.width = 
   const f = g.createLinearGradient(0, 0, 360, 200); f.addColorStop(0, '#1fa84f'); f.addColorStop(1, '#0aa6a6'); g.fillStyle = f; g.fillRect(0, 0, 360, 200);
   g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '700 30px sans-serif'; g.fillText('Decoded in', 28, 92); g.fillText('this browser', 28, 132);
   const i = document.querySelector('#b64-in'); i.value = c.toDataURL('image/png'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+const jump = (sel) => `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'start' }); scrollBy(0, -90)`;
 const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
 // name, page, size, theme, then the steps a person would take before the capture
@@ -79,6 +80,21 @@ const SHOTS = [
   ['narrow-changes-light', 'changes.html', NARROW, 'light'],
   ['narrow-two-key-dark', 'settings.html', NARROW, 'dark', [click('[data-reset]'), click('[data-tk-key="1"]'), "document.querySelector('#twokey').scrollIntoView({ block: 'center' })"]],
   ['narrow-tools-light', 'tools.html', NARROW, 'light', [type('#b64-in', 'Small screens work too')]],
+  // language, voice and comfort settings; the sixth part is what this browser had stored before the visit
+  ['settings-language-dark', 'settings.html#language', DESK, 'dark', [jump('#language')]],
+  ['settings-both-languages-light', 'settings.html#language', DESK, 'light', [click('[data-pref=lang] [data-value=both]'), jump('#language')]],
+  ['home-cantonese-dark', 'index.html', DESK, 'dark', [], { 'bsg-site-prefs': { lang: 'yue' } }],
+  ['home-both-languages-light', 'index.html', DESK, 'light', [], { 'bsg-site-prefs': { lang: 'both' } }],
+  ['settings-school-mode-dark', 'settings.html#school', DESK, 'dark', [jump('#school')], { 'bsg-school': { on: true, name: '' } }],
+  ['settings-schedule-dark', 'settings.html#schedule', DESK, 'dark', [jump('#schedule')], { 'bsg-site-prefs': { rules: [{ id: 'r1', enabled: true, label: 'Evenings', setting: 'theme', value: 'dark', from: '19:00', to: '07:00', days: 'every' }] } }],
+  ['settings-focus-light', 'settings.html#focus', DESK, 'light', [jump('#focus')], { 'bsg-site-prefs': { focus: { time: true, momentum: true } } }],
+  ['home-dim-sum-dark', 'index.html', DESK, 'dark', ["document.querySelector('[data-dimsum-now]') ? document.querySelector('[data-dimsum-now]').click() : window.BSG_PREFS.showDimSum()"]],
+  ['features-school-mode-light', 'features.html', DESK, 'light', [], { 'bsg-school': { on: true, name: 'Class time' } }],
+  ['feature-dim-sum-school-mode-dark', 'features/dim-sum.html', DESK, 'dark', [], { 'bsg-school': { on: true, name: '' } }],
+  ['phone-settings-language-dark', 'settings.html#language', PHONE, 'dark', [click('[data-pref=lang] [data-value=both]'), jump('#language')]],
+  ['phone-home-cantonese-light', 'index.html', PHONE, 'light', [], { 'bsg-site-prefs': { lang: 'yue' } }],
+  ['narrow-settings-schedule-light', 'settings.html#schedule', NARROW, 'light', [jump('#schedule')]],
+  ['narrow-home-both-languages-dark', 'index.html', NARROW, 'dark', [], { 'bsg-site-prefs': { lang: 'both' } }],
 ];
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -94,16 +110,21 @@ app.whenReady().then(async () => {
   const report = [];
   // CAPTURE_ONLY=tools retakes only the captures whose names match, while a page is being worked on.
   const only = process.env.CAPTURE_ONLY ? new RegExp(process.env.CAPTURE_ONLY) : null;
-  for (const [name, page, size, theme, steps = []] of SHOTS.filter(([n]) => !only || only.test(n))) {
+  for (const [name, page, size, theme, steps = [], stored = {}] of SHOTS.filter(([n]) => !only || only.test(n))) {
     const win = new BrowserWindow({ width: size.w, height: size.h, useContentSize: true, frame: false, show: true, webPreferences: { sandbox: true, contextIsolation: true } });
     win.setContentSize(size.w, size.h);
     // The visitor's settings: the chosen theme, full motion. Stored before the page under test loads.
     log('capturing ' + name);
+    const errors = [];
+    win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) errors.push(String(message).slice(0, 200)); });
     await win.loadURL(origin + BASE + 'build.json');
-    await win.webContents.executeJavaScript(`localStorage.setItem('bsg-site-settings', ${JSON.stringify(JSON.stringify({ theme, motion: 'full' }))})`);
+    await win.webContents.executeJavaScript(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bsg-site-settings', ${JSON.stringify(JSON.stringify({ theme, motion: 'full' }))})`);
+    // No surprise or reminder pops up by chance in a capture; the captures that show one ask for it.
+    await win.webContents.executeJavaScript(`sessionStorage.setItem('bsg-dimsum-drawn', 'true'); localStorage.setItem('bsg-mess', JSON.stringify({ last: Date.now() }));`);
+    for (const [k, v] of Object.entries(stored)) await win.webContents.executeJavaScript(`localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))})`);
     await win.loadURL(origin + BASE + page).catch(() => {});
     await wait(2600); // entrance animations finish
-    for (const step of steps) { await win.webContents.executeJavaScript(step); await wait(1300); }
+    for (const step of steps) { await win.webContents.executeJavaScript(step).catch((err) => errors.push('step failed: ' + step.slice(0, 80) + ' ' + String(err).slice(0, 120))); await wait(1300); }
     const facts = await win.webContents.executeJavaScript(`({
       overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       width: innerWidth, height: innerHeight, theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion,
@@ -114,7 +135,7 @@ app.whenReady().then(async () => {
     const image = await win.webContents.capturePage();
     writeFileSync(join(out, name + '.png'), image.toPNG());
     if (preview) writeFileSync(join(preview, name + '.jpg'), image.resize({ width: Math.round(size.w / (size.w > 600 ? 2 : 1)) }).toJPEG(72));
-    report.push({ name, page, ...facts, bytes: image.toPNG().length });
+    report.push({ name, page, ...facts, errors, bytes: image.toPNG().length });
     win.destroy();
   }
   console.log(JSON.stringify(report, null, 1));

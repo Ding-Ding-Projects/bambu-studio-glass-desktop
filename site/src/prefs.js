@@ -1,0 +1,773 @@
+// Language, voice and comfort settings for the project website: three language modes,
+// a playful level for English and one for Cantonese, emoji beside dialog titles, your own
+// words file, School mode, the spoken narrator, settings on a schedule, five focus modes,
+// the dim sum surprise and the clean-up reminder. No dependencies; nothing is sent anywhere.
+// Everything is kept in this browser (localStorage and sessionStorage) and works per visitor.
+// Loads after site.js and uses window.BSG.
+// SPDX-License-Identifier: AGPL-3.0-only
+(() => {
+  'use strict';
+  const B = window.BSG;
+  if (!B || !window.BSG_CORE) return;
+  const { $, $$, icon, esc, toast, wireCombo } = B;
+  const root = document.documentElement;
+  const DATA = window.BSG_WORDS || { yue: {}, patterns: [], voice: {}, voicePatterns: [] };
+  const DISH = window.BSG_DIMSUM || { dishes: [] };
+  const { SET_OPTS, HM, YMD, LIMIT, checkWords, validRule, ruleOn } = window.BSG_CORE;
+  const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const KEY = { prefs: 'bsg-site-prefs', school: 'bsg-school', words: 'bsg-words', mess: 'bsg-mess', drawn: 'bsg-dimsum-drawn', momentum: 'bsg-momentum', visited: 'bsg-visited' };
+  const SHIPPED_SCHOOL = 'School mode';
+  const HOUR = 3600000;
+  const LANGS = ['en', 'yue', 'both'];
+  const DEF = {
+    lang: 'en', funEn: 5, funYue: 5, emoji: true,
+    narr: { on: false, lang: 'en', voiceEn: '', voiceYue: '', rate: 1, pitch: 1 },
+    focus: { focus: false, low: false, time: false, one: false, momentum: false },
+    mess: { on: true, quiet: false, from: '22:00', to: '07:00' },
+    rules: [],
+  };
+
+
+  // ---------------------------------------------------------------- storage
+  const get = (k, store = localStorage) => { try { return JSON.parse(store.getItem(k) || 'null'); } catch { return null; } };
+  const put = (k, v, store = localStorage) => { try { store.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const clamp = (n, lo, hi, d) => (Number.isFinite(Number(n)) ? Math.min(hi, Math.max(lo, Number(n))) : d);
+  function loadPrefs() {
+    const s = get(KEY.prefs) || {};
+    const p = {
+      lang: LANGS.includes(s.lang) ? s.lang : DEF.lang,
+      funEn: Math.round(clamp(s.funEn, 1, 5, 5)), funYue: Math.round(clamp(s.funYue, 1, 5, 5)),
+      emoji: s.emoji !== false,
+      narr: Object.assign({}, DEF.narr, s.narr || {}),
+      focus: Object.assign({}, DEF.focus, s.focus || {}),
+      mess: Object.assign({}, DEF.mess, s.mess || {}),
+      rules: Array.isArray(s.rules) ? s.rules.filter(validRule).slice(0, 50) : [],
+    };
+    p.narr.rate = clamp(p.narr.rate, 0.5, 2, 1);
+    p.narr.pitch = clamp(p.narr.pitch, 0, 2, 1);
+    if (!LANGS.includes(p.narr.lang)) p.narr.lang = 'en';
+    return p;
+  }
+  let prefs = loadPrefs();
+  const savePrefs = (patch) => { prefs = Object.assign({}, prefs, patch); put(KEY.prefs, prefs); refresh(); };
+
+  // School mode lives in its own record, shared by every tab of this website and watched live.
+  function loadSchool() {
+    const s = get(KEY.school);
+    if (s === null) return { on: false, name: '', lock: null, unreadable: false };
+    if (typeof s !== 'object' || Array.isArray(s)) return { on: false, name: '', lock: null, unreadable: true };
+    return { on: s.on === true, name: typeof s.name === 'string' ? s.name.slice(0, 40) : '', lock: s.lock && typeof s.lock === 'object' ? s.lock : null, unreadable: false };
+  }
+  let school = loadSchool();
+  const schoolName = () => school.name.trim() || SHIPPED_SCHOOL;
+  const saveSchool = (patch) => { school = Object.assign({}, school, patch, { unreadable: false }); put(KEY.school, { on: school.on, name: school.name, lock: school.lock }); refresh(); };
+
+  // ---------------------------------------------------------------- your own words file
+  // Schema 1: {"schemaVersion": 1, "entries": {"ordinary words": "your words", ...}}
+  // At most 256 KiB of UTF-8, nesting depth 8, keys up to 160 characters, values up to 1000.
+  let words = null; // { map, re } or null
+  let wordsNote = '';
+  function setWords(entries) {
+    if (!entries) { words = null; return; }
+    const lower = new Map();
+    for (const [k, v] of Object.entries(entries)) { if (!lower.has(k.toLowerCase())) lower.set(k.toLowerCase(), v); }
+    const keys = Object.keys(entries).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    words = { exact: entries, lower, re: new RegExp(`(?<![\\p{L}\\p{N}_])(?:${keys.join('|')})(?![\\p{L}\\p{N}_])`, 'giu') };
+  }
+  function loadWords() {
+    const raw = localStorage.getItem(KEY.words);
+    if (raw === null) { setWords(null); return; }
+    try { setWords(checkWords(raw)); }
+    catch { try { localStorage.removeItem(KEY.words); } catch { /* nothing to clear */ } setWords(null); wordsNote = 'corrupt'; }
+  }
+  loadWords();
+  const fitCase = (found, to) => {
+    if (found.length > 1 && found === found.toUpperCase() && found !== found.toLowerCase()) return to.toUpperCase();
+    if (found[0] && found[0] !== found[0].toLowerCase()) return to.charAt(0).toUpperCase() + to.slice(1);
+    return to;
+  };
+  const useWords = (s) => (words && !school.on ? s.replace(words.re, (m) => (Object.prototype.hasOwnProperty.call(words.exact, m) ? words.exact[m] : fitCase(m, words.lower.get(m.toLowerCase()) ?? m))) : s);
+
+  // ---------------------------------------------------------------- wording: language, playful level, words
+  const lang = () => (school.on ? 'en' : (override.lang || prefs.lang));
+  const fill = (tpl, m) => tpl.replace(/\{\$(\d)\}/g, (_, n) => yueOf(m[n] || '') || m[n] || '').replace(/\$(\d)/g, (_, n) => m[n] || '');
+  function yueOf(core) {
+    if (Object.prototype.hasOwnProperty.call(DATA.yue, core)) return DATA.yue[core];
+    for (const p of DATA.patterns || []) { const m = new RegExp(p.re).exec(core); if (m) return fill(p.yue, m); }
+    return null;
+  }
+  function voiced(core, l) {
+    if (school.on) return l === 'yue' ? null : null;
+    const lvl = (l === 'en' ? prefs.funEn : prefs.funYue) - 1;
+    const v = DATA.voice?.[core];
+    if (v && v[l]) return v[l][lvl] ?? null;
+    for (const p of DATA.voicePatterns || []) {
+      const m = new RegExp(p.re).exec(core);
+      if (m && p[l]) return fill(p[l][lvl], m);
+    }
+    return null;
+  }
+  const renamed = (s) => (school.name.trim() ? s.replace(/School mode/g, school.name.trim()).replace(/school mode/g, school.name.trim()).replace(/上學模式/g, school.name.trim()) : s);
+  // One shipped English string in, what this visitor sees out: { main, second }.
+  function word(core) {
+    const en = renamed(useWords(voiced(core, 'en') ?? core));
+    const l = lang();
+    if (l === 'en') return { main: en, second: '' };
+    const y = voiced(core, 'yue') ?? yueOf(core);
+    const yue = y == null ? null : renamed(useWords(y));
+    if (l === 'yue') return { main: yue ?? en, second: '' };
+    return { main: en, second: yue && yue !== en ? yue : '' };
+  }
+  const say = (core) => word(core).main;
+  const sayBoth = (core) => { const w = word(core); return w.second ? `${w.main} · ${w.second}` : w.main; };
+
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'KBD', 'TEXTAREA', 'NOSCRIPT', 'SAMP', 'TIME']);
+  const orig = new WeakMap();
+  const origAttr = new WeakMap();
+  const second = new WeakMap();
+  const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+  const skipped = (el) => !el || el.closest('.bi, [data-no-words], [translate="no"], code, pre, kbd, samp');
+  function textNode(t) {
+    const p = t.parentElement;
+    if (!p || SKIP.has(p.tagName) || skipped(p)) return;
+    if (!orig.has(t)) orig.set(t, t.data);
+    const o = orig.get(t);
+    const core = o.trim();
+    if (!core || !/[A-Za-z㐀-鿿]/.test(core)) return;
+    const w = word(core);
+    const lead = o.slice(0, o.indexOf(core));
+    const next = lead + w.main + o.slice(lead.length + core.length);
+    if (t.data !== next) t.data = next;
+    let s = second.get(t);
+    if (w.second && w.second !== w.main) {
+      if (!s || !s.isConnected) { s = document.createElement('span'); s.className = 'bi'; s.lang = 'zh-HK'; t.after(s); second.set(t, s); }
+      s.classList.toggle('long', core.length > 70);
+      if (s.textContent !== w.second) s.textContent = w.second;
+    } else if (s) { s.remove(); second.delete(t); }
+  }
+  function attrs(el) {
+    let o = origAttr.get(el);
+    for (const a of ATTRS) {
+      if (!el.hasAttribute(a)) continue;
+      if (!o) { o = {}; origAttr.set(el, o); }
+      if (!(a in o)) o[a] = el.getAttribute(a);
+      const core = o[a].trim();
+      if (!core) continue;
+      const w = word(core);
+      const v = w.second ? `${w.main} · ${w.second}` : w.main;
+      if (el.getAttribute(a) !== v) el.setAttribute(a, v);
+    }
+  }
+  function paint(scope) {
+    if (!scope) return;
+    if (scope.nodeType === 3) { textNode(scope); return; }
+    if (scope.nodeType !== 1 || skipped(scope)) return;
+    const tw = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const list = [];
+    while (tw.nextNode()) list.push(tw.currentNode);
+    list.forEach(textNode);
+    if (scope.matches?.('[aria-label],[title],[placeholder],[alt]')) attrs(scope);
+    $$('[aria-label],[title],[placeholder],[alt]', scope).forEach((el) => { if (!skipped(el)) attrs(el); });
+  }
+  let titleOrig = document.title;
+  function paintAll() {
+    paint(document.body);
+    document.title = titleOrig.split(' · ').map(say).join(' · ');
+    root.lang = lang() === 'yue' ? 'zh-HK' : 'en';
+    root.dataset.lang = lang();
+  }
+
+  // ---------------------------------------------------------------- live regions: narrator and new nodes
+  const live = (el) => el?.closest?.('[role="status"],[role="alert"],[aria-live]');
+  const mo = new MutationObserver((recs) => {
+    const regions = new Set();
+    for (const r of recs) {
+      for (const n of r.addedNodes) { if (n.nodeType === 1 && n.classList.contains('bi')) continue; paint(n); emojiIn(n); }
+      const reg = live(r.target.nodeType === 1 ? r.target : r.target.parentElement);
+      if (reg && [...r.addedNodes].some((n) => !(n.nodeType === 1 && n.classList.contains('bi')))) regions.add(reg);
+    }
+    mo.takeRecords();
+    for (const reg of regions) narrateRegion(reg);
+  });
+
+  // ---------------------------------------------------------------- emoji beside dialog titles
+  function emojiIn(scope) {
+    const els = scope.nodeType === 1 ? [...(scope.matches?.('[data-emoji]') ? [scope] : []), ...$$('[data-emoji]', scope)] : [];
+    for (const el of els) {
+      let e = el.querySelector(':scope > .emo');
+      if (prefs.emoji) {
+        if (!e) { e = document.createElement('span'); e.className = 'emo'; e.setAttribute('aria-hidden', 'true'); el.prepend(e); }
+        e.textContent = el.dataset.emoji;
+      } else if (e) e.remove();
+    }
+  }
+
+  // ---------------------------------------------------------------- narrator
+  const synth = window.speechSynthesis;
+  let voices = [];
+  const enVoices = () => voices.filter((v) => /^en(-|_|$)/i.test(v.lang));
+  const yueVoices = () => voices.filter((v) => /^(yue|zh-HK|zh_HK)/i.test(v.lang) || /cantonese|粵|廣東/i.test(v.name));
+  const pickVoice = (list, uri) => (uri && list.find((v) => v.voiceURI === uri)) || list.find((v) => v.default) || list[0] || null;
+  const queue = [];
+  let speaking = false;
+  const lastBy = new Map();
+  function speakNext() {
+    if (!synth || speaking || !queue.length) return;
+    const { text, l } = queue.shift();
+    const list = l === 'yue' ? yueVoices() : enVoices();
+    const v = pickVoice(list, l === 'yue' ? prefs.narr.voiceYue : prefs.narr.voiceEn);
+    if (!v && l === 'yue') { speakNext(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = l === 'yue' ? 'zh-HK' : 'en-GB';
+    u.rate = prefs.narr.rate; u.pitch = prefs.narr.pitch;
+    speaking = true;
+    u.onend = u.onerror = () => { speaking = false; speakNext(); };
+    synth.speak(u);
+  }
+  // Speaks one event, English then Cantonese when both are picked, one line at a time.
+  // A newer line of the same kind replaces one that has not started yet.
+  function narrate(en, yue, kind = 'event', urgent = false) {
+    if (!synth || !prefs.narr.on) return;
+    const now = Date.now();
+    if (!urgent && now - (lastBy.get(kind) || 0) < 2500) {
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === kind) queue.splice(i, 1);
+    }
+    lastBy.set(kind, now);
+    const l = school.on ? 'en' : prefs.narr.lang;
+    if (l !== 'yue') queue.push({ text: en, l: 'en', kind });
+    if (l !== 'en' && yue) queue.push({ text: yue, l: 'yue', kind });
+    while (queue.length > 4) queue.shift();
+    speakNext();
+  }
+  function textIn(el, l) {
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const out = [];
+    while (tw.nextNode()) {
+      const t = tw.currentNode;
+      if (t.parentElement?.closest('.bi, .emo, [aria-hidden="true"]')) continue;
+      const core = (orig.get(t) ?? t.data).trim();
+      if (!core) continue;
+      if (l === 'en') out.push(renamed(useWords(voiced(core, 'en') ?? core)));
+      else { const y = voiced(core, 'yue') ?? yueOf(core); out.push(y == null ? '' : renamed(useWords(y))); }
+    }
+    return out.filter(Boolean).join(' ');
+  }
+  function narrateRegion(reg) {
+    if (!prefs.narr.on || reg.hidden || reg.closest('[hidden]')) return;
+    const en = textIn(reg, 'en');
+    if (!en) return;
+    const yue = textIn(reg, 'yue');
+    narrate(en, yue && yue !== en ? yue : '', reg.id || reg.className || 'region', reg.getAttribute('role') === 'alert');
+  }
+
+  // ---------------------------------------------------------------- schedule
+  let override = {};
+  // Later rules in the list win when two set the same thing. Base settings are never changed.
+  function schedule() {
+    const o = {};
+    const on = [];
+    for (const r of prefs.rules) if (ruleOn(r)) { o[r.setting] = r.value; on.push(r); }
+    if (school.on) delete o.lang;
+    if (prefs.focus.low) { const m = o.motion || (get('bsg-site-settings') || {}).motion || 'device'; if (m === 'full' || m === 'device') o.motion = 'reduced'; }
+    const changed = JSON.stringify(o) !== JSON.stringify(override);
+    override = o;
+    window.BSG_OVERRIDE = Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'lang'));
+    B.reapply?.();
+    return { changed, on };
+  }
+
+  // ---------------------------------------------------------------- focus modes
+  let clockEl = null;
+  const pageStart = Date.now();
+  function focusModes() {
+    const f = prefs.focus;
+    for (const k of Object.keys(DEF.focus)) { if (f[k]) root.dataset['f' + k[0].toUpperCase() + k.slice(1)] = '1'; else delete root.dataset['f' + k[0].toUpperCase() + k.slice(1)]; }
+    // Time awareness: the time now and how long this page has been open.
+    if (f.time && !clockEl) {
+      clockEl = document.createElement('span');
+      clockEl.className = 'clock glass';
+      clockEl.setAttribute('role', 'timer');
+      clockEl.setAttribute('aria-live', 'off');
+      $('.top .grow')?.after(clockEl);
+    } else if (!f.time && clockEl) { clockEl.remove(); clockEl = null; }
+    tickClock();
+    oneThing();
+    momentum();
+  }
+  function tickClock() {
+    if (!clockEl) return;
+    const mins = Math.floor((Date.now() - pageStart) / 60000);
+    const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    clockEl.innerHTML = `${icon('clock', 's')}<span>${esc(time)}</span><span class="cap">${esc(say(mins < 1 ? 'Open under a minute' : mins === 1 ? 'Open 1 minute' : `Open ${mins} minutes`))}</span>`;
+  }
+  // One thing at a time: the parts of the page show one after another, with a bar to move on.
+  let oneAt = 0;
+  let oneBar = null;
+  function parts() { const m = $('main'); return m ? [...m.children].filter((c) => !c.matches('.head, noscript, script, .onebar, .momentum')) : []; }
+  function oneThing() {
+    const ps = parts();
+    const on = prefs.focus.one && ps.length > 1;
+    if (!on) { ps.forEach((p) => p.classList.remove('one-off')); oneBar?.remove(); oneBar = null; return; }
+    oneAt = Math.max(0, Math.min(ps.length - 1, oneAt));
+    ps.forEach((p, n) => p.classList.toggle('one-off', n !== oneAt));
+    if (!oneBar) {
+      oneBar = document.createElement('div');
+      oneBar.className = 'onebar glass';
+      oneBar.setAttribute('role', 'navigation');
+      oneBar.setAttribute('aria-label', 'Parts of this page');
+      $('main').append(oneBar);
+      oneBar.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.go === 'all') { savePrefs({ focus: Object.assign({}, prefs.focus, { one: false }) }); toast(sayBoth('Showing the whole page again')); return; }
+        oneAt += b.dataset.go === 'next' ? 1 : -1;
+        oneThing();
+        parts()[oneAt]?.scrollIntoView({ block: 'start', behavior: B.moving() ? 'smooth' : 'auto' });
+      });
+    }
+    oneBar.innerHTML = `<button type="button" class="btn text" data-go="prev"${oneAt === 0 ? ' disabled' : ''}>${icon('back', 's')}<span>Previous part</span></button>` +
+      `<span class="cap" role="status">Part ${oneAt + 1} of ${ps.length}</span>` +
+      `<button type="button" class="btn tone" data-go="next"${oneAt === ps.length - 1 ? ' disabled' : ''}>${icon('right', 's')}<span>Next part</span></button>` +
+      `<button type="button" class="btn text" data-go="all">${icon('max', 's')}<span>Show everything</span></button>`;
+  }
+  // Momentum: remembers where you were, so a later visit can pick it up in one step.
+  let momentumEl = null;
+  function momentum() {
+    momentumEl?.remove(); momentumEl = null;
+    if (!prefs.focus.momentum) return;
+    const m = get(KEY.momentum);
+    const here = location.pathname;
+    const main = $('main');
+    if (!main || !m || typeof m.url !== 'string' || typeof m.title !== 'string' || !m.url.startsWith('/') || m.url.startsWith('//')) return;
+    momentumEl = document.createElement('div');
+    momentumEl.className = 'momentum card';
+    if (m.url === here && m.y > 400) {
+      momentumEl.innerHTML = `${icon('history', 's')}<span>You were further down this page.</span><button type="button" class="btn tone">${icon('down', 's')}Jump back there</button>`;
+      $('button', momentumEl).addEventListener('click', () => { window.scrollTo({ top: m.y, behavior: B.moving() ? 'smooth' : 'auto' }); momentumEl.remove(); });
+    } else if (m.url !== here) {
+      momentumEl.innerHTML = `${icon('history', 's')}<span>Pick up where you were:</span><a class="btn tone" href="${esc(m.url)}">${icon('right', 's')}<span data-no-words>${esc(m.title.slice(0, 80))}</span></a>`;
+    } else { momentumEl = null; return; }
+    main.prepend(momentumEl);
+    paint(momentumEl);
+  }
+  let saveY = 0;
+  addEventListener('scroll', () => {
+    if (!prefs.focus.momentum) return;
+    clearTimeout(saveY);
+    saveY = setTimeout(() => put(KEY.momentum, { url: location.pathname, title: titleOrig.split(' · ')[0].slice(0, 80), y: Math.round(scrollY), at: Date.now() }), 400);
+  }, { passive: true });
+  addEventListener('pagehide', () => { if (prefs.focus.momentum) put(KEY.momentum, { url: location.pathname, title: titleOrig.split(' · ')[0].slice(0, 80), y: Math.round(scrollY), at: Date.now() }); });
+
+  // ---------------------------------------------------------------- notices: clean-up reminder and dim sum
+  const dock = (() => { const d = document.createElement('div'); d.className = 'notices'; d.setAttribute('aria-label', 'Notices'); document.body.append(d); return d; })();
+  const quiet = (now = new Date()) => {
+    if (!prefs.mess.quiet || !HM.test(prefs.mess.from) || !HM.test(prefs.mess.to)) return false;
+    const t = hm(now); const { from, to } = prefs.mess;
+    return from === to ? true : from < to ? t >= from && t < to : t >= from || t < to;
+  };
+  function notice({ cls, emoji, title, body, buttons, img }) {
+    const n = document.createElement('section');
+    n.className = `notice glass ${cls}`;
+    n.setAttribute('role', 'status');
+    n.setAttribute('aria-live', 'polite');
+    n.innerHTML = `${img || ''}<div class="nb"><strong data-emoji="${esc(emoji)}">${esc(title)}</strong>${body}<div class="row">${buttons}</div></div>`;
+    dock.append(n);
+    requestAnimationFrame(() => n.classList.add('in'));
+    return n;
+  }
+  const dismiss = (n) => { if (!n?.isConnected) return; n.classList.remove('in'); n.classList.add('out'); setTimeout(() => n.remove(), B.moving() ? 320 : 0); };
+
+  let messEl = null;
+  function messCheck(force = false) {
+    if (!prefs.mess.on || messEl?.isConnected) return;
+    const st = get(KEY.mess) || {};
+    const now = Date.now();
+    if (!force) {
+      if (!Number.isFinite(st.last)) { put(KEY.mess, { last: now }); return; }
+      if (now - st.last < 3 * HOUR || quiet()) return;
+    }
+    put(KEY.mess, { last: now });
+    messEl = notice({
+      cls: 'mess', emoji: '🧹', title: 'Did you clean the mess yet?',
+      body: '<p>Your brother\'s expectations are sky high. Even an atom growing wrong will start a war!</p>',
+      buttons: `<button type="button" class="btn tone" data-m="done">${icon('check', 's')}Dismiss</button><button type="button" class="btn text" data-m="later">${icon('clock', 's')}Remind me in an hour</button><button type="button" class="btn text" data-m="off">${icon('off', 's')}Turn it off</button>`,
+    });
+    messEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      if (b.dataset.m === 'later') put(KEY.mess, { last: Date.now() - 2 * HOUR });
+      if (b.dataset.m === 'off') { savePrefs({ mess: Object.assign({}, prefs.mess, { on: false }) }); toast(sayBoth('Clean-up reminder turned off. You can turn it back on in Settings.')); }
+      dismiss(messEl);
+    });
+  }
+
+  function showDimSum(force = false) {
+    if (school.on || (!force && (prefs.focus.low || quiet() || messEl?.isConnected || document.querySelector('.twokey:not([hidden]), dialog[open]')))) return;
+    const list = DISH.dishes || [];
+    const pool = list.length ? list : (DISH.names || []);
+    if (!pool.length) return;
+    const d = pool[Math.floor(Math.random() * pool.length)];
+    const base = root.dataset.root || '';
+    const img = d.file ? `<img src="${esc(base)}img/dimsum/${esc(d.file)}" width="96" height="96" alt="${esc(lang() === 'yue' ? d.altYue || d.zh : d.alt || d.en)}" data-no-words>` : '';
+    const n = notice({
+      cls: 'dimsum', emoji: '🥟', title: 'A dim sum surprise',
+      img,
+      body: `<p class="dish" data-no-words><b>${esc(d.en)}</b> · <span lang="zh-HK">${esc(d.zh)}</span></p>${d.file ? '<p class="cap">Photo from the public dim sum catalogue.</p>' : '<p class="cap">No picture of this dish could be fetched for this website.</p>'}`,
+      buttons: `<button type="button" class="btn text" data-close-notice>${icon('x', 's')}Close</button>`,
+    });
+    $('[data-close-notice]', n).addEventListener('click', () => dismiss(n));
+    setTimeout(() => dismiss(n), 9000);
+  }
+  function dimSumDraw() {
+    // At most once per visit (one browser tab session), a fresh one-in-ten draw.
+    if (school.on || get(KEY.drawn, sessionStorage) || /404/.test(document.title)) return;
+    put(KEY.drawn, true, sessionStorage);
+    // never on a first visit: the first visit only notes that it happened
+    if (!get(KEY.visited)) { put(KEY.visited, true); return; }
+    if (Math.random() < 0.1) setTimeout(() => showDimSum(false), 1500);
+  }
+
+  // ---------------------------------------------------------------- School mode: omit, never only disable
+  const parked = [];
+  function schoolApply() {
+    if (school.on) {
+      for (const el of $$('[data-school-hide]')) {
+        const mark = document.createComment('school');
+        el.replaceWith(mark);
+        parked.push([mark, el]);
+      }
+      for (const el of $$('[data-school-only]')) el.hidden = false;
+      if (document.body.hasAttribute('data-school-page')) {
+        const main = $('main');
+        if (main && !main.dataset.parked) {
+          main.dataset.parked = '1';
+          parked.push(['main', main.innerHTML]);
+          main.innerHTML = `<section class="card nf"><h1>This page is not here</h1><p>It is not part of this website while ${esc(schoolName())} is on.</p><a class="btn fill" href="${esc(root.dataset.root || '')}index.html">${icon('home', 's')}Home</a></section>`;
+        }
+      }
+      if (window.BSG_INDEX && !window.BSG_INDEX_ALL) { window.BSG_INDEX_ALL = window.BSG_INDEX; window.BSG_INDEX = window.BSG_INDEX.filter((r) => !r.s); }
+    } else {
+      while (parked.length) {
+        const [mark, el] = parked.pop();
+        if (mark === 'main') { const main = $('main'); main.innerHTML = el; delete main.dataset.parked; continue; }
+        if (mark.isConnected) mark.replaceWith(el);
+      }
+      for (const el of $$('[data-school-only]')) el.hidden = true;
+      if (window.BSG_INDEX_ALL) { window.BSG_INDEX = window.BSG_INDEX_ALL; delete window.BSG_INDEX_ALL; }
+    }
+    root.dataset.school = school.on ? '1' : '';
+    document.dispatchEvent(new CustomEvent('bsg:lists'));
+  }
+  async function digest(secret, salt) {
+    if (!crypto?.subtle) throw new Error('This browser cannot check a lock here.');
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), (c) => c.charCodeAt(0)), iterations: 150000 }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  }
+
+  // ---------------------------------------------------------------- refresh everything
+  let lastSchool = school.on;
+  function refresh() {
+    schedule();
+    if (school.on !== lastSchool || school.on) { schoolApply(); lastSchool = school.on; }
+    paintAll();
+    emojiIn(document.body);
+    focusModes();
+    syncSettings();
+  }
+  addEventListener('storage', (e) => {
+    if (e.key === KEY.school) { const was = school.on; school = loadSchool(); if (was !== school.on) { lastSchool = !school.on; } refresh(); }
+    if (e.key === KEY.prefs) { prefs = loadPrefs(); refresh(); }
+    if (e.key === KEY.words) { loadWords(); refresh(); }
+  });
+  setInterval(() => { const r = schedule(); if (r.changed) paintAll(); tickClock(); messCheck(); }, 30000);
+
+  // ---------------------------------------------------------------- the Settings page
+  const S = $('[data-prefs]') ? true : false;
+  const cap = (sel) => $(sel);
+  function seg(group, value) { if (!group) return; for (const b of $$('button', group)) b.setAttribute('aria-pressed', String(b.dataset.value === String(value))); }
+  function sw(el, on) { if (el) { el.setAttribute('aria-checked', String(Boolean(on))); } }
+  function comboHTML(label, opts, current) {
+    const cur = opts.find((o) => o.value === current) || opts[0];
+    return `<button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}">${icon(cur.icon || 'voice', 's')}<span>${esc(cur.label)}</span>${icon('chev')}</button>
+  <div class="pop" hidden><div class="search" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter ${esc(label.toLowerCase())} options</span><input type="search" placeholder="Filter options" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>
+  <div class="opts" role="listbox" aria-label="${esc(label)}">${opts.map((o) => `<button type="button" role="option" aria-selected="${o === cur}" data-value="${esc(o.value)}" data-label="${esc(o.label)}" data-icon="${o.icon || 'voice'}">${icon(o.icon || 'voice', 's')}<span${o.raw ? ' data-no-words' : ''}>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+  <p class="empty" hidden>No option matches.</p></div>`;
+  }
+  function mountCombo(host, label, opts, current, onPick) {
+    if (!host) return;
+    host.innerHTML = comboHTML(label, opts, current);
+    host.classList.add('combo');
+    wireCombo(host, onPick);
+    paint(host);
+  }
+
+  function voiceOpts(list) {
+    return [{ value: '', label: 'Choose automatically', icon: 'spark' }, ...list.map((v) => ({ value: v.voiceURI, label: `${v.name} (${v.lang})${v.localService === false ? ', online' : ''}`, raw: true }))];
+  }
+  function voiceStatus(l) {
+    if (!synth) return 'This browser has no speech voices, so the narrator cannot speak here.';
+    const list = l === 'yue' ? yueVoices() : enVoices();
+    const want = l === 'yue' ? prefs.narr.voiceYue : prefs.narr.voiceEn;
+    if (!voices.length) return 'Looking for the voices on this device…';
+    if (!list.length) return l === 'yue' ? 'No Cantonese voice is installed on this device, so the Cantonese half stays quiet.' : 'No English voice is installed on this device.';
+    const chosen = want && list.find((v) => v.voiceURI === want);
+    const v = pickVoice(list, want);
+    const net = v.localService === false ? ' It is an online voice and goes quiet without a connection.' : '';
+    if (want && !chosen) return `Your chosen voice is not installed on this device, so ${v.name} speaks for now. Your choice is kept.${net}`;
+    return `${v.name} (${v.lang}) will speak.${net}`;
+  }
+  function drawVoices() {
+    if (!S) return;
+    mountCombo(cap('[data-voice="en"]'), 'English voice', voiceOpts(enVoices()), prefs.narr.voiceEn, (v) => savePrefs({ narr: Object.assign({}, prefs.narr, { voiceEn: v }) }));
+    mountCombo(cap('[data-voice="yue"]'), 'Cantonese voice', voiceOpts(yueVoices()), prefs.narr.voiceYue, (v) => savePrefs({ narr: Object.assign({}, prefs.narr, { voiceYue: v }) }));
+  }
+  if (synth) {
+    const read = () => { voices = synth.getVoices(); drawVoices(); syncSettings(); };
+    read();
+    synth.addEventListener?.('voiceschanged', read);
+  }
+
+  function ruleText(r) {
+    const o = SET_OPTS[r.setting];
+    const val = o.values.find(([v]) => v === r.value)[1];
+    const days = r.days === 'every' ? 'every day' : r.days.map((d) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(', ');
+    const span = r.from === r.to ? 'all day' : `${r.from} to ${r.to}${r.to < r.from ? ' (into the next day)' : ''}`;
+    const dates = r.start || r.end ? `, ${r.start || 'any date'} to ${r.end || 'any date'}` : '';
+    return { head: r.label || `${o.label}: ${val}`, line: `${o.label} ${val}, ${days}, ${span}${dates}` };
+  }
+  function drawRules() {
+    const host = cap('[data-rules]');
+    if (!host) return;
+    const now = new Date();
+    host.innerHTML = prefs.rules.length ? prefs.rules.map((r, n) => {
+      const t = ruleText(r);
+      const on = ruleOn(r, now);
+      return `<li class="rule${on ? ' is-on' : ''}" data-id="${esc(r.id)}"><button type="button" class="switch" role="switch" aria-checked="${r.enabled !== false}" data-r="toggle" aria-label="Use this rule"><span class="thumb">${icon('check')}</span></button>
+        <div><strong data-no-words>${esc(t.head)}</strong><span class="cap">${esc(t.line)}</span>${on ? `<span class="chip ok">${icon('okcircle', 's')}In effect now</span>` : ''}</div>
+        <span class="rbtns"><button type="button" class="ibtn" data-r="up" aria-label="Move up"${n === 0 ? ' disabled' : ''}>${icon('up')}</button><button type="button" class="ibtn" data-r="down" aria-label="Move down"${n === prefs.rules.length - 1 ? ' disabled' : ''}>${icon('down')}</button><button type="button" class="ibtn" data-r="del" aria-label="Remove this rule">${icon('trash')}</button></span></li>`;
+    }).join('') : `<li class="empty cap">No rule yet. Settings stay as you set them above.</li>`;
+    paint(host);
+  }
+
+  function syncSettings() {
+    if (!S) return;
+    seg(cap('[data-pref="lang"]'), prefs.lang);
+    for (const l of ['En', 'Yue']) {
+      const r = cap(`[data-fun="${l}"]`);
+      if (r) { r.value = String(prefs['fun' + l]); const o = cap(`[data-fun-out="${l}"]`); if (o) o.textContent = String(prefs['fun' + l]); r.setAttribute('aria-valuetext', `Level ${prefs['fun' + l]} of 5`); }
+    }
+    sw(cap('[data-pref="emoji"]'), prefs.emoji);
+    // words
+    const ws = cap('[data-words-status]');
+    if (ws) {
+      ws.textContent = words ? 'Your words file is in use on every page of this website in this browser.'
+        : wordsNote === 'corrupt' ? 'The saved words could not be read, so they were cleared and the website shows its own wording.'
+        : 'No words file yet. The website shows its own wording.';
+      ws.dataset.state = words ? 'loaded' : wordsNote === 'corrupt' ? 'bad' : 'empty';
+      paint(ws);
+    }
+    const clear = cap('[data-words-clear]');
+    if (clear) clear.hidden = !words;
+    const pick = cap('[data-words-pick] span');
+    if (pick) { pick.textContent = words ? 'Replace the words file' : 'Choose a words file'; paint(pick.parentElement); }
+    // school
+    const sn = cap('[data-school-name]');
+    if (sn) { sn.textContent = schoolName(); }
+    sw(cap('[data-school-switch]'), school.on);
+    const st = cap('[data-school-state]');
+    if (st) {
+      st.textContent = school.unreadable ? 'The saved record for this mode could not be read, so it is treated as off.'
+        : school.on ? 'On. English only; the language, playful levels, your words file and every dim sum part are left out until it is turned off.'
+        : 'Off.';
+      paint(st);
+    }
+    const sf = cap('[data-school-form]');
+    if (sf && sf.dataset.mode && ((sf.dataset.mode === 'off') !== school.on)) { sf.hidden = true; delete sf.dataset.mode; }
+    // narrator
+    sw(cap('[data-pref="narr"]'), prefs.narr.on);
+    seg(cap('[data-pref="narr-lang"]'), prefs.narr.lang);
+    for (const k of ['rate', 'pitch']) {
+      const r = cap(`[data-narr="${k}"]`);
+      if (r) { r.value = String(prefs.narr[k]); const o = cap(`[data-narr-out="${k}"]`); if (o) o.textContent = prefs.narr[k].toFixed(1); }
+    }
+    for (const l of ['en', 'yue']) { const s = cap(`[data-voice-status="${l}"]`); if (s) { s.textContent = voiceStatus(l); paint(s); } }
+    // focus
+    for (const k of Object.keys(DEF.focus)) sw(cap(`[data-focus="${k}"]`), prefs.focus[k]);
+    // reminders
+    sw(cap('[data-pref="mess"]'), prefs.mess.on);
+    sw(cap('[data-pref="quiet"]'), prefs.mess.quiet);
+    const qf = cap('[data-quiet-from]'); const qt = cap('[data-quiet-to]');
+    if (qf && document.activeElement !== qf) qf.value = prefs.mess.from;
+    if (qt && document.activeElement !== qt) qt.value = prefs.mess.to;
+    const ms = cap('[data-mess-state]');
+    if (ms) {
+      const st2 = get(KEY.mess) || {};
+      ms.textContent = !prefs.mess.on ? 'Off.' : Number.isFinite(st2.last) ? `On. The next one can come after ${new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(st2.last + 3 * HOUR))}${quiet() ? ', after quiet hours' : ''}.` : 'On. The first one comes 3 hours after your first visit.';
+      paint(ms);
+    }
+    drawRules();
+    const tz = cap('[data-tz]');
+    if (tz) tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'this device';
+  }
+
+  if (S) {
+    const on = (sel, ev, fn) => { const el = cap(sel); if (el) el.addEventListener(ev, fn); return el; };
+    on('[data-pref="lang"]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (b) { savePrefs({ lang: b.dataset.value }); toast(sayBoth('Language changed')); } });
+    for (const l of ['En', 'Yue']) {
+      on(`[data-fun="${l}"]`, 'input', (e) => savePrefs({ ['fun' + l]: Number(e.target.value) }));
+      on(`[data-fun-reset="${l}"]`, 'click', () => { savePrefs({ ['fun' + l]: 5 }); toast(sayBoth('Playful level back to 5')); });
+    }
+    on('[data-pref="emoji"]', 'click', () => savePrefs({ emoji: !prefs.emoji }));
+    // words file
+    const input = cap('[data-words-file]');
+    on('[data-words-pick]', 'click', () => input?.click());
+    input?.addEventListener('change', async () => {
+      const f = input.files?.[0];
+      input.value = '';
+      if (!f) return;
+      try {
+        if (f.size > LIMIT.bytes) throw new Error('it is larger than 256 KiB');
+        const text = await f.text();
+        const entries = checkWords(text);
+        localStorage.setItem(KEY.words, JSON.stringify({ schemaVersion: 1, entries }));
+        wordsNote = '';
+        setWords(entries);
+        refresh();
+        toast(sayBoth('Your words file is in use'));
+      } catch (err) {
+        const ws = cap('[data-words-status]');
+        if (ws) { ws.textContent = `This file was not used, because ${err.message}. Nothing changed.`; ws.dataset.state = 'bad'; paint(ws); }
+      }
+    });
+    on('[data-words-clear]', 'click', () => { try { localStorage.removeItem(KEY.words); } catch { /* nothing stored */ } setWords(null); wordsNote = ''; refresh(); toast(sayBoth('Your words file was cleared. The website shows its own wording again.')); });
+    // School mode
+    const form = cap('[data-school-form]');
+    const ask = (mode) => {
+      if (!form) return;
+      form.hidden = false;
+      form.dataset.mode = mode;
+      const need = mode === 'on' && !school.lock;
+      $('[data-sf-kind]', form).hidden = !need;
+      $('[data-sf-again]', form).hidden = !need;
+      $('[data-sf-msg]', form).textContent = mode === 'on'
+        ? (need ? 'Choose a PIN or a password. You need it to turn this off again.' : 'Turns it on with the lock you set before.')
+        : 'Type the PIN or password to turn it off.';
+      $('[data-sf-go] span', form).textContent = mode === 'on' ? 'Turn on' : 'Turn off';
+      $('[data-sf-secret]', form).value = ''; $('[data-sf-secret2]', form).value = '';
+      paint(form);
+      (need || mode === 'off' ? $('[data-sf-secret]', form) : $('[data-sf-go]', form)).focus();
+    };
+    on('[data-school-switch]', 'click', () => ask(school.on ? 'off' : 'on'));
+    on('[data-sf-kind]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; seg(e.currentTarget, b.dataset.value); const i = $('[data-sf-secret]', form); i.inputMode = b.dataset.value === 'pin' ? 'numeric' : 'text'; });
+    on('[data-sf-cancel]', 'click', () => { form.hidden = true; delete form.dataset.mode; cap('[data-school-switch]')?.focus(); });
+    on('[data-sf-go]', 'click', async () => {
+      const msg = $('[data-sf-msg]', form);
+      const secret = $('[data-sf-secret]', form).value;
+      try {
+        if (form.dataset.mode === 'on') {
+          if (!school.lock) {
+            const kind = $('[data-sf-kind] [aria-pressed="true"]', form)?.dataset.value || 'pin';
+            if (kind === 'pin' && !/^\d{4,8}$/.test(secret)) throw new Error('A PIN is 4 to 8 digits.');
+            if (kind === 'password' && secret.length < 6) throw new Error('A password is at least 6 characters.');
+            if (secret !== $('[data-sf-secret2]', form).value) throw new Error('The two do not match.');
+            const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+            saveSchool({ on: true, lock: { kind, salt, hash: await digest(secret, salt) } });
+          } else saveSchool({ on: true });
+          toast(sayBoth(`${schoolName()} is on`));
+        } else {
+          if (!school.lock || (await digest(secret, school.lock.salt)) === school.lock.hash) { saveSchool({ on: false }); toast(sayBoth(`${schoolName()} is off`)); }
+          else throw new Error('That is not the PIN or password that was set.');
+        }
+        form.hidden = true; delete form.dataset.mode;
+      } catch (err) { msg.textContent = say(err.message); msg.dataset.state = 'bad'; }
+    });
+    on('[data-school-rename]', 'click', () => {
+      const v = cap('[data-school-newname]').value.trim().slice(0, 40);
+      if (!v) return;
+      saveSchool({ name: v });
+      cap('[data-school-newname]').value = '';
+      toast(sayBoth(`Renamed to ${v}`));
+    });
+    on('[data-school-unname]', 'click', () => { saveSchool({ name: '' }); toast(sayBoth('The shipped name is back')); });
+    // narrator
+    on('[data-pref="narr"]', 'click', () => { savePrefs({ narr: Object.assign({}, prefs.narr, { on: !prefs.narr.on }) }); if (prefs.narr.on) narrate('The narrator is on.', yueOf('The narrator is on.') || '', 'narr', true); else synth?.cancel(); });
+    on('[data-pref="narr-lang"]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (b) savePrefs({ narr: Object.assign({}, prefs.narr, { lang: b.dataset.value }) }); });
+    for (const k of ['rate', 'pitch']) on(`[data-narr="${k}"]`, 'input', (e) => savePrefs({ narr: Object.assign({}, prefs.narr, { [k]: clamp(e.target.value, k === 'rate' ? 0.5 : 0, 2, 1) }) }));
+    on('[data-narr-test]', 'click', () => {
+      if (!synth) { toast(sayBoth('This browser has no speech voices, so the narrator cannot speak here.')); return; }
+      const was = prefs.narr.on; prefs.narr.on = true;
+      narrate('This is how the narrator sounds.', yueOf('This is how the narrator sounds.') || '', 'test', true);
+      prefs.narr.on = was;
+    });
+    // schedule
+    const rf = cap('[data-rule-form]');
+    let rSetting = 'theme'; let rValue = 'dark';
+    const drawValue = () => mountCombo($('[data-rule-value]', rf), 'Value', SET_OPTS[rSetting].values.map(([value, label]) => ({ value, label, icon: 'tune' })), rValue, (v) => { rValue = v; });
+    if (rf) {
+      mountCombo($('[data-rule-setting]', rf), 'Setting', Object.entries(SET_OPTS).filter(([k]) => !(school.on && k === 'lang')).map(([value, o]) => ({ value, label: o.label, icon: 'tune' })), rSetting, (v) => { rSetting = v; rValue = SET_OPTS[v].values[0][0]; drawValue(); });
+      drawValue();
+      on('[data-rule-every]', 'click', (e) => { const now = e.currentTarget.getAttribute('aria-checked') !== 'true'; sw(e.currentTarget, now); $('[data-rule-days]', rf).hidden = now; });
+      on('[data-rule-days]', 'click', (e) => { const b = e.target.closest('button[data-day]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+      on('[data-rule-add]', 'click', () => {
+        const every = $('[data-rule-every]', rf).getAttribute('aria-checked') === 'true';
+        const days = every ? 'every' : $$('[data-day][aria-pressed="true"]', rf).map((b) => Number(b.dataset.day));
+        const r = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), enabled: true, label: $('[data-rule-label]', rf).value.trim().slice(0, 60), setting: rSetting, value: rValue,
+          from: $('[data-rule-from]', rf).value, to: $('[data-rule-to]', rf).value, days, start: $('[data-rule-start]', rf).value || '', end: $('[data-rule-end]', rf).value || '' };
+        const msg = $('[data-rule-msg]', rf);
+        if (!every && !days.length) { msg.textContent = say('Pick at least one day, or Every day.'); return; }
+        if (!HM.test(r.from) || !HM.test(r.to)) { msg.textContent = say('Fill in both times.'); return; }
+        if (r.start && r.end && r.end < r.start) { msg.textContent = say('The last date is before the first date.'); return; }
+        if (!validRule(r)) { msg.textContent = say('This rule cannot be used.'); return; }
+        msg.textContent = '';
+        savePrefs({ rules: [...prefs.rules, r].slice(0, 50) });
+        $('[data-rule-label]', rf).value = '';
+        toast(sayBoth('Rule added'));
+      });
+    }
+    let undoRules = null;
+    on('[data-rules]', 'click', (e) => {
+      const b = e.target.closest('[data-r]');
+      if (!b) return;
+      const id = b.closest('[data-id]').dataset.id;
+      const list = [...prefs.rules];
+      const i = list.findIndex((r) => r.id === id);
+      if (b.dataset.r === 'toggle') list[i] = Object.assign({}, list[i], { enabled: list[i].enabled === false });
+      if (b.dataset.r === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      if (b.dataset.r === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+      if (b.dataset.r === 'del') { undoRules = prefs.rules; list.splice(i, 1); const u = cap('[data-rule-undo]'); if (u) u.hidden = false; }
+      savePrefs({ rules: list });
+    });
+    on('[data-rule-undo]', 'click', (e) => { if (undoRules) savePrefs({ rules: undoRules }); undoRules = null; e.currentTarget.hidden = true; toast(sayBoth('Rule put back')); });
+    // focus modes
+    on('[data-focus-list]', 'click', (e) => { const b = e.target.closest('[data-focus]'); if (b) savePrefs({ focus: Object.assign({}, prefs.focus, { [b.dataset.focus]: !prefs.focus[b.dataset.focus] }) }); });
+    // dim sum troll switch: it slides back on, because the surprise cannot be turned off
+    on('[data-dimsum-switch]', 'click', (e) => {
+      const s = e.currentTarget;
+      s.setAttribute('aria-checked', 'false');
+      s.classList.add('spring');
+      setTimeout(() => { s.setAttribute('aria-checked', 'true'); s.classList.remove('spring'); }, B.moving() ? 650 : 0);
+      const m = cap('[data-dimsum-msg]');
+      if (m) { m.textContent = ''; setTimeout(() => { m.textContent = say('Nice try. The dim sum surprise cannot be turned off.'); }, 50); }
+    });
+    on('[data-dimsum-now]', 'click', () => showDimSum(true));
+    on('[data-mess-now]', 'click', () => messCheck(true));
+    // reminders
+    on('[data-pref="mess"]', 'click', () => savePrefs({ mess: Object.assign({}, prefs.mess, { on: !prefs.mess.on }) }));
+    on('[data-pref="quiet"]', 'click', () => savePrefs({ mess: Object.assign({}, prefs.mess, { quiet: !prefs.mess.quiet }) }));
+    for (const [sel, k] of [['[data-quiet-from]', 'from'], ['[data-quiet-to]', 'to']]) on(sel, 'change', (e) => { if (HM.test(e.target.value)) savePrefs({ mess: Object.assign({}, prefs.mess, { [k]: e.target.value }) }); });
+  }
+
+  // lists re-count after School mode takes parts away or puts them back
+  // (site.js listens for bsg:lists)
+
+  // ---------------------------------------------------------------- start
+  refresh();
+  mo.observe(document.body, { childList: true, subtree: true });
+  messCheck();
+  dimSumDraw();
+  window.BSG_PREFS = Object.freeze({
+    say, sayBoth, word, checkWords, ruleOn, narrate, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
+    state: () => ({ lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
+  });
+})();

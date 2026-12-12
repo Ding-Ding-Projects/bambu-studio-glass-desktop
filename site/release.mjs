@@ -78,13 +78,15 @@ export function verifyRelease(releases, sumsFor, repo = REPO) {
 }
 
 const SHA = /\bbuilt from ([0-9a-f]{40})\b/;
+// A dish photo is taken only from the public catalogue's own release assets.
+export const PHOTO = /\(\[photo\]\((https:\/\/github\.com\/Ding-Ding-Projects\/dim-sum-photos\/releases\/download\/catalog-v1[A-Za-z0-9._-]*\/[A-Za-z0-9._-]+\.(?:png|jpe?g|webp))\)/;
 const LINE = (body, label) => (new RegExp(`^${label}: (.+)$`, 'm').exec(String(body || '')) || [])[1] || null;
 
 /**
  * The app's releases, newest first, each with the commits it added since the release before it.
  * @param releases the list from GET /repos/{repo}/releases
  * @param commits  the list from GET /repos/{repo}/commits on main, newest first, or null
- * @returns {{tag,name,publishedAt,htmlUrl,commit,duration,codeName,changes:{sha,subject,date}[]|null}[]}
+ * @returns {{tag,name,publishedAt,htmlUrl,commit,duration,codeName,photo,changes:{sha,subject,date}[]|null}[]}
  */
 export function changelog(releases, commits, limit = 30) {
   const list = [...(Array.isArray(releases) ? releases : [])]
@@ -113,6 +115,7 @@ export function changelog(releases, commits, limit = 30) {
       commit,
       duration: LINE(r.body, 'Workflow duration'),
       codeName: (LINE(r.body, 'Code name') || '').replace(/\s*\(\[photo\].*$/, '') || null,
+      photo: (PHOTO.exec(LINE(r.body, 'Code name') || '') || [])[1] || null,
       changes,
     };
   });

@@ -1,0 +1,496 @@
+{
+ "yue": {
+  "Home": "主頁",
+  "Screens": "畫面",
+  "Roadmap": "路線圖",
+  "Features": "功能",
+  "Tools": "工具",
+  "Move map": "搬屋地圖",
+  "Docs": "說明文件",
+  "Download": "下載",
+  "Changes": "更新記錄",
+  "Settings": "設定",
+  "More": "更多",
+  "GitHub": "GitHub",
+  "Search this website": "搜尋成個網站",
+  "Skip to the page": "跳去內容",
+  "The repository on GitHub": "GitHub 上面嘅儲存庫",
+  "This website": "呢個網站",
+  "Version 0.1.0": "版本 0.1.0",
+  "Updated": "更新於",
+  "Commit": "提交",
+  "Open on GitHub": "喺 GitHub 打開",
+  "Bambu Studio Glass": "Bambu Studio Glass",
+  "A website about the app. The app itself runs on Windows; nothing here is the app.": "呢個係講個 App 嘅網站。App 本身喺 Windows 行，呢度冇嘢係 App 本身。",
+  "Pages": "頁面",
+  "Notices": "通知",
+  "Close": "關閉",
+  "Copy": "複製",
+  "Previous": "上一個",
+  "Everything": "全部",
+  "No option matches.": "冇選項啱。",
+  "Filter options": "篩選選項",
+  "Esc": "Esc",
+  "Enter": "Enter",
+  "move": "移動",
+  "open": "打開",
+  "Work in progress": "做緊",
+  "Download for Windows": "下載 Windows 版",
+  "See the screens": "睇吓啲畫面",
+  "A real capture of the app": "App 嘅真實截圖",
+  "What is in the app today": "App 今日有咩",
+  "Desktop app": "桌面 App",
+  "Door monitor": "門口監察",
+  "Deployment assistant": "部署助手",
+  "Build assistant": "建置助手",
+  "Works here": "呢度用得",
+  "Partly here": "呢度用得一部分",
+  "Article only": "淨係有文章",
+  "Not built yet": "未起好",
+  "Built:": "起好咗：",
+  "Not done:": "未做完：",
+  "Where things stand": "而家去到邊",
+  "Search features": "搜尋功能",
+  "Filter state options": "篩選狀態選項",
+  "feature boards": "功能設計板",
+  "Language and voice": "語言同聲音",
+  "Look and layout": "外觀同版面",
+  "Finding your way": "搵路",
+  "Safety and locks": "安全同鎖",
+  "Records and history": "記錄同歷史",
+  "Tools and hand-off": "工具同交接",
+  "Proof and captures": "證明同截圖",
+  "This website and links": "呢個網站同連結",
+  "Status reporting": "狀態報告",
+  "Build and install": "建置同安裝",
+  "Releases": "發佈",
+  "Repository records": "儲存庫記錄",
+  "Shared rules and other projects": "共用規則同其他項目",
+  "Three language modes": "三種語言模式",
+  "Playful levels and the emoji switch": "搞笑程度同 emoji 開關",
+  "Your own words file": "你自己嘅字詞檔",
+  "Drop a words file onto the window": "將字詞檔拖落個視窗",
+  "School mode": "上學模式",
+  "Spoken narrator": "讀出嚟嘅旁白",
+  "Action sounds": "動作聲效",
+  "Settings on a schedule": "定時設定",
+  "Renaming the app": "幫 App 改名",
+  "Five focus modes": "五個專注模式",
+  "Dim sum surprise": "點心驚喜",
+  "Where dim sum pictures come from": "點心相從邊度嚟",
+  "Clean-up reminder": "執屋提醒",
+  "Two-key confirmation": "兩條鎖匙確認",
+  "Changelog": "更新記錄",
+  "For this website only. They are kept in this browser and never sent anywhere.": "淨係俾呢個網站用。全部留喺呢個瀏覽器，唔會傳去任何地方。",
+  "Theme": "主題",
+  "Follow this device, or always light or dark.": "跟部機，或者一直淺色或者深色。",
+  "Device": "跟部機",
+  "Light": "淺色",
+  "Dark": "深色",
+  "Accent colour": "重點顏色",
+  "The colour of buttons, links and highlights.": "掣、連結同重點嘅顏色。",
+  "Green": "綠色",
+  "Violet": "紫色",
+  "Teal": "藍綠色",
+  "Red": "紅色",
+  "Motion": "動畫",
+  "Full": "全部",
+  "Reduced": "減少",
+  "Off": "關",
+  "Glass": "玻璃",
+  "Regular": "普通",
+  "Soft": "柔和",
+  "Strong": "清晰",
+  "Text size": "字體大小",
+  "Makes every text on this website larger.": "將成個網站啲字放大。",
+  "Large": "大",
+  "Larger": "再大",
+  "How see-through the panels are. Strong is the easiest to read.": "面板有幾透光。清晰最易睇。",
+  "Device follows the reduced-motion setting of this device. Reduced keeps short fades only. Off stops every animation.": "跟部機就跟返部機嘅減少動畫設定。減少淨係留短嘅淡入淡出。關就停晒所有動畫。",
+  "Search": "搜尋",
+  "Opens from any page. Every search field has a pattern builder for regular expressions.": "任何一頁都打開到。每個搜尋格都有正規表達式嘅樣式產生器。",
+  "Open search": "打開搜尋",
+  "or": "或者",
+  "Reset": "重設",
+  "Puts every setting on this page back to its default.": "將呢頁所有設定還原做預設。",
+  "Reset every setting": "重設所有設定",
+  "Keep them": "保留佢哋",
+  "Press to turn": "撳一下扭",
+  "Armed": "上咗膛",
+  "Live preview": "即時預覽",
+  "Sample": "樣板",
+  "This is how a panel looks": "面板會係咁樣",
+  "Panels, buttons and text follow your choices at once.": "面板、掣同字即刻跟你嘅選擇。",
+  "A main button": "主要掣",
+  "Changes apply at once and stay in this browser. Clearing the site data of this browser removes them.": "改咗即刻生效，留喺呢個瀏覽器。清咗呢個瀏覽器嘅網站資料就會冇咗。",
+  "Language": "語言",
+  "English": "英文",
+  "Cantonese": "廣東話",
+  "Both": "兩樣都要",
+  "Which language this website speaks. Both shows the Cantonese under the English.": "呢個網站講咩語言。兩樣都要就喺英文下面加廣東話。",
+  "Playful level, English": "搞笑程度（英文）",
+  "Playful level, Cantonese": "搞笑程度（廣東話）",
+  "From 1, plain, to 5, the most playful. Only the wording changes; every fact stays the same.": "由 1 正經到 5 最搞笑。淨係改講法，事實一樣。",
+  "Back to 5": "返去 5",
+  "Emoji in messages": "訊息加 emoji",
+  "A small emoji beside the title of notices and messages. Never inside buttons.": "通知同訊息標題旁邊加個細 emoji。掣入面一定唔加。",
+  "Your own words": "你自己嘅字詞",
+  "Choose a words file": "揀一個字詞檔",
+  "Replace the words file": "換過個字詞檔",
+  "Clear the words file": "清除字詞檔",
+  "No words file yet. The website shows its own wording.": "未有字詞檔。網站用返自己嘅講法。",
+  "Your words file is in use on every page of this website in this browser.": "你嘅字詞檔喺呢個瀏覽器嘅每一頁都用緊。",
+  "The saved words could not be read, so they were cleared and the website shows its own wording.": "儲存咗嘅字詞讀唔到，所以清咗，網站用返自己嘅講法。",
+  "Your words file is in use": "你嘅字詞檔用緊",
+  "Your words file was cleared. The website shows its own wording again.": "你嘅字詞檔清咗。網站用返自己嘅講法。",
+  "On": "開",
+  "Off.": "關咗。",
+  "Turn on": "開",
+  "Turn off": "關",
+  "Cancel": "取消",
+  "Rename": "改名",
+  "Use the shipped name": "用返原本個名",
+  "New name": "新名",
+  "PIN": "PIN 碼",
+  "Password": "密碼",
+  "Type it again": "再打一次",
+  "Choose a PIN or a password. You need it to turn this off again.": "揀個 PIN 碼或者密碼。要佢先關得返。",
+  "Type the PIN or password to turn it off.": "打 PIN 碼或者密碼嚟關。",
+  "Turns it on with the lock you set before.": "用你之前設定嘅鎖開返。",
+  "A PIN is 4 to 8 digits.": "PIN 碼係 4 至 8 個數字。",
+  "A password is at least 6 characters.": "密碼最少 6 個字元。",
+  "The two do not match.": "兩次唔一樣。",
+  "That is not the PIN or password that was set.": "唔係之前設定嗰個 PIN 碼或者密碼。",
+  "The shipped name is back": "原本個名返咗嚟",
+  "Narrator": "旁白",
+  "Reads messages aloud as they appear. Off until you turn it on.": "訊息一出就讀出嚟。你開咗先會講。",
+  "Narrator language": "旁白語言",
+  "English voice": "英文聲",
+  "Cantonese voice": "廣東話聲",
+  "Speed": "速度",
+  "Pitch": "音調",
+  "Play a test line": "試聽一句",
+  "Choose automatically": "自動揀",
+  "The narrator is on.": "旁白開咗。",
+  "This is how the narrator sounds.": "旁白嘅聲係咁樣。",
+  "This browser has no speech voices, so the narrator cannot speak here.": "呢個瀏覽器冇讀字聲，所以旁白喺度講唔到嘢。",
+  "No Cantonese voice is installed on this device, so the Cantonese half stays quiet.": "呢部機冇裝廣東話聲，所以廣東話嗰半唔出聲。",
+  "No English voice is installed on this device.": "呢部機冇裝英文聲。",
+  "Looking for the voices on this device…": "搵緊呢部機嘅聲……",
+  "On a schedule": "定時",
+  "Rules that change a setting by themselves between two times. Your own choices above are never changed; a rule only lays over them while it runs.": "喺兩個時間之間自己改設定嘅規則。你上面揀嘅嘢唔會改，規則行緊先會蓋喺上面。",
+  "Times follow this device's clock and time zone:": "時間跟呢部機嘅時鐘同時區：",
+  "Daylight saving moves with it.": "夏令時間會跟住變。",
+  "Setting": "設定",
+  "Value": "數值",
+  "From": "由",
+  "To": "到",
+  "Every day": "每日",
+  "First date (optional)": "開始日期（可以唔填）",
+  "Last date (optional)": "最後日期（可以唔填）",
+  "Name (optional)": "名（可以唔填）",
+  "Add the rule": "加規則",
+  "Put the rule back": "放返條規則",
+  "No rule yet. Settings stay as you set them above.": "未有規則。設定照你上面揀嘅。",
+  "In effect now": "而家生效緊",
+  "Move up": "移上",
+  "Move down": "移落",
+  "Remove this rule": "刪除呢條規則",
+  "Use this rule": "用呢條規則",
+  "Pick at least one day, or Every day.": "最少揀一日，或者每日。",
+  "Fill in both times.": "兩個時間都要填。",
+  "The last date is before the first date.": "最後日期早過開始日期。",
+  "This rule cannot be used.": "呢條規則用唔到。",
+  "Rule added": "加咗規則",
+  "Rule put back": "規則放返咗",
+  "Schedules from a web service or Home Assistant are not on this website; they need the app.": "由網上服務或者 Home Assistant 嚟嘅定時唔喺呢個網站度，要用 App。",
+  "Focus modes": "專注模式",
+  "Five separate switches. None of them hides anything for good, and none keeps a score.": "五個獨立開關。冇一個會永久收埋嘢，亦唔會計分。",
+  "Focus": "專注",
+  "Dims the side menu and every card you are not pointing at.": "將側邊選單同你唔係指住嘅卡調暗。",
+  "Low stimulation": "低刺激",
+  "Calmer colours, no moving shapes, and no surprises.": "顏色柔和啲、冇郁動嘅形狀、冇驚喜。",
+  "Time awareness": "時間感",
+  "Shows the time and how long this page has been open.": "顯示時間同呢頁開咗幾耐。",
+  "One thing at a time": "一次一樣嘢",
+  "Shows one part of the page at a time, with a button to move on.": "一次淨係顯示一部分，有掣去下一部分。",
+  "Momentum": "衝勁",
+  "Offers to take you back to where you were last time.": "幫你返去上次去到嘅位。",
+  "Dim sum and reminders": "點心同提醒",
+  "Dim sum surprise, about one visit in ten": "點心驚喜，大約十次有一次",
+  "A dish with its English and Cantonese names and a photo from the public dim sum catalogue. It goes away by itself.": "一碟點心，有英文同廣東話名同公開點心目錄嘅相。會自己消失。",
+  "Nice try. The dim sum surprise cannot be turned off.": "諗住熄？點心驚喜係熄唔到㗎。",
+  "Show one now": "而家出一碟",
+  "Clean-up reminder, at most every 3 hours": "執屋提醒，最多三個鐘一次",
+  "Quiet hours": "安靜時間",
+  "No reminder or surprise between these times.": "呢段時間唔會有提醒或者驚喜。",
+  "Show it now": "而家顯示",
+  "Did you clean the mess yet?": "你執咗啲垃圾未呀？",
+  "Your brother's expectations are sky high. Even an atom growing wrong will start a war!": "你阿哥嘅要求高到上天。一粒原子生錯位都會打大交！",
+  "Dismiss": "知道",
+  "Remind me in an hour": "一個鐘之後再提我",
+  "Turn it off": "熄咗佢",
+  "Clean-up reminder turned off. You can turn it back on in Settings.": "執屋提醒熄咗。可以喺設定開返。",
+  "A dim sum surprise": "點心驚喜",
+  "Photo from the public dim sum catalogue.": "相嚟自公開點心目錄。",
+  "No picture of this dish could be fetched for this website.": "呢碟點心嘅相拎唔到嚟呢個網站。",
+  "Parts of this page": "呢頁嘅部分",
+  "Previous part": "上一部分",
+  "Next part": "下一部分",
+  "Show everything": "全部顯示",
+  "Showing the whole page again": "再顯示返成頁",
+  "You were further down this page.": "你之前睇到呢頁下面啲。",
+  "Jump back there": "跳返去",
+  "Pick up where you were:": "由上次嘅位繼續：",
+  "Open under a minute": "開咗唔夠一分鐘",
+  "Open 1 minute": "開咗 1 分鐘",
+  "This page is not here": "呢頁唔喺度",
+  "Language changed": "轉咗語言",
+  "Playful level back to 5": "搞笑程度返去 5",
+  "School mode is not a security lock: clearing this browser's site data turns it off.": "上學模式唔係保安鎖：清咗呢個瀏覽器嘅網站資料就會關咗。",
+  "Keeps English only and leaves out Cantonese, the playful levels, your words file and every dim sum part until it is turned off with its PIN or password.": "淨係留英文，收埋廣東話、搞笑程度、你嘅字詞檔同所有點心嘢，直至用 PIN 碼或者密碼關返。",
+  "Rename it": "幫佢改名",
+  "Words file": "字詞檔",
+  "A JSON file shaped like {\"schemaVersion\": 1, \"entries\": {\"ordinary words\": \"your words\"}}, at most 256 KiB. It stays in this browser and is never sent anywhere.": "一個 JSON 檔，格式係 {\"schemaVersion\": 1, \"entries\": {\"普通字詞\": \"你嘅字詞\"}}，最多 256 KiB。留喺呢個瀏覽器，唔會傳去任何地方。"
+ },
+ "patterns": [
+  {
+   "re": "^(\\d+) of (\\d+) (.+) shown$",
+   "yue": "顯示緊 $2 個入面 $1 個{$3}"
+  },
+  {
+   "re": "^(\\d+) of (\\d+) work here$",
+   "yue": "$2 個入面 $1 個呢度用得"
+  },
+  {
+   "re": "^(\\d+) of (\\d+) work on this website$",
+   "yue": "$2 個入面 $1 個喺呢個網站用得"
+  },
+  {
+   "re": "^(\\d+) of (\\d+) built$",
+   "yue": "$2 個入面起好咗 $1 個"
+  },
+  {
+   "re": "^(\\d+) captures$",
+   "yue": "$1 張截圖"
+  },
+  {
+   "re": "^(\\d+) stages$",
+   "yue": "$1 個階段"
+  },
+  {
+   "re": "^(\\d+) articles$",
+   "yue": "$1 篇文章"
+  },
+  {
+   "re": "^(\\d+) features$",
+   "yue": "$1 個功能"
+  },
+  {
+   "re": "^Open (\\d+) minutes$",
+   "yue": "開咗 $1 分鐘"
+  },
+  {
+   "re": "^Part (\\d+) of (\\d+)$",
+   "yue": "第 $1 部分，共 $2 部分"
+  },
+  {
+   "re": "^(.+) is on$",
+   "yue": "$1開咗"
+  },
+  {
+   "re": "^(.+) is off$",
+   "yue": "$1關咗"
+  },
+  {
+   "re": "^Renamed to (.+)$",
+   "yue": "改咗名做 $1"
+  },
+  {
+   "re": "^Release (v[\\w.-]+) checked$",
+   "yue": "檢查咗 $1 發佈"
+  },
+  {
+   "re": "^Stage (\\d+) of (\\d+)$",
+   "yue": "第 $1 階段，共 $2 個"
+  },
+  {
+   "re": "^(.+) · Bambu Studio Glass$",
+   "yue": "{$1} · Bambu Studio Glass"
+  },
+  {
+   "re": "^This file was not used, because (.+)\\. Nothing changed\\.$",
+   "yue": "呢個檔冇用到，因為佢唔合格。乜都冇改。"
+  },
+  {
+   "re": "^(.+) \\((.+)\\) will speak\\.(.*)$",
+   "yue": "會由 $1（$2）講。"
+  }
+ ],
+ "voice": {
+  "Language changed": {
+   "en": [
+    "Language changed.",
+    "Language changed.",
+    "Language changed!",
+    "Language switched, nice one!",
+    "Language switched, wah, fancy!"
+   ],
+   "yue": [
+    "語言已更改。",
+    "轉咗語言。",
+    "轉咗語言喇！",
+    "轉咗語言，好嘢！",
+    "轉咗語言，嘩，好型！"
+   ]
+  },
+  "Rule added": {
+   "en": [
+    "Rule added.",
+    "Rule added.",
+    "Rule added!",
+    "Rule added, all set!",
+    "Rule added, the clock is the boss now!"
+   ],
+   "yue": [
+    "已加入規則。",
+    "加咗規則。",
+    "加咗規則喇！",
+    "加咗規則，搞掂！",
+    "加咗規則，而家個鐘話事！"
+   ]
+  },
+  "Your words file is in use": {
+   "en": [
+    "Your words file is in use.",
+    "Your words file is in use.",
+    "Your words file is in use!",
+    "Your words are in, looking good!",
+    "Your words are in, the website speaks your way now!"
+   ],
+   "yue": [
+    "你嘅字詞檔已啟用。",
+    "你嘅字詞檔用緊。",
+    "你嘅字詞檔用緊喇！",
+    "你啲字詞入咗，幾好睇！",
+    "你啲字詞入咗，網站而家講你嘅話！"
+   ]
+  },
+  "Did you clean the mess yet?": {
+   "en": [
+    "A reminder to tidy up.",
+    "Have you tidied up yet?",
+    "Did you clean the mess yet?",
+    "Did you clean the mess yet? Be honest!",
+    "Did you clean the mess yet? Don't pretend you didn't see this!"
+   ],
+   "yue": [
+    "提提你執屋。",
+    "你執咗屋未？",
+    "你執咗啲垃圾未呀？",
+    "你執咗啲垃圾未呀？老實講！",
+    "你執咗啲垃圾未呀？唔好扮睇唔到！"
+   ]
+  },
+  "A dim sum surprise": {
+   "en": [
+    "A dim sum dish",
+    "A dim sum dish for you",
+    "A dim sum surprise",
+    "A dim sum surprise, yum!",
+    "Dim sum surprise! Hot from the steamer!"
+   ],
+   "yue": [
+    "一碟點心",
+    "俾你一碟點心",
+    "點心驚喜",
+    "點心驚喜，好味！",
+    "點心驚喜！啱啱出籠！"
+   ]
+  },
+  "No option matches.": {
+   "en": [
+    "No option matches.",
+    "No option matches.",
+    "No option matches.",
+    "Nothing matches, try other words.",
+    "Nothing matches, aiya, try other words!"
+   ],
+   "yue": [
+    "冇選項符合。",
+    "冇選項啱。",
+    "冇選項啱。",
+    "冇嘢啱，試吓第二啲字。",
+    "冇嘢啱，哎吔，試吓第二啲字！"
+   ]
+  },
+  "Nice try. The dim sum surprise cannot be turned off.": {
+   "en": [
+    "The dim sum surprise cannot be turned off.",
+    "The dim sum surprise cannot be turned off.",
+    "Nice try. The dim sum surprise cannot be turned off.",
+    "Nice try! The dim sum surprise stays on.",
+    "Nice try! Dim sum never sleeps, it stays on!"
+   ],
+   "yue": [
+    "點心驚喜不能關閉。",
+    "點心驚喜熄唔到。",
+    "諗住熄？點心驚喜係熄唔到㗎。",
+    "諗住熄？點心驚喜一直開住！",
+    "諗住熄？點心唔使瞓覺，一直開住！"
+   ]
+  },
+  "Playful level back to 5": {
+   "en": [
+    "Playful level set to 5.",
+    "Playful level back to 5.",
+    "Playful level back to 5!",
+    "Back to 5, full fun!",
+    "Back to 5, full fun, let's go!"
+   ],
+   "yue": [
+    "搞笑程度已設為 5。",
+    "搞笑程度返去 5。",
+    "搞笑程度返去 5 喇！",
+    "返去 5，玩盡佢！",
+    "返去 5，玩盡佢，出發！"
+   ]
+  }
+ },
+ "voicePatterns": [
+  {
+   "re": "^(\\d+) of (\\d+) (.+) shown$",
+   "en": [
+    "$1 of $2 $3 shown",
+    "$1 of $2 $3 shown",
+    "$1 of $2 $3 shown",
+    "$1 of $2 $3 on show",
+    "$1 of $2 $3 on show, wah!"
+   ],
+   "yue": [
+    "顯示 $2 個中嘅 $1 個{$3}",
+    "顯示緊 $2 個入面 $1 個{$3}",
+    "顯示緊 $2 個入面 $1 個{$3}",
+    "擺咗 $2 個入面 $1 個{$3}出嚟",
+    "擺咗 $2 個入面 $1 個{$3}出嚟，嘩！"
+   ]
+  },
+  {
+   "re": "^(.+) is on$",
+   "en": [
+    "$1 is on.",
+    "$1 is on",
+    "$1 is on!",
+    "$1 is on, all set!",
+    "$1 is on, behave now!"
+   ],
+   "yue": [
+    "$1已開啟。",
+    "$1開咗",
+    "$1開咗喇！",
+    "$1開咗，搞掂！",
+    "$1開咗，要乖喇！"
+   ]
+  }
+ ]
+}

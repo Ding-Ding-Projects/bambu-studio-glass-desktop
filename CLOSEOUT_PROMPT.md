@@ -77,12 +77,14 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (24 work there, 16 in part, 58 described only, 40 not built yet)
+  what the website does for it (30 work there, 20 in part, 57 described only, 31 not built yet)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
   website, in ROADMAP.md: the rest of the tools page (file converter, QR, colour values; Base64 and
   one-time codes are in site/src/tools.js and keep nothing in the browser), the activity panel, right-click menus, the appearance
-  editor, locks, language modes and focus modes; set a feature to "here" only after trying it
+  editor, locks, the accessibility tools menu and action sounds. Language, playful levels, the
+  words file, School mode, focus modes, the narrator, schedules, the dim sum surprise and the
+  clean-up reminder are in site/src/prefs.js (tests in site/tests/prefs.test.mjs); set a feature to "here" only after trying it
   on the built pages. site/src/screens.json names all 139 pictures in docs/screenshots and its door-monitor folders.
   Tests: node --test site/tests/*.test.mjs. Home and Download were opened at the published address
   (https://ding-ding-projects.github.io/bambu-studio-glass-desktop/). Not checked: the other

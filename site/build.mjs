@@ -14,7 +14,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
-import { REPO } from './release.mjs';
+import { PHOTO, REPO } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
@@ -184,7 +184,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = [...NAV.map((n) => n.icon), 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle', ...Object.values(STATES).map((v) => v.icon)];
+  const JS_ICONS = [...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle', ...Object.values(STATES).map((v) => v.icon)];
   const icon = (name, cls = '') => {
     if (!icons[name]) throw new Error(`no icon named ${name}`);
     return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 -960 960 960" aria-hidden="true">${icons[name]}</svg>`;
@@ -206,6 +206,10 @@ export async function build(opts = {}) {
   }
   checkFeatures(featureList, [...boards.keys()]);
   const groups = featureList.groups.map((g) => ({ ...g, items: featureList.features.filter((f) => f.group === g.id) })).filter((g) => g.items.length);
+  // What School mode leaves out of the website: Cantonese, both languages, the playful levels,
+  // the words file and every dim sum part, with their pages, list rows, links and search results.
+  const SCHOOL_OFF = new Set(['language', 'funny-emoji', 'personal-vocabulary', 'vocabulary-drop-apply', 'vocabulary-unlock-boundary', 'agents-md-vocabulary-block', 'vocabulary-hash-lock', 'dim-sum', 'dim-sum-photo-source', 'dim-sum-code-names', 'release-dim-sum-photo']);
+  const schoolAttr = (id) => (SCHOOL_OFF.has(id) ? ' data-school-hide' : '');
   const feats = groups.flatMap((g) => g.items.map((f) => ({ ...f, groupTitle: g.title, groupIcon: g.icon, board: boards.get(f.id), file: `features/${f.id}.html` })));
   const featById = new Map(feats.map((f) => [f.id, f]));
   const tally = Object.fromEntries(Object.keys(STATES).map((k) => [k, feats.filter((f) => f.state === k).length]));
@@ -286,16 +290,16 @@ export async function build(opts = {}) {
   <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}">${icon(options[0].icon || 'filter', 's')}<span>${esc(options[0].label)}</span>${icon('chev')}</button>
   <div class="pop" hidden>
     ${searchBox(`Filter ${label.toLowerCase()} options`, 'Filter options')}
-    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${esc(o.value)}" data-icon="${o.icon || 'filter'}">${icon(o.icon || 'filter', 's')}<span>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${esc(o.value)}" data-label="${esc(o.label)}" data-icon="${o.icon || 'filter'}">${icon(o.icon || 'filter', 's')}<span>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
     <p class="empty" hidden>No option matches.</p>
   </div>
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
-  const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [] }) => {
+  const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
     const depth = file.split('/').length - 1;
     // The 404 page is served at any address, so its links start at the site's own path.
     const root = absolute || '../'.repeat(depth);
@@ -326,8 +330,11 @@ export async function build(opts = {}) {
 <script src="${root}icons.js?v=${assetV}" defer></script>
 <script src="${root}search-index.js?v=${assetV}" defer></script>
 <script src="${root}site.js?v=${assetV}" defer></script>
+<script src="${root}words.js?v=${assetV}" defer></script>
+<script src="${root}prefs-core.js?v=${assetV}" defer></script>
+<script src="${root}prefs.js?v=${assetV}" defer></script>
 ${scripts.map((s) => `<script src="${root}${s}?v=${assetV}" defer></script>\n`).join('')}</head>
-<body>
+<body${school ? ' data-school-page' : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="aurora" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
 <div class="app">
@@ -506,8 +513,8 @@ ${head('Features', 'Every feature this project has to account for, and what this
   <div class="fsecs">
     <p class="count" data-count role="status">${feats.length} features</p>
 ${groups.map((g) => `    <section class="card fsec" data-hide-empty aria-labelledby="g-${g.id}">
-      <header><span class="ico" aria-hidden="true">${icon(g.icon)}</span><h2 id="g-${g.id}">${esc(g.title)}</h2><span class="chip ${g.items.some((f) => f.state === 'here') ? 'ok' : 'mute'}">${g.items.filter((f) => f.state === 'here').length} of ${g.items.length} work here</span></header>
-${g.items.map((f) => `      <a class="frow" href="features/${f.id}.html" data-item data-group="${f.state}" data-text="${esc(`${f.title} ${f.sum} ${g.title} ${STATES[f.state].label} ${f.id.replace(/-/g, ' ')}`)}"><i class="dot s-${f.state}" aria-hidden="true"></i><span class="w"><strong>${esc(f.title)}</strong><span>${esc(f.sum)}</span></span>${stateChip(f.state)}${icon('right')}</a>`).join('\n')}
+      <header><span class="ico" aria-hidden="true">${icon(g.icon)}</span><h2 id="g-${g.id}">${esc(g.title)}</h2><span class="chip ${g.items.some((f) => f.state === 'here') ? 'ok' : 'mute'}">${(() => { const n = (l) => `${l.filter((f) => f.state === 'here').length} of ${l.length} work here`; const kept = g.items.filter((f) => !SCHOOL_OFF.has(f.id)); return kept.length === g.items.length ? n(g.items) : `<span data-school-hide>${n(g.items)}</span><span data-school-only hidden>${n(kept)}</span>`; })()}</span></header>
+${g.items.map((f) => `      <a class="frow" href="features/${f.id}.html"${schoolAttr(f.id)} data-item data-group="${f.state}" data-text="${esc(`${f.title} ${f.sum} ${g.title} ${STATES[f.state].label} ${f.id.replace(/-/g, ' ')}`)}"><i class="dot s-${f.state}" aria-hidden="true"></i><span class="w"><strong>${esc(f.title)}</strong><span>${esc(f.sum)}</span></span>${stateChip(f.state)}${icon('right')}</a>`).join('\n')}
     </section>`).join('\n')}
     <p class="empty" data-empty hidden>No feature matches. Clear the search or pick "Everything".</p>
   </div>
@@ -532,7 +539,7 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
     const secs = [['what', 'What it is'], ['here', 'On this website'], ...parts.map(([, id, t]) => [id, t]), ['board', 'Its design board']];
     const sugg = (f.rel || []).map((id) => featById.get(id));
     page({
-      file: f.file, title: f.title, active: 'features',
+      file: f.file, title: f.title, active: 'features', school: SCHOOL_OFF.has(f.id),
       desc: `${f.sum} ${STATES[f.state].long}`.slice(0, 220),
       body: `${head('Features', 'Every feature this project has to account for, and what this website does about each one today.', '', 'p')}
 <div class="docs rev">
@@ -553,12 +560,12 @@ ${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k]
       <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
     </div>
     <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a>.</span></p>
-    ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
+    ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"${schoolAttr(s.id)}><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
     <div class="next"><span class="lbl">Read next</span><a class="btn fill" href="${next.id}.html">${esc(next.title)}${icon('arrow', 's')}</a><a class="btn text" href="../features.html">${icon('list', 's')}All features</a></div>
   </article>
   <nav class="card alist tight" aria-label="${esc(group.title)}">
     <span class="lbl">${esc(group.title)}</span>
-    ${group.items.map((x) => `<a href="${x.id}.html"${x.id === f.id ? ' aria-current="page"' : ''}><i class="dot s-${x.state}" aria-hidden="true"></i><strong>${esc(x.title)}</strong><span class="vh">${STATES[x.state].label}</span></a>`).join('\n    ')}
+    ${group.items.map((x) => `<a href="${x.id}.html"${schoolAttr(x.id)}${x.id === f.id ? ' aria-current="page"' : ''}><i class="dot s-${x.state}" aria-hidden="true"></i><strong>${esc(x.title)}</strong><span class="vh">${STATES[x.state].label}</span></a>`).join('\n    ')}
   </nav>
 </div>`,
     });
@@ -724,7 +731,7 @@ ${a.html}
   // ---------------------------------------------------------------- Changes
   // Every release of the app the release check read, newest first, with the commits each one added.
   const relCard = (r, n) => `<article class="card rel reveal" data-item data-group="${r.changes === null ? 'unlisted' : 'listed'}" data-text="${esc(`${r.tag} ${r.name} ${(r.changes || []).map((c) => c.subject).join(' ')}`)}">
-    <header class="relhead"><span class="ic">${icon(n === 0 ? 'news' : 'tag', 's')}</span><div><h2>${esc(r.codeName || r.name)}</h2>
+    <header class="relhead"><span class="ic">${icon(n === 0 ? 'news' : 'tag', 's')}</span><div><h2>${r.codeName ? `<span data-school-hide>${esc(r.codeName)}</span><span data-school-only hidden>${esc(r.name)}</span>` : esc(r.name)}</h2>
       <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
       ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}</header>
     ${changeList(r)}
@@ -820,10 +827,12 @@ ${history.map(relCard).join('\n')}
 
   // ---------------------------------------------------------------- Settings
   const seg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
+  const pseg = (key, label, options, attr = `data-pref="${key}"`) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" ${attr}>${options.map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
+  const psw = (attr, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}><span class="thumb">${icon('check', 's')}</span></button>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
     file: 'settings.html', title: 'Settings', active: 'settings',
-    desc: 'Settings for this website: theme, accent colour, motion, glass and text size. They are kept in this browser only.',
+    desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum and reminders. They are kept in this browser only.',
     body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
 <div class="set needs-js">
@@ -850,6 +859,77 @@ ${history.map(relCard).join('\n')}
       <div class="card"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="cap">Panels, buttons and text follow your choices at once.</span><span class="btn fill">${icon('spark', 's')}A main button</span></div></div>
     <span class="cap">Changes apply at once and stay in this browser. Clearing the site data of this browser removes them.</span>
   </section>
+</div>
+<div class="prefs needs-js" data-prefs>
+  <section class="card rows" id="language" aria-labelledby="h-language" data-school-hide>
+    <h2 class="ttl2" id="h-language">${icon('translate', 's')}Language and voice</h2>
+    ${srow('Language', 'Which language this website speaks. Both shows the Cantonese under the English.', pseg('lang', 'Language', [['en', 'English', 'english'], ['yue', 'Cantonese', 'translate'], ['both', 'Both', 'both']]))}
+    ${['En', 'Yue'].map((l) => srow(`Playful level, ${l === 'En' ? 'English' : 'Cantonese'}`, 'From 1, plain, to 5, the most playful. Only the wording changes; every fact stays the same.', `<div class="ctl fun"><input type="range" min="1" max="5" step="1" value="5" data-fun="${l}" aria-label="Playful level, ${l === 'En' ? 'English' : 'Cantonese'}"><b class="funv" data-fun-out="${l}">5</b><button type="button" class="btn text" data-fun-reset="${l}">${icon('reset', 's')}Back to 5</button></div>`)).join('')}
+    ${srow('Emoji in messages', 'A small emoji beside the title of notices and messages. Never inside buttons.', psw('data-pref="emoji"', 'Emoji in messages', true))}
+  </section>
+  <section class="card rows" id="words" aria-labelledby="h-words" data-school-hide>
+    <h2 class="ttl2" id="h-words">${icon('edit', 's')}Your own words</h2>
+    ${srow('Words file', 'A JSON file shaped like {"schemaVersion": 1, "entries": {"ordinary words": "your words"}}, at most 256 KiB. It stays in this browser and is never sent anywhere.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-words-pick>${icon('upload', 's')}<span>Choose a words file</span></button><button type="button" class="btn text" data-words-clear hidden>${icon('trash', 's')}Clear the words file</button><input type="file" accept=".json,application/json" data-words-file hidden></div>`)}
+    <p class="cap wstat" role="status" data-words-status>No words file yet. The website shows its own wording.</p>
+  </section>
+  <section class="card rows" id="school" aria-labelledby="h-school">
+    <h2 class="ttl2" id="h-school">${icon('school', 's')}<span data-school-name>School mode</span></h2>
+    ${srow('School mode', 'Keeps English only and leaves out Cantonese, the playful levels, your words file and every dim sum part until it is turned off with its PIN or password.', psw('data-school-switch', 'School mode', false))}
+    <p class="cap" role="status" data-school-state>Off.</p>
+    <div class="sform" data-school-form hidden>
+      <p class="cap" data-sf-msg role="status"></p>
+      ${pseg('sf-kind', 'Lock kind', [['pin', 'PIN', 'dialpad'], ['password', 'Password', 'password']], 'data-sf-kind')}
+      <label class="tf">${icon('key', 's')}<span class="vh">PIN or password</span><input type="password" autocomplete="new-password" inputmode="numeric" data-sf-secret placeholder="PIN or password"></label>
+      <label class="tf" data-sf-again>${icon('key', 's')}<span class="vh">Type it again</span><input type="password" autocomplete="new-password" data-sf-secret2 placeholder="Type it again"></label>
+      <div class="row"><button type="button" class="btn fill" data-sf-go>${icon('check', 's')}<span>Turn on</span></button><button type="button" class="btn text" data-sf-cancel>${icon('x', 's')}Cancel</button></div>
+    </div>
+    ${srow('Rename it', 'Give the mode a name of your own. The shipped name comes back in one step.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><label class="tf">${icon('label', 's')}<span class="vh">New name</span><input type="text" maxlength="40" data-school-newname placeholder="New name"></label><button type="button" class="btn tone" data-school-rename>${icon('edit', 's')}Rename</button><button type="button" class="btn text" data-school-unname>${icon('undo', 's')}Use the shipped name</button></div>`)}
+    <p class="cap">School mode is not a security lock: clearing this browser's site data turns it off.</p>
+  </section>
+  <section class="card rows" id="narrator" aria-labelledby="h-narrator">
+    <h2 class="ttl2" id="h-narrator">${icon('voice', 's')}Narrator</h2>
+    ${srow('Narrator', 'Reads messages aloud as they appear. Off until you turn it on.', psw('data-pref="narr"', 'Narrator', false))}
+    <div data-school-hide>${srow('Narrator language', 'English, Cantonese, or English then Cantonese.', pseg('narr-lang', 'Narrator language', [['en', 'English', 'english'], ['yue', 'Cantonese', 'translate'], ['both', 'Both', 'both']]))}</div>
+    ${['en', 'yue'].map((l) => { const row = srow(l === 'en' ? 'English voice' : 'Cantonese voice', `<span data-voice-status="${l}" role="status">Looking for the voices on this device…</span>`, `<div class="ctl combo" data-voice="${l}"></div>`); return l === 'yue' ? `<div data-school-hide>${row}</div>` : row; }).join('')}
+    ${['rate', 'pitch'].map((k) => srow(k === 'rate' ? 'Speed' : 'Pitch', k === 'rate' ? 'How fast the narrator speaks.' : 'How high the voice sounds.', `<div class="ctl fun"><input type="range" min="${k === 'rate' ? 0.5 : 0}" max="2" step="0.1" value="1" data-narr="${k}" aria-label="${k === 'rate' ? 'Speed' : 'Pitch'}"><b class="funv" data-narr-out="${k}">1.0</b></div>`)).join('')}
+    <div class="row"><button type="button" class="btn tone" data-narr-test>${icon('play', 's')}Play a test line</button></div>
+  </section>
+  <section class="card rows" id="schedule" aria-labelledby="h-schedule">
+    <h2 class="ttl2" id="h-schedule">${icon('calendar', 's')}On a schedule</h2>
+    <p class="cap">Rules that change a setting by themselves between two times. Your own choices above are never changed; a rule only lays over them while it runs. Later rules win. Times follow this device's clock and time zone: <b data-tz data-no-words>this device</b>. Daylight saving moves with it.</p>
+    <div class="rform" data-rule-form>
+      <div class="rgrid">
+        <div class="combo" data-rule-setting></div><div class="combo" data-rule-value></div>
+        <label class="tf">${icon('time', 's')}<span>From</span><input type="time" value="22:00" data-rule-from></label>
+        <label class="tf">${icon('time', 's')}<span>To</span><input type="time" value="07:00" data-rule-to></label>
+      </div>
+      <div class="rdays"><span class="cap">Every day</span>${psw('data-rule-every', 'Every day', true)}<div class="seg days" role="group" aria-label="Days" data-rule-days hidden>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, n) => `<button type="button" data-day="${n}" aria-pressed="${n > 0 && n < 6}">${icon('calendar', 's')}<span>${d}</span></button>`).join('')}</div></div>
+      <div class="rgrid">
+        <label class="tf">${icon('calendar', 's')}<span>First date (optional)</span><input type="date" data-rule-start></label>
+        <label class="tf">${icon('calendar', 's')}<span>Last date (optional)</span><input type="date" data-rule-end></label>
+        <label class="tf">${icon('label', 's')}<span class="vh">Name (optional)</span><input type="text" maxlength="60" placeholder="Name (optional)" data-rule-label></label>
+        <button type="button" class="btn fill" data-rule-add>${icon('plus', 's')}Add the rule</button>
+      </div>
+      <p class="cap bad" role="status" data-rule-msg></p>
+    </div>
+    <ul class="rules" data-rules></ul>
+    <div class="row"><button type="button" class="btn text" data-rule-undo hidden>${icon('undo', 's')}Put the rule back</button></div>
+    <p class="cap">Schedules from a web service or Home Assistant are not on this website; they need the app.</p>
+  </section>
+  <section class="card rows" id="focus" aria-labelledby="h-focus">
+    <h2 class="ttl2" id="h-focus">${icon('focusmode', 's')}Focus modes</h2>
+    <p class="cap">Five separate switches. None of them hides anything for good, and none keeps a score.</p>
+    <div data-focus-list>
+    ${[['focus', 'Focus', 'Dims the side menu and every card you are not pointing at.'], ['low', 'Low stimulation', 'Calmer colours, no moving shapes, and no surprises.'], ['time', 'Time awareness', 'Shows the time and how long this page has been open.'], ['one', 'One thing at a time', 'Shows one part of the page at a time, with a button to move on.'], ['momentum', 'Momentum', 'Offers to take you back to where you were last time.']].map(([k, t, d]) => srow(t, d, psw(`data-focus="${k}"`, t, false))).join('')}
+    </div>
+  </section>
+  <section class="card rows" id="surprises" aria-labelledby="h-surprises">
+    <h2 class="ttl2" id="h-surprises">${icon('smile', 's')}Dim sum and reminders</h2>
+    <div data-school-hide>${srow('Dim sum surprise, about one visit in ten', 'A dish with its English and Cantonese names and a photo from the public dim sum catalogue. It goes away by itself.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">${psw('data-dimsum-switch', 'Dim sum surprise', true)}<button type="button" class="btn tone" data-dimsum-now>${icon('spark', 's')}Show one now</button></div>`)}
+    <p class="cap" role="status" data-dimsum-msg></p></div>
+    ${srow('Clean-up reminder, at most every 3 hours', '<span data-mess-state role="status">On.</span>', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">${psw('data-pref="mess"', 'Clean-up reminder', true)}<button type="button" class="btn tone" data-mess-now>${icon('bell', 's')}Show it now</button></div>`)}
+    ${srow('Quiet hours', 'No reminder or surprise between these times.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">${psw('data-pref="quiet"', 'Quiet hours', false)}<label class="tf">${icon('time', 's')}<span>From</span><input type="time" value="22:00" data-quiet-from></label><label class="tf">${icon('time', 's')}<span>To</span><input type="time" value="07:00" data-quiet-to></label></div>`)}
+  </section>
 </div>`,
   });
 
@@ -870,11 +950,19 @@ ${history.map(relCard).join('\n')}
   // ---------------------------------------------------------------- search index
   const index = [
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
+    { t: 'Language: English, Cantonese or both', k: 'Setting', u: 'settings.html#language', i: 'translate', x: 'cantonese both bilingual playful level emoji', s: 1 },
+    { t: 'Your own words file', k: 'Setting', u: 'settings.html#words', i: 'edit', x: 'words file json vocabulary replace wording', s: 1 },
+    { t: 'School mode', k: 'Setting', u: 'settings.html#school', i: 'school', x: 'english only pin password rename' },
+    { t: 'Narrator: read messages aloud', k: 'Setting', u: 'settings.html#narrator', i: 'voice', x: 'speech voice speak rate pitch' },
+    { t: 'Settings on a schedule', k: 'Setting', u: 'settings.html#schedule', i: 'calendar', x: 'rule time dark theme night days' },
+    { t: 'Focus modes', k: 'Setting', u: 'settings.html#focus', i: 'focusmode', x: 'focus low stimulation time awareness one thing momentum adhd' },
+    { t: 'Clean-up reminder and quiet hours', k: 'Setting', u: 'settings.html#surprises', i: 'bell', x: 'reminder mess quiet hours' },
+    { t: 'Dim sum surprise', k: 'Setting', u: 'settings.html#surprises', i: 'spark', x: 'dim sum dish photo surprise', s: 1 },
     { t: 'Base64: encode and decode text and files', k: 'Tool', u: 'tools.html#base64', i: 'binary', x: 'base64 data url mime url-safe decode encode file' },
     { t: 'One-time codes (authenticator)', k: 'Tool', u: 'tools.html#authenticator', i: 'key', x: 'totp otp authenticator two-factor code otpauth' },
     ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
-    ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}` })),
+    ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}`, ...(SCHOOL_OFF.has(f.id) ? { s: 1 } : {}) })),
     ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: cut(plain(i.text)), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: i.done ? 'okcircle' : 'circle', x: plain(s.title) }))),
     ...stages.map((s) => ({ t: cut(`Stage ${s.n}: ${s.title}`), k: 'Move map', u: 'move-map.html', i: 'branch', x: s.sizeWord })),
   ];
@@ -887,11 +975,40 @@ ${history.map(relCard).join('\n')}
   const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
   const js = await readFile(join(here, 'src', 'site.js'), 'utf8');
   const toolsJs = await readFile(join(here, 'src', 'tools.js'), 'utf8');
+  const prefsJs = await readFile(join(here, 'src', 'prefs.js'), 'utf8');
+  const prefsCoreJs = await readFile(join(here, 'src', 'prefs-core.js'), 'utf8');
+  const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
+  // Dim sum photos: fetched at build time from the public catalogue's own release assets into
+  // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
+  const dimCache = join(here, '.cache', 'dimsum.json');
+  let dimsum = { dishes: [], names: [], note: 'The dim sum fetch did not run for this build.' };
+  if (existsSync(dimCache)) {
+    try {
+      const d = JSON.parse(await readFile(dimCache, 'utf8'));
+      const dishes = [];
+      await mkdir(join(out, 'img', 'dimsum'), { recursive: true });
+      for (const x of d.dishes || []) {
+        if (!/^[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/.test(x.file || '') || !existsSync(join(here, '.cache', 'dimsum', x.file)) || !PHOTO.test(`([photo](${x.url}))`)) continue;
+        await cp(join(here, '.cache', 'dimsum', x.file), join(out, 'img', 'dimsum', x.file));
+        dishes.push({ en: String(x.en || ''), zh: String(x.zh || ''), file: x.file, url: x.url, alt: String(x.alt || x.en || ''), altYue: String(x.altYue || x.zh || '') });
+      }
+      dimsum = { dishes, names: (d.missing || []).map((m) => ({ en: String(m.en || ''), zh: String(m.zh || '') })), source: d.source || '', revision: d.revision || null, fetchedAt: d.fetchedAt || null };
+    } catch (e) { dimsum.note = `The dim sum cache could not be read: ${e.message}`; }
+  }
+  for (const c of release.history || []) {
+    if (!dimsum.dishes.some((d) => d.en === (c.codeName || '').split(' · ')[0]) && c.codeName && c.codeName.includes(' · ')) {
+      const [en, zh] = c.codeName.split(' · ');
+      if (!dimsum.names.some((n) => n.en === en)) dimsum.names.push({ en, zh });
+    }
+  }
   const files = [
     ['site.css', css, 'css'],
     ['site.js', js, 'js'],
     ['tools.js', toolsJs, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['prefs-core.js', prefsCoreJs, 'js'],
+    ['prefs.js', prefsJs, 'js'],
+    ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

@@ -44,7 +44,7 @@
   },
   {
    "id": "activity",
-   "name": "9. Notifications, history, language, modes, tabs"
+   "name": "9. Notifications, history, language, modes, tabs, narrator, schedule, reminders"
   }
  ],
  "boards": {
@@ -209,6 +209,15 @@
    "title": "9.2 Website: Language, modes and tabs",
    "page": "activity",
    "is_interactive": true
+  },
+  "SiteComfort.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "9.3 Website: Narrator, schedule and reminders",
+   "page": "activity",
+   "is_interactive": true
   }
  },
  "order": [
@@ -229,7 +238,8 @@
   "SiteContextMenu.dc.html",
   "SiteLocks.dc.html",
   "SiteActivity.dc.html",
-  "SitePersonal.dc.html"
+  "SitePersonal.dc.html",
+  "SiteComfort.dc.html"
  ],
  "notes": {
   "t_home": {
@@ -491,9 +501,9 @@
   "t_activity": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 9 of 9: Notifications, history, language, modes, tabs",
+   "text": "Website, page 9 of 9: Notifications, history, language, modes, tabs, narrator, schedule, reminders",
    "kind": "title1",
-   "maxW": 4080,
+   "maxW": 6160,
    "page": "activity"
   },
   "p_activity": {
@@ -502,7 +512,7 @@
    "w": 480,
    "page": "activity",
    "fill": "purple",
-   "text": "Page 9 of 9 of the website boards.\nOn this page, left to right (2 boards):\n9.1 Activity\n9.2 Language, modes and tabs\nEach board has a green note on its right that says what it shows."
+   "text": "Page 9 of 9 of the website boards.\nOn this page, left to right (3 boards):\n9.1 Activity\n9.2 Language, modes and tabs\n9.3 Narrator, schedule and reminders\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteActivity": {
    "x": 1520,
@@ -518,7 +528,15 @@
    "w": 480,
    "page": "activity",
    "fill": "green",
-   "text": "9.2 Language, modes and tabs. Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is from 1 to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker.\nMotion, normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner.\nTweaks: accent colour, theme, motion on or off."
+   "text": "9.2 Language, modes and tabs. Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is, on a 1 to 5 slider with Back to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker.\nMotion, normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteComfort": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "activity",
+   "fill": "green",
+   "text": "9.3 Narrator, schedule and reminders. Left card: the narrator. A switch, the narrator language (English, Cantonese or both), the voice from this device in the house dropdown, speed and pitch sliders, and Play a test line. Middle card: settings on a schedule. Pick a setting and its value, the two times, every day or chosen days, and an optional name, then Add the rule. Each rule shows Running now, Waiting or Off, has its own switch and a delete button, and Put the rule back undoes the last delete. Right card: the dim sum surprise and Show one now, the clean-up reminder and Show it now, and quiet hours with their two times. Bottom right: the dim sum surprise as it slides in; Show it now swaps in the clean-up reminder. Rules and times are samples.\nMotion, normal: cards rise in, rules slide in and out of the list, switches glide, and each notice slides in from the right and fades away by itself.\nTweaks: accent colour, theme, motion on or off."
   }
  },
  "designSystems": []

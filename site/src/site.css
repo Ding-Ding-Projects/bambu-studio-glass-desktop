@@ -725,3 +725,66 @@ html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
   @keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96)}}
   @keyframes dialog{0%{opacity:0;transform:translateY(70px) scale(.82)}60%{opacity:1;transform:translateY(-8px) scale(1.02)}100%{transform:none}}
 }
+
+/* ---------- language, voice and comfort (prefs.js) */
+.prefs{display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem}
+.ttl2{display:flex;align-items:center;gap:.5rem;font-size:1.0625rem;font-weight:800;padding:.75rem .375rem .25rem}
+.ttl2 .i{color:var(--acc)}
+.fun{display:flex;align-items:center;gap:.625rem}
+.fun input[type=range]{flex:1;accent-color:var(--acc);min-width:6rem}
+.funv{min-width:2rem;text-align:center;font-weight:800;color:var(--acc)}
+.tf{display:inline-flex;align-items:center;gap:.375rem;min-height:2.5rem;padding:0 .75rem;border-radius:1.25rem;background:var(--field);border:1px solid var(--edge);color:var(--muted);font-size:.8125rem;font-weight:700}
+.tf input{border:0;outline:0;background:transparent;color:var(--text);font:inherit;min-width:0;height:2.375rem}
+.tf:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25)}
+.sform{display:flex;flex-direction:column;gap:.5rem;padding:.75rem .375rem;max-width:26rem}
+.wstat,[data-school-state],[data-dimsum-msg]{padding:.25rem .375rem .75rem}
+[data-state=bad],.cap.bad{color:var(--danger)}
+.rform{display:flex;flex-direction:column;gap:.625rem;padding:.5rem .375rem}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem;align-items:center}
+.rdays{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
+.seg.days{flex-wrap:wrap}.seg.days button{flex:0 0 auto;padding:0 .625rem}
+.rules{list-style:none;display:flex;flex-direction:column;gap:.375rem;padding:.25rem .375rem .5rem}
+.rule{display:flex;align-items:center;gap:.75rem;padding:.625rem .75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge)}
+.rule>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}
+.rule.is-on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.rbtns{display:flex;gap:.25rem}
+.switch.spring{animation:spring .65s var(--spring)}
+@keyframes spring{0%{transform:none}30%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(5px) rotate(3deg)}100%{transform:none}}
+/* both languages: the Cantonese line sits under the English */
+.bi{display:block;font-size:.86em;opacity:.78;font-weight:inherit;line-height:1.3}
+:is(button,.btn,.chip,.seg button,a.tab) .bi{display:inline;margin-left:.375em}
+:is(button,.btn,.chip) .bi::before{content:"· "}
+.emo{margin-right:.375rem}
+/* notices */
+.notices{position:fixed;right:1rem;bottom:1rem;z-index:80;display:flex;flex-direction:column;gap:.5rem;max-width:min(24rem,calc(100vw - 2rem));pointer-events:none}
+.notice{pointer-events:auto;display:flex;gap:.75rem;padding:.875rem 1rem;border-radius:1.375rem;opacity:0;transform:translateY(24px) scale(.96)}
+.notice.in{opacity:1;transform:none;transition:opacity .45s var(--ease),transform .55s var(--spring)}
+.notice.out{opacity:0;transform:translateY(16px) scale(.96);transition:opacity .3s,transform .3s}
+.notice img{width:6rem;height:6rem;border-radius:1rem;object-fit:cover;flex:none}
+.notice .nb{display:flex;flex-direction:column;gap:.375rem;min-width:0}
+.notice .nb p{font-size:.8125rem}
+.notice .row{display:flex;gap:.375rem;flex-wrap:wrap}
+html[data-motion=full] .notice.dimsum.in img{animation:pop .7s var(--spring)}
+@media (max-width:760px){.notices{left:.75rem;right:.75rem;bottom:6.25rem;max-width:none}}
+/* focus modes */
+.clock{display:inline-flex;align-items:center;gap:.375rem;padding:.25rem .75rem;border-radius:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-f-focus] .rail,html[data-f-focus] footer{opacity:.45;transition:opacity .3s}
+html[data-f-focus] .rail:hover,html[data-f-focus] footer:hover{opacity:1}
+html[data-f-focus] main :is(.card,.tile):not(:hover):not(:focus-within){opacity:.55;filter:saturate(.6)}
+html[data-f-low] .aurora{opacity:.35}
+html[data-f-low] .aurora span{animation:none!important}
+html[data-f-low] .btn.fill::after,html[data-f-low] .shine::after{display:none}
+.one-off{display:none!important}
+.onebar{position:sticky;bottom:.75rem;z-index:20;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:center;padding:.5rem;border-radius:1.5rem;margin-top:.75rem}
+@media (max-width:760px){.onebar{bottom:5.75rem}}
+.momentum{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap;margin-bottom:.75rem}
+.rgrid>.combo,.rgrid>.combo .combo-btn{width:100%}
+.rgrid .tf{width:100%}
+.fun{flex-wrap:wrap}.fun .btn{white-space:nowrap}
+/* narrow screens: the Cantonese line goes under the English inside buttons, never beside it */
+@media (max-width:600px){
+  html :is(button,.btn,.chip,.seg button,a.tab) .bi{display:block;margin:0;font-size:.78em;line-height:1.2;flex-basis:100%;text-align:center}
+  :is(.btn,.chip):has(> .bi){flex-wrap:wrap;justify-content:center;row-gap:0}
+  html :is(button,.btn,.chip,.seg button,a.tab) .bi::before{content:none}
+  :is(.btn,.chip){height:auto;min-height:2.5rem;padding-top:.375rem;padding-bottom:.375rem}
+}

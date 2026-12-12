@@ -42,6 +42,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node site/fetch-release.mjs
 
+      # Keeps a few dish photos from the public dim sum catalogue for the surprise and the
+      # Changes page. Never fails the build: with no photos the dishes show by name only.
+      - name: Keep the dim sum photos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node site/fetch-dimsum.mjs
+
       # Fails when a page would load anything from another site, or links to a file
       # that is not in the build.
       - name: Build the pages

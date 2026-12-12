@@ -69,11 +69,14 @@ node site/serve.mjs 4173 &
 xvfb-run -a -s "-screen 0 1600x1200x24" app/node_modules/electron/dist/electron --no-sandbox site/capture.cjs http://127.0.0.1:4173 docs/screenshots/website
 ```
 
+Settings for language, words file, School mode, narrator, schedule, focus modes and the dim sum surprise are in `src/prefs.js`; the checks that must stay strict (words file limits, schedule rules) are in `src/prefs-core.js` and tested in `tests/prefs.test.mjs`. The build writes `words.js` with the Cantonese strings and the dim sum dishes. `fetch-dimsum.mjs` keeps up to eight dish photos in `.cache/dimsum`, only from the public catalogue's release files (`PHOTO` in `release.mjs`); with none, a dish shows by name. Each capture starts with empty storage, and the script records console errors.
+
 On a machine with a screen, leave out `xvfb-run`. The script also prints, for each picture, whether the page scrolls sideways and whether any label is cut off.
 
 ## Not done
 
-- Of the 138 listed features, 24 work on the website, 16 work in part, 58 are described only and 40 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
+- Of the 138 listed features, 30 work on the website, 20 work in part, 57 are described only and 31 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, the accessibility tools menu and action sounds.
+- The Cantonese covers about 250 short strings (`src/yue.json`); long paragraphs stay in English, and no speaker has reviewed it. The playful levels change messages and notices only.
 - A capture that `site/src/screens.json` does not list gets a plain title and plain alt text made from its file name until someone describes it there.
 - Without JavaScript the website stays in the dark theme.
 - The pages were looked at in one browser engine (Chromium, through the desktop runtime). Firefox and Safari were not tried.

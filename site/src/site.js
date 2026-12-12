@@ -138,7 +138,7 @@
     for (const o of opts) {
       o.addEventListener('click', () => {
         for (const x of opts) x.setAttribute('aria-selected', String(x === o));
-        label.textContent = o.textContent;
+        label.textContent = o.dataset.label || o.textContent;
         const lead = $('svg', btn);
         if (lead && ICON[o.dataset.icon]) lead.innerHTML = ICON[o.dataset.icon];
         close();
@@ -150,13 +150,15 @@
 
   // ---------- filtered lists: [data-scope] holds a search, a combo, items and a count
   for (const scope of $$('[data-scope]')) {
-    const items = $$('[data-item]', scope);
+    // read again on every run: School mode can take items out and put them back
+    let items = $$('[data-item]', scope);
     const count = $('[data-count]', scope);
     const empty = $('[data-empty]', scope);
     const noun = scope.dataset.noun || 'items';
     let group = '';
     let test = () => true;
     const run = () => {
+      items = $$('[data-item]', scope);
       let shown = 0;
       for (const it of items) {
         const ok = (!group || it.dataset.group === group) && test(it.dataset.text || it.textContent);
@@ -171,6 +173,7 @@
     if (box) wireSearch(box, (s) => { test = s.test; run(); });
     const combo = $('.head .combo', scope);
     if (combo) wireCombo(combo, (value) => { group = value; run(); });
+    document.addEventListener('bsg:lists', run);
     run();
   }
 
