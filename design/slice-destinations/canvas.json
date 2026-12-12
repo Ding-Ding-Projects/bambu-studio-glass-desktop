@@ -171,7 +171,7 @@
    "w": 480,
    "page": "setup",
    "fill": "green",
-   "text": "Where each destination is set up and tested. Pick a destination on the left; the right side shows what it needs, two choices every destination shares, and four checks. Test this destination runs the checks on the board (the Windows 11 virtual machine is shown offline so a failed check can be seen). Removing asks you to type REMOVE first. No password, token or key is ever shown. Sample values.\nMotion, normal: cards rise in, the dropdowns pop open, check marks zoom in after a test.\nTweaks: accent colour, theme, motion on or off."
+   "text": "Where each destination is set up and tested. Pick a destination on the left; the right side shows what it needs, two choices every destination shares, and four checks. Test this destination runs the checks on the board (the Windows 11 virtual machine is shown offline so a failed check can be seen). Remove opens a two-key confirmation above it: turn both keys, then slide the whole way. Nothing is typed. Emergency exit, Escape or Back cancel. No password, token or key is ever shown. Sample values.\nMotion, normal: cards rise in, the dropdowns pop open, check marks zoom in after a test. Remove is dramatic: a ring circles each turned key, the key twists and glows, the bar charges with an ARMED stamp and a shock ring, and while sliding the glow, shake, sparks and red edge grow in four steps before a flash and unlock.\nTweaks: accent colour, theme, motion on or off."
   },
   "l_web": {
    "x": -560,

@@ -19,7 +19,7 @@ Claude Design boards for slice destinations: the places a slice can run besides 
 - The main button of a view has a glow and a moving sheen. Buttons carry a Material icon.
 - Every dropdown opens with a filter field and its own regex builder toggle. Every list has its own search.
 - The person signs in on GitHub or with their own AWS CLI or SSH key. The app never asks for, shows or stores a password, a token or a key; an access key for the Docker slice service is never shown again after it is saved.
-- Removing a destination asks you to type REMOVE first.
+- Removing a destination uses the two-key confirmation: turn both keys, then slide the whole way. Nothing is typed. The motion grows as the slide goes further.
 - AMS is shown as "Ink Dispenser" and filament as "Ink".
 
 ## What was and was not checked
@@ -44,7 +44,7 @@ Claude Design boards for slice destinations: the places a slice can run besides 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `DestSignIn.dc.html`: Assisted GitHub sign-in with GitHub CLI | `assisted-github-sign-in` | dramatic: the dialog rises in, the current step spins, and signing in bursts rings and drops confetti | accent, theme, motion | The guided sign-in that slicing on GitHub Actions needs once. Four steps: find GitHub CLI (or fetch it), show the one-time code with a copy button, open GitHub's own device page, and confirm the account. The person signs in on GitHub; the app only starts GitHub CLI and waits. Press the button in each step to walk through it. Sample code and account name. |
-| `DestSetup.dc.html`: Set up slice destinations | `slice-destinations` | normal: cards rise in, the dropdowns pop open, check marks zoom in after a test | accent, theme, motion | Where each destination is set up and tested. Pick a destination on the left; the right side shows what it needs, two choices every destination shares, and four checks. Test this destination runs the checks on the board (the Windows 11 virtual machine is shown offline so a failed check can be seen). Removing asks you to type REMOVE first. No password, token or key is ever shown. Sample values. |
+| `DestSetup.dc.html`: Set up slice destinations | `slice-destinations` | normal: cards rise in, the dropdowns pop open, check marks zoom in after a test; Remove is dramatic, with turned-key glow, an ARMED stamp, and glow, shake and sparks that grow with the slide | accent, theme, motion | Where each destination is set up and tested. Pick a destination on the left; the right side shows what it needs, two choices every destination shares, and four checks. Test this destination runs the checks on the board (the Windows 11 virtual machine is shown offline so a failed check can be seen). Remove opens a two-key confirmation above it: turn both keys, then slide the whole way. Nothing is typed. Emergency exit, Escape or Back cancel. No password, token or key is ever shown. Sample values. |
 
 ### 3. Slice service web page (`web`)
 
