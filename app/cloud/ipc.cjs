@@ -24,7 +24,8 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
   const settings = () => { const s = readSettings(); return { termsAccepted: s.termsVersion === TERMS_VERSION && !!s.termsAcceptedAt, termsDeclined: !!s.termsDeclined, autoPlugin: s.autoPlugin !== false, region: s.region === 'CN' ? 'CN' : 'US' }; };
 
   async function startHost() {
-    if (host) return;
+    if (host?.ready) return;
+    if (host) await host.stop();
     const exe = findCloudHost(process.resourcesPath);
     if (!exe) throw new Error('The plugin host program is missing from this build');
     const h = new CloudHost(exe);
@@ -41,8 +42,9 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
       host = h;
       await refreshAccount();
     } catch (error) {
-      host = null;
+      host = h;
       await h.stop();
+      host = null;
       throw error;
     }
   }
@@ -60,6 +62,10 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     if (running) return running;
     running = (async () => {
       try {
+        if (host && !host.ready) {
+          await host.stop();
+          host = null;
+        }
         const r = await ensurePlugin({ userData: app.getPath('userData'), country: settings().region, activate: startHost, canReplace: () => !host, onState: (state) => { if (state !== 'ready') setPlugin({ state, error: null }); } });
         setPlugin({ state: 'ready', version: r.version, justInstalled: r.updated });
       } catch (e) {
@@ -116,7 +122,7 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     const s = settings();
     if (s.termsAccepted && s.autoPlugin) setTimeout(runPluginUpdate, 1500);
   });
-  app.on('before-quit', () => { if (host) host.stop(); });
+  app.on('before-quit', () => { if (host) host.stop().catch(() => {}); });
 }
 
 module.exports = { registerCloudIpc, TERMS_VERSION };

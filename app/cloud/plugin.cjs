@@ -8,6 +8,7 @@ const path = require('node:path');
 const https = require('node:https');
 const crypto = require('node:crypto');
 const { verifySignatures } = require('./plugin-signatures.cjs');
+const { CloudHostStopError } = require('./host.cjs');
 const { extractZip } = require('./unzip.cjs');
 
 // The plugin interface this app mirrors (BambuStudio version.inc 02.09.02.x).
@@ -152,6 +153,11 @@ async function ensurePlugin({ userData, country = 'US', fetchImpl = get, verify 
       promoted = true;
       if (activate) await activate();
     } catch (error) {
+      if (error instanceof CloudHostStopError) {
+        preserveStage = true;
+        const backup = hadPrevious ? ` The previous plugin remains in ${path.basename(stage)}/previous inside the app data folder.` : '';
+        throw new Error(error.message + backup, { cause: error });
+      }
       try {
         if (promoted) fs.renameSync(dest, libRoot);
         if (hadPrevious) fs.renameSync(old, dest);
