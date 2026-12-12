@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-12T19:41:17.550Z",
+ "checkedAt": "2026-12-12T19:48:43.462Z",
  "widths": [
   1440,
   390,
@@ -29,6 +29,7 @@
   "workspace.html",
   "status.html",
   "recording.html",
+  "readme.html",
   "404.html",
   "features/exports.html",
   "docs/building.html",
@@ -178,6 +179,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -378,6 +389,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -578,6 +599,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -778,6 +809,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -978,6 +1019,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -1178,6 +1229,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -1378,6 +1439,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1578,6 +1649,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1778,6 +1859,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1978,6 +2069,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -2178,6 +2279,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -2378,6 +2489,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -2578,6 +2699,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -2778,6 +2909,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -2978,6 +3119,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -3178,6 +3329,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "light",
@@ -3378,6 +3539,16 @@
    "spill": []
   },
   {
+   "page": "readme.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "light",
@@ -3569,6 +3740,16 @@
   },
   {
    "page": "recording.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "readme.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

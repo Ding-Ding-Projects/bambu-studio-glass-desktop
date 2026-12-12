@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 81 work on the website, 10 work there in part, 47 are described only.
+Every feature this project has to account for, one article each: 138 in all. 82 work on the website, 10 work there in part, 46 are described only.
 
 ## Language and voice
 
@@ -182,7 +182,7 @@ Every feature this project has to account for, one article each: 138 in all. 81 
 
 | Feature | On the website | What it is |
 | --- | --- | --- |
-| [A README with tabs](tabbed-readme.md) | Article only | The README is split into short tabs instead of one long scroll. |
+| [A README with tabs](tabbed-readme.md) | Works here | The README is split into short tabs instead of one long scroll. |
 | [How long a person would have taken](human-time-estimate.md) | Article only | The records carry an estimate of how long the work would take a person. |
 | [A clean copy of the instructions](sanitized-instruction-copy.md) | Article only | The repository keeps a copy of its working instructions that is safe to publish. |
 | [Wording rules in AGENTS.md](agents-md-vocabulary-block.md) | Article only | AGENTS.md carries the rules for which words may appear in public files. |

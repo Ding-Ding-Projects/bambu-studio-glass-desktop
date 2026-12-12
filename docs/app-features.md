@@ -185,7 +185,7 @@ Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in al
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| A README with tabs (`tabbed-readme`) | Not yet |  |
+| A README with tabs (`tabbed-readme`) | Website | The README starts with a row of links to its sections, kept current by `node site/readme-tabs.mjs`; the website shows the same sections as real tabs. |
 | How long a person would have taken (`human-time-estimate`) | Not yet |  |
 | A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |

@@ -24,6 +24,7 @@ import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wi
 import { STATES } from './states.mjs';
 import { appChangedSince, filmLength, readRecording } from './recording.mjs';
 import { grouped, linesAt } from './lines.mjs';
+import { forWebsite, splitReadme, tabRowStale } from './readme-tabs.mjs';
 import { STATUS_FILE, statusReport } from './status.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -233,6 +234,7 @@ export async function build(opts = {}) {
   if (!roadmap.total) throw new Error('ROADMAP.md has no items');
   if (!stages.length) throw new Error('docs/move-map.md has no stage table');
   const readme = await read('README.md');
+  if (tabRowStale(readme)) throw new Error('README.md has no tab row, or it no longer matches its sections. Run: node site/readme-tabs.mjs');
 
   // features: the hand-written list, held against the feature boards
   const featureList = opts.features || JSON.parse(await readFile(join(here, 'src', 'features.json'), 'utf8'));
@@ -1038,11 +1040,44 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
       <p>Every feature also has its own Markdown article in <a href="${GH}/tree/main/${FEATURE_DOCS}" rel="noopener"><code>${FEATURE_DOCS}</code></a>, made from the same list as the <a href="features.html">Features</a> pages; the build stops if the two disagree.</p>
       <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin.</p>
     </div>
+    <p><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a></p>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
   </section>
 </div>
 ${pdfCard()}
 ${wikiCard()}`,
+  });
+  // ---------------------------------------------------------------- README, as tabs
+  // The README split into its opening part and one tab per section, the same split as the row of
+  // links at the top of README.md. Without scripts every section shows, one under the other.
+  const readmeLink = (href, isImage) => {
+    const m = /^docs\/recording\/([^/#]+)$/.exec(href);
+    if (m && recording && m[1] === recording.poster) return { href: `img/recording/${recording.poster}` };
+    if (m && recording && m[1] === recording.file && !isImage) return { href: 'recording.html' };
+    return linker('README.md', '')(href, isImage);
+  };
+  const readmeWeb = forWebsite(readme, `${GH}#website`);
+  const readmeTabs = splitReadme(readmeWeb.md).map((sec, n) => {
+    const body = sec.md.replace(n === 0 ? /^# .+\n/ : /^## .+\n/, '');
+    const r = render(body, readmeLink);
+    const words = plain(r.html.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean).length;
+    return { ...sec, html: r.html, words, mins: Math.max(1, Math.round(words / 200)) };
+  });
+  const TAB_ICON = { overview: 'home', 'build-it': 'build', releases: 'download', website: 'globe', status: 'verified', license: 'article' };
+  const tabIcon = (sec, n) => (n === 0 ? 'home' : TAB_ICON[sec.id] || 'article');
+  page({
+    file: 'readme.html', title: 'README', active: 'docs',
+    desc: `The repository's README in ${readmeTabs.length} short tabs: ${readmeTabs.map((t) => t.title).join(', ')}.`,
+    body: `${head('README', `The repository's <a href="${GH}#readme" rel="noopener">README</a> in ${readmeTabs.length} short tabs, one per section, made from the same file when this website is built.`)}
+<div class="card rdtabs reveal" data-tabset>
+  <div class="rdbar" role="tablist" aria-label="Sections of the README">
+${readmeTabs.map((t, n) => `    <button type="button" role="tab" id="tab-${esc(t.id)}" aria-controls="${esc(t.id)}" aria-selected="${n === 0}" tabindex="${n === 0 ? 0 : -1}" data-tab="${esc(t.id)}">${icon(tabIcon(t, n), 's')}<span>${esc(t.title)}</span></button>`).join('\n')}
+  </div>
+${readmeTabs.map((t) => `  <section class="rdpanel prose" id="${esc(t.id)}" role="tabpanel" aria-labelledby="tab-${esc(t.id)}" tabindex="0" data-words="${t.words}">
+    <header class="rdhead"><h2>${esc(t.title)}</h2><span class="chip mute">${icon('timer', 's')}<span>About ${t.mins} min to read</span></span></header>
+${t.html}
+  </section>`).join('\n')}
+</div>`,
   });
   articles.forEach((a, n) => {
     const next = articles[n + 1];

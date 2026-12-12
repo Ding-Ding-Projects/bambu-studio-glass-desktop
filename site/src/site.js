@@ -707,3 +707,49 @@ for (const card of document.querySelectorAll('[data-coming]')) {
   }
   show(tabs[0]);
 }
+
+// README tabs: one section at a time, chosen by tab, arrow keys or the address's #part.
+// Without this script every section shows, one under the other.
+for (const set of document.querySelectorAll('[data-tabset]')) {
+  const tabs = [...set.querySelectorAll('[role=tab]')];
+  const panelOf = (t) => document.getElementById(t.getAttribute('aria-controls'));
+  const show = (t, focus = false) => {
+    for (const x of tabs) {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      panelOf(x).hidden = !on;
+    }
+    set.dataset.current = t.dataset.tab;
+    if (focus) t.focus();
+    t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  // The tab that holds a #part: a section's own id or anything inside it.
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return null;
+    const el = document.getElementById(id);
+    return el && tabs.find((t) => panelOf(t).contains(el));
+  };
+  for (const t of tabs) {
+    t.addEventListener('click', () => { show(t); history.replaceState(null, '', '#' + t.dataset.tab); });
+    t.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(t);
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      show(next, true);
+      history.replaceState(null, '', '#' + next.dataset.tab);
+    });
+  }
+  window.addEventListener('hashchange', () => {
+    const t = fromHash();
+    if (!t) return;
+    show(t);
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el !== panelOf(t)) el.scrollIntoView({ block: 'start' });
+  });
+  set.classList.add('is-tabbed');
+  show(fromHash() || tabs[0]);
+}

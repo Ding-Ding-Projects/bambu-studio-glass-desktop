@@ -1,5 +1,9 @@
 # Bambu Studio Glass Desktop
 
+<!-- tabs: written by node site/readme-tabs.mjs -->
+**Overview** · [Build it](#build-it) · [Releases](#releases) · [Website](#website) · [Status](#status) · [License](#license)
+<!-- /tabs -->
+
 A port of Bambu Studio to a Windows desktop app with a glass HTML interface and a C++ engine.
 
 ![Prepare, with a model on the plate](docs/screenshots/prepare.png)

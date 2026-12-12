@@ -2449,3 +2449,22 @@ html[data-motion=full] .live .lstat b{transition:color .3s}
 .recshows { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 @media (max-width: 900px) { .recgrid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .recfilm video { border-radius: 12px; } .recfilm .ctas .btn { justify-content: center; } }
+
+/* ---------- README tabs */
+.rdtabs { padding: 0; overflow: hidden; }
+.rdbar { display: flex; gap: 6px; padding: 10px; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--edge); background: var(--field); }
+.rdbar button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 2.5rem; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: .875rem; cursor: pointer; }
+.rdbar button:hover { color: var(--text); background: var(--field); }
+.rdbar button[aria-selected=true] { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 8px 20px -8px var(--acc); }
+.rdbar button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.rdpanel { padding: 18px 22px 22px; min-width: 0; }
+.rdtabs:not(.is-tabbed) .rdpanel + .rdpanel { border-top: 1px solid var(--edge); }
+.rdhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.rdhead h2 { margin: 0; font-size: 1.375rem; font-weight: 800; }
+.rdhead .chip { display: inline-flex; align-items: center; gap: 6px; }
+.rdpanel img { max-width: 100%; height: auto; border-radius: 12px; }
+.rdpanel td img { display: block; width: 100%; min-width: 140px; }
+.rdpanel a { overflow-wrap: anywhere; }
+html[data-motion=full] .rdtabs.is-tabbed .rdpanel:not([hidden]) { animation: rdin .38s var(--ease) both; }
+@keyframes rdin { from { opacity: 0; transform: translateY(10px) scale(.99); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 480px) { .rdpanel { padding: 14px; } .rdbar button { padding: 0 10px; font-size: .8125rem; } }
