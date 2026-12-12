@@ -47,6 +47,7 @@
 - Path boxes with a drop helper (12 December 2026, 15:40 Eastern): `app/paths.cjs` checks a typed, browsed or dropped path (a folder must be there and writable; a dropped file means its folder); `app/ui/pathfield.js` is the box with Browse and the drop spot; Preferences rows of type `path` use it. Project folder and G-code output folder are the first two, used where Open project, Save a copy and Export G-code start. Tests in `app/tests/paths.test.cjs`; screenshot steps preferences-files and path-drop-over.
 - Printer farm closer to its board (12 December 2026, 15:30 Eastern): the selection chip is now the Select all shown button (its title says what a press does), the shown count joins the summary line only while a filter hides printers, and Preview the moments sits in its own card. The farm screenshot step clears old toasts first.
 - Send print job closer to its board (12 December 2026, 15:41 Eastern): the title and the job line share one row, and the chosen route and plate buttons show a check mark. No feature was removed.
+- Melody creator closer to its board (12 December 2026, 15:56 Eastern): the title and its line share one row, the voice chips and the tick length sit on one row above a taller piano roll, the stage rows are compact with Set a melody and Random stacked on the right, and the step table fits without cutting the last column. The visible tick label is now Tick length; preview only stays in its tooltip and screen reader text. No feature was removed.
 
 ## Next
 

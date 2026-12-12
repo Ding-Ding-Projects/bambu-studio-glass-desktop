@@ -3,6 +3,7 @@
  "version": 1,
  "locale": "yue-HK",
  "strings": {
+  ", preview only": "，只限試聽",
   "30 days": "30 日",
   "3D models": "3D 模型",
   "3D view": "3D 視圖",
@@ -372,6 +373,7 @@
   "On this page": "呢頁有咩",
   "One comment line, so the field is empty on purpose and says why.": "一行註解，表示呢欄係刻意留空，順便講原因。",
   "One thing at a time": "一次做一樣",
+  "Only the preview here uses the tick length. The printer plays each note for its own length.": "呢度只係試聽用每拍長度。打印機會按每個音自己嘅長度去播。",
   "Opacity": "透明度",
   "Open": "打開",
   "Open G-code": "打開 G-code",
@@ -635,6 +637,7 @@
   "The written file is opened again and compared with the source.": "寫好嘅檔案會再打開，同來源檔對一次。",
   "Theme": "主題",
   "This editor is empty": "呢個編輯器係空嘅",
+  "Tick length": "每拍長度",
   "Time": "時間",
   "Time awareness": "留意時間",
   "Time left": "剩低時間",

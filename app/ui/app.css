@@ -1137,7 +1137,7 @@ body.bsg-anim .g-mel-page.is-in .g-mel-side { animation-delay: 90ms; }
 .g-mc-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 18px 16px 22px; }
 .g-mc-title { flex: 1 1 auto; min-width: 0; }
 .g-mc-title h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; line-height: 1.15; }
-.g-mc-sub { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; line-height: 1.3; }
+.g-mc-sub { display: inline; margin-left: 4px; font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; line-height: 1.3; }
 .g-mc-namef { flex: 0 1 200px; min-width: 120px; }
 .g-mc-namef .g-field { width: 100%; }
 .g-mc-fromf { flex: 0 1 210px; min-width: 150px; }
@@ -1146,7 +1146,11 @@ body.bsg-anim .g-mel-page.is-in .g-mel-side { animation-delay: 90ms; }
 .g-mc-rollcard { flex: none; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .g-mc-rollhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .g-mc-vchip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--edge); background: var(--field); font-size: 13px; font-weight: 600; }
-.g-mc-ticklabel { font-size: 14px; font-weight: 600; margin-right: 4px; }
+.g-mc-ticklabel { font-size: 14px; font-weight: 600; margin-right: 2px; }
+.g-mc-rollhead { gap: 6px; }
+.g-mc-rollhead .g-mc-vchip { padding: 0 10px; }
+.g-mc-rollhead .g-mc-ib { width: 34px; height: 34px; }
+.g-mc-rollhead .g-mc-numin { width: 36px; }
 .g-mc-stepval { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .g-mc-numin { width: 56px; padding: 0 2px; text-align: right; border-color: transparent; background: transparent; font-weight: 700; -moz-appearance: textfield; }
 .g-mc-numin::-webkit-inner-spin-button, .g-mc-numin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1175,9 +1179,9 @@ body.bsg-anim .g-mel-page.is-in .g-mel-side { animation-delay: 90ms; }
 .g-mc-tools .g-btn svg { width: 16px; height: 16px; }
 .g-mc-scroll { flex: 1; min-height: 0; overflow: auto; }
 .g-mc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
-.g-mc-table thead th { position: sticky; top: 0; z-index: 1; text-align: left; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 6px; white-space: nowrap; background: var(--solid); }
+.g-mc-table thead th { position: sticky; top: 0; z-index: 1; text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 5px; white-space: nowrap; background: var(--solid); }
 .g-mc-table tbody th { width: 44px; text-align: left; padding: 12px 6px 12px 10px; color: var(--muted); font-weight: 600; }
-.g-mc-table td { padding: 12px 6px; white-space: nowrap; }
+.g-mc-table td { padding: 12px 4px; white-space: nowrap; }
 .g-mc-table tbody tr { cursor: pointer; transition: background .2s ease; }
 .g-mc-table tbody tr > :first-child { border-radius: 12px 0 0 12px; }
 .g-mc-table tbody tr > :last-child { border-radius: 0 12px 12px 0; }
@@ -1268,9 +1272,9 @@ body.bsg-anim .g-mc-vchip .g-mc-dot { animation: g-farm-beat 2.4s ease-in-out in
 .g-mc-stcap { margin: 0 4px; }
 .g-mc-stscroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
 .g-mc-stlist { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
-.g-mc-st { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 3px 10px; align-items: center; padding: 6px 10px; border-radius: 16px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--field) 55%, transparent); transition: background .25s ease, border-color .25s ease; }
-.g-mc-st.is-on { border-color: color-mix(in srgb, var(--acc) 40%, var(--edge)); }
-.g-mc-st.is-rnd { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%); background-size: 250% 100%; }
+.g-mc-st { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 6px 8px; border-radius: 16px; border: 1px solid transparent; background: transparent; transition: background .25s ease, border-color .25s ease; }
+.g-mc-st:hover { background-color: color-mix(in srgb, var(--sel) 40%, transparent); }
+.g-mc-st.is-rnd { background-color: color-mix(in srgb, var(--sel) 70%, transparent); border-color: color-mix(in srgb, var(--acc) 30%, transparent); background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%); background-size: 250% 100%; }
 .g-mc-sttick { grid-row: span 2; width: 28px; height: 28px; padding: 0; border-radius: 9px; border: 1.5px solid var(--edge); background: var(--field); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .g-mc-sttick .g-mc-badge { display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .2s ease, transform .3s cubic-bezier(.2,1.6,.4,1); }
 .g-mc-st.is-on .g-mc-sttick { border-color: transparent; background: var(--acc); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 45%, transparent); }
@@ -1282,9 +1286,9 @@ body.bsg-anim .g-mc-vchip .g-mc-dot { animation: g-farm-beat 2.4s ease-in-out in
 .g-mc-sttune > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-mc-st:not(.is-on) .g-mc-sttune { color: var(--muted); }
 .g-mc-st.is-rnd .g-mc-sttune svg { color: var(--acc); flex: none; }
-.g-mc-stbtns { grid-column: 2; display: flex; gap: 6px; }
-.g-mc-stbtns .g-btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: 12px; gap: 5px; }
-.g-mc-stbtns .g-btn svg { width: 15px; height: 15px; }
+.g-mc-stbtns { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; }
+.g-mc-stbtns .g-btn { height: 24px; min-height: 24px; padding: 0 10px; font-size: 11.5px; gap: 4px; justify-content: center; border: 1px solid var(--edge); }
+.g-mc-stbtns .g-btn svg { width: 13px; height: 13px; }
 .g-mc-strnd[aria-pressed=true] { color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
 .g-mc-spin { display: inline-grid; }
 .g-mc-stfoot { display: flex; align-items: center; gap: 8px; padding-top: 2px; }

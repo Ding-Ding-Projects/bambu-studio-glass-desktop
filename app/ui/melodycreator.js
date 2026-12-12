@@ -57,10 +57,9 @@
   const roll = el('div', { class: 'g-mc-roll', id: 'mc-roll', role: 'listbox', 'aria-label': 'Steps drawn as a melody' });
   const rollCard = el('section', { class: 'g-card g-mc-rollcard', 'aria-label': 'Melody', dataset: { g: 'card' } },
     el('div', { class: 'g-mc-rollhead' },
-      el('span', { class: 'g-mc-eyebrow', text: 'Melody' }),
       ...[1, 2, 3].map((n) => el('span', { class: 'g-mc-vchip' }, el('span', { class: `g-mc-dot g-mc-v${n}` }), `Voice ${n}`)),
       el('span', { class: 'g-spacer' }),
-      el('span', { class: 'g-mc-ticklabel', text: 'Tick length, preview only' }),
+      el('span', { class: 'g-mc-ticklabel', title: 'Only the preview here uses the tick length. The printer plays each note for its own length.' }, 'Tick length', el('span', { class: 'g-sr', text: ', preview only' })),
       iconBtn({ id: 'mc-tick-down' }, 'minus', 'Shorter tick'),
       el('label', { class: 'g-mc-stepval' }, tickIn, el('span', { text: 'ms' })),
       iconBtn({ id: 'mc-tick-up' }, 'plus', 'Longer tick')),
