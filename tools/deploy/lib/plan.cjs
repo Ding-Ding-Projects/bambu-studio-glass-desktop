@@ -17,6 +17,26 @@ function string(raw, key, regex, message = 'Invalid field') {
 const profile = raw => string(raw, 'profile', /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/);
 const region = raw => string(raw, 'region', /^[a-z]{2}-[a-z]+-\d$/);
 const imageRef = record => registry + (record.digest ? '@' + record.digest : ':sha-' + record.commit);
+function approvedDevices(raw) {
+  function list(value,normalize) {
+    if (value === undefined || value === '') return '';
+    check(typeof value === 'string' && value.length <= 1024 && !/[\x00-\x1f]/.test(value),'Invalid device list.');
+    const items = value.split(',').map(item => normalize(item.trim()));
+    check(items.length <= 16 && new Set(items).size === items.length,'Use up to 16 distinct addresses per list.');
+    return items.join(',');
+  }
+  const printerHosts = list(raw.printerHosts,ip => {
+    check(lan(ip),'Use individual private IPv4 addresses for printers.');
+    return ip;
+  });
+  const monitorUrls = list(raw.monitorUrls,url => {
+    const match = /^https:\/\/([\d.]+)(?::([1-9]\d{0,4}))?\/?$/.exec(url);
+    check(match && lan(match[1]) && Number(match[2] || 443) <= 65535,
+      'Use HTTPS monitor origins with a private IPv4 address and optional port.');
+    return new URL(url).origin + '/';
+  });
+  return {printerHosts,monitorUrls};
+}
 function plan(raw, commit) {
   check(revision.test(commit), 'Missing source revision.');
   const target = string(raw,'target', /^(local|ssh|virtualbox|vmware|usb|pi|ecs|ami)$/);
@@ -25,6 +45,7 @@ function plan(raw, commit) {
   const p = {id,name,target,commit, build: raw.build === true};
   if (!p.build && raw.digest) p.digest = string(raw,'digest', /^sha256:[a-f0-9]{64}$/);
   if (target === 'local' || target === 'ssh') {
+    Object.assign(p,approvedDevices(raw));
     p.port = Number(raw.port);
     check(Number.isInteger(p.port) && p.port >= 1024 && p.port <= 65535, 'Choose port 1024 to 65535.');
     check(lan(raw.ip), 'Choose a private IPv4 address.');

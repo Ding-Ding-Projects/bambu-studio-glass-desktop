@@ -10,15 +10,24 @@ function connection(p) {
   if (p.target === 'ssh') return ['--host','ssh://' + p.user + '@' + p.ip];
   return ['--context','default'];
 }
-async function image(p, docker, source) {
-  const ref = p.build ? p.id + ':' + p.commit : imageRef(p);
+const buildRef = p => p.id + ':sha-' + p.commit;
+function sourceVersion(source,commit) {
+  const {version} = JSON.parse(fs.readFileSync(path.join(source,'app/package.json'),'utf8'));
+  check(/^[0-9a-f]{40}$/.test(commit) && /^\d+\.\d+\.\d+$/.test(version),'Missing build revision or version.');
+  return version + '-' + commit.slice(0,12);
+}
+async function image(p, docker, source, platform) {
+  const ref = p.build ? buildRef(p) : imageRef(p);
+  const version = sourceVersion(source,p.commit);
   if (p.build) {
-    await docker(['build','-f','hosted/Dockerfile','--label','org.opencontainers.image.revision=' + p.commit,
-      '--build-arg','VCS_REF=' + p.commit,'-t',ref,'.'],{cwd:source,timeout:1800000});
+    await docker(['build','-f','hosted/Dockerfile',...(platform ? ['--platform',platform] : []),
+      '--build-arg','VCS_REF=' + p.commit,'--build-arg','VERSION=' + version,'-t',ref,'.'],{cwd:source,timeout:3600000});
   } else await docker(['pull',ref], {timeout:1200000});
   const info = JSON.parse(await docker(['image','inspect',ref]))[0];
   check(info.Config.Labels?.['org.opencontainers.image.revision'] === p.commit,
     'Image revision mismatch. Try building the carried source.');
+  check(info.Config.Labels?.['org.opencontainers.image.version'] === version,'Image version mismatch.');
+  if (platform) check(info.Os + '/' + info.Architecture === platform,'Unexpected image platform.');
   check(/^sha256:[a-f0-9]{64}$/.test(info.Id), 'Invalid image ID.');
   // Local immutable image ID prevents a tag moving between inspection and start.
   return info.Id;
@@ -43,7 +52,8 @@ function compose(p, ctx) {
     fs.writeFileSync(override,JSON.stringify({services:{glass:{labels:{[owner]:p.id}}}}));
     await docker(['compose','--project-name',p.id,'-f',path.join(source,'compose.yaml'),'-f',override,
       'up','--no-build','--pull','never','-d','glass'], {
-      cwd:source,env:{GLASS_BIND:p.ip,GLASS_PORT:String(p.port),GLASS_IMAGE:id},timeout:300000
+      cwd:source,env:{GLASS_BIND:p.ip,GLASS_PORT:String(p.port),GLASS_IMAGE:id,
+        BSG_PRINTER_HOSTS:p.printerHosts || '',BSG_MONITOR_URLS:p.monitorUrls || ''},timeout:300000
     });
     const c = await inspect(false);
     check(c.Image === id, 'The running image does not match the verified one.');
@@ -73,7 +83,7 @@ function compose(p, ctx) {
       }
     }
     const old = {...p};
-    const next = update ? {...p,commit:ctx.commit,digest:undefined} : p;
+    const next = update ? {...p,commit:ctx.commit,version:ctx.version,digest:undefined} : p;
     ctx.step('image');
     const nextId = await image(next,docker,await ctx.source());
     if (update) { await inspect(); check(nextId !== old.image,'This image is already installed.'); }
@@ -117,4 +127,4 @@ function compose(p, ctx) {
   }
   return {deploy,act};
 }
-module.exports = {compose,connection,image,owner};
+module.exports = {compose,connection,image,buildRef,owner};

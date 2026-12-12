@@ -1,6 +1,8 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  devicesHint:['Optional. Separate approved private addresses with commas. Empty lists allow no devices.','選填。用逗號分隔獲准嘅私人位址。留空即係唔准連接任何裝置。'],
+  printerHosts:['Printer IPv4 addresses','打印機 IPv4 位址'],monitorUrls:['HTTPS door monitor origins','門口監察器 HTTPS 來源位址'],
   new:['New deployment','新增部署'], instances:['Instances','執行個體'], search:['Find an instance','搜尋執行個體'],
   empty:['No matching instances','搵唔到相符嘅執行個體'],theme:['Theme','主題'],
   target:['Destination','部署位置'], configure:['Settings','設定'], review:['Review','核對'], deploy:['Deploy','部署'],
@@ -28,7 +30,7 @@ window.words = {
   warning:['This erases everything on the selected disk. Check its identity and size before typing the phrase below.','所選磁碟嘅全部資料都會刪除。輸入以下字句前請核對磁碟同容量。'],
   erase:['Erase and verify','清除並驗證'],written:['Readback verified. Boot the device, then check its console or DHCP leases for its address.','讀回驗證完成。開機後喺主控台或 DHCP 租約查閱位址。'],
   network:['Only use a trusted LAN. Register the first owner immediately after deployment. Compare the certificate before opening Glass.','只限可信任嘅本機網絡。部署後請即時登記首位擁有人，開啟前請核對憑證。'],
-  buildHint:['Local appliance builds require WSL, the appliance tools and the matching container image.','本機映像建置需要 WSL、建置工具同相符嘅容器映像。'],
+  buildHint:['Local appliance builds use WSL and Docker to build the matching container image first.','本機映像建置先用 WSL 同 Docker 建置相符嘅容器映像。'],
   profile:['AWS CLI profile','AWS CLI 設定檔'],region:['Region','區域'],profiles:['Find profiles','搜尋設定檔'],installCli:['Install AWS CLI via Chocolatey','用 Chocolatey 安裝 AWS CLI'],
   login:['Sign in with SSO','使用 SSO 登入'],logout:['Sign out of all AWS SSO sessions','登出所有 AWS SSO 工作階段'],identity:['Check identity','核對身分'],
   signHint:['Use an existing SSO profile. Enter sign-in details only in the official browser window.','請使用現有 SSO 設定檔，只喺官方瀏覽器視窗輸入登入資料。'],

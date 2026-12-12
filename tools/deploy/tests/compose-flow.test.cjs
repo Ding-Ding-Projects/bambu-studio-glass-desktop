@@ -12,8 +12,11 @@ const {plan} = require('../lib/plan.cjs');
 test('Compose checks the running image, pins TLS, restores a failed update and preserves storage', async t => {
   const old = 'a'.repeat(40);
   const next = 'b'.repeat(40);
-  const p = plan({target:'ssh',user:'glass',ip:'10.0.0.2',name:'Example',port:8787},old);
+  const p = plan({target:'ssh',user:'glass',ip:'10.0.0.2',name:'Example',port:8787,
+    printerHosts:'10.0.0.7',monitorUrls:'https://10.0.0.8:8790'},old);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(),'glass-compose-'));
+  fs.mkdirSync(path.join(temp,'app'));
+  fs.writeFileSync(path.join(temp,'app/package.json'),'{"version":"0.1.0"}');
   t.after(() => fs.rmSync(temp,{recursive:true,force:true}));
   const cert = fs.readFileSync(path.resolve(__dirname,'../../../app/tests/fixtures/test-printer.crt'),'utf8');
   const commands = [];
@@ -40,11 +43,14 @@ test('Compose checks the running image, pins TLS, restores a failed update and p
           return args[3] === 'inspect' ? JSON.stringify([{Id:'net',Labels:{'com.docker.compose.project':p.id},Containers:{}}]) : '';
         case 'image': {
           const revision = args.at(-1).split(':sha-')[1];
-          return JSON.stringify([{Id:'sha256:' + revision[0].repeat(64),Config:{Labels:{'org.opencontainers.image.revision':revision}}}]);
+          return JSON.stringify([{Id:'sha256:' + revision[0].repeat(64),Config:{Labels:{
+            'org.opencontainers.image.revision':revision,'org.opencontainers.image.version':'0.1.0-' + revision.slice(0,12)}}}]);
         }
         case 'compose': {
           assert.equal(opts.env.GLASS_PORT,'8787');
           assert.equal(opts.env.GLASS_BIND,p.ip);
+          assert.equal(opts.env.BSG_PRINTER_HOSTS,'10.0.0.7');
+          assert.equal(opts.env.BSG_MONITOR_URLS,'https://10.0.0.8:8790/');
           assert.ok(args.includes('--no-build'));
           assert.equal(args.at(-1),'glass');
           const labels = JSON.parse(fs.readFileSync(path.join(temp,'instance.json'),'utf8')).services.glass.labels;

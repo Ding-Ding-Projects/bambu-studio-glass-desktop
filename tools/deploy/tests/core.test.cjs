@@ -44,7 +44,8 @@ test('Compose binds private addresses and rejects injected options and port coll
 });
 test('A moved published tag and foreign container both fail closed before management', async () => {
   const p = plan(local,commit);
-  await assert.rejects(image(p,async a => a[0] === 'pull' ? '' : '[{"Config":{"Labels":{}}}]'),/revision/);
+  await assert.rejects(image(p,async a => a[0] === 'pull' ? '' : '[{"Config":{"Labels":{}}}]',
+    path.resolve(__dirname,'../../..')),/revision/);
   const calls = [];
   const service = compose({...p,container:'b'.repeat(64)}, {run:async (bin,args) => {
     calls.push(args[2]); return 'c'.repeat(64);

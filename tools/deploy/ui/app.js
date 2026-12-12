@@ -163,6 +163,8 @@ function configure() {
   } else {
     main.append(note('network'),fields(field('ip',p.target === 'local' ? inventory.addresses : null),field('port')));
     if (p.target === 'ssh') main.append(fields(field('user')));
+    main.append(card(note('devicesHint'),fields(field('printerHosts',null,p,'192.168.1.20'),
+      field('monitorUrls',null,p,'https://192.168.1.21:8790'))));
   }
   const source = card(toggle('build'),note(media(p) || vm(p) || p.target === 'ami' ? 'buildHint' : 'release'));
   if (['local','ssh','ecs'].includes(p.target)) source.append(field('digest'));
@@ -174,7 +176,8 @@ function configure() {
 function summary(p) {
   return details({name:p.name,selected:text(p.target),revision:'v' + p.version + ' · ' + p.commit,
     software:p.build ? text('build') : p.digest || text('release'),
-    ip:p.ip,port:p.port,user:p.user,bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
+    ip:p.ip,port:p.port,user:p.user,printerHosts:p.printerHosts,monitorUrls:p.monitorUrls,
+    bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,
     destination:p.subnets?.join(' · '),cert:p.cert,domain:p.domain,client:p.client,
     S3:p.target === 'ami' ? p.id + '-import/' + p.id + '/' + p.commit + '.img' : undefined,

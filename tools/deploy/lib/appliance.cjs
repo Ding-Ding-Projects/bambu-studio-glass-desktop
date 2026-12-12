@@ -6,7 +6,8 @@ const crypto = require('node:crypto');
 const { createGunzip } = require('node:zlib');
 const { pipeline } = require('node:stream/promises');
 const { Transform } = require('node:stream');
-const { check, virtual, imageRef } = require('./plan.cjs');
+const { check, virtual } = require('./plan.cjs');
+const { image,buildRef } = require('./compose.cjs');
 
 const project = 'Ding-Ding-Projects/bambu-studio-glass-desktop';
 const architecture = p => p.target === 'pi' ? 'arm64' : 'x86_64';
@@ -51,8 +52,14 @@ async function appliance(p,ctx) {
     const wsl = async file => ctx.run('wsl.exe',['--exec','wslpath','-a',file]);
     const root = await wsl(source);
     const out = await wsl(ctx.temp);
-    await ctx.run('wsl.exe',['--cd',root,'--exec','bash','appliance/build.sh','--arch',architecture(p),
-      '--output',out,'--image',imageRef(p)],{timeout:3600000});
+    const wslArgs = ['--cd',root,'--exec'];
+    const docker = (args,opts) => ctx.run('wsl.exe',[...wslArgs,'docker',...args],opts);
+    const platform = architecture(p) === 'arm64' ? 'linux/arm64' : 'linux/amd64';
+    const id = await image(p,docker,source,platform);
+    const ref = buildRef(p);
+    await ctx.run('wsl.exe',[...wslArgs,'bash','appliance/build.sh','--arch',architecture(p),
+      '--output',out,'--image',ref],{timeout:3600000});
+    check(await docker(['image','inspect','--format','{{.Id}}',ref]) === id,'The appliance input image changed.');
     const digest = reference(fs.readFileSync(path.join(ctx.temp,'SHA256SUMS.txt'),'utf8'),asset(p));
     check(digest === await hash(path.join(ctx.temp,asset(p))),'Local build checksum mismatch.');
   } else await release(p,ctx);

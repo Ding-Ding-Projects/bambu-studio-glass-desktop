@@ -64,7 +64,7 @@ function provider(p,ctx) {
     const registry = await cli('ecr','list-tags-for-resource',['--resource-arn',resource]);
     check(registry.tags?.some(t => t.Key === 'GlassInstance' && t.Value === p.id),'Registry ownership changed.');
     const docker = (args,options) => ctx.run('docker',['--context','default',...args],options);
-    const id = await image(p,docker,await ctx.source());
+    const id = await image({...p,version:ctx.version},docker,await ctx.source(),'linux/amd64');
     const tag = 'sha-' + p.commit;
     const ref = repo + ':' + tag;
     const cfg = path.join(ctx.temp,'docker');
