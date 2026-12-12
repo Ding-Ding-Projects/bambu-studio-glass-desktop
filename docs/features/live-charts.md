@@ -2,7 +2,7 @@
 
 # Live print charts
 
-Look and layout · **Article only**. This website describes it and builds nothing for it.
+Look and layout · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,25 @@ Charts that update while you watch move smoothly, with a pulsing dot on the newe
 
 ## On this website
 
-The website has no live data, so it has no live chart.
+Settings has a live chart of how smoothly the page draws, in frames per second: one point every half second for the last 30 seconds, a line that glides along between points, a pulsing dot on the newest value, and the newest, average and lowest values with a count of slow frames beside it. It measures only while its card is on screen and the tab is in front, can be paused and cleared, and keeps still with Motion set to Reduced or Off. Nothing it measures leaves this browser.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#live)
+
+## Settings
+
+Open Settings and scroll to How smoothly this page draws. Pause stops measuring, Resume starts again, Clear empties the chart.
+
+## When it goes wrong
+
+On a slow or busy device the numbers drop; the chart says what it measured, not why. In a background tab it waits, and it says so.
+
+## Privacy
+
+It counts the frames this browser paints on this page. Nothing is kept or sent anywhere.
+
+## How it was checked
+
+12 December 2026: the chart ran, paused and resumed in Electron's Chromium at 1440 pixels in the dark theme and 390 pixels in the light theme; the pure parts are tested in Node (site/tests/livechart.test.mjs). Software drawing on the test machine made the numbers low.
 
 ## Related
 

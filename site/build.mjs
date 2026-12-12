@@ -399,7 +399,7 @@ export async function build(opts = {}) {
   const xdata = (o) => ` data-x="${esc(JSON.stringify(o))}"`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace|lists|offline)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -424,8 +424,17 @@ export async function build(opts = {}) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE_URL}${file === 'index.html' ? '' : file}">
 <meta property="og:image" content="${SITE_URL}img/${esc(lead.file)}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="${lead.w}">
+<meta property="og:image:height" content="${lead.h}">
 <meta property="og:image:alt" content="${esc(lead.alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE_URL}img/${esc(lead.file)}">
+<meta name="twitter:image:alt" content="${esc(lead.alt)}">
+<meta name="theme-color" content="#090b11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${root}fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site.css?v=${assetV}">
@@ -1433,7 +1442,7 @@ ${history.map(relCard).join('\n')}
   const psw = (attr, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}><span class="thumb">${icon('check', 's')}</span></button>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
-    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js'],
+    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js', 'livechart.js'],
     desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum, reminders and reading offline. They are kept in this browser only.',
     body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
@@ -1504,6 +1513,20 @@ ${history.map(relCard).join('\n')}
     ${srow('Volume', 'How loud the sounds are, from 0 to 100%.', `<div class="ctl fun"><input type="range" min="0" max="100" step="5" value="50" data-sound-vol aria-label="Sound volume"><b class="funv" data-sound-vol-out>50%</b></div>`)}
     <div class="row soundtests" data-sound-tests>${[['saved', 'Saved', 'check'], ['problem', 'A problem', 'warn'], ['confirm', 'Two keys', 'key'], ['celebrate', 'Build ready', 'spark']].map(([k, l, i]) => `<button type="button" class="btn tone" data-sound-test="${k}">${icon(i, 's')}<span>${l}</span>${icon('play', 's')}</button>`).join('')}</div>
     <p class="cap wstat" role="status" data-sound-state>On.</p>
+  </section>
+  <section class="card rows live" id="live" aria-labelledby="h-live" data-live>
+    <div class="thead"><h2 class="ttl2" id="h-live">${icon('speed', 's')}How smoothly this page draws</h2><span class="chip acc livechip" aria-hidden="true"><i class="livepip"></i>Live</span><span class="grow"></span><button type="button" class="btn text" data-live-pause aria-pressed="false"><span class="lwhen" data-when="run">${icon('pause', 's')}<span>Pause</span></span><span class="lwhen" data-when="paused" hidden>${icon('play', 's')}<span>Resume</span></span></button><button type="button" class="btn text" data-live-clear>${icon('reset', 's')}<span>Clear</span></button></div>
+    <p class="cap">Frames per second this browser paints on this page, measured here and never sent anywhere. It only measures while this card is on screen and the tab is in front. Turn glass, motion or the rainbow up or down and watch the line move.</p>
+    <div class="livestats">${[['now', 'Now', 'frames per second'], ['avg', 'Average', 'over 30 seconds'], ['low', 'Lowest', 'over 30 seconds'], ['slow', 'Slow frames', 'longer than 50 ms']].map(([k, l, u]) => `<div class="lstat"><span class="lbl">${l}</span><b data-live-out="${k}">-</b><span class="cap">${u}</span></div>`).join('')}</div>
+    <div class="livebox">
+      <svg viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Frames per second: no measurement yet." data-live-svg>
+        <defs><linearGradient id="livefill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lstop1"/><stop offset="1" class="lstop2"/></linearGradient><clipPath id="liveclip"><rect width="600" height="160"/></clipPath></defs>
+        ${[100, 50].map((f) => `<line class="ltick" x1="0" x2="600" y1="${160 - f * 1.6}" y2="${160 - f * 1.6}"/>`).join('')}
+        <g clip-path="url(#liveclip)"><g data-live-slide transform="translate(0 0)"><path class="larea" d="" data-live-area fill="url(#livefill)"/><path class="lline" d="" data-live-line/></g></g>
+      </svg>
+      <div class="liveov" aria-hidden="true">${[100, 50].map((f) => `<span class="ltl" data-live-tick="${f}" style="top:${100 - f}%">${f === 100 ? 60 : 30}</span>`).join('')}<span class="ldot" data-live-dot hidden><i class="lhalo"></i></span></div>
+    </div>
+    <p class="cap wstat" role="status" data-live-state>Waiting until this card is on screen.</p>
   </section>
   <section class="card rows" id="offline" aria-labelledby="h-offline" data-offline>
     <h2 class="ttl2" id="h-offline">${icon('cloud', 's')}Read offline</h2>
@@ -1835,8 +1858,9 @@ ${history.map(relCard).join('\n')}
   // of single screens and every picture are left out; they are most of the website's weight.
   const offlineJs = await readFile(join(here, 'src', 'offline.js'), 'utf8');
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
+  const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -1865,6 +1889,7 @@ ${history.map(relCard).join('\n')}
     ['workspace.js', wsJs, 'js'],
     ['offline.js', offlineJs, 'js'],
     ['lists.js', listsJs, 'js'],
+    ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

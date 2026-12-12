@@ -2,7 +2,7 @@
 
 # A real picture when a link is shared
 
-This website and links · **Partly here**. Part of it works on this website.
+This website and links · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,19 @@ A shared link shows a large picture of the real product, not a generic card.
 
 ## On this website
 
-Every page names a real capture of the app as its sharing picture. How chat apps draw it has not been checked.
+Every page names a real capture of the app as its sharing picture, with the picture's size, type and description, and asks for the large-picture card. Each page carries its own title and summary for the card, and the browser bar takes the theme's ground colour on phones.
+
+## When it goes wrong
+
+A chat app that has kept an older card for an address keeps showing it until it reads the page again.
+
+## Privacy
+
+The sharing tags hold the page's own title, summary and capture. They name no visitor and need no script.
+
+## How it was checked
+
+12 December 2026: the sharing tags were read back from every built page by site/tests/share.test.mjs. How each chat app draws the card was not tried; that needs the published address.
 
 ## Related
 

@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 72 work on the website, 14 work there in part, 52 are described only.
+Every feature this project has to account for, one article each: 138 in all. 74 work on the website, 13 work there in part, 51 are described only.
 
 ## Language and voice
 
@@ -29,7 +29,7 @@ Every feature this project has to account for, one article each: 138 in all. 72 
 | [Material Design 3](material-design.md) | Works here | Every surface follows Material Design 3: its colour roles, type scale, shapes, elevation, motion and the anatomy of its parts. |
 | [Navigation and layout](workflow-navigation.md) | Works here | The app opens straight into working screens, and a website about it keeps to clear navigation of its own. |
 | [Motion and the reduced-motion path](motion.md) | Works here | Animation follows Material motion, and anyone who asks for less motion gets less. |
-| [Live print charts](live-charts.md) | Article only | Charts that update while you watch move smoothly, with a pulsing dot on the newest value. |
+| [Live print charts](live-charts.md) | Works here | Charts that update while you watch move smoothly, with a pulsing dot on the newest value. |
 | [Clean-up reminder](clean-mess-reminder.md) | Works here | A friendly reminder to tidy up, shown at most once every three hours. |
 | [Update coming soon](update-coming-soon.md) | Article only | While a newer build is being made, the app says so and shows each stage of that build. |
 | [Appearance editor for any element](appearance-editor.md) | Works here | Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset. |
@@ -133,7 +133,7 @@ Every feature this project has to account for, one article each: 138 in all. 72 
 | [Download button for a checked installer](installer-download-button.md) | Works here | When a checked installer exists, the website offers it with one clear button. |
 | [An article for every feature](feature-articles.md) | Partly here | Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked. |
 | [Fonts that ship with the website](vendored-fonts.md) | Works here | Fonts are stored with the project and never loaded from a font service. |
-| [A real picture when a link is shared](shared-link-embed.md) | Partly here | A shared link shows a large picture of the real product, not a generic card. |
+| [A real picture when a link is shared](shared-link-embed.md) | Works here | A shared link shows a large picture of the real product, not a generic card. |
 | [Website linked from the repository](homepage-link.md) | Works here | The About box of the repository links to the live website. |
 | [Personal words stay behind sign-in](vocabulary-unlock-boundary.md) | Partly here | Pages that anyone can open use ordinary wording. Personal wording appears only after signing in. |
 | [Website as a desktop app for private repositories](private-pages-app.md) | Article only | A private repository ships its website as a desktop app instead of hosting it. |

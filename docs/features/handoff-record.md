@@ -14,6 +14,14 @@ HANDOFF.md is read on the Docs page as its own article, rebuilt from the reposit
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/handoff.html)
 
+## Settings
+
+Open Docs and choose Hand-off record. Copy on a code block copies just that block.
+
+## Privacy
+
+The article is the repository's own file, read when the website is built.
+
 ## How it was checked
 
 12 December 2026: the article page built and looked at in Electron's Chromium at 1440 and 390 pixels, with nothing cut off; the Copy buttons tried by a click.
