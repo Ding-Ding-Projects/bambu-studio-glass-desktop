@@ -161,6 +161,13 @@ module.exports = {
     { name: 'preferences-sound', run: pref('displayName', '') + go('preferences', { category: 'sound' }), wait: 900 },
     { name: 'preferences-reminders', run: go('preferences', { category: 'reminders' }), wait: 900 },
     { name: 'clean-up-reminder', run: go('prepare') + `window.bsgUi.voice.showMess(true);`, wait: 1400, after: `window.bsgUi.voice.closeMess();` },
+    // Language modes: Cantonese, then bilingual with Cantonese under the English, then the wording check.
+    { name: 'preferences-language', run: go('preferences', { category: 'region' }), wait: 900 },
+    { name: 'cantonese-prepare', run: pref('language', 'yue') + go('prepare'), wait: 1400 },
+    { name: 'cantonese-preferences', run: go('preferences', { category: 'sound' }), wait: 1200 },
+    { name: 'bilingual-prepare', run: pref('language', 'both') + go('prepare'), wait: 1400 },
+    { name: 'bilingual-beside-home', run: pref('languageLayout', 'beside') + go('home'), wait: 1400 },
+    { name: 'wording-check', run: pref('languageLayout', 'under') + go('preferences', { category: 'region' }) + `window.bsgUi.wording.wordingCheck();`, wait: 1400, after: escape + pref('language', 'en') },
     { name: 'two-key', run: go('preferences', { category: 'general' }) + `[...document.querySelectorAll('#ws-preferences .g-prow button')].find((b) => b.textContent === 'Reset').click();`, wait: 1000 },
     // The two keys in motion: one key turned, both turned and the slide part way, then the slide at the end
     // (the picture is taken before the go-ahead fires, and Escape closes it).

@@ -1,72 +1,66 @@
-// Wording guard: the interface shows the AMS as "Ink Dispenser" and filament as "Ink".
-// Setting keys, file formats and code identifiers keep their real names, so only text a
-// person can read is checked: HTML text and attributes, and string literals in the scripts.
+// Language modes: the Cantonese wording file, how a text shows in each mode, and the window wiring.
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
-
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const W = require('../ui/lib/wording.js');
+const Prefs = require('../ui/lib/prefs.js');
 
-const roots = [
-  path.join(__dirname, '..', 'ui'),
-  path.join(__dirname, '..', '..', 'tools', 'build-assistant', 'ui'),
-];
-const BANNED = [/\bAMS\b/, /\bfilaments?\b/i];
-// A string that is only a key, a path or an identifier is not interface text.
-const looksLikeKey = (s) => /^[A-Za-z0-9_.:\/#\[\]=-]*$/.test(s);
+const file = path.join(__dirname, '..', 'ui', 'i18n', 'yue-HK.json');
+const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+const words = W.load(data).words;
+const ui = (f) => fs.readFileSync(path.join(__dirname, '..', 'ui', f), 'utf8');
 
-function walk(dir) {
-  const out = [];
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...walk(p));
-    else if (/\.(html|js)$/.test(e.name)) out.push(p);
+test('the wording file loads, and every entry is real Cantonese or a kept name', () => {
+  assert.strictEqual(W.load(data).ok, true);
+  assert.ok(words.map.size >= 300, `${words.map.size} entries`);
+  const kept = /^(Ink|Ink Dispenser|Bambu|G-code|App|GitHub|3D|PEI|\(|\d)/;
+  for (const [en, yue] of words.map) {
+    assert.ok(/[㐀-鿿]/.test(yue) || kept.test(yue), `${en} has Cantonese: ${yue}`);
+    assert.ok(!/AMS|filament/i.test(yue), `${en} keeps the Ink words`);
   }
-  return out;
-}
-
-function htmlTexts(src) {
-  const noScript = src.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
-  const texts = noScript.replace(/<[^>]+>/g, '\n').split('\n');
-  const attrs = [...noScript.matchAll(/\b(?:title|aria-label|placeholder|alt|value)="([^"]*)"/g)].map((m) => m[1]);
-  return texts.concat(attrs);
-}
-
-function jsTexts(src) {
-  const out = [];
-  const noComments = src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
-  for (const m of noComments.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)) {
-    const raw = m[1] ?? m[2] ?? m[3] ?? '';
-    out.push(raw.replace(/\$\{[^}]*\}/g, ' '));
-  }
-  return out;
-}
-
-function findings(file) {
-  const src = fs.readFileSync(file, 'utf8');
-  const texts = file.endsWith('.html') ? htmlTexts(src) : jsTexts(src);
-  const bad = [];
-  for (const t of texts) {
-    const s = t.trim();
-    if (!s || looksLikeKey(s)) continue;
-    if (BANNED.some((rx) => rx.test(s))) bad.push(s.slice(0, 80));
-  }
-  return bad;
-}
-
-test('the interface never says AMS or filament', () => {
-  const files = roots.flatMap(walk);
-  assert.ok(files.length > 5, 'interface files were found');
-  const bad = files.flatMap((f) => findings(f).map((s) => `${path.relative(path.join(__dirname, '..', '..'), f)}: ${s}`));
-  assert.deepStrictEqual(bad, []);
+  assert.strictEqual(words.map.get('Ink'), 'Ink');
+  assert.strictEqual(words.map.get('Ink Dispenser'), 'Ink Dispenser');
+  assert.strictEqual(W.load({ format: 'x' }).ok, false);
+  assert.strictEqual(W.load({ format: W.FORMAT, version: 1, strings: [] }).ok, false);
+  assert.strictEqual(W.load({ format: W.FORMAT, version: 1, strings: {}, patterns: [{ re: '(', yue: 'x' }] }).ok, true);
 });
 
-test('the guard itself catches the two words and lets keys through', () => {
-  assert.deepStrictEqual(jsTexts("x = 'Load filament'; y = res.filament_mm; z = `AMS slot ${a.filament}`").filter((s) => BANNED.some((rx) => rx.test(s))),
-    ['Load filament', 'AMS slot  ']);
-  assert.ok(looksLikeKey('filament_density'));
-  assert.ok(!looksLikeKey('Ink Dispenser'));
-  assert.deepStrictEqual(htmlTexts('<b title="AMS">Ink</b><script>var filament = 1;</script>').filter((s) => BANNED.some((rx) => rx.test(s))), ['AMS']);
+test('each mode shows English, Cantonese, or both, and missing wording falls back to English', () => {
+  assert.deepStrictEqual(W.show(words, 'Slice plate', 'en', 'under'), { text: 'Slice plate', hint: '' });
+  assert.deepStrictEqual(W.show(words, 'Slice plate', 'yue', 'under'), { text: '切片', hint: '' });
+  assert.deepStrictEqual(W.show(words, 'Slice plate', 'both', 'under'), { text: 'Slice plate\n切片', hint: '' });
+  assert.deepStrictEqual(W.show(words, 'Slice plate', 'both', 'beside'), { text: 'Slice plate · 切片', hint: '' });
+  assert.deepStrictEqual(W.show(words, 'Slice plate', 'both', 'hover'), { text: 'Slice plate', hint: '切片' });
+  assert.deepStrictEqual(W.show(words, 'Nothing like this', 'yue', 'under'), { text: 'Nothing like this', hint: '' });
+  assert.strictEqual(W.show(words, '  Prepare ', 'yue').text, '  準備 ');
+  assert.strictEqual(W.yueOf(words, 'Plate 12'), '第 12 塊板');
+  assert.strictEqual(W.yueOf(words, 'Layer 3 of 40'), '第 3 層，共 40 層');
+  assert.strictEqual(W.yueOf(words, '42'), null);
+  const c = W.coverage(words, ['Prepare', 'Nothing like this']);
+  assert.deepStrictEqual([c.done, c.total, c.missing], [1, 2, ['Nothing like this']]);
+});
+
+test('every Preferences category and the rail have Cantonese', () => {
+  for (const c of Prefs.CATEGORIES) assert.ok(W.yueOf(words, c.label), `${c.label}`);
+  for (const t of ['Home', 'Prepare', 'Preview', 'Device', 'Multi-device', 'Project', 'Calibration', 'New tab']) assert.ok(W.yueOf(words, t), t);
+  for (const k of ['displayName', 'sounds', 'narrate', 'messReminder', 'theme', 'motion']) assert.ok(W.yueOf(words, Prefs.rowFor(k).label), k);
+});
+
+test('the language rows save, and the window loads the wording through the main process', () => {
+  assert.strictEqual(Prefs.defaults().language, 'en');
+  assert.strictEqual(Prefs.validate('language', 'yue').ok, true);
+  assert.strictEqual(Prefs.validate('language', 'fr').ok, false);
+  assert.strictEqual(Prefs.validate('languageLayout', 'hover').ok, true);
+  const html = ui('index.html');
+  const order = (f) => html.indexOf(`src="${f}"`);
+  assert.ok(order('lib/wording.js') > 0 && order('lib/wording.js') < order('wording.js'));
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /wording: \(\) => ipcRenderer\.invoke\('wording:get'\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'shell-ipc.cjs'), 'utf8'), /'i18n', 'yue-HK\.json'/);
+  const w = ui('wording.js');
+  assert.match(w, /MutationObserver/);
+  assert.match(w, /function wordingCheck\(/);
+  assert.match(ui('preferences.js'), /wordingCheck\(\) \{ ui\.wording\.wordingCheck\(\); \}/);
 });

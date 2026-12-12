@@ -56,7 +56,11 @@
       { key: 'messNow', label: 'Show the reminder now', help: 'Shows the card once so you can see it. The next one still waits its full interval.', type: 'action', action: 'messNow', button: 'Show it' },
     ] },
     { id: 'region', label: 'Language and region', icon: 'globe', rows: [
-      { key: 'language', label: 'Language', help: 'English is the only language in this build.', type: 'info', value: 'English' },
+      { key: 'language', label: 'Language', help: 'English, Cantonese, or both together. Text with no Cantonese yet shows its English text instead of a blank. Applies at once to every screen.', type: 'choice', default: 'en',
+        options: [choice('en', 'English'), choice('yue', 'Cantonese, 廣東話'), choice('both', 'Bilingual, English and 廣東話')] },
+      { key: 'languageLayout', label: 'Bilingual layout', help: 'Where the Cantonese goes when both languages show. Under keeps long labels from clipping.', type: 'choice', default: 'under',
+        options: [choice('under', 'Cantonese under the English'), choice('beside', 'Cantonese beside, compact'), choice('hover', 'Cantonese on hover or focus')] },
+      { key: 'wordingCheck', label: 'Wording on this screen', help: 'Counts how much of the text on screen now has Cantonese, and lists what is still English only.', type: 'action', action: 'wordingCheck', button: 'Check wording' },
       { key: 'cloud.region', label: 'Bambu Lab region', help: 'Which Bambu Lab servers the network plug-in talks to. Applies the next time the plug-in starts.', type: 'choice', default: 'US', store: 'cloud',
         options: [choice('US', 'Global'), choice('CN', 'China mainland')] },
     ] },

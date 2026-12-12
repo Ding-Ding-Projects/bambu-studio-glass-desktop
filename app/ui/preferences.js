@@ -37,7 +37,7 @@
   }
 
   // The icon each action row's button carries.
-  const ACTION_ICON = { soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
+  const ACTION_ICON = { wordingCheck: 'globe', soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
   const ACTIONS = {
     async restoreBackup() {
       if (!ui.prefState().hasBackup) { ui.toast('There is no backup yet. One is made the first time a setting is saved.', { tone: 'warn' }); return; }
@@ -67,6 +67,7 @@
     soundCheck() { ui.voice.cueCheck(); },
     narrateTest() { ui.voice.sayTest(); },
     messNow() { ui.voice.showMess(true); },
+    wordingCheck() { ui.wording.wordingCheck(); },
     runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
       const n = ui.printers ? ui.printers().list.length : 0;
@@ -139,7 +140,7 @@
   }
 
   // The icon beside each row.
-  const ROW_ICON = { displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
+  const ROW_ICON = { languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
     narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
     scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
@@ -215,7 +216,7 @@
     for (const [label, key] of [['Theme', 'theme'], ['Accent colour', 'accent'], ['Glass', 'glass'], ['Motion', 'motion'], ['Interface size', 'scale']]) {
       pvRows.append(el('div', { class: 'g-row' }, el('span', { text: label }), el('span', { class: 'g-fact', text: show(key) })));
     }
-    pvRows.append(el('div', { class: 'g-row' }, el('span', { text: 'Language' }), el('span', { class: 'g-fact', text: 'English' })));
+    pvRows.append(el('div', { class: 'g-row' }, el('span', { text: 'Language' }), el('span', { class: 'g-fact', text: show('language') })));
   }
 
   root.append(

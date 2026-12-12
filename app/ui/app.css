@@ -2078,3 +2078,20 @@ body[data-speaking] .g-appname::after { content: ''; display: inline-block; widt
 body.bsg-anim[data-speaking] .g-appname::after { animation: g-speak 0.9s ease-in-out infinite; }
 @keyframes g-speak { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.2); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .g-mess, .g-mess * { animation: none !important; transition: none !important; } }
+
+/* ---------- Language modes: bilingual text and the wording check ---------- */
+.g-bi { white-space: pre-line; }
+body[data-lang=both] .g-bi { line-height: 1.25; }
+[data-yue-hint] { text-decoration: underline dotted color-mix(in srgb, var(--acc) 55%, transparent); text-underline-offset: 3px; }
+.g-wd-head { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.g-wd-head h3 { margin: 0 0 4px; }
+.g-wd-ring { --p: 0; flex: 0 0 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--acc) calc(var(--p) * 1%), color-mix(in srgb, var(--text) 12%, transparent) 0); position: relative; }
+.g-wd-ring::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--dialog); }
+.g-wd-ring b { position: relative; font-size: 17px; }
+body.bsg-anim .g-wd-ring { animation: g-wd-spin .9s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes g-wd-spin { from { transform: rotate(-120deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.g-wd-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; margin-top: 10px; }
+.g-wd-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; font-size: 13px; }
+.g-wd-row:nth-child(odd) { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.g-wd-row svg { color: var(--warn); flex: 0 0 auto; }

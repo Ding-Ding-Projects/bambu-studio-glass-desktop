@@ -141,6 +141,7 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
   appInfo: () => ipcRenderer.invoke('app:info'),
+  wording: () => ipcRenderer.invoke('wording:get'),
   updates: {
     state: () => ipcRenderer.invoke('updates:state'),
     check: () => ipcRenderer.invoke('updates:check'),

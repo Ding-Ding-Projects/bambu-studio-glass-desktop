@@ -39,6 +39,14 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
   const snapshot = () => ({ values: store.get(), state: store.state() });
 
   ipcMain.handle('prefs:get', () => snapshot());
+  // The Cantonese wording file, read from the app's own folder; the window checks its shape again.
+  let wording = null;
+  ipcMain.handle('wording:get', () => {
+    if (!wording) {
+      try { wording = JSON.parse(fs.readFileSync(path.join(__dirname, 'ui', 'i18n', 'yue-HK.json'), 'utf8')); } catch { wording = { format: 'none' }; }
+    }
+    return wording;
+  });
   ipcMain.handle('prefs:set', (_e, key, value) => {
     const r = Prefs.validate(String(key), value);
     if (!r.ok) return { ok: false, error: r.error, ...snapshot() };

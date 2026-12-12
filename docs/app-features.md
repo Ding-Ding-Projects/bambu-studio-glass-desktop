@@ -5,14 +5,14 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 24, Part 29, Not yet 68, Website 9, Not for this app 8, 138 in all.
+Counts: Built 24, Part 30, Not yet 67, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A label for employment documents (`job-experience-document-label`) | Not for this app | Nothing in the app handles job documents. |
-| Three language modes (`language`) | Not yet | Preferences, Language and region shows English only. |
+| Three language modes (`language`) | Part | Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in `app/ui/i18n/yue-HK.json`, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text. |
 | Playful levels and the emoji switch (`funny-emoji`) | Not yet |  |
 | Your own words file (`personal-vocabulary`) | Not yet |  |
 | Drop a words file onto the window (`vocabulary-drop-apply`) | Not yet |  |
