@@ -2205,3 +2205,4 @@ html[data-motion=reduced] :is(.startc,.nrow,.erow,.wsdrop span){transform:none!i
 .cliptable th[scope=row] code{font-size:.75rem}
 .cliptable thead th{white-space:nowrap}
 .cliptable th[scope=row] code{word-break:break-all}
+.offbar{display:block;margin:.25rem 0 .5rem}

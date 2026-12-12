@@ -1322,8 +1322,8 @@ ${history.map(relCard).join('\n')}
   const psw = (attr, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}><span class="thumb">${icon('check', 's')}</span></button>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
-    file: 'settings.html', title: 'Settings', active: 'settings',
-    desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum and reminders. They are kept in this browser only.',
+    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js'],
+    desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum, reminders and reading offline. They are kept in this browser only.',
     body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
 <div class="set needs-js">
@@ -1391,6 +1391,12 @@ ${history.map(relCard).join('\n')}
     ${srow('Volume', 'How loud the sounds are, from 0 to 100%.', `<div class="ctl fun"><input type="range" min="0" max="100" step="5" value="50" data-sound-vol aria-label="Sound volume"><b class="funv" data-sound-vol-out>50%</b></div>`)}
     <div class="row soundtests" data-sound-tests>${[['saved', 'Saved', 'check'], ['problem', 'A problem', 'warn'], ['confirm', 'Two keys', 'key'], ['celebrate', 'Build ready', 'spark']].map(([k, l, i]) => `<button type="button" class="btn tone" data-sound-test="${k}">${icon(i, 's')}<span>${l}</span>${icon('play', 's')}</button>`).join('')}</div>
     <p class="cap wstat" role="status" data-sound-state>On.</p>
+  </section>
+  <section class="card rows" id="offline" aria-labelledby="h-offline" data-offline>
+    <h2 class="ttl2" id="h-offline">${icon('cloud', 's')}Read offline</h2>
+    ${srow('Keep for reading offline', `Keeps the articles, the feature pages, the main pages and the PDF in this browser (__OFFLINE_FILES__ files, about __OFFLINE_MB__ MB) so they open with no connection. Screen pages and pictures are not kept. Turning it off removes them.`, psw('data-offline-switch', 'Keep for reading offline', false))}
+    <span class="bar thin offbar" role="progressbar" aria-label="Files kept so far" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-offline-bar hidden><span style="width:0%"></span></span>
+    <p class="cap wstat" role="status" data-offline-state>Off. Nothing is kept; every page needs a connection.</p>
   </section>
   <section class="card rows" id="school" aria-labelledby="h-school">
     <h2 class="ttl2" id="h-school">${icon('school', 's')}<span data-school-name>School mode</span></h2>
@@ -1710,6 +1716,17 @@ ${history.map(relCard).join('\n')}
       if (!dimsum.names.some((n) => n.en === en)) dimsum.names.push({ en, zh });
     }
   }
+  // Read offline: the files the website's keeper (sw.js) keeps once asked to in Settings. Pages
+  // of single screens and every picture are left out; they are most of the website's weight.
+  const offlineJs = await readFile(join(here, 'src', 'offline.js'), 'utf8');
+  const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs };
+  const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && p.file !== '404.html');
+  const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
+  let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
+  for (const f of fontFiles) OFFLINE_BYTES += (await stat(join(here, f))).size;
+  for (const p of pages) if (p.html.includes('__OFFLINE_FILES__')) p.html = p.html.replace('__OFFLINE_FILES__', String(OFFLINE_KEEP.length)).replace('__OFFLINE_MB__', (OFFLINE_BYTES / 1048576).toFixed(1));
+  const swJs = (await readFile(join(here, 'src', 'offline-sw.js'), 'utf8')).replace("'__VERSION__'", JSON.stringify(assetV + '-' + builtAt.replace(/[^0-9]/g, '').slice(0, 14))).replace('__KEEP__', JSON.stringify(OFFLINE_KEEP));
   const files = [
     ['site.css', css, 'css'],
     ['site.js', js, 'js'],
@@ -1730,6 +1747,8 @@ ${history.map(relCard).join('\n')}
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],
     ['workspace.js', wsJs, 'js'],
+    ['offline.js', offlineJs, 'js'],
+    ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],

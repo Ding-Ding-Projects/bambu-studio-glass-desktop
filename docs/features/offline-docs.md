@@ -2,7 +2,7 @@
 
 # Help that works offline
 
-Records and history · **Partly here**. Part of it works on this website.
+Records and history · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,9 +10,13 @@ The app carries every article inside it, so help opens with no connection.
 
 ## On this website
 
-Every article is one of the website's own files and loads nothing from elsewhere. The website is not saved for reading with no connection.
+Settings has Read offline. Turn it on and this website's own keeper (sw.js) keeps every article, every feature page, the main pages, the scripts, the fonts and the PDF in this browser, about 10 MB, so they open with no connection. It keeps them again by itself when the website changes, and turning it off removes every kept file and the keeper. Screen pages and pictures are left out because they are most of the website's weight.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#offline)
+
+## How it was checked
+
+Tried in Electron's Chromium on a phone-size window: turned on, the 188 files were kept, then the website's server was stopped and Docs and a feature page still opened with their fonts; turned off, the store and the keeper were gone. Safari was not tried.
 
 ## Related
 
