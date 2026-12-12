@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const fs = require('node:fs');
 const path = require('node:path');
-const { ensurePlugin, pluginDir, installedInfo, isTrustedUrl } = require('./plugin.cjs');
+const { ensurePlugin, verifySignatures, pluginDir, installedInfo, isTrustedUrl } = require('./plugin.cjs');
 const { CloudHost, findCloudHost } = require('./host.cjs');
 
 const TERMS_VERSION = 1;
@@ -28,15 +28,23 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     const exe = findCloudHost(process.resourcesPath);
     if (!exe) throw new Error('The plugin host program is missing from this build');
     const h = new CloudHost(exe);
-    await h.start();
-    const load = await h.call('load', pluginDir(app.getPath('userData')));
-    if (!load.ok) { h.stop(); throw new Error(load.error); }
-    const ud = app.getPath('userData');
-    const certDir = [path.join(process.resourcesPath || '', 'cert'), path.join(__dirname, '..', 'resources', 'cert')].find((d) => fs.existsSync(path.join(d, 'slicer_base64.cer'))) || '';
-    const init = await h.call('init', [path.join(ud, 'bambu'), path.join(ud, 'logs'), certDir, settings().region].join('\t'));
-    if (!init.ok) { h.stop(); throw new Error(init.error); }
-    host = h;
-    await refreshAccount();
+    try {
+      await h.start();
+      const ud = app.getPath('userData');
+      const dir = pluginDir(ud);
+      verifySignatures(dir, { installed: true });
+      const load = await h.call('load', dir);
+      if (!load.ok) throw new Error(load.error);
+      const certDir = [path.join(process.resourcesPath || '', 'cert'), path.join(__dirname, '..', 'resources', 'cert')].find((d) => fs.existsSync(path.join(d, 'slicer_base64.cer'))) || '';
+      const init = await h.call('init', [path.join(ud, 'bambu'), path.join(ud, 'logs'), certDir, settings().region].join('\t'));
+      if (!init.ok) throw new Error(init.error);
+      host = h;
+      await refreshAccount();
+    } catch (error) {
+      host = null;
+      await h.stop();
+      throw error;
+    }
   }
 
   async function refreshAccount() {
@@ -52,9 +60,8 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     if (running) return running;
     running = (async () => {
       try {
-        const r = await ensurePlugin({ userData: app.getPath('userData'), country: settings().region, onState: (state) => setPlugin({ state, error: null }) });
+        const r = await ensurePlugin({ userData: app.getPath('userData'), country: settings().region, activate: startHost, canReplace: () => !host, onState: (state) => { if (state !== 'ready') setPlugin({ state, error: null }); } });
         setPlugin({ state: 'ready', version: r.version, justInstalled: r.updated });
-        await startHost();
       } catch (e) {
         setPlugin({ state: 'error', error: e.message });
       } finally { running = null; }
