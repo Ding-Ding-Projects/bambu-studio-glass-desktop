@@ -17,7 +17,8 @@
   let times = [];
   let noteAt = 0;
 
-  function chip(text, tone) { const c = $('cam-chip'); c.textContent = text; c.className = 'g-chip' + (tone ? ` is-${tone}` : ''); }
+  // The state sits on the picture as a chip; while live, the red Live chip says it on its own.
+  function chip(text, tone) { const c = $('cam-chip'); c.textContent = text === 'Live' ? '' : `Camera ${text.toLowerCase()}`; c.hidden = text === 'Live'; c.className = 'g-hudchip' + (tone ? ` is-${tone}` : ''); }
   function toggle(label, iconName, disabled) {
     $('cam-toggle-label').textContent = label;
     $('cam-toggle-ic').replaceChildren(Kit.icon(iconName, 18));
@@ -40,7 +41,7 @@
     overlay(text || (url ? 'The camera is off. This is the last picture.' : 'The camera is off. Start it to watch the chamber.'));
     $('cam-view').classList.remove('is-live');
     $('cam-view').classList.toggle('is-offline', !!url);
-    $('cam-note').textContent = 'Pictures come straight from the printer on your network.';
+    $('cam-note').textContent = 'Straight from the printer on your network.';
     $('cam-save').disabled = !url;
     $('cam-full').disabled = true;
   }
@@ -96,7 +97,13 @@
       id = next; kind = null;
       clearPicture(); idle();
     }
-    $('card-camera').hidden = !on;
+    // The camera pane always shows, as on its board; without a connected printer it says why it is dark.
+    if (!on && !running) {
+      $('cam-toggle').disabled = true;
+      overlay(p ? 'Connect the printer to watch its chamber camera.' : 'Add a printer to watch its chamber camera.');
+    } else if (on && !running && kind !== 'rtsp' && $('cam-toggle').disabled) {
+      idle();
+    }
   }
 
   cam.onFrame((m) => {
@@ -148,7 +155,7 @@
 
   document.addEventListener('bsg:device-detail', follow);
   document.addEventListener('bsg:printers', follow);
-  ui.addCommand({ label: 'Start the printer camera', run: async () => { ui.showWorkspace('device'); follow(); if (id && !running && kind !== 'rtsp') await start(); $('card-camera').scrollIntoView({ block: 'center' }); } });
+  ui.addCommand({ label: 'Start the printer camera', run: async () => { ui.showWorkspace('device'); follow(); if (id && !running && kind !== 'rtsp') await start(); $('card-camera').scrollIntoView({ block: 'nearest' }); } });
   ui.camera = { start, stop: async () => { await stop(); idle(); }, isRunning: () => running };
   idle();
 })();

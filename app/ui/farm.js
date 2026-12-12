@@ -171,7 +171,7 @@
     if (done) { ui.toast(`Sent ${name} to ${done} ${done === 1 ? 'printer' : 'printers'}.`); Kit.celebrate(); }
   });
 
-  $('farm-add').addEventListener('click', () => { ui.showWorkspace('device'); const f = $('pf-name'); if (f) f.focus(); });
+  $('farm-add').addEventListener('click', () => ui.device.openAdd());
   $('farm-q-setup').addEventListener('click', () => { ui.showWorkspace('device'); const c = $('card-door-monitor'); if (c) c.scrollIntoView({ block: 'center' }); });
   $('farm-q-open').addEventListener('click', () => window.bsg.monitor.open());
 

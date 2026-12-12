@@ -15,7 +15,7 @@ module.exports = {
     { run: press('.g-alarm', 'Not now'), wait: 600 },
     // Two more real problems: a file that is not a model, and a printer that refuses a wrong access code.
     { run: `window.bsgUi.showWorkspace('prepare');` + click('#btn-open-model'), pick: 'broken', wait: 1500 },
-    { run: `window.bsgUi.showWorkspace('device');` + fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1') + fill('#pf-serial', 'PRINTER.serial', true) + fill('#pf-code', '00000000') + click('#printer-form button[type=submit]'), wait: 1500 },
+    { run: `window.bsgUi.showWorkspace('device'); window.bsgUi.device.openAdd();` + fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1') + fill('#pf-serial', 'PRINTER.serial', true) + fill('#pf-code', '00000000') + click('#printer-form button[type=submit]'), wait: 1500 },
     { run: click('#d-connect'), wait: 4000 },
     { run: `for (const t of document.querySelectorAll('.g-toast')) t.remove();` + click('#btn-problems') + click('#ws-problems .g-prob'), wait: 1200 },
     { name: 'problems' },

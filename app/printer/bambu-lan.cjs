@@ -50,6 +50,8 @@ function mergeStatus(prev, report) {
   pick('layer_num', 'layer'); pick('total_layer_num', 'totalLayers');
   pick('gcode_state', 'state', String); pick('subtask_name', 'job', String);
   pick('wifi_signal', 'wifi', String); pick('spd_lvl', 'speedLevel');
+  // The part cooling fan reports a level from 0 to 15; the Device page shows it in per cent.
+  pick('cooling_fan_speed', 'fan', (v) => Math.max(0, Math.min(100, Math.round((Number(v) / 15) * 100))));
   if (Array.isArray(p.lights_report)) {
     const ch = p.lights_report.find((l) => l.node === 'chamber_light');
     if (ch) next.light = ch.mode === 'on';
@@ -59,6 +61,8 @@ function mergeStatus(prev, report) {
   // Ink Dispenser trays: a report that lists the units replaces the list; one that does not keeps it.
   const trays = readTrays(p);
   if (trays) next.trays = trays;
+  // The slot feeding the nozzle now, as the print's Ink mapping numbers it; 255 means none.
+  if (p.ams && p.ams.tray_now !== undefined) { const n = Number(p.ams.tray_now); next.activeTray = n >= 0 && n < 255 ? n : null; }
   // Doors: a partial report may say nothing about them, so unknown doors keep their last state.
   const d = readDoors(p);
   if (d.supported !== null) next.doorsSupported = d.supported;
@@ -107,6 +111,26 @@ function commandPayload(kind, seq, opts = {}) {
     case 'pushall': return { pushing: { sequence_id: s, command: 'pushall' } };
     case 'pause': case 'resume': case 'stop': return { print: { sequence_id: s, command: kind } };
     case 'light': return { system: { sequence_id: s, command: 'ledctrl', led_node: 'chamber_light', led_mode: opts.on ? 'on' : 'off', led_on_time: 500, led_off_time: 500, loop_times: 0, interval_time: 0 } };
+    // A new target temperature for the nozzle or the bed, in whole degrees within safe limits.
+    case 'temp': {
+      const part = opts.part === 'bed' ? 'bed' : opts.part === 'nozzle' ? 'nozzle' : null;
+      const max = part === 'bed' ? 110 : 300;
+      const t = Math.round(Number(opts.target));
+      if (!part || !(t >= 0 && t <= max)) throw new Error(`Choose a ${part || 'nozzle or bed'} target from 0 to ${max} °C`);
+      return { print: { sequence_id: s, command: 'gcode_line', param: `${part === 'bed' ? 'M140' : 'M104'} S${t}\n` } };
+    }
+    // The print speed level: 1 Silent, 2 Standard, 3 Sport, 4 Ludicrous.
+    case 'speed': {
+      const lvl = Math.round(Number(opts.level));
+      if (!(lvl >= 1 && lvl <= 4)) throw new Error('Choose a print speed from Silent to Ludicrous');
+      return { print: { sequence_id: s, command: 'print_speed', param: String(lvl) } };
+    }
+    // The part cooling fan, in per cent.
+    case 'fan': {
+      const pct = Math.round(Number(opts.percent));
+      if (!(pct >= 0 && pct <= 100)) throw new Error('Choose a fan speed from 0 to 100 %');
+      return { print: { sequence_id: s, command: 'gcode_line', param: `M106 P1 S${Math.round((pct / 100) * 255)}\n` } };
+    }
     // One or more live G-code lines, used for the door chime.
     case 'gcode-line': return { print: { sequence_id: s, command: 'gcode_line', param: String(opts.gcode || '') } };
     case 'print-gcode': return { print: { sequence_id: s, command: 'gcode_file', param: `/sdcard/${opts.name}` } };

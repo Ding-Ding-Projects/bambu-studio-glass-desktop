@@ -58,3 +58,42 @@ test('refuses a wrong access code and a changed certificate', async () => {
   await assert.rejects(new LanPrinter({ host: '127.0.0.1', serial: '01P00OTHERPRINTER', accessCode: CODE, mqttPort }).connect(), /not 01P00OTHERPRINTER/);
   broker.server.close();
 });
+
+test('Device controls: temperature targets, print speed and the part fan, each checked before it is sent', () => {
+  assert.equal(commandPayload('temp', 1, { part: 'nozzle', target: 220 }).print.param, 'M104 S220\n');
+  assert.equal(commandPayload('temp', 1, { part: 'bed', target: 55 }).print.param, 'M140 S55\n');
+  assert.throws(() => commandPayload('temp', 1, { part: 'bed', target: 140 }), /0 to 110/);
+  assert.throws(() => commandPayload('temp', 1, { part: 'nozzle', target: 400 }), /0 to 300/);
+  assert.throws(() => commandPayload('temp', 1, { part: 'chamber', target: 40 }));
+  assert.deepEqual(commandPayload('speed', 2, { level: 3 }).print, { sequence_id: '2', command: 'print_speed', param: '3' });
+  assert.throws(() => commandPayload('speed', 2, { level: 5 }));
+  assert.equal(commandPayload('fan', 1, { percent: 100 }).print.param, 'M106 P1 S255\n');
+  assert.equal(commandPayload('fan', 1, { percent: 0 }).print.param, 'M106 P1 S0\n');
+  assert.throws(() => commandPayload('fan', 1, { percent: 120 }));
+  const s = mergeStatus({}, { print: { cooling_fan_speed: '15', ams: { tray_now: '2', ams: [] } } });
+  assert.equal(s.fan, 100);
+  assert.equal(s.activeTray, 2);
+  assert.equal(mergeStatus({}, { print: { ams: { tray_now: '255' } } }).activeTray, null);
+  const ipc = fs.readFileSync(path.join(__dirname, '../printer/ipc.cjs'), 'utf8');
+  assert.match(ipc, /'temp', 'speed', 'fan'\]/);
+});
+
+test('the Device page follows its board: top bar, camera, job card, temperatures, speed and Ink Dispenser, with nothing lost', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../ui/index.html'), 'utf8');
+  const ws = html.slice(html.indexOf('id="ws-device"'), html.indexOf('id="ws-farm"'));
+  const order = ['id="dv-top"', 'id="dv-printer"', 'id="d-state"', 'id="d-connect"', 'id="d-light"', 'id="d-more"',
+    'id="card-camera"', 'id="dv-job"', 'id="d-pct"', 'id="d-progress"', 'id="d-pause"', 'id="d-stop"', 'id="d-send-plate"',
+    'id="dv-temps"', 'id="dv-nozzle-spark"', 'id="dv-bed-up"', 'id="dv-t-chamber"', 'id="dv-speed"', 'id="dv-fan"', 'id="card-dispenser"'];
+  let at = -1;
+  for (const id of order) { const i = ws.indexOf(id); assert.ok(i > at, `${id} is in its board's place`); at = i; }
+  // Every part that was on the page is still reachable: adding a printer and the account open in dialogs.
+  for (const id of ['printer-form', 'pf-name', 'pf-host', 'pf-serial', 'pf-code', 'cloud-card', 'btn-cloud', 'd-send-file', 'd-queue-plate', 'card-door-chime', 'card-door-monitor', 'cam-save', 'cam-full', 'cam-copy']) assert.ok(ws.includes(`id="${id}"`), id);
+  const js = fs.readFileSync(path.join(__dirname, '../ui/device.js'), 'utf8');
+  assert.match(js, /function openAdd\(\)/);
+  assert.match(js, /function openAccount\(\)/);
+  assert.match(js, /Remove this printer', danger: true/);
+  assert.match(js, /confirmTwoKey\(\{ title: `Remove /);
+  // The important button shines and every text button carries an icon.
+  assert.match(ws, /id="d-send-plate" type="button" data-g="cta"/);
+  for (const b of ws.match(/<button[\s\S]*?<\/button>/g)) assert.match(b, /data-icon=/);
+});

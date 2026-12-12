@@ -127,9 +127,11 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   ipcMain.handle('printer:disconnect', (_e, id) => { stopCamera(id); live.get(id)?.disconnect(); live.delete(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
-    if (!['pause', 'resume', 'stop', 'light', 'pushall'].includes(kind)) return { ok: false, error: 'Unknown command' };
+    if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan'].includes(kind)) return { ok: false, error: 'Unknown command' };
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
-    try { pr.send(kind, { on: !!opts?.on }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
+    // Only plain values cross from the page: a switch, a part name and numbers, each checked again where the command is built.
+    const o = { on: !!opts?.on, part: opts?.part === 'bed' ? 'bed' : 'nozzle', target: Number(opts?.target), level: Number(opts?.level), percent: Number(opts?.percent) };
+    try { pr.send(kind, o); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
   });
 
   ipcMain.handle('door:chime-get', () => ({

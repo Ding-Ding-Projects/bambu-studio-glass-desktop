@@ -236,7 +236,7 @@
       Kit.celebrate();
       Kit.toast('Setup is finished. Every answer can be changed in Preferences.');
       if (dest === 'model') { ui.showWorkspace('prepare'); ui.pickModel(); }
-      else if (dest === 'printer') { ui.showWorkspace('device'); const f = document.getElementById('pf-name'); f && f.focus(); }
+      else if (dest === 'printer') ui.device.openAdd();
       else ui.showWorkspace('home');
       // The plug-in is Bambu Lab's: its terms are shown now, and only the person can accept them.
       if (out.network === 'plugin' && !(ui.cloud.state() || {}).termsAccepted) ui.cloud.showTerms();

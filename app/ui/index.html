@@ -258,95 +258,110 @@
         </aside>
       </section>
 
-      <section id="ws-device" class="g-ws" role="tabpanel" aria-labelledby="tab-device" hidden>
-        <aside class="g-glass g-panel g-side" data-g="panel-l" aria-label="Printers">
-          <div class="g-card" id="card-printers" data-g="card" data-lockable="Printers card">
-            <div class="g-card-head"><h2>Printers</h2><span class="g-spacer"></span><span class="g-cap" id="printer-count"></span></div>
-            <div id="printer-search"></div>
-            <ul class="g-plist" id="printer-list" aria-label="Printers"></ul>
-            <p class="g-cap" id="printer-empty">No printers yet. Add one on the local network below.</p>
-          </div>
-          <form class="g-card" id="printer-form" autocomplete="off" data-g="card">
-            <div class="g-card-head"><h2>Add a printer on your network</h2></div>
-            <label class="g-row">Name<input class="g-field" id="pf-name" maxlength="40" placeholder="Workshop X1C"></label>
-            <label class="g-row">IP address<input class="g-field" id="pf-host" inputmode="decimal" placeholder="192.168.1.40" required></label>
-            <label class="g-row">Serial<input class="g-field" id="pf-serial" placeholder="01S00C..." required></label>
-            <label class="g-row">Access code<input class="g-field" id="pf-code" type="password" placeholder="8 characters" required></label>
-            <p class="g-cap">On the printer: Settings, Network (WLAN) shows the IP address and access code. Newer firmware needs LAN Only Mode with Developer Mode turned on for apps other than Bambu's own.</p>
-            <div class="g-ctl"><button class="g-btn is-filled" type="submit"><span data-icon="plus" data-size="18"></span>Add printer</button></div>
-          </form>
-          <div class="g-card" id="cloud-card" data-g="card" data-lockable="Bambu account card">
-            <div class="g-card-head"><h2>Bambu account</h2></div>
-            <p class="g-cap" id="cloud-state">Checking the network plug-in.</p>
-            <div class="g-ctl"><button class="g-btn is-tonal" id="btn-cloud" type="button" disabled><span data-icon="user" data-size="18"></span><span id="btn-cloud-label">Sign in</span></button></div>
-          </div>
-        </aside>
-        <div class="g-grow g-scroll g-col" id="device-panel">
-          <div class="g-card g-dcard g-empty" id="device-empty" data-g="card"><span class="g-float" data-icon="printer" data-size="40"></span><p>Choose a printer on the left, or add one.</p></div>
-          <div class="g-card g-dcard" id="device-detail" data-g="card" hidden>
-            <div class="g-card-head">
-              <h2 id="d-name">Printer</h2>
-              <span class="g-chip" id="d-state">Offline</span>
-              <span class="g-spacer"></span>
-              <button class="g-btn is-tonal" id="d-connect" type="button"><span data-icon="plug" data-size="18"></span><span id="d-connect-label">Connect</span></button>
-              <button class="g-btn is-text is-danger" id="d-remove" type="button"><span data-icon="trash" data-size="18"></span>Remove</button>
-            </div>
-            <div class="g-progress" aria-label="Print progress"><div id="d-bar"></div></div>
-            <div class="g-dgrid">
-              <div class="g-reading"><span class="g-cap">Job</span><b id="d-job">None</b></div>
-              <div class="g-reading"><span class="g-cap">Progress</span><b id="d-pct">0%</b></div>
-              <div class="g-reading"><span class="g-cap">Layer</span><b id="d-layer">0 / 0</b></div>
-              <div class="g-reading"><span class="g-cap">Time left</span><b id="d-left">0 min</b></div>
-              <div class="g-reading"><span class="g-cap">Nozzle</span><b id="d-nozzle">0 / 0 °C</b></div>
-              <div class="g-reading"><span class="g-cap">Bed</span><b id="d-bed">0 / 0 °C</b></div>
-            </div>
-            <div class="g-ctl">
-              <button class="g-btn is-tonal" id="d-pause" type="button" disabled><span data-icon="pause" data-size="18"></span>Pause</button>
-              <button class="g-btn is-tonal" id="d-resume" type="button" disabled><span data-icon="play" data-size="18"></span>Resume</button>
-              <button class="g-btn is-text is-danger" id="d-stop" type="button" disabled><span data-icon="stop" data-size="18"></span>Stop</button>
-              <label class="g-check"><input type="checkbox" id="d-light" disabled> Chamber light</label>
-            </div>
-            <div class="g-card-head g-gap-top"><h3>Send to this printer</h3></div>
-            <div class="g-ctl">
-              <button class="g-btn is-filled" id="d-send-plate" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
-              <button class="g-btn is-tonal" id="d-send-file" type="button" disabled><span data-icon="folder" data-size="18"></span>Choose .gcode or .3mf</button>
-              <button class="g-btn is-tonal" id="d-queue-plate" type="button" disabled hidden title="Hands the sliced plate to the door monitor, which prints it when the printer is free"><span data-icon="clock" data-size="18"></span>Queue</button>
-            </div>
-            <p class="g-cap" id="d-upload"></p>
-          </div>
-          <section class="g-card g-dcard g-ink-card" id="card-dispenser" data-g="card" aria-labelledby="dis-title" hidden>
-            <div class="g-card-head">
-              <span class="g-door-ic" data-icon="box" data-size="20"></span>
-              <h2 id="dis-title">Ink Dispenser</h2>
-              <span class="g-spacer"></span>
-              <span class="g-chip" id="dis-chip"></span>
-            </div>
-            <p class="g-cap" id="dis-air"></p>
-            <div id="dis-search"></div>
-            <div class="g-ink-slots" id="dis-slots" role="list" aria-label="Ink Dispenser slots"></div>
-            <p class="g-cap" id="dis-note"></p>
+      <section id="ws-device" class="g-ws g-dv" role="tabpanel" aria-labelledby="tab-device" hidden>
+        <div class="g-dv-wrap g-scroll" id="device-panel">
+          <section class="g-card g-dv-top" id="dv-top" data-g="card" aria-label="Printer">
+            <div class="g-dv-pick"><select id="dv-printer" aria-label="Printer"></select></div>
+            <span class="g-pill" id="d-state"><span class="g-dot" aria-hidden="true"></span><span id="d-state-text">Offline</span></span>
+            <button class="g-pill is-btn" id="d-connect" type="button" title="Connect to this printer on your network, or disconnect"><span data-icon="plug" data-size="16"></span><span id="d-connect-label">Connect</span></button>
+            <span class="g-spacer"></span>
+            <span class="g-dv-light"><label for="d-light">Chamber light</label><span class="g-switch"><input type="checkbox" id="d-light" role="switch" disabled><span></span></span></span>
+            <span class="g-dv-sep" aria-hidden="true"></span>
+            <button class="g-btn is-tonal" id="d-add" type="button"><span data-icon="plus" data-size="18"></span>Add printer</button>
+            <button class="g-ibtn" id="d-more" type="button" aria-label="More printer actions" aria-haspopup="menu" title="More printer actions"><span data-icon="more" data-size="20"></span></button>
           </section>
-          <section class="g-card g-dcard g-cam-card" id="card-camera" data-g="card" aria-labelledby="cam-title" hidden>
-            <div class="g-card-head">
-              <span class="g-door-ic" data-icon="eye" data-size="20"></span>
-              <h2 id="cam-title">Camera</h2>
-              <span class="g-chip" id="cam-chip">Off</span>
-              <span class="g-spacer"></span>
-              <button class="g-btn is-tonal" id="cam-toggle" type="button"><span data-icon="play" data-size="18" id="cam-toggle-ic"></span><span id="cam-toggle-label">Start camera</span></button>
+          <div class="g-card g-dcard g-empty" id="device-empty" data-g="card"><span class="g-float" data-icon="printer" data-size="40"></span><p>No printer yet. Add one on your network to watch it, control it and send prints.</p><div class="g-ctl"><button class="g-btn is-filled" id="d-add-empty" type="button" data-g="cta"><span data-icon="plus" data-size="18"></span>Add a printer</button></div></div>
+          <div class="g-dv-body" id="device-detail" hidden>
+            <div class="g-dv-main">
+              <section class="g-card g-dv-cam g-cam-card" id="card-camera" data-g="card" aria-labelledby="cam-title">
+                <h2 class="g-sr" id="cam-title">Camera</h2>
+                <div class="g-cam-view" id="cam-view">
+                  <img id="cam-img" alt="The printer's chamber camera" hidden>
+                  <div class="g-cam-empty" id="cam-empty"><span data-icon="eye" data-size="36"></span><p id="cam-empty-text">The camera is off. Start it to watch the chamber.</p></div>
+                  <span class="g-scan g-dv-scan" aria-hidden="true"></span>
+                </div>
+                <div class="g-dv-hud is-tl">
+                  <span class="g-hudchip g-cam-live" id="cam-live" hidden><i></i>Live</span>
+                  <span class="g-hudchip" id="cam-chip">Off</span>
+                  <span class="g-hudchip">Chamber camera</span>
+                </div>
+                <span class="g-hudchip g-dv-hud is-tr" id="dv-cam-layer">No print</span>
+                <div class="g-dv-hudrow"><div class="g-dv-hud is-bl"><span class="g-hudchip g-cam-note" id="cam-note">Straight from the printer on your network.</span></div>
+                <div class="g-dv-hud is-br g-cam-foot">
+                  <button class="g-btn is-tonal" id="cam-toggle" type="button"><span data-icon="play" data-size="18" id="cam-toggle-ic"></span><span id="cam-toggle-label">Start camera</span></button>
+                  <button class="g-btn is-tonal" id="cam-full" type="button" disabled><span data-icon="eye" data-size="18"></span>Full screen</button>
+                  <button class="g-btn is-tonal" id="cam-save" type="button" disabled><span data-icon="download" data-size="18"></span>Save picture</button>
+                  <button class="g-btn is-tonal" id="cam-copy" type="button" hidden><span data-icon="copy" data-size="18"></span>Copy the stream address</button>
+                </div></div>
+              </section>
+              <section class="g-card g-dv-job" id="dv-job" data-g="card" aria-label="Print job">
+                <div class="g-dv-jobhead">
+                  <span class="g-dv-jobic" aria-hidden="true"><span data-icon="cube" data-size="24"></span></span>
+                  <div class="g-dv-jobtext"><h2 id="d-job">None</h2><span class="g-cap" id="d-layer">Layer 0 of 0</span></div>
+                  <strong class="g-dv-pct" id="d-pct">0%</strong>
+                </div>
+                <div class="g-dv-bar" role="progressbar" aria-label="Print progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="d-progress"><span id="d-bar"></span></div>
+                <div class="g-dv-jobfoot" id="dv-run">
+                  <span class="g-pill"><span data-icon="clock" data-size="16"></span><span id="d-left">0 min left</span></span>
+                  <span class="g-pill" id="d-finish">Finishes soon</span>
+                  <span class="g-spacer"></span>
+                  <button class="g-btn is-tonal" id="d-pause" type="button" disabled><span data-icon="pause" data-size="18"></span>Pause</button>
+                  <button class="g-btn is-tonal" id="d-resume" type="button" disabled hidden><span data-icon="play" data-size="18"></span>Resume</button>
+                  <button class="g-btn is-text is-danger" id="d-stop" type="button" disabled><span data-icon="stop" data-size="18"></span>Stop</button>
+                </div>
+                <div class="g-dv-jobfoot" id="dv-idle" hidden>
+                  <span class="g-cap g-dv-note" id="d-upload">Ready for the next job.</span>
+                  <button class="g-btn is-tonal" id="d-queue-plate" type="button" disabled hidden title="Hands the sliced plate to the door monitor, which prints it when the printer is free"><span data-icon="clock" data-size="18"></span>Queue</button>
+                  <button class="g-btn is-tonal" id="d-send-file" type="button" disabled><span data-icon="folder" data-size="18"></span>Choose .gcode or .3mf</button>
+                  <button class="g-btn is-filled" id="d-send-plate" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
+                </div>
+              </section>
             </div>
-            <div class="g-cam-view" id="cam-view">
-              <img id="cam-img" alt="The printer's chamber camera" hidden>
-              <div class="g-cam-empty" id="cam-empty"><span data-icon="eye" data-size="36"></span><p id="cam-empty-text">The camera is off. Start it to watch the chamber.</p></div>
-              <span class="g-cam-live" id="cam-live" hidden><i></i>Live</span>
+            <div class="g-dv-side">
+              <section class="g-card g-dv-temps" id="dv-temps" data-g="card" aria-labelledby="dv-temps-title">
+                <div class="g-dv-head"><h2 id="dv-temps-title">Temperatures</h2><span class="g-cap">Last 10 minutes</span></div>
+                <div class="g-dv-trow" id="dv-t-nozzle">
+                  <span class="g-dv-tic" data-icon="spark" data-size="20" aria-hidden="true"></span>
+                  <div class="g-dv-tread"><span class="g-cap">Nozzle</span><b id="d-nozzle">0 °C</b><small id="dv-nozzle-state">Off</small></div>
+                  <svg class="g-dv-spark" id="dv-nozzle-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div class="g-dv-step"><button class="g-ibtn" type="button" id="dv-nozzle-down" aria-label="Lower the nozzle target" disabled><span data-icon="minus" data-size="18"></span></button><span class="g-dv-tgt"><b id="dv-nozzle-tgt">0</b><small>target</small></span><button class="g-ibtn" type="button" id="dv-nozzle-up" aria-label="Raise the nozzle target" disabled><span data-icon="plus" data-size="18"></span></button></div>
+                </div>
+                <div class="g-dv-trow" id="dv-t-bed">
+                  <span class="g-dv-tic" data-icon="grid" data-size="20" aria-hidden="true"></span>
+                  <div class="g-dv-tread"><span class="g-cap">Bed</span><b id="d-bed">0 °C</b><small id="dv-bed-state">Off</small></div>
+                  <svg class="g-dv-spark" id="dv-bed-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div class="g-dv-step"><button class="g-ibtn" type="button" id="dv-bed-down" aria-label="Lower the bed target" disabled><span data-icon="minus" data-size="18"></span></button><span class="g-dv-tgt"><b id="dv-bed-tgt">0</b><small>target</small></span><button class="g-ibtn" type="button" id="dv-bed-up" aria-label="Raise the bed target" disabled><span data-icon="plus" data-size="18"></span></button></div>
+                </div>
+                <div class="g-dv-trow" id="dv-t-chamber">
+                  <span class="g-dv-tic" data-icon="box" data-size="20" aria-hidden="true"></span>
+                  <div class="g-dv-tread"><span class="g-cap">Chamber</span><b id="d-chamber">Not reported</b><small id="dv-chamber-state">Reads only</small></div>
+                  <svg class="g-dv-spark" id="dv-chamber-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <span class="g-pill">No heater, reads only</span>
+                </div>
+              </section>
+              <section class="g-card g-dv-speed" id="dv-speed" data-g="card" aria-labelledby="dv-speed-title">
+                <div class="g-dv-head"><h2 id="dv-speed-title">Print speed</h2><span class="g-cap" id="dv-speed-note">As sliced</span></div>
+                <div class="g-seg g-dv-seg" role="group" aria-label="Print speed" id="dv-speed-seg">
+                  <button type="button" data-level="1" aria-pressed="false" disabled><span data-icon="check" data-size="16" class="g-ck"></span>Silent</button>
+                  <button type="button" data-level="2" aria-pressed="false" disabled><span data-icon="check" data-size="16" class="g-ck"></span>Standard</button>
+                  <button type="button" data-level="3" aria-pressed="false" disabled><span data-icon="check" data-size="16" class="g-ck"></span>Sport</button>
+                  <button type="button" data-level="4" aria-pressed="false" disabled><span data-icon="check" data-size="16" class="g-ck"></span>Ludicrous</button>
+                </div>
+                <div class="g-dv-fan">
+                  <span class="g-dv-fanic" id="dv-fan-ic" data-icon="spark" data-size="20" aria-hidden="true"></span>
+                  <label for="dv-fan">Part fan</label>
+                  <input type="range" id="dv-fan" min="0" max="100" step="10" value="0" disabled>
+                  <b id="dv-fan-text">0 %</b>
+                </div>
+              </section>
+              <section class="g-card g-dv-ink g-ink-card" id="card-dispenser" data-g="card" aria-labelledby="dis-title">
+                <div class="g-dv-head"><h2 id="dis-title">Ink Dispenser</h2><span class="g-chip" id="dis-chip"></span><span class="g-pill" id="dis-air"></span></div>
+                <div id="dis-search"></div>
+                <div class="g-ink-slots" id="dis-slots" role="list" aria-label="Ink Dispenser slots"></div>
+                <p class="g-cap" id="dis-note"></p>
+              </section>
             </div>
-            <div class="g-cam-foot">
-              <p class="g-cap" id="cam-note">Pictures come straight from the printer on your network.</p>
-              <span class="g-spacer"></span>
-              <button class="g-btn is-text" id="cam-full" type="button" disabled><span data-icon="eye" data-size="18"></span>Full screen</button>
-              <button class="g-btn is-text" id="cam-save" type="button" disabled><span data-icon="download" data-size="18"></span>Save picture</button>
-              <button class="g-btn is-text" id="cam-copy" type="button" hidden><span data-icon="copy" data-size="18"></span>Copy the stream address</button>
-            </div>
-          </section>
+          </div>
           <div class="g-door-row">
             <section class="g-card g-dcard g-door-card" id="card-door-chime" data-g="card" aria-labelledby="dc-title">
               <div class="g-card-head">
@@ -402,6 +417,20 @@
               </div>
               <p class="g-cap">The page password is kept by the desktop app in the operating system's protected storage, never in a file in the project.</p>
             </section>
+          </div>
+        </div>
+        <div hidden id="dv-hold">
+          <form class="g-dv-form" id="printer-form" autocomplete="off">
+            <label class="g-row">Name<input class="g-field" id="pf-name" maxlength="40" data-autofocus placeholder="Workshop X1C"></label>
+            <label class="g-row">IP address<input class="g-field" id="pf-host" inputmode="decimal" placeholder="192.168.1.40" required></label>
+            <label class="g-row">Serial<input class="g-field" id="pf-serial" placeholder="01S00C..." required></label>
+            <label class="g-row">Access code<input class="g-field" id="pf-code" type="password" placeholder="8 characters" required></label>
+            <p class="g-cap">On the printer: Settings, Network (WLAN) shows the IP address and access code. Newer firmware needs LAN Only Mode with Developer Mode turned on for apps other than Bambu's own.</p>
+            <div class="g-ctl"><button class="g-btn is-filled" type="submit" data-g="cta"><span data-icon="plus" data-size="18"></span>Add printer</button></div>
+          </form>
+          <div class="g-dv-account" id="cloud-card">
+            <p class="g-cap" id="cloud-state">Checking the network plug-in.</p>
+            <div class="g-ctl"><button class="g-btn is-tonal" id="btn-cloud" type="button" disabled><span data-icon="user" data-size="18"></span><span id="btn-cloud-label">Sign in</span></button></div>
           </div>
         </div>
       </section>

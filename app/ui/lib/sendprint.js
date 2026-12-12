@@ -159,6 +159,8 @@
       empty: !!t.empty,
       colour: t.colour || '',
       title: t.empty ? 'Empty' : [t.name || t.type || 'Ink', colourName(t.colour)].filter(Boolean).join(', '),
+      name: t.empty ? 'Empty' : (t.name || t.type || 'Ink'),
+      colourText: t.empty ? '' : colourName(t.colour),
       type: t.empty ? '' : (t.type || ''),
       remain: t.empty ? null : remain(t),
       search: [t.label, t.name, t.type, colourName(t.colour), t.empty ? 'empty' : 'loaded'].filter(Boolean).join(' '),

@@ -41,6 +41,12 @@ const printerReport = {
   gcode_state: 'RUNNING', mc_percent: 42, mc_remaining_time: 73, layer_num: 189, total_layer_num: 450,
   nozzle_temper: 219.6, nozzle_target_temper: 220, bed_temper: 54.8, bed_target_temper: 55, chamber_temper: 31,
   subtask_name: 'Twisted vase', wifi_signal: '-48dBm', spd_lvl: 2, lights_report: [{ node: 'chamber_light', mode: 'on' }],
+  cooling_fan_speed: '11', nozzle_diameter: '0.4',
+  ams: { tray_now: '1', ams: [{ id: '0', humidity_raw: '18', tray: [
+    { id: '0', tray_type: 'PLA', tray_color: 'F4F4F4FF', tray_sub_brands: 'PLA Basic', remain: 80 },
+    { id: '1', tray_type: 'PLA', tray_color: '00AE42FF', tray_sub_brands: 'PLA Basic', remain: 55 },
+    { id: '2', tray_type: 'PETG', tray_color: '2B2B2BFF', tray_sub_brands: 'PETG HF', remain: 8 },
+    { id: '3' }] }] },
 };
 process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: printerReport });
 const fake = require(path.join(appDir, 'tests', 'fake-printer.cjs'));

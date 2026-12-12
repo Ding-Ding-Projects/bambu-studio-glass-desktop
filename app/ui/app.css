@@ -164,7 +164,7 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-door-stack { display: flex; flex-direction: column; gap: 10px; }
 .g-door-line { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--field); }
 .g-door-line > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.g-door-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--edge); background: var(--sel); animation: g-slide-r .5s cubic-bezier(.2,.8,.2,1) both; }
+.g-door-banner { display: flex; align-items: center; gap: 22px; padding: 12px 14px 12px 22px; border-radius: 16px; border: 1px solid var(--edge); background: var(--sel); animation: g-slide-r .5s cubic-bezier(.2,.8,.2,1) both; }
 .g-door-banner > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .g-door-pulse { width: 12px; height: 12px; flex: none; border-radius: 6px; background: var(--ok); --tone: var(--ok); animation: g-halo 1.8s ease-out infinite; }
 .g-door-banner.is-down .g-door-pulse { background: var(--warn); --tone: var(--warn); }
@@ -928,3 +928,125 @@ button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); ani
 @media (max-width: 1180px) { .g-plate-tools { gap: 2px; max-width: calc(100% - 24px); }
   .g-plate-tools .g-ibtn { width: 36px; } }
 @media (prefers-reduced-motion: reduce) { .g-tools3d, .g-toolpanel, .g-tool3d[aria-pressed=true], .g-tp-big, button.g-plate[aria-current=true] { animation: none; } }
+
+/* ---------- Device: laid out as its board. Top bar, camera and job on the left, temperatures, speed and Ink on the right ---------- */
+.g-dv { display: block; }
+.g-dv-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+.g-dv-wrap > * { flex: none; }
+.g-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--edge); background: var(--field); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; flex: none; box-sizing: border-box; }
+.g-pill.is-btn { cursor: pointer; color: var(--muted); font-family: inherit; }
+.g-pill.is-btn:hover { background: var(--sel); color: var(--acc); }
+.g-pill.is-ok { color: var(--ok); } .g-pill.is-warn { color: var(--warn); } .g-pill.is-danger { color: var(--danger); } .g-pill.is-muted { color: var(--muted); }
+.g-pill .g-dot { width: 8px; height: 8px; background: currentColor; }
+.g-dv-top { height: 76px; box-sizing: border-box; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 12px; position: relative; z-index: 5; }
+.g-dv-pick { width: 300px; min-width: 0; flex: 0 1 300px; }
+.g-dv-pick .g-combo, .g-dv-pick .g-combo-btn { width: 100%; }
+.g-dv-pick .g-combo-btn { height: 44px; border-radius: 14px; font-size: 14px; }
+.g-dv-light { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.g-dv-sep { width: 1px; height: 32px; background: var(--edge); flex: none; }
+.g-dv-body { flex: 1 0 auto !important; min-height: 640px; height: calc(100% - 88px); display: flex; gap: 12px; }
+.g-dv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.g-dv-side { width: 520px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.g-dv-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.g-dv-head h2 { margin: 0; font-size: 17px; font-weight: 800; flex: 1; }
+/* The camera fills the free height, with its readings floating on the picture. */
+.g-dv-cam { flex: 1; min-height: 260px; padding: 12px; position: relative; display: block; }
+.g-dv-cam .g-cam-view { position: absolute; inset: 12px; aspect-ratio: auto; border-radius: 16px; border: 0;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(255,246,220,.16), transparent 70%), linear-gradient(180deg, #23262e, #121419); }
+.g-dv-cam .g-cam-view::before { content: ""; position: absolute; left: 9%; right: 9%; bottom: 7%; height: 15%; background: linear-gradient(180deg, #4a4232, #2c271d); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); opacity: .55; }
+.g-dv-cam .g-cam-empty { color: rgba(255,255,255,.72); }
+.g-dv-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--acc), transparent); box-shadow: 0 0 18px var(--acc); opacity: 0; pointer-events: none; }
+.bsg-anim .g-dv-scan { animation: g-dv-scan 3.4s ease-in-out infinite; }
+@keyframes g-dv-scan { 0% { top: -4%; opacity: 0 } 12% { opacity: 1 } 88% { opacity: 1 } 100% { top: 100%; opacity: 0 } }
+.g-dv-hud { position: absolute; display: flex; align-items: center; gap: 8px; z-index: 2; }
+.g-dv-hud.is-tl { left: 28px; top: 28px; } .g-dv-hud.is-tr { right: 28px; top: 28px; }
+.g-dv-hudrow { position: absolute; left: 28px; right: 28px; bottom: 28px; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; pointer-events: none; }
+.g-dv-hudrow > * { pointer-events: auto; }
+.g-dv-hudrow .g-dv-hud { position: static; }
+.g-dv-hud.is-bl { flex: 0 1 auto; min-width: 0; }
+.g-dv-hud.is-bl > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g-dv-hud.is-br { flex: 0 0 auto; }
+.g-hudchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--edge); background: var(--hud); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; box-sizing: border-box; }
+.g-hudchip.is-ok { color: var(--ok); } .g-hudchip.is-warn { color: var(--warn); } .g-hudchip.is-danger { color: var(--danger); }
+.g-dv-cam .g-cam-live { position: static; padding: 0 10px; border-radius: 16px; letter-spacing: 0; color: var(--text); background: var(--hud); }
+.g-dv-cam .g-cam-note { overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; line-height: 30px; }
+.g-dv-cam .g-cam-foot .g-btn { background: var(--hud); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+/* The job card: title, a large share done, a striped bar, then the time left and the controls. */
+.g-dv-job { flex: none; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.g-dv-jobhead { min-height: 48px; display: flex; align-items: center; gap: 14px; }
+.g-dv-jobic { width: 48px; height: 48px; border-radius: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); }
+.g-dv-jobtext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.g-dv-jobtext h2 { margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-dv-jobtext .g-cap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-dv-pct { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.g-dv-bar { height: 14px; border-radius: 7px; background: var(--field); border: 1px solid var(--edge); overflow: hidden; box-sizing: border-box; }
+.g-dv-bar > span { display: block; height: 100%; width: 0; border-radius: 7px; background-color: var(--acc); box-shadow: 0 0 16px var(--acc); transition: width .6s var(--ease, ease); }
+.bsg-anim .g-dv-bar.is-busy > span { background-image: repeating-linear-gradient(110deg, rgba(255,255,255,.28) 0 11px, transparent 11px 22px); background-size: 44px 100%; animation: g-flow 1s linear infinite; }
+.g-dv-jobfoot { min-height: 44px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.g-dv-note { flex: 1; min-width: 160px; margin: 0; }
+/* Temperatures: a reading, a line of the last ten minutes, and the target with a stepper. */
+.g-dv-temps { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.g-dv-trow { min-height: 76px; display: flex; align-items: center; gap: 12px; }
+.g-dv-trow + .g-dv-trow { border-top: 1px solid var(--edge); }
+.g-dv-tic { width: 44px; height: 44px; border-radius: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--sel); color: var(--acc); }
+.g-dv-tread { width: 118px; flex: none; display: flex; flex-direction: column; }
+.g-dv-tread b { font-size: 20px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-dv-tread small { font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.g-dv-tread small.is-ok { color: var(--ok); } .g-dv-tread small.is-warn { color: var(--warn); }
+.g-dv-spark { flex: 1; min-width: 0; height: 44px; overflow: visible; }
+.g-dv-spark .is-line { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.g-dv-spark .is-target { stroke: var(--acc2); stroke-width: 1.2; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.bsg-anim .g-dv-spark .is-line { stroke-dasharray: 100; animation: g-dv-draw 1.1s ease-out .5s backwards; }
+@keyframes g-dv-draw { from { stroke-dashoffset: 100 } }
+.g-dv-step { display: flex; align-items: center; gap: 4px; flex: none; }
+.g-dv-step .g-ibtn { background: var(--field); color: var(--text); }
+.g-dv-step .g-ibtn:disabled { opacity: .45; }
+.g-dv-tgt { width: 52px; text-align: center; display: flex; flex-direction: column; line-height: 1.1; }
+.g-dv-tgt b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.g-dv-tgt small { font-size: 11px; color: var(--muted); }
+/* Print speed and the part fan. */
+.g-dv-speed { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.g-dv-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; color: var(--text); }
+.g-dv-seg .g-ck { display: none; }
+.g-dv-seg button[aria-pressed=true] .g-ck { display: inline-flex; }
+.g-dv-seg button:disabled { opacity: .55; cursor: default; }
+.g-dv-seg button[aria-pressed=true]:disabled { opacity: .85; }
+.g-dv-fan { height: 44px; display: flex; align-items: center; gap: 12px; }
+.g-dv-fanic { display: inline-flex; color: var(--acc); }
+.bsg-anim .g-dv-fanic.is-on { animation: g-spin var(--fan-dur, 2.4s) linear infinite; }
+.g-dv-fan label { font-size: 14px; font-weight: 600; width: 92px; flex: none; }
+.g-dv-fan input { flex: 1; min-width: 0; height: 44px; accent-color: var(--acc); }
+.g-dv-fan b { width: 48px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Ink Dispenser: one tile a slot. */
+.g-dv-ink { flex: 1; min-height: 220px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.g-dv-ink #dis-slots { flex: 1; min-height: 114px; padding: 4px 2px; box-sizing: border-box; overflow: auto; scrollbar-gutter: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: end; }
+.g-dv-ink .g-ink-slot { height: 104px; box-sizing: border-box; padding: 10px; flex-direction: column; align-items: stretch; gap: 4px; border-radius: 18px; border-width: 2px; background: var(--field); }
+.g-dv-ink .g-ink-slot.is-first { border-color: var(--acc); background: var(--sel); box-shadow: 0 10px 26px -12px var(--acc); }
+.g-ink-slothead { display: flex; align-items: center; gap: 8px; }
+.g-dv-ink .g-ink-swatch { width: 26px; height: 26px; border: 6px solid var(--sw, var(--outline)); background: transparent !important; box-sizing: border-box; outline: 1px solid var(--outline); box-shadow: none; }
+.g-ink-slothead small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.g-dv-ink .g-ink-slot b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-dv-ink .g-ink-note { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-dv-ink .g-ink-bar { margin-top: auto; }
+.g-dv-ink .g-dv-head .g-chip:empty { display: none; }
+.g-dv-ink #dis-note { margin: 0; }
+.g-dv-wrap > .g-door-row { max-width: none; }
+.g-dv-wrap > .g-dcard { max-width: none; }
+/* The add form and the account card open in dialogs. */
+.g-dv-form { display: grid; gap: 8px; min-width: min(460px, 80vw); }
+.g-dv-form .g-row .g-field { width: 220px; }
+/* Narrower windows: a thinner right column, then one column. */
+@media (max-width: 1300px) { .g-dv-side { width: 420px; } .g-dv-ink #dis-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-dv-pick { flex-basis: 240px; } }
+@media (max-width: 1100px) {
+  .g-dv-body { flex-direction: column; height: auto; min-height: 0; }
+  .g-dv-side { width: auto; }
+  .g-dv-cam { flex: none; height: 360px; }
+  .g-dv-ink #dis-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-dv-top { height: auto; min-height: 76px; flex-wrap: wrap; padding: 12px 12px 12px 16px; }
+  .g-dv-light label { display: none; }
+  #d-add { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .g-dv-scan, .g-dv-spark .is-line, .g-dv-fanic.is-on, .g-dv-bar > span { animation: none !important; } }
+
+/* Camera buttons that cannot act yet stay out of the picture, as on the board; they come back once the camera runs. */
+.g-dv-cam .g-cam-foot .g-btn:disabled { display: none; }
+.g-dv-cam .g-cam-foot { flex-wrap: nowrap; }

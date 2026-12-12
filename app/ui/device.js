@@ -1,4 +1,4 @@
-// Device workspace: LAN printers (status, controls, send a file) and the Bambu account card.
+// Device workspace, laid out as its board: the printer chooser, the camera, the job, temperatures, speed and the Ink Dispenser.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function () {
   'use strict';
@@ -21,92 +21,201 @@
   const text = (s) => STATE_TEXT[s] || s || 'Unknown';
   const fmt = (v) => (v === undefined || Number.isNaN(v) ? '0' : Math.round(v));
 
-  const search = Kit.search({ label: 'printers', placeholder: 'Search printers', onChange: renderList });
-  $('printer-search').append(search.el);
+  const pick = $('dv-printer');
+  Kit.dropdown(pick);
+  pick.addEventListener('change', () => { selected = pick.value || null; renderList(); renderDetail(); });
 
   function changed() { document.dispatchEvent(new CustomEvent('bsg:printers')); }
 
+  // The printer chooser at the top: one entry a printer, searchable like every list.
   function renderList() {
-    const ul = $('printer-list');
-    ul.textContent = '';
-    $('printer-empty').hidden = printers.length > 0;
-    $('printer-search').hidden = printers.length === 0;
-    const m = search.matcher();
-    const shown = printers.filter((p) => m.test(`${p.name} ${p.host}`));
-    $('printer-count').textContent = printers.length ? Match.countText(shown.length, printers.length) : '';
-    for (const p of shown) {
-      const on = connected.has(p.id);
-      const dot = Kit.el('span', { class: 'g-dot' + (on ? ' is-on' : ''), title: on ? 'Connected' : 'Not connected' });
-      const b = Kit.el('button', { type: 'button', 'aria-current': String(p.id === selected), onclick: () => { selected = p.id; renderList(); renderDetail(); } },
-        Kit.el('span', { text: p.name }), dot);
-      ul.append(Kit.el('li', {}, b));
+    const want = printers.map((p) => `${p.id}\u0000${p.name}\u0000${connected.has(p.id)}`).join('|');
+    if (pick.dataset.list !== want) {
+      pick.dataset.list = want;
+      pick.textContent = '';
+      for (const p of printers) pick.append(Kit.el('option', { value: p.id, text: connected.has(p.id) ? p.name : `${p.name}, not connected` }));
     }
-    if (printers.length && !shown.length) ul.append(Kit.el('li', { class: 'g-none', text: 'No printer matches this search.' }));
+    if (selected && pick.value !== selected) pick.value = selected;
+    pick.disabled = printers.length === 0;
+    $('device-empty').hidden = printers.length > 0;
+    // With no printer the top bar keeps only Add printer and the menu: an empty picker and a dead switch read as broken.
+    for (const sel of ['.g-dv-pick', '.g-dv-light', '.g-dv-sep']) { const n = document.querySelector('#dv-top ' + sel); if (n) n.hidden = printers.length < 1; }
   }
+
+  // Temperatures of the last ten minutes, for the small lines beside each reading.
+  const history = new Map();
+  const WINDOW = 10 * 60 * 1000;
+  function remember(id, s) {
+    const h = history.get(id) || { nozzle: [], bed: [], chamber: [] };
+    history.set(id, h);
+    const now = Date.now();
+    for (const k of ['nozzle', 'bed', 'chamber']) {
+      const v = Number(s[k]);
+      if (!Number.isFinite(v)) continue;
+      const list = h[k];
+      const last = list[list.length - 1];
+      if (last && now - last.t < 4000) last.v = v; else list.push({ t: now, v });
+      while (list.length && now - list[0].t > WINDOW) list.shift();
+    }
+  }
+  function sparkline(svg, list, target) {
+    svg.textContent = '';
+    const pts = list.length ? list : [];
+    if (!pts.length) return;
+    const vals = pts.map((x) => x.v).concat(target > 0 ? [target] : []);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo < 10) { const mid = (hi + lo) / 2; lo = mid - 5; hi = mid + 5; }
+    const pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
+    const y = (v) => (44 - ((v - lo) / (hi - lo)) * 44).toFixed(1);
+    const t0 = pts[0].t, span = Math.max(1, pts[pts.length - 1].t - t0);
+    const d = pts.length === 1 ? `M0 ${y(pts[0].v)} L142 ${y(pts[0].v)}`
+      : pts.map((q, i) => `${i ? 'L' : 'M'}${(((q.t - t0) / span) * 142).toFixed(1)} ${y(q.v)}`).join(' ');
+    const ns = 'http://www.w3.org/2000/svg';
+    if (target > 0) { const l = document.createElementNS(ns, 'line'); l.setAttribute('class', 'is-target'); l.setAttribute('x1', '0'); l.setAttribute('x2', '142'); l.setAttribute('y1', y(target)); l.setAttribute('y2', y(target)); svg.append(l); }
+    const path = document.createElementNS(ns, 'path'); path.setAttribute('class', 'is-line'); path.setAttribute('d', d); path.setAttribute('pathLength', '100'); svg.append(path);
+  }
+  const deg = (v) => (Number.isFinite(Number(v)) && v !== undefined ? `${Number(v).toFixed(1)} °C` : 'Not reported');
+  function heaterState(cur, target) {
+    if (!(target > 0)) return cur > 45 ? ['Cooling down', ''] : ['Off', ''];
+    if (Math.abs(cur - target) <= 2) return ['Holding at target', 'is-ok'];
+    return cur < target ? [`Heating to ${Math.round(target)} °C`, 'is-warn'] : [`Cooling to ${Math.round(target)} °C`, 'is-warn'];
+  }
+  function trend(list) {
+    if (!list || list.length < 2) return 'Reads only';
+    const d = list[list.length - 1].v - list[Math.max(0, list.length - 6)].v;
+    return d > 0.4 ? 'Rising slowly' : d < -0.4 ? 'Falling slowly' : 'Steady';
+  }
+
+  const SPEEDS = { 1: 'Silent, 50 %', 2: '100 %, as sliced', 3: 'Sport, 124 %', 4: 'Ludicrous, 166 %' };
+  const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  let uploading = false;
 
   function renderDetail() {
     document.dispatchEvent(new CustomEvent('bsg:device-detail'));   // the door cards follow the chosen printer
     const p = printers.find((x) => x.id === selected);
-    $('device-empty').hidden = !!p;
     $('device-detail').hidden = !p;
-    if (!p) return;
+    $('d-connect').hidden = !p;
+    $('d-state').hidden = !p;
+    if (!p) { renderDispenser(); return; }
     const s = p.status || {};
     const on = connected.has(p.id);
-    $('d-name').textContent = `${p.name} (${p.host})`;
-    const chip = $('d-state');
-    chip.textContent = on ? text(s.state) : 'Offline';
-    chip.className = 'g-chip' + (!on ? '' : s.state === 'FAILED' ? ' is-danger' : s.state === 'PAUSE' ? ' is-warn' : ' is-ok');
-    $('d-connect-label').textContent = on ? 'Disconnect' : 'Connect';
-    $('d-job').textContent = s.job || 'None';
-    $('d-pct').textContent = `${fmt(s.percent)}%`;
-    $('d-bar').style.width = `${Math.max(0, Math.min(100, s.percent || 0))}%`;
-    $('d-layer').textContent = `${fmt(s.layer)} / ${fmt(s.totalLayers)}`;
-    $('d-left').textContent = `${fmt(s.remainingMin)} min`;
-    $('d-nozzle').textContent = `${fmt(s.nozzle)} / ${fmt(s.nozzleTarget)} °C`;
-    $('d-bed').textContent = `${fmt(s.bed)} / ${fmt(s.bedTarget)} °C`;
-    const printing = on && (s.state === 'RUNNING' || s.state === 'PREPARE');
-    $('d-bar').parentElement.classList.toggle('is-busy', printing);
-    $('d-pause').disabled = !printing;
-    $('d-resume').disabled = !(on && s.state === 'PAUSE');
-    $('d-stop').disabled = !(on && (printing || s.state === 'PAUSE'));
+    // Status and connection pills.
+    const st = $('d-state');
+    $('d-state-text').textContent = on ? text(s.state) : 'Offline';
+    st.className = 'g-pill ' + (!on ? 'is-muted' : s.state === 'FAILED' ? 'is-danger' : s.state === 'PAUSE' ? 'is-warn' : ['RUNNING', 'PREPARE', 'FINISH'].includes(s.state) ? 'is-ok' : 'is-muted');
+    $('d-connect-label').textContent = on ? `LAN, ${p.host}` : 'Connect';
+    $('d-connect').title = on ? 'Connected over your network. Press to disconnect.' : 'Connect to this printer on your network';
+    $('d-connect').classList.toggle('is-ok', false);
     $('d-light').disabled = !on;
     $('d-light').checked = !!s.light;
+    // The job card.
+    const printing = on && (s.state === 'RUNNING' || s.state === 'PREPARE');
+    const paused = on && s.state === 'PAUSE';
+    const active = printing || paused;
+    const pct = Math.max(0, Math.min(100, Number(s.percent) || 0));
+    $('d-job').textContent = !on ? `${p.name} is not connected`
+      : active ? (s.job || 'Printing')
+      : s.state === 'FINISH' ? `${s.job || 'The print'} finished`
+      : s.state === 'FAILED' ? `${s.job || 'The print'} failed`
+      : 'Ready for the next job';
+    $('d-layer').textContent = !on ? `${p.host}. Connect to see its status and send a print.`
+      : active ? `Layer ${fmt(s.layer)} of ${fmt(s.totalLayers)}${s.nozzleDiameter ? `, ${s.nozzleDiameter} mm nozzle` : ''}`
+      : 'Nothing is printing.';
+    $('d-pct').textContent = `${fmt(pct)}%`;
+    $('d-bar').style.width = `${pct}%`;
+    $('d-progress').setAttribute('aria-valuenow', String(Math.round(pct)));
+    $('d-progress').classList.toggle('is-busy', printing);
+    $('dv-run').hidden = !active;
+    $('dv-idle').hidden = active;
+    $('d-left').textContent = `${fmt(s.remainingMin)} min left`;
+    $('d-finish').textContent = `Finishes ${fmtTime(new Date(Date.now() + (Number(s.remainingMin) || 0) * 60000))}`;
+    $('d-pause').disabled = !printing; $('d-pause').hidden = paused;
+    $('d-resume').disabled = !paused; $('d-resume').hidden = !paused;
+    $('d-stop').disabled = !active;
     $('d-send-plate').disabled = !on || !ui.gcodePath();
     $('d-send-file').disabled = !on;
+    if (!uploading) $('d-upload').textContent = !on ? 'Connect the printer to send a print.' : ui.gcodePath() ? 'A sliced plate is ready to send.' : 'Slice a plate in Prepare, or choose a file.';
+    $('dv-cam-layer').textContent = active ? `Layer ${fmt(s.layer)} of ${fmt(s.totalLayers)}` : on ? 'No print' : 'Not connected';
+    // Temperatures.
+    if (on) remember(p.id, s);
+    const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [] };
+    for (const part of ['nozzle', 'bed']) {
+      const cur = Number(s[part]) || 0, tgt = Number(s[part + 'Target']) || 0;
+      $(`d-${part}`).textContent = on ? deg(s[part]) : 'Not connected';
+      const [stateText, tone] = on ? heaterState(cur, tgt) : ['Offline', ''];
+      const el = $(`dv-${part}-state`); el.textContent = stateText; el.className = tone;
+      $(`dv-${part}-tgt`).textContent = on ? String(Math.round(tgt)) : '0';
+      $(`dv-${part}-down`).disabled = !on || tgt <= 0;
+      $(`dv-${part}-up`).disabled = !on || tgt >= (part === 'bed' ? 110 : 300);
+      sparkline($(`dv-${part}-spark`), on ? h[part] : [], tgt);
+    }
+    const hasChamber = on && Number.isFinite(Number(s.chamber)) && s.chamber !== undefined;
+    $('d-chamber').textContent = hasChamber ? deg(s.chamber) : on ? 'Not reported' : 'Not connected';
+    $('dv-chamber-state').textContent = hasChamber ? trend(h.chamber) : 'Reads only';
+    sparkline($('dv-chamber-spark'), hasChamber ? h.chamber : [], 0);
+    // Print speed and the part fan.
+    const lvl = Number(s.speedLevel) || 0;
+    for (const b of $('dv-speed-seg').querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.level) === lvl));
+      b.disabled = !active;
+    }
+    $('dv-speed-note').textContent = !on ? 'Not connected' : !active ? 'Changes during a print' : SPEEDS[lvl] || 'As sliced';
+    const fan = Number(s.fan);
+    const fanKnown = on && Number.isFinite(fan) && s.fan !== undefined;
+    if (document.activeElement !== $('dv-fan')) $('dv-fan').value = String(fanKnown ? Math.round(fan / 10) * 10 : 0);
+    $('dv-fan').disabled = !on;
+    $('dv-fan-text').textContent = fanKnown ? `${Math.round(fan)} %` : on ? 'Not reported' : 'Off';
+    $('dv-fan-ic').classList.toggle('is-on', fanKnown && fan > 0);
+    $('dv-fan-ic').style.setProperty('--fan-dur', `${fanKnown && fan > 0 ? Math.max(0.4, 3 - fan / 40).toFixed(2) : 2.4}s`);
     renderDispenser();
   }
 
   // The Ink Dispenser card: each slot's Ink, colour and amount left, as the printer reports them.
-  const disSearch = Kit.search({ label: 'Ink Dispenser slots', placeholder: 'Search slots', onChange: () => renderDispenser() });
+  const disSearch = Kit.search({ label: 'Ink Dispenser slots', placeholder: 'Search slots by Ink or colour', onChange: () => renderDispenser() });
   $('dis-search').append(disSearch.el);
+  function swatch(r) {
+    const sw = Kit.el('span', { class: 'g-ink-swatch', 'aria-hidden': 'true' });
+    if (!r.empty && r.colour) sw.style.setProperty('--sw', r.colour);
+    return sw;
+  }
   function renderDispenser() {
     const p = printers.find((x) => x.id === selected);
-    const card = $('card-dispenser');
     const on = !!p && connected.has(p.id);
-    card.hidden = !on;
-    if (!on || !window.BsgSend) return;
-    const v = window.BsgSend.dispenser((p.status || {}).trays);
-    $('dis-chip').textContent = v.chip;
-    $('dis-chip').className = 'g-chip' + (v.slots && v.loaded ? ' is-ok' : ' is-warn');
-    $('dis-air').textContent = v.air;
-    $('dis-air').classList.toggle('is-warn', v.damp);
-    $('dis-note').textContent = v.note;
-    $('dis-search').hidden = v.rows.length < 5;
+    const box = $('dis-slots');
+    if (!on || !window.BsgSend) {
+      $('dis-chip').textContent = ''; $('dis-air').textContent = 'Not connected'; $('dis-air').className = 'g-pill is-muted';
+      $('dis-search').hidden = true; box.textContent = ''; box.hidden = true;
+      $('dis-note').textContent = 'Connect the printer to see its Ink Dispenser.';
+      $('dis-note').classList.remove('g-sr');
+      return;
+    }
+    const s = p.status || {};
+    const v = window.BsgSend.dispenser(s.trays);
+    $('dis-chip').textContent = v.slots ? '' : v.chip;
+    $('dis-chip').className = 'g-chip' + (v.slots ? '' : ' is-warn');
+    $('dis-air').textContent = v.humidity === null ? 'Humidity not reported' : `Humidity ${Math.round(v.humidity)} %, ${v.humidity <= 20 ? 'dry' : v.humidity <= 40 ? 'fine' : 'damp'}`;
+    $('dis-air').title = v.air;
+    $('dis-air').className = 'g-pill' + (v.damp ? ' is-warn' : v.humidity === null ? ' is-muted' : '');
+    $('dis-note').textContent = v.damp ? v.air : v.note;
+    $('dis-note').classList.toggle('is-warn', v.damp);
+    // The board shows only the tiles; the plain note stays for screen readers, a warning stays in view.
+    $('dis-note').classList.toggle('g-sr', !v.damp && v.rows.length > 0);
+    $('dis-search').hidden = v.rows.length < 1;
     const m = disSearch.matcher();
     const shown = v.rows.filter((r) => m.test(r.search));
-    const box = $('dis-slots');
     box.textContent = '';
     box.hidden = !v.rows.length;
     shown.forEach((r, i) => {
+      const inUse = s.activeTray !== null && s.activeTray !== undefined && r.index === s.activeTray && !r.empty;
       const fill = r.remain === null ? null : Kit.el('i', { style: { width: `${r.remain}%` } });
-      const row = Kit.el('div', { class: 'g-ink-slot' + (r.empty ? ' is-empty' : ''), role: 'listitem' },
-        Kit.el('span', { class: 'g-ink-swatch', style: r.empty ? {} : { background: r.colour }, 'aria-hidden': 'true' }),
-        Kit.el('div', { class: 'g-ink-text' },
-          Kit.el('b', { text: r.label }),
-          Kit.el('span', { text: r.title }),
-          r.empty ? null : Kit.el('div', { class: 'g-ink-left', 'aria-label': r.remain === null ? 'Amount left not reported' : `${r.remain}% left` },
-            Kit.el('div', { class: 'g-ink-bar' + (r.remain === null ? ' is-unknown' : r.remain <= 15 ? ' is-low' : '') }, fill),
-            Kit.el('small', { text: r.remain === null ? 'Amount unknown' : `${r.remain}% left` }))));
+      const note = r.empty ? 'Load a spool' : `${r.colourText || 'Colour unknown'}, ${r.remain === null ? 'amount unknown' : `${r.remain} % left`}`;
+      const row = Kit.el('div', { class: 'g-ink-slot' + (r.empty ? ' is-empty' : '') + (inUse ? ' is-first' : ''), role: 'listitem', title: r.title, 'aria-label': `${r.index === 254 ? r.label : `Slot ${r.label}`}: ${r.title}${inUse ? ', in use' : ''}, ${note}` },
+        Kit.el('div', { class: 'g-ink-slothead' },
+          swatch(r),
+          Kit.el('small', { text: inUse ? 'In use' : r.index === 254 ? 'Outside' : `Slot ${r.label}` })),
+        Kit.el('b', { text: r.name || r.title }),
+        Kit.el('span', { class: 'g-ink-note', text: note }),
+        Kit.el('div', { class: 'g-ink-bar' + (r.remain === null ? ' is-unknown' : r.remain <= 15 ? ' is-low' : '') }, fill));
       row.style.setProperty('--i', String(i));
       box.append(row);
     });
@@ -124,6 +233,7 @@
     const r = await api.add({ name: $('pf-name').value, host: $('pf-host').value, serial: $('pf-serial').value, accessCode: $('pf-code').value });
     if (!r.ok) { ui.toast(r.errors.join(' '), { error: true }); return; }
     $('printer-form').reset();
+    if (addDone) addDone(true);
     selected = r.printer.id;
     await refresh();
     ui.toast(`${r.printer.name} added. Connect to see its status.`);
@@ -133,7 +243,7 @@
   async function connect(id) {
     if (!id) return false;
     if (connected.has(id)) return true;
-    if (id === selected) { $('d-connect').disabled = true; $('d-state').textContent = 'Connecting'; }
+    if (id === selected) { $('d-connect').disabled = true; $('d-state-text').textContent = 'Connecting'; }
     const r = await api.connect(id);
     $('d-connect').disabled = false;
     if (!r.ok) { ui.problems.report('printer-connect', { key: id, printerId: id, name: byId(id).name, host: byId(id).host, error: r.error }); renderDetail(); return false; }
@@ -153,7 +263,7 @@
     await connect(id);
   });
 
-  $('d-remove').addEventListener('click', async () => {
+  async function removePrinter() {
     const p = printers.find((x) => x.id === selected); if (!p) return;
     const yes = await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', confirmLabel: 'Remove printer' });
     if (!yes) return;
@@ -161,7 +271,7 @@
     await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id);
     selected = null; await refresh();
     ui.toast(`${p.name} removed.`);
-  });
+  }
 
   const command = async (kind, opts) => { const r = await api.command(selected, kind, opts); if (!r.ok) ui.toast(r.error, { error: true }); };
   $('d-pause').addEventListener('click', () => command('pause'));
@@ -172,12 +282,77 @@
   });
   $('d-light').addEventListener('change', (e) => command('light', { on: e.target.checked }));
 
+  // Targets move 5 °C a press; the printer's next report shows what it took.
+  for (const part of ['nozzle', 'bed']) {
+    const step = (d) => {
+      const p = byId(selected); const s = p.status || {};
+      const max = part === 'bed' ? 110 : 300;
+      const next = Math.max(0, Math.min(max, Math.round((Number(s[part + 'Target']) || 0) / 5) * 5 + d));
+      s[part + 'Target'] = next; renderDetail();
+      command('temp', { part, target: next });
+    };
+    $(`dv-${part}-down`).addEventListener('click', () => step(-5));
+    $(`dv-${part}-up`).addEventListener('click', () => step(5));
+  }
+  for (const b of $('dv-speed-seg').querySelectorAll('button')) b.addEventListener('click', () => {
+    const p = byId(selected); if (p.status) p.status.speedLevel = Number(b.dataset.level);
+    renderDetail(); command('speed', { level: Number(b.dataset.level) });
+  });
+  $('dv-fan').addEventListener('input', (e) => { $('dv-fan-text').textContent = `${e.target.value} %`; });
+  $('dv-fan').addEventListener('change', (e) => {
+    const p = byId(selected); if (p.status) p.status.fan = Number(e.target.value);
+    command('fan', { percent: Number(e.target.value) }); renderDetail();
+  });
+
+  // Adding a printer and the Bambu account open in dialogs, so the page keeps the board's layout.
+  let addDone = null;
+  async function openAdd() {
+    ui.showWorkspace('device');
+    if (addDone) { $('pf-name').focus(); return; }
+    const form = $('printer-form');
+    await Kit.dialog({ title: 'Add a printer on your network', body: (done) => { addDone = done; return form; }, actions: [{ label: 'Cancel', value: null }] });
+    addDone = null;
+    $('dv-hold').append(form);
+  }
+  let accountDone = null;
+  async function openAccount() {
+    ui.showWorkspace('device');
+    if (accountDone) return;
+    const card = $('cloud-card');
+    await Kit.dialog({ title: 'Bambu account', body: (done) => { accountDone = done; return card; }, actions: [{ label: 'Close', value: null }] });
+    accountDone = null;
+    $('dv-hold').append(card);
+  }
+  // The account button can open the terms page, which sits over this dialog: close the dialog first.
+  $('btn-cloud').addEventListener('click', () => { if (accountDone) accountDone(null); });
+  $('d-add').addEventListener('click', openAdd);
+  $('d-add-empty').addEventListener('click', openAdd);
+  $('d-more').addEventListener('click', () => {
+    const r = $('d-more').getBoundingClientRect();
+    const p = printers.find((x) => x.id === selected);
+    const on = !!p && connected.has(p.id);
+    Kit.menu(r.right - 300, r.bottom + 6, [
+      { label: 'Send sliced plate', disabled: !on || !ui.gcodePath(), run: () => $('d-send-plate').click() },
+      { label: 'Choose a .gcode or .3mf file to send', disabled: !on, run: () => $('d-send-file').click() },
+      { label: 'Queue the sliced plate on the door monitor', disabled: $('d-queue-plate').hidden || $('d-queue-plate').disabled, run: () => $('d-queue-plate').click() },
+      { sep: true },
+      { label: on ? 'Disconnect from this printer' : 'Connect to this printer', disabled: !p, run: () => $('d-connect').click() },
+      { label: 'Add a printer on your network', run: openAdd },
+      { label: 'Bambu account', run: openAccount },
+      { sep: true },
+      { label: 'Remove this printer', danger: true, disabled: !p, run: removePrinter },
+    ], { label: 'Printer actions' });
+  });
+
   // Both send buttons open the Send print window with this printer chosen.
   const openSend = (path, from) => ui.sendPrint && ui.sendPrint.open({ path, from, printerId: selected });
   $('d-send-plate').addEventListener('click', () => openSend(ui.gcodePath(), ui.gcodeFrom ? ui.gcodeFrom() : 'file'));
   $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) openSend(p, 'file'); });
 
   ui.device = {
+    openAdd,
+    openAccount,
+    remove: removePrinter,
     isConnected: (id) => connected.has(id),
     connect,
     select: (id) => { if (printers.some((p) => p.id === id)) { selected = id; renderList(); renderDetail(); } },
@@ -202,7 +377,11 @@
     renderList(); changed();
   });
   api.onError(({ error }) => ui.toast(error, { error: true }));
-  api.onUpload(({ id, sent, total }) => { if (id === selected) $('d-upload').textContent = `Uploading ${Math.round((sent / total) * 100)}%`; });
+  api.onUpload(({ id, sent, total }) => {
+    if (id !== selected) return;
+    uploading = sent < total;
+    $('d-upload').textContent = uploading ? `Uploading ${Math.round((sent / total) * 100)}%` : 'Upload finished. The printer starts the print.';
+  });
   ui.onShow('device', renderDetail);
 
   // Shared with Home and Preferences.
@@ -214,7 +393,8 @@
     selected = null;
     await refresh();
   };
-  ui.addCommand({ label: 'Add a printer on your network', context: true, run: () => { ui.showWorkspace('device'); $('pf-name').focus(); } });
+  ui.addCommand({ label: 'Add a printer on your network', context: true, run: openAdd });
+  ui.addCommand({ label: 'Bambu account', run: openAccount });
 
   refresh();
 })();
