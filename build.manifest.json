@@ -67,6 +67,14 @@
     ],
     "stageTo": "app\\resources\\engine"
   },
+  "slicer": {
+    "version": "c97a7f6e-r4",
+    "url": "https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/releases/download/bsg-slicer-c97a7f6e-r4/bsg-slicer-windows-x64.zip",
+    "sha256": "1038989e1b80f8aa2c6da573f9dcebe83796a8e1db00e6444e5c8ebedef84fa7",
+    "root": "",
+    "check": "bsg-slicer.exe",
+    "stageTo": "app\\resources\\engine\\slicer"
+  },
   "app": {
     "dir": "app",
     "install": [

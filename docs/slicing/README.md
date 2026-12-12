@@ -57,7 +57,7 @@ Not checked: the Windows build and the packaged Windows program, any print on a 
 
 The Windows program is built by `.github/workflows/slicer.yml`, which packages it with its libraries and profiles into one zip and publishes that zip as a prerelease named `bsg-slicer-<fork commit>-r<run>`. It is a build input, not the app; the app's own releases have tags that start with `v`.
 
-`build.manifest.json` can pin one such zip under `slicer` (address and SHA-256). When it does, `download-dependencies.bat` fetches and verifies it like any other tool, `build.bat` and `build-installer.bat` copy it to `app\resources\engine\slicer`, the packaging puts it beside the app, and `build.bat` starts it from inside the packaged app and slices the test cube before it calls the build good. With no `slicer` entry the scripts skip all of that and the app ships with the small engine only. No package is pinned yet.
+`build.manifest.json` can pin one such zip under `slicer` (address and SHA-256). When it does, `download-dependencies.bat` fetches and verifies it like any other tool, `build.bat` and `build-installer.bat` copy it to `app\resources\engine\slicer`, the packaging puts it beside the app, and `build.bat` starts it from inside the packaged app and slices the test cube before it calls the build good. With no `slicer` entry the scripts skip all of that and the app ships with the small engine only. The pinned package is `bsg-slicer-c97a7f6e-r4`, built by the Slicer workflow from the driver at commit 79a2518. The GitHub Actions place (see [Slicing somewhere else](destinations.md)) slices with the same package, named in `app/destinations/engine-release.json`.
 
 ## Small engine
 

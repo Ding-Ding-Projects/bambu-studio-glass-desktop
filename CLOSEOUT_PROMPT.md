@@ -80,7 +80,7 @@ Done in this round:
   and falls back to the small engine; the window calls it through window.bsg.slicer.
   Checked on Linux only. .github/workflows/slicer.yml builds and packages it on Windows and
   publishes the zip as a prerelease bsg-slicer-<fork commit>-r<run>; the build scripts fetch
-  such a zip once build.manifest.json pins one under "slicer" (none pinned yet).
+  such a zip once build.manifest.json pins one under "slicer" (bsg-slicer-c97a7f6e-r4 is pinned).
   Not built: preset pickers in the window; Prepare, Home and Device still say walls only.
   A slice can also be sent elsewhere and fetched back (app/destinations/, window.bsg.destinations):
   a slice service in Docker (engine/slice-service, with its own drag-and-drop page), a Docker
