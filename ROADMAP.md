@@ -89,7 +89,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Send a `.gcode` or `.3mf` over FTPS and start it
 - [x] Access code stored with the system key store
 - [ ] Tested against a real printer (only tested against the fake printer so far)
-- [ ] Camera view
+- [ ] Camera view (12 December 2026: the Camera card on Device shows the pictures a P1 or A1 printer sends on port 6000, with Live, offline, full screen and Save picture; X1 and H2 printers get the stream address to open in a video player, because the app cannot show their video yet. Tried against the stand-in camera only, never a real printer)
 - [ ] Ink Dispenser status (the unit Bambu Lab calls the AMS) (12 December 2026: the trays' Ink type, colour and amount left are read from the printer's reports for Send print; later that day the Ink Dispenser card on Device shows each slot, the outside spool, the amount left and the humidity, tried against the stand-in printer only. Left open until a real printer's report is seen in it, and drying and changing Ink from the card are not built)
 - [x] Send print window: printer, job name, plate of a `.3mf`, bed levelling, flow calibration, timelapse, Ink Dispenser on or off, start after upload, a banner that stops a send to a busy printer, upload progress and a sent view (12 December 2026; tested against the stand-in printer only)
 - [x] Ink to Ink Dispenser slot for a `.3mf`, guessed by Ink type and colour and changeable, sent as the print's Ink mapping (12 December 2026; tested against the stand-in printer only, never against a real printer)

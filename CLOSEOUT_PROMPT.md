@@ -111,6 +111,8 @@ Done in this round:
   route, melody list.
 - Ink Dispenser card on Device (app/ui/device.js, dispenser() in app/ui/lib/sendprint.js): slots,
   outside spool, amount left, humidity, slot search. Stand-in printer only.
+- Camera card on Device (app/ui/camera.js, app/printer/camera.cjs): P1/A1 pictures on port 6000,
+  X1/H2 stream address only. Stand-in camera only.
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

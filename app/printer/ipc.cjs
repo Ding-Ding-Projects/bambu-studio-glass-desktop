@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const fs = require('node:fs');
 const path = require('node:path');
-const { LanPrinter, validatePrinter } = require('./bambu-lan.cjs');
+const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
+const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
 
 // The door chime picks, kept for every printer and every project. Off until the person turns it on.
@@ -81,6 +82,11 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     return typeof r === 'string' ? r : r.result;
   };
 
+  // The chamber camera: one stream per printer while the Device page asks for it.
+  const cams = new Map();
+  const lastPicture = new Map();
+  function stopCamera(id) { const c = cams.get(id); if (c) { c.stop(); cams.delete(id); } }
+
   ipcMain.handle('printer:list', () => load().map(publicView));
 
   ipcMain.handle('printer:add', async (_e, input) => {
@@ -95,6 +101,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   });
 
   ipcMain.handle('printer:remove', (_e, id) => {
+    stopCamera(id); lastPicture.delete(id);
     live.get(id)?.disconnect(); live.delete(id);
     save(load().filter((x) => x.id !== id));
     return { ok: true };
@@ -116,7 +123,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     return { ok: true };
   });
 
-  ipcMain.handle('printer:disconnect', (_e, id) => { live.get(id)?.disconnect(); live.delete(id); return { ok: true }; });
+  ipcMain.handle('printer:disconnect', (_e, id) => { stopCamera(id); live.get(id)?.disconnect(); live.delete(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
     if (!['pause', 'resume', 'stop', 'light', 'pushall'].includes(kind)) return { ok: false, error: 'Unknown command' };
@@ -157,7 +164,39 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     } catch (e) { return { ok: false, error: e.message }; }
   });
 
-  app.on('before-quit', () => { for (const pr of live.values()) pr.disconnect(); });
+  ipcMain.handle('printer:camera-start', async (_e, id) => {
+    const rec = load().find((x) => x.id === id);
+    if (!rec) return { ok: false, error: 'Unknown printer' };
+    if (!live.has(id)) return { ok: false, error: 'Connect to the printer first.' };
+    if (cameraKind(rec.serial) === 'rtsp') return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
+    let code = null; try { code = await secret(rec); } catch { code = null; }
+    if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer.' };
+    stopCamera(id);
+    const cam = new CameraStream({ host: rec.host, accessCode: code, verifyPeer: makePeerCheck(rec.serial, null) });
+    let sentAt = 0;
+    cam.on('frame', (pic) => {
+      lastPicture.set(id, pic);
+      const now = Date.now();
+      if (now - sentAt < 200) return;   // at most five pictures a second go to the page
+      sentAt = now;
+      emit('printer:camera-frame', { id, jpeg: pic, size: jpegSize(pic) });
+    });
+    cam.on('error', (e) => { if (cams.get(id) === cam) cams.delete(id); emit('printer:camera-state', { id, state: 'offline', error: e.message }); });
+    cams.set(id, cam.start());
+    return { ok: true, kind: 'jpeg' };
+  });
+  ipcMain.handle('printer:camera-stop', (_e, id) => { stopCamera(id); return { ok: true }; });
+  ipcMain.handle('printer:camera-save', async (_e, id) => {
+    const pic = lastPicture.get(id); if (!pic) return { ok: false, error: 'There is no camera picture yet.' };
+    const rec = load().find((x) => x.id === id) || {};
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    const name = `${String(rec.name || 'printer').replace(/[^\w .-]+/g, '_')} camera ${stamp}.jpg`;
+    const r = await dialog.showSaveDialog(getWin(), { title: 'Save the camera picture', defaultPath: path.join(app.getPath('pictures'), name), filters: [{ name: 'JPEG picture', extensions: ['jpg'] }] });
+    if (r.canceled || !r.filePath) return { ok: false, canceled: true };
+    try { fs.writeFileSync(r.filePath, pic); return { ok: true, path: r.filePath }; } catch (e) { return { ok: false, error: e.message }; }
+  });
+
+  app.on('before-quit', () => { for (const c of cams.values()) c.stop(); for (const pr of live.values()) pr.disconnect(); });
 }
 
 module.exports = { registerPrinterIpc, sendOptions, cleanChime, chimeForEdges, CHIME_DEFAULTS };

@@ -1,5 +1,5 @@
 'use strict';
-// A fake Bambu printer for tests and screenshots: MQTT broker and FTPS server over TLS.
+// A fake Bambu printer for tests and screenshots: MQTT broker, FTPS server and camera over TLS.
 const tls = require('node:tls');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -73,6 +73,33 @@ function fakeFtps(storeDir) {
   return { server, data };
 }
 
+// The camera of a P1 or A1 printer: after the 80-byte sign-in it sends the pictures in turn.
+function fakeCamera(pictures, every = 250) {
+  const state = { signIns: 0, refused: 0 };
+  const server = tls.createServer({ key, cert }, (sock) => {
+    let buf = Buffer.alloc(0); let timer = null;
+    sock.on('error', () => {});
+    sock.on('close', () => clearInterval(timer));
+    sock.on('data', (d) => {
+      if (timer) return;
+      buf = Buffer.concat([buf, d]);
+      if (buf.length < 80) return;
+      const user = buf.subarray(16, 48).toString().replace(/\0+$/, '');
+      const code = buf.subarray(48, 80).toString().replace(/\0+$/, '');
+      if (buf.readUInt32LE(0) !== 0x40 || user !== 'bblp' || code !== CODE) { state.refused++; sock.end(); return; }
+      state.signIns++;
+      let n = 0;
+      const send = () => {
+        const pic = pictures[n++ % pictures.length];
+        const head = Buffer.alloc(16); head.writeUInt32LE(pic.length, 0);
+        sock.write(Buffer.concat([head, pic]));
+      };
+      send(); timer = setInterval(send, every);
+    });
+  });
+  return { server, state };
+}
+
 const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.address().port)));
 
-module.exports = { SERIAL, CODE, fakeBroker, fakeFtps, listen };
+module.exports = { SERIAL, CODE, fakeBroker, fakeFtps, fakeCamera, listen };

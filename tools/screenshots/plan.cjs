@@ -114,6 +114,8 @@ module.exports = {
       run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
     { name: 'device-ink', run: `document.querySelector('#card-dispenser').scrollIntoView({ block: 'center' });`, wait: 1200 },
     { name: 'device-ink-search', run: type('#dis-search input[type=search]', 'PETG'), wait: 700, after: type('#dis-search input[type=search]', '') },
+    { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },
+    { run: click('#cam-toggle'), wait: 500 },
     { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },
     { name: 'send-print-slot', run: click('.g-sp-map .g-combo-btn'), wait: 700, after: escape },
     { name: 'send-print-sent', run: click('#sp-send'), wait: 3500, after: escape },

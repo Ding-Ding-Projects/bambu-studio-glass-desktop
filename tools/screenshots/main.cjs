@@ -53,6 +53,11 @@ ftp.server.on('error', (e) => console.error(`stand-in printer files: ${e.message
 ftp.data.on('error', () => {});
 ftp.server.listen(990, '127.0.0.1');
 ftp.data.listen(0, '127.0.0.1');
+// And its camera, sending two drawn pictures in turn on the P1 and A1 camera port.
+const camPics = ['stand-in-camera-1.jpg', 'stand-in-camera-2.jpg'].map((f) => fs.readFileSync(path.join(appDir, 'tests', 'fixtures', f)));
+const camera = fake.fakeCamera(camPics, 700);
+camera.server.on('error', (e) => console.error(`stand-in printer camera: ${e.message}`));
+camera.server.listen(6000, '127.0.0.1');
 
 // File dialogs cannot be clicked here, so the next one answers with the file a step names.
 const files = { model: sampleStl(path.join(profile, 'Twisted vase.stl')) };

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bambu Studio Glass</title>
   <link rel="stylesheet" href="kit.css">
@@ -320,6 +320,27 @@
             <div class="g-ink-slots" id="dis-slots" role="list" aria-label="Ink Dispenser slots"></div>
             <p class="g-cap" id="dis-note"></p>
           </section>
+          <section class="g-card g-dcard g-cam-card" id="card-camera" data-g="card" aria-labelledby="cam-title" hidden>
+            <div class="g-card-head">
+              <span class="g-door-ic" data-icon="eye" data-size="20"></span>
+              <h2 id="cam-title">Camera</h2>
+              <span class="g-chip" id="cam-chip">Off</span>
+              <span class="g-spacer"></span>
+              <button class="g-btn is-tonal" id="cam-toggle" type="button"><span data-icon="play" data-size="18" id="cam-toggle-ic"></span><span id="cam-toggle-label">Start camera</span></button>
+            </div>
+            <div class="g-cam-view" id="cam-view">
+              <img id="cam-img" alt="The printer's chamber camera" hidden>
+              <div class="g-cam-empty" id="cam-empty"><span data-icon="eye" data-size="36"></span><p id="cam-empty-text">The camera is off. Start it to watch the chamber.</p></div>
+              <span class="g-cam-live" id="cam-live" hidden><i></i>Live</span>
+            </div>
+            <div class="g-cam-foot">
+              <p class="g-cap" id="cam-note">Pictures come straight from the printer on your network.</p>
+              <span class="g-spacer"></span>
+              <button class="g-btn is-text" id="cam-full" type="button" disabled><span data-icon="eye" data-size="18"></span>Full screen</button>
+              <button class="g-btn is-text" id="cam-save" type="button" disabled><span data-icon="download" data-size="18"></span>Save picture</button>
+              <button class="g-btn is-text" id="cam-copy" type="button" hidden><span data-icon="copy" data-size="18"></span>Copy the stream address</button>
+            </div>
+          </section>
           <div class="g-door-row">
             <section class="g-card g-dcard g-door-card" id="card-door-chime" data-g="card" aria-labelledby="dc-title">
               <div class="g-card-head">
@@ -424,6 +445,7 @@
   <script src="doorcards.js"></script>
   <script src="lib/sendprint.js"></script>
   <script src="sendprint.js"></script>
+  <script src="camera.js"></script>
   <script src="cloud.js"></script>
   <script src="preferences.js"></script>
   <script src="project.js"></script>

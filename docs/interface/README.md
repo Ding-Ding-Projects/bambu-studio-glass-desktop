@@ -9,7 +9,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
-- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
+- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -149,6 +149,16 @@ A connected printer's Device page shows its Ink Dispenser: one tile per slot wit
 ![Searching the slots](../screenshots/device-ink-search.png)
 
 The rules are `dispenser()` in `app/ui/lib/sendprint.js`, and the trays and humidity are read in `app/printer/bambu-lan.cjs`. The pictures use the stand-in printer; the per cent humidity field was not seen from a real printer.
+
+## Camera on Device
+
+Start camera shows the chamber camera of a connected printer. P1 and A1 printers send JPEG pictures over TLS on port 6000 after a sign-in with the access code; the app checks that the printer's certificate names its serial, shows each picture as it comes (at most five a second), and says the picture size and how often pictures arrive. Full screen and Save picture work on the newest picture. When the camera stops sending, the card says Camera offline with the reason and keeps the last picture, dimmed.
+
+X1 and H2 printers send video over RTSPS instead, which the app cannot show yet. For them the card gives the stream address to open in a video player, with the user name bblp and the access code as the password; the address itself never holds the code.
+
+![Camera on Device](../screenshots/device-camera.png)
+
+The picture is a drawn stand-in (`app/tests/fixtures/stand-in-camera-*.jpg`) sent by the stand-in camera in `app/tests/fake-printer.cjs`. The camera code is `app/printer/camera.cjs`, the card `app/ui/camera.js`.
 
 ## Project
 

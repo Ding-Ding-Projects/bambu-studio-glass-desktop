@@ -23,7 +23,7 @@ test('every script and stylesheet the page names is in the package', () => {
 });
 
 test('the page keeps its strict content rules and loads nothing from the network', () => {
-  assert.ok(html.includes(`content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"`));
+  assert.ok(html.includes(`content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"`));
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'no inline scripts');
   assert.ok(!/\bon[a-z]+="/.test(html), 'no inline event handlers');
   for (const rel of styles) assert.ok(!/url\(\s*['"]?(https?:)?\/\//.test(read(rel)), `${rel} has no network addresses`);
