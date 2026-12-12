@@ -25,6 +25,24 @@ function chimeForEdges(edges, settings, gcodeState) {
   return chime.notes.length ? chime : null;
 }
 
+// What the window may ask for when it sends a file; anything else is dropped.
+function sendOptions(o) {
+  const opts = o && typeof o === 'object' ? o : {};
+  const plate = Math.trunc(Number(opts.plate));
+  const map = Array.isArray(opts.amsMapping) && opts.amsMapping.length <= 32
+    && opts.amsMapping.every((n) => Number.isInteger(n) && ((n >= -1 && n < 64) || n === 254)) ? opts.amsMapping.slice() : undefined;
+  return {
+    start: opts.start !== false,
+    plate: plate >= 1 && plate <= 64 ? plate : 1,
+    useAms: !!opts.useAms,
+    name: typeof opts.name === 'string' ? opts.name.slice(0, 80) : undefined,
+    levelling: opts.levelling !== false,
+    flowCali: !!opts.flowCali,
+    timelapse: !!opts.timelapse,
+    amsMapping: map,
+  };
+}
+
 function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
@@ -133,7 +151,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
     try {
-      const res = await pr.sendFile(local, { start: opts?.start !== false, plate: Number(opts?.plate) || 1, useAms: !!opts?.useAms },
+      const res = await pr.sendFile(local, sendOptions(opts),
         (sent, total) => emit('printer:upload', { id, sent, total }));
       return { ok: true, ...res };
     } catch (e) { return { ok: false, error: e.message }; }
@@ -142,4 +160,4 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   app.on('before-quit', () => { for (const pr of live.values()) pr.disconnect(); });
 }
 
-module.exports = { registerPrinterIpc, cleanChime, chimeForEdges, CHIME_DEFAULTS };
+module.exports = { registerPrinterIpc, sendOptions, cleanChime, chimeForEdges, CHIME_DEFAULTS };

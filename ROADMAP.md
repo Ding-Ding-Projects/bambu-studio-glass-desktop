@@ -90,7 +90,9 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Access code stored with the system key store
 - [ ] Tested against a real printer (only tested against the fake printer so far)
 - [ ] Camera view
-- [ ] Ink Dispenser status (the unit Bambu Lab calls the AMS)
+- [ ] Ink Dispenser status (the unit Bambu Lab calls the AMS) (12 December 2026: the trays' Ink type, colour and amount left are read from the printer's reports for Send print; no card on the Device page shows them yet)
+- [x] Send print window: printer, job name, plate of a `.3mf`, bed levelling, flow calibration, timelapse, Ink Dispenser on or off, start after upload, a banner that stops a send to a busy printer, upload progress and a sent view (12 December 2026; tested against the stand-in printer only)
+- [x] Ink to Ink Dispenser slot for a `.3mf`, guessed by Ink type and colour and changeable, sent as the print's Ink mapping (12 December 2026; tested against the stand-in printer only, never against a real printer)
 - [ ] Find printers on the network automatically (SSDP)
 
 ## Bambu account (Bambu Lab's network plugin)
@@ -137,7 +139,7 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [ ] Deployment assistant shipped as one portable `.exe` in the releases
 - [ ] Image published to a registry
 - [x] Door chime card and its Door monitor section on the Device page (12 December 2026: the chime plays through a G-code line over the LAN route while this app is open and the printer is idle; picks are kept between starts; the Door monitor section connects to a running door monitor, keeps its password encrypted, opens it, copies the password, sets a new one, turns cool down on and off, shows the queue and forgets it. Tested against the real door monitor server and a stand-in printer; not on a real printer. Pictures: `device-door`, `device-door-chime`, `device-door-monitor`, `device-queued`)
-- [x] Queue button in Send print that hands a job to the door monitor (12 December 2026: the Queue button sits beside Send on the Device page, because the Send print window is not built yet; it wraps the sliced G-code in a .3mf and hands it to the door monitor queue, tested against the real door monitor server. Move it into Send print when that window is built)
+- [x] Queue button in Send print that hands a job to the door monitor (12 December 2026: the Queue button sits beside Send on the Device page, because the Send print window is not built yet; it wraps the sliced G-code in a .3mf and hands it to the door monitor queue, tested against the real door monitor server. Move it into Send print when that window is built. Done the same day: Send print has Queue beside Send for G-code files, and the Device button stays)
 - [ ] Door readings, chimes, cool down and the print queue confirmed on a real printer (the source project has not confirmed them either)
 
 ## Records and publishing

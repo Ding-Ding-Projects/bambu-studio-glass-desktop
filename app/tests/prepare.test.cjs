@@ -224,8 +224,14 @@ test('the window can ask for a preset\'s values, and only through the main proce
 });
 
 test('sending a plate warns only for G-code from the walls-only engine', () => {
+  // Device and Preview pass where the G-code came from; Send print asks first only for the walls-only engine.
   const device = fs.readFileSync(path.join(__dirname, '..', 'ui', 'device.js'), 'utf8');
-  assert.match(device, /experimental: ui\.gcodeFrom && ui\.gcodeFrom\(\) === 'walls-only'/);
+  const preview = fs.readFileSync(path.join(__dirname, '..', 'ui', 'previewpage.js'), 'utf8');
+  const send = fs.readFileSync(path.join(__dirname, '..', 'ui', 'sendprint.js'), 'utf8');
+  assert.match(device, /openSend\(ui\.gcodePath\(\), ui\.gcodeFrom \? ui\.gcodeFrom\(\) : 'file'\)/);
+  assert.match(device, /openSend\(p, 'file'\)/);
+  assert.match(preview, /ui\.sendPrint\.open\(\{ path: ui\.gcodePath\(\), from: ui\.gcodeFrom/);
+  assert.match(send, /if \(from === 'walls-only'\) \{\s*const yes = await Kit\.confirm/);
 });
 
 // ---------- The full engine's presets and changes reach it ----------

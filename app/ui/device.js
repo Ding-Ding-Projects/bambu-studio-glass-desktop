@@ -91,6 +91,19 @@
     ui.toast(`${r.printer.name} added. Connect to see its status.`);
   });
 
+  // Connect one printer; Send print uses this too, so a printer connected there shows as connected here.
+  async function connect(id) {
+    if (!id) return false;
+    if (connected.has(id)) return true;
+    if (id === selected) { $('d-connect').disabled = true; $('d-state').textContent = 'Connecting'; }
+    const r = await api.connect(id);
+    $('d-connect').disabled = false;
+    if (!r.ok) { ui.problems.report('printer-connect', { key: id, printerId: id, name: byId(id).name, host: byId(id).host, error: r.error }); renderDetail(); return false; }
+    ui.problems.resolve('printer-connect', id); ui.problems.resolve('printer-lost', id);
+    connected.add(id); renderList(); renderDetail(); changed();
+    return true;
+  }
+
   $('d-connect').addEventListener('click', async () => {
     const id = selected; if (!id) return;
     if (connected.has(id)) {
@@ -99,12 +112,7 @@
       connected.delete(id); leaving.delete(id); lastState.delete(id);
       renderList(); renderDetail(); changed(); return;
     }
-    $('d-connect').disabled = true; $('d-state').textContent = 'Connecting';
-    const r = await api.connect(id);
-    $('d-connect').disabled = false;
-    if (!r.ok) { ui.problems.report('printer-connect', { key: id, printerId: id, name: byId(id).name, host: byId(id).host, error: r.error }); renderDetail(); return; }
-    ui.problems.resolve('printer-connect', id); ui.problems.resolve('printer-lost', id);
-    connected.add(id); renderList(); renderDetail(); changed();
+    await connect(id);
   });
 
   $('d-remove').addEventListener('click', async () => {
@@ -126,22 +134,16 @@
   });
   $('d-light').addEventListener('change', (e) => command('light', { on: e.target.checked }));
 
-  async function send(path, { experimental }) {
-    if (experimental) {
-      const yes = await Kit.confirm({ title: 'Send this plate?', body: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.', confirmLabel: 'Send anyway' });
-      if (!yes) return;
-    }
-    const start = $('d-start').checked;
-    $('d-upload').textContent = 'Uploading';
-    const id = selected;
-    const r = await api.send(id, path, { start });
-    $('d-upload').textContent = r.ok ? `${r.name} uploaded${start ? ' and started' : ''}.` : '';
-    if (!r.ok) ui.problems.report('send-failed', { key: id, printerId: id, name: byId(id).name, file: baseName(path), error: r.error });
-    else ui.problems.resolve('send-failed', id);
-  }
-  // Only G-code from the small walls-only engine gets the warning; the full engine and opened files do not.
-  $('d-send-plate').addEventListener('click', () => send(ui.gcodePath(), { experimental: ui.gcodeFrom && ui.gcodeFrom() === 'walls-only' }));
-  $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) send(p, { experimental: false }); });
+  // Both send buttons open the Send print window with this printer chosen.
+  const openSend = (path, from) => ui.sendPrint && ui.sendPrint.open({ path, from, printerId: selected });
+  $('d-send-plate').addEventListener('click', () => openSend(ui.gcodePath(), ui.gcodeFrom ? ui.gcodeFrom() : 'file'));
+  $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) openSend(p, 'file'); });
+
+  ui.device = {
+    isConnected: (id) => connected.has(id),
+    connect,
+    select: (id) => { if (printers.some((p) => p.id === id)) { selected = id; renderList(); renderDetail(); } },
+  };
 
   api.onStatus(({ id, status }) => {
     const p = printers.find((x) => x.id === id); if (!p) return;

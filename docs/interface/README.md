@@ -9,7 +9,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
-- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). The Queue button beside Send hands the sliced plate to the door monitor queue.
+- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -118,6 +118,27 @@ Preview shows a sliced plate or an opened G-code file from the top, layer by lay
 - **Right panel:** print time and what was sliced, Ink, length, Ink cost, colour changes, a time per layer chart (each bar goes to its layers), Ink by slot, Open G-code, Export G-code and Print plate, which goes to Device to send it.
 
 The view fits the printed parts and leaves out the purge line a printer draws at the plate edge. Line type colours follow Bambu Studio's.
+
+## Send print
+
+Send print opens from Print plate in Prepare and Preview, from the two send buttons on the Device page, and from the command search (Send print job). It is built to the board `design/screen-map/screens/SendPrint.dc.html`, in `app/ui/sendprint.js` with its rules in `app/ui/lib/sendprint.js`.
+
+![Send print](../screenshots/send-print.png)
+
+- **The job:** the plates of a `.3mf` that hold a sliced plate, the job name (the file gets this name on the printer), print time, Ink, the kind of file and the plate name.
+- **Printer:** the printers added on Device, each with what it is doing. A printer that is not connected is connected first when you press Send. The route is LAN direct; sending through Bambu Cloud is not built.
+- **Ink to Ink Dispenser slot:** for a `.3mf`, each Ink of the plate gets a slot of the Ink Dispenser the printer reports, guessed by Ink type and colour, with a search. A G-code file uses the slots it names itself.
+- **Before the print starts:** bed levelling, flow calibration, timelapse, use the Ink Dispenser (for a `.3mf`), and start printing after upload.
+- **Banner:** stops a send to a printer that is printing, or one with an Ink that has no slot; warns about a nozzle that differs from the one the plate was sliced for and about G-code from the walls-only engine.
+- **Queue:** beside Send when the door monitor is set up, for G-code files.
+
+![Choosing a slot](../screenshots/send-print-slot.png)
+
+After Send, the window shows the upload as it goes, then what was sent and Watch on Device. A failed send is reported on the Problems page too.
+
+![Sent](../screenshots/send-print-sent.png)
+
+The pictures use the stand-in printer in `app/tests/fake-printer.cjs`. Nothing was sent to a real printer, so the print options and the Ink mapping are as Bambu Lab's printers are known to take them, not as one was seen to take them.
 
 ## Project
 

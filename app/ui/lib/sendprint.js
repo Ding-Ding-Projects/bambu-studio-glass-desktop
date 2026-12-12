@@ -1,0 +1,144 @@
+// Send print: the wording and the small rules of the Send print window (which printer,
+// which Ink goes to which Ink Dispenser slot, what runs before the print, what the banner
+// says). Shared by the page and the tests. It never touches a file, a printer or the network.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BsgSend = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const BUSY = ['RUNNING', 'PREPARE', 'PAUSE', 'SLICING'];
+  const STATE_WORD = { IDLE: 'idle', FINISH: 'idle', FAILED: 'idle', RUNNING: 'printing', PREPARE: 'preparing', PAUSE: 'paused', SLICING: 'slicing', OFFLINE: 'not connected' };
+
+  const baseName = (p) => String(p || '').split(/[\\/]/).pop();
+  function kindOf(p) {
+    const m = /\.(gcode|3mf)$/i.exec(String(p || ''));
+    return m ? m[1].toLowerCase() : null;
+  }
+  const jobNameFrom = (p) => baseName(p).replace(/\.(gcode|3mf)$/i, '');
+
+  function fmtTime(sec) {
+    const s = Math.round(Number(sec) || 0);
+    if (s <= 0) return '';
+    if (s < 60) return `${s} s`;
+    const h = Math.floor(s / 3600);
+    const m = Math.round((s % 3600) / 60);
+    return h ? `${h} h ${m} min` : `${m} min`;
+  }
+  const fmtGrams = (g) => (Number(g) > 0 ? `${Number(g).toFixed(1)} g` : '');
+  function fmtBytes(n) {
+    const b = Number(n) || 0;
+    if (b >= 1024 * 1024) return `${(b / 1024 / 1024).toFixed(1)} MB`;
+    if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+    return `${b} bytes`;
+  }
+
+  // One line for a printer in the list: its name and what it is doing now.
+  function printerLine(p, connected) {
+    const st = connected ? ((p.status && p.status.state) || 'IDLE') : 'OFFLINE';
+    const word = STATE_WORD[st] || 'idle';
+    return { label: `${p.name} (${word})`, state: st, busy: BUSY.includes(st), connected: !!connected };
+  }
+
+  const norm = (s) => String(s || '').trim().toLowerCase();
+  const sameColour = (a, b) => !!a && !!b && norm(a).slice(0, 7) === norm(b).slice(0, 7);
+
+  // The first guess for each Ink: the tray with the same type and colour, then the same colour,
+  // then the same type. Each tray is guessed once. null where nothing fits.
+  function autoMap(inks, trays) {
+    const usable = (trays || []).filter((t) => !t.empty);
+    const taken = new Set();
+    const out = (inks || []).map(() => null);
+    const passes = [
+      (i, t) => norm(i.type) === norm(t.type) && sameColour(i.colour, t.colour),
+      (i, t) => sameColour(i.colour, t.colour),
+      (i, t) => !!i.type && norm(i.type) === norm(t.type),
+    ];
+    for (const test of passes) {
+      (inks || []).forEach((ink, n) => {
+        if (out[n] !== null) return;
+        const hit = usable.find((t) => !taken.has(t.index) && test(ink, t));
+        if (hit) { out[n] = hit.index; taken.add(hit.index); }
+      });
+    }
+    return out;
+  }
+
+  // What the printer takes: one entry for each Ink slot of the file, in slot order, -1 where unused.
+  function mappingArray(inks, picks) {
+    const max = (inks || []).reduce((a, i) => Math.max(a, Number(i.slot) || 0), 0);
+    const arr = Array.from({ length: max }, () => -1);
+    (inks || []).forEach((ink, n) => {
+      const slot = Number(ink.slot);
+      const pick = picks ? picks[n] : null;
+      if (slot >= 1 && Number.isInteger(pick)) arr[slot - 1] = pick;
+    });
+    return arr;
+  }
+
+  // A plain colour word for a hex colour: the nearest of a short list, so two trays of the same Ink can be told apart.
+  const NAMED = [['white', 244, 244, 244], ['black', 20, 20, 20], ['grey', 128, 128, 128], ['red', 210, 40, 40], ['orange', 240, 130, 30],
+    ['yellow', 240, 210, 40], ['green', 30, 170, 70], ['teal', 0, 150, 140], ['blue', 40, 90, 210], ['purple', 130, 60, 180],
+    ['pink', 240, 130, 180], ['brown', 120, 75, 40], ['beige', 220, 200, 160]];
+  function colourName(hex) {
+    const m = /^#?([0-9a-f]{6})/i.exec(String(hex || ''));
+    if (!m) return '';
+    const n = parseInt(m[1], 16);
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    let best = NAMED[0]; let bd = Infinity;
+    for (const c of NAMED) { const d = (c[1] - r) ** 2 * 2 + (c[2] - g) ** 2 * 4 + (c[3] - b) ** 2 * 3; if (d < bd) { bd = d; best = c; } }
+    return best[0];
+  }
+
+  function trayLabel(t) {
+    if (!t) return 'No slot';
+    const what = [t.name || t.type, colourName(t.colour)].filter(Boolean).join(', ');
+    return t.empty ? `${t.label}, empty` : `${t.label}: ${what || 'unknown Ink'}`;
+  }
+
+  // What happens before the print, in one sentence.
+  function plan({ kind, start = true, levelling = true, flowCali = false, timelapse = false } = {}) {
+    if (!start) return 'The file is uploaded and waits on the printer. Nothing starts.';
+    if (kind !== '3mf') return 'The print starts as soon as the upload finishes. A G-code file runs as it is, with its own start sequence.';
+    const steps = [];
+    if (levelling) steps.push('bed levelling');
+    if (flowCali) steps.push('flow calibration');
+    const first = steps.length ? `${steps.join(' and ').replace(/^./, (c) => c.toUpperCase())} ${steps.length > 1 ? 'run' : 'runs'} first. ` : '';
+    return `${first}The print starts when the upload finishes${timelapse ? ', and the chamber camera records a timelapse' : ''}.`;
+  }
+
+  // The line above Send: ok, a warning that still lets the person send, or a stop.
+  function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, from } = {}) {
+    if (!printer) return { tone: 'danger', stop: true, text: 'Add a printer on Device first. Send print sends to printers on this network.' };
+    if (!kind) return { tone: 'danger', stop: true, text: 'Only .gcode and .3mf files can be sent to a printer.' };
+    const line = printerLine(printer, connected);
+    if (line.busy) return { tone: 'danger', stop: true, text: `${printer.name} is ${STATE_WORD[line.state]}. Wait until it finishes, or queue this plate.` };
+    if (kind === '3mf' && useAms && (inks || []).length) {
+      if (!(trays || []).length) return { tone: 'warn', stop: !!connected, text: connected ? `${printer.name} reports no Ink Dispenser. Turn off Use the Ink Dispenser to print from the outside spool.` : 'Send connects first, then reads the Ink Dispenser slots.' };
+      const missing = (inks || []).filter((_, n) => !Number.isInteger(picks && picks[n])).length;
+      if (missing) return { tone: 'warn', stop: true, text: `Pick a slot for ${missing === 1 ? 'one more Ink' : `${missing} more Inks`}, or turn off Use the Ink Dispenser.` };
+    }
+    const nozPrinter = printer.status && printer.status.nozzleDiameter;
+    if (nozzleFile > 0 && nozPrinter > 0 && Math.abs(nozzleFile - nozPrinter) > 0.001) {
+      return { tone: 'warn', stop: false, text: `This plate was sliced for a ${nozzleFile} mm nozzle, and ${printer.name} has a ${nozPrinter} mm nozzle.` };
+    }
+    if (from === 'walls-only') return { tone: 'warn', stop: false, text: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.' };
+    if (!connected) return { tone: 'ok', stop: false, text: `Send connects to ${printer.name} first, then uploads.` };
+    return { tone: 'ok', stop: false, text: `Ready to send to ${printer.name}.` };
+  }
+
+  function sentNote({ kind, start, levelling, flowCali }) {
+    if (!start) return 'The file is on the printer. Start it from the printer screen when you are ready.';
+    if (kind === '3mf') {
+      const steps = [];
+      if (levelling) steps.push('Bed levelling');
+      if (flowCali) steps.push('flow calibration');
+      return `${steps.length ? `${steps.join(' and ')} ${steps.length > 1 ? 'run' : 'runs'} first, then the print starts. ` : 'The print is starting. '}Watch it on Device.`;
+    }
+    return 'The print is starting. Watch it on Device.';
+  }
+
+  return { BUSY, colourName, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
+});

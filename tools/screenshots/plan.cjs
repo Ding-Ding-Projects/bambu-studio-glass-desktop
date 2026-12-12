@@ -103,6 +103,17 @@ module.exports = {
     { name: 'device-door-monitor', run: `document.querySelector('#card-door-monitor').scrollIntoView({ block: 'end' });`, wait: 900 },
     // The sliced plate from Preview goes to the door monitor's queue.
     { name: 'device-queued', run: click('#d-queue-plate') + `document.querySelector('#d-queue-plate').scrollIntoView({ block: 'start' });`, wait: 2200 },
+    // Send print: the stand-in printer is now idle, with an Ink Dispenser, and a print project goes to it.
+    { printer: { gcode_state: 'IDLE', mc_percent: 0, mc_remaining_time: 0, layer_num: 0, subtask_name: '', nozzle_diameter: '0.4',
+      ams: { ams: [{ id: '0', tray: [
+        { id: '0', tray_type: 'PLA', tray_color: '00AE42FF', tray_sub_brands: 'PLA Basic', remain: 72 },
+        { id: '1', tray_type: 'PLA', tray_color: 'F4F4F4FF', tray_sub_brands: 'PLA Basic', remain: 40 },
+        { id: '2', tray_type: 'PETG', tray_color: '2B2B2BFF', tray_sub_brands: 'PETG HF', remain: 90 },
+        { id: '3' }] }] } },
+      run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
+    { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },
+    { name: 'send-print-slot', run: click('.g-sp-map .g-combo-btn'), wait: 700, after: escape },
+    { name: 'send-print-sent', run: click('#sp-send'), wait: 3500, after: escape },
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },
     { name: 'preferences-search', run: type('#ws-preferences input[type=search]', 'plug'), wait: 700, after: type('#ws-preferences input[type=search]', '') },
     { name: 'two-key', run: go('preferences', { category: 'general' }) + `[...document.querySelectorAll('#ws-preferences .g-prow button')].find((b) => b.textContent === 'Reset').click();`, wait: 1000, after: escape },
@@ -114,8 +125,9 @@ module.exports = {
     { name: 'project-light', run: go('project') },
     { run: pref('accent', 'violet'), wait: 300 },
     { name: 'preferences-light-violet', run: go('preferences', { category: 'appearance' }) },
-    // The stand-in printer now reports that its print failed, which raises the full-screen alarm.
+    // The stand-in printer prints again after Send print, then reports that its print failed, which raises the full-screen alarm.
     { run: pref('theme', 'dark') + pref('accent', 'green') + go('device'), wait: 500 },
+    { printer: {}, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
     { printer: { gcode_state: 'FAILED', print_error: 50364419 }, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1800 },
     { name: 'problem-printer-fault', after: `[...document.querySelectorAll('.g-alarm button')].find((b) => b.textContent.trim() === 'Not now').click();` },
   ],

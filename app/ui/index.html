@@ -302,10 +302,9 @@
             </div>
             <div class="g-card-head g-gap-top"><h3>Send to this printer</h3></div>
             <div class="g-ctl">
-              <button class="g-btn is-tonal" id="d-send-plate" type="button" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
+              <button class="g-btn is-filled" id="d-send-plate" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
               <button class="g-btn is-tonal" id="d-send-file" type="button" disabled><span data-icon="folder" data-size="18"></span>Choose .gcode or .3mf</button>
               <button class="g-btn is-tonal" id="d-queue-plate" type="button" disabled hidden title="Hands the sliced plate to the door monitor, which prints it when the printer is free"><span data-icon="clock" data-size="18"></span>Queue</button>
-              <label class="g-check"><input type="checkbox" id="d-start" checked> Start printing after upload</label>
             </div>
             <p class="g-cap" id="d-upload"></p>
           </div>
@@ -411,6 +410,8 @@
   <script src="app.js"></script>
   <script src="device.js"></script>
   <script src="doorcards.js"></script>
+  <script src="lib/sendprint.js"></script>
+  <script src="sendprint.js"></script>
   <script src="cloud.js"></script>
   <script src="preferences.js"></script>
   <script src="project.js"></script>

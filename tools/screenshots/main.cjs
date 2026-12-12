@@ -47,6 +47,12 @@ const fake = require(path.join(appDir, 'tests', 'fake-printer.cjs'));
 const broker = fake.fakeBroker();
 broker.server.on('error', (e) => console.error(`stand-in printer: ${e.message}`));
 broker.server.listen(8883, '127.0.0.1');
+// Its file server too, so Send print can finish. Port 990 needs an administrator; without it the send shows its error.
+const ftp = fake.fakeFtps(fs.mkdtempSync(path.join(profile, 'printer-sdcard-')));
+ftp.server.on('error', (e) => console.error(`stand-in printer files: ${e.message}`));
+ftp.data.on('error', () => {});
+ftp.server.listen(990, '127.0.0.1');
+ftp.data.listen(0, '127.0.0.1');
 
 // File dialogs cannot be clicked here, so the next one answers with the file a step names.
 const files = { model: sampleStl(path.join(profile, 'Twisted vase.stl')) };

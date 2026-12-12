@@ -121,8 +121,9 @@
   document.addEventListener('pointerdown', (e) => {
     if (openPop && !openPop.node.contains(e.target) && !(openPop.owner && openPop.owner.contains(e.target))) closePop();
   }, true);
+  // Escape closes only the open list: stopImmediatePropagation keeps the window under it (a dialog listening on document too) open.
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openPop) { e.stopPropagation(); e.preventDefault(); const o = openPop.owner; closePop(); o && o.focus(); }
+    if (e.key === 'Escape' && openPop) { e.stopImmediatePropagation(); e.preventDefault(); const o = openPop.owner; closePop(); o && o.focus(); }
   }, true);
   window.addEventListener('resize', closePop);
 

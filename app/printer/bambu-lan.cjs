@@ -55,6 +55,10 @@ function mergeStatus(prev, report) {
     if (ch) next.light = ch.mode === 'on';
   }
   if (p.print_error !== undefined) next.error = Number(p.print_error);
+  if (p.nozzle_diameter !== undefined) { const d = Number(p.nozzle_diameter); if (d > 0 && d < 2) next.nozzleDiameter = d; }
+  // Ink Dispenser trays: a report that lists the units replaces the list; one that does not keeps it.
+  const trays = readTrays(p);
+  if (trays) next.trays = trays;
   // Doors: a partial report may say nothing about them, so unknown doors keep their last state.
   const d = readDoors(p);
   if (d.supported !== null) next.doorsSupported = d.supported;
@@ -65,6 +69,32 @@ function mergeStatus(prev, report) {
   }
   next.updatedAt = Date.now();
   return next;
+}
+
+// The Ink Dispenser trays in a report, or null when the report says nothing about them.
+// index is what a print's Ink mapping names: unit * 4 + tray, and 254 for the outside spool.
+function readTrays(p) {
+  const units = p.ams && Array.isArray(p.ams.ams) ? p.ams.ams : null;
+  const ext = p.vt_tray && typeof p.vt_tray === 'object' ? [p.vt_tray] : [];
+  if (!units && !ext.length) return null;
+  const out = [];
+  const one = (t, unit, index, label) => {
+    const type = String(t.tray_type || '').slice(0, 24);
+    const hex = /^[0-9a-fA-F]{6}/.test(String(t.tray_color || '')) ? '#' + String(t.tray_color).slice(0, 6).toUpperCase() : '';
+    const remain = Number(t.remain);
+    out.push({ index, unit, label, type, colour: hex, name: String(t.tray_sub_brands || '').slice(0, 40), empty: !type, remain: remain >= 0 && remain <= 100 ? remain : null });
+  };
+  for (const u of units || []) {
+    const unit = Number(u.id);
+    if (!(unit >= 0 && unit < 16) || !Array.isArray(u.tray)) continue;
+    for (const t of u.tray) {
+      const tray = Number(t.id);
+      if (!(tray >= 0 && tray < 4)) continue;
+      one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`);
+    }
+  }
+  for (const t of ext) one(t, null, 254, 'Outside spool');
+  return out;
 }
 
 function commandPayload(kind, seq, opts = {}) {
@@ -79,17 +109,22 @@ function commandPayload(kind, seq, opts = {}) {
     case 'print-3mf': return { print: {
       sequence_id: s, command: 'project_file', param: `Metadata/plate_${opts.plate || 1}.gcode`,
       project_id: '0', profile_id: '0', task_id: '0', subtask_id: '0', subtask_name: opts.name.replace(/\.3mf$/i, ''),
-      url: `file:///sdcard/${opts.name}`, md5: opts.md5 || '', timelapse: false, bed_type: 'auto',
-      bed_levelling: true, bed_leveling: true, flow_cali: false, vibration_cali: false, layer_inspect: false, use_ams: !!opts.useAms,
+      url: `file:///sdcard/${opts.name}`, md5: opts.md5 || '', timelapse: !!opts.timelapse, bed_type: 'auto',
+      bed_levelling: opts.levelling !== false, bed_leveling: opts.levelling !== false, flow_cali: !!opts.flowCali,
+      vibration_cali: false, layer_inspect: false, use_ams: !!opts.useAms,
+      ...(opts.useAms && Array.isArray(opts.amsMapping) && opts.amsMapping.length ? { ams_mapping: opts.amsMapping.map((n) => Number(n)) } : {}),
     } };
     default: throw new Error(`Unknown printer command: ${kind}`);
   }
 }
 
-function safeRemoteName(localPath) {
+// The name the file gets on the printer: the job name when one is given, else the file's own name.
+function safeRemoteName(localPath, wanted) {
   const ext = path.extname(localPath).toLowerCase();
   if (ext !== '.gcode' && ext !== '.3mf') throw new Error('Only .gcode and .3mf files can be sent to the printer');
-  const base = path.basename(localPath, path.extname(localPath)).replace(/[^\w.-]+/g, '_').slice(0, 60) || 'print';
+  const own = path.basename(localPath, path.extname(localPath));
+  const from = typeof wanted === 'string' && wanted.trim() ? wanted.trim().replace(/\.(gcode|3mf)$/i, '') : own;
+  const base = from.replace(/[^\w.-]+/g, '_').replace(/^[._]+/, '').slice(0, 60) || 'print';
   return base + ext;
 }
 
@@ -116,14 +151,14 @@ class LanPrinter extends EventEmitter {
     this.send('pushall');
   }
   send(kind, opts) { this.mqtt.publish(`device/${this.cfg.serial}/request`, JSON.stringify(commandPayload(kind, this.seq++, opts))); }
-  async sendFile(localPath, { start = true, plate = 1, useAms = false } = {}, onProgress) {
-    const name = safeRemoteName(localPath);
+  async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping } = {}, onProgress) {
+    const name = safeRemoteName(localPath, wanted);
     const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode, verifyPeer: makePeerCheck(this.cfg.serial, this.cfg.fingerprint) });
     try { await ftp.connect(); await ftp.upload(localPath, name, onProgress); } finally { await ftp.close().catch(() => {}); }
     if (start) {
       if (name.endsWith('.3mf')) {
         const md5 = crypto.createHash('md5').update(fs.readFileSync(localPath)).digest('hex');
-        this.send('print-3mf', { name, plate, md5, useAms });
+        this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping });
       } else this.send('print-gcode', { name });
     }
     return { name };
@@ -131,4 +166,4 @@ class LanPrinter extends EventEmitter {
   disconnect() { if (this.mqtt) this.mqtt.end(); }
 }
 
-module.exports = { LanPrinter, validatePrinter, mergeStatus, commandPayload, makePeerCheck, safeRemoteName };
+module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, commandPayload, makePeerCheck, safeRemoteName };

@@ -241,11 +241,11 @@
     setLayer(data.layers.length - 1);
   }
 
+  // Print plate opens Send print for the plate on show.
   $('btn-print-plate').addEventListener('click', () => {
+    if (ui.sendPrint && ui.gcodePath()) { ui.sendPrint.open({ path: ui.gcodePath(), from: ui.gcodeFrom ? ui.gcodeFrom() : 'file' }); return; }
     ui.showWorkspace('device');
-    const send = $('d-send-plate');
-    if (send && !send.disabled) send.focus();
-    else Kit.toast('Connect a printer here, then send the sliced plate.');
+    Kit.toast('Connect a printer here, then send the sliced plate.');
   });
 
   $('opt-only').addEventListener('change', (e) => { view.onlyCurrent = e.target.checked; view.draw(); });
@@ -280,5 +280,7 @@
   ui.addCommand({ label: 'Go to the first layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(0); } });
   ui.addCommand({ label: 'Go to the last layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(layers().length - 1); } });
 
-  ui.previewPage = { view, show, setLayer, play, pause, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
+  // What Send print shows about the plate on show: time, Ink and the nozzle it was sliced for.
+  const summary = () => (state.data ? { seconds: state.data.estimated_seconds, grams: state.data.grams, inks: state.data.inks || [], nozzle: (state.data.meta && state.data.meta.nozzle) || 0 } : null);
+  ui.previewPage = { view, show, setLayer, play, pause, summary, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
 })();

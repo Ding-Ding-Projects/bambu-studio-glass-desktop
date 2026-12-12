@@ -102,9 +102,13 @@ Done in this round:
   SSH, Docker check, build or pull, start, health, hand over the printer, open signed in,
   password, logs, update, stop, remove); run on Linux against a local Docker engine and a
   stand-in printer only. Captures in docs/screenshots/door-monitor(/assistant). The app's Door chime
-  card, Door monitor section and Queue button (beside Send, as the Send print window is not
-  built) are on the Device page (app/door.cjs, app/door-monitor.cjs, app/ui/doorcards.js),
+  card, Door monitor section and Queue button (beside Send on Device, and in Send print) are
+  on the Device page (app/door.cjs, app/door-monitor.cjs, app/ui/doorcards.js),
   tested against the real door monitor server, not a real printer.
+- Send print (app/ui/sendprint.js): printer, job name, plate, bed levelling, flow calibration,
+  timelapse, Ink Dispenser on or off with Ink to slot picks, start after upload, Queue, upload
+  progress and a sent view. Tried against the stand-in printer only. Not built: Bambu Cloud
+  route, melody list, an Ink Dispenser card on Device.
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

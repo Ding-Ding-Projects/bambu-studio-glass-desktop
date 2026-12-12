@@ -203,6 +203,16 @@
     refreshMonitor();
   });
 
+  // Send print offers Queue beside Send when the door monitor is set up.
+  ui.doorQueue = {
+    available: () => !!mon.configured,
+    queue: async (path, plate = 1) => {
+      const r = await monitor.queue(path, { plate });
+      if (r.ok) refreshMonitor();
+      return r;
+    },
+  };
+
   document.addEventListener('bsg:device-detail', () => { renderChime(); renderMonitor(); });
   document.addEventListener('bsg:printers', renderChime);
   ui.onShow('device', refreshMonitor);
