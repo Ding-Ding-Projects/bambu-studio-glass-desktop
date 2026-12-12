@@ -82,11 +82,20 @@ test('validates exact Authenticode signer per DLL and rechecks installed bytes',
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const bambu = '9FDA59514EB0789C9A41AA91C537510C106C9411D0862C907BE9CA8FA26431D0';
   const agora = '929F26DC24FADA492688198E31CCA700E6CF6D0FBB6088ECB386EF61761A2463';
+  const digests = {
+    "bambu_networking.dll": "50A8F989084EFB7EFC01B9E36FEF3AA5C406A0DAC1E3F05FA0EB2B290837418A",
+    "bambusource.dll": "9A99FAE64BF0FD0B707D8A98FC2910E78A314C3A8EA085B10AE14F741BB5F7F8",
+    "live555.dll": "44AF9C44FE21AF7CFF0E72A1368533759EA8F33964F655BC54B3FECC22F64F33",
+    "agora_rtc_sdk.dll": "8C787C971B19BA66C840C9ABF88AD2A6A4C50D171152D035F8BEA0BAB77A8C16",
+    "libagora-ffmpeg.dll": "992087AB4B5156363FEB10A15F7E1B3BEC76742888CA088AFBB9D498AED58AEE",
+    "libagora-soundtouch.dll": "424307BE3AC37E42DAC6731914B110CB4FF1E5219EC72F18D9D708AFEF52D38C",
+    "libaosl.dll": "B75E70F4829A4FC0EE7A5DD73934B135F76E0CE2F0142F505DB51562EB9E4ABE"
+  };
   const signatures = [
     ['bambu_networking.dll', bambu], ['BambuSource.dll', bambu], ['live555.dll', bambu],
     ['agora_rtc_sdk.dll', agora], ['libagora-ffmpeg.dll', agora],
     ['libagora-soundtouch.dll', agora], ['libaosl.dll', agora],
-  ].map(([name, fingerprint]) => ({ name, fingerprint, status: 'Valid', type: 'Authenticode' }));
+  ].map(([name, fingerprint]) => ({ name, fingerprint, digest: digests[name.toLowerCase()], status: 'Valid', type: 'Authenticode' }));
   for (const { name } of signatures) fs.writeFileSync(path.join(dir, name), 'fixture');
   const readSignatures = (files) => {
     assert.deepEqual(files.map((file) => path.basename(file)).sort(), signatures.map(({ name }) => name).sort());
@@ -99,7 +108,8 @@ test('validates exact Authenticode signer per DLL and rechecks installed bytes',
     [{ type: 'Catalog' }, /certificate.*unrecognized/],
     [{ status: 'NotSigned' }, /NotSigned/],
     [{ status: 'HashMismatch' }, /HashMismatch/],
-    [{ name: 'live555.dll' }, /unexpected.*result/],
+    [{ name: 'live555.dll', digest: digests['live555.dll'] }, /unexpected.*result/],
+    [{ digest: digests['live555.dll'] }, /contents.*do not match/],
   ]) {
     assert.throws(() => verifySignatures(dir, { readSignatures: () => [{ ...signatures[0], ...change }, ...signatures.slice(1)] }), expected);
   }
@@ -110,6 +120,8 @@ test('validates exact Authenticode signer per DLL and rechecks installed bytes',
   fs.writeFileSync(path.join(dir, 'unexpected.exe'), 'fixture');
   assert.throws(() => verifySignatures(dir, { readSignatures, installed: true }), /Unexpected.*unexpected.exe/);
   fs.rmSync(path.join(dir, 'unexpected.exe'));
+  fs.rmSync(path.join(dir, 'libaosl.dll'));
+  assert.throws(() => verifySignatures(dir, { readSignatures, installed: true }), /no libaosl.dll/);
   fs.rmSync(path.join(dir, 'bambu_networking.dll'));
   assert.throws(() => verifySignatures(dir, { readSignatures, installed: true }), /no bambu_networking.dll/);
 });
@@ -117,8 +129,10 @@ test('validates exact Authenticode signer per DLL and rechecks installed bytes',
 test('real Windows verifier rejects an unsigned local DLL fixture', { skip: process.platform !== 'win32' }, (t) => {
   const dir = tmp();
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(dir, 'bambu_networking.dll'), 'unsigned');
-  assert.throws(() => verifySignatures(dir), /bambu_networking.dll.*(?:NotSigned|UnknownError)/);
+  for (const name of ["bambu_networking.dll","bambusource.dll","live555.dll","agora_rtc_sdk.dll","libagora-ffmpeg.dll","libagora-soundtouch.dll","libaosl.dll"]) {
+    fs.writeFileSync(path.join(dir, name), 'unsigned');
+  }
+  assert.throws(() => verifySignatures(dir), /agora_rtc_sdk.dll.*(?:NotSigned|UnknownError)/);
 });
 
 test('rechecks same-version cache and preserves it until replacement verifies and activates', async (t) => {
