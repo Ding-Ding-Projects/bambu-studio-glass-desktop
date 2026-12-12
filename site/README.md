@@ -20,6 +20,7 @@ It is a website about the app. It does not run the app, and nothing on it stands
 | Tools | `site/src/tools.js`: Base64 for text and files, and one-time codes; everything runs in the browser and nothing is kept |
 | Download | the newest GitHub release, checked by `release.mjs`, with what changed in it |
 | Changes | every app release, newest first, with its code name, date, build time, the commit it was built from and the commits since the release before it, read from GitHub when the page is built |
+| Activity | the notification centre behind the bell, the history of every change to what the site saves with Restore, export in nine formats and import back, and select many; clearing and pruning ask for the two keys |
 | Settings | theme, accent colour, motion, glass and text size, kept in the browser; Reset asks for two keys and a full slide, with nothing to type |
 | Page not found | `404.html` |
 
@@ -75,7 +76,7 @@ On a machine with a screen, leave out `xvfb-run`. The script also prints, for ea
 
 ## Not done
 
-- Of the 138 listed features, 30 work on the website, 20 work in part, 57 are described only and 31 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, the accessibility tools menu and action sounds.
+- Of the 138 listed features, 32 work on the website, 21 work in part, 57 are described only and 28 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Export and select many work on the Activity page only, and encrypted 7z export is not built. Among those not built: right-click menus, the appearance editor, locks, the accessibility tools menu and action sounds.
 - The Cantonese covers about 250 short strings (`src/yue.json`); long paragraphs stay in English, and no speaker has reviewed it. The playful levels change messages and notices only.
 - A capture that `site/src/screens.json` does not list gets a plain title and plain alt text made from its file name until someone describes it there.
 - Without JavaScript the website stays in the dark theme.

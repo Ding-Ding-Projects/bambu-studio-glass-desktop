@@ -31,6 +31,26 @@ const jump = (sel) => `document.querySelector(${JSON.stringify(sel)}).scrollInto
 const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
 // name, page, size, theme, then the steps a person would take before the capture
+// A few days of notices and changes, so the Activity page shows what it does with real entries.
+const H = 3600e3; const T0 = Date.now();
+const ACT = {
+  'bsg-notices': [
+    { id: 'n1', at: T0 - 50 * H, kind: 'ok', text: 'Theme set to Light. Easy on the eyes, wah.', page: 'Settings', read: true },
+    { id: 'n2', at: T0 - 30 * H, kind: 'info', text: 'Copied the checksum of the Windows installer.', page: 'Download', read: true },
+    { id: 'n3', at: T0 - 26 * H, kind: 'warn', text: 'This browser blocked the copy. Select the text and copy it yourself.', page: 'Tools', read: false },
+    { id: 'n4', at: T0 - 5 * H, kind: 'ok', text: 'Language switched to English and Cantonese.', page: 'Settings', read: false },
+    { id: 'n5', at: T0 - 2 * H, kind: 'problem', text: 'That words file was not read: the entry for "printer" is listed twice.', page: 'Settings', read: false },
+    { id: 'n6', at: T0 - 0.3 * H, kind: 'ok', text: 'Accent colour set to Violet.', page: 'Settings', read: false },
+  ],
+  'bsg-history': [
+    { id: 'h1', at: T0 - 50 * H, key: 'bsg-site-settings', area: 'Look', action: 'added', before: null, after: '{"theme":"dark","accent":"mint"}', summary: 'Look: first saved' },
+    { id: 'h2', at: T0 - 49 * H, key: 'bsg-site-settings', area: 'Look', action: 'changed', before: '{"theme":"dark","accent":"mint"}', after: '{"theme":"light","accent":"mint"}', summary: 'Look: Theme: dark to light' },
+    { id: 'h3', at: T0 - 5 * H, key: 'bsg-site-prefs', area: 'Language and modes', action: 'added', before: null, after: '{"lang":"both"}', summary: 'Language and modes: first saved' },
+    { id: 'h4', at: T0 - 4 * H, key: 'bsg-site-prefs', area: 'Language and modes', action: 'changed', before: '{"lang":"both"}', after: '{"lang":"both","narr":true,"funEn":3}', summary: 'Language and modes: Narrator: off to on, Playful level, English: nothing to 3' },
+    { id: 'h5', at: T0 - 0.3 * H, key: 'bsg-site-settings', area: 'Look', action: 'changed', before: '{"theme":"light","accent":"mint"}', after: '{"theme":"dark","accent":"violet"}', summary: 'Look: Theme: light to dark, Accent colour: mint to violet' },
+  ],
+  'bsg-history-labels': { h2: 'Before the demo' },
+};
 const SHOTS = [
   ['home-dark', 'index.html', DESK, 'dark'],
   ['home-light', 'index.html', DESK, 'light'],
@@ -94,6 +114,15 @@ const SHOTS = [
   ['phone-settings-language-dark', 'settings.html#language', PHONE, 'dark', [click('[data-pref=lang] [data-value=both]'), jump('#language')]],
   ['phone-home-cantonese-light', 'index.html', PHONE, 'light', [], { 'bsg-site-prefs': { lang: 'yue' } }],
   ['narrow-settings-schedule-light', 'settings.html#schedule', NARROW, 'light', [jump('#schedule')]],
+  // the Activity page: notification centre, history with restore, selection and export
+  ['activity-dark', 'activity.html', DESK, 'dark', [], ACT],
+  ['activity-light', 'activity.html', DESK, 'light', [], ACT],
+  ['activity-selected-dark', 'activity.html', DESK, 'dark', [click('[data-notes] .arow .cb'), "document.querySelectorAll('[data-notes] .arow .cb')[2].dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))"], ACT],
+  ['activity-history-diff-light', 'activity.html', DESK, 'light', [click('[data-hist] [data-h-act="diff"]'), "document.querySelector('[data-hist]').scrollIntoView({ block: 'start' }); scrollBy(0, -90)"], ACT],
+  ['activity-export-dark', 'activity.html', DESK, 'dark', [click('[data-notes] [data-n-act="exportall"]')], ACT],
+  ['activity-clear-two-key-light', 'activity.html', DESK, 'light', [click('[data-notes] .arow .cb'), click('[data-notes] [data-n-act="clear"]'), click('.tkdialog [data-tk-key="1"]'), click('.tkdialog [data-tk-key="2"]'), "(() => { const r = document.querySelector('.tkdialog .tk-range'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()"], ACT],
+  ['phone-activity-dark', 'activity.html', PHONE, 'dark', [], ACT],
+  ['narrow-activity-light', 'activity.html', NARROW, 'light', [], ACT],
   ['narrow-home-both-languages-dark', 'index.html', NARROW, 'dark', [], { 'bsg-site-prefs': { lang: 'both' } }],
 ];
 

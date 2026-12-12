@@ -520,7 +520,7 @@
    "w": 480,
    "page": "activity",
    "fill": "green",
-   "text": "9.1 Activity. Left: every notification the website showed, newest first, with a checkbox on each row. Tick rows, or use Select all, and the bar above offers Export and Clear selected with the exact count. Right: the history of the visitor's own changes; Restore puts an old value back as a new entry, and the dropdown picks the export format. The search in the heading filters both lists. A new notification slides in at the bottom right and never blocks the page. All rows are samples.\nMotion, normal: cards rise in, the selection bar swaps in, and the notification slides in from the right.\nTweaks: accent colour, theme, motion on or off."
+   "text": "9.1 Activity. Left: every notification the website showed, newest first. Kind chips with counts filter it; each row has a tick, a coloured dot for its kind and an unread mark. Ticked rows bring up the selection bar: select the page, invert or select none, then Mark read, Mark unread, Export or Clear selected, which asks for the two keys and the slide. Right: the history of the visitor's own changes, with its own search, date chips and action chips. Each entry opens a before and after table, takes a label and has Restore, which puts the old value back as a new entry. Export the history opens the format dialog; Prune history asks for the two keys. The bell in the top bar counts unread notifications. All rows are samples.\nMotion, normal: cards rise in, the selection bar swaps in, the before and after table opens, and the notification slides in from the right.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SitePersonal": {
    "x": 3600,

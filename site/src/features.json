@@ -784,40 +784,46 @@
       "id": "local-history",
       "group": "records",
       "title": "Version history on your device",
-      "state": "todo",
+      "state": "here",
       "sum": "Changes to what you manage are kept as history on your device, so an earlier state can be brought back.",
-      "site": "Not built on this website yet.",
+      "site": "Every change to what this website saves (look, language and modes, School mode, your words file) is kept on the Activity page with its time and a table of each setting before and after. Restore puts an earlier value back as a new entry, so history only grows; you can label entries, filter by date and kind, and prune old ones behind the two keys. Cleared notifications can be put back the same way. The School mode PIN or password check value never shows.",
       "rel": [
         "display-name",
         "authenticator",
         "bulk-actions"
-      ]
+      ],
+      "link": "activity.html",
+      "checked": "Tests record changes, restore one as a new entry, refuse to restore the value in use, prune and keep the School mode check value out; a capture shows the before and after table."
     },
     {
       "id": "exports",
       "group": "records",
       "title": "Export in every format",
-      "state": "todo",
+      "state": "part",
       "sum": "Every list and record can be saved to a file, in each format that can carry it.",
-      "site": "Not built on this website yet.",
+      "site": "The Activity page exports notifications, history and this website's settings as JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text or one ZIP of all of them, each saying what it loses, and JSON, CSV, TSV, YAML, XML and ZIP can be imported back. Encrypted 7z is not on this website yet, and the other lists (features, changes, screens) do not export yet.",
       "rel": [
         "external-editor",
         "bulk-actions",
         "local-history"
-      ]
+      ],
+      "link": "activity.html",
+      "checked": "Tests read every importable format back to the same rows and types, and the zip tool finds no fault in the ZIP."
     },
     {
       "id": "bulk-actions",
       "group": "records",
       "title": "Select many, act once",
-      "state": "todo",
+      "state": "part",
       "sum": "Every list lets you tick several rows, or all that match, and act on them together.",
-      "site": "Not built on this website yet.",
+      "site": "On the Activity page you can tick rows, shift-click or Shift and an arrow key for a range, select the page, every match or the opposite, then mark read, export, label, restore or clear them together, with a preview of what each will do and what it skips. The other lists on the website do not have this yet.",
       "rel": [
         "super-confirmation",
         "local-history",
         "exports"
-      ]
+      ],
+      "link": "activity.html",
+      "checked": "Captures show a shift-click range and the selection bar; the clear preview lists what goes."
     },
     {
       "id": "changelog",
@@ -870,15 +876,16 @@
       "id": "notifications",
       "group": "records",
       "title": "Toasts and a notification centre",
-      "state": "part",
+      "state": "here",
       "sum": "Small messages appear in a corner without blocking you, and a centre keeps the ones you missed.",
-      "site": "Copy buttons and settings confirm with a small message at the bottom of the screen. There is no notification centre yet.",
-      "link": "download.html",
+      "site": "Every message slides into a stack in the corner: done and info messages go away by themselves and pause while you point at them, warnings and problems stay until you close them, and Escape closes the newest. The bell in the top bar counts the unread ones. The Activity page keeps every one, up to the newest 500, with kind chips, search, pages of 25, mark read or unread with Undo, export, and clearing behind the two keys and the slide.",
+      "link": "activity.html",
       "rel": [
         "bulk-actions",
         "honest-monetization",
         "progress-recovery"
-      ]
+      ],
+      "checked": "Tests build the bell on every page and keep, mark read, clear and put back notices in a browser stand-in; captures show the centre, a selection and clearing behind the keys."
     },
     {
       "id": "dockview-workspace",

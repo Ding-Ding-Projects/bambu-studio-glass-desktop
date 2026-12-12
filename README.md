@@ -74,6 +74,14 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Settings, Reset opened: two keys to turn and a locked slide, nothing to type](docs/screenshots/website/settings-two-key-open-dark.png) | ![Settings in the light theme with both keys turned and the slide armed](docs/screenshots/website/settings-two-key-armed-light.png) |
 | ![Settings with both keys turned and the slide pulled to 72 percent, its stripes and sparks speeding up](docs/screenshots/website/settings-two-key-sliding-dark.png) | ![The Screens page with the surface list set to Door monitor](docs/screenshots/website/screens-door-monitor-dark.png) |
 | ![The docs article on the door monitor and its deployment assistant](docs/screenshots/website/docs-door-monitor-dark.png) | |
+| ![Settings, Language and voice: English, Cantonese or both, playful level and narrator](docs/screenshots/website/settings-language-dark.png) | ![Settings in the light theme with English and Cantonese shown together](docs/screenshots/website/settings-both-languages-light.png) |
+| ![Home in the dark theme with the website in Cantonese](docs/screenshots/website/home-cantonese-dark.png) | ![Home in the light theme with English and Cantonese side by side](docs/screenshots/website/home-both-languages-light.png) |
+| ![Settings, School mode, which leaves out every Cantonese, words file and dim sum part](docs/screenshots/website/settings-school-mode-dark.png) | ![The Features page in the light theme with School mode on](docs/screenshots/website/features-school-mode-light.png) |
+| ![A feature article with School mode on](docs/screenshots/website/feature-dim-sum-school-mode-dark.png) | ![Home with the dim sum surprise showing](docs/screenshots/website/home-dim-sum-dark.png) |
+| ![Settings, Schedules: a rule that turns the dark theme on in the evening](docs/screenshots/website/settings-schedule-dark.png) | ![Settings, Focus modes in the light theme with the time and momentum helpers on](docs/screenshots/website/settings-focus-light.png) |
+| ![The Activity page: the notification centre with kind chips beside the history of changes with Restore on each entry](docs/screenshots/website/activity-dark.png) | ![The Activity page in the light theme](docs/screenshots/website/activity-light.png) |
+| ![Three notifications picked with a shift-click, the selection bar offering the page, invert, none, mark read, export and clear](docs/screenshots/website/activity-selected-dark.png) | ![A history entry opened to show each setting before and after, in the light theme](docs/screenshots/website/activity-history-diff-light.png) |
+| ![The export dialog: JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text and ZIP, each saying what it loses](docs/screenshots/website/activity-export-dark.png) | ![Clearing a notification behind two turned keys and the slide at 70 percent, with the list of what goes](docs/screenshots/website/activity-clear-two-key-light.png) |
 
 </details>
 
@@ -86,6 +94,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Download page on a phone](docs/screenshots/website/phone-download-dark.png) | ![The More sheet on a phone, with the rest of the pages](docs/screenshots/website/phone-more-dark.png) | ![The Features page on a phone, with the count first and the groups below](docs/screenshots/website/phone-features-dark.png) |
 | ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | ![The Tools page on a phone with text typed for Base64](docs/screenshots/website/phone-tools-dark.png) | ![One-time codes on a phone in the light theme with the test account](docs/screenshots/website/phone-codes-light.png) |
 | ![The Changes page on a phone](docs/screenshots/website/phone-changes-dark.png) | ![The Reset slide on a phone in the light theme, both keys turned and the slide at 72 percent](docs/screenshots/website/phone-two-key-light.png) | |
+| ![The language settings on a phone with both languages on](docs/screenshots/website/phone-settings-language-dark.png) | ![Home on a phone in Cantonese, light theme](docs/screenshots/website/phone-home-cantonese-light.png) | ![The Activity page on a phone](docs/screenshots/website/phone-activity-dark.png) |
 
 </details>
 
@@ -97,6 +106,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Home at 320 pixels wide](docs/screenshots/website/narrow-home-dark.png) | ![The Screens page at 320 pixels wide](docs/screenshots/website/narrow-screens-dark.png) | ![The Settings page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-light.png) |
 | ![The Features page at 320 pixels wide](docs/screenshots/website/narrow-features-dark.png) | ![The Tools page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-light.png) | ![The Changes page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-changes-light.png) |
 | ![The Reset keys at 320 pixels wide with one key turned](docs/screenshots/website/narrow-two-key-dark.png) | | |
+| ![Home at 320 pixels wide with both languages](docs/screenshots/website/narrow-home-both-languages-dark.png) | ![Schedules at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-schedule-light.png) | ![The Activity page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-activity-light.png) |
 
 </details>
 

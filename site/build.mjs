@@ -184,7 +184,11 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = [...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle', ...Object.values(STATES).map((v) => v.icon)];
+  const JS_ICONS = [...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+    // the Activity page's kind and action chips name their icons in tables, not in icon() calls
+    'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
+    // and the export dialog's format cards name theirs in exports-core.js
+    'code', 'grid', 'article', 'globe', 'text', 'folder', ...Object.values(STATES).map((v) => v.icon)];
   const icon = (name, cls = '') => {
     if (!icons[name]) throw new Error(`no icon named ${name}`);
     return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 -960 960 960" aria-hidden="true">${icons[name]}</svg>`;
@@ -296,7 +300,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -329,6 +333,7 @@ export async function build(opts = {}) {
 <script>${INLINE_HEAD}</script>
 <script src="${root}icons.js?v=${assetV}" defer></script>
 <script src="${root}search-index.js?v=${assetV}" defer></script>
+<script src="${root}record.js?v=${assetV}" defer></script>
 <script src="${root}site.js?v=${assetV}" defer></script>
 <script src="${root}words.js?v=${assetV}" defer></script>
 <script src="${root}prefs-core.js?v=${assetV}" defer></script>
@@ -354,6 +359,7 @@ ${scripts.map((s) => `<script src="${root}${s}?v=${assetV}" defer></script>\n`).
       <button type="button" class="pill glass needs-js" data-open-palette aria-haspopup="dialog">${icon('search', 's')}<span>Search this website</span><kbd class="hide-s">Ctrl+Shift+F</kbd></button>
       <span class="grow"></span>
       <a class="ibtn glass" href="${GH}" rel="noopener" aria-label="The repository on GitHub" title="The repository on GitHub">${icon('code')}</a>
+      <a class="ibtn glass bell" data-bell href="${root}activity.html" aria-label="Activity: notifications and history" title="Activity"${active === 'activity' ? ' aria-current="page"' : ''}>${icon('bell')}<span class="badge" hidden></span></a>
       <a class="ibtn glass" href="${root}settings.html" aria-label="Settings" title="Settings">${icon('gear')}</a>
     </div>
     <main id="main" tabindex="-1">
@@ -362,7 +368,7 @@ ${body}
     <footer class="foot cap">
       <span>A website about the app. The app itself runs on Windows; nothing here is the app.</span>
       <span>${provLine()}</span>
-      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${GH}" rel="noopener">GitHub</a></span>
+      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${root}activity.html">Activity</a> · <a href="${GH}" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </div>
@@ -370,6 +376,7 @@ ${body}
 <dialog id="more" aria-label="More pages">
   <div class="dhead"><strong tabindex="-1" autofocus>More</strong><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
   ${NAV.map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('\n  ')}
+  <a href="${root}activity.html"${active === 'activity' ? ' aria-current="page"' : ''}>${icon('bell')}<span>Activity</span></a>
   <a href="${GH}" rel="noopener">${icon('code')}<span>The repository on GitHub</span></a>
 </dialog>
 <dialog id="palette" aria-label="Search this website">
@@ -850,7 +857,7 @@ ${history.map(relCard).join('\n')}
       <div class="tk-keys">${[1, 2].map((n) => `<button type="button" class="tk-key" data-tk-key="${n}" aria-pressed="false" aria-label="Turn key ${n}"><span class="tk-dial" aria-hidden="true"><i class="tk-ring"></i><span class="tk-face"><span class="tk-ic">${icon('key', 's')}</span></span><span class="tk-sparks"></span></span><span class="tk-txt"><b>Key ${n}</b><span class="cap">Press to turn</span><span class="tk-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span></button>`).join('<i class="tk-beam" aria-hidden="true"></i>')}<span class="tk-stamp" aria-hidden="true">Armed</span></div>
       <div class="tk-slide is-locked"><span class="tk-lock" aria-hidden="true">${icon('lock', 's shut')}${icon('unlock', 's open')}</span><div class="tk-track"><i class="tk-fill" aria-hidden="true"></i><i class="tk-stripes" aria-hidden="true"></i><span class="tk-sparks tk-trail" aria-hidden="true"></span><input type="range" min="0" max="100" step="1" value="0" class="tk-range" disabled aria-label="Slide all the way to reset every setting"></div><b class="tk-pct">0%</b></div>
       <p class="cap tk-state" aria-live="polite">Nothing happens until both keys are turned and the slide reaches the very end.</p>
-      <div class="row"><button type="button" class="btn text" data-reset-cancel>${icon('undo', 's')}Keep them</button></div>
+      <div class="row"><button type="button" class="btn text" data-tk-cancel>${icon('undo', 's')}Keep them</button></div>
     </div>
   </section>
   <section class="card pv" aria-label="Preview">
@@ -933,6 +940,50 @@ ${history.map(relCard).join('\n')}
 </div>`,
   });
 
+
+  // ---------------------------------------------------------------- Activity
+  const selbar = (acts) => `<div class="selbar" data-selbar hidden><strong data-sel-line role="status">0 selected</strong>
+      <span class="selscope"><button type="button" class="btn text" data-sel="page">${icon('selectall', 's')}<span>Select the page</span></button><button type="button" class="btn text" data-sel="all">${icon('doneall', 's')}<span>Select every match</span></button><button type="button" class="btn text" data-sel="invert">${icon('swap', 's')}<span>Invert</span></button><button type="button" class="btn text" data-sel="none">${icon('x', 's')}<span>Select none</span></button></span>
+      <span class="selacts">${acts}</span></div>`;
+  const abtn = (attr, ic, label, cls = 'btn tone') => `<button type="button" class="${cls}" ${attr}>${icon(ic, 's')}<span>${esc(label)}</span></button>`;
+  page({
+    file: 'activity.html', title: 'Activity', active: 'activity', scripts: ['exports-core.js', 'activity.js'],
+    desc: 'What this website told you and what you changed here: notifications, the history of your changes with restore, exports in every format and bulk actions. Kept in this browser only.',
+    body: `${head('Activity', 'What this website told you and what you changed here. Kept in this browser only, never sent anywhere.', searchBox('Search activity', 'Search activity'))}
+<noscript><p class="note">${icon('info', 's')}<span>Notifications and history are kept by JavaScript in your browser, and JavaScript is off, so there is nothing to show.</span></p></noscript>
+<div class="actgrid needs-js" data-activity>
+  <section class="card actcard" data-notes aria-labelledby="h-notes">
+    <div class="thead"><h2 class="ttl2" id="h-notes">${icon('bell', 's')}Notifications</h2><span class="chip mute" data-n-count>0</span><span class="grow"></span>${abtn('data-sel-toggle', 'selectall', 'Select all', 'btn text')}</div>
+    <div class="kinds" role="group" aria-label="Show which notifications" data-kinds></div>
+    ${selbar(abtn('data-n-act="read"', 'doneall', 'Mark read', 'btn text') + abtn('data-n-act="unread"', 'bell', 'Mark unread', 'btn text') + abtn('data-n-act="export"', 'download', 'Export') + abtn('data-n-act="clear"', 'trash', 'Clear selected', 'btn danger'))}
+    <ol class="nlist" data-list role="listbox" aria-multiselectable="true" aria-label="Notifications, newest first"></ol>
+    <p class="empty" data-empty hidden></p>
+    <div class="pager" data-pager hidden></div>
+    <div class="row">${abtn('data-n-act="allread"', 'doneall', 'Mark every one read', 'btn text')}${abtn('data-n-act="exportall"', 'download', 'Export the list', 'btn text')}</div>
+    <p class="cap">Done and info notifications go away by themselves; warnings and problems stay until you dismiss them. Every one is kept here, up to the newest 500.</p>
+  </section>
+  <section class="card actcard hist" data-hist aria-labelledby="h-hist">
+    <div class="thead"><h2 class="ttl2" id="h-hist">${icon('history', 's')}History of your changes</h2><span class="chip mute" data-h-count>0</span><span class="grow"></span>${abtn('data-sel-toggle', 'selectall', 'Select all', 'btn text')}</div>
+    ${searchBox('Search history', 'Search history only')}
+    <div class="dates"><label class="tf">${icon('calendar', 's')}<span>From</span><input type="date" data-from></label><label class="tf">${icon('calendar', 's')}<span>To</span><input type="date" data-to></label>
+      <span class="quick" role="group" aria-label="Quick dates" data-quick>${[['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['0', 'Any time']].map(([d, l]) => `<button type="button" class="chip pickchip" data-days="${d}" aria-pressed="${d === '0'}">${icon(d === '0' ? 'doneall' : 'calendar', 's')}${l}</button>`).join('')}</span></div>
+    <div class="kinds" role="group" aria-label="Show which changes" data-acts></div>
+    ${selbar(abtn('data-h-act="restoremany"', 'undo', 'Restore selected', 'btn text') + abtn('data-h-act="labelmany"', 'label', 'Label', 'btn text') + abtn('data-h-act="export"', 'download', 'Export'))}
+    <ol class="nlist" data-list role="listbox" aria-multiselectable="true" aria-label="History, newest first"></ol>
+    <p class="empty" data-empty hidden></p>
+    <div class="pager" data-pager hidden></div>
+    <div class="row">${abtn('data-h-act="exportall"', 'download', 'Export the history', 'btn text')}</div>
+    <div class="prune"><label class="tf">${icon('calendar', 's')}<span>Remove entries before</span><input type="date" data-prune-date></label>${abtn('data-h-act="prune"', 'trash', 'Prune history', 'btn danger')}</div>
+    <p class="cap">Restoring adds a new entry on top, so a restore can be restored too. Nothing is removed from the middle of the list; only Prune removes old entries, after two keys. Exports leave out the School mode PIN or password check value and say so.</p>
+  </section>
+  <section class="card actcard wide" aria-labelledby="h-io">
+    <h2 class="ttl2" id="h-io">${icon('database', 's')}Your saved settings</h2>
+    <p class="cap">Export what this website saved in this browser, or import an export back: settings, notifications or history, from JSON, CSV, TSV, YAML, XML or the ZIP.</p>
+    <div class="row">${abtn('data-set-export', 'download', 'Export settings')}${abtn('data-import', 'upload', 'Import a file', 'btn text')}<input type="file" accept=".json,.csv,.tsv,.yaml,.yml,.xml,.zip" data-import-file hidden></div>
+  </section>
+</div>`,
+  });
+
   // ---------------------------------------------------------------- 404
   page({
     file: '404.html', title: 'Page not found', active: '', absolute: new URL(SITE_URL).pathname,
@@ -950,6 +1001,7 @@ ${history.map(relCard).join('\n')}
   // ---------------------------------------------------------------- search index
   const index = [
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
+    { t: 'Activity: notifications and history of your changes', k: 'Page', u: 'activity.html', i: 'bell', x: 'notification centre history restore export import bulk select prune label' },
     { t: 'Language: English, Cantonese or both', k: 'Setting', u: 'settings.html#language', i: 'translate', x: 'cantonese both bilingual playful level emoji', s: 1 },
     { t: 'Your own words file', k: 'Setting', u: 'settings.html#words', i: 'edit', x: 'words file json vocabulary replace wording', s: 1 },
     { t: 'School mode', k: 'Setting', u: 'settings.html#school', i: 'school', x: 'english only pin password rename' },
@@ -977,6 +1029,9 @@ ${history.map(relCard).join('\n')}
   const toolsJs = await readFile(join(here, 'src', 'tools.js'), 'utf8');
   const prefsJs = await readFile(join(here, 'src', 'prefs.js'), 'utf8');
   const prefsCoreJs = await readFile(join(here, 'src', 'prefs-core.js'), 'utf8');
+  const recordJs = await readFile(join(here, 'src', 'record.js'), 'utf8');
+  const activityJs = await readFile(join(here, 'src', 'activity.js'), 'utf8');
+  const exportsJs = await readFile(join(here, 'src', 'exports-core.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1007,8 +1062,11 @@ ${history.map(relCard).join('\n')}
     ['tools.js', toolsJs, 'js'],
     ['prefs-core.js', prefsCoreJs, 'js'],
     ['prefs.js', prefsJs, 'js'],
+    ['record.js', recordJs, 'js'],
+    ['activity.js', activityJs, 'js'],
+    ['exports-core.js', exportsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

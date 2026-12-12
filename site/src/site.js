@@ -42,18 +42,58 @@
   watch(calm, () => apply(settings));
   const moving = () => root.dataset.motion === 'full';
 
-  // ---------- toast
-  let toastTimer = 0;
-  function toast(text) {
-    $('.toast')?.remove();
+  // ---------- notifications: non-blocking toasts in the bottom corner, kept in the Activity page
+  // kind: ok and info go away by themselves; warn and problem stay until dismissed. Hover or focus
+  // pauses the timer. At most four show at once; every one is kept in the notification centre.
+  const KIND_ICON = { ok: 'check', info: 'info', warn: 'warn', problem: 'error' };
+  const dock = document.createElement('div');
+  dock.className = 'toasts';
+  dock.setAttribute('role', 'region');
+  dock.setAttribute('aria-label', 'Notifications');
+  document.body.append(dock);
+  const gone = (t) => { if (!t.isConnected || t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), moving() ? 300 : 0); };
+  function toast(text, opts = {}) {
+    const kind = KIND_ICON[opts.kind] ? opts.kind : 'ok';
+    const sticky = opts.sticky ?? (kind === 'warn' || kind === 'problem');
+    window.BSG_REC?.logNotice({ kind, text });
     const t = document.createElement('div');
-    t.className = 'toast';
-    t.setAttribute('role', 'status');
-    t.innerHTML = icon('check') + `<span>${esc(text)}</span>`;
-    document.body.append(t);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.remove(), 3200);
+    t.className = `toast k-${kind}`;
+    t.setAttribute('role', kind === 'problem' ? 'alert' : 'status');
+    t.innerHTML = `<span class="ti">${icon(KIND_ICON[kind])}</span><span class="tt">${esc(text)}</span><span class="ta"></span><button type="button" class="ibtn tx" aria-label="Dismiss this notification" title="Dismiss">${icon('x', 's')}</button>`;
+    for (const a of opts.actions || []) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn text';
+      b.innerHTML = `${icon(a.icon || 'arrow', 's')}<span>${esc(a.label)}</span>`;
+      b.addEventListener('click', () => { gone(t); a.run(); });
+      $('.ta', t).append(b);
+    }
+    $('.tx', t).addEventListener('click', () => gone(t));
+    t.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); gone(t); } });
+    dock.append(t);
+    const live = $$('.toast:not(.out)', dock);
+    if (live.length > 4) gone(live[0]);
+    if (!sticky) {
+      let left = opts.ms || (kind === 'info' ? 6000 : 4500); let t0 = Date.now(); let timer = setTimeout(() => gone(t), left);
+      const hold = () => { clearTimeout(timer); left -= Date.now() - t0; };
+      const go = () => { t0 = Date.now(); clearTimeout(timer); timer = setTimeout(() => gone(t), Math.max(1500, left)); };
+      t.addEventListener('pointerenter', hold); t.addEventListener('pointerleave', go);
+      t.addEventListener('focusin', hold); t.addEventListener('focusout', go);
+    }
+    return t;
   }
+  // The bell in the top bar shows how many notifications are unread.
+  const bells = $$('[data-bell]');
+  const ring = () => {
+    const n = window.BSG_REC?.unread() || 0;
+    for (const b of bells) {
+      const badge = $('.badge', b);
+      badge.hidden = !n; badge.textContent = n > 99 ? '99+' : String(n);
+      b.setAttribute('aria-label', n ? `Activity: ${n} unread notification${n === 1 ? '' : 's'}` : 'Activity: notifications and history');
+    }
+  };
+  addEventListener('bsg:notices', ring);
+  addEventListener('storage', (e) => { if (e.key === 'bsg-notices') ring(); });
+  setTimeout(ring, 0);
 
   // ---------- search fields with a regex builder
   // A field is .search > .filter > (.field > input) + button.rx, followed by .rxhelp.
@@ -293,10 +333,10 @@
   // Reset takes two keys and a slide, never a typed word. Turn key 1 and key 2 (a second press turns a
   // key back); with both turned the slide unlocks and reaching the very end resets. Sparks, stripes and
   // the shake grow with the slide. A pointer that stops short slides back. Reduced motion keeps the states.
-  const reset = $('[data-reset]');
-  const tk = $('[data-twokey]');
-  if (reset && tk) {
-    const cancel = $('[data-reset-cancel]', tk);
+  // The same two keys guard every destructive batch on the website (clearing notifications, pruning
+  // history): twoKey() wires one .twokey block; confirmKeys() opens one in a dialog.
+  function twoKey(tk, { fire, armedLine, doneLine, onClose }) {
+    const cancel = $('[data-tk-cancel]', tk);
     const keys = $$('[data-tk-key]', tk);
     const range = $('.tk-range', tk);
     const pct = $('.tk-pct', tk);
@@ -337,25 +377,15 @@
       slide.classList.toggle('is-locked', !armed());
       range.disabled = !armed() || full;
       if (!armed() && Number(range.value)) { range.value = '0'; setSlide(0); }
-      state.textContent = full ? 'The slide reached the end. Resetting now.'
-        : armed() ? 'Both keys turned. Armed: slide all the way to reset every setting.'
+      state.textContent = full ? doneLine
+        : armed() ? armedLine
         : turned[0] || turned[1] ? 'One key is turned. Turn the other key to arm the slide.'
         : 'Nothing happens until both keys are turned and the slide reaches the very end.';
     };
-    const close = (focusReset) => {
-      turned[0] = turned[1] = false; full = false;
-      range.value = '0'; setSlide(0);
-      tk.classList.remove('is-open');
-      refresh();
-      tk.hidden = true; reset.hidden = false; reset.setAttribute('aria-expanded', 'false');
-      if (focusReset) reset.focus();
-    };
-    reset.addEventListener('click', () => {
-      tk.hidden = false; reset.hidden = true; reset.setAttribute('aria-expanded', 'true');
-      refresh(); keys[0].focus();
-    });
-    cancel.addEventListener('click', () => close(true));
-    tk.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+    const clear = () => { turned[0] = turned[1] = false; full = false; range.value = '0'; setSlide(0); tk.classList.remove('is-open'); refresh(); };
+    const close = () => { clear(); if (onClose) onClose(); };
+    cancel.addEventListener('click', close);
+    tk.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
     for (const k of keys) {
       k.addEventListener('click', () => {
         if (full) return;
@@ -376,13 +406,7 @@
         full = true; range.disabled = true;
         tk.classList.add('is-open');
         refresh();
-        setTimeout(() => {
-          try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ }
-          settings = Object.assign({}, DEFAULTS);
-          apply(settings);
-          close(true);
-          toast('Every setting is back to its default');
-        }, moving() ? 750 : 120);
+        setTimeout(() => { fire(); close(); }, moving() ? 750 : 120);
       }
     });
     const settle = () => {
@@ -403,13 +427,53 @@
     range.addEventListener('pointerup', settle);
     range.addEventListener('pointercancel', settle);
     range.addEventListener('blur', settle);
+    return { refresh, first: () => keys[0].focus() };
+  }
+  const tkMarkup = (ask, slideLabel, keepLabel) => `<p class="tk-ask">${ask}</p>
+      <div class="tk-keys">${[1, 2].map((n) => `<button type="button" class="tk-key" data-tk-key="${n}" aria-pressed="false" aria-label="Turn key ${n}"><span class="tk-dial" aria-hidden="true"><i class="tk-ring"></i><span class="tk-face"><span class="tk-ic">${icon('key', 's')}</span></span><span class="tk-sparks"></span></span><span class="tk-txt"><b>Key ${n}</b><span class="cap">Press to turn</span><span class="tk-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span></button>`).join('<i class="tk-beam" aria-hidden="true"></i>')}<span class="tk-stamp" aria-hidden="true">Armed</span></div>
+      <div class="tk-slide is-locked"><span class="tk-lock" aria-hidden="true">${icon('lock', 's shut')}${icon('unlock', 's open')}</span><div class="tk-track"><i class="tk-fill" aria-hidden="true"></i><i class="tk-stripes" aria-hidden="true"></i><span class="tk-sparks tk-trail" aria-hidden="true"></span><input type="range" min="0" max="100" step="1" value="0" class="tk-range" disabled aria-label="${esc(slideLabel)}"></div><b class="tk-pct">0%</b></div>
+      <p class="cap tk-state" aria-live="polite"></p>
+      <div class="row"><button type="button" class="btn text" data-tk-cancel>${icon('undo', 's')}${esc(keepLabel)}</button></div>`;
+  /** Opens the two keys in a dialog. ask is markup the caller built with esc(). */
+  function confirmKeys({ ask, slideLabel, armedLine, doneLine, keepLabel = 'Keep them', fire }) {
+    const d = document.createElement('dialog');
+    d.className = 'tkdialog';
+    d.setAttribute('aria-label', slideLabel);
+    d.innerHTML = `<div class="twokey">${tkMarkup(ask, slideLabel, keepLabel)}</div>`;
+    document.body.append(d);
+    const back = document.activeElement;
+    const done = () => { d.close(); d.remove(); if (back && back.focus) back.focus(); };
+    const w = twoKey($('.twokey', d), { fire, armedLine, doneLine, onClose: done });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); done(); });
+    w.refresh();
+    d.showModal();
+    w.first();
+  }
+  const reset = $('[data-reset]');
+  const tk = $('[data-twokey]');
+  if (reset && tk) {
+    const w = twoKey(tk, {
+      armedLine: 'Both keys turned. Armed: slide all the way to reset every setting.',
+      doneLine: 'The slide reached the end. Resetting now.',
+      fire: () => {
+        try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ }
+        settings = Object.assign({}, DEFAULTS);
+        apply(settings);
+        toast('Every setting is back to its default');
+      },
+      onClose: () => { tk.hidden = true; reset.hidden = false; reset.setAttribute('aria-expanded', 'false'); reset.focus(); },
+    });
+    reset.addEventListener('click', () => {
+      tk.hidden = false; reset.hidden = true; reset.setAttribute('aria-expanded', 'true');
+      w.refresh(); w.first();
+    });
   }
 
   // ---------- copy buttons
   for (const b of $$('[data-copy]')) {
     b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(b.dataset.copy); toast(b.dataset.done || 'Copied'); }
-      catch { toast('Copying is blocked here. Select the text and copy it by hand.'); }
+      catch { toast('Copying is blocked here. Select the text and copy it by hand.', { kind: 'warn' }); }
     });
   }
 
@@ -456,7 +520,7 @@
   }
 
   // ---------- helpers for page scripts such as tools.js, which load after this file
-  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving, ready: true,
+  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving, confirmKeys, ready: true,
     // Scheduled settings lay an override over the saved choice without saving it.
     reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();
