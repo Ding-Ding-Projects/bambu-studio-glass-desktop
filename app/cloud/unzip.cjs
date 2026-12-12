@@ -16,7 +16,7 @@ function safeEntryPath(root, name) {
   return full;
 }
 
-function extractZip(zipPath, targetDir, { maxBytes = 512 * 1024 * 1024 } = {}) {
+function extractZip(zipPath, targetDir, { maxBytes = 512 * 1024 * 1024, validateEntry } = {}) {
   const buf = fs.readFileSync(zipPath);
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
@@ -38,6 +38,7 @@ function extractZip(zipPath, targetDir, { maxBytes = 512 * 1024 * 1024 } = {}) {
     const local = buf.readUInt32LE(p + 42);
     const name = buf.subarray(p + 46, p + 46 + nlen).toString('utf8');
     p += 46 + nlen + elen + clen;
+    if (validateEntry) validateEntry(name);
     const out = safeEntryPath(root, name);
     if (name.endsWith('/')) { fs.mkdirSync(out, { recursive: true }); continue; }
     if (buf.readUInt32LE(local) !== 0x04034b50) throw new Error('Damaged zip entry');

@@ -17,7 +17,7 @@ class CloudHost {
     return new Promise((resolve, reject) => {
       this.proc = spawn(this.exe, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
       this.proc.on('error', reject);
-      this.proc.on('exit', () => { for (const q of this.queue.splice(0)) q.reject(new Error('The plugin host stopped')); this.proc = null; });
+      this.proc.on('exit', () => { reject(new Error('The plugin host stopped before it was ready')); for (const q of this.queue.splice(0)) q.reject(new Error('The plugin host stopped')); this.proc = null; });
       this.proc.stdout.on('data', (d) => {
         this.buf += d.toString('utf8');
         let i;
@@ -36,7 +36,16 @@ class CloudHost {
     if (/[\r\n]/.test(arg)) return Promise.reject(new Error('Bad argument'));
     return new Promise((resolve, reject) => { this.queue.push({ resolve, reject }); this.proc.stdin.write(arg ? `${cmd} ${arg}\n` : `${cmd}\n`); });
   }
-  stop() { if (this.proc) { try { this.proc.stdin.write('quit\n'); } catch { /* exiting */ } setTimeout(() => this.proc && this.proc.kill(), 2000); } }
+  stop() {
+    const proc = this.proc;
+    if (!proc?.pid || proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve();
+    return new Promise((resolve) => {
+      const timeout = setTimeout(() => proc.kill(), 2000);
+      proc.once('close', () => { clearTimeout(timeout); resolve(); });
+      proc.stdin.once('error', () => {});
+      if (!proc.stdin.destroyed) proc.stdin.end('quit\n');
+    });
+  }
 }
 
 module.exports = { CloudHost, findCloudHost };

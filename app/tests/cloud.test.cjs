@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { extractZip, crc32 } = require('../cloud/unzip.cjs');
-const { pickResource, isTrustedUrl, resourceUrl, ensurePlugin, libraryName, installedInfo } = require('../cloud/plugin.cjs');
+const { pickResource, isTrustedUrl, resourceUrl, ensurePlugin, verifySignatures, libraryName, installedInfo } = require('../cloud/plugin.cjs');
 const { CloudHost } = require('../cloud/host.cjs');
 
 // Builds a zip with deflated entries.
@@ -75,6 +75,96 @@ test('a failed signature check installs nothing', async () => {
   const fetchImpl = async (u) => (u.includes('iot-service') ? Buffer.from(JSON.stringify({ resources: [{ type: 'slicer/plugins/cloud', version: '1', url: 'https://public-cdn.bblmw.com/p.zip' }] })) : zip);
   await assert.rejects(ensurePlugin({ userData: ud, fetchImpl, verify: () => { throw new Error('not signed by Bambu Lab'); } }), /not signed/);
   assert.equal(fs.existsSync(path.join(ud, 'plugins')), false);
+});
+
+test('validates exact Authenticode signer per DLL and rechecks installed bytes', (t) => {
+  const dir = tmp();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bambu = '9FDA59514EB0789C9A41AA91C537510C106C9411D0862C907BE9CA8FA26431D0';
+  const agora = '929F26DC24FADA492688198E31CCA700E6CF6D0FBB6088ECB386EF61761A2463';
+  const signatures = [
+    ['bambu_networking.dll', bambu], ['BambuSource.dll', bambu], ['live555.dll', bambu],
+    ['agora_rtc_sdk.dll', agora], ['libagora-ffmpeg.dll', agora],
+    ['libagora-soundtouch.dll', agora], ['libaosl.dll', agora],
+  ].map(([name, fingerprint]) => ({ name, fingerprint, status: 'Valid', type: 'Authenticode' }));
+  for (const { name } of signatures) fs.writeFileSync(path.join(dir, name), 'fixture');
+  const readSignatures = (files) => {
+    assert.deepEqual(files.map((file) => path.basename(file)).sort(), signatures.map(({ name }) => name).sort());
+    return signatures;
+  };
+  assert.deepEqual(verifySignatures(dir, { readSignatures }), { checked: true, files: 7 });
+  for (const [change, expected] of [
+    [{ fingerprint: agora }, /certificate.*unrecognized/],
+    [{ fingerprint: 'another certificate' }, /certificate.*unrecognized/],
+    [{ type: 'Catalog' }, /certificate.*unrecognized/],
+    [{ status: 'NotSigned' }, /NotSigned/],
+    [{ status: 'HashMismatch' }, /HashMismatch/],
+    [{ name: 'live555.dll' }, /unexpected.*result/],
+  ]) {
+    assert.throws(() => verifySignatures(dir, { readSignatures: () => [{ ...signatures[0], ...change }, ...signatures.slice(1)] }), expected);
+  }
+  assert.throws(() => verifySignatures(dir, { readSignatures: () => [] }), /every network plugin file/);
+  fs.writeFileSync(path.join(dir, 'plugin.json'), '{}');
+  assert.throws(() => verifySignatures(dir, { readSignatures }), /Unexpected.*plugin.json/);
+  assert.deepEqual(verifySignatures(dir, { readSignatures, installed: true }), { checked: true, files: 7 });
+  fs.writeFileSync(path.join(dir, 'unexpected.exe'), 'fixture');
+  assert.throws(() => verifySignatures(dir, { readSignatures, installed: true }), /Unexpected.*unexpected.exe/);
+  fs.rmSync(path.join(dir, 'unexpected.exe'));
+  fs.rmSync(path.join(dir, 'bambu_networking.dll'));
+  assert.throws(() => verifySignatures(dir, { readSignatures, installed: true }), /no bambu_networking.dll/);
+});
+
+test('real Windows verifier rejects an unsigned local DLL fixture', { skip: process.platform !== 'win32' }, (t) => {
+  const dir = tmp();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'bambu_networking.dll'), 'unsigned');
+  assert.throws(() => verifySignatures(dir), /bambu_networking.dll.*(?:NotSigned|UnknownError)/);
+});
+
+test('rechecks same-version cache and preserves it until replacement verifies and activates', async (t) => {
+  const userData = tmp();
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const lib = libraryName();
+  let payload = 'original';
+  const fetchImpl = async (url) => url.includes('iot-service')
+    ? Buffer.from(JSON.stringify({ resources: [{ type: 'slicer/plugins/cloud', version: '1', url: 'https://public-cdn.bblmw.com/test.zip' }] }))
+    : makeZip([[lib, payload]]);
+  const verify = (dir, { installed } = {}) => {
+    const bytes = fs.readFileSync(path.join(dir, lib), 'utf8');
+    if (installed || bytes === 'unsigned') throw new Error('signature check failed');
+    return { checked: true };
+  };
+  const opts = { userData, fetchImpl, verify };
+  const installed = path.join(userData, 'plugins', lib);
+  const states = [];
+  await ensurePlugin(opts);
+  payload = 'unsigned';
+  await assert.rejects(ensurePlugin({ ...opts, onState: (state) => states.push(state) }), /signature check failed/);
+  assert.equal(fs.readFileSync(installed, 'utf8'), 'original');
+  assert.deepEqual(states, ['checking', 'verifying', 'downloading', 'verifying']);
+  payload = 'replacement';
+  await assert.rejects(ensurePlugin({ ...opts, activate: () => { throw new Error('activation failed'); } }), /activation failed/);
+  assert.equal(fs.readFileSync(installed, 'utf8'), 'original');
+  const result = await ensurePlugin({ ...opts, activate: () => assert.equal(fs.readFileSync(installed, 'utf8'), 'replacement') });
+  assert.equal(result.updated, true);
+  assert.deepEqual(fs.readdirSync(userData), ['plugins']);
+});
+
+test('rejects duplicate archive entries, alternate streams and unexpected siblings', async (t) => {
+  const userData = tmp();
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const lib = libraryName();
+  for (const [entries, expected] of [
+    [[[lib, 'a'], [lib.toUpperCase(), 'b']], /duplicate entry/],
+    [[[lib, 'a'], [lib + ':hidden', 'b']], /unsafe entry/],
+    [[['wrapped/' + lib, 'a'], ['unknown.exe', 'b']], /outside the library folder/],
+  ]) {
+    const fetchImpl = async (url) => url.includes('iot-service')
+      ? Buffer.from(JSON.stringify({ resources: [{ type: 'slicer/plugins/cloud', version: '1', url: 'https://public-cdn.bblmw.com/test.zip' }] }))
+      : makeZip(entries);
+    await assert.rejects(ensurePlugin({ userData, fetchImpl, verify: () => assert.fail('archive should be rejected before verification') }), expected);
+  }
+  assert.deepEqual(fs.readdirSync(userData), []);
 });
 
 const host = process.env.BSG_CLOUD;

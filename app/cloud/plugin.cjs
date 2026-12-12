@@ -4,11 +4,10 @@
 // never shipped with this app.
 // SPDX-License-Identifier: AGPL-3.0-only
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const https = require('node:https');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const { verifySignatures } = require('./plugin-signatures.cjs');
 const { extractZip } = require('./unzip.cjs');
 
 // The plugin interface this app mirrors (BambuStudio version.inc 02.09.02.x).
@@ -58,21 +57,6 @@ function get(url, { maxBytes = 300 * 1024 * 1024, redirects = 3 } = {}) {
   });
 }
 
-// Windows: every library in the plugin must carry a valid Authenticode signature from Bambu Lab.
-function verifySignatures(dir) {
-  if (process.platform !== 'win32') return { checked: false, reason: 'Code signatures are only checked on Windows. On this system the plugin is trusted because it came over HTTPS from a Bambu Lab server.' };
-  const ps = String.raw`$ErrorActionPreference='Stop'; Get-ChildItem -LiteralPath $env:BSG_DIR -Recurse -Include *.dll,*.exe | ForEach-Object { $s = Get-AuthenticodeSignature -LiteralPath $_.FullName; $subj = if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { '' }; "$($s.Status)|$subj|$($_.Name)" }`;
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps], { env: { ...process.env, BSG_DIR: dir }, encoding: 'utf8', windowsHide: true });
-  if (r.status !== 0) throw new Error('Could not check the plugin signatures');
-  const lines = r.stdout.split(/\r?\n/).filter(Boolean);
-  if (!lines.some((l) => /\|bambu_networking\.dll$/i.test(l))) throw new Error('The download has no bambu_networking.dll');
-  for (const l of lines) {
-    const [status, subject, name] = l.split('|');
-    if (status !== 'Valid' || !/Bambu/i.test(subject)) throw new Error(`${name} is not signed by Bambu Lab (${status})`);
-  }
-  return { checked: true, files: lines.length };
-}
-
 function pluginDir(userData) { return path.join(userData, 'plugins'); }
 function libraryName() { return process.platform === 'win32' ? 'bambu_networking.dll' : process.platform === 'darwin' ? 'libbambu_networking.dylib' : 'libbambu_networking.so'; }
 
@@ -94,34 +78,95 @@ function findLibraryRoot(dir) {
   return null;
 }
 
-async function ensurePlugin({ userData, country = 'US', fetchImpl = get, verify = verifySignatures, onState = () => {} }) {
+// Reject alternate streams, Windows path aliases, and duplicate archive entries.
+function pluginArchiveEntry() {
+  const entries = new Set();
+  return (name) => {
+    const parts = name.replace(/\\/g, '/').replace(/\/$/, '').split('/');
+    if (parts.some((part) => !/^[a-z0-9_-][a-z0-9_.-]*$/i.test(part) || part.endsWith('.') ||
+      /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part))) {
+      throw new Error('The network plugin archive contains an unsafe entry');
+    }
+    const key = parts.join('/').toLowerCase();
+    if (entries.has(key)) throw new Error('The network plugin archive contains a duplicate entry');
+    entries.add(key);
+  };
+}
+
+function checkWrapperDirectories(tree, libRoot) {
+  // Permit a single wrapper chain, with all files inside the verified library folder.
+  for (let inner = libRoot; inner !== tree; inner = path.dirname(inner)) {
+    const entries = fs.readdirSync(path.dirname(inner));
+    if (entries.length !== 1 || entries[0] !== path.basename(inner)) {
+      throw new Error('The network plugin archive contains entries outside the library folder');
+    }
+  }
+}
+
+async function ensurePlugin({ userData, country = 'US', fetchImpl = get, verify = verifySignatures, activate, canReplace = () => true, onState = () => {} }) {
   onState('checking');
   const listing = await fetchImpl(resourceUrl(country));
   const res = pickResource(listing.toString('utf8'));
+  const dest = pluginDir(userData);
   const have = installedInfo(userData);
-  if (have && have.version === res.version && fs.existsSync(path.join(pluginDir(userData), libraryName()))) { onState('ready'); return { updated: false, version: have.version }; }
+  if (have && have.version === res.version) {
+    onState('verifying');
+    let signatures;
+    try {
+      signatures = verify(dest, { installed: true });
+    } catch {
+      // Recheck a fresh download before replacing a cache that failed verification.
+    }
+    if (signatures) {
+      if (activate) await activate();
+      onState('ready');
+      return { updated: false, version: have.version, signatures };
+    }
+  }
+
+  if (!canReplace()) throw new Error('The network plugin is in use. Restart Bambu Studio Glass to retry the update.');
   onState('downloading');
   const zip = await fetchImpl(res.url);
-  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-plugin-'));
+  fs.mkdirSync(userData, { recursive: true });
+  // Stage on the same volume so swapping the verified directory needs no copy.
+  const stage = fs.mkdtempSync(path.join(userData, '.plugin-stage-'));
+  let preserveStage = false;
   try {
     const zipPath = path.join(stage, 'plugin.zip');
     fs.writeFileSync(zipPath, zip);
     const tree = path.join(stage, 'tree');
-    extractZip(zipPath, tree);
+    extractZip(zipPath, tree, { validateEntry: pluginArchiveEntry() });
     const libRoot = findLibraryRoot(tree);
     if (!libRoot) throw new Error(`The download has no ${libraryName()} for this system`);
+    checkWrapperDirectories(tree, libRoot);
     onState('verifying');
     const sig = verify(libRoot);
-    fs.writeFileSync(path.join(libRoot, 'plugin.json'), JSON.stringify({ version: res.version, url: res.url, sha256: crypto.createHash('sha256').update(zip).digest('hex'), signatures: sig, installedAt: new Date().toISOString() }, null, 2));
-    const dest = pluginDir(userData);
-    const old = dest + '.old-' + process.pid;
-    if (fs.existsSync(dest)) fs.renameSync(dest, old);
-    try { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.cpSync(libRoot, dest, { recursive: true }); }
-    catch (e) { fs.rmSync(dest, { recursive: true, force: true }); if (fs.existsSync(old)) fs.renameSync(old, dest); throw e; }
-    fs.rmSync(old, { recursive: true, force: true });
+    fs.writeFileSync(path.join(libRoot, 'plugin.json'), JSON.stringify({ version: res.version, url: res.url, sha256: crypto.createHash('sha256').update(zip).digest('hex'), signatures: sig, installedAt: new Date().toISOString() }, null, 2), { flag: 'wx' });
+
+    const old = path.join(stage, 'previous');
+    const hadPrevious = fs.existsSync(dest);
+    if (hadPrevious) fs.renameSync(dest, old);
+    let promoted = false;
+    try {
+      fs.renameSync(libRoot, dest);
+      promoted = true;
+      if (activate) await activate();
+    } catch (error) {
+      try {
+        if (promoted) fs.renameSync(dest, libRoot);
+        if (hadPrevious) fs.renameSync(old, dest);
+      } catch {
+        preserveStage = true;
+        const detail = hadPrevious ? `The previous plugin remains in ${path.basename(stage)}/previous inside the app data folder.` : 'Retry after closing Bambu Studio Glass.';
+        throw new Error(`The network plugin could not be restored automatically. ${detail}`, { cause: error });
+      }
+      throw error;
+    }
     onState('ready');
     return { updated: true, version: res.version, signatures: sig };
-  } finally { fs.rmSync(stage, { recursive: true, force: true }); }
+  } finally {
+    if (!preserveStage) fs.rmSync(stage, { recursive: true, force: true, maxRetries: 2 });
+  }
 }
 
-module.exports = { ensurePlugin, pickResource, isTrustedUrl, resourceUrl, pluginDir, libraryName, installedInfo, PLUGIN_SERIES };
+module.exports = { ensurePlugin, verifySignatures, pickResource, isTrustedUrl, resourceUrl, pluginDir, libraryName, installedInfo, PLUGIN_SERIES };

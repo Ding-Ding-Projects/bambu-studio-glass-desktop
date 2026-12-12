@@ -8,9 +8,9 @@ First start asks whether to install Bambu Lab's network plugin or to stay on you
 
 ## The network plugin
 
-Bambu Lab's sign-in and cloud printing live in Bambu Lab's own closed plugin (`bambu_networking.dll`). This app never ships it. After you agree, the app asks Bambu Lab's server (`api.bambulab.com`, or `api.bambulab.cn` for the China region) which plugin to use and downloads it in the background, showing a small notice when it is ready. It only follows HTTPS links on Bambu Lab domains, unpacks the zip with path checks, and on Windows installs nothing unless every DLL and exe has a valid Authenticode signature from Bambu Lab. On other systems the signature is not checked.
+Bambu Lab's sign-in and cloud printing live in Bambu Lab's own closed plugin (`bambu_networking.dll`). This app never ships it. After you agree, the app asks Bambu Lab's server (`api.bambulab.com`, or `api.bambulab.cn` for the China region) which plugin to use and downloads it in the background, showing a small notice when it is ready. It only follows HTTPS links on Bambu Lab domains, unpacks the zip with path checks, and requires Windows Authenticode to verify each DLL. The networking library is required. Each allowed filename must carry a valid embedded signature from its pinned signing certificate: the official package uses Shanghai Lunkuo for the Bambu components and Shanghai Zhaoyan for the Agora components. Extra files, unknown signers, invalid signatures and unsupported verification platforms are rejected. The app verifies the installed files again before loading them.
 
-Settings has **Download Bambu's plugin automatically** (on by default) and the region. With it off, the Device tab offers a download button.
+Settings has **Download Bambu's plugin automatically** (on by default) and the region. With it off, the Device tab offers a download button. Use that action to retry a failed download or verification. If Windows trusts a signature but the app does not recognize its signing certificate, check for a newer Bambu Studio Glass build. A failed replacement preserves the previous plugin files. If the plugin is already in use, restart the app before replacing it.
 
 ## Sign-in
 
@@ -22,4 +22,4 @@ This app sends no usage statistics and has no user experience program. On start,
 
 ## Not done yet
 
-Cloud printer list and cloud printing. The download from Bambu Lab's server has not been tested end to end yet; the code was tested with a fake plugin and a fake server.
+Cloud printer list and cloud printing. The official US package version 02.09.02.50 was downloaded to temporary staging and all seven DLLs passed Windows signature verification. This check did not load the official plugin or exercise sign-in.
