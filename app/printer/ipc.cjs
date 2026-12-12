@@ -103,7 +103,11 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   // The chamber camera: one stream per printer while the Device page asks for it.
   const cams = new Map();
   const lastPicture = new Map();
-  function stopCamera(id) { const c = cams.get(id); if (c) { c.stop(); cams.delete(id); } }
+  function stopCamera(id) {
+    const camera = cams.get(id);
+    cams.delete(id);
+    camera?.stream?.stop();
+  }
 
   ipcMain.handle('printer:list', () => load().map(publicView));
 
@@ -135,11 +139,12 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const session = sessions.get(id);
     sessions.delete(id);
     live.delete(id);
+    stopCamera(id);
     session?.peer?.disconnect();
   }
 
   ipcMain.handle('printer:remove', (_e, id) => {
-    stopCamera(id); lastPicture.delete(id);
+    lastPicture.delete(id);
     disconnect(id);
     save(readPrinters().filter((x) => x.id !== id));
     return { ok: true };
@@ -165,7 +170,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     trackers.delete(id);
     pr.on('status', (s) => { if (!current()) return; emit('printer:status', { id, status: s }); onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
     pr.on('error', (e) => current() && emit('printer:error', { id, error: e.message }));
-    pr.on('close', () => { if (current()) { sessions.delete(id); live.delete(id); } });
+    pr.on('close', () => { if (current()) { sessions.delete(id); live.delete(id); stopCamera(id); } });
     try { await pr.connect(); } catch (e) {
       if (!current()) return cancelled;
       disconnect(id);
@@ -176,7 +181,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     return { ok: true };
   });
 
-  ipcMain.handle('printer:disconnect', (_e, id) => { stopCamera(id); disconnect(id); return { ok: true }; });
+  ipcMain.handle('printer:disconnect', (_e, id) => { disconnect(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
     if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan'].includes(kind)) return { ok: false, error: 'Unknown command' };
@@ -236,22 +241,49 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   ipcMain.handle('printer:camera-start', async (_e, id) => {
     const rec = load().find((x) => x.id === id);
     if (!rec) return { ok: false, error: 'Unknown printer' };
-    if (!live.has(id)) return { ok: false, error: 'Connect to the printer first.' };
+    const printer = live.get(id);
+    if (!printer) return { ok: false, error: 'Connect to the printer first.' };
     if (publicView(rec).model === 'H2C' || cameraKind(rec.serial) === 'rtsp') return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
-    let code = null; try { code = await secret(rec); } catch { code = null; }
-    if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer.' };
+    if (!rec.fingerprint || printer.cfg.fingerprint !== rec.fingerprint) {
+      return { ok: false, error: 'Reconnect to verify the printer certificate before opening the camera.' };
+    }
     stopCamera(id);
-    const cam = new CameraStream({ host: rec.host, accessCode: code, verifyPeer: makePeerCheck(rec.serial, null) });
+    const attempt = {};
+    cams.set(id, attempt);
+    const current = () => {
+      if (cams.get(id) !== attempt || live.get(id) !== printer) return false;
+      const saved = load().find((entry) => entry.id === id);
+      return !!saved && ['host', 'serial', 'code', 'fingerprint'].every((key) => saved[key] === rec[key]);
+    };
+    const cancelled = 'The camera connection was cancelled.';
+    let code = null; try { code = await secret(rec); } catch { code = null; }
+    const active = current();
+    if (!active || !code) {
+      if (cams.get(id) === attempt) stopCamera(id);
+      return { ok: false, error: active ? 'The saved access code cannot be read on this computer.' : cancelled };
+    }
+
+    const verifyPeer = makePeerCheck(rec.serial, rec.fingerprint);
+    const cam = new CameraStream({ host: rec.host, accessCode: code, verifyPeer: (certificate) => {
+      if (!current()) throw new Error(cancelled);
+      verifyPeer(certificate);
+    } });
+    attempt.stream = cam;
     let sentAt = 0;
     cam.on('frame', (pic) => {
+      if (cams.get(id) !== attempt || live.get(id) !== printer) return;
       lastPicture.set(id, pic);
       const now = Date.now();
       if (now - sentAt < 200) return;   // at most five pictures a second go to the page
       sentAt = now;
       emit('printer:camera-frame', { id, jpeg: pic, size: jpegSize(pic) });
     });
-    cam.on('error', (e) => { if (cams.get(id) === cam) cams.delete(id); emit('printer:camera-state', { id, state: 'offline', error: e.message }); });
-    cams.set(id, cam.start());
+    cam.on('error', (e) => {
+      if (cams.get(id) !== attempt || live.get(id) !== printer) return;
+      stopCamera(id);
+      emit('printer:camera-state', { id, state: 'offline', error: e.message });
+    });
+    cam.start();
     return { ok: true, kind: 'jpeg' };
   });
   ipcMain.handle('printer:camera-stop', (_e, id) => { stopCamera(id); return { ok: true }; });
@@ -265,7 +297,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     try { fs.writeFileSync(r.filePath, pic); return { ok: true, path: r.filePath }; } catch (e) { return { ok: false, error: e.message }; }
   });
 
-  app.on('before-quit', () => { for (const c of cams.values()) c.stop(); for (const id of sessions.keys()) disconnect(id); });
+  app.on('before-quit', () => { for (const id of cams.keys()) stopCamera(id); for (const id of sessions.keys()) disconnect(id); });
 }
 
 module.exports = { registerPrinterIpc, sendOptions, cleanChime, chimeForEdges, CHIME_DEFAULTS };
