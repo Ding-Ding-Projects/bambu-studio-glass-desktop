@@ -314,7 +314,9 @@
   // What every slice of this plate carries whatever the process: plate type, Ink heat and melody picks.
   function extraOverrides() {
     const cal = window.BsgCalibration ? window.BsgCalibration.overrides(state.printer, state.slots, state.inkSets, state.calibration) : {};
-    const out = { curr_bed_type: state.plate, ...cal, ...tempOverrides() };
+    // Machine G-code fields changed on the Machine G-code page for this printer.
+    const gcode = ui.machineGcode ? ui.machineGcode.overrides(state.printer) : {};
+    const out = { ...gcode, curr_bed_type: state.plate, ...cal, ...tempOverrides() };
     // The kept melody picks; stages without a pick keep their usual tune.
     if (ui.melodies) { const m = ui.melodies.serialized(); if (m) out.phase_melodies = m; }
     return out;
@@ -540,7 +542,7 @@
       document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
       return true;
     },
-    state: () => ({ mode: state.mode, error: state.error || '', printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
+    state: () => ({ mode: state.mode, error: state.error || '', vendor: state.vendor, printers: state.printers.map((x) => x.name), printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
   };
 
   // ---------- Start ----------

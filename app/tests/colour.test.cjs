@@ -92,6 +92,6 @@ test('the colour picker page is wired in', () => {
   assert.ok(!/innerHTML/.test(page));
   assert.match(page, /dataset: \{ g: 'cta' \}/);
   assert.match(read('ui/index.html'), /id="ws-colour"[\s\S]*src="lib\/colour\.js"[\s\S]*src="colour\.js"/);
-  assert.match(read('ui/shell.js'), /'colour'\]/);
+  assert.match(read('ui/shell.js'), /'colour'[,\]]/);
   assert.match(read('ui/preparepanel.js'), /setColour\(i, hex\)/);
 });

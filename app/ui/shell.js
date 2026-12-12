@@ -66,7 +66,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {
@@ -150,6 +150,7 @@
     { label: 'File converter', icon: 'refresh', run: () => showWorkspace('convert') },
     { label: 'Project notes', icon: 'edit', run: () => showWorkspace('notes') },
     { label: 'Colour picker and translator', icon: 'palette', run: () => showWorkspace('colour') },
+    { label: 'Machine G-code', icon: 'code', run: () => showWorkspace('gcode') },
   ]));
 
   // ---------- Accessibility menu ----------

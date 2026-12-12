@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 32, Part 37, Not yet 52, Website 9, Not for this app 8, 138 in all.
+Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -62,7 +62,7 @@ Counts: Built 32, Part 37, Not yet 52, Website 9, Not for this app 8, 138 in all
 | Fix it right where it is mentioned (`settings-quick-add`) | Not yet |  |
 | Choosing where data is kept (`data-folder-choice`) | Not yet | Preferences shows the settings folder but cannot move it. |
 | Drop a file to fill a path (`path-drop-helper`) | Not yet |  |
-| Starting points for an empty editor (`blank-editors`) | Not yet |  |
+| Starting points for an empty editor (`blank-editors`) | Part | A Machine G-code page (tab menu or command) lists the printer preset's G-code fields with line counts and search. An empty field offers starting points built only from the presets: the printer default (the same lines Reset to defaults writes), the same field from another printer, a pause at a layer template for per layer fields, and a plain comment. It has Undo (Ctrl+Z), Reset to defaults, Clear editor and a local history. Edits are kept per printer on this computer and go with every slice on that printer. A field longer than 2000 characters cannot go with a slice yet, and the page says so; other editors (notes, JSON) do not have starting points yet. |
 
 ## Safety and locks
 

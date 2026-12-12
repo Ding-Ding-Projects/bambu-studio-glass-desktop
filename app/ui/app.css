@@ -2716,3 +2716,74 @@ button.g-cp-cmp:focus-visible { outline: 2px solid var(--acc); }
 .bsg-anim .g-cp-recent .g-cp-swatch { animation: g-pop .4s both; }
 .bsg-anim .g-cp-foot .g-btn.is-sent { animation: g-pop .5s ease; }
 .bsg-anim .g-cp-cmp:last-child { transition: background .25s; }
+
+/* ---------- Machine G-code ---------- */
+.g-gc { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.9fr) minmax(250px, 0.8fr); gap: 12px; padding: 4px; }
+.g-gc h2 { margin: 0; font-size: 22px; }
+.g-gc .g-cap { margin: 0; }
+.g-gc-left, .g-gc-mid, .g-gc-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 24px; overflow: auto; scrollbar-width: thin; }
+.g-gc-list { display: flex; flex-direction: column; gap: 8px; }
+.g-gc-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--edge); cursor: pointer; color: var(--text); background: color-mix(in srgb, var(--text) 3%, transparent); transition: background .2s, transform .2s, box-shadow .2s, border-color .2s; }
+.g-gc-item b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.g-gc-item:hover { background: color-mix(in srgb, var(--text) 7%, transparent); transform: translateX(3px); }
+.g-gc-item:focus-visible { outline: 2px solid var(--acc); }
+.g-gc-item.is-on { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 85%, white 10%), color-mix(in srgb, var(--acc) 60%, transparent)); border-color: transparent; color: var(--on); box-shadow: 0 10px 28px -12px var(--acc); }
+.g-gc-count { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--muted); }
+.g-gc-count.is-empty { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.g-gc-item.is-on .g-gc-count { background: color-mix(in srgb, var(--on) 18%, transparent); color: var(--on); }
+.g-gc-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+.g-gc-item.is-on .g-gc-dot { background: var(--on); box-shadow: none; }
+.bsg-anim .g-gc-item { animation: g-slide-l .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.g-gc-none { text-align: center; padding: 12px 0; }
+.g-gc-head { display: flex; align-items: flex-start; gap: 14px; }
+.g-gc-head h1 { margin: 0 0 4px; font-size: 28px; }
+.g-gc-head .g-grow { min-width: 0; }
+.g-gc-head code, .g-gc-key { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+.g-gc-badge { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--edge); color: var(--muted); }
+.g-gc-badge.is-empty { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.g-gc-badge.is-edited { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 45%, transparent); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.bsg-anim .g-gc-badge { animation: g-pop .45s ease both; }
+.g-gc-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-gc-bar .g-btn { display: inline-flex; align-items: center; gap: 6px; }
+.g-gc-bar .g-btn:disabled { opacity: .45; }
+.g-gc-emptyview { display: flex; flex-direction: column; gap: 12px; }
+.g-gc-emptyview[hidden], .g-gc-editor[hidden] { display: none; }
+.g-gc-emptycard { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 18px; border: 1.5px dashed color-mix(in srgb, var(--acc) 45%, var(--edge)); background: color-mix(in srgb, var(--acc) 6%, transparent); color: var(--acc); }
+.g-gc-emptycard .g-grow { display: flex; flex-direction: column; gap: 4px; color: var(--text); }
+.g-gc-emptycard b { font-size: 17px; }
+.bsg-anim .g-gc-emptycard svg { animation: g-float 3s ease-in-out infinite; }
+.g-gc-starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.g-gc-start { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 20px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--text) 4%, transparent); transition: transform .25s, box-shadow .25s, border-color .25s; }
+.g-gc-start:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -20px var(--acc); border-color: color-mix(in srgb, var(--acc) 45%, var(--edge)); }
+.g-gc-start.is-first { border-color: color-mix(in srgb, var(--acc) 55%, var(--edge)); background: color-mix(in srgb, var(--acc) 8%, transparent); }
+.bsg-anim .g-gc-start { animation: g-rise .5s cubic-bezier(.2,.9,.3,1.2) both; }
+.g-gc-starthead { display: flex; align-items: flex-start; gap: 12px; }
+.g-gc-starthead .g-grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.g-gc-starthead .g-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.g-gc-preview { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, black 28%, transparent); font: 12.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--text); white-space: pre; overflow: hidden; text-overflow: ellipsis; max-height: 11.2em; }
+.g-gc-note { font-size: 12px; }
+.g-gc-type { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.g-gc-editor { flex: 1 1 280px; min-height: 240px; display: flex; border-radius: 20px; border: 1px solid var(--edge); background: color-mix(in srgb, black 30%, transparent); overflow: hidden; transition: box-shadow .3s, border-color .3s; }
+.g-gc-editor:focus-within { border-color: color-mix(in srgb, var(--acc) 60%, var(--edge)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent); }
+.g-gc-gutter { flex: none; width: 52px; padding: 16px 10px 16px 0; box-sizing: border-box; text-align: right; font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--muted); white-space: pre; overflow: hidden; user-select: none; border-right: 1px solid var(--edge); }
+.g-gc-code { all: unset; flex: 1; min-width: 0; box-sizing: border-box; padding: 16px 18px; font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--text); white-space: pre; overflow: auto; resize: none; caret-color: var(--acc); scrollbar-width: thin; }
+.bsg-anim .g-gc-editor.is-flash { animation: g-gc-flash .8s ease; }
+@keyframes g-gc-flash { 0% { box-shadow: 0 0 0 0 var(--acc) } 40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 45%, transparent), 0 0 40px -4px var(--acc) } 100% { box-shadow: 0 0 0 0 transparent } }
+.g-gc-foot.is-warn { color: var(--warn); }
+.g-gc-hist { display: flex; flex-direction: column; gap: 4px; }
+.g-gc-hrow { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; border-radius: 12px; }
+.g-gc-hrow > i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--muted); }
+.g-gc-hrow:first-child > i { background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+.g-gc-hrow .g-grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-gc-hrow b { font-size: 13px; font-weight: 600; }
+.bsg-anim .g-gc-hrow { animation: g-slide-r .4s ease both; }
+.g-gc-right > .g-spacer { flex: 1 1 auto; }
+.g-gc-agree { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--ok) 7%, transparent); }
+.g-gc-agree .g-cp-row svg { color: var(--ok); }
+.g-gc-agree.is-send { background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.g-gc-agree.is-send .g-cp-row svg { color: var(--acc); }
+.g-gc-key { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsg-anim #ws-gcode:not([hidden]) .g-gc > * { animation: g-view .5s ease both; }
+.bsg-anim #ws-gcode:not([hidden]) .g-gc > :nth-child(2) { animation-delay: .06s; }
+.bsg-anim #ws-gcode:not([hidden]) .g-gc > :nth-child(3) { animation-delay: .12s; }
+@media (max-width: 1250px) { .g-gc { grid-template-columns: minmax(290px, 0.7fr) minmax(0, 2fr); } .g-gc-right { grid-column: 1 / -1; } }

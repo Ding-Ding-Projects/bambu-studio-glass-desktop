@@ -28,6 +28,10 @@ const WANTED = {
   ],
 };
 
+// The printer's own G-code fields, for the Machine G-code page. Asked for with set: 'gcode'.
+const GCODE = ['machine_start_gcode', 'machine_end_gcode', 'before_layer_change_gcode', 'layer_change_gcode', 'change_filament_gcode',
+  'machine_pause_gcode', 'time_lapse_gcode', 'template_custom_gcode'];
+
 const plainName = (v) => typeof v === 'string' && v.length > 0 && v.length <= 200 && !/[\r\n\0]/.test(v);
 const plainVendor = (v) => typeof v === 'string' && /^[A-Za-z0-9 _.-]{1,60}$/.test(v) && !v.includes('..');
 
@@ -77,13 +81,14 @@ function createProfileBook(resourcesDir) {
     return all;
   }
 
-  function settings({ vendor = 'BBL', kind, name } = {}) {
+  function settings({ vendor = 'BBL', kind, name, set } = {}) {
     if (!KINDS[kind]) return { ok: false, error: 'Ask for a printer, process or Ink preset.' };
     if (!plainVendor(vendor) || !plainName(name)) return { ok: false, error: 'That preset name cannot be read.' };
     try {
       const all = resolve(vendor, kind, name);
       const out = {};
-      for (const key of WANTED[kind]) if (all[key] !== undefined) out[key] = all[key];
+      const keys = set === 'gcode' && kind === 'printer' ? GCODE : WANTED[kind];
+      for (const key of keys) if (all[key] !== undefined) out[key] = all[key];
       return { ok: true, vendor, kind, name, settings: out };
     } catch (err) {
       return { ok: false, error: err.code === 'ENOENT' ? 'The preset files for this printer maker are not installed.' : err.message };
@@ -103,4 +108,4 @@ function registerProfileIpc({ ipcMain, slicer }) {
   });
 }
 
-module.exports = { createProfileBook, registerProfileIpc, WANTED };
+module.exports = { createProfileBook, registerProfileIpc, WANTED, GCODE };

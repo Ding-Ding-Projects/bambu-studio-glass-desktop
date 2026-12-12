@@ -16,7 +16,7 @@ On the Workspace page, the G-code editors read the real printer presets of the A
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. A Machine G-code page (tab menu or command) lists the printer preset's G-code fields with line counts and search. An empty field offers starting points built only from the presets: the printer default (the same lines Reset to defaults writes), the same field from another printer, a pause at a layer template for per layer fields, and a plain comment. It has Undo (Ctrl+Z), Reset to defaults, Clear editor and a local history. Edits are kept per printer on this computer and go with every slice on that printer. A field longer than 2000 characters cannot go with a slice yet, and the page says so; other editors (notes, JSON) do not have starting points yet.
 
 ## Settings
 
