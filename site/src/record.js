@@ -13,11 +13,11 @@
   const NOTICE_CAP = 500;
   const VALUE_CAP = 65536; // characters kept per value; a larger value is noted, not kept
   // What history follows, and what each one is called.
-  const AREAS = { 'bsg-site-settings': 'Look', 'bsg-site-prefs': 'Language and modes', 'bsg-school': 'School mode', 'bsg-words': 'Your own words', 'bsg-notices': 'Notifications' };
+  const AREAS = { 'bsg-site-settings': 'Look', 'bsg-site-prefs': 'Language and modes', 'bsg-school': 'School mode', 'bsg-words': 'Your own words', 'bsg-notices': 'Notifications', 'bsg-looks': 'Restyled parts', 'bsg-folds': 'Folded panels', 'bsg-logo': 'Logo' };
   const FIELDS = {
     theme: 'Theme', accent: 'Accent colour', motion: 'Motion', glass: 'Glass', text: 'Text size', lang: 'Language', funEn: 'Playful level, English', funYue: 'Playful level, Cantonese',
     emoji: 'Emoji in messages', narr: 'Narrator', rules: 'Schedule rules', focus: 'Focus modes', dim: 'Dim sum surprise', mess: 'Clean-up reminder', on: 'School mode', name: 'School mode name',
-    lock: 'PIN or password', entries: 'Words', schemaVersion: 'Words file version',
+    lock: 'PIN or password', entries: 'Words', schemaVersion: 'Words file version', own: 'Your own accent colour', parts: 'Parts', kind: 'Logo', img: 'Logo picture',
   };
   const S = Storage.prototype;
   const set0 = S.setItem; const rem0 = S.removeItem; const get0 = S.getItem;

@@ -1,0 +1,871 @@
+// Controls on every page: a right-click menu for every part of the page, restyling any part, folding
+// panels and filter rows, locks on any part, an info button for every settings control, the logo
+// choice, an accent colour of your own and the colour picker with its translator.
+// Everything is kept in this browser only. Nothing here is sent anywhere.
+// SPDX-License-Identifier: AGPL-3.0-only
+(() => {
+  'use strict';
+  const B = window.BSG;
+  const C = window.BSG_CTRL_CORE;
+  if (!B || !C) return;
+  const { $, $$, icon, esc, toast, moving, confirmKeys } = B;
+  const root = document.documentElement;
+  const KEY = { looks: 'bsg-looks', folds: 'bsg-folds', locks: 'bsg-locks', logo: 'bsg-logo' };
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast('This browser would not keep that change. Its storage for this website may be full or blocked.', { kind: 'warn' }); return false; } };
+
+  // ---------------------------------------------------------------- where a part is
+  const PAGE = (() => {
+    const depth = ((root.dataset.root || '').match(/\.\.\//g) || []).length;
+    const segs = location.pathname.split('/');
+    let p = segs.slice(-(depth + 1)).join('/');
+    if (!p || p.endsWith('/')) p += 'index.html';
+    p = p.toLowerCase();
+    return /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*\.html$/.test(p) ? p : 'index.html';
+  })();
+  const OFF = '.ctxmenu,.toasts,.lockcover,.infopop,dialog,.skip,.aurora';
+  function selOf(el) {
+    const steps = [];
+    for (let n = el; n && n !== root && n.nodeType === 1; n = n.parentElement) {
+      if (n.id && /^[A-Za-z][\w-]{0,60}$/.test(n.id) && !/^res-\d/.test(n.id)) { steps.unshift('#' + n.id); return steps.join('>'); }
+      const tag = n.tagName.toLowerCase();
+      if (!/^[a-z][a-z0-9]{0,15}$/.test(tag)) return '';
+      let i = 1; for (let s = n.previousElementSibling; s; s = s.previousElementSibling) if (s.tagName === n.tagName) i++;
+      steps.unshift(`${tag}:nth-of-type(${i})`);
+    }
+    return steps.join('>');
+  }
+  const keyOf = (el) => { const s = selOf(el); return s && C.SEL.test(s) ? `${PAGE}|${s}` : ''; };
+  const elOf = (key) => { const [p, s] = key.split('|'); if (p !== PAGE) return null; try { return document.querySelector(s); } catch { return null; } };
+  const WORD = { a: 'Link', button: 'Button', img: 'Picture', input: 'Field', textarea: 'Text box', select: 'List', h1: 'Heading', h2: 'Heading', h3: 'Heading', p: 'Text', li: 'List item', nav: 'Menu', section: 'Panel', figure: 'Picture', table: 'Table', ul: 'List', ol: 'List', header: 'Heading row', footer: 'Footer', main: 'The page', label: 'Field' };
+  function nameOf(el) {
+    const kind = el.classList.contains('card') ? 'Panel' : el.classList.contains('chip') ? 'Tag' : el.classList.contains('srow') ? 'Setting' : WORD[el.tagName.toLowerCase()] || 'Part';
+    const own = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('alt') || $('h1,h2,h3,strong', el)?.textContent || el.textContent || '';
+    const words = own.replace(/\s+/g, ' ').trim();
+    return C.cleanName(words ? `${kind}: ${words.length > 48 ? words.slice(0, 47) + '…' : words}` : kind);
+  }
+  // The part a right-click or a key means: the nearest whole thing, never an icon's inner drawing.
+  const PART = 'a,button,input,select,textarea,label,img,figure,table,.chip,.srow,.orow,.card,.tile,h1,h2,h3,p,li,section,nav,header,footer,main';
+  function partOf(t) {
+    let el = t && t.nodeType === 1 ? t : t?.parentElement;
+    if (!el || el.closest(OFF)) return null;
+    if (el.closest('svg')) el = el.closest('svg').parentElement;
+    return el.closest(PART) || (el === document.body || el === root ? null : el);
+  }
+  const panelOf = (el) => el?.closest('.card,section,.tally,.pv') || null;
+
+  // ---------------------------------------------------------------- looks
+  let looks = C.cleanLooks(read(KEY.looks));
+  const styleEl = document.createElement('style');
+  styleEl.id = 'bsg-looks';
+  document.head.append(styleEl);
+  const paintLooks = () => {
+    styleEl.textContent = Object.entries(looks.parts).filter(([k]) => k.startsWith(PAGE + '|')).map(([k, v]) => C.cssFor(k.slice(PAGE.length + 1), v.look)).join('\n');
+  };
+  const saveLooks = () => write(KEY.looks, looks);
+  paintLooks();
+
+  // ---------------------------------------------------------------- folds
+  let folds = C.cleanFolds(read(KEY.folds));
+  const saveFolds = () => write(KEY.folds, folds);
+  function setFold(el, on, name) {
+    const key = keyOf(el);
+    if (!key) return;
+    const bar = $(':scope > .foldbar', el);
+    const outside = $(`[data-fold-for="${CSS.escape(key)}"]`);
+    if (on) {
+      if (!bar && !outside) {
+        const b = document.createElement('div');
+        b.className = 'foldbar';
+        b.innerHTML = `${icon('min', 's')}<strong></strong><span class="grow"></span><button type="button" class="btn tone" data-unfold>${icon('max', 's')}<span>Unfold</span></button>`;
+        $('strong', b).textContent = (name || nameOf(el)).replace(/^[^:]+: /, '');
+        $('[data-unfold]', b).addEventListener('click', () => { setFold(el, false); $(`[data-fold-for="${CSS.escape(key)}"]`)?.focus(); });
+        el.prepend(b);
+      }
+      el.dataset.folded = '1';
+      folds.parts[key] = { name: C.cleanName(name || nameOf(el)) };
+    } else {
+      bar?.remove();
+      delete el.dataset.folded;
+      if (moving()) { el.classList.remove('unfolding'); void el.offsetWidth; el.classList.add('unfolding'); }
+      delete folds.parts[key];
+    }
+    for (const fb of $$(`[data-fold-for="${CSS.escape(key)}"]`)) { fb.setAttribute('aria-expanded', String(!on)); $('span', fb).textContent = on ? fb.dataset.label.replace(/^Fold/, 'Show') : fb.dataset.label; fb.innerHTML = fb.innerHTML.replace(/<svg[\s\S]*?<\/svg>/, icon(on ? 'max' : 'min', 's')); }
+    saveFolds();
+  }
+  // Filter rows in a page head and the summary panels get a visible fold button.
+  function foldButton(target, host, label) {
+    const key = keyOf(target);
+    if (!key || $(`[data-fold-for="${CSS.escape(key)}"]`, host)) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn text foldbtn';
+    b.dataset.foldFor = key; b.dataset.label = label;
+    b.setAttribute('aria-expanded', 'true');
+    b.innerHTML = `${icon('min', 's')}<span>${esc(label)}</span>`;
+    const noun = label.replace(/^Fold the /, '');
+    b.addEventListener('click', () => setFold(target, target.dataset.folded !== '1', `Part: ${noun.charAt(0).toUpperCase()}${noun.slice(1)}`));
+    host.append(b);
+  }
+  for (const tools of $$('main .head > .tools')) if ($('.search,.combo', tools)) foldButton(tools, tools.parentElement, 'Fold the filters');
+  for (const g of $$('main [role=group][aria-label^="Show which"]')) foldButton(g, g.parentElement.querySelector('h2')?.parentElement || g.parentElement, 'Fold the chips');
+  for (const t of $$('main .tally')) foldButton(t, t, 'Fold the numbers');
+  for (const [k, v] of Object.entries(folds.parts)) { const el = elOf(k); if (el) setFold(el, true, v.name); }
+
+  // ---------------------------------------------------------------- the menu
+  let menu = null;
+  let lastPart = null;
+  const closeMenu = (back = true) => {
+    if (!menu) return;
+    const m = menu; menu = null;
+    m.classList.add('out');
+    setTimeout(() => m.remove(), moving() ? 180 : 0);
+    if (back && lastPart && lastPart.focus && document.contains(lastPart)) lastPart.focus({ preventScroll: true });
+  };
+  const kbd = (id) => { const k = C.keysOf(id); return k ? `<kbd>${esc(k)}</kbd>` : ''; };
+  function itemsFor(el) {
+    const link = el.closest('a[href]');
+    const panel = panelOf(el);
+    const key = keyOf(el);
+    const has = key && looks.parts[key];
+    const lockKey = lockTargetKey(el);
+    const L = [];
+    const sel = String(getSelection?.() || '').trim();
+    L.push({ id: 'copy', ic: 'copy', label: sel ? 'Copy the selected text' : 'Copy its text', run: () => copyText(sel || (el.value ?? el.innerText ?? el.textContent)) });
+    if (link) {
+      L.push({ ic: 'link', label: 'Copy the link address', run: () => copyText(link.href) });
+      L.push({ ic: 'newtab', label: 'Open it in a new tab', run: () => window.open(link.href, '_blank', 'noopener') });
+    }
+    L.push({ ic: 'sound', label: 'Read this part aloud', run: () => readAloud(el) });
+    L.push('-');
+    if (key) L.push({ id: 'restyle', ic: 'palette', label: 'Restyle this…', run: () => editLook(el) });
+    if (has) L.push({ ic: 'reset', label: 'Put its look back', run: () => { delete looks.parts[key]; saveLooks(); paintLooks(); toast('Its look is back to how the website draws it'); } });
+    if (panel && keyOf(panel)) L.push({ id: 'fold', ic: panel.dataset.folded ? 'max' : 'min', label: panel.dataset.folded ? 'Unfold this panel' : 'Fold this panel', run: () => setFold(panel, !panel.dataset.folded) });
+    if (lockKey && locks.parts[lockKey]) {
+      if (opened.has(lockKey)) { L.push({ ic: 'lock', label: 'Lock it again', run: () => { opened.delete(lockKey); paintLocks(); } }); L.push({ ic: 'trash', label: 'Remove the lock…', danger: true, run: () => removeLock(lockKey) }); }
+    } else if (lockKey) L.push({ id: 'lock', ic: 'lock', label: 'Lock this…', run: () => newLock(el) });
+    L.push({ id: 'info', ic: 'info', label: 'What is this?', run: () => explain(el) });
+    L.push('-');
+    L.push({ id: 'search', ic: 'search', label: 'Search this website', run: () => $('[data-open-palette]')?.click() });
+    const dark = root.dataset.theme !== 'light';
+    L.push({ ic: dark ? 'sun' : 'moon', label: dark ? 'Light theme' : 'Dark theme', run: () => { B.set({ theme: dark ? 'light' : 'dark' }); toast(dark ? 'Light theme on. Settings keeps the choice.' : 'Dark theme on. Settings keeps the choice.'); } });
+    return L;
+  }
+  function openMenu(el, x, y) {
+    closeMenu(false);
+    lastPart = el;
+    const m = document.createElement('div');
+    m.className = 'ctxmenu';
+    m.setAttribute('role', 'menu');
+    m.setAttribute('aria-label', `Menu for ${nameOf(el)}`);
+    const items = itemsFor(el);
+    m.innerHTML = `<div class="cm-head">${icon('target', 's')}<span></span></div>
+      <div class="search cm-filter" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter this menu</span><input type="search" placeholder="Filter this menu" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Filter with a pattern (regular expression)" title="Filter with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>` + items.map((it, n) => (it === '-' ? '<i class="cm-sep" role="separator"></i>'
+      : `<button type="button" role="menuitem" class="${it.danger ? 'danger' : ''}" data-i="${n}" style="--n:${n}">${icon(it.ic, 's')}<span>${esc(it.label)}</span>${it.id ? kbd(it.id) : ''}</button>`)).join('') +
+      '<p class="cm-none" hidden>Nothing matches this filter.</p><p class="cap cm-count" aria-live="polite"></p><p class="cap cm-foot">Shift and right-click opens this browser\'s own menu. Text fields keep it for cut and paste.</p>';
+    $('.cm-head span', m).textContent = nameOf(el);
+    document.body.append(m);
+    const total = items.filter((it) => it !== '-').length;
+    const filt = B.wireSearch($('.cm-filter', m), (st) => {
+      let n = 0;
+      for (const b of $$('[role=menuitem]', m)) { const ok = st.test(b.textContent); b.hidden = !ok; if (ok) n++; }
+      for (const sep of $$('.cm-sep', m)) sep.hidden = Boolean(st.q);
+      $('.cm-none', m).hidden = n > 0;
+      $('.cm-count', m).textContent = st.q ? `${n} of ${total} actions match` : `${total} actions`;
+    });
+    filt.fire();
+    if (innerWidth < 560) m.classList.add('sheet');
+    else {
+      // offsetWidth is the size before the opening animation scales it.
+      const left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8));
+      const top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8));
+      m.style.left = `${left}px`; m.style.top = `${top}px`;
+      m.style.transformOrigin = `${x - left}px ${y - top}px`;
+    }
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-i]'); if (!b) return;
+      const it = items[Number(b.dataset.i)];
+      closeMenu(false);
+      it.run();
+    });
+    m.addEventListener('keydown', (e) => {
+      const btns = $$('[role=menuitem]', m).filter((b) => !b.hidden); const at = btns.indexOf(document.activeElement);
+      const inField = e.target === filt.input;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); return; }
+      if (inField) {
+        if (e.key === 'ArrowDown' && btns.length) { e.preventDefault(); btns[0].focus(); }
+        else if (e.key === 'Enter' && btns.length) { e.preventDefault(); btns[0].click(); }
+        return;
+      }
+      if (!btns.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); btns[(at + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length].focus(); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); btns[e.key === 'Home' ? 0 : btns.length - 1].focus(); }
+      else if (e.key === 'Tab' && at >= 0) { e.preventDefault(); closeMenu(); }
+      // Typing a letter on an item goes into the filter, so the menu can be narrowed from the keyboard too.
+      else if (at >= 0 && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.altKey && !e.metaKey) filt.input.focus();
+    });
+    menu = m;
+    $('[role=menuitem]', m)?.focus({ preventScroll: true });
+    if (moving()) highlight(el);
+  }
+  const editable = (t) => t && t.closest && t.closest('input:not([type=button]):not([type=range]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=""],[contenteditable=true]');
+  let pressTimer = 0; let pressAt = null; let justPressed = 0;
+  document.addEventListener('contextmenu', (e) => {
+    if (e.shiftKey || editable(e.target) || e.target.closest?.(OFF)) return;
+    if (Date.now() - justPressed < 900) { e.preventDefault(); return; }
+    const el = partOf(e.target);
+    if (!el) return;
+    e.preventDefault();
+    openMenu(el, e.clientX, e.clientY);
+  });
+  // A long press opens the same menu on a touch screen.
+  document.addEventListener('pointerdown', (e) => {
+    if (menu && !menu.contains(e.target)) closeMenu(false);
+    if (e.pointerType === 'mouse' || editable(e.target)) return;
+    clearTimeout(pressTimer);
+    pressAt = { x: e.clientX, y: e.clientY, t: e.target };
+    pressTimer = setTimeout(() => { const el = partOf(pressAt.t); if (!el) return; justPressed = Date.now(); navigator.vibrate?.(12); openMenu(el, pressAt.x, pressAt.y); }, 560);
+  }, { passive: true });
+  const unpress = () => clearTimeout(pressTimer);
+  document.addEventListener('pointerup', unpress, { passive: true });
+  document.addEventListener('pointercancel', unpress, { passive: true });
+  document.addEventListener('pointermove', (e) => { if (pressAt && Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) > 10) unpress(); }, { passive: true });
+  document.addEventListener('click', (e) => { if (Date.now() - justPressed < 700 && !e.target.closest('.ctxmenu')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener('scroll', () => closeMenu(false), { passive: true });
+  addEventListener('resize', () => closeMenu(false));
+  let hovered = null;
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') hovered = e.target; }, { passive: true });
+  // The keys from the same list the menu shows.
+  document.addEventListener('keydown', (e) => {
+    const focus = document.activeElement && document.activeElement !== document.body ? document.activeElement : hovered;
+    if (menu || e.defaultPrevented) return;
+    if (C.matches(e, 'menu') && !editable(e.target)) {
+      const el = partOf(focus); if (!el) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      openMenu(el, r.left + Math.min(24, r.width / 2), r.bottom - Math.min(8, r.height / 2));
+      return;
+    }
+    const act = ['copy', 'restyle', 'fold', 'lock', 'info'].find((id) => C.matches(e, id));
+    if (!act) return;
+    const el = partOf(focus); if (!el) return;
+    e.preventDefault();
+    lastPart = el;
+    if (act === 'copy') copyText(el.value ?? el.innerText ?? el.textContent);
+    if (act === 'restyle') editLook(el);
+    if (act === 'fold') { const p = panelOf(el); if (p) setFold(p, !p.dataset.folded); else toast('This part is not inside a panel that folds.', { kind: 'info' }); }
+    if (act === 'lock') { const k = lockTargetKey(el); if (k && locks.parts[k]) toast('This part already has a lock.', { kind: 'info' }); else if (k) newLock(el); }
+    if (act === 'info') explain(el);
+  });
+  function readAloud(el) {
+    const text = String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text) { toast('There is no text here to read.', { kind: 'info' }); return; }
+    const sp = window.speechSynthesis;
+    if (!sp || !window.SpeechSynthesisUtterance) { toast('This browser has no speech voices, so it cannot read aloud here.', { kind: 'warn' }); return; }
+    sp.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 4000));
+    u.lang = root.lang || 'en';
+    sp.speak(u);
+    toast('Reading it aloud. Press Escape to stop.', { kind: 'info' });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.speechSynthesis?.speaking) window.speechSynthesis.cancel(); });
+  async function copyText(t) {
+    const text = String(t || '').replace(/\s+\n/g, '\n').trim();
+    if (!text) { toast('There is no text here to copy.', { kind: 'info' }); return; }
+    try { await navigator.clipboard.writeText(text); toast(text.length > 60 ? `Copied ${text.length} characters` : `Copied: ${text}`); }
+    catch { toast('Copying is blocked here. Select the text and copy it by hand.', { kind: 'warn' }); }
+  }
+  function highlight(el) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const h = document.createElement('i');
+    h.className = 'cm-ping';
+    Object.assign(h.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
+    document.body.append(h);
+    setTimeout(() => h.remove(), 900);
+  }
+
+  // ---------------------------------------------------------------- colour picker
+  // A continuous field for saturation and brightness, a hue strip, a see-through strip and the numbers.
+  const HUES = [['Green', 140], ['Teal', 178], ['Blue', 220], ['Violet', 268], ['Pink', 320], ['Red', 8], ['Orange', 32], ['Yellow', 54]];
+  function picker(host, start, onInput) {
+    const c0 = C.parse(start) || C.parse('#1fa84f');
+    let hsv = C.rgbToHsv(c0); let a = c0.a;
+    host.classList.add('cpick');
+    host.innerHTML = `<div class="cp-sv" tabindex="0" role="slider" aria-label="Saturation and brightness: arrow keys move, Shift moves further" aria-valuemin="0" aria-valuemax="100"><i class="cp-dot"></i></div>
+      <div class="cp-strips"><label class="cp-strip"><span class="vh">Hue</span><input type="range" class="cp-hue" min="0" max="359" step="1" aria-label="Hue"></label>
+      <label class="cp-strip"><span class="vh">See-through</span><input type="range" class="cp-alpha" min="0" max="100" step="1" aria-label="How solid: 100 is fully solid"></label></div>
+      <div class="cp-nums"><label class="tf">${icon('tag', 's')}<span>Hex</span><input type="text" class="cp-hex" maxlength="9" spellcheck="false" autocomplete="off"></label>
+      ${['r', 'g', 'b'].map((k) => `<label class="tf cp-n"><span>${k.toUpperCase()}</span><input type="number" min="0" max="255" data-ch="${k}"></label>`).join('')}
+      <label class="tf cp-n"><span>A</span><input type="number" min="0" max="100" data-ch="a"></label></div>
+      <div class="cp-hues" role="group" aria-label="Quick hues">${HUES.map(([n, h]) => `<button type="button" data-hue="${h}" aria-label="${n}" aria-pressed="false" title="${n}" style="--h:${h}">${icon('check', 's')}</button>`).join('')}</div>
+      <div class="cp-more"><div class="cp-fmts">${['hsl', 'oklch', 'hwb', 'alpha'].map((k) => `<div class="cp-fmt"><kbd>${k === 'alpha' ? 'Alpha' : k.toUpperCase()}</kbd><code data-fmt="${k}"></code></div>`).join('')}</div><span class="chip cp-con" data-con></span></div>`;
+    const sv = $('.cp-sv', host); const dot = $('.cp-dot', host); const hue = $('.cp-hue', host); const al = $('.cp-alpha', host); const hx = $('.cp-hex', host);
+    const rgb = () => ({ ...C.hsvToRgb(hsv.h, hsv.s, hsv.v), a });
+    const paint = (from) => {
+      const c = rgb(); const hexv = C.hex(c);
+      host.style.setProperty('--cp-h', String(hsv.h)); host.style.setProperty('--cp-c', C.hex({ ...c, a: 1 }));
+      dot.style.left = `${hsv.s * 100}%`; dot.style.top = `${(1 - hsv.v) * 100}%`;
+      sv.setAttribute('aria-valuenow', String(Math.round(hsv.s * 100)));
+      sv.setAttribute('aria-valuetext', `Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`);
+      if (from !== 'hue') hue.value = String(Math.round(hsv.h));
+      if (from !== 'alpha') al.value = String(Math.round(a * 100));
+      if (from !== 'hex') hx.value = hexv;
+      for (const f of $$('[data-fmt]', host)) f.textContent = f.dataset.fmt === 'alpha' ? `${Math.round(a * 100)}%` : C.format(c, f.dataset.fmt).replace(/^[a-z]+\(|\)$/g, '');
+      for (const hb of $$('[data-hue]', host)) { const d = Math.abs(((hsv.h - Number(hb.dataset.hue) + 540) % 360) - 180); hb.setAttribute('aria-pressed', String(hsv.s > 0.2 && d < 8)); }
+      const con = $('[data-con]', host); const ratio = C.contrast({ ...c, a: 1 }, C.parse(root.dataset.theme === 'light' ? '#eef1f7' : '#090b11'));
+      con.textContent = `Contrast ${ratio.toFixed(1)} to 1 on this theme`; con.className = `chip cp-con ${ratio >= 4.5 ? 'ok' : ratio >= 3 ? 'warn' : 'bad'}`;
+      for (const i of $$('[data-ch]', host)) if (i !== document.activeElement || from === 'set') i.value = i.dataset.ch === 'a' ? Math.round(a * 100) : Math.round(c[i.dataset.ch] * 255);
+      if (from !== 'set') onInput(hexv, c);
+    };
+    const fromRgb = (c) => { const n = C.rgbToHsv(c); hsv = { h: n.s ? n.h : hsv.h, s: n.s, v: n.v }; a = c.a ?? a; };
+    const at = (e) => { const r = sv.getBoundingClientRect(); hsv.s = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); hsv.v = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); paint('sv'); };
+    sv.addEventListener('pointerdown', (e) => { sv.setPointerCapture(e.pointerId); sv.classList.add('drag'); at(e); });
+    sv.addEventListener('pointermove', (e) => { if (sv.hasPointerCapture(e.pointerId)) at(e); });
+    sv.addEventListener('pointerup', () => sv.classList.remove('drag'));
+    sv.addEventListener('keydown', (e) => {
+      const d = e.shiftKey ? 0.1 : 0.01;
+      const m = { ArrowLeft: ['s', -d], ArrowRight: ['s', d], ArrowUp: ['v', d], ArrowDown: ['v', -d] }[e.key];
+      if (!m) return;
+      e.preventDefault(); hsv[m[0]] = Math.min(1, Math.max(0, hsv[m[0]] + m[1])); paint('sv');
+    });
+    hue.addEventListener('input', () => { hsv.h = Number(hue.value); paint('hue'); });
+    for (const hb of $$('[data-hue]', host)) hb.addEventListener('click', () => { hsv.h = Number(hb.dataset.hue); if (hsv.s < 0.3) hsv.s = 0.7; if (hsv.v < 0.6) hsv.v = 0.85; paint('quick'); });
+    al.addEventListener('input', () => { a = Number(al.value) / 100; paint('alpha'); });
+    hx.addEventListener('input', () => { const c = C.parse(hx.value); hx.setAttribute('aria-invalid', String(!c)); if (c) { fromRgb(c); paint('hex'); } });
+    for (const i of $$('[data-ch]', host)) i.addEventListener('input', () => {
+      const c = rgb(); const v = Number(i.value); if (!Number.isFinite(v)) return;
+      if (i.dataset.ch === 'a') a = Math.min(1, Math.max(0, v / 100)); else c[i.dataset.ch] = Math.min(1, Math.max(0, v / 255));
+      if (i.dataset.ch !== 'a') fromRgb({ ...c, a });
+      paint('num');
+    });
+    paint('set');
+    return { set: (text) => { const c = C.parse(text); if (c) { fromRgb(c); paint('set'); } }, value: () => C.hex(rgb()) };
+  }
+
+  // ---------------------------------------------------------------- appearance editor
+  function editLook(el) {
+    const key = keyOf(el);
+    if (!key) { toast('This part cannot be restyled: it has no fixed place on the page.', { kind: 'info' }); return; }
+    const name = nameOf(el);
+    const before = looks.parts[key] ? { ...looks.parts[key].look } : {};
+    let look = { ...before };
+    const undo = [];
+    const d = document.createElement('dialog');
+    d.className = 'aedialog';
+    d.setAttribute('aria-label', `Restyle ${name}`);
+    const colourRow = (k) => `<div class="ae-row" data-k="${k}"><span class="ae-l">${esc(C.LOOK[k].label)}</span><button type="button" class="ae-sw" data-swatch="${k}" aria-expanded="false" aria-label="Choose the ${esc(C.LOOK[k].label.toLowerCase())}">${icon('picker', 's')}<i></i><span></span></button><button type="button" class="ibtn" data-clear="${k}" aria-label="Clear the ${esc(C.LOOK[k].label.toLowerCase())}" title="Clear">${icon('x', 's')}</button><div class="ae-pick" data-pick="${k}" hidden></div></div>`;
+    const numRow = (k) => { const s = C.LOOK[k]; return `<div class="ae-row" data-k="${k}"><span class="ae-l">${esc(s.label)}</span><input type="range" min="${s.min}" max="${s.max}" step="1" data-num="${k}" aria-label="${esc(s.label)}"><b class="funv" data-out="${k}"></b><button type="button" class="ibtn" data-clear="${k}" aria-label="Clear the ${esc(s.label.toLowerCase())}" title="Clear">${icon('x', 's')}</button></div>`; };
+    const words = { 400: 'Regular', 600: 'Bold', 800: 'Heavy', none: 'None', soft: 'Soft', glow: 'Glow', still: 'Still', gentle: 'Gentle', dramatic: 'Dramatic' };
+    const icons = { 400: 'text', 600: 'text', 800: 'text', none: 'off', soft: 'blur', glow: 'spark', still: 'pause', gentle: 'motion', dramatic: 'bolt' };
+    const pickRow = (k) => `<div class="ae-row" data-k="${k}"><span class="ae-l">${esc(C.LOOK[k].label)}</span><div class="seg" role="group" aria-label="${esc(C.LOOK[k].label)}" data-pickset="${k}"><button type="button" data-value="" aria-pressed="true">${icon('reset', 's')}<span>As drawn</span></button>${C.LOOK[k].values.map((v) => `<button type="button" data-value="${v}" aria-pressed="false">${icon(icons[v], 's')}<span>${words[v]}</span></button>`).join('')}</div></div>`;
+    d.innerHTML = `<div class="dhead"><strong>${icon('palette', 's')}<span></span></strong><button type="button" class="ibtn" data-x aria-label="Close" title="Close">${icon('x')}</button></div>
+      <p class="cap">Changes show at once on the page and are kept in this browser. Only this part changes; Settings changes the whole website.</p>
+      <div class="ae-body">${['color', 'fill', 'edge'].map(colourRow).join('')}${['radius', 'size', 'opacity'].map(numRow).join('')}${['weight', 'shadow', 'motion'].map(pickRow).join('')}</div>
+      <div class="row ae-foot"><button type="button" class="btn text" data-undo disabled>${icon('undo', 's')}<span>Undo</span></button><button type="button" class="btn text" data-reset>${icon('reset', 's')}<span>Put its look back</span></button><button type="button" class="btn text" data-copystyle>${icon('copy', 's')}<span>Copy style</span></button><span class="grow"></span><button type="button" class="btn fill" data-done>${icon('check', 's')}<span>Done</span></button></div>`;
+    $('.dhead span', d).textContent = `Restyle: ${name.replace(/^[^:]+: /, '')}`;
+    document.body.append(d);
+    const pickers = {};
+    const commit = (push = true) => {
+      if (push) { undo.push(JSON.stringify(looks.parts[key]?.look || {})); $('[data-undo]', d).disabled = false; }
+      const L = C.cleanLook(look);
+      if (L) looks.parts[key] = { name, look: L }; else delete looks.parts[key];
+      paintLooks();
+      sync();
+    };
+    let saveT = 0;
+    const later = () => { clearTimeout(saveT); saveT = setTimeout(saveLooks, 400); };
+    function sync() {
+      for (const k of ['color', 'fill', 'edge']) { const sw = $(`[data-swatch="${k}"]`, d); $('i', sw).style.background = look[k] || 'transparent'; $('span', sw).textContent = look[k] || 'As drawn'; sw.classList.toggle('empty', !look[k]); }
+      for (const k of ['radius', 'size', 'opacity']) {
+        const s = C.LOOK[k]; const v = look[k];
+        const cur = v ?? (k === 'size' || k === 'opacity' ? 100 : Math.round(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0));
+        $(`[data-num="${k}"]`, d).value = String(Math.min(s.max, Math.max(s.min, cur)));
+        $(`[data-out="${k}"]`, d).textContent = v === undefined ? 'As drawn' : `${v}${s.unit}`;
+      }
+      for (const k of ['weight', 'shadow', 'motion']) for (const b of $$(`[data-pickset="${k}"] button`, d)) b.setAttribute('aria-pressed', String(b.dataset.value === (look[k] || '')));
+    }
+    let snap = '';
+    d.addEventListener('pointerdown', () => { snap = JSON.stringify(look); });
+    d.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-swatch]');
+      if (sw) {
+        const k = sw.dataset.swatch; const box = $(`[data-pick="${k}"]`, d);
+        const open = box.hidden;
+        for (const p of $$('[data-pick]', d)) { p.hidden = true; } for (const s of $$('[data-swatch]', d)) s.setAttribute('aria-expanded', 'false');
+        if (open) {
+          box.hidden = false; sw.setAttribute('aria-expanded', 'true');
+          const startC = look[k] || getComputedStyle(el)[k === 'color' ? 'color' : k === 'fill' ? 'backgroundColor' : 'borderTopColor'];
+          let first = true;
+          const sc = C.parse(startC);
+          const accNow = getComputedStyle(root).getPropertyValue('--acc').trim() || '#1fa84f';
+          pickers[k] = picker(box, sc && sc.a > 0.9 ? startC : accNow, (hexv) => { if (first) { first = false; undo.push(JSON.stringify(look)); $('[data-undo]', d).disabled = false; } look[k] = hexv; commit(false); later(); });
+          $('.cp-sv', box).focus();
+        }
+        return;
+      }
+      const cl = e.target.closest('[data-clear]');
+      if (cl) { undo.push(JSON.stringify(look)); delete look[cl.dataset.clear]; commit(false); $('[data-undo]', d).disabled = false; saveLooks(); return; }
+      const pb = e.target.closest('[data-pickset] button');
+      if (pb) { undo.push(JSON.stringify(look)); const k = pb.closest('[data-pickset]').dataset.pickset; if (pb.dataset.value) look[k] = pb.dataset.value; else delete look[k]; commit(false); $('[data-undo]', d).disabled = false; saveLooks(); return; }
+      if (e.target.closest('[data-undo]')) { const prev = undo.pop(); if (prev !== undefined) { look = JSON.parse(prev); commit(false); saveLooks(); for (const [k, p] of Object.entries(pickers)) if (look[k]) p.set(look[k]); } $('[data-undo]', d).disabled = !undo.length; return; }
+      if (e.target.closest('[data-reset]')) { undo.push(JSON.stringify(look)); look = {}; commit(false); saveLooks(); $('[data-undo]', d).disabled = false; toast('Its look is back to how the website draws it'); return; }
+      if (e.target.closest('[data-copystyle]')) { const css = C.cssFor(key.slice(key.indexOf('|') + 1), look); if (css) copyText(css); else toast('This part has no style of its own to copy yet.', { kind: 'info' }); return; }
+      if (e.target.closest('[data-done],[data-x]')) finish();
+    });
+    for (const r of $$('[data-num]', d)) {
+      r.addEventListener('pointerdown', () => { undo.push(JSON.stringify(look)); $('[data-undo]', d).disabled = false; });
+      r.addEventListener('keydown', () => { if (snap !== 'k') { snap = 'k'; undo.push(JSON.stringify(look)); $('[data-undo]', d).disabled = false; } });
+      r.addEventListener('input', () => { look[r.dataset.num] = Number(r.value); commit(false); later(); });
+    }
+    const finish = () => { clearTimeout(saveT); saveLooks(); d.close(); d.remove(); if (el.focus) el.focus({ preventScroll: true }); if (JSON.stringify(before) !== JSON.stringify(looks.parts[key]?.look || {})) toast(`Restyled ${name.replace(/^[^:]+: /, '')}. Settings lists every restyled part.`); };
+    d.addEventListener('cancel', (e) => { e.preventDefault(); finish(); });
+    sync();
+    el.scrollIntoView({ block: 'nearest', behavior: moving() ? 'smooth' : 'auto' });
+    d.showModal();
+    if (moving()) highlight(el);
+  }
+
+  // ---------------------------------------------------------------- locks
+  // A lock hides a part behind a cover until every chosen way is answered. It lives in this browser
+  // only and is never put in history or an export; it is a lock for this website, not security.
+  let locks = C.cleanLocks(read(KEY.locks));
+  const opened = new Set();
+  const wrongs = new Map();
+  const saveLocks = () => { try { localStorage.setItem(KEY.locks, JSON.stringify(locks)); return true; } catch { toast('This browser would not keep the lock. Its storage for this website may be full or blocked.', { kind: 'warn' }); return false; } };
+  function lockTargetKey(el) {
+    if (!el || el === document.body || el.closest('.top,.tabbar,.rail .brandrow')) return keyOf(el);
+    return keyOf(el);
+  }
+  const covers = new Map();
+  let raf = 0;
+  function place() {
+    raf = 0;
+    for (const [k, cv] of covers) {
+      const el = elOf(k);
+      const r = el?.getBoundingClientRect();
+      if (!el || !r || !r.width || !r.height) { cv.hidden = true; continue; }
+      cv.hidden = false;
+      Object.assign(cv.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      cv.classList.toggle('tight', r.height < 72 || r.width < 180);
+    }
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(place); };
+  function paintLocks() {
+    for (const [k, cv] of covers) if (!locks.parts[k] || opened.has(k)) { cv.remove(); covers.delete(k); const el = elOf(k); if (el) { el.removeAttribute('inert'); el.classList.remove('bsg-locked'); } }
+    for (const [k, l] of Object.entries(locks.parts)) {
+      if (opened.has(k) || covers.has(k)) continue;
+      const el = elOf(k);
+      if (!el) continue;
+      el.setAttribute('inert', '');
+      el.classList.add('bsg-locked');
+      const cv = document.createElement('div');
+      cv.className = 'lockcover';
+      cv.innerHTML = `<button type="button" class="btn fill">${icon('lock', 's')}<span>Unlock</span></button><span class="cap"></span>`;
+      $('button', cv).setAttribute('aria-label', `Unlock: ${l.name}`);
+      $('.cap', cv).textContent = l.methods.map((m) => C.KINDS[m.kind]).join(' + ');
+      $('button', cv).addEventListener('click', () => unlock(k));
+      document.body.append(cv);
+      covers.set(k, cv);
+    }
+    queue();
+  }
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  setInterval(() => { if (covers.size) queue(); }, 1000);
+  paintLocks();
+  const lockDialog = (title, body) => {
+    const d = document.createElement('dialog');
+    d.className = 'lkdialog';
+    d.setAttribute('aria-label', title);
+    d.innerHTML = `<div class="dhead"><strong>${icon('lock', 's')}<span></span></strong><button type="button" class="ibtn" data-x aria-label="Close" title="Close">${icon('x')}</button></div>${body}`;
+    $('.dhead span', d).textContent = title;
+    document.body.append(d);
+    const back = document.activeElement;
+    const close = () => { d.close(); d.remove(); back?.focus?.({ preventScroll: true }); };
+    $('[data-x]', d).addEventListener('click', close);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    d.showModal();
+    return { d, close };
+  };
+  const field = (attr, label, type = 'password', mode = '') => `<label class="tf">${icon(type === 'password' ? 'key' : 'dialpad', 's')}<span class="vh">${esc(label)}</span><input type="${type}" ${attr} ${mode ? `inputmode="${mode}"` : ''} autocomplete="${type === 'password' ? 'new-password' : 'one-time-code'}" placeholder="${esc(label)}"></label>`;
+  function newLock(el) {
+    const key = keyOf(el);
+    if (!key) { toast('This part cannot be locked: it has no fixed place on the page.', { kind: 'info' }); return; }
+    if (el === document.querySelector('main') || el.contains(document.querySelector('.top'))) { toast('Lock a panel or a part of the page, not the whole page.', { kind: 'info' }); return; }
+    const name = nameOf(el);
+    const secret = C.base32(C.randomBytes(20));
+    const { d, close } = lockDialog(`Lock: ${name.replace(/^[^:]+: /, '')}`, `
+      <p class="cap">Choose one or more. To unlock, every one you choose is asked for.</p>
+      <div class="lk-ways">${Object.entries(C.KINDS).map(([k, l]) => `<div class="lk-way" data-way="${k}"><div class="lk-top">${icon(k === 'pin' ? 'dialpad' : k === 'password' ? 'password' : 'time', 's')}<strong>${l}</strong><span class="grow"></span><button type="button" class="switch" role="switch" aria-checked="${k === 'pin'}" aria-label="${l}" data-use="${k}"><span class="thumb">${icon('check', 's')}</span></button></div>
+        <div class="lk-fields" ${k === 'pin' ? '' : 'hidden'}>${k === 'pin' ? field('data-a="pin"', 'PIN, 4 to 8 digits', 'password', 'numeric') + field('data-a2="pin"', 'The PIN again', 'password', 'numeric')
+        : k === 'password' ? field('data-a="password"', 'Password, at least 6 characters') + field('data-a2="password"', 'The password again')
+        : `<p class="cap">Add this key to an authenticator app, then type the code it shows. The key stays in this browser so the code can be checked.</p><code class="lk-secret">${secret.replace(/(.{4})/g, '$1 ').trim()}</code><div class="row"><button type="button" class="btn tone" data-copy-secret>${icon('copy', 's')}<span>Copy the key</span></button><button type="button" class="btn text" data-copy-uri>${icon('link', 's')}<span>Copy the setup address</span></button></div>${field('data-a="otp"', 'The 6-digit code it shows now', 'text', 'numeric')}`}</div></div>`).join('')}</div>
+      <p class="cap bad" role="alert" data-msg></p>
+      <p class="cap">Locks are kept in this browser and are never put in history or an export. They are not security: clearing this browser's site data removes them.</p>
+      <div class="row"><button type="button" class="btn text" data-x2>${icon('x', 's')}<span>Cancel</span></button><span class="grow"></span><button type="button" class="btn fill" data-go>${icon('lock', 's')}<span>Lock it</span></button></div>`);
+    $('[data-x2]', d).addEventListener('click', close);
+    $('[data-copy-secret]', d)?.addEventListener('click', () => copyText(secret));
+    $('[data-copy-uri]', d)?.addEventListener('click', () => copyText(C.otpAddress(secret, name.replace(/^[^:]+: /, ''))));
+    for (const s of $$('[data-use]', d)) s.addEventListener('click', () => { const on = s.getAttribute('aria-checked') !== 'true'; s.setAttribute('aria-checked', String(on)); const f = $('.lk-fields', s.closest('.lk-way')); f.hidden = !on; if (on) $('input', f)?.focus(); });
+    $('[data-a]', d)?.focus();
+    $('[data-go]', d).addEventListener('click', async () => {
+      const msg = $('[data-msg]', d); msg.textContent = '';
+      const ans = {};
+      try {
+        const used = $$('[data-use]', d).filter((s) => s.getAttribute('aria-checked') === 'true').map((s) => s.dataset.use);
+        if (!used.length) throw new Error('Choose at least one way to unlock.');
+        for (const k of used) {
+          if (k === 'otp') { const code = $('[data-a="otp"]', d).value.replace(/\s/g, ''); const ok = /^\d{6}$/.test(code) && (await C.openLock({ methods: [{ kind: 'otp', secret, digits: 6, period: 30 }] }, { otp: code })).ok; if (!ok) throw new Error('That code does not match the key. Check the app shows this website\'s entry, and type the newest code.'); ans.otp = secret; continue; }
+          const v = $(`[data-a="${k}"]`, d).value; const err = C.checkNew(k, v, $(`[data-a2="${k}"]`, d).value);
+          if (err) throw new Error(err);
+          ans[k] = v;
+        }
+        $('[data-go]', d).disabled = true;
+        locks.parts[key] = await C.makeLock(name, ans);
+        if (!saveLocks()) { delete locks.parts[key]; return; }
+        close();
+        paintLocks();
+        const cv = covers.get(key); if (cv && moving()) cv.classList.add('slam');
+        toast(`Locked: ${name.replace(/^[^:]+: /, '')}`);
+      } catch (e) { msg.textContent = e.message; $('[data-go]', d).disabled = false; if (moving()) { d.classList.remove('nope'); void d.offsetWidth; d.classList.add('nope'); } }
+    });
+  }
+  function ask(key, title, goLabel, after) {
+    const l = locks.parts[key];
+    if (!l) return;
+    const { d, close } = lockDialog(title, `
+      <p class="cap">Every way this lock was given is asked for.</p>
+      <div class="lk-ways">${l.methods.map((m) => `<div class="lk-way"><div class="lk-top">${icon(m.kind === 'pin' ? 'dialpad' : m.kind === 'password' ? 'password' : 'time', 's')}<strong>${C.KINDS[m.kind]}</strong></div>${field(`data-a="${m.kind}"`, m.kind === 'otp' ? 'The 6-digit code from your app' : C.KINDS[m.kind], m.kind === 'otp' ? 'text' : 'password', m.kind === 'password' ? '' : 'numeric')}</div>`).join('')}</div>
+      <p class="cap bad" role="alert" data-msg></p>
+      <div class="lk-wait" data-wait hidden><p class="cap">The wait clears by itself, or clear it now with a small game. A game clears the wait only, never the lock.</p>
+        <div class="lk-games">${GAMES.map(([g, l, ic]) => `<button type="button" class="chip" data-game="${g}">${icon(ic, 's')}<span>${l}</span></button>`).join('')}</div>
+        <div class="lk-game" data-gamebox hidden></div></div>
+      <div class="lk-help" data-helpbox hidden><strong>${icon('support', 's')}<span>Help desk</span></strong>
+        <p class="cap">This help desk is part of this page. Nothing is sent anywhere and nobody is reading.</p>
+        <ol class="lk-steps"><li>Try each way once more, slowly. A PIN is digits only, and a one-time code changes every 30 seconds, so type the newest one.</li>
+        <li>After five wrong tries there is a 30-second wait. Wait it out, or clear it with one of the small games.</li>
+        <li>Still locked out? Clear this website's data in your browser's site settings. That removes every lock, and every setting, restyled part and history entry with them.</li></ol></div>
+      <div class="row"><button type="button" class="btn text" data-help aria-expanded="false">${icon('support', 's')}<span>Locked out? Open the help desk</span></button><span class="grow"></span><button type="button" class="btn fill" data-go>${icon('unlock', 's')}<span>${esc(goLabel)}</span></button></div>`);
+    $('input', d)?.focus();
+    const msg = $('[data-msg]', d);
+    const waitBox = $('[data-wait]', d);
+    let tick = 0; let stopGame = () => {};
+    const showWait = () => {
+      const w = wrongs.get(key) || { n: 0, until: 0 };
+      const left = Math.ceil((w.until - Date.now()) / 1000);
+      waitBox.hidden = left <= 0;
+      if (left > 0) msg.textContent = `Too many wrong tries. Try again in ${left} seconds, or clear the wait with a game.`;
+      else if (tick) { clearInterval(tick); tick = 0; stopGame(); $('[data-gamebox]', d).hidden = true; msg.textContent = 'The wait is over. You can try again now.'; }
+    };
+    const startWait = () => { showWait(); if (!tick) tick = setInterval(showWait, 1000); };
+    const clearWait = () => { wrongs.set(key, { n: 0, until: 0 }); stopGame(); $('[data-gamebox]', d).hidden = true; showWait(); msg.textContent = 'The wait is cleared. The lock is still there: try again now.'; toast('Wait cleared. The lock is still on.'); $('input', d)?.focus(); };
+    d.addEventListener('close', () => { clearInterval(tick); stopGame(); });
+    if ((wrongs.get(key)?.until || 0) > Date.now()) startWait();
+    d.addEventListener('click', (e) => {
+      const hb = e.target.closest('[data-help]');
+      if (hb) { const box = $('[data-helpbox]', d); box.hidden = !box.hidden; hb.setAttribute('aria-expanded', String(!box.hidden)); $('span', hb).textContent = box.hidden ? 'Locked out? Open the help desk' : 'Close the help desk'; return; }
+      const gb = e.target.closest('[data-game]');
+      if (gb) { stopGame(); for (const b of $$('[data-game]', d)) b.setAttribute('aria-pressed', String(b === gb)); const box = $('[data-gamebox]', d); box.hidden = false; stopGame = playGame(gb.dataset.game, box, clearWait); }
+    });
+    const go = async () => {
+      const w = wrongs.get(key) || { n: 0, until: 0 };
+      if (Date.now() < w.until) { startWait(); return; }
+      const ans = Object.fromEntries($$('[data-a]', d).map((i) => [i.dataset.a, i.value]));
+      $('[data-go]', d).disabled = true;
+      let r;
+      try { r = await C.openLock(l, ans); } catch (e) { msg.textContent = e.message; $('[data-go]', d).disabled = false; return; }
+      $('[data-go]', d).disabled = false;
+      if (!r.ok) {
+        w.n++; if (w.n >= 5) { w.until = Date.now() + 30000; w.n = 0; }
+        wrongs.set(key, w);
+        msg.textContent = `${r.wrong.map((k) => C.KINDS[k]).join(' and ')} ${r.wrong.length === 1 ? 'is' : 'are'} not right.${w.n ? ` ${5 - w.n} ${5 - w.n === 1 ? 'try' : 'tries'} before a short wait.` : ''}`;
+        if (w.until > Date.now()) startWait();
+        if (moving()) { d.classList.remove('nope'); void d.offsetWidth; d.classList.add('nope'); }
+        return;
+      }
+      wrongs.delete(key);
+      close();
+      after();
+    };
+    $('[data-go]', d).addEventListener('click', go);
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); go(); } });
+  }
+  // Small games that clear the wait after wrong tries. They never open the lock.
+  const GAMES = [['sums', 'Ten easy sums', 'calc'], ['mole', 'Whack-a-mole', 'target'], ['clock', 'The clock', 'clock']];
+  function playGame(kind, box, win) {
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    if (kind === 'sums') {
+      let n = 0; let want = 0;
+      const next = () => {
+        const x = rnd(2, 12); const y = rnd(2, 12); want = x + y;
+        box.innerHTML = `<p class="lk-q"><strong>${x} + ${y} =</strong></p><div class="row"><label class="tf">${icon('calc', 's')}<span class="vh">The answer</span><input type="text" inputmode="numeric" autocomplete="off" data-sum></label><button type="button" class="btn tone" data-check>${icon('check', 's')}<span>Check</span></button></div><p class="cap" aria-live="polite">${n} of 10 right</p>`;
+        $('[data-sum]', box).focus();
+      };
+      const check = () => { const v = Number($('[data-sum]', box).value.trim()); if (v === want) n++; if (n >= 10) win(); else next(); };
+      box.onclick = (e) => { if (e.target.closest('[data-check]')) check(); };
+      box.onkeydown = (e) => { if (e.key === 'Enter' && e.target.matches('[data-sum]')) { e.preventDefault(); e.stopPropagation(); check(); } };
+      next();
+      return () => { box.onclick = null; box.onkeydown = null; };
+    }
+    if (kind === 'mole') {
+      let hits = 0; let at = -1;
+      box.innerHTML = `<div class="moles" role="group" aria-label="Whack-a-mole: press the lit hole">${Array.from({ length: 9 }, (_, i) => `<button type="button" class="mole" data-hole="${i}" aria-label="Hole ${i + 1}">${icon('target', 's')}</button>`).join('')}</div><p class="cap" aria-live="polite">0 of 8 hit</p>`;
+      const move = () => { let n; do n = rnd(0, 8); while (n === at); at = n; for (const b of $$('[data-hole]', box)) { const up = Number(b.dataset.hole) === at; b.classList.toggle('up', up); b.setAttribute('aria-label', `Hole ${Number(b.dataset.hole) + 1}${up ? ', the mole is here' : ''}`); } };
+      const t = setInterval(move, moving() ? 950 : 1600);
+      box.onclick = (e) => { const b = e.target.closest('[data-hole]'); if (!b) return; if (Number(b.dataset.hole) === at) { hits++; $('p', box).textContent = `${hits} of 8 hit`; if (hits >= 8) { clearInterval(t); win(); return; } move(); } };
+      move();
+      return () => { clearInterval(t); box.onclick = null; };
+    }
+    let n = 0;
+    const two = (v) => String(v).padStart(2, '0');
+    const next = () => {
+      const h = rnd(1, 12); const mm = rnd(0, 11) * 5;
+      const opts = new Set([`${h}:${two(mm)}`]);
+      while (opts.size < 3) opts.add(`${rnd(1, 12)}:${two(rnd(0, 11) * 5)}`);
+      const list = [...opts].sort(() => Math.random() - 0.5);
+      const ha = ((h % 12) + mm / 60) * 30; const ma = mm * 6;
+      box.innerHTML = `<div class="lk-clockrow"><svg class="lk-clock" viewBox="-50 -50 100 100" role="img" aria-label="A clock face"><circle r="46" class="face"></circle>${Array.from({ length: 12 }, (_, i) => `<line class="tick" x1="0" y1="-42" x2="0" y2="-36" transform="rotate(${i * 30})"></line>`).join('')}<line class="hh" x1="0" y1="0" x2="0" y2="-22" transform="rotate(${ha})"></line><line class="mh" x1="0" y1="0" x2="0" y2="-34" transform="rotate(${ma})"></line><circle r="3" class="pin"></circle></svg>
+        <div class="lk-picks"><p class="cap">What time does it show?</p>${list.map((o) => `<button type="button" class="btn tone" data-time="${o}">${icon('clock', 's')}<span>${o}</span></button>`).join('')}<p class="cap" aria-live="polite">${n} of 3 in a row</p></div></div>`;
+      box.onclick = (e) => { const b = e.target.closest('[data-time]'); if (!b) return; n = b.dataset.time === `${h}:${two(mm)}` ? n + 1 : 0; if (n >= 3) win(); else next(); };
+    };
+    next();
+    return () => { box.onclick = null; };
+  }
+  function unlock(key) {
+    const l = locks.parts[key];
+    if (!l) return;
+    ask(key, `Unlock: ${l.name.replace(/^[^:]+: /, '')}`, 'Unlock', () => {
+      const cv = covers.get(key);
+      const done = () => { opened.add(key); paintLocks(); toast('Unlocked until you leave this page. Right-click it to lock it again or remove the lock.'); };
+      if (cv && moving()) { cv.classList.add('opening'); setTimeout(done, 650); } else done();
+    });
+  }
+  function removeLock(key) {
+    const l = locks.parts[key];
+    if (!l) return;
+    const drop = () => { delete locks.parts[key]; opened.delete(key); saveLocks(); paintLocks(); drawSettings(); toast(`The lock on ${l.name.replace(/^[^:]+: /, '')} is removed`); };
+    if (opened.has(key)) confirmKeys({ ask: `<strong>Remove the lock on ${esc(l.name.replace(/^[^:]+: /, ''))}?</strong> The part stays as it is, without a lock. Turn both keys, then slide all the way.`, slideLabel: 'Slide all the way to remove the lock', armedLine: 'Both keys turned. Armed: slide all the way to remove the lock.', doneLine: 'Removing the lock now.', keepLabel: 'Keep the lock', fire: drop });
+    else ask(key, `Remove the lock: ${l.name.replace(/^[^:]+: /, '')}`, 'Unlock and remove', drop);
+  }
+
+  // ---------------------------------------------------------------- info buttons
+  let pop = null;
+  const closePop = () => { if (!pop) return; const p = pop; pop = null; p.btn?.setAttribute('aria-expanded', 'false'); p.el.classList.add('out'); setTimeout(() => p.el.remove(), moving() ? 160 : 0); };
+  function stepsFor(row) {
+    const s = [];
+    const segs = $$('.seg[role=group]', row); const sw = $('.switch', row); const range = $('input[type=range]', row); const combo = $('.combo', row);
+    const file = $('input[type=file]', row); const time = $('input[type=time],input[type=date]', row); const text = $('input[type=text],input[type=password]', row); const btns = $$('.btn', row);
+    if (segs.length) s.push(`Press one of: ${[...new Set(segs.flatMap((g) => $$('button', g).map((b) => b.textContent.trim() || b.getAttribute('aria-label'))))].filter(Boolean).join(', ')}. It applies at once.`);
+    if ($('.swatches', row)) s.push(`Press a colour: ${$$('.swatches button', row).map((b) => b.getAttribute('aria-label')).join(', ')}. It applies at once.`);
+    if (sw) s.push('Press the switch to turn it on or off. A tick on the switch means on.');
+    if (range) s.push('Drag the slider, or press it and use the arrow keys. Home and End jump to the ends.');
+    if (combo) s.push('Open the list, type to filter it, or turn on the pattern builder for a regular expression, then pick one.');
+    if (file) s.push('Press the button to choose a file from this device. It is read here and never sent anywhere.');
+    if (time) s.push('Type the time or date, or open the picker beside the field.');
+    if (text && !file) s.push('Type in the field, then press the button beside it.');
+    if (!s.length && btns.length) s.push(`Press ${btns.map((b) => `"${b.textContent.trim()}"`).filter((x) => x !== '""').join(' or ')}.`);
+    s.push('Everything here is kept in this browser only, and the Activity page lists every change with a way to put it back.');
+    return s;
+  }
+  function showPop(btn, title, text, steps) {
+    const same = pop && pop.btn === btn;
+    closePop();
+    if (same) return;
+    const p = document.createElement('div');
+    p.className = 'infopop';
+    p.setAttribute('role', 'dialog');
+    p.setAttribute('aria-label', `About ${title}`);
+    p.innerHTML = `<div class="ip-head">${icon('info', 's')}<strong></strong><button type="button" class="ibtn" aria-label="Close" title="Close">${icon('x', 's')}</button></div><p class="ip-text"></p><ol>${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="cap">Right-click it, or press <kbd>${esc(C.keysOf('menu'))}</kbd> on it, to restyle, fold or lock it.</p>`;
+    $('strong', p).textContent = title;
+    $('.ip-text', p).textContent = text;
+    $('.ip-text', p).hidden = !text;
+    document.body.append(p);
+    const r = (btn.getBoundingClientRect && btn.getBoundingClientRect()) || { left: innerWidth / 2, bottom: innerHeight / 3, top: innerHeight / 3 };
+    const w = { width: p.offsetWidth, height: p.offsetHeight };
+    p.style.left = `${Math.max(8, Math.min(r.left - 12, innerWidth - w.width - 8))}px`;
+    p.style.top = `${r.bottom + w.height + 12 < innerHeight ? r.bottom + 8 : Math.max(8, r.top - w.height - 8)}px`;
+    btn.setAttribute?.('aria-expanded', 'true');
+    $('button', p).addEventListener('click', () => { closePop(); btn.focus?.(); });
+    p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePop(); btn.focus?.(); } });
+    pop = { el: p, btn };
+    $('button', p).focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', (e) => { if (pop && !pop.el.contains(e.target) && e.target !== pop.btn && !pop.btn.contains?.(e.target)) closePop(); });
+  addEventListener('scroll', () => closePop(), { passive: true });
+  function addInfo(row) {
+    const label = $(':scope > div:first-child > strong, :scope > span:first-child', row);
+    if (!label || $(':scope .infobtn', row)) return;
+    const title = label.textContent.trim();
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'infobtn';
+    b.setAttribute('aria-label', `About ${title}`); b.title = `About ${title}`;
+    b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = icon('info', 's');
+    label.after(b);
+    b.addEventListener('click', () => showPop(b, title, $(':scope > div:first-child > p', row)?.textContent.trim() || '', stepsFor(row)));
+  }
+  const addInfos = (scope = document) => { for (const r of $$('main .srow, main .orow', scope)) addInfo(r); };
+  addInfos();
+  function explain(el) {
+    const row = el.closest('.srow,.orow');
+    const ib = row && $('.infobtn', row);
+    if (ib) { ib.click(); return; }
+    const link = el.closest('a[href]');
+    const what = link ? `A link. Pressing it opens ${link.host && link.host !== location.host ? `a page on ${link.host}` : 'another page of this website'}.`
+      : el.matches('button') ? 'A button. Pressing it does what its words say, on this page only.'
+      : el.matches('input,textarea,select') ? 'A field. Type or choose in it; the website checks it as you go.'
+      : el.matches('img,figure') ? 'A picture. Its description is read out by screen readers.'
+      : el.matches('.card,section') ? 'A panel. It groups the parts about one thing. It can be folded away from its menu.'
+      : 'A part of this page.';
+    showPop(el, nameOf(el), what, ['Right-click it, long-press it on a touch screen, or press Shift+F10 on it for its own menu.', 'From the menu you can copy it, restyle it, fold its panel or lock it.']);
+  }
+
+  // ---------------------------------------------------------------- logo
+  let logo = C.cleanLogo(read(KEY.logo));
+  function paintLogo() {
+    for (const l of $$('.logo')) {
+      l.className = `logo l-${logo.kind}`;
+      l.style.backgroundImage = logo.kind === 'own' ? `url("${logo.img}")` : '';
+      l.textContent = logo.kind === 'letters' ? 'BSG' : '';
+    }
+  }
+  paintLogo();
+  addEventListener('storage', (e) => {
+    if (e.key === KEY.logo) { logo = C.cleanLogo(read(KEY.logo)); paintLogo(); drawSettings(); }
+    if (e.key === KEY.looks) { looks = C.cleanLooks(read(KEY.looks)); paintLooks(); drawSettings(); }
+    if (e.key === KEY.locks) { locks = C.cleanLocks(read(KEY.locks)); paintLocks(); drawSettings(); }
+  });
+  async function ownPicture(file) {
+    if (!/^image\//.test(file.type)) throw new Error('That file is not a picture. Choose a PNG, JPEG, WebP, GIF or SVG.');
+    if (file.size > 8 * 1048576) throw new Error('That picture is larger than 8 MB. Choose a smaller one.');
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('This browser could not read that picture.')); i.src = url; });
+      const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+      const s = Math.min(img.naturalWidth || 96, img.naturalHeight || 96);
+      cv.getContext('2d').drawImage(img, ((img.naturalWidth || 96) - s) / 2, ((img.naturalHeight || 96) - s) / 2, s, s, 0, 0, 96, 96);
+      let out = cv.toDataURL('image/webp', 0.86);
+      if (!out.startsWith('data:image/webp')) out = cv.toDataURL('image/png');
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  // ---------------------------------------------------------------- accent colour of your own
+  const SKEY = 'bsg-site-settings';
+  function paintOwnAccent() {
+    let s = {}; try { s = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch { /* defaults */ }
+    const v = s.accent === 'own' && s.own && typeof s.own === 'object' ? C.accentVars(s.own.hex) : null;
+    root.style.cssText = v ? v[root.dataset.theme === 'light' ? 'light' : 'dark'] : '';
+    for (const b of $$('[data-own-accent] i')) b.style.background = v ? v.hex : '';
+    for (const b of $$('[data-own-accent]')) b.setAttribute('aria-pressed', String(Boolean(v)));
+  }
+  paintOwnAccent();
+  new MutationObserver(paintOwnAccent).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
+
+  // ---------------------------------------------------------------- the Settings page parts
+  const parts = $('[data-parts]');
+  function drawSettings() {
+    if (!parts) return;
+    for (const b of $$('[data-logo] button', parts)) b.setAttribute('aria-pressed', String(b.dataset.value === logo.kind));
+    $('[data-logo-own]', parts).hidden = logo.kind !== 'own';
+    const lp = $('[data-logo-preview]', parts); lp.className = `logo big l-${logo.kind}`; lp.style.backgroundImage = logo.kind === 'own' ? `url("${logo.img}")` : ''; lp.textContent = logo.kind === 'letters' ? 'BSG' : '';
+    const place = (k) => { const n = k.split('|')[0].replace(/\.html$/, '').replace(/^index$/, 'Home').replace(/[-/]/g, ' '); return n.charAt(0).toUpperCase() + n.slice(1); };
+    const ll = $('[data-looks-list]', parts);
+    const L = Object.entries(looks.parts);
+    ll.innerHTML = L.length ? L.map(([k, v]) => `<li><span class="lk-sw" style="background:${esc(v.look.fill || v.look.color || 'var(--field)')}"></span><span><b>${esc(v.name)}</b><span class="cap">On ${esc(place(k))} · ${Object.keys(v.look).map((f) => esc(C.LOOK[f].label.toLowerCase())).join(', ')}</span></span><button type="button" class="btn text" data-look-reset="${esc(k)}">${icon('reset', 's')}<span>Put it back</span></button></li>`).join('')
+      : `<li class="cap">No part is restyled yet. Right-click any part of any page and choose Restyle.</li>`;
+    $('[data-looks-all]', parts).hidden = !L.length;
+    const kl = $('[data-locks-list]', parts);
+    const K = Object.entries(locks.parts);
+    kl.innerHTML = K.length ? K.map(([k, v]) => `<li>${icon('lock', 's')}<span><b>${esc(v.name)}</b><span class="cap">On ${esc(place(k))} · ${v.methods.map((m) => esc(C.KINDS[m.kind])).join(' + ')}</span></span><button type="button" class="btn text" data-lock-remove="${esc(k)}">${icon('unlock', 's')}<span>Unlock and remove</span></button></li>`).join('')
+      : `<li class="cap">No part is locked. Right-click any part of any page and choose Lock.</li>`;
+    const F = Object.entries(folds.parts);
+    $('[data-folds-line]', parts).textContent = F.length ? `${F.length} panel${F.length === 1 ? ' is' : 's are'} folded: ${F.map(([, v]) => v.name.replace(/^[^:]+: /, '')).slice(0, 4).join(', ')}${F.length > 4 ? ' and more' : ''}.` : 'Nothing is folded.';
+    $('[data-folds-all]', parts).hidden = !F.length;
+  }
+  if (parts) {
+    $('[data-shortcuts]', parts).innerHTML = C.SHORTCUTS.map((s) => `<li><span>${esc(s.label)}</span><span>${s.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join('<span class="cap">or</span>')}</span></li>`).join('');
+    parts.addEventListener('click', async (e) => {
+      const lb = e.target.closest('[data-logo] button');
+      if (lb) {
+        if (lb.dataset.value === 'own' && !(logo.kind === 'own' || read(KEY.logo)?.img)) { $('[data-logo-file]', parts).click(); return; }
+        logo = C.cleanLogo({ ...read(KEY.logo), kind: lb.dataset.value });
+        write(KEY.logo, logo); paintLogo(); drawSettings();
+        if (moving()) for (const l of $$('.logo')) { l.classList.remove('swapin'); void l.offsetWidth; l.classList.add('swapin'); }
+        return;
+      }
+      if (e.target.closest('[data-logo-pick]')) { $('[data-logo-file]', parts).click(); return; }
+      const lr = e.target.closest('[data-look-reset]');
+      if (lr) { delete looks.parts[lr.dataset.lookReset]; saveLooks(); paintLooks(); drawSettings(); toast('That part looks as the website draws it again'); return; }
+      if (e.target.closest('[data-looks-all]')) {
+        confirmKeys({ ask: `<strong>Put back the look of all ${Object.keys(looks.parts).length} restyled parts?</strong> Every part looks as the website draws it again. History keeps the old looks, so they can be restored. Turn both keys, then slide all the way.`, slideLabel: 'Slide all the way to put back every look', armedLine: 'Both keys turned. Armed: slide all the way to put back every look.', doneLine: 'Putting back every look now.', keepLabel: 'Keep the looks', fire: () => { looks = { parts: {} }; saveLooks(); paintLooks(); drawSettings(); toast('Every restyled part looks as the website draws it again'); } });
+        return;
+      }
+      const rm = e.target.closest('[data-lock-remove]');
+      if (rm) { removeLock(rm.dataset.lockRemove); return; }
+      if (e.target.closest('[data-folds-all]')) { for (const k of Object.keys(folds.parts)) { const el = elOf(k); if (el) setFold(el, false); } folds = { parts: {} }; saveFolds(); drawSettings(); toast('Everything is unfolded'); }
+    });
+    $('[data-logo-file]', parts).addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; e.target.value = '';
+      if (!f) return;
+      try { const img = await ownPicture(f); logo = C.cleanLogo({ kind: 'own', img }); if (logo.kind !== 'own') throw new Error('That picture is too large to keep, even made small. Try a simpler one.'); write(KEY.logo, logo); paintLogo(); drawSettings(); toast('Your picture is the logo now'); }
+      catch (err) { toast(err.message, { kind: 'warn' }); }
+    });
+    addEventListener('bsg:history', () => { folds = C.cleanFolds(read(KEY.folds)); drawSettings(); });
+    drawSettings();
+  }
+  // The accent row's own swatch opens the picker; Use it saves the colour for both themes.
+  const ownBtn = $('[data-own-accent]');
+  if (ownBtn) {
+    const box = $('[data-own-box]');
+    let chosen = '';
+    let s0 = {}; try { s0 = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch { /* defaults */ }
+    const say = () => { const v = C.accentVars(chosen); if (!v) return; $('[data-own-line]', box).textContent = `${chosen.toUpperCase()}: ${C.format(C.parse(chosen), 'name')}. The dark theme uses ${v.dark.match(/--acc:(#\w+)/)[1].toUpperCase()}, the light theme ${v.light.match(/--acc:(#\w+)/)[1].toUpperCase()}.`; };
+    const p = picker($('[data-own-picker]', box), s0.own?.hex || '#e91e63', (h) => { chosen = h.slice(0, 7); say(); });
+    chosen = p.value().slice(0, 7);
+    say();
+    ownBtn.addEventListener('click', (e) => { e.stopPropagation(); box.hidden = !box.hidden; ownBtn.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('.cp-sv', box).focus(); });
+    $('[data-own-use]', box).addEventListener('click', () => {
+      const v = C.accentVars(chosen); if (!v) return;
+      B.set({ accent: 'own', own: v });
+      paintOwnAccent();
+      box.hidden = true; ownBtn.setAttribute('aria-expanded', 'false');
+      toast(`Your own accent colour is on: ${v.hex.toUpperCase()}`);
+    });
+    $('[data-own-cancel]', box).addEventListener('click', () => { box.hidden = true; ownBtn.setAttribute('aria-expanded', 'false'); ownBtn.focus(); });
+  }
+
+  // ---------------------------------------------------------------- the colour tool on the Tools page
+  const tool = $('[data-tool="colour"]');
+  if (tool) {
+    const inp = $('[data-col-in]', tool); const list = $('[data-col-out]', tool); const msg = $('[data-col-msg]', tool); const big = $('[data-col-big]', tool);
+    let current = '#1fa84f';
+    const draw = (c) => {
+      current = C.hex(c);
+      big.style.setProperty('--c', current);
+      list.innerHTML = C.FORMATS.map(([k, l]) => { const v = C.format(c, k); return `<li><span class="cap">${esc(l)}</span><code>${esc(v)}</code><button type="button" class="ibtn" data-col-copy="${esc(v.replace(/^≈ /, ''))}" aria-label="Copy ${esc(l)}" title="Copy">${icon('copy', 's')}</button></li>`; }).join('');
+      const solid = { ...c, a: 1 };
+      const w = C.contrast(solid, C.parse('#ffffff')); const b = C.contrast(solid, C.parse('#000000'));
+      $('[data-col-contrast]', tool).innerHTML = [['white', w], ['black', b]].map(([n, r]) => `<span class="chip ${r >= 4.5 ? 'ok' : r >= 3 ? 'warn' : 'bad'}">${icon(r >= 4.5 ? 'check' : 'warn', 's')}${r.toFixed(2)} to 1 with ${n} text${r >= 7 ? ', AAA' : r >= 4.5 ? ', AA' : r >= 3 ? ', large text only' : ', too low'}</span>`).join('');
+    };
+    const pk = picker($('[data-col-picker]', tool), current, (h, c) => { inp.value = h; inp.setAttribute('aria-invalid', 'false'); msg.textContent = ''; draw(c); });
+    inp.addEventListener('input', () => {
+      const c = C.parse(inp.value);
+      inp.setAttribute('aria-invalid', String(!c && Boolean(inp.value.trim())));
+      msg.textContent = !inp.value.trim() ? '' : c ? (c.clipped ? 'This colour is outside what screens show (sRGB), so it is shown with less chroma.' : '') : 'Not a colour yet. Try #1fa84f, rgb(31 168 79), hsl(141 69% 39%), oklch(64% 0.17 149) or a name such as seagreen.';
+      if (c) { pk.set(C.hex(c)); draw(c); }
+    });
+    tool.addEventListener('click', (e) => {
+      const cp = e.target.closest('[data-col-copy]'); if (cp) copyText(cp.dataset.colCopy);
+      if (e.target.closest('[data-col-accent]')) { const v = C.accentVars(current); B.set({ accent: 'own', own: v }); paintOwnAccent(); toast(`The website's accent colour is ${v.hex.toUpperCase()} now. Settings changes it back.`); }
+    });
+    inp.value = current;
+    draw(C.parse(current));
+  }
+
+  // The top bar gets its own glass once the page scrolls under it, so rows never show through the search pill.
+  const top = $('.top');
+  if (top) { const stuck = () => top.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', stuck, { passive: true }); stuck(); }
+
+  window.BSG_CONTROLS = Object.freeze({ openMenu, editLook, newLock, picker, explain, keyOf, page: PAGE });
+})();

@@ -82,6 +82,14 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Activity page: the notification centre with kind chips beside the history of changes with Restore on each entry](docs/screenshots/website/activity-dark.png) | ![The Activity page in the light theme](docs/screenshots/website/activity-light.png) |
 | ![Three notifications picked with a shift-click, the selection bar offering the page, invert, none, mark read, export and clear](docs/screenshots/website/activity-selected-dark.png) | ![A history entry opened to show each setting before and after, in the light theme](docs/screenshots/website/activity-history-diff-light.png) |
 | ![The export dialog: JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text and ZIP, each saying what it loses](docs/screenshots/website/activity-export-dark.png) | ![Clearing a notification behind two turned keys and the slide at 70 percent, with the list of what goes](docs/screenshots/website/activity-clear-two-key-light.png) |
+| ![The menu of a panel on the Features page: a filter field, copy, read aloud, restyle, fold, lock, what is this, search and the theme, each with its keys](docs/screenshots/website/controls-menu-dark.png) | ![The same menu in the light theme narrowed to two actions by its filter, with the pattern builder open](docs/screenshots/website/controls-menu-filter-light.png) |
+| ![Restyling the Home hero in the light theme: the fill colour picker with quick hues, the colour in HSL, OKLCH and HWB, and its contrast](docs/screenshots/website/controls-restyle-light.png) | ![The colour translator on the Tools page](docs/screenshots/website/tools-colour-dark.png) |
+| ![The lock dialog with a PIN and a one-time code chosen, showing the key to add to an authenticator app](docs/screenshots/website/controls-lock-new-dark.png) | ![A locked panel on Home in the light theme, covered until it is unlocked](docs/screenshots/website/controls-locked-light.png) |
+| ![The unlock dialog after a wrong PIN](docs/screenshots/website/controls-unlock-wrong-dark.png) | ![The 30-second wait after five wrong tries, with whack-a-mole open to clear it](docs/screenshots/website/controls-lock-wait-dark.png) |
+| ![The clock game in the light theme: what time does the clock show](docs/screenshots/website/controls-lock-clock-light.png) | ![The help desk opened inside the unlock dialog](docs/screenshots/website/controls-help-desk-dark.png) |
+| ![Settings, Parts you changed: the logo, restyled parts, locked parts, folded panels and every key](docs/screenshots/website/settings-parts-dark.png) | ![Settings in the light theme with the own accent colour picker open](docs/screenshots/website/settings-own-accent-light.png) |
+| ![The website with a pink accent of the visitor's own](docs/screenshots/website/settings-own-accent-on-dark.png) | ![The info button on a Settings row opened, with what it does and the steps](docs/screenshots/website/settings-info-dark.png) |
+| ![The Features page in the light theme with its filters folded](docs/screenshots/website/features-folded-light.png) | ![The colour translator in the light theme](docs/screenshots/website/tools-colour-light.png) |
 
 </details>
 
@@ -95,6 +103,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | ![The Tools page on a phone with text typed for Base64](docs/screenshots/website/phone-tools-dark.png) | ![One-time codes on a phone in the light theme with the test account](docs/screenshots/website/phone-codes-light.png) |
 | ![The Changes page on a phone](docs/screenshots/website/phone-changes-dark.png) | ![The Reset slide on a phone in the light theme, both keys turned and the slide at 72 percent](docs/screenshots/website/phone-two-key-light.png) | |
 | ![The language settings on a phone with both languages on](docs/screenshots/website/phone-settings-language-dark.png) | ![Home on a phone in Cantonese, light theme](docs/screenshots/website/phone-home-cantonese-light.png) | ![The Activity page on a phone](docs/screenshots/website/phone-activity-dark.png) |
+| ![The menu of a part on a phone, opened as a sheet from the bottom](docs/screenshots/website/phone-controls-menu-dark.png) | | |
 
 </details>
 
@@ -107,6 +116,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Features page at 320 pixels wide](docs/screenshots/website/narrow-features-dark.png) | ![The Tools page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-light.png) | ![The Changes page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-changes-light.png) |
 | ![The Reset keys at 320 pixels wide with one key turned](docs/screenshots/website/narrow-two-key-dark.png) | | |
 | ![Home at 320 pixels wide with both languages](docs/screenshots/website/narrow-home-both-languages-dark.png) | ![Schedules at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-schedule-light.png) | ![The Activity page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-activity-light.png) |
+| ![The colour translator at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-colour-light.png) | | |
 
 </details>
 

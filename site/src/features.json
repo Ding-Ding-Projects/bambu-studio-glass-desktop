@@ -357,40 +357,50 @@
       "id": "appearance-editor",
       "group": "look",
       "title": "Appearance editor for any element",
-      "state": "todo",
+      "state": "here",
       "sum": "Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset.",
-      "site": "Not built on this website yet. Settings changes the look of the whole website.",
+      "site": "Restyle in the menu of any part changes its text colour, fill, edge, corners, text size, see-through, weight, shadow and motion, with Undo, Put its look back, Copy style and Done. Settings lists every restyled part with a way to put each one back, or all of them.",
       "rel": [
         "color-picker",
         "element-locks",
         "context-menus"
-      ]
+      ],
+      "link": "settings.html",
+      "privacy": "Restyled parts are kept in this browser, go into the change history like other settings, and are sent nowhere.",
+      "wrong": "A saved look that is damaged or edited by hand is read strictly: only the listed properties, with checked values, ever reach the page.",
+      "checked": "Tests check that a saved look can only ever write its own properties, and that a bad place or value is dropped. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "color-picker",
       "group": "look",
       "title": "Colour picker and translator",
-      "state": "todo",
+      "state": "here",
       "sum": "A picker with a continuous colour field and number entry, which also translates between colour notations.",
-      "site": "Not built on this website yet. The accent colour is chosen from four swatches.",
+      "site": "The restyle panel and the own accent colour use a picker with a colour square, hue and see-through sliders, eight quick hues, hex and number fields that work from the keyboard, the same colour in HSL, OKLCH and HWB, and its contrast on the theme. Tools has a colour translator that reads hex, RGB, HSL, HWB, OKLCH, OKLab, CMYK and colour names, writes it back in each, checks contrast, and can make it the accent.",
       "rel": [
         "appearance-editor",
         "motion",
         "logo-customization"
-      ]
+      ],
+      "link": "tools.html",
+      "checked": "Tests check that a colour written in each notation reads back as the same colour. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "logo-customization",
       "group": "look",
       "title": "Changing the logo",
-      "state": "todo",
+      "state": "here",
       "sum": "A few logo choices plus your own picture, kept on your device.",
-      "site": "Not built on this website yet.",
+      "site": "Settings offers five logos, or your own picture, which is cut to a small square and kept in this browser.",
       "rel": [
         "app-icon",
         "appearance-editor",
         "color-picker"
-      ]
+      ],
+      "link": "settings.html",
+      "privacy": "Your picture stays in this browser and is never sent anywhere.",
+      "wrong": "A saved picture that is not a PNG, JPEG or WebP, or is too big, is dropped and the first logo comes back.",
+      "checked": "Tests check that only small PNG, JPEG or WebP pictures are kept. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "overlay-panels",
@@ -412,13 +422,15 @@
       "id": "collapse-filters",
       "group": "look",
       "title": "Collapsible filters and numbers",
-      "state": "todo",
+      "state": "here",
       "sum": "Search rows, filter rows and summary panels can fold away, and remember that they did.",
-      "site": "Not built on this website yet. Filters are always open.",
+      "site": "Search and filter rows, filter chips and summary numbers have a Fold button, and any panel can be folded from its menu. Folds are remembered, and Settings can unfold everything.",
       "rel": [
         "regex-search",
         "bulk-actions"
-      ]
+      ],
+      "link": "features.html",
+      "checked": "A test checks that saved folds are read strictly. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "accessibility-sizing",
@@ -531,27 +543,31 @@
       "id": "context-menus",
       "group": "nav",
       "title": "Right-click menus",
-      "state": "todo",
+      "state": "here",
       "sum": "Every element has its own right-click menu, with keyboard and touch ways to open it.",
-      "site": "Not built on this website yet. A right-click opens the menu of this browser.",
+      "site": "Every part of every page has its own menu: right-click it, long-press it on a touch screen, or press Shift+F10 or the menu key on it. A filter field with its pattern builder narrows the menu. The menu copies its text or link, reads it aloud, restyles it, folds its panel, locks it, explains it, searches the website or switches the theme. On a phone it opens as a sheet from the bottom.",
       "rel": [
         "menu-shortcuts",
         "appearance-editor",
         "element-locks"
-      ]
+      ],
+      "link": "index.html",
+      "wrong": "Shift and right-click, and right-click in a text field, keep the menu of this browser. Without JavaScript the browser menu is the only one.",
+      "checked": "Tests check that every page loads the menu and that each key is read as the menu shows it. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "menu-shortcuts",
       "group": "nav",
       "title": "Shortcuts shown in menus",
-      "state": "part",
+      "state": "here",
       "sum": "Menu items show their keyboard shortcut, taken from the same list that makes the shortcut work.",
-      "site": "The search button and the search window show their keys. There is no menu with a list of shortcuts yet.",
+      "site": "Each item in the menu of a part shows its keys, and the Keys list in Settings shows them all. Both come from the same list that makes the keys work.",
       "link": "settings.html",
       "rel": [
         "context-menus",
         "command-palette"
-      ]
+      ],
+      "checked": "A test checks that each key in the list is read the way the menu shows it, also with Alt on a Mac keyboard. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "rich-controls",
@@ -559,7 +575,7 @@
       "title": "Real controls, not printouts",
       "state": "part",
       "sum": "Where a value is shown, the real control for it is shown too, wired to the same checks.",
-      "site": "Option lists have a filter field with a pattern builder, and settings use segmented buttons that apply at once. Lists do not carry a control in every row yet.",
+      "site": "Option lists have a filter field with a pattern builder, settings use segmented buttons that apply at once, and colours are picked with a real picker. Lists do not carry a control in every row yet.",
       "link": "settings.html",
       "rel": [
         "command-palette",
@@ -584,14 +600,15 @@
       "id": "info-icon-guidance",
       "group": "nav",
       "title": "An info button above every control",
-      "state": "todo",
+      "state": "part",
       "sum": "Each control has a small info button that opens an explanation and steps for that control.",
-      "site": "Not built on this website yet. Settings rows carry their explanation in plain sight.",
+      "site": "Every row on the Settings page and every option row has an info button that opens what the setting does and the steps to change it. The menu of any part also has What is this. Other controls do not have their own info button yet.",
       "rel": [
         "guided-forms",
         "settings-explanations",
         "rich-controls"
-      ]
+      ],
+      "link": "settings.html"
     },
     {
       "id": "settings-explanations",
@@ -685,14 +702,18 @@
       "id": "element-locks",
       "group": "safety",
       "title": "Locks on any element",
-      "state": "todo",
+      "state": "here",
       "sum": "Any element can be locked behind a PIN, a password, a one-time code, or a mix of them.",
-      "site": "Not built on this website yet.",
+      "site": "Lock in the menu of any part hides it behind a PIN, a password, a one-time code from an authenticator app, or a mix. Every chosen way is asked to open it. Five wrong tries mean a 30-second wait, which three small games (sums, whack-a-mole, the clock) can clear, never the lock itself. A help desk on the same dialog explains the way out. Settings lists the locked parts.",
       "rel": [
         "support-tickets",
         "unlock-ladder",
         "authenticator"
-      ]
+      ],
+      "link": "settings.html",
+      "privacy": "Locks are kept in this browser only. A PIN or password is kept only as a salted, stretched check value, and locks never go into the change history or an export.",
+      "wrong": "These locks keep a part out of sight, but they are not security: clearing the site data of this browser removes them.",
+      "checked": "Tests check that a lock opens only when every chosen way is right, that the one-time codes match the published test values, and that no PIN or secret shows in the list. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked."
     },
     {
       "id": "support-tickets",

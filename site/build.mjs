@@ -184,7 +184,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = [...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+  const JS_ICONS = ['blur', 'bolt', 'calc', 'clock', 'dialpad', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
     'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
     // and the export dialog's format cards name theirs in exports-core.js
@@ -300,7 +300,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|controls|controls-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -338,6 +338,8 @@ export async function build(opts = {}) {
 <script src="${root}words.js?v=${assetV}" defer></script>
 <script src="${root}prefs-core.js?v=${assetV}" defer></script>
 <script src="${root}prefs.js?v=${assetV}" defer></script>
+<script src="${root}controls-core.js?v=${assetV}" defer></script>
+<script src="${root}controls.js?v=${assetV}" defer></script>
 ${scripts.map((s) => `<script src="${root}${s}?v=${assetV}" defer></script>\n`).join('')}</head>
 <body${school ? ' data-school-page' : ''}>
 <a class="skip" href="#main">Skip to the page</a>
@@ -768,9 +770,9 @@ ${history.map(relCard).join('\n')}
   const otp = (k) => `data-otp="${k}"`;
   page({
     file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['tools.js'],
-    desc: 'Small tools that run in your browser: Base64 for text and files, and one-time codes. Nothing you type or drop here leaves this device.',
+    desc: 'Small tools that run in your browser: Base64 for text and files, one-time codes, and a colour picker that translates any colour. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['authenticator', 'One-time codes', 'key']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['authenticator', 'One-time codes', 'key'], ['colour', 'Colours', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -829,6 +831,23 @@ ${history.map(relCard).join('\n')}
     <p class="cap" ${otp('checked')} aria-live="polite">Runs the published test values of RFC 4226 and RFC 6238 here, so you can see the sums are right in this browser.</p>
   </section>
 </div>
+<div class="tgrid" data-tool="colour" hidden>
+  <section class="card tcard tcolin" aria-labelledby="col-in">
+    <div class="thead"><h2 id="col-in">Any colour</h2><span class="grow"></span><span class="colbig" data-col-big aria-hidden="true"></span></div>
+    <label class="tfield"><span>Type a colour in any format</span><input class="tin mono" type="text" data-col-in placeholder="#1fa84f, rgb(31 168 79), hsl(141 69% 39%), oklch(64% 0.17 149), seagreen" autocomplete="off" spellcheck="false"></label>
+    <p class="cap" data-col-msg role="status"></p>
+    <div data-col-picker></div>
+    <p class="cap">Drag in the square for brightness and colourfulness, then the strips for hue and how solid it is. The square takes arrow keys too.</p>
+  </section>
+  <section class="card tcard tcolout" aria-labelledby="col-out">
+    <div class="thead"><h2 id="col-out">The same colour, every way</h2></div>
+    <ul class="colout" data-col-out aria-label="Formats"></ul>
+    <div class="thead"><h3>Readable on it?</h3></div>
+    <div class="row" data-col-contrast></div>
+    <div class="trow">${tbtn('data-col-accent', 'palette', 'Use it as the website accent', 'btn tone')}</div>
+    <p class="note">${icon('info', 's')}<span>Hex, RGB, HSL, HWB, OKLCH, OKLab, CMYK and the 148 colour names of CSS are read and written. CMYK here is the plain device sum, not a print profile.</span></p>
+  </section>
+</div>
 </div>`,
   });
 
@@ -845,11 +864,12 @@ ${history.map(relCard).join('\n')}
 <div class="set needs-js">
   <section class="card rows" aria-label="Settings">
     ${srow('Theme', 'Follow this device, or always light or dark.', seg('theme', 'Theme', [['device', 'Device', 'device'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']]))}
-    ${srow('Accent colour', 'The colour of buttons, links and highlights.', `<div class="swatches ctl" role="group" aria-label="Accent colour" data-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l], n) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${n === 0}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}</div>`)}
+    ${srow('Accent colour', 'The colour of buttons, links and highlights.', `<div class="swatches ctl" role="group" aria-label="Accent colour" data-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l], n) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${n === 0}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}<button type="button" class="ownsw" data-value="own" data-own-accent aria-expanded="false" aria-controls="ownbox" aria-pressed="false" aria-label="Your own colour" title="Your own colour"><i></i>${icon('picker', 's')}</button></div>`)}
+    <div class="ownbox" id="ownbox" data-own-box hidden><div data-own-picker></div><p class="cap" data-own-line role="status"></p><div class="row"><button type="button" class="btn fill" data-own-use>${icon('check', 's')}<span>Use this colour</span></button><button type="button" class="btn text" data-own-cancel>${icon('x', 's')}<span>Cancel</span></button></div><p class="cap">The website makes a lighter shade for the dark theme and a deeper one for the light theme, so text stays readable on both.</p></div>
     ${srow('Motion', 'Device follows the reduced-motion setting of this device. Reduced keeps short fades only. Off stops every animation.', seg('motion', 'Motion', [['device', 'Device', 'device'], ['full', 'Full', 'motion'], ['reduced', 'Reduced', 'calm'], ['off', 'Off', 'off']]))}
     ${srow('Glass', 'How see-through the panels are. Strong is the easiest to read.', seg('glass', 'Glass', [['regular', 'Regular', 'glass'], ['soft', 'Soft', 'blur'], ['strong', 'Strong', 'contrast']]))}
     ${srow('Text size', 'Makes every text on this website larger.', seg('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']]))}
-    ${srow('Search', 'Opens from any page. Every search field has a pattern builder for regular expressions.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><kbd>Ctrl+Shift+F</kbd><span class="cap">or</span><kbd>/</kbd><button type="button" class="btn tone" data-open-palette>${icon('search', 's')}Open search</button></div>`)}
+    ${srow('Search', 'Opens from any page. Every search field has a pattern builder for regular expressions. Every key is listed under Parts you changed.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><kbd>Ctrl+Shift+F</kbd><span class="cap">or</span><kbd>/</kbd><button type="button" class="btn tone" data-open-palette>${icon('search', 's')}Open search</button></div>`)}
     <div class="srow resetrow"><div><strong>Reset</strong><p>Puts every setting on this page back to its default.</p></div>
       <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset aria-expanded="false" aria-controls="twokey">${icon('reset', 's')}Reset every setting</button></div></div>
     <div class="twokey" id="twokey" data-twokey hidden>
@@ -936,6 +956,16 @@ ${history.map(relCard).join('\n')}
     <p class="cap" role="status" data-dimsum-msg></p></div>
     ${srow('Clean-up reminder, at most every 3 hours', '<span data-mess-state role="status">On.</span>', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">${psw('data-pref="mess"', 'Clean-up reminder', true)}<button type="button" class="btn tone" data-mess-now>${icon('bell', 's')}Show it now</button></div>`)}
     ${srow('Quiet hours', 'No reminder or surprise between these times.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">${psw('data-pref="quiet"', 'Quiet hours', false)}<label class="tf">${icon('time', 's')}<span>From</span><input type="time" value="22:00" data-quiet-from></label><label class="tf">${icon('time', 's')}<span>To</span><input type="time" value="07:00" data-quiet-to></label></div>`)}
+  </section>
+  <section class="card rows" id="parts" aria-labelledby="h-parts" data-parts>
+    <h2 class="ttl2" id="h-parts">${icon('palette', 's')}Parts you changed</h2>
+    <p class="cap">Right-click any part of any page, long-press it on a touch screen, or press Shift+F10 on it, to copy it, restyle it, fold its panel or lock it. Shift and right-click keeps this browser's own menu.</p>
+    ${srow('Logo', 'The mark at the top of the side menu.', `<div class="ctl logorow"><span class="logo big" data-logo-preview aria-hidden="true"></span><div class="seg" role="group" aria-label="Logo" data-logo>${[['wheel', 'Wheel', 'palette'], ['ring', 'Ring', 'circle'], ['drop', 'Drop', 'opacity'], ['spark', 'Spark', 'spark'], ['letters', 'Letters', 'text'], ['own', 'Your picture', 'image']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div><button type="button" class="btn text" data-logo-pick data-logo-own hidden>${icon('upload', 's')}<span>Choose another picture</span></button><input type="file" accept="image/*" data-logo-file hidden aria-label="Choose a picture for the logo"></div>`)}
+    <div class="pblock"><div class="thead"><h3>${icon('palette', 's')}Restyled parts</h3><span class="grow"></span><button type="button" class="btn text danger" data-looks-all hidden>${icon('reset', 's')}<span>Put back every look</span></button></div><ul class="plist-ul" data-looks-list></ul></div>
+    <div class="pblock"><div class="thead"><h3>${icon('lock', 's')}Locked parts</h3></div><ul class="plist-ul" data-locks-list></ul>
+      <p class="cap">Locks are kept in this browser and never go into history or an export. They keep a part out of sight, but they are not security: clearing this browser's site data removes them.</p></div>
+    <div class="pblock"><div class="thead"><h3>${icon('min', 's')}Folded panels</h3><span class="grow"></span><button type="button" class="btn text" data-folds-all hidden>${icon('max', 's')}<span>Unfold everything</span></button></div><p class="cap" data-folds-line role="status">Nothing is folded.</p></div>
+    <div class="pblock"><div class="thead"><h3>${icon('keyboard', 's')}Keys</h3></div><ul class="keys" data-shortcuts aria-label="Keys"></ul></div>
   </section>
 </div>`,
   });
@@ -1032,6 +1062,8 @@ ${history.map(relCard).join('\n')}
   const recordJs = await readFile(join(here, 'src', 'record.js'), 'utf8');
   const activityJs = await readFile(join(here, 'src', 'activity.js'), 'utf8');
   const exportsJs = await readFile(join(here, 'src', 'exports-core.js'), 'utf8');
+  const controlsJs = await readFile(join(here, 'src', 'controls.js'), 'utf8');
+  const controlsCoreJs = await readFile(join(here, 'src', 'controls-core.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1065,8 +1097,10 @@ ${history.map(relCard).join('\n')}
     ['record.js', recordJs, 'js'],
     ['activity.js', activityJs, 'js'],
     ['exports-core.js', exportsJs, 'js'],
+    ['controls-core.js', controlsCoreJs, 'js'],
+    ['controls.js', controlsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

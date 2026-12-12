@@ -522,5 +522,5 @@
   // ---------- helpers for page scripts such as tools.js, which load after this file
   window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving, confirmKeys, ready: true,
     // Scheduled settings lay an override over the saved choice without saving it.
-    reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
+    set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();

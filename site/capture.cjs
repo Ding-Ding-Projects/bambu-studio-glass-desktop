@@ -27,6 +27,17 @@ const picture = `(() => { const c = document.createElement('canvas'); c.width = 
   const f = g.createLinearGradient(0, 0, 360, 200); f.addColorStop(0, '#1fa84f'); f.addColorStop(1, '#0aa6a6'); g.fillStyle = f; g.fillRect(0, 0, 360, 200);
   g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '700 30px sans-serif'; g.fillText('Decoded in', 28, 92); g.fillText('this browser', 28, 132);
   const i = document.querySelector('#b64-in'); i.value = c.toDataURL('image/png'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+// A right-click, or a long press on a phone, opens the part's own menu at that point.
+const ctx = (sel) => `(() => { const el = document.querySelector(${JSON.stringify(sel)}); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + Math.min(160, r.width / 2), clientY: r.top + Math.min(70, r.height / 2) })); })()`;
+const range = (sel, v) => `(() => { const r = document.querySelector(${JSON.stringify(sel)}); r.value = ${JSON.stringify(String(v))}; r.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+// Parts changed on other pages, as the Settings card lists them. The lock's check values here are
+// placeholders for the list only: no PIN opens them.
+const PARTS = {
+  'bsg-looks': { parts: { 'index.html|#main>section:nth-of-type(1)': { name: 'Panel: Download for your computer', look: { fill: '#3b1f5c', edge: '#d946ef', radius: 36, shadow: 'glow', motion: 'dramatic' } }, 'features.html|#main>div:nth-of-type(1)>h1:nth-of-type(1)': { name: 'Heading: Features', look: { color: '#ffb86b', size: 140, weight: '800' } } } },
+  'bsg-locks': { parts: { 'tools.html|#main>div:nth-of-type(2)': { name: 'Panel: One-time codes', at: Date.now(), methods: [{ kind: 'pin', salt: 'AAAAAAAAAAAAAAAAAAAAAA==', hash: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }, { kind: 'otp', secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', digits: 6, period: 30 }] } } },
+  'bsg-folds': { parts: { 'changes.html|#main>div:nth-of-type(1)>div:nth-of-type(1)': { name: 'Filters' } } },
+  'bsg-logo': { kind: 'ring' },
+};
 const jump = (sel) => `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'start' }); scrollBy(0, -90)`;
 const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
@@ -124,6 +135,25 @@ const SHOTS = [
   ['phone-activity-dark', 'activity.html', PHONE, 'dark', [], ACT],
   ['narrow-activity-light', 'activity.html', NARROW, 'light', [], ACT],
   ['narrow-home-both-languages-dark', 'index.html', NARROW, 'dark', [], { 'bsg-site-prefs': { lang: 'both' } }],
+  // controls on every page: the right-click menu, restyling, locks, folds, info buttons, the logo, colours
+  ['controls-menu-dark', 'features.html', DESK, 'dark', [ctx('main .card')]],
+  ['controls-restyle-light', 'index.html', DESK, 'light', ["BSG_CONTROLS.editLook(document.querySelector('main .card'))", click('.aedialog [data-swatch=fill]'), range('.aedialog [data-num=radius]', 40), click('.aedialog [data-pickset=shadow] [data-value=glow]'), click('.aedialog [data-pickset=motion] [data-value=dramatic]')]],
+  ['controls-lock-new-dark', 'index.html', DESK, 'dark', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-use=otp]')]],
+  ['controls-locked-light', 'index.html', DESK, 'light', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-go]')]],
+  ['controls-unlock-wrong-dark', 'index.html', DESK, 'dark', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-go]'), click('.lockcover button'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]')]],
+  ['features-folded-light', 'features.html', DESK, 'light', [click('main .foldbtn')]],
+  ['controls-menu-filter-light', 'features.html', DESK, 'light', [ctx('main .card'), type('.ctxmenu .cm-filter input', 'lo'), click('.ctxmenu .rx')]],
+  ['controls-lock-wait-dark', 'index.html', DESK, 'dark', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-go]'), click('.lockcover button'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), click('.lkdialog [data-game=mole]')]],
+  ['controls-lock-clock-light', 'index.html', DESK, 'light', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-go]'), click('.lockcover button'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), type('.lkdialog [data-a=pin]', '1357'), click('.lkdialog [data-go]'), click('.lkdialog [data-game=clock]')]],
+  ['controls-help-desk-dark', 'index.html', DESK, 'dark', ["BSG_CONTROLS.newLock(document.querySelector('main .card'))", type('.lkdialog [data-a=pin]', '2468'), type('.lkdialog [data-a2=pin]', '2468'), click('.lkdialog [data-go]'), click('.lockcover button'), click('.lkdialog [data-help]')]],
+  ['settings-parts-dark', 'settings.html#parts', DESK, 'dark', [jump('#parts')], PARTS],
+  ['settings-own-accent-light', 'settings.html', DESK, 'light', [click('[data-own-accent]'), "document.querySelector('[data-own-picker]').scrollIntoView({ block: 'center' })"]],
+  ['settings-own-accent-on-dark', 'settings.html', DESK, 'dark', [], { 'bsg-site-settings': { theme: 'dark', motion: 'full', accent: 'own', own: { hex: '#ff6b9d' } } }],
+  ['settings-info-dark', 'settings.html', DESK, 'dark', [click('.srow .infobtn')]],
+  ['tools-colour-dark', 'tools.html', DESK, 'dark', [click('[data-tabs] [data-value=colour]'), type('[data-col-in]', 'oklch(70% 0.19 330)')]],
+  ['tools-colour-light', 'tools.html', DESK, 'light', [click('[data-tabs] [data-value=colour]'), type('[data-col-in]', 'rebeccapurple')]],
+  ['phone-controls-menu-dark', 'features.html', PHONE, 'dark', [ctx('main .card')]],
+  ['narrow-tools-colour-light', 'tools.html', NARROW, 'light', [click('[data-tabs] [data-value=colour]')]],
 ];
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
