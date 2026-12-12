@@ -14,7 +14,8 @@ const MAX_DEPTH = 12;
 
 // The settings Prepare reads, by preset kind. Anything else stays in the file.
 const WANTED = {
-  printer: ['printer_model', 'printable_area', 'printable_height', 'nozzle_diameter', 'default_print_profile', 'default_filament_profile', 'curr_bed_type'],
+  printer: ['printer_model', 'printable_area', 'printable_height', 'bed_exclude_area', 'extruder_printable_area',
+    'extruder_printable_height', 'wrapping_exclude_area', 'nozzle_diameter', 'default_print_profile', 'default_filament_profile', 'curr_bed_type'],
   process: [
     'layer_height', 'initial_layer_print_height', 'line_width', 'seam_position', 'wall_loops', 'top_shell_layers', 'bottom_shell_layers',
     'sparse_infill_density', 'sparse_infill_pattern', 'outer_wall_speed', 'inner_wall_speed', 'sparse_infill_speed', 'initial_layer_speed',

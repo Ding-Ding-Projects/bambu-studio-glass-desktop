@@ -154,6 +154,41 @@
     return { x: Math.max(...xs) - Math.min(...xs), y: Math.max(...ys) - Math.min(...ys) };
   }
 
+  // Machine profiles use four corner strings per rectangle and one comma-separated polygon per tool.
+  function rectangles(points) {
+    const out = [];
+    if (!Array.isArray(points)) return out;
+    for (let i = 0; i + 4 <= points.length; i += 4) {
+      const corners = points.slice(i, i + 4).map((p) => String(p).split('x').map(Number));
+      if (corners.some((p) => p.length !== 2 || !p.every(Number.isFinite))) continue;
+      const x = Math.min(...corners.map((p) => p[0]));
+      const y = Math.min(...corners.map((p) => p[1]));
+      const width = Math.max(...corners.map((p) => p[0])) - x;
+      const height = Math.max(...corners.map((p) => p[1])) - y;
+      if (width && height) out.push({ x, y, width, height });
+    }
+    return out;
+  }
+
+  function bedData(settings) {
+    const bed = bedSize(settings.printable_area);
+    if (!bed || !bed.x || !bed.y) return null;
+    const tools = Array.isArray(settings.extruder_printable_area) ? settings.extruder_printable_area : [];
+    const toolAreas = tools.map((area, i) => {
+      const rect = rectangles(String(area).split(','))[0];
+      const z = Number(settings.extruder_printable_height?.[i]);
+      if (rect && Number.isFinite(z) && z > 0) rect.maxHeight = z;
+      return rect || null;
+    });
+    return {
+      model: String(settings.printer_model || '').replace(/^Bambu Lab /, ''),
+      width: String(bed.x), depth: String(bed.y), maxHeight: String(settings.printable_height || ''),
+      exclusions: JSON.stringify(rectangles(settings.bed_exclude_area)),
+      toolAreas: JSON.stringify(toolAreas),
+      wrappingAreas: JSON.stringify(rectangles(settings.wrapping_exclude_area)),
+    };
+  }
+
   // The line over the plate: TEXTURED PEI PLATE, 256 X 256 MM (upper case comes from the style).
   function plateLabel(plateValue, bed) {
     const name = plate(plateValue).label;
@@ -243,7 +278,7 @@
   }
 
   return {
-    PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize,
+    PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
     plateLabel, printerOptions, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };

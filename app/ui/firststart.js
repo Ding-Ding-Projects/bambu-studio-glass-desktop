@@ -256,7 +256,15 @@
         Kit.toast('The network choice could not be saved. Set it in Preferences.', { error: true });
       }
       const bed = FS.bedFor(answers.owned);
-      if (bed && ui.setBed) ui.setBed(bed);
+      if (bed) {
+        await ui.preparePanel.ready;
+        if (ui.preparePanel.mode() === 'full') {
+          if (!rerun) await ui.preparePanel.firstPrinter(answers.owned);
+        } else if (ui.setBed) {
+          ui.setBed(bed);
+          document.getElementById('opt-bed').dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
       close();
       Kit.celebrate();
       Kit.toast('Setup is finished. Every answer can be changed in Preferences.');

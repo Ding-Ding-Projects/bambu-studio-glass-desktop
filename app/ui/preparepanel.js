@@ -72,7 +72,8 @@
   fill($('opt-plate'), P.PLATES.map((p) => ({ value: p.value, label: p.label })), state.plate);
   $('opt-plate').addEventListener('change', (e) => { state.plate = e.target.value; renderPlateLabel(); renderTemps(); });
   function renderPlateLabel() {
-    const bed = state.bed || { x: Number($('opt-bed').value), y: Number($('opt-bed').value) };
+    const size = Number($('opt-bed').value);
+    const bed = state.bed || { x: size, y: [330, 350].includes(size) ? 320 : size };
     $('plate-type-label').textContent = P.plateLabel(state.plate, bed);
     const sel = state.selected;
     $('sel-plate').textContent = sel ? `Plate ${plateNo()}, ${P.plate(state.plate).label}` : `Plate ${plateNo()}`;
@@ -102,7 +103,7 @@
     fill($('opt-printer'), P.printerOptions(state.printers), state.printer);
     return true;
   }
-  async function choosePrinter(name, { keep = {} } = {}) {
+  async function choosePrinter(name, { keep = {}, persist = true } = {}) {
     const r = await api.slicer.profiles({ vendor: state.vendor, printer: name });
     if (!r || !r.ok) { Kit.toast(r && r.error ? r.error : 'The printer presets could not be read.', { error: true }); return; }
     state.printer = r.printer || name;
@@ -122,7 +123,7 @@
     applyPrinterSet();
     await chooseProcess($('opt-process').value, { save: false });
     await loadInkSets();
-    save();
+    if (persist) save();
   }
   function applyPrinterSet() {
     const bed = P.bedSize(state.printerSet.printable_area);
@@ -130,9 +131,9 @@
     if (bed) {
       const big = Math.round(Math.max(bed.x, bed.y));
       const select = $('opt-bed');
-      const before = select.value;
+      Object.assign(select.dataset, P.bedData(state.printerSet));
       ensureOption(select, big, `${Math.round(bed.x)} x ${Math.round(bed.y)} mm (printer preset)`);
-      if (select.value !== before) select.dispatchEvent(new Event('change', { bubbles: true }));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
     }
     const nozzle = P.first(state.printerSet.nozzle_diameter);
     if (nozzle) ensureOption($('opt-nozzle'), Number(nozzle), `${Number(nozzle)} mm`);
@@ -500,7 +501,16 @@
   }
 
   // ---------- What app.js asks ----------
+  let savedPrinter = false;
   ui.preparePanel = {
+    async firstPrinter(owned) {
+      if (!isFull() || savedPrinter) return;
+      const name = window.BsgFirstStart.firstPreset(owned, state.printers);
+      if (name && name !== state.printer) {
+        try { await choosePrinter(name); }
+        catch { Kit.toast('The printer presets could not be read.', { error: true }); }
+      } else if (name) save();
+    },
     mode: () => state.mode,
     // The options for one slice: the walls-only engine's own, plus the full engine's presets and changes.
     sliceOptions(base) {
@@ -550,7 +560,7 @@
   renderSlots();
   renderObjects();
   renderPlateLine();
-  ui.ready.then(async () => {
+  ui.preparePanel.ready = ui.ready.then(async (prefs) => {
     renderPlateLabel();
     let s = null;
     try { s = await api.slicer.state(); } catch { s = null; }
@@ -560,8 +570,10 @@
     await loadMine();
     if (!(await loadPrinters())) return;
     const sel = s.selection || {};
-    const start = state.printers.some((p) => p.name === sel.printer) ? sel.printer : s.defaultPrinter;
-    await choosePrinter(start, { keep: sel.printer === start ? sel : {} });
+    savedPrinter = state.printers.some((p) => p.name === sel.printer);
+    const start = savedPrinter ? sel.printer : window.BsgFirstStart.firstPreset(prefs?.ownedPrinters, state.printers) || s.defaultPrinter;
+    // A provisional choice must not become the saved printer if first start is abandoned.
+    await choosePrinter(start, { keep: savedPrinter ? sel : {}, persist: savedPrinter || !!prefs?.firstStartDone });
     document.dispatchEvent(new CustomEvent('bsg:presets'));
   }).catch((err) => {
     // Something in the presets went wrong: keep the walls-only fields working and say so.

@@ -99,7 +99,7 @@
     ] },
     { id: 'printing', label: 'Printing defaults', icon: 'printer', rows: [
       { key: 'bed', label: 'Bed size', help: 'The plate drawn in Prepare when the app starts.', type: 'choice', default: '256', source: 'printer',
-        options: [choice('256', '256 x 256 mm (X1, P1, A1)'), choice('180', '180 x 180 mm (A1 mini)'), choice('350', '350 x 320 mm (H2D, uses 350)')] },
+        options: [choice('256', '256 x 256 mm (X1, P1, A1)'), choice('180', '180 x 180 mm (A1 mini)'), choice('330', '330 x 320 mm (H2C)'), choice('350', '350 x 320 mm (H2D)')] },
       { key: 'nozzle', label: 'Nozzle', help: 'The nozzle diameter used for slicing.', type: 'choice', default: '0.4', source: 'printer',
         options: [choice('0.2', '0.2 mm'), choice('0.4', '0.4 mm'), choice('0.6', '0.6 mm'), choice('0.8', '0.8 mm')] },
       { key: 'layerHeight', label: 'Layer height', help: 'The layer height picked when the app starts.', type: 'choice', default: '0.2', source: 'printer',

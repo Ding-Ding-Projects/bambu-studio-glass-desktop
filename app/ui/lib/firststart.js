@@ -29,6 +29,7 @@
     { id: 'p1p', name: 'P1P', bed: '256', bedText: '256 x 256 mm', kind: 'Open frame' },
     { id: 'a1', name: 'A1', bed: '256', bedText: '256 x 256 mm', kind: 'Open bed' },
     { id: 'a1mini', name: 'A1 mini', bed: '180', bedText: '180 x 180 mm', kind: 'Open bed' },
+    { id: 'h2c', name: 'H2C', bed: '330', bedText: '330 x 320 mm', kind: 'Enclosed, two nozzles' },
     { id: 'h2d', name: 'H2D', bed: '350', bedText: '350 x 320 mm', kind: 'Enclosed, two nozzles' },
     { id: 'other', name: 'Another printer', bed: null, bedText: 'Plate size set in Prepare', kind: 'Not in this list' },
   ];
@@ -70,6 +71,14 @@
     return null;
   }
 
+  // Use an installed preset only. A setup rerun must not silently change an existing selection.
+  function firstPreset(owned, printers) {
+    const model = cleanOwned(owned).map((id) => MODELS.find((m) => m.id === id)).find((m) => m.bed);
+    if (!model) return null;
+    const name = 'Bambu Lab ' + model.name + ' 0.4 nozzle';
+    return printers.some((p) => p.name === name) ? name : null;
+  }
+
   // Why the person cannot go on from this step yet, or null when they can.
   function blocked(stepId, a) {
     if (stepId === 'region' && !REGIONS.some((r) => r.value === a.region)) return 'Pick a region to go on.';
@@ -109,5 +118,5 @@
     return { settings, region: a.region, network: a.network };
   }
 
-  return { STEPS, REGIONS, MODELS, NETWORK, blank, fromSaved, cleanOwned, toggleOwned, bedFor, blocked, reachable, summary, outcome };
+  return { STEPS, REGIONS, MODELS, NETWORK, blank, fromSaved, cleanOwned, toggleOwned, bedFor, firstPreset, blocked, reachable, summary, outcome };
 });
