@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,6 +20,7 @@ import { thumbnail } from './thumbs.mjs';
 import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
 import { PHOTO, REPO, spell } from './release.mjs';
 import { DIR as FEATURE_DOCS, staleFeatureDocs } from './feature-docs.mjs';
+import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -241,6 +242,8 @@ export async function build(opts = {}) {
   if (!opts.features) {
     const stale = staleFeatureDocs(repo, featureList, STATES);
     if (stale.length) throw new Error(`${FEATURE_DOCS} is behind src/features.json (${stale.slice(0, 5).join(', ')}${stale.length > 5 ? ` and ${stale.length - 5} more` : ''}). Run: node site/feature-docs.mjs`);
+    const wikiStale = staleWiki(repo);
+    if (wikiStale.length) throw new Error(`${WIKI_DIR} is behind the files it is made from (${wikiStale.slice(0, 5).join(', ')}). Run: node site/wiki.mjs`);
   }
   const groups = featureList.groups.map((g) => ({ ...g, items: featureList.features.filter((f) => f.group === g.id) })).filter((g) => g.items.length);
   // What School mode leaves out of the website: Cantonese, both languages, the playful levels,
@@ -333,6 +336,13 @@ export async function build(opts = {}) {
   // ---------------------------------------------------------------- the phone-size PDF edition
   // Every docs article and every feature article, from the same rendered text as these pages.
   const PDF_FILE = 'bambu-studio-glass-docs-mobile.pdf';
+  // The wiki pages, made from the same files as the articles (site/wiki.mjs), offered as one ZIP.
+  const WIKI_FILE = 'bambu-studio-glass-wiki.zip';
+  const wikiFiles = wikiPages((pth) => (existsSync(join(repo, pth)) ? readFileSync(join(repo, pth), 'utf8') : null),
+    (pth) => { try { return statSync(join(repo, pth)).isDirectory(); } catch { return false; } });
+  const wikiZip = createRequire(import.meta.url)('./src/exports-core.js').zip(
+    [...wikiFiles].filter(([n]) => n !== 'README.md').map(([name, data]) => ({ name: `wiki/${name}`, data })), new Date(builtAt));
+  const wikiMade = WIKI_PAGES.filter((w) => wikiFiles.has(`${w.name}.md`));
   const pdfLink = (self) => (href) => {
     if (!href) return null;
     if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return { uri: href };
@@ -946,6 +956,18 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   </div>
 </section>`;
   };
+  const wikiCard = () => {
+    const artOf = (w) => articles.find((a) => a.path === w.path);
+    return `<section class="card wikied" id="wiki" aria-labelledby="h-wiki">
+  <header class="pdfhead"><div><h2 id="h-wiki">${icon('book', 's')}Wiki pages</h2><p>The project's wiki is made from the same files as these articles, every time the website is built: one page for each article, with its links turned into wiki links and its pictures pointing at the repository. The build stops when the pages in <a href="${GH}/tree/main/${WIKI_DIR}" rel="noopener"><code>${WIKI_DIR}</code></a> fall behind those files, so the wiki, the articles and this website always say the same thing.</p></div>
+    <a class="btn fill" href="${WIKI_FILE}" download>${icon('download', 's')}<span>Download the wiki pages</span></a></header>
+  <ul class="wikilist">
+    <li><span class="wkname">${icon('home', 's')}<strong>Home</strong></span><span class="cap">The list of pages</span><span class="chip mute">${bytes(Buffer.byteLength(wikiFiles.get('Home.md') || ''))}</span></li>
+    ${wikiMade.map((w) => { const a = artOf(w); return `<li><span class="wkname">${icon('file', 's')}<strong>${esc(w.title)}</strong></span><span class="cap">Made from <code>${esc(w.path)}</code>${a ? `, also the article <a href="${a.file}">${esc(a.title)}</a>` : ''}</span><span class="chip mute">${bytes(Buffer.byteLength(wikiFiles.get(`${w.name}.md`)))}</span></li>`; }).join('\n    ')}
+  </ul>
+  <p class="cap">${wikiMade.length + 1} pages, a sidebar and a footer, ${bytes(wikiZip.length)} as a ZIP. GitHub's own Wiki tab is turned off for this repository, so the pages live in the repository and here; copying them into a GitHub wiki publishes them as they are.</p>
+</section>`;
+  };
   const alist = (root, cur) => `<nav class="card alist" aria-label="Articles" data-scope data-noun="articles">
     <div class="head" style="display:block">${searchBox('Search articles', 'Search articles')}</div>
     ${articles.map((a) => `<a href="${root}${a.file}" data-item data-text="${esc(`${a.title} ${a.cover} ${a.headings.map((h) => h.text).join(' ')}`)}"${a.slug === cur ? ' aria-current="page"' : ''}><strong>${esc(a.title)}</strong><span>${esc(a.cover)}</span></a>`).join('\n    ')}
@@ -968,7 +990,8 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
   </section>
 </div>
-${pdfCard()}`,
+${pdfCard()}
+${wikiCard()}`,
   });
   articles.forEach((a, n) => {
     const next = articles[n + 1];
@@ -1958,6 +1981,7 @@ ${history.map(relCard).join('\n')}
   await cp(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
   await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
   await writeFile(join(out, PDF_FILE), pdf.bytes);
+  await writeFile(join(out, WIKI_FILE), wikiZip);
   for (const s of shots) {
     await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));

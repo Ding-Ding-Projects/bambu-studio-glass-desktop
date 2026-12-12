@@ -14,4 +14,4 @@ The [project website](https://ding-ding-projects.github.io/bambu-studio-glass-de
 
 API collections (Postman): not applicable. The app has no HTTP API of its own; it talks to printers over MQTT and FTPS and to Bambu Lab through Bambu Lab's plugin.
 
-Wiki pages waiting to be published are in [wiki/pending](wiki/pending/README.md).
+The wiki pages, made from these files by `site/wiki.mjs`, are in [wiki](wiki/README.md).

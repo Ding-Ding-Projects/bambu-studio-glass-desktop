@@ -905,6 +905,13 @@ html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
 .btn.wide{justify-content:center;width:100%}
 @container (max-width:24rem){.cmsteps li{grid-template-columns:1.5rem minmax(0,1fr);grid-template-areas:"dot name" ". tsec" ". bar"}.cmsteps .tsec{text-align:left}}
 .coming-chip .cap{color:inherit;opacity:.8}
+.wikied{margin-top:1rem}
+.wikilist{list-style:none;margin:.75rem 0 .5rem;padding:0;display:grid;gap:.375rem}
+.wikilist li{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr) auto;gap:.25rem .75rem;align-items:center;padding:.5rem .75rem;border-radius:.875rem;background:var(--field)}
+.wkname{display:flex;align-items:center;gap:.5rem;min-width:0}
+.wkname strong{overflow-wrap:anywhere}
+.wikilist .cap{min-width:0;overflow-wrap:anywhere}
+@media (max-width:40rem){.wikilist li{grid-template-columns:minmax(0,1fr) auto}.wikilist .cap{grid-column:1/-1;grid-row:2}}
 .reltime{margin:.5rem 0;border:1px solid var(--edge);border-radius:1rem;background:var(--field)}
 .reltime>summary{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;padding:.625rem .875rem;cursor:pointer;font-weight:700;list-style:none}
 .reltime>summary::-webkit-details-marker{display:none}

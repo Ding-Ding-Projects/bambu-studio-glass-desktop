@@ -1,10 +1,12 @@
+<!-- Made from the repository by site/wiki.mjs. Change the file it is made from, then run the script. -->
+
 # Bambu account
 
-![First start](https://raw.githubusercontent.com/Ding-Ding-Projects/bambu-studio-glass-desktop/main/docs/screenshots/first-start-terms.png)
+![The terms for Bambu Lab services](https://raw.githubusercontent.com/Ding-Ding-Projects/bambu-studio-glass-desktop/main/docs/screenshots/plugin-terms.png)
 
-## First start
+## The terms
 
-The first time the app opens it shows the terms: the app's own licence (AGPL 3.0, no warranty), and that cloud features use Bambu Lab's closed network plugin under Bambu Lab's Terms of Use and Privacy Policy. **Agree and continue** turns on Bambu Lab services. **Not now, local only** keeps slicing and LAN printers working; the terms can be reviewed later from the Device tab.
+First start asks whether to install Bambu Lab's network plugin or to stay on your own network. Nothing is downloaded during setup. If you pick the plugin, the terms are shown when setup ends: the app's own licence (AGPL 3.0, no warranty), and that cloud features use Bambu Lab's closed network plugin under Bambu Lab's Terms of Use and Privacy Policy. **Agree and continue** turns on Bambu Lab services. **Not now, local only** keeps slicing and LAN printers working. The app never answers this for you, and the dialog opens with the focus on **Not now, local only**. The terms can be reviewed later from the Device tab or from Preferences.
 
 ## The network plugin
 

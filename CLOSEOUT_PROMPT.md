@@ -23,7 +23,7 @@ Done in this round:
   danger buttons and the button that agrees to Bambu Lab's terms never do.
 - Release workflow on every push: normal release bound to the exact commit, code name,
   timing, hashes, evidence upload. No tests or lint in GitHub Actions by design.
-- ROADMAP.md, HANDOFF.md, docs/ by category, wiki pages pending in docs/wiki/pending.
+- ROADMAP.md, HANDOFF.md, docs/ by category, wiki pages made by site/wiki.mjs in docs/wiki (GitHub's Wiki tab is off).
 - docs/move-map.md: what the move from Bambu Studio takes, in stages. design/screen-map/: 151
   Claude Design boards (15 screens, 136 required features), designs only, look unchecked.
 - Wording rule: the AMS is shown as "Ink Dispenser" and filament as "Ink".
@@ -81,7 +81,7 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (78 work there, 10 in part, 50 described only, none left unbuilt)
+  what the website does for it (79 work there, 9 in part, 50 described only, none left unbuilt)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
   website, in ROADMAP.md: the rest of the tools page (reading a QR code from a picture or the camera, a JSON

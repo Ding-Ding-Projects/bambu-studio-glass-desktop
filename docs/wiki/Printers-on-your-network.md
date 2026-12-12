@@ -1,3 +1,5 @@
+<!-- Made from the repository by site/wiki.mjs. Change the file it is made from, then run the script. -->
+
 # Printers on your network (LAN mode)
 
 ![Device tab](https://raw.githubusercontent.com/Ding-Ding-Projects/bambu-studio-glass-desktop/main/docs/screenshots/device.png)

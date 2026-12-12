@@ -163,7 +163,7 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] `README.md`, `AGENTS.md`, `HANDOFF.md`, `CLOSEOUT_PROMPT.md`
 - [x] Feature docs by category in `docs/` (API collections: not applicable, no HTTP API)
 - [x] Design boards in `design/`, one category per page
-- [ ] Wiki published (pages ready in `docs/wiki/pending`; the wiki needs its first page)
+- [ ] Wiki published on GitHub (pages made from the repository by `site/wiki.mjs` in `docs/wiki` and offered on the website; GitHub's Wiki tab is turned off for this repository)
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
 - [x] Website: a Features page that lists every feature (138 now) with a state each, one article per feature, and a build check that stops when the list and the feature boards disagree (`site/src/features.json`; 21 work on the website, 15 in part, checked on the built pages on 12 December 2026 in Chromium only)
 - [x] Website: tools page (Base64, file converter, authenticator codes, QR, colour values). Base64, the file converter, one-time codes with reading a QR code, and the colour translator are built and listed below

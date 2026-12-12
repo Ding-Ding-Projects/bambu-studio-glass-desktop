@@ -1,3 +1,5 @@
+<!-- Made from the repository by site/wiki.mjs. Change the file it is made from, then run the script. -->
+
 # Building
 
 ## One command
@@ -8,7 +10,9 @@
 .\build-installer.bat
 ```
 
-`build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and (for installers) the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
+`build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Every tool is fetched on every run, so nothing is left for a later step. After `npm ci` the build checks with `scripts/ensure-deps.cjs` that every package in the lock file is installed and that the desktop runtime binary is downloaded, and stops if anything is missing. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
+
+The full slicing engine is not compiled by `build.bat`: it is the source fork's library, and its build takes far longer than the rest. `.github/workflows/slicer.yml` builds it and publishes it as one zip. When `build.manifest.json` pins such a zip under `slicer`, the scripts fetch it, verify its SHA-256, put it into the app, and `build.bat` slices a test cube with it from inside the packaged app. With no `slicer` entry the app is built with the small engine only. See [Slicing](Slicing).
 
 | Flag | Effect |
 | --- | --- |
@@ -25,7 +29,7 @@ Everything is unsigned. Windows SmartScreen may warn about an unknown publisher.
 
 ## Build assistant
 
-`tools/build-assistant` is a window over the same scripts. See its [README](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/tree/main/tools/build-assistant).
+`tools/build-assistant` is a window over the same scripts, on the same glass interface kit as the desktop app. It shows the steps of the build as the scripts print them, with the time each one took. See its [README](Build-assistant).
 
 ![Build assistant](https://raw.githubusercontent.com/Ding-Ding-Projects/bambu-studio-glass-desktop/main/docs/screenshots/build-assistant-light.png)
 

@@ -1,0 +1,20 @@
+<!-- Made from the repository by site/wiki.mjs. Change the file it is made from, then run the script. -->
+
+# Wiki pages
+
+These are the pages of this project's wiki, made from the repository by `site/wiki.mjs`. The website build checks that they match the files they are made from, and stops when they do not. The Docs page of the website offers them as one ZIP.
+
+GitHub's own Wiki tab is turned off for this repository, so these pages are kept here and on the website. To publish them in a GitHub wiki, copy every file except this README into the wiki's repository.
+
+| Wiki page | Made from |
+| --- | --- |
+| Home | the list below |
+| Building | `docs/building/README.md` |
+| Slicing | `docs/slicing/README.md` |
+| Slicing elsewhere | `docs/slicing/destinations.md` |
+| Interface | `docs/interface/README.md` |
+| Printers on your network | `docs/printers/README.md` |
+| Bambu account | `docs/bambu-account/README.md` |
+| Build assistant | `tools/build-assistant/README.md` |
+| Door monitor | `door-monitor/README.md` |
+| Move map | `docs/move-map.md` |
