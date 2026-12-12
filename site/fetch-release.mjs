@@ -87,3 +87,4 @@ result.checkedAt = new Date().toISOString();
 await mkdir(dirname(out), { recursive: true });
 await writeFile(out, JSON.stringify(result, null, 2) + '\n');
 console.log(`release check: ${result.state}${result.tag ? ' ' + result.tag : ''}${result.reason ? ' (' + result.reason + ')' : ''}`);
+console.log(`build times read for ${(result.history || []).filter((h) => h.timing).length} of the newest releases`);
