@@ -182,15 +182,19 @@ class LanPrinter extends EventEmitter {
     this.send('pushall');
   }
   send(kind, opts) { this.mqtt.publish(`device/${this.cfg.serial}/request`, JSON.stringify(commandPayload(kind, this.seq++, opts))); }
-  async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping } = {}, onProgress) {
+  async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping, beforePrint } = {}, onProgress) {
     const name = safeRemoteName(localPath, wanted);
     const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode, verifyPeer: makePeerCheck(this.cfg.serial, this.cfg.fingerprint) });
     try { await ftp.connect(); await ftp.upload(localPath, name, onProgress); } finally { await ftp.close().catch(() => {}); }
     if (start) {
       if (name.endsWith('.3mf')) {
         const md5 = crypto.createHash('md5').update(fs.readFileSync(localPath)).digest('hex');
+        if (beforePrint) await beforePrint();
         this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping });
-      } else this.send('print-gcode', { name });
+      } else {
+        if (beforePrint) await beforePrint();
+        this.send('print-gcode', { name });
+      }
     }
     return { name };
   }

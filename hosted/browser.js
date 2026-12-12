@@ -320,6 +320,7 @@
   };
   Object.assign(api, {
     hosted: true,
+    targets: { list: () => call('targets:list'), save: (input) => call('targets:save', input), remove: (input) => call('targets:remove', input) },
     platform: 'browser',
     pickModel: () => pickUpload('.stl,.obj'),
     pickGcode: () => pickUpload('.gcode,.gco,.g'),

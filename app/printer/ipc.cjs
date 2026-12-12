@@ -46,7 +46,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -231,14 +231,20 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
     try {
       const o = sendOptions(opts);
-      if (printJobs) {
+      const verifyJob = async () => {
+        if (live.get(id) !== pr) throw new Error('The printer connection changed. Review the job again.');
+        if (!printJobs) return;
         const rec = readPrinters().find((x) => x.id === id);
         if (!rec) throw new Error('The selected printer is no longer available.');
         const mode = await printJobs.check(local, publicView(rec), opts?.startupMode);
         if (mode !== 'normal') { o.levelling = false; o.flowCali = false; }
         if (live.get(id) !== pr) throw new Error('The printer connection changed. Review the job again.');
-      }
-      const res = await pr.sendFile(local, o,
+      };
+      await verifyJob();
+      const res = await pr.sendFile(local, { ...o, beforePrint: async () => {
+        await verifyJob();
+        if (beforePrint) await beforePrint(id, pr);
+      } },
         (sent, total) => emit('printer:upload', { id, sent, total }));
       if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: res && res.name, plate: o.plate, start: o.start, record: opts && opts.record });
       return { ok: true, ...res };

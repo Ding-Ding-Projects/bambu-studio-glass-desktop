@@ -106,3 +106,28 @@ of the intended commit. The `BUILD_JOBS` argument defaults to two per architectu
 ```text
 docker buildx build --platform linux/amd64,linux/arm64 -f hosted/Dockerfile --build-arg VCS_REF=<full-sha> --build-arg VERSION=<version> -t ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-<full-sha> --push .
 ```
+
+An operator can preconfigure printer IPv4 addresses through `BSG_PRINTER_HOSTS`
+and monitor origins through `BSG_MONITOR_URLS`. Hosted monitor origins must
+use HTTPS with a certificate the service trusts for the exact address. Use a
+trusted certificate or give Node the operator’s approved CA certificate. Monitor
+requests never follow redirects and a failed TLS connection leaves the monitor
+unlinked. Raw HTTP remains a desktop-only route.
+
+Deployments that explicitly set `BSG_ALLOW_OWNER_TARGETS=1` let the signed-in owner
+approve individual devices from **Approved devices** on Device. Confirm the exact
+private IPv4 address and, for a monitor, the HTTPS port. Approval saves only that
+address, does not test the network, and does not provide access credentials.
+Connect to the device separately with its real credentials. Operator entries are
+read-only. Disconnect an active printer or forget the linked monitor before
+withdrawing address approval. Printer codes and monitor passwords continue to
+use the instance’s encrypted device settings.
+
+Hosted print upload requires an explicit choice between upload only and start.
+It checks the trusted printer’s recent idle state and verifies the print file
+before transferring it. A 3MF needs an actual sliced plate selection. Automatic
+start requires identifiable printer-model metadata. Known model and nozzle
+mismatches stop the send, and the printer is checked again immediately before
+starting after upload. G-code runs with its saved preparation sequence. To
+change a startup mode, slice again. The monitor queue accepts a verified print
+file only when it names the model of the printer reported by the linked monitor.
