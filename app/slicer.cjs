@@ -164,10 +164,16 @@ function createSelectionStore(file) {
 }
 
 // One object the main process uses for everything about the full slicing engine.
-function createSlicer({ resourcesPath, userDataDir } = {}) {
+// destinations: where a slice can run besides this computer (destinations/index.cjs).
+// Given safeStorage instead, the list is made here and kept in the user data folder.
+function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } = {}) {
   const found = findSlicer(resourcesPath);
   const base = userDataDir || path.join(os.tmpdir(), 'bambu-studio-glass');
   const store = createSelectionStore(path.join(base, 'slicer-presets.json'));
+  if (!destinations && safeStorage) {
+    const d = require('./destinations/index.cjs');
+    destinations = d.createDestinations({ file: d.file(base), keyStore: d.safeKeyStore(safeStorage) });
+  }
   const dataDir = path.join(base, 'slicer-data');
   let versionInfo = null;
 
@@ -196,15 +202,30 @@ function createSlicer({ resourcesPath, userDataDir } = {}) {
   }
 
   // Returns null when the full engine is not installed, so the caller can fall back.
-  async function slice(modelPath, outPath, opts = {}, onProgress) {
+  async function sliceHere(modelPath, outPath, sel, opts, onProgress) {
     if (!found) return null;
-    const sel = { ...store.get(), ...(opts.presets && typeof opts.presets === 'object' ? opts.presets : {}) };
     fs.mkdirSync(dataDir, { recursive: true });
     const args = sliceArgs(found.resources, modelPath, outPath, sel, { overrides: opts.overrides, dataDir });
     return runSlicer(found.exe, args, { onProgress });
   }
 
-  return { available: Boolean(found), paths: found, state, profiles, select, slice };
+  // Slices on the chosen place: sent away, sliced there and fetched back, or
+  // here. Returns null when nothing here can do it (the walls-only engine then).
+  async function slice(modelPath, outPath, opts = {}, onProgress) {
+    const sel = { ...store.get(), ...(opts.presets && typeof opts.presets === 'object' ? opts.presets : {}) };
+    if (destinations) {
+      const res = await destinations.slice(modelPath, outPath, sel, opts, onProgress);
+      if (res && !res.ok && res.fallBack === 'always' && res.canFallBack && found) {
+        // The person chose to slice here whenever a place fails; the failure still shows.
+        const here = await sliceHere(modelPath, outPath, sel, opts, onProgress);
+        return { ...here, fellBackFrom: res };
+      }
+      if (res) return res;
+    }
+    return sliceHere(modelPath, outPath, sel, opts, onProgress);
+  }
+
+  return { available: Boolean(found), paths: found, state, profiles, select, slice, destinations: destinations || null };
 }
 
 // The window's side of it. Slicing itself stays on the model:slice channel.
@@ -212,6 +233,7 @@ function registerSlicerIpc({ ipcMain, slicer }) {
   ipcMain.handle('slicer:state', () => slicer.state());
   ipcMain.handle('slicer:profiles', (_e, query) => slicer.profiles(query && typeof query === 'object' ? query : {}));
   ipcMain.handle('slicer:select', (_e, sel) => slicer.select(sel));
+  if (slicer.destinations) require('./destinations/index.cjs').registerDestinationsIpc({ ipcMain, destinations: slicer.destinations });
 }
 
 module.exports = {

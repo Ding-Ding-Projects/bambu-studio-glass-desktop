@@ -149,7 +149,7 @@ function registerIpc() {
 
 if (!squirrelEvent) app.whenReady().then(() => {
   enginePath = findEngine(process.resourcesPath);
-  slicer = createSlicer({ resourcesPath: process.resourcesPath, userDataDir: app.getPath('userData') });
+  slicer = createSlicer({ resourcesPath: process.resourcesPath, userDataDir: app.getPath('userData'), safeStorage });
   registerIpc();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

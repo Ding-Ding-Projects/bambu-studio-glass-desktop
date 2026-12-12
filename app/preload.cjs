@@ -25,6 +25,17 @@ contextBridge.exposeInMainWorld('bsg', {
     select: (sel) => ipcRenderer.invoke('slicer:select', sel),
     onProgress: (fn) => ipcRenderer.on('slicer:progress', (_e, m) => fn(m)),
   },
+  // Places a slice can run besides this computer. Slicing itself stays on
+  // slice(path, { destination }); progress keeps coming through slicer.onProgress.
+  destinations: {
+    list: () => ipcRenderer.invoke('destinations:list'),
+    save: (input) => ipcRenderer.invoke('destinations:save', input),
+    remove: (id) => ipcRenderer.invoke('destinations:remove', id),
+    select: (id) => ipcRenderer.invoke('destinations:select', id),
+    options: (o) => ipcRenderer.invoke('destinations:options', o),
+    check: (id) => ipcRenderer.invoke('destinations:check', id),
+    cancel: () => ipcRenderer.invoke('destinations:cancel'),
+  },
   printers: {
     list: () => ipcRenderer.invoke('printer:list'),
     add: (p) => ipcRenderer.invoke('printer:add', p),
