@@ -291,7 +291,7 @@ ${body}
 </div>
 <nav class="tabbar glass" aria-label="Pages">${bar}<button type="button" class="needs-js" data-open-more aria-haspopup="dialog">${icon('menu')}<span>More</span></button></nav>
 <dialog id="more" aria-label="More pages">
-  <div class="dhead"><strong>More</strong><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  <div class="dhead"><strong tabindex="-1" autofocus>More</strong><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
   ${NAV.map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('\n  ')}
   <a href="${GH}" rel="noopener">${icon('code')}<span>The repository on GitHub</span></a>
 </dialog>
@@ -375,13 +375,13 @@ ${head('Screens', 'Real captures of the built app and the build assistant. Nothi
 ${shots.map((s) => `  <button type="button" class="card shot" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}" data-full="img/${esc(s.file)}" data-title="${esc(s.title)}" data-alt="${esc(s.alt)}" data-meta="${esc(s.meta)}" aria-haspopup="dialog">
     <span class="pic"><img src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy"><span class="zoomtag" aria-hidden="true">${icon('zoom', 's')}</span></span>
     <strong>${esc(s.title)}</strong>
-    <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="chip mute">${esc(s.meta)}</span></span>
+    <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="dim">${esc(s.meta.replace(/ theme$/, ''))}</span></span>
   </button>`).join('\n')}
 </div>
 <p class="empty" data-empty hidden>No capture matches. Clear the search or pick "Every surface".</p>
 </div>`,
     after: `<dialog id="lightbox" aria-label="Capture viewer">
-  <div class="dhead"><strong></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture" title="Previous capture">${icon('left')}</button><button type="button" class="ibtn" data-next aria-label="Next capture" title="Next capture">${icon('right')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  <div class="dhead"><strong tabindex="-1" autofocus></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture" title="Previous capture">${icon('left')}</button><button type="button" class="ibtn" data-next aria-label="Next capture" title="Next capture">${icon('right')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
   <img src="img/${esc(shots[0].file)}" alt="${esc(shots[0].alt)}">
   <span class="cap"></span>
 </dialog>`,
@@ -442,7 +442,8 @@ ${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-g
       <path class="march" d="${path}" fill="none" stroke="var(--acc2)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 12" stroke-linecap="round" opacity=".8"/>
     </svg>
     <div class="stops">
-${stages.map((s, n) => `      <button type="button" class="stop" style="left:${pts[n].x.toFixed(1)}%;top:${pts[n].y.toFixed(1)}%" aria-pressed="${n === 0}" aria-label="Stage ${s.n}: ${esc(s.title)}">${s.n}</button>`).join('\n')}
+${stages.map((s, n) => `      <button type="button" class="stop" style="left:${pts[n].x.toFixed(1)}%;top:${pts[n].y.toFixed(1)}%" aria-pressed="${n === 0}" aria-label="Stage ${s.n}: ${esc(s.title)}">${s.n}</button>
+      <span class="sz" style="left:${pts[n].x.toFixed(1)}%;top:${pts[n].y.toFixed(1)}%" aria-hidden="true">${esc(s.size)}</span>`).join('\n')}
     </div>
     <div class="legend"><span class="chip mute">S: days</span><span class="chip mute">M: a week or two</span><span class="chip mute">L: several weeks</span><span class="chip mute">XL: months</span></div>
   </section>
