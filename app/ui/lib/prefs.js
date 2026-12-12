@@ -9,11 +9,13 @@
   'use strict';
 
   const choice = (value, label) => ({ value, label });
+  const HOURS = Array.from({ length: 24 }, (_, h) => choice(String(h), `${String(h).padStart(2, '0')}:00`));
 
   // source: where the default comes from. store: 'prefs' (this app's own file) or 'cloud'
   // (the Bambu account settings, kept by the account code).
   const CATEGORIES = [
     { id: 'general', label: 'General', icon: 'gear', rows: [
+      { key: 'displayName', label: 'Display name', help: 'What this app calls itself in the title bar, the taskbar and About. Leave it empty for the shipped name, Bambu Studio Glass. Crash reports and support logs always keep the shipped name.', type: 'text', default: '', max: 40, placeholder: 'Bambu Studio Glass' },
       { key: 'startOn', label: 'Open on', help: 'The screen shown when the app starts.', type: 'choice', default: 'home',
         options: [choice('home', 'Home'), choice('prepare', 'Prepare'), choice('last', 'The screen used last')] },
       { key: 'checkUpdates', label: 'Check for updates', help: 'Asks GitHub for a newer build at start and every half hour. Nothing downloads until you press Restart and update.', type: 'switch', default: true },
@@ -33,6 +35,25 @@
       { key: 'scale', label: 'Interface size', help: 'Makes every text and control larger or smaller.', type: 'choice', default: '100',
         options: [choice('90', '90%'), choice('100', '100%'), choice('110', '110%'), choice('125', '125%'), choice('150', '150%')] },
       { key: 'compact', label: 'Compact lists', help: 'Tighter spacing in side panels and lists.', type: 'switch', default: false },
+    ] },
+    { id: 'sound', label: 'Sound and voice', icon: 'music', rows: [
+      { key: 'sounds', label: 'Play action sounds', help: 'Short cues when an action finishes, needs a look or goes wrong. Every cue also has a visible signal, and screen readers hear the same notice.', type: 'switch', default: true },
+      { key: 'soundVolume', label: 'Cue volume', help: 'In percent. Never louder than the system volume.', type: 'number', default: 60, min: 0, max: 100, step: 5 },
+      { key: 'quietSound', label: 'Sounds during quiet hours', help: 'Quiet hours are set under Reminders.', type: 'choice', default: 'off',
+        options: [choice('off', 'No sounds'), choice('soft', 'Half volume')] },
+      { key: 'soundCheck', label: 'Run the cue check', help: 'Plays every cue once, in order, with the signal you see for each.', type: 'action', action: 'soundCheck', button: 'Play cues' },
+      { key: 'narrate', label: 'Spoken narrator', help: 'Reads notices aloud, one at a time, using the voices this computer has. Problems are never skipped. Only you can turn it on.', type: 'switch', default: false },
+      { key: 'narrateRate', label: 'Narrator speed', help: '1 is normal speed. From 0.5 to 2.', type: 'number', default: 1, min: 0.5, max: 2, step: 0.1 },
+      { key: 'narratePitch', label: 'Narrator pitch', help: '1 is the voice\'s own pitch. From 0.5 to 2.', type: 'number', default: 1, min: 0.5, max: 2, step: 0.1 },
+      { key: 'narrateTest', label: 'Hear the narrator', help: 'Says one test line with the speed and pitch above, even when the narrator is off.', type: 'action', action: 'narrateTest', button: 'Say a line' },
+    ] },
+    { id: 'reminders', label: 'Reminders', icon: 'bell', rows: [
+      { key: 'quietStart', label: 'Quiet hours start', help: 'No reminder shows in quiet hours, and sounds follow the choice under Sound and voice.', type: 'choice', default: '22', options: HOURS },
+      { key: 'quietEnd', label: 'Quiet hours end', help: 'The first reminder after this waits a full interval.', type: 'choice', default: '7', options: HOURS },
+      { key: 'messReminder', label: 'Clean-up reminder', help: 'A small card asks whether the mess is cleaned yet. It never blocks the window and never takes focus.', type: 'switch', default: true },
+      { key: 'messEvery', label: 'How often', help: 'Never more than once every 3 hours, across windows and restarts.', type: 'choice', default: '3',
+        options: [choice('3', 'Every 3 hours'), choice('4', 'Every 4 hours'), choice('6', 'Every 6 hours'), choice('8', 'Every 8 hours')] },
+      { key: 'messNow', label: 'Show the reminder now', help: 'Shows the card once so you can see it. The next one still waits its full interval.', type: 'action', action: 'messNow', button: 'Show it' },
     ] },
     { id: 'region', label: 'Language and region', icon: 'globe', rows: [
       { key: 'language', label: 'Language', help: 'English is the only language in this build.', type: 'info', value: 'English' },
@@ -85,6 +106,7 @@
     lastWorkspace: { default: 'home', check: (v) => typeof v === 'string' && /^[a-z]{2,20}$/.test(v) },
     locked: { default: [], check: (v) => Array.isArray(v) && v.length <= 200 && v.every((s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(s)) },
     ownedPrinters: { default: [], check: (v) => Array.isArray(v) && v.length <= 20 && v.every((s) => typeof s === 'string' && /^[a-z0-9]{1,20}$/.test(s)) },
+    messLast: { default: 0, check: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 },
     chosenAtFirstStart: { default: [], check: (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === 'string' && s.length <= 40) },
   };
 
@@ -109,6 +131,13 @@
       const v = String(value);
       return row.options.some((o) => o.value === v) ? { ok: true, value: v } : { ok: false, error: `${row.label} does not have that choice.` };
     }
+    if (row.type === 'text') {
+      if (typeof value !== 'string') return { ok: false, error: `${row.label} must be text.` };
+      const v = value.replace(/\s+/g, ' ').trim();
+      if (v.length > row.max) return { ok: false, error: `${row.label} can be at most ${row.max} characters.` };
+      if (/[<>{}\\`\u0000-\u001f\u007f]/.test(v)) return { ok: false, error: `${row.label} cannot hold < > { } \\ or \` characters.` };
+      return { ok: true, value: v };
+    }
     if (row.type === 'number') {
       const n = typeof value === 'number' ? value : Number(String(value).trim());
       if (String(value).trim() === '' || !Number.isFinite(n)) return { ok: false, error: `${row.label} needs a number.` };
@@ -132,6 +161,7 @@
 
   function show(row, value) {
     if (row.type === 'switch') return value ? 'On' : 'Off';
+    if (row.type === 'text') return value ? String(value) : (row.placeholder || 'empty');
     if (row.type === 'choice') { const o = row.options.find((x) => x.value === String(value)); return o ? o.label : String(value); }
     return String(value);
   }

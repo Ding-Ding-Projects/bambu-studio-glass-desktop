@@ -37,7 +37,7 @@
   }
 
   // The icon each action row's button carries.
-  const ACTION_ICON = { runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
+  const ACTION_ICON = { soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
   const ACTIONS = {
     async restoreBackup() {
       if (!ui.prefState().hasBackup) { ui.toast('There is no backup yet. One is made the first time a setting is saved.', { tone: 'warn' }); return; }
@@ -64,6 +64,9 @@
       ui.toast('The recent files list was cleared.');
     },
     reviewTerms() { ui.cloud.showTerms(); },
+    soundCheck() { ui.voice.cueCheck(); },
+    narrateTest() { ui.voice.sayTest(); },
+    messNow() { ui.voice.showMess(true); },
     runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
       const n = ui.printers ? ui.printers().list.length : 0;
@@ -113,6 +116,20 @@
       });
       return { node: input, set: (v) => { if (document.activeElement !== input) input.value = String(v); } };
     }
+    if (row.type === 'text') {
+      const input = el('input', { class: 'g-field g-ptextin', type: 'text', maxlength: String(row.max), placeholder: row.placeholder || '', spellcheck: 'false', 'aria-label': row.label });
+      input.value = String(valueOf(row) || '');
+      const commit = async () => {
+        const r = Prefs.validate(row.key, input.value);
+        if (!r.ok) { fail(r.error); return; }
+        fail('');
+        if (r.value !== valueOf(row)) await save(row, r.value);
+      };
+      input.addEventListener('change', commit);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+      input.addEventListener('input', () => { const r = Prefs.validate(row.key, input.value); fail(r.ok ? '' : r.error); });
+      return { node: input, set: (v) => { if (document.activeElement !== input) input.value = String(v || ''); } };
+    }
     if (row.type === 'action') {
       const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => ACTIONS[row.action]() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
       return { node: b, set() {} };
@@ -122,7 +139,8 @@
   }
 
   // The icon beside each row.
-  const ROW_ICON = { startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
+  const ROW_ICON = { displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
+    narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
     scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
     nozzleTemp: 'sun', bedTemp: 'sun', 'cloud.autoPlugin': 'download', pluginInfo: 'plug', reviewTerms: 'file', forgetPrinters: 'printer', privacyNote: 'shield',
@@ -159,7 +177,8 @@
   }
 
   // ---------- Layout ----------
-  const BLURB = { general: 'The start screen, first start and the settings backup.', appearance: 'Theme, colour, glass, motion and size.', region: 'Language and the Bambu Lab servers.',
+  const BLURB = { general: 'The app\'s name, the start screen, first start and the settings backup.',
+    sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', region: 'Language and the Bambu Lab servers.',
     files: 'Recent files and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
     network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
   const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: r, cat: c })));
@@ -173,12 +192,13 @@
   // The live preview follows the page's own theme, accent, glass and motion.
   const pvRows = el('div', { class: 'g-pvrows' });
   const pvMotion = el('small', {});
+  const pvName = el('b', { text: 'Bambu Studio Glass' });
   const preview = el('aside', { class: 'g-card g-ppreview', dataset: { g: 'card' }, 'aria-label': 'Live preview' },
-    el('div', { class: 'g-pvhead' }, el('span', { class: 'g-eyebrow', text: 'Live preview' }), el('span', { class: 'g-cap', text: 'Follows theme, colour, glass, motion and size as you change them.' })),
+    el('div', { class: 'g-pvhead' }, el('span', { class: 'g-eyebrow', text: 'Live preview' }), el('span', { class: 'g-cap', text: 'Follows the name, theme, colour, glass, motion and size as you change them.' })),
     el('div', { class: 'g-pvstage', 'aria-hidden': 'true' },
       el('i', { class: 'g-pvorb is-a' }), el('i', { class: 'g-pvorb is-b' }), el('i', { class: 'g-pvorb is-c' }),
       el('div', { class: 'g-pvwin' },
-        el('div', { class: 'g-pvbrand' }, el('i', { class: 'g-pvlogo' }), el('b', { text: 'Bambu Studio Glass' })),
+        el('div', { class: 'g-pvbrand' }, el('i', { class: 'g-pvlogo' }), pvName),
         el('div', { class: 'g-pvbtns' }, el('span', { class: 'g-pvcta', text: 'Prepare' }), Kit.icon('spark', 16)),
         pvMotion)),
     pvRows,
@@ -189,6 +209,7 @@
   function drawPreview() {
     const p = ui.prefs();
     const show = (key) => { const r = Prefs.rowFor ? Prefs.rowFor(key) : null; return r ? Prefs.show(r, p[key]) : String(p[key]); };
+    pvName.textContent = window.BsgVoice ? window.BsgVoice.nameOf(p.displayName) : 'Bambu Studio Glass';
     pvMotion.textContent = p.motion === 'reduced' ? 'Reduced motion: fades only.' : 'Full motion: entrances, glows and drama.';
     pvRows.textContent = '';
     for (const [label, key] of [['Theme', 'theme'], ['Accent colour', 'accent'], ['Glass', 'glass'], ['Motion', 'motion'], ['Interface size', 'scale']]) {

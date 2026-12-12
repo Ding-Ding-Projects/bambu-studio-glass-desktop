@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 24, Part 25, Not yet 72, Website 9, Not for this app 8, 138 in all.
+Counts: Built 24, Part 29, Not yet 68, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -17,10 +17,10 @@ Counts: Built 24, Part 25, Not yet 72, Website 9, Not for this app 8, 138 in all
 | Your own words file (`personal-vocabulary`) | Not yet |  |
 | Drop a words file onto the window (`vocabulary-drop-apply`) | Not yet |  |
 | School mode (`school-mode`) | Not yet |  |
-| Spoken narrator (`narration`) | Not yet |  |
-| Action sounds (`action-sound-effects`) | Not yet | The only sound is the melody preview (`app/ui/melodycreator.js`, `app/ui/melodies.js`). |
+| Spoken narrator (`narration`) | Part | Preferences, Sound and voice: on or off, speed, pitch and a test line; reads every notice, one at a time, problems first (`app/ui/voice.js`). No voice picker, no Cantonese voice and no queue list yet. |
+| Action sounds (`action-sound-effects`) | Part | Preferences, Sound and voice: on or off, volume, quiet hours and a cue check; six cues played by the app, each with a visible signal (`app/ui/lib/voice.js`). The cues are made in the app, not recordings, and there is no cue map screen yet. |
 | Settings on a schedule (`scheduled-settings`) | Not yet |  |
-| Renaming the app (`display-name`) | Not yet |  |
+| Renaming the app (`display-name`) | Part | Preferences, General, Display name: the title bar, the taskbar title and the Preferences preview follow it; crash reports and the door monitor keep the shipped name. No rename history yet, and the app sends no system notifications to rename. |
 | Five focus modes (`adhd-modes`) | Not yet |  |
 | Dim sum surprise (`dim-sum`) | Not yet |  |
 | Where dim sum pictures come from (`dim-sum-photo-source`) | Not yet |  |
@@ -33,7 +33,7 @@ Counts: Built 24, Part 25, Not yet 72, Website 9, Not for this app 8, 138 in all
 | Navigation and layout (`workflow-navigation`) | Built | The window opens on Home or the screen picked in Preferences, Open on. |
 | Motion and the reduced-motion path (`motion`) | Built | Preferences, Motion, and the system reduced-motion setting; every animation in `app/ui/app.css` has a still path. |
 | Live print charts (`live-charts`) | Part | Charts in Preview (time per layer), Calibration (history) and Multi-device; none updates while you watch with a pulsing newest dot. |
-| Clean-up reminder (`clean-mess-reminder`) | Not yet |  |
+| Clean-up reminder (`clean-mess-reminder`) | Part | Preferences, Reminders: on or off, every 3 to 8 hours, quiet hours, Show it now; the card never takes focus and offers Done, Remind me in 1 hour and Turn off. No list of today's reminders yet. |
 | Update coming soon (`update-coming-soon`) | Built | The Home update card while a release builds and once it is ready (`app/ui/home.js`). |
 | Appearance editor for any element (`appearance-editor`) | Not yet |  |
 | Colour picker and translator (`color-picker`) | Not yet | The accent colour is a list of choices. |

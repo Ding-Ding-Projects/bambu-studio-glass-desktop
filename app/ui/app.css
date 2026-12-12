@@ -2045,3 +2045,36 @@ body.bsg-anim .g-pd-row.is-changed .g-pd-val { animation: g-pd-glow 2.4s ease-in
 @media (prefers-reduced-motion: reduce) { .g-prep-settings { transition: none; } .g-pd *, .g-pd-dock * { animation: none !important; } }
 /* In a narrow window the dock's two view names wrap rather than cut off. */
 @media (max-width: 1240px) { .g-pd-tabs button { white-space: normal; height: auto; min-height: 40px; padding: 4px 8px; line-height: 1.15; } .g-pd-tablabel { overflow: visible; text-align: center; } .g-pd-tabs .g-ck { display: none; } }
+
+/* ---------- Sound and voice: the clean-up reminder, the name field and the cue pulse ---------- */
+.g-prow .g-field.g-ptextin { width: 240px; text-align: left; }
+.g-mess { position: fixed; right: 24px; bottom: 96px; z-index: 69; width: min(440px, calc(100vw - 48px)); display: grid; grid-template-columns: auto 1fr auto; gap: 12px 14px; align-items: start;
+  padding: 16px 12px 14px 16px; border-radius: 22px; background: var(--dialog); backdrop-filter: var(--blur-strong); -webkit-backdrop-filter: var(--blur-strong);
+  border: 1px solid var(--edge); box-shadow: var(--pop-shadow), 0 0 0 1px color-mix(in srgb, var(--acc) 22%, transparent); opacity: 0; transform: translateY(18px) scale(.96); transition: opacity .3s ease, transform .3s ease; }
+.g-mess.is-in { opacity: 1; transform: none; }
+.g-mess.is-out { opacity: 0; transform: translateY(12px) scale(.97); }
+.g-mess-ic { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: var(--acc);
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--acc) 34%, transparent), color-mix(in srgb, var(--acc) 10%, transparent)); }
+.g-mess-sparkle { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--acc2); top: 4px; right: 6px; opacity: 0; }
+.g-mess-sparkle.is-b { top: auto; bottom: 6px; right: auto; left: 5px; background: var(--acc3); }
+.g-mess-text h3 { margin: 2px 0 4px; font-size: 16px; }
+.g-mess-text p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.g-mess-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; border-top: 1px solid var(--edge); padding: 10px 0 0; }
+.g-mess-x { width: 32px; height: 32px; }
+body.bsg-anim .g-mess.is-in { animation: g-mess-in .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+body.bsg-anim .g-mess.is-in .g-mess-ic svg { animation: g-mess-ring 1.1s ease .25s 2; transform-origin: 50% 10%; }
+body.bsg-anim .g-mess.is-in .g-mess-sparkle { animation: g-mess-spark 1.6s ease-out .3s 3; }
+body.bsg-anim .g-mess.is-in .g-mess-sparkle.is-b { animation-delay: .7s; }
+@keyframes g-mess-in { 0% { opacity: 0; transform: translateY(40px) scale(.9) rotate(-2deg); } 60% { opacity: 1; transform: translateY(-6px) scale(1.02) rotate(.6deg); } 100% { opacity: 1; transform: none; } }
+@keyframes g-mess-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@keyframes g-mess-spark { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.4); } 100% { opacity: 0; transform: scale(.2) translateY(-10px); } }
+/* The visible half of every sound: the newest notice glows once as its cue plays. */
+body.bsg-anim[data-sound] .g-toast:last-child { animation: g-cue-glow .7s ease-out; }
+body.bsg-anim[data-sound=problem] .g-toast:last-child { animation-name: g-cue-glow-bad; }
+@keyframes g-cue-glow { 0% { box-shadow: var(--pop-shadow), 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); } 100% { box-shadow: var(--pop-shadow), 0 0 0 16px transparent; } }
+@keyframes g-cue-glow-bad { 0% { box-shadow: var(--pop-shadow), 0 0 0 0 color-mix(in srgb, var(--danger) 60%, transparent); } 100% { box-shadow: var(--pop-shadow), 0 0 0 16px transparent; } }
+/* While the narrator speaks, a small wave sits beside the window title. */
+body[data-speaking] .g-appname::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--acc); vertical-align: middle; }
+body.bsg-anim[data-speaking] .g-appname::after { animation: g-speak 0.9s ease-in-out infinite; }
+@keyframes g-speak { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.2); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g-mess, .g-mess * { animation: none !important; transition: none !important; } }

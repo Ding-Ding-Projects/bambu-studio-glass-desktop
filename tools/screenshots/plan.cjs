@@ -156,6 +156,11 @@ module.exports = {
     { name: 'send-print-sent', run: click('#sp-send'), wait: 3500, after: escape },
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },
     { name: 'preferences-search', run: type('#ws-preferences input[type=search]', 'plug'), wait: 700, after: type('#ws-preferences input[type=search]', '') },
+    // Sound and voice: a renamed window (the title bar follows), the sound rows, Reminders and the reminder card.
+    { name: 'preferences-renamed', run: pref('displayName', 'Swift Print Studio') + go('preferences', { category: 'general' }), wait: 900 },
+    { name: 'preferences-sound', run: pref('displayName', '') + go('preferences', { category: 'sound' }), wait: 900 },
+    { name: 'preferences-reminders', run: go('preferences', { category: 'reminders' }), wait: 900 },
+    { name: 'clean-up-reminder', run: go('prepare') + `window.bsgUi.voice.showMess(true);`, wait: 1400, after: `window.bsgUi.voice.closeMess();` },
     { name: 'two-key', run: go('preferences', { category: 'general' }) + `[...document.querySelectorAll('#ws-preferences .g-prow button')].find((b) => b.textContent === 'Reset').click();`, wait: 1000 },
     // The two keys in motion: one key turned, both turned and the slide part way, then the slide at the end
     // (the picture is taken before the go-ahead fires, and Escape closes it).
