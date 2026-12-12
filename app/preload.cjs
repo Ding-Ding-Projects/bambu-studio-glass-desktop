@@ -70,6 +70,19 @@ contextBridge.exposeInMainWorld('bsg', {
     textSave: (text, name) => ipcRenderer.invoke('tools:b64-save', { text: String(text) }, name),
     onB64Progress: (fn) => ipcRenderer.on('tools:b64-progress', (_e, p) => fn(p)),
   },
+  // Project notes: rich text kept with each project on this computer, plain plate labels, and settings.
+  notes: {
+    list: (p) => ipcRenderer.invoke('notes:list', p),
+    get: (p, id) => ipcRenderer.invoke('notes:get', p, id),
+    create: (p, doc) => ipcRenderer.invoke('notes:create', p, doc),
+    save: (p, id, doc) => ipcRenderer.invoke('notes:save', p, id, doc),
+    history: (p, id) => ipcRenderer.invoke('notes:history', p, id),
+    restore: (p, id, at) => ipcRenderer.invoke('notes:restore', p, id, at),
+    remove: (p, id) => ipcRenderer.invoke('notes:remove', p, id),
+    label: (p, plate, text) => ipcRenderer.invoke('notes:label', p, plate, text),
+    settings: (over) => ipcRenderer.invoke('notes:settings', over),
+    clipboard: () => ipcRenderer.invoke('notes:clipboard'),
+  },
   // The file converter: what a file is, the converters for it and the queue.
   convert: {
     catalog: () => ipcRenderer.invoke('convert:catalog'),

@@ -147,7 +147,7 @@ test('the converter page is wired in', () => {
   assert.match(page, /const Kit = window\.Kit;/);
   assert.match(page, /data|dataset: \{ g: 'cta' \}/);
   assert.match(read('ui/index.html'), /id="ws-convert"[\s\S]*src="convert\.js"/);
-  assert.match(read('ui/shell.js'), /'convert'\]/);
+  assert.match(read('ui/shell.js'), /'convert'[,\]]/);
   assert.match(read('preload.cjs'), /convert: \{/);
   assert.match(read('main.cjs'), /registerConvertIpc\(/);
 });

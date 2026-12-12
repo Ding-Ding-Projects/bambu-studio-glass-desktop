@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 31, Part 36, Not yet 54, Website 9, Not for this app 8, 138 in all.
+Counts: Built 32, Part 36, Not yet 53, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -89,7 +89,7 @@ Counts: Built 31, Part 36, Not yet 54, Website 9, Not for this app 8, 138 in all
 | Markdown shown as it should look (`rendered-provider-text`) | Built | One safe Markdown reader (app/ui/lib/markdown.js) draws Help and release notes as text nodes only: raw HTML stays visible as text, only https links stay links, pictures are named, not loaded, and a list shows what was not drawn as written. An empty note says so and nothing is made up. Emoji shortcodes and the blocked list each have a switch. |
 | Toasts and a notification centre (`notifications`) | Part | Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice. |
 | Dockable panels (`dockview-workspace`) | Part | Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated. |
-| Rich text editor (`rich-text-editor`) | Not yet |  |
+| Rich text editor (`rich-text-editor`) | Built | Project notes, from the Project page or the tab menu: rich text notes kept with each open project on this computer (the project file is never changed), listed newest first with search. Paragraph, heading, subheading and quote styles, bold, italic, underline, bulleted and numbered lists, links (https and mail only, opened in the browser with Ctrl or Cmd), tables, undo and redo, Ctrl+S and Ctrl+K. A word count and the caret's path. Saves two seconds after typing stops, or on demand. A spelling language, a full or minimal toolbar, a plain text label of up to 40 characters for each plate, and Paste from a web page, which keeps only words, headings, lists, tables, marks and safe links (scripts, styles, pictures and other links never come in; every paste does the same). Each note keeps its earlier versions, and one can be put back without losing the text it replaces. |
 
 ## Tools and hand-off
 

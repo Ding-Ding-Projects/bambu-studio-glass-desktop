@@ -66,7 +66,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {
@@ -148,6 +148,7 @@
     { label: 'Base64 toolkit', icon: 'code', run: () => showWorkspace('tools') },
     { label: 'Type generator and JSON editor', icon: 'file', run: () => showWorkspace('types') },
     { label: 'File converter', icon: 'refresh', run: () => showWorkspace('convert') },
+    { label: 'Project notes', icon: 'edit', run: () => showWorkspace('notes') },
   ]));
 
   // ---------- Accessibility menu ----------

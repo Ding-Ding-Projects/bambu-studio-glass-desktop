@@ -279,6 +279,7 @@
       fact('Print time', t.known ? P.duration(t.seconds) : 'Not sliced'),
       fact('Ink used', t.known ? P.grams(t.grams) : 'Not sliced'),
       el('button', { type: 'button', class: 'g-btn is-filled g-project-open', id: 'btn-project-prepare', 'data-g': 'cta', onclick: () => toPrepare() }, Kit.icon('arrow', 18), 'Open in Prepare'),
+      el('button', { type: 'button', class: 'g-btn is-tonal g-project-other', id: 'btn-project-notes', onclick: () => ui.showWorkspace('notes') }, Kit.icon('edit', 18), 'Project notes'),
       el('button', { type: 'button', class: 'g-btn is-tonal g-project-other', onclick: pick }, Kit.icon('folder', 18), 'Open another project'));
   }
 

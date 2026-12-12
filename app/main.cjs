@@ -14,6 +14,7 @@ const { registerCalibrationIpc } = require('./calibration.cjs');
 const { registerHelpIpc } = require('./help.cjs');
 const { registerToolsIpc } = require('./tools.cjs');
 const { registerConvertIpc } = require('./convert.cjs');
+const { registerNotesIpc } = require('./notes.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
@@ -168,6 +169,7 @@ function registerIpc() {
   registerHelpIpc({ ipcMain, app, net, pkg: require('./package.json') });
   registerToolsIpc({ ipcMain, dialog, shell, getWin: () => win });
   registerConvertIpc({ ipcMain, dialog, shell, getWin: () => win, BrowserWindow, nativeImage, session, workDir });
+  registerNotesIpc({ ipcMain, clipboard, getWin: () => win, dir: path.join(app.getPath('userData'), 'project-notes') });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });

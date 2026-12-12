@@ -209,6 +209,25 @@ module.exports = {
     { name: 'types-table', run: `window.bsgUi.types.set({ view: 'table', sel: '$.plates' });`, wait: 1000 },
     { name: 'types-lock', run: `window.bsgUi.types.set({ view: 'tree', lock: true, sel: '$.layerHeight' }); window.bsgUi.types.set({ change: ['$.layerHeight', '0.16', 'layerHeight to string'] });`, wait: 1200 },
     { name: 'types-python', run: `window.bsgUi.types.undo(); window.bsgUi.types.set({ lock: false, lang: 'python', just: false, fromNode: true, sel: '$.plates' });`, wait: 1200 },
+    // Project notes, seeded with a few notes for the open project; the newest one opens.
+    { name: 'notes', run: go('notes') + `const api = window.bsg.notes; const p = window.bsgUi.project().path;
+      const para = (t) => ({ t: 'p', runs: [{ text: t }] });
+      for (const t of ['Shipping checklist', 'Assembly steps', 'Calibration log', 'Customer brief']) await api.create(p, { blocks: [{ t: 'h1', runs: [{ text: t }] }, para('Kept with this project.')] });
+      const r = await api.create(p, { blocks: [
+        { t: 'h1', runs: [{ text: 'Print notes for the hinge bracket set' }] },
+        para('Plate 1 holds the eight hinge pins in PLA Basic. Plate 2 holds the brackets in PETG HF, printed at 0.20 mm with three wall loops.'),
+        { t: 'p', runs: [{ text: 'Use a ' }, { text: 'glue stick on the textured PEI plate', b: true }, { text: ' for PETG HF, then wash it off with warm water.' }] },
+        { t: 'ul', items: [[{ text: 'Dry PETG HF at 65 \u00b0C for 6 hours before plate 2.' }], [{ text: 'Brim of 5 mm on plate 2 only.' }], [{ text: 'Check the first layer scan before leaving the printer.' }]] },
+        { t: 'table', head: true, rows: [['Plate', 'Ink', 'Layer', 'Time'], ['Plate 1', 'PLA Basic', '0.16 mm', '36 min'], ['Plate 2', 'PETG HF', '0.20 mm', '2 h 58 min']] }] });
+      await api.save(p, r.note.id, { blocks: [{ t: 'h1', runs: [{ text: 'Print notes for the hinge bracket set' }] }, para('First draft.')] });
+      await api.save(p, r.note.id, r.note.doc);
+      await api.label(p, 2, 'Brackets, PETG HF, brim');
+      await window.bsgUi.notes.refresh(true); window.bsgUi.notes.plate(2);
+      const b = window.bsgUi.notes.editor.querySelector('strong'); const range = document.createRange(); range.selectNodeContents(b); window.bsgUi.notes.editor.focus(); const s = window.getSelection(); s.removeAllRanges(); s.addRange(range);`, wait: 1500 },
+    { name: 'notes-paste', run: `const n = window.bsgUi.notes; const e = n.editor; const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      n.pasteHtml('<h2>From the ink maker</h2><script>alert(1)<\\/script><p style="color:red">Keep PETG HF <em>sealed</em> with a <a href="javascript:alert(1)">desiccant</a>. <img src="https://example.com/x.png"> See <a href="https://example.com/petg">the drying guide</a>.</p>', '');
+      await window.bsgUi.notes.setSettings({ toolbar: 'minimal' });`, wait: 1500 },
+    { name: 'notes-history', run: `await window.bsgUi.notes.setSettings({ toolbar: 'full' }); window.bsgUi.notes.history();`, wait: 1200, after: escape },
     { name: 'convert', pick: 'project', run: go('convert') + `await window.bsgUi.convert.pick();`, wait: 1400 },
     { name: 'convert-queue', run: `const c = window.bsgUi.convert; await c.start(); c.set({ target: 'obj' }); await new Promise((r) => setTimeout(r, 300)); await c.start(); c.set({ target: 'ply' }); await new Promise((r) => setTimeout(r, 300)); await c.start();`, wait: 6000 },
     { name: 'convert-lossy', run: `window.bsgUi.convert.set({ target: 'amf', show: 'done' });`, wait: 1200 },

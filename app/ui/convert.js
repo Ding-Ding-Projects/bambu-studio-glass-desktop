@@ -54,7 +54,7 @@
   // ---------- Centre: source ----------
   const srcTile = el('div', { class: 'g-cv-tile' }, el('div', { class: 'g-cv-glyph' }, Kit.icon('cube', 54)));
   const srcName = el('h1');
-  const srcMeta = el('p', { class: 'g-cap' });
+  const srcMeta = el('p', { class: 'g-cap g-cv-meta' });
   const srcChips = el('div', { class: 'g-cv-chips' });
   const pickBtn = el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => pick() }, Kit.icon('folder', 16), 'Pick a file');
   const srcCard = el('section', { class: 'g-glass g-cv-src', dataset: { g: 'panel' } }, srcTile,
@@ -65,7 +65,9 @@
     const s = st.src;
     srcCard.classList.toggle('is-empty', !s);
     srcName.textContent = s ? s.name : 'Drop a file here';
-    srcMeta.textContent = s ? `${s.path}, ${size(s.size)}` : 'Or pick one. It is only read, never changed or moved.';
+    srcMeta.textContent = s ? `\u2066${s.path}, ${size(s.size)}\u2069` : 'Or pick one. It is only read, never changed or moved.';
+    srcMeta.title = s ? s.path : '';
+    srcMeta.classList.toggle('g-cv-meta', !!s);
     srcChips.textContent = '';
     if (s) srcChips.append(el('span', { class: 'g-cv-chip' }, Kit.icon('target', 14), `Detected from the first ${s.size < 4096 ? `${s.size} bytes` : '4 KB'}`), el('span', { class: 'g-cv-chip is-strong' }, s.why), el('span', { class: 'g-cv-chip' }, s.label));
     pickBtn.replaceChildren(Kit.icon('folder', 16), s ? 'Another file' : 'Pick a file');
