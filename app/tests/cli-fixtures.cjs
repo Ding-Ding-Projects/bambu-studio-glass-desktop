@@ -23,4 +23,25 @@ function requireWithCliFixtures(modulePath, fixtures) {
   }
 }
 
-module.exports = { requireWithCliFixtures };
+// A local build also stages an engine under app/resources. Hide only that
+// fallback during discovery so a missing-engine test exercises the same code
+// on a fresh checkout and immediately after building.
+function withoutInstalledSlicer(discover) {
+  const saved = process.env.BSG_SLICER;
+  const stat = fs.statSync;
+  const home = path.join(__dirname, '..', 'resources', 'engine', 'slicer');
+  const intercept = mock.method(fs, 'statSync', (file, ...args) => {
+    if (typeof file === 'string' && path.dirname(file) === home) {
+      throw Object.assign(new Error('Missing test engine'), { code: 'ENOENT' });
+    }
+    return stat(file, ...args);
+  });
+  delete process.env.BSG_SLICER;
+  try { return discover(); }
+  finally {
+    intercept.mock.restore();
+    if (saved !== undefined) process.env.BSG_SLICER = saved;
+  }
+}
+
+module.exports = { requireWithCliFixtures, withoutInstalledSlicer };

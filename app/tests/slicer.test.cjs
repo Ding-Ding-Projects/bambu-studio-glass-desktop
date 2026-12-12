@@ -102,12 +102,12 @@ test('runSlicer reports a crash, a hang and a missing program in words', async (
 
 test('without the program the slicer says so and slice falls through', async () => {
   const dir = tmp();
-  const saved = process.env.BSG_SLICER;
-  delete process.env.BSG_SLICER;
+  const { withoutInstalledSlicer } = require('./cli-fixtures.cjs');
   try {
-    assert.equal(findSlicer(path.join(dir, 'nothing')), null);
-    const s = createSlicer({ resourcesPath: path.join(dir, 'nothing'), userDataDir: dir });
-    if (s.available) return; // a developer copy sits in app/resources
+    const s = withoutInstalledSlicer(() => {
+      assert.equal(findSlicer(path.join(dir, 'nothing')), null);
+      return createSlicer({ resourcesPath: path.join(dir, 'nothing'), userDataDir: dir });
+    });
     const st = await s.state();
     assert.equal(st.available, false);
     assert.equal(st.mode, 'walls-only');
@@ -115,7 +115,6 @@ test('without the program the slicer says so and slice falls through', async () 
     assert.equal((await s.profiles()).ok, false);
     assert.deepEqual(s.select({ printer: 'P' }), { ok: true, selection: { printer: 'P' } });
   } finally {
-    if (saved !== undefined) process.env.BSG_SLICER = saved;
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

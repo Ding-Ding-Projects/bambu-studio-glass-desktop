@@ -107,10 +107,8 @@ test('a slice goes to the chosen place with the chosen presets, and here when as
   const { destination } = await dests.save({ kind: 'docker-service', label: 'Server', settings: { url: 'http://x/', key: 'k1' } });
   dests.select(destination.id);
   // No full engine here, whatever the machine running the tests has.
-  const saved = process.env.BSG_SLICER;
-  delete process.env.BSG_SLICER;
-  let slicer;
-  try { slicer = createSlicer({ resourcesPath: path.join(dir, 'none'), userDataDir: dir, destinations: dests }); } finally { if (saved !== undefined) process.env.BSG_SLICER = saved; }
+  const { withoutInstalledSlicer } = require('./cli-fixtures.cjs');
+  const slicer = withoutInstalledSlicer(() => createSlicer({ resourcesPath: path.join(dir, 'none'), userDataDir: dir, destinations: dests }));
   slicer.select({ printer: 'Bambu Lab P1S 0.4 nozzle', inks: ['Bambu PLA Basic @BBL X1C'] });
   const seen = [];
   const res = await slicer.slice('/models/cube.stl', '/out/cube.gcode', { overrides: { wall_loops: '4' } }, (p) => seen.push(p));
