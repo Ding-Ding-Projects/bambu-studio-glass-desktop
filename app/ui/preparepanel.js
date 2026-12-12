@@ -365,20 +365,27 @@
   });
 
   // ---------- Slice card ----------
+  // A slice somewhere else shows its own three steps: sending, slicing there, downloading.
+  const sliceSteps = () => (state.remote ? window.BsgDest.REMOTE_STEPS : P.STEPS);
   function renderSteps(active, done = false) {
     const box = $('slice-steps');
     box.textContent = '';
-    P.STEPS.forEach((s, i) => {
+    box.classList.toggle('is-remote', Boolean(state.remote));
+    sliceSteps().forEach((s, i) => {
       const state2 = done || i < active ? 'is-done' : i === active ? 'is-now' : '';
       box.append(el('li', { class: state2 }, el('span', { class: 'g-prep-tick' }, Kit.icon(state2 === 'is-done' ? 'check' : 'layers', 16)), el('span', { text: s.label })));
     });
   }
-  function sliceStart() {
+  function sliceStart(where) {
     state.slicing = true;
+    state.remote = where && where.kind !== 'local' ? where : null;
     $('slice-card').hidden = false;
     $('slice-card').classList.remove('is-done', 'is-failed');
-    $('slice-title').textContent = 'Slicing plate 1';
-    $('slice-sub').textContent = P.STEPS[0].label;
+    $('slice-card').classList.toggle('is-remote', Boolean(state.remote));
+    $('slice-title').textContent = state.remote ? `Slicing plate 1 on ${state.remote.label}` : 'Slicing plate 1';
+    $('slice-sub').textContent = sliceSteps()[0].label;
+    $('slice-cancel-row').hidden = !state.remote;
+    $('btn-slice-cancel').disabled = false;
     $('slice-bar').style.width = '4%';
     $('slice-result').hidden = true;
     $('slice-actions').hidden = true;
@@ -386,9 +393,9 @@
   }
   api.slicer.onProgress((m) => {
     if (!state.slicing) return;
-    const i = P.stepIndex(m.text, m.percent);
+    const i = state.remote ? window.BsgDest.remoteStepIndex(m.phase) : P.stepIndex(m.text, m.percent);
     $('slice-bar').style.width = `${Math.max(4, Math.min(100, m.percent || 0))}%`;
-    $('slice-sub').textContent = m.text || P.STEPS[i].label;
+    $('slice-sub').textContent = m.text || sliceSteps()[i].label;
     renderSteps(i);
   });
   function sliceDone(data, info = {}) {
@@ -398,8 +405,16 @@
     $('slice-card').classList.add('is-done');
     $('slice-title').textContent = 'Plate 1 is sliced';
     $('slice-sub').textContent = info.mode === 'full' ? 'Sliced with the full slicing engine.' : 'Sliced with the walls-only engine: walls only, no infill or supports.';
+    if (info.where && info.where.kind !== 'local') {
+      $('slice-title').textContent = `Plate 1 was sliced on ${info.where.label}`;
+      $('slice-sub').textContent = `Sliced there with the full engine and fetched back${info.seconds ? ` in ${info.seconds} s` : ''}. The file's checksum matched.`;
+    } else if (info.fellBackFrom) {
+      state.remote = null;
+      $('slice-sub').textContent = window.BsgDest.fellBackLine(info.fellBackFrom);
+    }
+    $('slice-cancel-row').hidden = true;
     $('slice-bar').style.width = '100%';
-    renderSteps(P.STEPS.length, true);
+    renderSteps(sliceSteps().length, true);
     if (r) {
       $('res-time').textContent = r.time;
       $('res-grams').textContent = r.grams;
@@ -414,6 +429,8 @@
   }
   function sliceFailed() {
     state.slicing = false;
+    state.remote = null;
+    $('slice-cancel-row').hidden = true;
     $('slice-card').hidden = true;
   }
   $('btn-res-preview').addEventListener('click', () => { $('slice-card').hidden = true; ui.showWorkspace('preview'); });

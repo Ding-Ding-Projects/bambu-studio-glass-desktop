@@ -78,6 +78,7 @@
             <div class="g-plates"><div class="g-plate" aria-current="true">1</div></div>
             <div class="g-prep-plateline"><strong id="plate-line">Plate 1, nothing on it yet</strong><span id="plate-sub">Open a model to start</span></div>
             <span class="g-spacer"></span>
+            <button class="g-btn is-tonal g-dest-chip" id="btn-slice-where" type="button" aria-haspopup="dialog" aria-label="Where to slice: This computer" title="Where to slice: This computer" hidden><span id="slice-where-icon"><span data-icon="cube" data-size="20"></span></span><span class="g-sr" id="slice-where-label">This computer</span></button>
             <button class="g-btn is-tonal" id="btn-prep-print" type="button" disabled><span data-icon="printer" data-size="18"></span>Print plate</button>
             <button class="g-btn is-filled" id="btn-slice" type="button" data-g="cta" disabled><span data-icon="layers" data-size="20"></span><span id="btn-slice-label">Slice plate</span></button>
           </div>
@@ -89,6 +90,10 @@
               </div>
               <div class="g-progress g-prep-bar"><div id="slice-bar" style="width:0%"></div></div>
               <ol class="g-prep-steps" id="slice-steps"></ol>
+              <div class="g-prep-fail" id="slice-fail" hidden></div>
+              <div class="g-prep-later" id="slice-cancel-row" hidden>
+                <button class="g-btn is-text" id="btn-slice-cancel" type="button"><span data-icon="stop" data-size="18"></span>Stop this slice</button>
+              </div>
               <div class="g-prep-result" id="slice-result" hidden>
                 <div><strong id="res-time"></strong><span>Print time</span></div>
                 <div><strong id="res-grams"></strong><span id="res-metres"></span></div>
@@ -400,7 +405,9 @@
   <script src="shell.js"></script>
   <script src="problems.js"></script>
   <script src="previewpage.js"></script>
+  <script src="lib/destinations.js"></script>
   <script src="preparepanel.js"></script>
+  <script src="destinations.js"></script>
   <script src="app.js"></script>
   <script src="device.js"></script>
   <script src="doorcards.js"></script>

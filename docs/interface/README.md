@@ -89,6 +89,24 @@ The pictures use a stand-in for the full engine (`app/tests/stand-in-slicer.cjs`
 
 ![Slicing](../screenshots/prepare-slicing.png)
 
+### Where to slice
+
+The round button beside Print plate says where the next slice goes, and opens Where to slice: a searchable list of this computer and every saved place, each marked Ready, Not set up or Chosen. When a place other than this computer is chosen, the slice button says "Slice on" and the place's name, and the slice card shows sending, slicing there and downloading, with Stop this slice. Built in `app/ui/destinations.js` on `window.bsg.destinations`, from the boards in `design/slice-destinations`.
+
+![Where to slice](../screenshots/prepare-where.png)
+
+Slice places lists the saved places with a search and Add a place. Each place has its name and the settings its kind needs (GitHub Actions, a Windows server on AWS, a slice service, a Windows machine over SSH, a Docker host over SSH), and Save, Test this place and Remove, which asks for the word REMOVE. A GitHub place adds Sign in to GitHub, which shows the code to type at GitHub with a copy button, and Set up the repository, which first says the repository will be public and that only sealed files go there. The bottom of the window holds how long to wait for a far slice and what to do when one fails.
+
+![Slice places](../screenshots/prepare-places.png)
+
+When a far slice fails, the slice card names the place and the step, and offers Slice on this computer, Try again where the place allows it, and Pick another place. When GitHub answers that Actions is turned off for the account, the card plays a short drumroll and names the account.
+
+![A place that could not slice](../screenshots/prepare-place-failed.png)
+
+![GitHub Actions turned off](../screenshots/prepare-drumroll.png)
+
+The failure picture is a real failure: the picture machine has no `ssh`. The drumroll picture uses a sample answer. No slice was sent to a real place from these screens, and the GitHub sign-in and set up were not run from them.
+
 Not built: several objects on one plate, moving, turning and scaling objects, the 3D tools in Object actions, more than one plate, reading the Ink Dispenser from a printer.
 
 ## Preview

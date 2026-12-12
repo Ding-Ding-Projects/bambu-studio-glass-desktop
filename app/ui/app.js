@@ -64,7 +64,7 @@
     state.busy = on;
     document.body.classList.toggle('g-busy', on);
     $('btn-slice').disabled = on || !state.modelPath;
-    $('btn-slice-label').textContent = on && label ? label : 'Slice plate';
+    $('btn-slice-label').textContent = on && label ? label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
   }
 
   const fmt = (n, d = 1) => Number(n).toLocaleString(undefined, { maximumFractionDigits: d });
@@ -129,21 +129,35 @@
     const r = await api.exportGcode(state.gcodePath);
     if (r.ok) toast(`Saved ${baseName(r.path)}.`);
   }
-  async function slice() {
+  // override: 'local' slices this one plate on this computer; otherwise the chosen place is used.
+  async function slice(override) {
     if (!state.modelPath || state.busy) return;
-    setBusy(true, 'Slicing');
-    ui.preparePanel.sliceStart();
+    const where = ui.destinations ? ui.destinations.target(typeof override === 'string' ? override : undefined) : null;
+    const remote = Boolean(where && where.kind !== 'local');
+    setBusy(true, remote ? 'Slicing there' : 'Slicing');
+    ui.preparePanel.sliceStart(where);
     let data = null;
+    let next = null;
     try {
-      const res = await api.slice(state.modelPath, options());
-      if (!res.ok) { ui.problems.report('slice-failed', { error: res.error }); return; }
+      const opts = options();
+      if (override === 'local') opts.destination = 'local';
+      const res = await api.slice(state.modelPath, opts);
+      if (!res.ok) {
+        if (res.destination && res.destination.kind && res.destination.kind !== 'local') {
+          // A place somewhere else failed: the slice card says where and at which step, and offers the way on.
+          next = await ui.destinations.showFailure(res);
+          return;
+        }
+        ui.problems.report('slice-failed', { error: res.error });
+        return;
+      }
       ui.problems.resolve('slice-failed');
       if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
       else ui.problems.resolve('open-contours');
-      const mode = res.mode === 'full' ? 'full' : 'walls-only';
+      const mode = res.mode === 'full' || remote ? 'full' : 'walls-only';
       data = await loadGcode(res.gcode, { switchTo: false, from: mode });
       if (data) {
-        ui.preparePanel.sliceDone(data, { mode });
+        ui.preparePanel.sliceDone(data, { mode, where: res.fellBackFrom ? null : where, fellBackFrom: res.fellBackFrom || null, seconds: res.elapsedSeconds });
         Kit.celebrate();
         // With Show Preview after slicing on, the result card stays a moment, then Preview opens.
         if (ui.prefs().previewAfterSlice) setTimeout(() => { $('slice-card').hidden = true; ui.showWorkspace('preview'); }, 1400);
@@ -152,15 +166,18 @@
       if (!data) ui.preparePanel.sliceFailed();
       setBusy(false);
     }
+    if (next === 'retry') slice(override);
+    else if (next === 'local') slice('local');
+    else if (next === 'places') ui.destinations.openPicker();
   }
   $('btn-open-model').addEventListener('click', pickModel);
   $('btn-open-gcode').addEventListener('click', pickGcode);
   $('btn-export').addEventListener('click', exportGcode);
-  $('btn-slice').addEventListener('click', slice);
+  $('btn-slice').addEventListener('click', () => slice());
 
   ui.addCommand({ label: 'Open a model', context: true, run: pickModel });
   ui.addCommand({ label: 'Open a G-code file', context: true, run: pickGcode });
-  ui.addCommand({ label: 'Slice the plate', when: () => !!state.modelPath && !state.busy, run: slice });
+  ui.addCommand({ label: 'Slice the plate', when: () => !!state.modelPath && !state.busy, run: () => slice() });
   ui.addCommand({ label: 'Export the G-code', when: () => !!state.gcodePath, run: exportGcode });
   ui.addCommand({ label: 'Reset the 3D view', run: () => { ui.showWorkspace('prepare'); viewer && viewer.resetView(); } });
   ui.addCommand({ label: 'Look at the plate from the top', run: () => { ui.showWorkspace('prepare'); viewer && viewer.topView(); } });

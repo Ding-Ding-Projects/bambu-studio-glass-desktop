@@ -492,3 +492,81 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
   .g-fs-step span:last-child { display: none; }
   .g-fs-points, .g-fs-choices { grid-template-columns: 1fr; }
 }
+
+/* ---------- Where to slice: the chip, the picker, Slice places, the drumroll ---------- */
+.g-dest-chip { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
+.g-dest-chip #slice-where-icon { display: inline-grid; place-items: center; }
+.g-dest-chip.is-remote { background: color-mix(in srgb, var(--acc) 26%, var(--field)); color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 50%, transparent); }
+.g-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.g-dest-rows { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; padding: 2px; }
+.g-dest-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--edge); background: var(--field); color: var(--text); cursor: pointer; font: inherit; }
+.g-dest-row:hover, .g-dest-row:focus-visible { border-color: var(--acc); }
+.g-dest-row.is-on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, var(--field)); }
+.g-dest-ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); flex: none; }
+.g-dest-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-dest-txt span { font-size: 13px; color: var(--muted); }
+.g-dest-dialog { width: min(920px, 100%) !important; }
+.g-dest-split { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 360px; }
+.g-dest-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.g-dest-sidelist { display: flex; flex-direction: column; gap: 6px; overflow: auto; max-height: 300px; }
+.g-dest-tab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.g-dest-tab > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-dest-tab:hover { background: var(--field); }
+.g-dest-tab.is-on { background: color-mix(in srgb, var(--acc) 16%, var(--field)); border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
+.g-dot.is-ok { background: var(--ok); } .g-dot.is-warn { background: var(--warn); }
+.g-dest-add { align-self: flex-start; }
+.g-dest-pane { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: 20px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--field) 60%, transparent); }
+.g-dest-head { display: flex; align-items: center; gap: 12px; }
+.g-dest-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-dest-head strong { font-size: 17px; }
+.g-dest-needs { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--muted); }
+.g-dest-needs > svg { flex: none; margin-top: 1px; color: var(--acc); }
+.g-dest-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.g-dest-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.g-dest-field > label { font-size: 13px; font-weight: 600; }
+.g-dest-field > .g-field { width: 100%; text-align: left; }
+.g-dest-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-dest-status { font-size: 13px; min-height: 18px; color: var(--muted); }
+.g-dest-status.is-good { color: var(--ok); } .g-dest-status.is-bad { color: var(--danger); }
+.g-dest-status.is-busy::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%; border: 2px solid var(--acc); border-right-color: transparent; animation: g-spin .8s linear infinite; }
+.g-dest-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; align-items: end; margin-top: 12px; }
+.g-dest-signsteps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.g-dest-code { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: var(--field); border: 1px dashed var(--acc); min-height: 56px; }
+.g-dest-codetext { font-size: 28px; letter-spacing: .14em; font-family: ui-monospace, monospace; }
+@media (max-width: 760px) { .g-dest-split { grid-template-columns: 1fr; } }
+
+/* The slice card when a place fails */
+.g-prep-slicing.is-failed .g-prep-badge, .bsg-anim .g-prep-slicing.is-failed:not(.is-done) .g-prep-badge { background: var(--danger); color: var(--ground); opacity: 1; box-shadow: 0 12px 28px -12px var(--danger); animation: none; }
+.g-prep-slicing.is-failed .g-prep-bar, .g-prep-slicing.is-failed .g-prep-steps { display: none; }
+.g-prep-fail { display: flex; flex-direction: column; gap: 10px; }
+.g-prep-fail p { margin: 0; }
+.g-prep-failtext { font-size: 14px; }
+.g-prep-slicing.is-remote .g-prep-steps { grid-template-columns: 1fr; }
+.bsg-anim .g-prep-slicing.is-failed .g-prep-slicecard { animation: g-shake .6s ease-in-out; }
+
+/* The drumroll before the GitHub account with Actions turned off is shown */
+.g-drum-box { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.g-drum-stage { position: relative; width: 140px; height: 92px; display: none; }
+.g-drum-box.is-rolling .g-drum-stage { display: block; }
+.g-drum { position: absolute; left: 30px; bottom: 0; width: 80px; height: 52px; border-radius: 10px 10px 16px 16px; background: linear-gradient(180deg, var(--acc2), var(--acc)); box-shadow: 0 10px 24px -12px var(--acc); }
+.g-drum-skin { position: absolute; left: -4px; right: -4px; top: -8px; height: 16px; border-radius: 50%; background: var(--raised); border: 2px solid var(--edge); }
+.g-stick { position: absolute; top: 8px; width: 6px; height: 54px; border-radius: 3px; background: var(--text); transform-origin: 50% 100%; }
+.g-stick.is-l { left: 40px; transform: rotate(-30deg); } .g-stick.is-r { right: 40px; transform: rotate(30deg); }
+.g-drum-q { position: absolute; top: 0; left: 64px; font-size: 22px; font-weight: 800; color: var(--acc); opacity: 0; }
+.bsg-anim .g-drum-box.is-rolling .g-stick.is-l { animation: g-hit-l .12s ease-in-out infinite alternate; }
+.bsg-anim .g-drum-box.is-rolling .g-stick.is-r { animation: g-hit-r .12s ease-in-out infinite alternate .06s; }
+.bsg-anim .g-drum-box.is-rolling .g-drum { animation: g-shake .5s linear infinite; }
+.bsg-anim .g-drum-box.is-rolling .g-drum-q { animation: g-q-spin 1.2s ease-out infinite; }
+.bsg-anim .g-drum-box.is-rolling .g-drum-q.is-2 { animation-delay: .4s; left: 30px; }
+.bsg-anim .g-drum-box.is-rolling .g-drum-q.is-3 { animation-delay: .8s; left: 100px; }
+@keyframes g-hit-l { from { transform: rotate(-30deg) } to { transform: rotate(-8deg) } }
+@keyframes g-hit-r { from { transform: rotate(30deg) } to { transform: rotate(8deg) } }
+@keyframes g-q-spin { 0% { opacity: 0; transform: translateY(10px) rotate(0) scale(.6) } 30% { opacity: 1 } 100% { opacity: 0; transform: translateY(-40px) rotate(320deg) scale(1.2) } }
+.g-drum-reveal, .g-drum-rest { display: none; flex-direction: column; align-items: center; gap: 4px; }
+.g-drum-box.is-revealed .g-drum-reveal, .g-drum-box.is-revealed .g-drum-rest { display: flex; }
+.g-drum-name { font-size: 30px; font-weight: 800; letter-spacing: -.01em; color: var(--danger); word-break: break-all; }
+.g-drum-rest p { margin: 0; font-size: 14px; }
+.bsg-anim .g-drum-box.is-revealed .g-drum-name { animation: g-zoom .7s cubic-bezier(.2,1.4,.4,1) backwards; }
+.bsg-anim .g-drum-box.is-revealed .g-drum-rest { animation: g-fade .6s ease .5s backwards; }
+/* The badge's icon takes the badge's own colour, not the muted colour of the line beside it. */
+.g-prep-slicehead .g-prep-badge span { color: inherit; font-size: inherit; }

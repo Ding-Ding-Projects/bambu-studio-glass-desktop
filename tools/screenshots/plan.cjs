@@ -18,7 +18,22 @@ module.exports = {
   // The Door monitor card connects to a real door monitor started by main.cjs.
   doorMonitor: true,
   // The stand-in's small preset set holds X1 Carbon processes and Inks, so start on that printer.
-  seed: { 'slicer-presets.json': JSON.stringify({ vendor: 'BBL', printer: 'Bambu Lab X1 Carbon 0.4 nozzle' }) },
+  seed: {
+    'slicer-presets.json': JSON.stringify({ vendor: 'BBL', printer: 'Bambu Lab X1 Carbon 0.4 nozzle' }),
+    // Slice places with sample names. No secrets are seeded, so GitHub Actions and the slice
+    // service show as not set up; the host name of the Docker host ends in .invalid, so a slice
+    // sent there fails for real without reaching any machine.
+    'destinations.json': JSON.stringify({
+      selected: 'local', waitMinutes: 20, fallBack: 'ask',
+      list: [
+        { id: 'd-github', kind: 'github-actions', label: 'GitHub Actions', settings: { repo: 'bsg-slicing' }, secrets: {} },
+        { id: 'd-aws', kind: 'aws', label: 'Print farm on AWS', settings: { profile: 'print-farm', region: 'us-east-1', bucket: 'print-farm-slices', instance: 'i-0123456789abcdef0' }, secrets: {} },
+        { id: 'd-service', kind: 'docker-service', label: 'Slice service', settings: { url: 'http://192.168.1.20:8791' }, secrets: {} },
+        { id: 'd-win11', kind: 'windows-vm', label: 'Windows 11 virtual machine', settings: { host: 'win11-slicer', user: 'slicer' }, secrets: {} },
+        { id: 'd-nas', kind: 'docker-ssh', label: 'Studio NAS', settings: { host: 'studio-nas.invalid', user: 'slicer' }, secrets: {} },
+      ],
+    }),
+  },
   steps: [
     { run: pref('theme', 'dark'), wait: 500 },
     // First start, walked from a new profile. The terms box is ticked here only because this is
@@ -52,7 +67,17 @@ module.exports = {
     { run: pref('previewAfterSlice', false), wait: 300 },
     { name: 'prepare-slicing', run: click('#btn-slice'), wait: 700 },
     { name: 'prepare-sliced', wait: 2200 },
-    { run: click('#btn-res-back') + pref('previewAfterSlice', true), wait: 400 },
+    { run: click('#btn-res-back'), wait: 400 },
+    // Where to slice: the picker, Slice places, a place that fails, and the drumroll.
+    { name: 'prepare-where', run: click('#btn-slice-where'), wait: 900, after: escape },
+    { name: 'prepare-places', run: `window.bsgUi.destinations.openPlaces('d-nas');`, wait: 1000, after: escape },
+    { run: `await window.bsg.destinations.select('d-nas'); await window.bsgUi.destinations.refresh();`, wait: 400 },
+    { name: 'prepare-place-failed', run: click('#btn-slice'), wait: 3000 },
+    { run: click('#slice-fail .g-btn[data-g=cta]'), wait: 2500 },
+    { run: click('#btn-res-back') + `await window.bsg.destinations.select('local'); await window.bsgUi.destinations.refresh();`, wait: 400 },
+    // GitHub's answer for an account with Actions turned off is sample data handed to the slice card.
+    { name: 'prepare-drumroll', run: `window.bsgUi.destinations.showFailure({ ok: false, code: 'actions-disabled', error: 'GitHub Actions is turned off for octo-maker.', destination: { id: 'd-github', kind: 'github-actions', label: 'GitHub Actions' }, step: 'send', stepLabel: 'Sending the model', canRetry: true, canFallBack: true, drumroll: true, disabled: { kind: 'user', name: 'octo-maker' } });`, wait: 3600 },
+    { run: `[...document.querySelectorAll('#slice-fail button')].pop()?.click();` + `document.querySelector('#slice-card').hidden = true;` + pref('previewAfterSlice', true), wait: 400 },
     // A sliced file with line types, two Ink slots and fan and temperature changes.
     { run: click('#btn-open-gcode'), pick: 'gcode', wait: 1800 },
     { name: 'preview' },

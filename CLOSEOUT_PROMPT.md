@@ -92,7 +92,8 @@ Done in this round:
   a slice service in Docker (engine/slice-service, with its own drag-and-drop page), a Docker
   host or a Windows machine over SSH, a Windows server on AWS, and GitHub Actions in a public
   repository the app makes, with files sealed on this computer. Tested against stand-ins only;
-  see docs/slicing/destinations.md. Not built: the screens for it in app/ui.
+  see docs/slicing/destinations.md. Screens in app/ui/destinations.js: Where to slice, Slice
+  places, far slice steps, failures and the drumroll; never run against a real place.
 
 - Door monitor (door-monitor/): the source project's printer door monitor as a web app in
   Docker, page on the glass kit. Dockerfile and compose.yaml build and start it (checked on
