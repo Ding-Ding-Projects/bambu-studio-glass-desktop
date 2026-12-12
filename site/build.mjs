@@ -10,7 +10,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -185,7 +185,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = ['json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+  const JS_ICONS = ['webapp', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
     'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
     // and the export dialog's format cards name theirs in exports-core.js
@@ -301,7 +301,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -773,15 +773,21 @@ ${history.map(relCard).join('\n')}
   const cv = (k) => `data-cv="${k}"`;
   const ty = (k) => `data-ty="${k}"`;
   const dr = (k) => `data-dr="${k}"`;
+  const wa = (k) => `data-wa="${k}"`;
+  const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
+  const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
+  // The script that each generated project runs as app.js. The website never runs it: it sits in tools.html as inert text.
+  const WEBAPP_APP = readFileSync(new URL('./src/webapp-app.js', import.meta.url), 'utf8');
+  if (/<\/script|<!--/i.test(WEBAPP_APP)) throw new Error('webapp-app.js must not hold </script or <!--');
   const DRAW = createRequire(import.meta.url)('./src/draw-core.js');
   const PEN_ICON = { ballpoint: 'pball', fountain: 'pfount', marker: 'pmarker', highlighter: 'phigh', pencil: 'ppencil', brush: 'pbrush', neon: 'pneon', line: 'pline', arrow: 'parrow', box: 'pbox', ring: 'pring', eraser: 'peraser' };
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'tools.js'],
-    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, and pens for drawing on pictures. Nothing you type or drop here leaves this device.',
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'tools.js'],
+    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -991,6 +997,76 @@ ${history.map(relCard).join('\n')}
     <div class="trow">${tbtn(dr('clear') + ' disabled', 'trash', 'Clear', 'btn text danger')}</div>
     <p class="cap">Strokes stay in this tab and are forgotten when it closes. Nothing you draw or open is sent anywhere.</p>
   </section>
+</div>
+<div class="tgrid twa" data-tool="webapp" hidden>
+  <section class="card tcard twahead" aria-labelledby="wa-title">
+    <div class="twatitle"><h2 id="wa-title">Web app builder</h2><p class="cap" ${wa('sub')}>Print farm status, a site that runs in Docker. Version 1, not saved yet.</p></div>
+    <div class="seg twabp" role="group" aria-label="Size to preview" ${wa('bp')}>${WEBAPP.BREAKPOINTS.map((b, n) => `<button type="button" data-value="${b.id}" aria-pressed="${n === 0}">${icon(b.icon, 's')}<span>${esc(b.label)}</span></button>`).join('')}</div>
+    <div class="twahist">${tbtn(wa('undo') + ' disabled', 'undo', 'Undo')}${tbtn(wa('redo') + ' disabled', 'redo', 'Redo')}<span class="cap" ${wa('histcap')}>No changes yet</span></div>
+    <div class="twamenuwrap">${tbtn(wa('menubtn') + ' aria-haspopup="menu" aria-expanded="false"', 'more', 'Element menu', 'btn tone')}
+      <div class="twamenu" ${wa('menu')} hidden>
+        ${searchBox('Filter the menu', 'Filter')}
+        <div class="twamenuitems" role="menu" aria-label="Element menu" ${wa('menuitems')}><button type="button" role="menuitem" data-act="edit">${icon('edit', 's')}<span>Edit text in place</span><kbd>F2</kbd></button><button type="button" role="menuitem" data-act="duplicate">${icon('copy', 's')}<span>Duplicate</span><kbd>Ctrl+D</kbd></button><button type="button" role="menuitem" data-act="wrap">${icon('wrapin', 's')}<span>Wrap in a section</span><kbd>Ctrl+G</kbd></button><button type="button" role="menuitem" data-act="up">${icon('up', 's')}<span>Move up</span><kbd>Alt+Up</kbd></button><button type="button" role="menuitem" data-act="down">${icon('down', 's')}<span>Move down</span><kbd>Alt+Down</kbd></button><button type="button" role="menuitem" data-act="copystyle">${icon('paint', 's')}<span>Copy style</span><kbd>Ctrl+Alt+C</kbd></button><button type="button" role="menuitem" data-act="pastestyle">${icon('paste', 's')}<span>Paste style</span><kbd>Ctrl+Alt+V</kbd></button><button type="button" role="menuitem" data-act="delete" class="danger">${icon('trash', 's')}<span>Delete element</span><kbd>Del</kbd></button></div>
+        <p class="cap" ${wa('menucount')}></p>
+      </div>
+    </div>
+  </section>
+  <section class="card tcard twaleft" aria-labelledby="wa-el">
+    <div class="thead"><h2 id="wa-el">Elements</h2></div>
+    <div ${wa('elfind')}>${searchBox('Search elements', 'Search elements')}</div>
+    <div class="twatiles" ${wa('tiles')}>${WEBAPP.ELEMENTS.map((e) => `<button type="button" draggable="true" data-add="${e.type}" title="Add ${esc(e.label.toLowerCase())} after the selected element, or drag it onto the page">${icon(e.icon, 's')}<span>${esc(e.label)}</span></button>`).join('')}</div>
+    <p class="empty" ${wa('notiles')} hidden>No element matches.</p>
+    <div class="thead"><h3>Layers</h3><span class="chip mute" ${wa('count')}>6 elements</span></div>
+    <ol class="twalayers" ${wa('layers')} aria-label="Layers, in page order"></ol>
+    <p class="cap">Drag a layer to move it, or use Alt with the up and down arrows.</p>
+  </section>
+  <section class="card tcard twamid" aria-labelledby="wa-live">
+    <div class="thead"><span class="chip ok" ${wa('bpchip')}>${icon('desktop', 's')}<span>Desktop, 1280 px</span></span><h2 id="wa-live" class="twalive">Live preview</h2><span class="grow"></span><span class="cap">Click a part to select it. Drop an element on the page to add it there.</span></div>
+    <div class="twastage" ${wa('stage')}><div class="twaframe" ${wa('frame')}><div class="twahost" ${wa('host')}></div></div></div>
+    <div class="twadeploy">
+      <div class="twatarget" ${wa('target')}>${combo('Where it runs', WEBAPP.TARGETS.map((t, n) => ({ value: t.id, label: t.label, icon: n === 0 ? 'device' : n === 1 ? 'server' : n === 2 ? 'docker' : 'cloud' })))}</div>
+      <span class="chip mute" ${wa('live')}>${icon('history', 's')}<span>No version yet</span></span>
+      <span class="grow"></span>
+      ${tbtn(wa('rollback') + ' disabled', 'history', 'Roll back')}
+      ${tbtn(wa('make'), 'rocket', 'Make version 1', 'btn fill shine')}
+    </div>
+    <p class="cap" ${wa('targetcap')}></p>
+  </section>
+  <section class="card tcard twaright" aria-labelledby="wa-ins">
+    <div class="thead"><h2 id="wa-ins">Inspector</h2></div>
+    <p class="cap" ${wa('selcap')}>Nothing selected</p>
+    <div class="seg" role="group" aria-label="Inspector part" ${wa('tab')}>${tbtn('data-value="content" aria-pressed="true"', 'text', 'Content', '')}${tbtn('data-value="style" aria-pressed="false"', 'palette', 'Style', '')}${tbtn('data-value="data" aria-pressed="false"', 'database', 'Data', '')}</div>
+    <div class="twains" ${wa('ins')}>
+      ${waf('name', 'content', 'page', `<label class="twafield"><span>Page name</span><input type="text" maxlength="80" ${wa('name')} spellcheck="false"></label>`)}
+      ${waf('title', 'content', 'section', `<label class="twafield"><span>Section title</span><input type="text" maxlength="200" ${wa('title')}></label>`)}
+      ${waf('text', 'content', 'heading button form', `<label class="twafield"><span ${wa('textlabel')}>Heading text</span><input type="text" maxlength="300" ${wa('text')}></label>`)}
+      ${waf('level', 'content', 'heading', `<div class="orow"><span>Level</span><div class="seg" role="group" aria-label="Heading level" ${wa('level')}>${[1, 2, 3].map((n) => `<button type="button" data-value="${n}" aria-pressed="${n === 2}">${icon('wheading', 's')}<span>H${n}</span></button>`).join('')}</div></div>`)}
+      ${waf('body', 'content', 'text', `<label class="twafield"><span>Text</span><textarea rows="4" maxlength="2000" ${wa('body')}></textarea></label>`)}
+      ${waf('alt', 'content', 'image', `<label class="twafield"><span>Describe the picture</span><input type="text" maxlength="300" ${wa('alt')}></label><div class="trow">${tbtn(wa('pic'), 'addphoto', 'Choose a picture', 'btn tone')}${tbtn(wa('nopic'), 'trash', 'Remove the picture')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" ${wa('picfile')} hidden aria-label="Choose a picture for this element"></div>`)}
+      ${waf('href', 'content', 'button', `<label class="twafield"><span>Link</span><input type="text" maxlength="500" ${wa('href')} spellcheck="false" placeholder="#request or https://"></label><p class="cap" ${wa('hrefcap')}>Web, mail and page links only; anything else becomes #.</p>`)}
+      ${waf('fields', 'content', 'form', `<label class="twafield"><span>Fields, with commas between</span><input type="text" maxlength="500" ${wa('fields')}></label><label class="twafield"><span>Button label</span><input type="text" maxlength="100" ${wa('submit')}></label>`)}
+      ${waf('aria', 'content', 'cards table', `<label class="twafield"><span>Accessible name</span><input type="text" maxlength="200" ${wa('aria')}></label>`)}
+      ${waf('phone', 'content', 'section heading text image button cards form table', `<div class="orow"><span id="opt-waphone">Show on phones</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="opt-waphone" data-opt="waphone"><span class="thumb">${icon('check', 's')}</span></button></div><p class="cap">Off hides this element below 600 px wide. Default: on, shown everywhere.</p>`)}
+      ${waf('radius', 'style', 'image button cards', `<label class="tdslide twaslide">${icon('circle', 's')}<span ${wa('radiuslabel')}>Corner radius</span><input type="range" min="0" max="28" step="2" ${wa('radius')} aria-label="Corner radius"><output ${wa('radiusout')}>16 px</output></label>`)}
+      ${waf('cols', 'style', 'cards', `<div class="orow twacols"><div><span ${wa('colslabel')}>Columns at desktop size</span><p class="cap">Changes this size only.</p></div><div class="twastep">${tbtn(wa('colsdn'), 'minus', 'Fewer columns', 'btn text icon')}<output ${wa('colsout')}>3</output>${tbtn(wa('colsup'), 'plus', 'More columns', 'btn text icon')}</div></div>`)}
+      ${waf('tone', 'style', 'button cards', `<div class="orow"><span ${wa('tonelabel')}>Colour</span><div class="tdswatches" role="group" aria-label="Colour" ${wa('tone')}>${WEBAPP.TONES.map((t) => `<button type="button" data-value="${t.id}" aria-pressed="${t.id === 'accent'}" aria-label="${esc(t.label)}" title="${esc(t.label)}" style="--c:${t.hex}">${icon('check', 's')}</button>`).join('')}</div></div>`)}
+      ${waf('nostyle', 'style', 'page section heading text form table', `<p class="empty">${icon('palette', 's')}<span>This has no style of its own. The page keeps one look so it reads well on every screen.</span></p>`)}
+      ${waf('bind', 'data', 'cards table', `<div class="orow twabind" ${wa('bind')}><span>Bound to</span>${combo('Bound to', WEBAPP.BINDINGS.map((b) => ({ value: b.id, label: b.label, icon: b.id === 'none' ? 'off' : 'database' })))}</div>`)}
+      ${waf('refresh', 'data', 'cards table', `<div class="orow"><span>Refresh</span><div class="seg" role="group" aria-label="Refresh" ${wa('refresh')}>${WEBAPP.REFRESH.map((n) => `<button type="button" data-value="${n}" aria-pressed="${n === 10}">${icon('refresh', 's')}<span>${n} s</span></button>`).join('')}</div></div><p class="cap" ${wa('datacap')}></p>`)}
+      ${waf('nodata', 'data', 'page section heading text image button form', `<p class="empty">${icon('database', 's')}<span>Only card grids and data tables read data. Select one to bind it.</span></p>`)}
+    </div>
+    <p class="cap twafoot">Make version puts the page into a project with its own Dockerfile and Compose file, ready for docker compose up. Open project reads a project.json back in.</p>
+    <div class="trow">${tbtn(wa('open'), 'upload', 'Open project')}<input type="file" accept=".json,.zip,application/json,application/zip" ${wa('file')} hidden aria-label="Open a project made by the web app builder">${tbtn(wa('reset'), 'reset', 'Start from the sample')}</div>
+  </section>
+  <dialog class="twadone" ${wa('done')} aria-labelledby="wa-done-h">
+    <div class="twaconfetti" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.23) % 2.6).toFixed(2)}s;--c:var(--${['acc', 'acc2', 'acc3', 'warn'][i % 4]})"></i>`).join('')}</div>
+    <div class="twadoneicon">${icon('rocket')}</div>
+    <h2 id="wa-done-h" ${wa('doneh')}>Version 1 is ready</h2>
+    <p ${wa('donetext')}></p>
+    <ul class="twadonelist" ${wa('donelist')}></ul>
+    <div class="trow">${tbtn(wa('again'), 'download', 'Save the ZIP again')}<span class="grow"></span>${tbtn(wa('back'), 'back', 'Back to the builder', 'btn fill')}</div>
+  </dialog>
+  <script type="text/plain" id="wa-appjs">${WEBAPP_APP}</script>
 </div>
 </div>`,
   });
@@ -1215,6 +1291,7 @@ ${history.map(relCard).join('\n')}
   const qrReadJs = await readFile(join(here, 'src', 'qr-read.js'), 'utf8');
   const typesJs = await readFile(join(here, 'src', 'types-core.js'), 'utf8');
   const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
+  const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1254,6 +1331,7 @@ ${history.map(relCard).join('\n')}
     ['qr-read.js', qrReadJs, 'js'],
     ['types-core.js', typesJs, 'js'],
     ['draw-core.js', drawJs, 'js'],
+    ['webapp-core.js', webappJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

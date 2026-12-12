@@ -102,6 +102,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Go types made from the selected plate only](docs/screenshots/website/tools-types-node-dark.png) | ![The table view of the plates on a phone in the dark theme](docs/screenshots/website/phone-types-table-dark.png) |
 | ![The Draw tab: a ring, an arrow, a brush loop, neon, a highlighter and pencil drawn on an opened picture](docs/screenshots/website/tools-draw-dark.png) | ![The pens arranged as a disc in the light theme, with SVG export picked](docs/screenshots/website/tools-draw-disc-light.png) |
 | ![Clear every stroke asks for two keys and a full slide](docs/screenshots/website/tools-draw-clear-dark.png) | ![The pens, colours and board on a phone in the dark theme](docs/screenshots/website/phone-draw-dark.png) |
+| ![The Web app tab: elements, layers, a live preview of a print farm page with printer cards and a queue table, and Make version](docs/screenshots/website/tools-webapp-dark.png) | ![The phone-width preview with the Element menu open and its keys, in the light theme](docs/screenshots/website/tools-webapp-phone-menu-light.png) |
+| ![Version 1 is ready: the ZIP's files, with Docker run steps](docs/screenshots/website/tools-webapp-done-dark.png) | ![The live preview and Make version on a phone in the dark theme](docs/screenshots/website/phone-webapp-dark.png) |
 
 </details>
 

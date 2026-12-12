@@ -545,6 +545,7 @@
     wireCodes($('[data-tool=authenticator]', page));
     wireTypes($('[data-tool=types]', page));
     wireDraw($('[data-tool=draw]', page));
+    wireWebapp($('[data-tool=webapp]', page));
 
     // ================================================================ Base64
     function wireBase64(panel) {
@@ -2027,6 +2028,370 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       pickPen('ballpoint');
       pickColour('#4fb3ff');
       size();
+      draw();
+    }
+
+    // ================================================================ Web app builder
+    function wireWebapp(panel) {
+      const W = window.BSG_WEBAPP;
+      const X = window.BSG_EXPORT;
+      if (!panel || !W || !X) return;
+      const el = (k) => $(`[data-wa="${k}"]`, panel);
+      const appJs = (document.getElementById('wa-appjs') || {}).textContent || '';
+      const st = { page: W.sample(), sel: 'e3', bp: 'desktop', tab: 'content', undo: [], redo: [], versions: [], live: 0, target: 'local', style: null, test: null, menuTest: null };
+      const isOpen = () => !panel.hidden;
+      const sel = () => (st.sel ? W.find(st.page, st.sel) : null);
+      const BP = Object.fromEntries(W.BREAKPOINTS.map((b) => [b.id, b]));
+      const T = Object.fromEntries(W.TARGETS.map((t) => [t.id, t]));
+      const time = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      // ---------- history
+      const change = (page, id) => {
+        if (page === st.page) return;
+        st.undo.push({ page: st.page, sel: st.sel });
+        if (st.undo.length > 200) st.undo.shift();
+        st.redo = [];
+        st.page = page;
+        if (id !== undefined) st.sel = id;
+        draw();
+      };
+      const undo = () => { if (!st.undo.length) return; st.redo.push({ page: st.page, sel: st.sel }); Object.assign(st, st.undo.pop()); draw(); };
+      const redo = () => { if (!st.redo.length) return; st.undo.push({ page: st.page, sel: st.sel }); Object.assign(st, st.redo.pop()); draw(); };
+      el('undo').addEventListener('click', undo);
+      el('redo').addEventListener('click', redo);
+
+      // ---------- the live preview, in its own shadow root so the website's styles stay out
+      const host = el('host');
+      const shadow = host.attachShadow({ mode: 'open' });
+      const BUILDER_CSS = '[data-id]{cursor:pointer;transition:outline-color .2s}[data-id]:hover{outline:1px dashed rgba(31,168,79,.6);outline-offset:3px}[data-sel]{outline:2px dashed #1fa84f!important;outline-offset:3px;animation:wa-pick .5s cubic-bezier(.3,1.5,.5,1)}[data-drop=before]{box-shadow:0 -4px 0 #1fa84f}[data-drop=after]{box-shadow:0 4px 0 #1fa84f}[data-drop=inside]{background:rgba(31,168,79,.12)!important}@keyframes wa-pick{0%{outline-offset:10px;outline-color:transparent}}@media (prefers-reduced-motion:reduce){[data-sel]{animation:none}}';
+      const frame = el('frame');
+      const stage = el('stage');
+      const fit = () => {
+        const w = BP[st.bp].width;
+        const room = stage.clientWidth - 2;
+        const k = Math.min(1, room / w);
+        frame.style.width = `${w}px`;
+        frame.style.transform = `scale(${k})`;
+        stage.style.height = `${Math.ceil(frame.offsetHeight * k) + 2}px`;
+        stage.dataset.scale = k.toFixed(2);
+      };
+      new ResizeObserver(fit).observe(stage);
+      new ResizeObserver(fit).observe(frame);
+      const drawPreview = () => {
+        shadow.innerHTML = `<style>${W.CSS}${BUILDER_CSS}</style>${W.html(st.page, { ids: true })}`;
+        const s = st.sel && shadow.querySelector(`[data-id="${CSS.escape(st.sel)}"]`);
+        if (s) s.setAttribute('data-sel', '');
+        fit();
+      };
+      shadow.addEventListener('click', (e) => {
+        e.preventDefault();
+        const t = e.target.closest && e.target.closest('[data-id]');
+        st.sel = t ? t.dataset.id : null;
+        draw();
+      });
+      shadow.addEventListener('submit', (e) => e.preventDefault());
+
+      // ---------- dragging elements in, and layers about
+      let dragging = null;
+      const whereIn = (target, e) => {
+        const r = target.getBoundingClientRect();
+        const y = (e.clientY - r.top) / Math.max(1, r.height);
+        const it = W.find(st.page, target.dataset.id || target.dataset.layer);
+        if (it && it.item.type === 'section' && y > 0.25 && y < 0.75) return 'inside';
+        return y < 0.5 ? 'before' : 'after';
+      };
+      const clearDrop = () => { for (const n of [...shadow.querySelectorAll('[data-drop]'), ...panel.querySelectorAll('[data-drop]')]) n.removeAttribute('data-drop'); };
+      const dropOn = (targetId, where) => {
+        if (!dragging) return;
+        if (dragging.add) {
+          const r = W.add(st.page, dragging.add, null);
+          const placed = W.place(r.page, r.id, targetId, where);
+          change(placed.page, r.id);
+          toast(`${W.EL[dragging.add].label} added ${where === 'inside' ? 'inside the section' : where === 'before' ? 'before' : 'after'} ${W.label(W.find(st.page, targetId).item)}.`);
+        } else if (dragging.move) {
+          const r = W.place(st.page, dragging.move, targetId, where);
+          change(r.page, dragging.move);
+        }
+        dragging = null;
+      };
+      const tiles = el('tiles');
+      tiles.addEventListener('dragstart', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; dragging = { add: b.dataset.add }; e.dataTransfer.setData('text/plain', b.dataset.add); e.dataTransfer.effectAllowed = 'copy'; });
+      tiles.addEventListener('dragend', () => { dragging = null; clearDrop(); });
+      shadow.addEventListener('dragover', (e) => {
+        if (!dragging) return;
+        const t = e.target.closest && e.target.closest('[data-id]');
+        e.preventDefault();
+        clearDrop();
+        if (t && t.dataset.id !== dragging.move) t.setAttribute('data-drop', whereIn(t, e));
+      });
+      shadow.addEventListener('drop', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        const t = e.target.closest && e.target.closest('[data-id]');
+        const where = t ? whereIn(t, e) : 'after';
+        clearDrop();
+        const list = W.flatten(st.page);
+        const target = t ? t.dataset.id : list.length ? st.page.items[st.page.items.length - 1].id : null;
+        if (target) dropOn(target, where);
+        else if (dragging.add) { change(W.add(st.page, dragging.add, null).page); dragging = null; }
+      });
+      stage.addEventListener('dragover', (e) => { if (dragging) e.preventDefault(); });
+
+      // ---------- the element tiles
+      tiles.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-add]');
+        if (!b) return;
+        const r = W.add(st.page, b.dataset.add, st.sel);
+        change(r.page, r.id);
+        toast(`${W.EL[b.dataset.add].label} added${st.sel ? '' : ' at the end'}. Undo takes it out.`);
+      });
+      B.wireSearch($('.search', el('elfind')), ({ q, test }) => {
+        let n = 0;
+        for (const b of $$('[data-add]', tiles)) { const on = !q || test(b.textContent); b.hidden = !on; n += on; }
+        el('notiles').hidden = n > 0;
+      });
+
+      // ---------- layers
+      const layers = el('layers');
+      const drawLayers = () => {
+        const rows = W.flatten(st.page);
+        el('count').textContent = `${rows.length} element${rows.length === 1 ? '' : 's'}`;
+        layers.innerHTML = `<li><button type="button" data-layer="" aria-pressed="${!st.sel}" style="--depth:0">${icon('webapp', 's')}<span>Page, ${esc(st.page.name)}</span></button></li>` + rows.map((r) => `<li><button type="button" draggable="true" data-layer="${esc(r.item.id)}" aria-pressed="${r.item.id === st.sel}" style="--depth:${r.depth + 1}">${icon('drag', 's grip')}${icon(W.EL[r.item.type].icon, 's')}<span>${esc(W.label(r.item))}</span>${r.item.hidePhone ? `<i class="twaoff" title="Hidden on phones">${icon('phone', 's')}</i>` : ''}</button></li>`).join('');
+      };
+      layers.addEventListener('click', (e) => { const b = e.target.closest('[data-layer]'); if (!b) return; st.sel = b.dataset.layer || null; draw(); });
+      layers.addEventListener('dragstart', (e) => { const b = e.target.closest('[data-layer]'); if (!b || !b.dataset.layer) return; dragging = { move: b.dataset.layer }; e.dataTransfer.setData('text/plain', b.dataset.layer); e.dataTransfer.effectAllowed = 'move'; });
+      layers.addEventListener('dragend', () => { dragging = null; clearDrop(); });
+      layers.addEventListener('dragover', (e) => { const b = e.target.closest('[data-layer]'); if (!dragging || !b || !b.dataset.layer) return; e.preventDefault(); clearDrop(); if (b.dataset.layer !== dragging.move) b.setAttribute('data-drop', whereIn(b, e)); });
+      layers.addEventListener('drop', (e) => { const b = e.target.closest('[data-layer]'); if (!dragging || !b || !b.dataset.layer) return; e.preventDefault(); const where = whereIn(b, e); clearDrop(); dropOn(b.dataset.layer, where); });
+
+      // ---------- the inspector
+      const segPick = (box, value) => { for (const b of $$('button[data-value]', box)) b.setAttribute('aria-pressed', String(b.dataset.value === String(value))); };
+      const setCombo = (box, value) => {
+        const opt = $(`[role=option][data-value="${CSS.escape(value)}"]`, box);
+        if (!opt) return;
+        for (const o of $$('[role=option]', box)) o.setAttribute('aria-selected', String(o === opt));
+        const btn = $('.combo-btn', box);
+        $('span', btn).textContent = opt.dataset.label;
+        const lead = $('svg', btn);
+        const tmp = document.createElement('div');
+        tmp.innerHTML = icon(opt.dataset.icon, 's');
+        if (lead && tmp.firstChild) lead.innerHTML = tmp.firstChild.innerHTML;
+      };
+      const val = (k, v) => { const i = el(k); if (i && document.activeElement !== i) i.value = v ?? ''; };
+      const drawInspector = () => {
+        const s = sel();
+        const it = s ? s.item : null;
+        const type = it ? it.type : 'page';
+        el('selcap').textContent = it ? `${W.label(it)}, at ${st.bp} size` : `The page, ${st.page.name}`;
+        for (const f of $$('.twaf', panel)) f.hidden = !(f.dataset.part === st.tab && f.dataset.on.split(' ').includes(type));
+        segPick(el('tab'), st.tab);
+        val('name', st.page.name);
+        if (!it) return;
+        el('textlabel').textContent = { heading: 'Heading text', button: 'Button label', form: 'Form heading' }[type] || 'Text';
+        val('text', it.text); val('title', it.title); val('body', it.text); val('alt', it.alt); val('href', it.href);
+        val('fields', it.fields); val('submit', it.submit); val('aria', it.aria);
+        if ('level' in it) segPick(el('level'), it.level);
+        $('[data-opt=waphone]', panel).setAttribute('aria-checked', String(!it.hidePhone));
+        if ('radius' in it) { val('radius', it.radius); el('radiusout').textContent = `${it.radius} px`; el('radiuslabel').textContent = type === 'cards' ? 'Card corner radius' : 'Corner radius'; }
+        if ('cols' in it) { el('colslabel').textContent = `Columns at ${st.bp} size`; el('colsout').textContent = it.cols[st.bp]; el('colsdn').disabled = it.cols[st.bp] <= 1; el('colsup').disabled = it.cols[st.bp] >= 4; }
+        if ('tone' in it) { segPick(el('tone'), it.tone); el('tonelabel').textContent = type === 'cards' ? 'Progress colour' : 'Button colour'; }
+        if ('bind' in it) {
+          setCombo(el('bind'), it.bind);
+          segPick(el('refresh'), it.refresh);
+          const b = W.BIND[it.bind];
+          el('datacap').textContent = b.file ? `Reads data/${b.file} again every ${it.refresh} seconds. The sample has ${W.SAMPLE[it.bind].length} rows; your server can rewrite the file.` : 'Not bound: it shows a note until you pick data.';
+        }
+        el('nopic').disabled = !it.src;
+        el('hrefcap').classList.toggle('bad', !!it.href && W.safeHref(it.href) === '#' && it.href !== '#');
+      };
+      el('tab').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; st.tab = b.dataset.value; drawInspector(); });
+      // Typing changes the page; one history step per field until it loses focus.
+      let typing = null;
+      const edit = (k, key, map = (v) => v) => {
+        const i = el(k);
+        i.addEventListener('focus', () => { typing = null; });
+        i.addEventListener('input', () => {
+          const v = map(i.value);
+          if (k === 'name') { if (!v.trim()) return; if (!typing) { change(Object.assign({}, st.page, { name: v.slice(0, 80) })); typing = true; } else { st.page = Object.assign({}, st.page, { name: v.slice(0, 80) }); draw(); } return; }
+          const s = sel();
+          if (!s) return;
+          const page = W.update(st.page, s.item.id, { [key]: v });
+          if (!typing) { change(page); typing = true; } else { st.page = page; draw(); }
+        });
+        i.addEventListener('blur', () => { typing = null; drawInspector(); });
+      };
+      edit('name', 'name'); edit('title', 'title'); edit('text', 'text'); edit('body', 'text'); edit('alt', 'alt');
+      edit('href', 'href'); edit('fields', 'fields'); edit('submit', 'submit'); edit('aria', 'aria');
+      const set = (patch) => { const s = sel(); if (s) change(W.update(st.page, s.item.id, patch)); };
+      el('level').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) set({ level: Number(b.dataset.value) }); });
+      wireSwitch($('[data-opt=waphone]', panel), (on) => set({ hidePhone: !on }));
+      let radiusTyping = false;
+      el('radius').addEventListener('input', () => {
+        const s = sel(); if (!s) return;
+        const page = W.update(st.page, s.item.id, { radius: Number(el('radius').value) });
+        if (!radiusTyping) { change(page); radiusTyping = true; } else { st.page = page; draw(); }
+      });
+      el('radius').addEventListener('change', () => { radiusTyping = false; });
+      el('colsdn').addEventListener('click', () => { const s = sel(); if (s) set({ cols: { [st.bp]: Math.max(1, s.item.cols[st.bp] - 1) } }); });
+      el('colsup').addEventListener('click', () => { const s = sel(); if (s) set({ cols: { [st.bp]: Math.min(4, s.item.cols[st.bp] + 1) } }); });
+      el('tone').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) set({ tone: b.dataset.value }); });
+      B.wireCombo($('.combo', el('bind')), (v) => set({ bind: v, aria: W.BIND[v].label.split(',')[0] }));
+      el('refresh').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) set({ refresh: Number(b.dataset.value) }); });
+      el('pic').addEventListener('click', () => el('picfile').click());
+      el('picfile').addEventListener('change', () => {
+        const f = el('picfile').files[0];
+        el('picfile').value = '';
+        if (!f) return;
+        if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { toast('Choose a PNG, JPEG, WebP or GIF picture.', { kind: 'warn' }); return; }
+        if (f.size > 4 * 1048576) { toast('That picture is over 4 MB. Choose a smaller one so the page stays quick.', { kind: 'warn' }); return; }
+        const r = new FileReader();
+        r.onload = () => { set({ src: r.result }); toast(`${f.name} is in the page. It goes into the project as a file.`); };
+        r.readAsDataURL(f);
+      });
+      el('nopic').addEventListener('click', () => set({ src: '' }));
+
+      // ---------- the element menu and its keys
+      const menu = el('menu');
+      const menuBtn = el('menubtn');
+      const openMenu = (on) => { menu.hidden = !on; menuBtn.setAttribute('aria-expanded', String(on)); if (on) { const f = $('input', menu); f.value = ''; f.dispatchEvent(new Event('input')); f.focus(); } };
+      menuBtn.addEventListener('click', () => openMenu(menu.hidden));
+      document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) openMenu(false); });
+      B.wireSearch($('.search', menu), ({ q, test }) => {
+        const items = $$('[data-act]', el('menuitems'));
+        let n = 0;
+        for (const b of items) { const on = !q || test(b.textContent); b.hidden = !on; n += on; }
+        el('menucount').textContent = `${n} of ${items.length} shown`;
+      });
+      const act = (what) => {
+        const s = sel();
+        if (!s) { toast('Select an element first, on the page or in the layers.', { kind: 'info' }); return; }
+        const name = W.label(s.item);
+        if (what === 'edit') {
+          st.tab = 'content'; drawInspector();
+          const f = $$('.twaf:not([hidden]) input, .twaf:not([hidden]) textarea', panel)[0];
+          if (f) { f.focus(); f.select && f.select(); }
+        } else if (what === 'duplicate') { const r = W.duplicate(st.page, s.item.id); change(r.page, r.id); toast(`${name} copied below itself.`); }
+        else if (what === 'wrap') { const r = W.wrap(st.page, s.item.id); if (!r.id) { toast(s.item.type === 'section' ? 'A section cannot go inside another section.' : 'This is already inside a section.'); return; } change(r.page, r.id); toast(`${name} is now inside a new section.`); }
+        else if (what === 'up' || what === 'down') { const r = W.move(st.page, s.item.id, what === 'up' ? -1 : 1); if (r.page === st.page) toast(`${name} is already at the ${what === 'up' ? 'top' : 'bottom'}.`); change(r.page, r.id); }
+        else if (what === 'copystyle') { st.style = W.styleOf(s.item); toast(`Style of ${name} copied.`); }
+        else if (what === 'pastestyle') { if (!st.style) { toast('Copy a style first: Ctrl+Alt+C on an element.', { kind: 'info' }); return; } change(W.pasteStyle(st.page, s.item.id, st.style)); toast(`Style pasted on ${name}.`); }
+        else if (what === 'delete') { const r = W.remove(st.page, s.item.id); change(r.page, r.id); toast(`${name} deleted. Undo brings it back.`); }
+        openMenu(false);
+      };
+      el('menuitems').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+      document.addEventListener('keydown', (e) => {
+        if (!isOpen()) return;
+        const t = e.target;
+        if (e.key === 'Escape' && !menu.hidden) { openMenu(false); menuBtn.focus(); return; }
+        if (t && t.closest && t.closest('input, textarea, select, [contenteditable], dialog, .combo')) return;
+        const k = e.key.toLowerCase();
+        const c = e.ctrlKey || e.metaKey;
+        const keys = [
+          [c && !e.shiftKey && k === 'z', undo], [c && (k === 'y' || (e.shiftKey && k === 'z')), redo],
+          [!c && !e.altKey && e.key === 'F2', () => act('edit')], [c && !e.altKey && k === 'd', () => act('duplicate')], [c && !e.altKey && k === 'g', () => act('wrap')],
+          [e.altKey && e.key === 'ArrowUp', () => act('up')], [e.altKey && e.key === 'ArrowDown', () => act('down')],
+          [c && e.altKey && k === 'c', () => act('copystyle')], [c && e.altKey && k === 'v', () => act('pastestyle')], [!c && !e.altKey && e.key === 'Delete', () => act('delete')],
+        ];
+        const hit = keys.find(([on]) => on);
+        if (hit) { e.preventDefault(); hit[1](); }
+      });
+
+      // ---------- sizes
+      el('bp').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; st.bp = b.dataset.value; draw(); });
+
+      // ---------- versions and the project
+      const CAP = {
+        local: 'Makes a ZIP for Docker on this computer: unzip it and run docker compose up.',
+        ssh: 'Makes a ZIP with the two commands that build and start it on a Docker host over SSH.',
+        appliance: 'The desktop app makes appliance images. The ZIP holds the site and the Docker files it puts inside one.',
+        aws: 'Makes a ZIP whose README has the commands to push the image to your registry and start it there.',
+        awsimage: 'The desktop app makes appliance images for Amazon Web Services. The ZIP holds the site and its Docker files.',
+      };
+      const RUN = {
+        local: 'Unzip it, run docker compose up -d --build in the folder, then open http://localhost:8080.',
+        ssh: 'Unzip it and follow README.md: one command adds the host, one builds and starts it there on port 8080.',
+        appliance: 'The desktop app puts this into an appliance image. To try the site now, run docker compose up -d --build in the folder.',
+        aws: 'Unzip it and follow README.md to push the image to your registry and start it on Amazon Web Services.',
+        awsimage: 'The desktop app turns this into an appliance image for Amazon Web Services. To try the site now, run docker compose up -d --build.',
+      };
+      B.wireCombo($('.combo', el('target')), (v) => { st.target = v; drawFoot(); });
+      let lastZip = null;
+      const save = (out) => { lastZip = out; saveBlob(new Blob([X.zip(out.files)], { type: 'application/zip' }), out.name); };
+      const drawFoot = () => {
+        const next = st.versions.length + 1;
+        $('span', el('make')).textContent = `Make version ${next}`;
+        el('targetcap').textContent = CAP[st.target];
+        const live = st.versions[st.live - 1];
+        el('live').className = `chip ${live ? 'ok' : 'mute'}`;
+        el('live').innerHTML = `${icon('history', 's')}<span>${live ? `v${live.v} made${live.page === st.page ? '' : ', changed since'}` : 'No version yet'}</span>`;
+        el('rollback').disabled = st.live < 2;
+        el('sub').textContent = `${st.page.name}, a site that runs in Docker. ${live ? `Version ${live.v}, made at ${time(live.at)}.` : 'No version made yet.'}`;
+      };
+      el('make').addEventListener('click', () => {
+        const v = st.versions.length + 1;
+        let out;
+        try { out = W.project(st.page, st.target, v, null, appJs); X.zip(out.files); } catch (err) { toast(`The project could not be made: ${err.message}`, { kind: 'problem' }); return; }
+        st.versions.push({ v, page: st.page, at: new Date(), target: st.target });
+        st.live = v;
+        save(out);
+        drawFoot();
+        el('doneh').textContent = `Version ${v} is ready`;
+        el('donetext').textContent = `${out.name} has ${out.files.length} files for ${T[st.target].label}. ${RUN[st.target]}`;
+        const main = ['index.html', 'Dockerfile', 'compose.yaml', 'nginx.conf', 'README.md', 'project.json'];
+        el('donelist').innerHTML = out.files.filter((f) => main.includes(f.name) || f.name.startsWith('data/') || f.name.startsWith('images/')).map((f) => `<li>${icon(f.name.startsWith('data/') ? 'database' : f.name.startsWith('images/') ? 'image' : f.name === 'Dockerfile' || f.name === 'compose.yaml' ? 'docker' : 'file', 's')}<code>${esc(f.name)}</code></li>`).join('');
+        const d = el('done');
+        if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        el('back').focus();
+      });
+      el('back').addEventListener('click', () => el('done').close());
+      el('again').addEventListener('click', () => { if (lastZip) save(lastZip); });
+      el('rollback').addEventListener('click', () => {
+        if (st.live < 2) return;
+        const from = st.live;
+        st.live -= 1;
+        change(st.versions[st.live - 1].page, null);
+        drawFoot();
+        toast(`Back to version ${st.live}. Version ${from} is kept: Undo brings its page back.`);
+      });
+
+      // ---------- open a project back, or start again
+      const openProject = async (file) => {
+        if (!file) return;
+        try {
+          let text;
+          if (/\.zip$/i.test(file.name)) {
+            const files = X.unzip(new Uint8Array(await file.arrayBuffer()));
+            const p = files.find((f) => f.name === 'project.json' || f.name.endsWith('/project.json'));
+            if (!p) throw new Error('That ZIP has no project.json from this builder.');
+            text = new TextDecoder().decode(p.data);
+          } else {
+            if (file.size > 12 * 1048576) throw new Error('That file is over 12 MB.');
+            text = await file.text();
+          }
+          let doc;
+          try { doc = JSON.parse(text); } catch { throw new Error('That file is not JSON.'); }
+          const page = W.check(doc);
+          change(page, page.items[0] ? page.items[0].id : null);
+          toast(`Opened ${page.name}. Undo goes back to the page before.`);
+        } catch (err) { toast(err.message, { kind: 'problem' }); }
+      };
+      el('open').addEventListener('click', () => el('file').click());
+      el('file').addEventListener('change', () => { const f = el('file').files[0]; el('file').value = ''; openProject(f); });
+      el('reset').addEventListener('click', () => { change(W.sample(), 'e3'); toast('Back to the sample page. Undo brings yours back.'); });
+
+      function draw() {
+        if (st.sel && !W.find(st.page, st.sel)) st.sel = null;
+        segPick(el('bp'), st.bp);
+        const b = BP[st.bp];
+        el('bpchip').innerHTML = `${icon(b.icon, 's')}<span>${esc(b.label)}, ${b.width} px</span>`;
+        el('undo').disabled = !st.undo.length;
+        el('redo').disabled = !st.redo.length;
+        el('histcap').textContent = st.undo.length || st.redo.length ? `${st.undo.length} step${st.undo.length === 1 ? '' : 's'} back${st.redo.length ? `, ${st.redo.length} to redo` : ''}` : 'No changes yet';
+        drawPreview();
+        drawLayers();
+        drawInspector();
+        drawFoot();
+      }
       draw();
     }
 

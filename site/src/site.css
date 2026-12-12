@@ -1415,3 +1415,88 @@ html[data-motion=full] .tdbar[data-shape=disc] .tdpens::after{animation:tdglow 2
 .tdside [data-dr=shape]{flex:1 1 100%}
 .tdside .seg button:disabled{opacity:.4;cursor:default}
 .tdside .trow{flex-wrap:wrap}
+/* ---------- Tools: web app builder */
+.twa{grid-template-columns:17rem minmax(0,1fr) 20rem;grid-template-areas:"head head head" "left mid right"}
+.twahead{grid-area:head;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}
+.twaleft{grid-area:left}.twamid{grid-area:mid}.twaright{grid-area:right}
+.twatitle{flex:1 1 14rem;min-width:0}
+.twatitle h2{margin:0;font-size:1.25rem}
+.twatitle .cap{margin:.25rem 0 0}
+.twahist{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.twahist .btn[disabled],.twadeploy .btn[disabled]{opacity:.45;cursor:default}
+.twamenuwrap{position:relative}
+.twamenu{position:absolute;right:0;top:calc(100% + .5rem);z-index:30;width:19rem;max-width:calc(100vw - 2rem);padding:.625rem;border-radius:1.25rem;background:color-mix(in srgb,var(--ground) 94%,transparent);border:1px solid var(--edge);box-shadow:0 24px 60px -20px rgba(0,0,0,.55);backdrop-filter:blur(18px) saturate(1.4);display:flex;flex-direction:column;gap:.5rem}
+.twamenu[hidden]{display:none}
+html[data-motion=full] .twamenu:not([hidden]){animation:wa-pop .35s var(--spring) both;transform-origin:top right}
+.twamenuitems{display:flex;flex-direction:column;gap:.125rem}
+.twamenuitems button{display:flex;align-items:center;gap:.625rem;min-height:2.5rem;padding:0 .625rem;border:0;border-radius:.875rem;background:transparent;color:var(--text);font:inherit;font-size:.8125rem;text-align:left;transition:background .2s,transform .25s var(--spring)}
+.twamenuitems button span{flex:1}
+.twamenuitems button:hover,.twamenuitems button:focus-visible{background:rgba(var(--acc-rgb),.1);transform:translateX(2px)}
+.twamenuitems button.danger{color:var(--bad,#e5484d)}
+.twamenuitems button[hidden]{display:none}
+.twamenuitems kbd{font-size:.625rem}
+.twatiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.375rem}
+.twatiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:4.25rem;padding:.5rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field);color:var(--text);font:inherit;font-size:.75rem;font-weight:700;cursor:grab;transition:transform .3s var(--spring),box-shadow .3s,border-color .2s}
+.twatiles button svg{width:1.5rem;height:1.5rem;color:var(--acc)}
+.twatiles button:hover{transform:translateY(-3px) scale(1.03);border-color:rgba(var(--acc-rgb),.5);box-shadow:0 14px 28px -16px var(--acc)}
+.twatiles button:active{cursor:grabbing;transform:scale(.96)}
+.twatiles button[hidden]{display:none}
+.twalayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.125rem;max-height:22rem;overflow:auto}
+.twalayers button{display:flex;align-items:center;gap:.375rem;width:100%;min-height:2.25rem;padding:0 .5rem 0 calc(.5rem + var(--depth) * .875rem);border:1px solid transparent;border-radius:.75rem;background:transparent;color:var(--text);font:inherit;font-size:.8125rem;text-align:left;transition:background .2s,box-shadow .2s}
+.twalayers button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twalayers button .grip{color:var(--muted);cursor:grab;opacity:.6}
+.twalayers button:hover{background:rgba(var(--acc-rgb),.07)}
+.twalayers button[aria-pressed=true]{background:rgba(var(--acc-rgb),.16);border-color:rgba(var(--acc-rgb),.45)}
+.twalayers button[data-drop=before]{box-shadow:inset 0 3px 0 var(--acc)}
+.twalayers button[data-drop=after]{box-shadow:inset 0 -3px 0 var(--acc)}
+.twalayers button[data-drop=inside]{background:rgba(var(--acc-rgb),.22)}
+.twaoff{display:inline-flex;color:var(--muted);opacity:.7;text-decoration:line-through}
+.twamid .thead{flex-wrap:wrap}
+.twalive{margin:0;font-size:1rem}
+.twastage{position:relative;overflow:hidden;border-radius:1.25rem;background:repeating-conic-gradient(rgba(127,127,127,.06) 0 25%,transparent 0 50%) 0 0/20px 20px;border:1px solid var(--edge);transition:height .45s var(--spring)}
+.twaframe{transform-origin:top left;background:#fff;color:#14201a;border-radius:1rem;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);transition:width .5s var(--spring),transform .5s var(--spring);container-type:inline-size;container-name:page}
+html[data-theme=dark] .twaframe{background:#0f1714;color:#e9f3ee}
+.twahost{display:block;min-height:12rem}
+.twadeploy{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.twatarget .combo{min-width:19rem}
+.twadeploy .grow{flex:1}
+.twaright .seg{width:100%}
+.twaright .seg button{flex:1}
+.twains{display:flex;flex-direction:column;gap:.75rem}
+.twaf[hidden]{display:none}
+html[data-motion=full] .twaf:not([hidden]){animation:wa-in .35s var(--spring) both}
+.twafield{display:flex;flex-direction:column;gap:.25rem;font-size:.75rem;font-weight:700;color:var(--muted)}
+.twafield input,.twafield textarea{font:inherit;font-weight:400;font-size:.875rem;color:var(--text);background:var(--field);border:1px solid var(--edge);border-radius:.875rem;padding:.625rem .75rem;resize:vertical;transition:border-color .2s,box-shadow .2s}
+.twafield input:focus,.twafield textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.25)}
+.twaslide{display:flex}
+.twaslide input{flex:1;width:auto}
+.twastep{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge)}
+.twastep output{min-width:1.75rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.twastep .btn[disabled]{opacity:.4}
+.twacols{justify-content:space-between}
+.twacols .cap{margin:0}
+.twabind .combo{flex:1;min-width:0}
+[data-wa=hrefcap].bad{color:var(--warn)}
+.twafoot{margin-top:.25rem}
+.twadone{border:1px solid var(--edge);border-radius:1.75rem;padding:1.5rem;width:min(34rem,calc(100vw - 2rem));background:color-mix(in srgb,var(--ground) 90%,transparent);color:var(--text);box-shadow:0 40px 90px -30px rgba(0,0,0,.7);backdrop-filter:blur(22px) saturate(1.4);overflow:hidden;text-align:center}
+.twadone::backdrop{background:rgba(5,12,9,.55);backdrop-filter:blur(4px)}
+.twadone h2{margin:.5rem 0 .25rem}
+.twadone p{color:var(--muted);margin:0 0 .75rem}
+.twadoneicon{display:inline-flex;width:4.5rem;height:4.5rem;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 18px 40px -14px var(--acc)}
+.twadoneicon svg{width:2.25rem;height:2.25rem;color:var(--on)}
+.twadonelist{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem}
+.twadonelist li{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .5rem;border-radius:.75rem;background:var(--field);border:1px solid var(--edge);font-size:.75rem}
+.twadone .trow{text-align:left}
+.twaconfetti{position:absolute;inset:0;pointer-events:none}
+.twaconfetti i{position:absolute;top:-1rem;left:var(--x);width:.5rem;height:.875rem;border-radius:2px;background:var(--c);opacity:0}
+html[data-motion=full] .twadone[open] .twaconfetti i{animation:wa-fall 2.4s cubic-bezier(.2,.7,.4,1) var(--d) both}
+html[data-motion=full] .twadone[open] .twadoneicon{animation:wa-launch .9s var(--spring) both}
+html[data-motion=full] .twadone[open]{animation:wa-pop .5s var(--spring) both}
+@keyframes wa-pop{from{opacity:0;transform:scale(.9) translateY(8px)}}
+@keyframes wa-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes wa-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(28rem) rotate(540deg)}}
+@keyframes wa-launch{0%{transform:translateY(2rem) scale(.4);opacity:0}60%{transform:translateY(-.5rem) scale(1.12);opacity:1}}
+@media (max-width:1700px){.twa{grid-template-columns:16rem minmax(0,1fr);grid-template-areas:"head head" "left mid" "left right"}.twaleft{align-self:stretch}}
+@media (max-width:900px){.twa{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "mid" "left" "right"}.twahead{flex-direction:column;align-items:stretch}.twatitle{flex:none}.twabp{width:100%}.twabp button{flex:1}.twamenu{left:0;right:auto;width:100%}.twatarget,.twatarget .combo{width:100%;min-width:0}}
+.twa .twahead{overflow:visible;z-index:6}
+.twaframe{margin:0 auto}
