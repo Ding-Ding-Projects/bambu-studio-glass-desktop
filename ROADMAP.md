@@ -132,4 +132,10 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] Design boards in `design/`, one category per page
 - [ ] Wiki published (pages ready in `docs/wiki/pending`; the wiki needs its first page)
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
+- [x] Website: a Features page that lists all 136 features with a state each, one article per feature, and a build check that stops when the list and the feature boards disagree (`site/src/features.json`; 21 work on the website, 15 in part, checked on the built pages on 12 December 2026 in Chromium only)
+- [ ] Website: tools page (Base64, file converter, authenticator codes, QR, colour values)
+- [ ] Website: activity panel (notifications, local history with restore, bulk actions, exports)
+- [ ] Website: right-click menus with shortcuts, the appearance editor, locks with the unlock steps and the help desk form
+- [ ] Website: language modes, playful levels, the words file, School mode, focus modes, the accessibility tools menu, narration and action sounds
+- [ ] Website: the door monitor's captures on the Screens page
 - [ ] Hosted and appliance delivery forms. Decided on 12 December 2026 for one form: the door monitor runs as a Docker web app on the network, because it has to keep watching the printer while this desktop app is closed (see "Door monitor" below). The other forms are not applicable so far: the desktop app itself drives a local printer, so a server form of it would have nothing to run; to be decided with a written reason per form.

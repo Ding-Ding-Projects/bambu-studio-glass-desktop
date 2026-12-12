@@ -16,6 +16,7 @@ It is a website about the app. It does not run the app, and nothing on it stands
 | Roadmap | `ROADMAP.md` |
 | Move map | the stage table in `docs/move-map.md` |
 | Docs | the articles in `docs/` and `tools/build-assistant/README.md` |
+| Features | `site/src/features.json`: 136 features in 13 groups, each with a state, plus one article page per feature under `features/` |
 | Download | the newest GitHub release, checked by `release.mjs` |
 | Settings | theme, accent colour, motion, glass and text size, kept in the browser |
 | Page not found | `404.html` |
@@ -30,9 +31,15 @@ Rules the build holds itself to:
 - The download button appears only when the newest release passes every check in `release.mjs`: it is published, the installer is fully uploaded, `SHA256SUMS.txt` lists it, the link points at that exact release, and GitHub's own hash of the file matches. Otherwise the page says "no release" or "check failed" and gives the reason. Only app releases count (tags that start with `v` and a digit, such as `v0.1.0-ci.15`), so another release in the repository, such as an engine package, never hides the button.
 - Every page shows the app version, when the page was built (UTC, with seconds) and the commit.
 - Every picture in `docs/screenshots` is shown. One that `site/src/screens.json` does not list still appears, after the listed ones, with a title made from its file name, so a new capture never breaks the build. Add it to `screens.json` to give it a proper title and alt text. A listed picture that is gone is skipped.
+- Every feature that has a design board in `design/screen-map/features-*` is on the Features page with an article of its own. The build stops, naming the feature, if the list and the boards disagree, if an entry has no title, summary or note, or if one marked "Works here" does not say how it was checked. A feature is never taken off the list.
+- A feature's state says what this website does, never what the app does: "Works here", "Partly here", "Article only" (the website only describes it) or "Not built yet" (it is meant to work on the website and does not yet).
 - Every search field has a pattern builder for regular expressions, and every drop-down list is the house list with its own filter field.
 - Motion follows the device's reduced-motion setting unless the visitor chooses otherwise in Settings. Reduced keeps short fades only; Off stops every animation.
 - Without JavaScript every page still reads in full: lists are unfiltered, and the search, the settings and the pattern builder are hidden.
+
+## Changing a feature's state
+
+Edit its entry in `site/src/features.json`: `state` is `here`, `part`, `article` or `todo`; `site` says in a sentence or two what the website does for it; `link` names the page where it can be tried; `checked` says how it was checked and is required for `here`. `set`, `wrong` and `privacy` add the article's settings, "when something goes wrong" and privacy sections. Change a state to `here` only after the feature was tried on the built pages.
 
 ## Commands
 
@@ -63,7 +70,8 @@ On a machine with a screen, leave out `xvfb-run`. The script also prints, for ea
 
 ## Not done
 
-- The website does not carry every required feature of the app's own catalogue (right-click menus, the appearance editor and the rest belong to the app).
+- Of the 136 listed features, 21 work on the website, 15 work in part, 58 are described only and 42 are meant to work here and are not built yet (the Features page keeps the live count). Among those not built: the tools page, the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
+- The door monitor's captures in `docs/screenshots/door-monitor` are not on the Screens page.
 - A capture that `site/src/screens.json` does not list gets a plain title and plain alt text made from its file name until someone describes it there.
 - Without JavaScript the website stays in the dark theme.
 - The pages were looked at in one browser engine (Chromium, through the desktop runtime). Firefox and Safari were not tried.

@@ -33,6 +33,9 @@ const SHOTS = [
   ['screens-viewer-dark', 'screens.html', DESK, 'dark', [click('.shot')]],
   ['roadmap-dark', 'roadmap.html', DESK, 'dark'],
   ['roadmap-filter-dark', 'roadmap.html', DESK, 'dark', [click('.head > .tools > .search .rx'), type('.head > .tools > .search input', 'ink|printer')]],
+  ['features-dark', 'features.html', DESK, 'dark'],
+  ['features-works-here-light', 'features.html', DESK, 'light', [click('.head .combo-btn'), click('.head .opts [data-value=here]')]],
+  ['feature-article-dark', 'features/regex-search.html', DESK, 'dark'],
   ['move-map-dark', 'move-map.html', DESK, 'dark', [click('.stop:nth-child(3)')]],
   ['docs-article-dark', 'docs/building.html', DESK, 'dark'],
   ['download-dark', 'download.html', DESK, 'dark'],
@@ -45,9 +48,12 @@ const SHOTS = [
   ['phone-home-light', 'index.html', PHONE, 'light'],
   ['phone-roadmap-dark', 'roadmap.html', PHONE, 'dark'],
   ['phone-download-dark', 'download.html', PHONE, 'dark'],
+  ['phone-features-dark', 'features.html', PHONE, 'dark'],
+  ['phone-feature-article-light', 'features/command-palette.html', PHONE, 'light'],
   ['phone-more-dark', 'index.html', PHONE, 'dark', [click('[data-open-more]')]],
   ['narrow-home-dark', 'index.html', NARROW, 'dark'],
   ['narrow-screens-dark', 'screens.html', NARROW, 'dark'],
+  ['narrow-features-dark', 'features.html', NARROW, 'dark'],
   ['narrow-settings-light', 'settings.html', NARROW, 'light'],
 ];
 

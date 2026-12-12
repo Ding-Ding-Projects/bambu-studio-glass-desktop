@@ -315,6 +315,48 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .nf .ring{left:50%;top:2rem;width:18.75rem;height:18.75rem;margin-left:-9.375rem;border-color:var(--danger)}
 .nf .search{text-align:left;width:30rem}
 
+/* features: the list, the tally and the articles */
+.dot{flex:none;display:inline-block;width:.625rem;height:.625rem;border-radius:50%}
+.s-here,.b-here,.bar.b-here>span{background:var(--ok)}
+.s-part{background:transparent;box-shadow:inset 0 0 0 .1875rem var(--ok)}
+.b-part,.bar.b-part>span{background:repeating-linear-gradient(135deg,var(--ok) 0 4px,transparent 4px 8px)}
+.s-article,.b-article,.bar.b-article>span{background:var(--outline)}
+.s-todo,.b-todo,.bar.b-todo>span{background:var(--warn)}
+.bar.thin[class*=b-]{background:var(--field)}
+.sbar{display:flex;gap:2px;height:.75rem;border-radius:.375rem;overflow:hidden}
+.sbar span{display:block;height:100%;min-width:2px}
+.fband{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:var(--text)}
+.fband strong{font-size:1.25rem;font-weight:800}
+.feat{display:flex;gap:.75rem;align-items:flex-start}
+.fsecs{flex:1;min-width:0;display:flex;flex-direction:column;gap:.75rem}
+.fsec{display:flex;flex-direction:column;gap:.125rem;padding:1rem .75rem .75rem}
+.fsec header{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap;padding:0 .375rem .375rem}
+.fsec .ico,.sugg .ico{flex:none;width:2.25rem;height:2.25rem;border-radius:.75rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--acc-rgb),.16);color:var(--acc)}
+.fsec h2{font-size:1.0625rem;font-weight:800;flex:1;min-width:8rem}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.25rem .75rem;min-height:3.5rem;padding:.5rem .375rem .5rem .625rem;border-radius:.875rem;text-decoration:none;color:var(--text)}
+.frow:hover{background:var(--field)}
+.frow .w{display:flex;flex-direction:column;gap:.0625rem;min-width:0}
+.frow .w strong{font-size:.9375rem;font-weight:700}
+.frow .w span{font-size:.8125rem;line-height:1.4;color:var(--muted)}
+.frow>svg{color:var(--muted)}
+.tally{width:21.25rem;flex:none;position:sticky;top:5rem;display:flex;flex-direction:column;gap:.75rem}
+.tally .big{font-size:1.375rem;font-weight:800;line-height:1.25}
+.trows{display:flex;flex-direction:column;gap:.625rem}
+.trow{display:grid;grid-template-columns:1fr auto;gap:.25rem .5rem;align-items:center;font-size:.8125rem}
+.trow>span:first-child{display:flex;align-items:center;gap:.5rem}
+.trow .bar{grid-column:1/-1}
+.fstate{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.suggwrap{display:flex;flex-direction:column;gap:.5rem}
+.sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.625rem}
+.sugg a{display:flex;flex-direction:column;gap:.375rem;padding:.875rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field);text-decoration:none;color:var(--text)}
+.sugg a:hover{border-color:var(--acc)}
+.sugg strong{font-size:.9375rem;font-weight:800}
+.sugg .t{font-size:.8125rem;line-height:1.4;color:var(--muted);flex:1}
+.sugg .st{display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:700;color:var(--muted)}
+.alist.tight{max-height:calc(100vh - 6rem);overflow:auto}
+.alist.tight .lbl{padding:.25rem .5rem}
+.alist.tight a{flex-direction:row;align-items:center;justify-content:flex-start;gap:.625rem;min-height:2.75rem;padding:.375rem .625rem}
+.alist.tight a strong{font-size:.875rem;font-weight:700}
 /* ---------- dialogs */
 dialog{border:1px solid var(--edge);border-radius:1.75rem;padding:1rem;color:var(--text);background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:var(--shadow);max-width:calc(100vw - 1.5rem);max-height:calc(100dvh - 1.5rem)}
 dialog::backdrop{background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -371,7 +413,7 @@ dialog::backdrop{background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-b
 html[data-motion=full] .aurora .o1{animation:drift1 19s ease-in-out infinite}
 html[data-motion=full] .aurora .o2{animation:drift2 23s ease-in-out infinite}
 html[data-motion=full] .aurora .o3{animation:drift3 27s ease-in-out infinite}
-html[data-motion=full] :is(.card,.tab,.btn,.ibtn,.rx,.combo-btn,.seg button,.opts button,.stop,.swatches button,.results a,.alist a,.pill){transition:transform .24s var(--ease),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s}
+html[data-motion=full] :is(.card,.tab,.btn,.ibtn,.rx,.combo-btn,.seg button,.opts button,.stop,.swatches button,.results a,.alist a,.frow,.sugg a,.pill){transition:transform .24s var(--ease),box-shadow .24s,background-color .24s,border-color .24s,color .24s,opacity .24s}
 html[data-motion=full] .combo-btn svg{transition:transform .3s var(--spring)}
 html[data-motion=full] .rail{animation:slide-l .9s var(--ease) .05s backwards}
 html[data-motion=full] .top{animation:drop .8s var(--ease) backwards}
@@ -381,13 +423,17 @@ html[data-motion=full] main>*{animation:rise .85s var(--ease) .12s backwards}
 html[data-motion=full] main>*:nth-child(2){animation-delay:.2s}
 html[data-motion=full] main>*:nth-child(3){animation-delay:.28s}
 html[data-motion=full] main>*:nth-child(n+4){animation-delay:.36s}
-html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages,.mm,.docs,.dl,.set)>*{animation:rise .85s var(--ease) .2s backwards}
+html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages,.mm,.docs,.dl,.set,.feat,.fsecs)>*{animation:rise .85s var(--ease) .2s backwards}
 html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages)>*:nth-child(2){animation-delay:.27s}
 html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages)>*:nth-child(3){animation-delay:.34s}
 html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages)>*:nth-child(4){animation-delay:.41s}
 html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages)>*:nth-child(5){animation-delay:.48s}
 html[data-motion=full] :is(.tiles,.grid3,.rsecs,.stages)>*:nth-child(n+6){animation-delay:.55s}
 html[data-motion=full] :is(.tile,.shot):hover{transform:translateY(-6px) scale(1.015)}
+html[data-motion=full] .sugg a:hover{transform:translateY(-3px)}
+html[data-motion=full] .frow:hover>svg{transform:translateX(4px)}
+html[data-motion=full] .frow>svg{transition:transform .24s var(--ease)}
+html[data-motion=full] .sbar span{animation:grow 1.2s var(--ease) .4s backwards;transform-origin:left}
 html[data-motion=full] :is(.btn,.ibtn,.rx,.stop):hover{transform:translateY(-1px)}
 html[data-motion=full] :is(.btn,.ibtn,.rx,.stop,.seg button,.shot):active{transform:scale(.95)}
 html[data-motion=full] .hero h1,html[data-motion=full] .nf .num{animation:shimmer 10s linear infinite}
@@ -424,7 +470,7 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 @media (prefers-reduced-motion:reduce){html:not([data-js]) *,html:not([data-js]) *::before,html:not([data-js]) *::after{animation:none!important;transition:none!important}}
 
 /* ---------- narrower screens */
-@media (max-width:75rem){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{width:19rem}.dl .side{width:20rem}.pv{width:19rem}.alist{width:17rem}}
+@media (max-width:75rem){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{width:19rem}.dl .side{width:20rem}.pv{width:19rem}.alist{width:17rem}.tally{width:17rem}}
 @media (max-width:60rem){
   .app{padding:.75rem;gap:.75rem}
   .rail{display:none}
@@ -439,8 +485,12 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   .foot{padding-bottom:6rem}
   .hero{flex-direction:column;align-items:stretch;padding:1.25rem}
   .shotwrap{width:100%;max-width:none}
-  .duo,.mm,.docs,.dl,.set{display:flex;flex-direction:column;align-items:stretch}
-  .detail,.dl .side,.pv,.alist{width:auto;position:static}
+  .duo,.mm,.docs,.dl,.set,.feat{display:flex;flex-direction:column;align-items:stretch}
+  .detail,.dl .side,.pv,.alist,.tally{width:auto;position:static}
+  .tally{order:-1;gap:.625rem}
+  .trows{display:grid;grid-template-columns:1fr 1fr;gap:.375rem 1.25rem}
+  .trow .bar{display:none}
+  .alist.tight{max-height:none}
   .route{display:none}
   .toast{right:.75rem;left:.75rem;bottom:5.5rem}
   .prov-m{display:block}
@@ -459,6 +509,9 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   .srow .ctl{width:100%}
   .btn.big{width:100%}
   .rsecs,.stages,.grid3{grid-template-columns:1fr}
+  .frow{grid-template-columns:auto minmax(0,1fr) auto}
+  .frow .chip{grid-column:2;grid-row:2;justify-self:start}
+  .frow>svg{grid-column:3;grid-row:1}
   .dots{flex-wrap:wrap;justify-content:flex-start;gap:.375rem}
 }
 @media (max-width:30rem){.seg button{flex-direction:column;gap:0;min-height:3.25rem;padding:.25rem .125rem;font-size:.6875rem;min-width:0}}

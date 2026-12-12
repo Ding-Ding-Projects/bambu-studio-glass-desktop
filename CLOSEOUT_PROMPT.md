@@ -50,11 +50,18 @@ Done in this round:
   from a project in Prepare. Every text button carries an icon (a test checks it).
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
-  Home, Screens, Roadmap, Move map, Docs, Download, Settings and a not-found page from the
+  Home, Screens, Roadmap, Features, Move map, Docs, Download, Settings and a not-found page from the
   repository's own documents, pictures and newest release. .github/workflows/pages.yml
   publishes it to GitHub Pages on each push to main and after each Release run. The download
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
+  The Features page comes from site/src/features.json: 136 features, each with a state that says
+  what the website does for it (21 work there, 15 in part, 58 described only, 42 not built yet)
+  and an article page. The build stops if that list and the boards in
+  design/screen-map/features-* disagree. Never take a feature off the list. Next for the
+  website, in ROADMAP.md: the tools page, the activity panel, right-click menus, the appearance
+  editor, locks, language modes and focus modes; set a feature to "here" only after trying it
+  on the built pages. site/src/screens.json names all 40 pictures at the top of docs/screenshots.
   Tests: node --test site/tests/*.test.mjs. Home and Download were opened at the published address
   (https://ding-ding-projects.github.io/bambu-studio-glass-desktop/). Not checked: the other
   pages at that address, Firefox and Safari, the boards in the Claude Design viewer.

@@ -195,7 +195,7 @@
       cur = 0;
       list.innerHTML = rows.map((r, n) => `<a href="${esc(base + r.u)}" role="option" id="res-${n}">${icon(r.i || 'file')}<span>${esc(r.t)}</span><span class="chip mute">${esc(r.k)}</span></a>`).join('') ||
         `<p class="empty">${error ? 'Fix the pattern to see results.' : 'Nothing on this website matches. Try fewer letters.'}</p>`;
-      count.textContent = q ? `${rows.length} result${rows.length === 1 ? '' : 's'}${rows.length === 40 ? ' (first 40)' : ''}` : 'Type to search pages, screens, articles, the roadmap and the move map';
+      count.textContent = q ? `${rows.length} result${rows.length === 1 ? '' : 's'}${rows.length === 40 ? ' (first 40)' : ''}` : 'Type to search pages, screens, articles, features, the roadmap and the move map';
       mark();
     };
     const mark = () => {

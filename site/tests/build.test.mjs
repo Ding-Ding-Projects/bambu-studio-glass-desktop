@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { build, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
+import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
 import { newest, parseSums, verifyRelease } from '../release.mjs';
 
@@ -116,7 +116,7 @@ after(async () => { await rm(out, { recursive: true, force: true }); });
 const page = (name) => readFile(join(out, name), 'utf8');
 
 test('every page is built and carries the version, the build time and the commit', async () => {
-  for (const p of ['index.html', 'screens.html', 'roadmap.html', 'move-map.html', 'docs.html', 'download.html', 'settings.html', '404.html', 'docs/building.html', 'docs/move-map.html']) {
+  for (const p of ['index.html', 'screens.html', 'roadmap.html', 'move-map.html', 'docs.html', 'download.html', 'settings.html', '404.html', 'docs/building.html', 'docs/move-map.html', 'features.html', 'features/regex-search.html', 'features/minecraft-world-generator.html']) {
     assert.ok(result.pages.includes(p), p);
     const html = await page(p);
     assert.ok(html.includes('11 Dec 2026, 23:41:07 UTC'), `${p} shows when it was built`);
@@ -157,6 +157,7 @@ test('a capture that screens.json does not list is still shown, and a listed one
   try {
     for (const f of ['README.md', 'ROADMAP.md']) await copyFile(join(repo, f), join(copy, f));
     await cp(join(repo, 'docs'), join(copy, 'docs'), { recursive: true });
+    await cp(join(repo, 'design', 'screen-map'), join(copy, 'design', 'screen-map'), { recursive: true });
     await mkdir(join(copy, 'app'));
     await copyFile(join(repo, 'app', 'package.json'), join(copy, 'app', 'package.json'));
     await mkdir(join(copy, 'tools', 'build-assistant'), { recursive: true });
@@ -172,6 +173,60 @@ test('a capture that screens.json does not list is still shown, and a listed one
     assert.equal(r.shots, result.shots);
   } finally {
     await rm(copy, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------- the feature list
+const boardIds = async () => {
+  const root = join(repo, 'design', 'screen-map');
+  const ids = [];
+  for (const dir of (await readdir(root)).filter((d) => d.startsWith('features-'))) {
+    for (const f of (await readdir(join(root, dir))).filter((n) => /^Feat[A-Z0-9].*\.dc\.html$/.test(n))) ids.push(boardId(f));
+  }
+  return ids;
+};
+const featureList = async () => JSON.parse(await readFile(join(here, '..', 'src', 'features.json'), 'utf8'));
+
+test('every feature that has a board is on the Features page, with an article of its own', async () => {
+  const ids = await boardIds();
+  const list = await featureList();
+  assert.ok(ids.length > 100, 'the repository holds the feature boards');
+  assert.equal(boardId('FeatBase64Tools.dc.html'), 'base64-tools');
+  const html = await page('features.html');
+  assert.equal((html.match(/<a class="frow" /g) || []).length, ids.length);
+  assert.equal(result.features.total, ids.length);
+  for (const k of Object.keys(STATES)) assert.equal((html.match(new RegExp(`data-group="${k}"`, 'g')) || []).length, result.features[k], `the ${k} rows match the tally`);
+  for (const f of list.features) {
+    assert.ok(html.includes(`href="features/${f.id}.html"`), `${f.id} is on the list`);
+    const a = await page(`features/${f.id}.html`);
+    for (const id of ['what', 'here', 'board']) assert.ok(a.includes(`<h2 id="${id}">`), `${f.id} has the ${id} part`);
+    assert.ok(new RegExp(`/blob/main/design/screen-map/features-[a-z0-9-]+/Feat[A-Za-z0-9]+\\.dc\\.html"`).test(a), `${f.id} links to its board`);
+    assert.ok(a.includes(STATES[f.state].label), `${f.id} shows its state`);
+    if (f.state === 'here') assert.ok(a.includes('<h2 id="checked">'), `${f.id} works here, so it says how it was checked`);
+    assert.ok(a.includes('The state on this page says what this website does.'), `${f.id} does not pass as a claim about the app`);
+  }
+});
+
+test('the feature list guard stops a missing, an unknown and a broken entry', async () => {
+  const ids = await boardIds();
+  const list = await featureList();
+  assert.doesNotThrow(() => checkFeatures(list, ids));
+  const less = { ...list, features: list.features.filter((f) => f.id !== 'regex-search') };
+  assert.throws(() => checkFeatures(less, ids), /misses "regex-search"/);
+  assert.throws(() => checkFeatures(list, ids.filter((i) => i !== 'tabs')), /lists "tabs", which has no board/);
+  const twice = { ...list, features: [...list.features, list.features[0]] };
+  assert.throws(() => checkFeatures(twice, ids), /listed twice/);
+  const bad = { ...list, features: list.features.map((f) => (f.id === 'motion' ? { ...f, state: 'done', checked: '' } : f)) };
+  assert.throws(() => checkFeatures(bad, ids), /its state "done" is not one of/);
+  const unproved = { ...list, features: list.features.map((f) => (f.id === 'motion' ? { ...f, checked: '' } : f)) };
+  assert.throws(() => checkFeatures(unproved, ids), /must say how it was checked/);
+  assert.throws(() => checkFeatures(list, []), /holds no feature board/);
+  // the build itself stops, so a website with a gap in the list cannot be published
+  const dir = await mkdtemp(join(tmpdir(), 'bsg-site-'));
+  try {
+    await assert.rejects(build({ repo, out: dir, release: checked, features: less, commit: 'f'.repeat(40), builtAt: '2026-12-11T23:41:07Z' }), /The feature list does not hold/);
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -229,7 +284,7 @@ test('every button and button-like link on every page carries an icon', async ()
 
 test('the wording rule holds in the website\'s own text', async () => {
   // The repository's documents may name the old words when they explain the rule. The website's own templates may not.
-  for (const f of ['build.mjs', 'src/site.js', 'src/screens.json', 'release.mjs']) {
+  for (const f of ['build.mjs', 'src/site.js', 'src/screens.json', 'src/features.json', 'release.mjs']) {
     const text = await readFile(join(here, '..', f), 'utf8');
     assert.ok(!/\bAMS\b/.test(text), `${f} says AMS`);
     assert.ok(!/filament/i.test(text), `${f} says filament`);

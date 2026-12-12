@@ -1,5 +1,6 @@
 // Builds the project website into site/dist from the repository's own files:
-// ROADMAP.md, docs/, docs/move-map.md, docs/screenshots/, README.md and app/package.json.
+// ROADMAP.md, docs/, docs/move-map.md, docs/screenshots/, README.md, app/package.json,
+// site/src/features.json and the feature boards in design/screen-map.
 // No package is needed. Nothing in the output loads from another site; the build
 // fails if a page tries to.
 //
@@ -24,6 +25,7 @@ const NAV = [
   { id: 'home', file: 'index.html', label: 'Home', icon: 'home' },
   { id: 'screens', file: 'screens.html', label: 'Screens', icon: 'eye' },
   { id: 'roadmap', file: 'roadmap.html', label: 'Roadmap', icon: 'checklist' },
+  { id: 'features', file: 'features.html', label: 'Features', icon: 'grid' },
   { id: 'move-map', file: 'move-map.html', label: 'Move map', icon: 'branch' },
   { id: 'docs', file: 'docs.html', label: 'Docs', icon: 'book' },
   { id: 'download', file: 'download.html', label: 'Download', icon: 'download' },
@@ -40,6 +42,14 @@ const ARTICLES = [
   { slug: 'build-assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
   { slug: 'move-map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
 ];
+
+// What this website does about a feature. Never a claim about the app.
+export const STATES = {
+  here: { label: 'Works here', icon: 'okcircle', chip: 'ok', long: 'It works on this website.' },
+  part: { label: 'Partly here', icon: 'pending', chip: 'acc', long: 'Part of it works on this website.' },
+  article: { label: 'Article only', icon: 'article', chip: 'mute', long: 'This website describes it and builds nothing for it.' },
+  todo: { label: 'Not built yet', icon: 'construction', chip: 'warn', long: 'It is meant to work on this website and is not built here yet.' },
+};
 
 const SIZE_WORD = { S: 'Small: days', M: 'Medium: a week or two', L: 'Large: several weeks', XL: 'Extra large: months' };
 
@@ -118,6 +128,35 @@ function section(md, heading) {
   return body.join('\n').trim();
 }
 
+/** The board file name of a feature, FeatRegexSearch.dc.html, gives its id, regex-search. */
+export const boardId = (file) => file.replace(/^Feat/, '').replace(/\.dc\.html$/, '').replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
+
+/**
+ * The guard on the hand-written feature list. It throws, naming every problem, when the list
+ * misses a feature that has a design board, names one that has none, or holds a broken entry.
+ */
+export function checkFeatures(list, boardIds) {
+  const problems = [];
+  const groups = new Set((list.groups || []).map((g) => g.id));
+  const seen = new Set();
+  for (const f of list.features || []) {
+    const at = `features.json, ${f.id || 'an entry with no id'}`;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.id || '')) { problems.push(`${at}: the id must be lower-case words joined by hyphens`); continue; }
+    if (seen.has(f.id)) problems.push(`${at}: listed twice`);
+    seen.add(f.id);
+    if (!groups.has(f.group)) problems.push(`${at}: its group "${f.group}" is not in the groups list`);
+    if (!STATES[f.state]) problems.push(`${at}: its state "${f.state}" is not one of ${Object.keys(STATES).join(', ')}`);
+    for (const k of ['title', 'sum', 'site']) if (typeof f[k] !== 'string' || f[k].trim().length < 8) problems.push(`${at}: "${k}" is missing or too short`);
+    if (f.state === 'here' && !(f.checked || '').trim()) problems.push(`${at}: a feature that works here must say how it was checked`);
+  }
+  for (const f of list.features || []) for (const r of f.rel || []) if (!seen.has(r)) problems.push(`features.json, ${f.id}: suggests "${r}", which is not in the list`);
+  const boards = new Set(boardIds);
+  for (const id of boards) if (!seen.has(id)) problems.push(`features.json misses "${id}", which has a board in design/screen-map`);
+  for (const id of seen) if (!boards.has(id)) problems.push(`features.json lists "${id}", which has no board in design/screen-map`);
+  if (!boards.size) problems.push('design/screen-map holds no feature board');
+  if (problems.length) throw new Error('The feature list does not hold:\n' + problems.join('\n'));
+}
+
 // ------------------------------------------------------------------ the build
 export async function build(opts = {}) {
   const repo = opts.repo || join(here, '..');
@@ -135,7 +174,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = [...NAV.map((n) => n.icon), 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle'];
+  const JS_ICONS = [...NAV.map((n) => n.icon), 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle', ...Object.values(STATES).map((v) => v.icon)];
   const icon = (name, cls = '') => {
     if (!icons[name]) throw new Error(`no icon named ${name}`);
     return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 -960 960 960" aria-hidden="true">${icons[name]}</svg>`;
@@ -147,6 +186,19 @@ export async function build(opts = {}) {
   if (!roadmap.total) throw new Error('ROADMAP.md has no items');
   if (!stages.length) throw new Error('docs/move-map.md has no stage table');
   const readme = await read('README.md');
+
+  // features: the hand-written list, held against the feature boards
+  const featureList = opts.features || JSON.parse(await readFile(join(here, 'src', 'features.json'), 'utf8'));
+  const boardRoot = join(repo, 'design', 'screen-map');
+  const boards = new Map();
+  for (const dir of existsSync(boardRoot) ? (await readdir(boardRoot)).filter((d) => d.startsWith('features-')).sort() : []) {
+    for (const file of (await readdir(join(boardRoot, dir))).filter((n) => /^Feat[A-Z0-9][A-Za-z0-9]*\.dc\.html$/.test(n))) boards.set(boardId(file), `design/screen-map/${dir}/${file}`);
+  }
+  checkFeatures(featureList, [...boards.keys()]);
+  const groups = featureList.groups.map((g) => ({ ...g, items: featureList.features.filter((f) => f.group === g.id) })).filter((g) => g.items.length);
+  const feats = groups.flatMap((g) => g.items.map((f) => ({ ...f, groupTitle: g.title, groupIcon: g.icon, board: boards.get(f.id), file: `features/${f.id}.html` })));
+  const featById = new Map(feats.map((f) => [f.id, f]));
+  const tally = Object.fromEntries(Object.keys(STATES).map((k) => [k, feats.filter((f) => f.state === k).length]));
 
   // captures
   const shotsDir = join(repo, 'docs', 'screenshots');
@@ -297,7 +349,7 @@ ${body}
 </dialog>
 <dialog id="palette" aria-label="Search this website">
   <div class="dhead"><strong>Search this website</strong><kbd>Esc</kbd><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
-  ${searchBox('Search pages, screens, articles, the roadmap and the move map', 'Search everything here')}
+  ${searchBox('Search pages, screens, articles, features, the roadmap and the move map', 'Search everything here')}
   <div class="results" role="listbox" aria-label="Results"></div>
   <div class="dfoot"><span class="count" role="status"></span><kbd>↑</kbd><kbd>↓</kbd><span class="cap">move</span><kbd>Enter</kbd><span class="cap">open</span></div>
 </dialog>
@@ -307,6 +359,9 @@ ${after}
 `;
     pages.push({ file, html });
   };
+
+  const sbar = () => `<span class="sbar" role="img" aria-label="${Object.keys(STATES).map((k) => `${tally[k]} ${STATES[k].label.toLowerCase()}`).join(', ')}">${Object.keys(STATES).map((k) => `<span class="b-${k}" style="width:${((tally[k] / feats.length) * 100).toFixed(2)}%"></span>`).join('')}</span>`;
+  const stateChip = (k) => `<span class="chip ${STATES[k].chip}">${icon(STATES[k].icon, 's')}${STATES[k].label}</span>`;
 
   // ---------------------------------------------------------------- Home
   const pct = Math.round((roadmap.done / roadmap.total) * 100);
@@ -357,6 +412,12 @@ ${after}
     <span class="cap">Stage 1: ${esc(stages[0].title)}</span>
   </a>
 </div>
+<a class="card reveal fband" href="features.html">
+  <span class="lbl">Features</span>
+  <strong><span data-count-to="${tally.here}">${tally.here}</span> of ${feats.length} listed features work on this website</strong>
+  ${sbar()}
+  <span class="cap">${tally.part} work in part, ${tally.todo} are not built here yet, and ${tally.article} are described only. The list says which, and never claims more than that.</span>
+</a>
 <section class="card reveal" aria-labelledby="today">
   <h2 id="today" style="font-size:1.25rem;font-weight:800;margin-bottom:.625rem">What is in the app today</h2>
   <div class="prose"><ul>${works}</ul>${status ? `<p>${inline(status, linker('README.md', ''))}</p>` : ''}</div>
@@ -414,6 +475,75 @@ ${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-g
 </div>
 <p class="empty" data-empty hidden>No roadmap item matches. Clear the search or pick "Every item".</p>
 </div>`,
+  });
+
+  // ---------------------------------------------------------------- Features
+  page({
+    file: 'features.html', title: 'Features', active: 'features',
+    desc: `Every feature this project has to account for, ${feats.length} in all, and what this website does about each one today: ${tally.here} work here.`,
+    body: `<div data-scope data-noun="features">
+${head('Features', 'Every feature this project has to account for, and what this website does about each one today.',
+      searchBox('Search features', 'Search features') + combo('State', [{ value: '', label: 'Everything', icon: 'grid' }, ...Object.entries(STATES).map(([k, v]) => ({ value: k, label: v.label, icon: v.icon }))]))}
+<div class="feat">
+  <div class="fsecs">
+    <p class="count" data-count role="status">${feats.length} features</p>
+${groups.map((g) => `    <section class="card fsec" data-hide-empty aria-labelledby="g-${g.id}">
+      <header><span class="ico" aria-hidden="true">${icon(g.icon)}</span><h2 id="g-${g.id}">${esc(g.title)}</h2><span class="chip ${g.items.some((f) => f.state === 'here') ? 'ok' : 'mute'}">${g.items.filter((f) => f.state === 'here').length} of ${g.items.length} work here</span></header>
+${g.items.map((f) => `      <a class="frow" href="features/${f.id}.html" data-item data-group="${f.state}" data-text="${esc(`${f.title} ${f.sum} ${g.title} ${STATES[f.state].label} ${f.id.replace(/-/g, ' ')}`)}"><i class="dot s-${f.state}" aria-hidden="true"></i><span class="w"><strong>${esc(f.title)}</strong><span>${esc(f.sum)}</span></span>${stateChip(f.state)}${icon('right')}</a>`).join('\n')}
+    </section>`).join('\n')}
+    <p class="empty" data-empty hidden>No feature matches. Clear the search or pick "Everything".</p>
+  </div>
+  <aside class="card tally" aria-labelledby="stand">
+    <span class="lbl" id="stand">Where things stand</span>
+    <strong class="big"><span data-count-to="${tally.here}">${tally.here}</span> of ${feats.length} work on this website</strong>
+    ${sbar()}
+    <div class="trows">
+${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="dot s-${k}" aria-hidden="true"></i>${v.label}</span><b>${tally[k]}</b><span class="bar thin b-${k}" aria-hidden="true"><span style="width:${((tally[k] / feats.length) * 100).toFixed(2)}%"></span></span></div>`).join('\n')}
+    </div>
+    <p class="note">${icon('info')}<span>"Works here" means it runs on this website and keeps its data in this browser. It does not say the app has it. The <a href="roadmap.html">roadmap</a> is the record of what the app has.</span></p>
+    <p class="cap">The website build stops when this list and the <a href="${GH}/tree/main/design/screen-map" rel="noopener">feature boards</a> disagree, so no feature can drop off quietly.</p>
+  </aside>
+</div>
+</div>`,
+  });
+  const PARTS = [['set', 'settings', 'Settings'], ['wrong', 'wrong', 'When it goes wrong'], ['privacy', 'privacy', 'Privacy'], ['checked', 'checked', 'How it was checked']];
+  feats.forEach((f, n) => {
+    const next = feats[(n + 1) % feats.length];
+    const group = groups.find((g) => g.id === f.group);
+    const parts = PARTS.filter(([k]) => f[k]);
+    const secs = [['what', 'What it is'], ['here', 'On this website'], ...parts.map(([, id, t]) => [id, t]), ['board', 'Its design board']];
+    const sugg = (f.rel || []).map((id) => featById.get(id));
+    page({
+      file: f.file, title: f.title, active: 'features',
+      desc: `${f.sum} ${STATES[f.state].long}`.slice(0, 220),
+      body: `${head('Features', 'Every feature this project has to account for, and what this website does about each one today.', '', 'p')}
+<div class="docs rev">
+  <article class="card reader">
+    <span class="lbl">Feature ${n + 1} of ${feats.length} · ${esc(f.groupTitle)}</span>
+    <h1>${esc(f.title)}</h1>
+    <div class="fstate">${stateChip(f.state)}<span class="cap">${STATES[f.state].long}</span></div>
+    <nav class="secnav" aria-label="Sections of this article">${secs.map(([id, t]) => `<a class="chip acc" href="#${id}">${icon('down', 's')}${t}</a>`).join('')}</nav>
+    <div class="prose">
+      <h2 id="what">What it is</h2>
+      <p>${esc(f.sum)}</p>
+      <h2 id="here">On this website</h2>
+      <p>${esc(f.site)}</p>
+      ${f.link ? `<p><a class="btn tone" href="../${esc(f.link)}">${icon('open', 's')}<span>See it on this website</span></a></p>` : ''}
+      ${f.state === 'todo' ? '<p>This article is short because the feature is not built here. It will grow when the feature lands.</p>' : ''}
+${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>`).join('\n')}
+      <h2 id="board">Its design board</h2>
+      <p>The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.</p>
+    </div>
+    <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a>.</span></p>
+    ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
+    <div class="next"><span class="lbl">Read next</span><a class="btn fill" href="${next.id}.html">${esc(next.title)}${icon('arrow', 's')}</a><a class="btn text" href="../features.html">${icon('list', 's')}All features</a></div>
+  </article>
+  <nav class="card alist tight" aria-label="${esc(group.title)}">
+    <span class="lbl">${esc(group.title)}</span>
+    ${group.items.map((x) => `<a href="${x.id}.html"${x.id === f.id ? ' aria-current="page"' : ''}><i class="dot s-${x.state}" aria-hidden="true"></i><strong>${esc(x.title)}</strong><span class="vh">${STATES[x.state].label}</span></a>`).join('\n    ')}
+  </nav>
+</div>`,
+    });
   });
 
   // ---------------------------------------------------------------- Move map
@@ -613,6 +743,7 @@ ${a.html}
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
     ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
+    ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}` })),
     ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: cut(plain(i.text)), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: i.done ? 'okcircle' : 'circle', x: plain(s.title) }))),
     ...stages.map((s) => ({ t: cut(`Stage ${s.n}: ${s.title}`), k: 'Move map', u: 'move-map.html', i: 'branch', x: s.sizeWord })),
   ];
@@ -620,6 +751,7 @@ ${a.html}
   // ---------------------------------------------------------------- write
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, 'docs'), { recursive: true });
+  await mkdir(join(out, 'features'), { recursive: true });
   await mkdir(join(out, 'img'), { recursive: true });
   const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
   const js = await readFile(join(here, 'src', 'site.js'), 'utf8');
@@ -661,10 +793,10 @@ ${a.html}
   let total = 0;
   const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { if (e.isDirectory()) await walk(join(d, e.name)); else total += (await stat(join(d, e.name))).size; } };
   await walk(out);
-  return { out, pages: pages.map((p) => p.file), roadmap, stages, articles: articles.map((a) => a.slug), shots: shots.length, release: release.state, version, commit, builtAt, bytes: total };
+  return { out, pages: pages.map((p) => p.file), roadmap, stages, features: { total: feats.length, ...tally }, articles: articles.map((a) => a.slug), shots: shots.length, release: release.state, version, commit, builtAt, bytes: total };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = await build();
-  console.log(`website built: ${r.pages.length} pages, ${r.shots} captures, roadmap ${r.roadmap.done} of ${r.roadmap.total}, release ${r.release}, ${Math.round(r.bytes / 1024)} KB in ${r.out}`);
+  console.log(`website built: ${r.pages.length} pages, ${r.features.total} features (${r.features.here} work here), ${r.shots} captures, roadmap ${r.roadmap.done} of ${r.roadmap.total}, release ${r.release}, ${Math.round(r.bytes / 1024)} KB in ${r.out}`);
 }
