@@ -200,6 +200,11 @@ module.exports = {
     { name: 'help-notes', run: go('help', { part: 'notes' }) + `window.bsgUi.help.views().notes.showNote(${JSON.stringify({"id": "shot", "title": "Sample release notes", "kind": "Release notes", "by": "a publisher", "date": "2026-12-12T14:00:00Z", "body": "## What changed\n\nHelp now opens with no internet :tada:\n\n- Safe text <b>only</b>\n- A [web link](https://github.com) and a [bad link](javascript:alert(1))\n\n```\nnpm test\n```\n\n![a picture](https://example.com/a.png)"})});`, wait: 1200 },
     { name: 'help-notes-empty', run: `window.bsgUi.help.views().notes.showNote({ id: 'empty', title: 'v0.0.0', kind: 'Release notes', by: 'a publisher', date: '2026-12-12T14:00:00Z', body: '' });`, wait: 900 },
     { name: 'home-provenance', run: go('home'), wait: 1200 },
+    // The Base64 toolkit: text encoded, a strict decoding error, a file streamed beside itself, and the round trip check.
+    { name: 'base64', run: go('tools'), wait: 1400 },
+    { name: 'base64-decode-error', run: `window.bsgUi.base64.set({ st: { mode: 'decode', variant: 'standard', strict: true }, text: 'SGluZ2UgYnJhY2tldCBzZXQ!' });`, wait: 1200 },
+    { name: 'base64-file', pick: 'gcode', run: `window.bsgUi.base64.set({ st: { mode: 'encode' } }); await window.bsgUi.base64.runFile(await window.bsg.tools.b64Pick());`, wait: 1200 },
+    { name: 'base64-roundtrip', run: `window.bsgUi.base64.set({ st: { mode: 'encode', variant: 'url' }, text: 'Hinge bracket set, plate 1, PLA Basic' }); await window.bsgUi.base64.roundTrip();`, wait: 1600, after: `document.querySelector('.g-b64-rt').hidden = true;` },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },

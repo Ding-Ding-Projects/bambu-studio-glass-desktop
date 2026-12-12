@@ -116,7 +116,7 @@ test('the window wiring: workspace, scripts, commands and no page code from text
   const html = ui('index.html');
   assert.match(html, /<section id="ws-help" class="g-ws" role="tabpanel" aria-label="Help" hidden><\/section>/);
   assert.ok(html.indexOf('lib/markdown.js') < html.indexOf('"help.js"') && html.indexOf('"home.js"') < html.indexOf('"help.js"'));
-  assert.match(ui('shell.js'), /'problems', 'help'\]/);
+  assert.match(ui('shell.js'), /'problems', 'help'[,\]]/);
   const js = ui('help.js');
   assert.match(js, /const Kit = window\.Kit;/, 'the house kit, as every page uses it');
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write|localStorage|console\.log/);

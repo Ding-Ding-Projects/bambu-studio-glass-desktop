@@ -58,6 +58,16 @@ contextBridge.exposeInMainWorld('bsg', {
     forget: (q) => ipcRenderer.invoke('calibration:forget', q),
   },
   // Help: the articles carried inside the app, the changelog, this copy's version and release notes.
+  tools: {
+    b64Pick: () => ipcRenderer.invoke('tools:b64-pick'),
+    b64Dropped: (file) => ipcRenderer.invoke('tools:b64-stat', webUtils.getPathForFile(file)),
+    b64File: (id, p, opts) => ipcRenderer.invoke('tools:b64-file', id, p, opts),
+    b64Pause: (id, on) => ipcRenderer.invoke('tools:b64-pause', id, on),
+    b64Cancel: (id) => ipcRenderer.invoke('tools:b64-cancel', id),
+    b64Undo: (p) => ipcRenderer.invoke('tools:b64-undo', p),
+    b64Save: (data, name) => ipcRenderer.invoke('tools:b64-save', data, name),
+    onB64Progress: (fn) => ipcRenderer.on('tools:b64-progress', (_e, p) => fn(p)),
+  },
   help: {
     list: () => ipcRenderer.invoke('help:list'),
     get: (id) => ipcRenderer.invoke('help:get', id),
