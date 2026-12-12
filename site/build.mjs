@@ -588,6 +588,8 @@ ${SHOWCASE.map(show).join('\n')}
   // picture it is looking at. Each screen page has previous, next and the same searchable list.
   const shotPage = (s) => `screens/${s.file.replace(/\.png$/, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}.html`;
   shots.forEach((s) => { s.page = shotPage(s); });
+  // Captures that have a design board to compare with (see Board and build below).
+  const boardFor = new Map(JSON.parse(await readFile(join(here, 'src', 'parity.json'), 'utf8')).items.filter((it) => it.capture).map((it) => [it.capture, `boards/${it.picture.replace(/\.png$/, '')}.html`]));
   if (new Set(shots.map((s) => s.page)).size !== shots.length) throw new Error('two captures would share one screen page');
   const shotRow = (s, root, cur) => `<a class="frow" href="${root}${s.page}" data-id="${esc(s.page.replace(/^screens\//, '').replace(/\.html$/, ''))}"${xdata({ title: s.title, surface: s.surface, size: s.meta, url: root + s.page, picture: `${root}img/${s.file}` })} data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}"${cur ? ' aria-current="page"' : ''}>${icon('image')}<span class="w"><strong>${esc(s.title)}</strong><span>${esc(s.meta)}</span></span>${icon('right')}</a>`;
   const shotList = (root, cur) => surfaces.map((sf) => `    <section class="card fsec" data-hide-empty aria-labelledby="sf-${esc(sf.replace(/\W+/g, '-').toLowerCase())}">
@@ -606,6 +608,7 @@ ${pickBar()}
   <div class="fsecs" data-pick-list>
     <p class="count" data-count role="status">${shots.length} screens</p>
     <a class="btn fill" href="${lead.page}">${icon('eye', 's')}<span>Start with ${esc(lead.title)}</span></a>
+    <a class="btn tone" href="boards.html">${icon('swap', 's')}<span>Compare with the design boards</span></a>
 ${shotList('', null)}
     <p class="empty" data-empty hidden>No screen matches. Clear the search or pick "Every surface".</p>
   </div>
@@ -628,12 +631,88 @@ ${shotList('', null)}
       <a href="../img/${esc(s.file)}" title="Open the capture at full size"><img src="../img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" decoding="async" fetchpriority="high"></a>
       <figcaption class="cap">${esc(s.meta)}. Press the picture to open it at full size.</figcaption>
     </figure>
-    <p class="cap">Next: <a href="../${next.page}">${esc(next.title)}</a></p>
+${boardFor.has(s.file) ? `    <a class="btn tone" href="../${boardFor.get(s.file)}">${icon('swap', 's')}<span>Compare with its design board</span></a>\n` : ''}    <p class="cap">Next: <a href="../${next.page}">${esc(next.title)}</a></p>
   </article>
   <nav class="card alist" aria-label="Every screen" data-scope data-noun="screens">
     <div class="head" style="display:block">${searchBox('Search screens', 'Search screens')}</div>
     ${shots.map((x) => `<a href="../${x.page}" data-item data-text="${esc(`${x.title} ${x.surface} ${x.meta}`)}"${x === s ? ' aria-current="page"' : ''}><strong>${esc(x.title)}</strong><span>${esc(x.surface)}</span></a>`).join('\n    ')}
     <p class="empty" data-empty hidden>No screen matches this search.</p>
+  </nav>
+</div>`,
+    });
+  });
+
+  // ---------------------------------------------------------------- Board and build
+  // Each screen board of design/screen-map/screens, drawn by board-shots.cjs, beside the real
+  // capture of the same screen. One board per page, so a phone holds at most two pictures.
+  const parity = JSON.parse(await readFile(join(here, 'src', 'parity.json'), 'utf8'));
+  for (const it of parity.items) {
+    it.page = `boards/${it.picture.replace(/\.png$/, '')}.html`;
+    it.shot = it.capture ? shots.find((s) => s.file === it.capture) : null;
+    if (it.capture && !it.shot) throw new Error(`parity.json pairs ${it.board} with ${it.capture}, which is not on the Screens list`);
+    if (!existsSync(join(repo, 'docs', 'boards', it.picture))) throw new Error(`docs/boards/${it.picture} is missing: run site/board-shots.cjs`);
+  }
+  const built = parity.items.filter((it) => it.shot);
+  const avg = (k) => Math.round(built.reduce((n, it) => n + it[k], 0) / (built.length || 1));
+  const matchWord = (it) => !it.shot ? 'Not built yet' : `Colour ${it.colour}% · layout ${it.layout}%`;
+  const meter = (label, v, note) => `<div class="pmeter"><span class="pml">${esc(label)}</span><strong>${v}%</strong><span class="bar flow" role="img" aria-label="${esc(label)} ${v} percent"><span style="width:${v}%"></span></span><span class="cap">${esc(note)}</span></div>`;
+  const boardRow = (it, root, cur) => `<a class="frow" href="${root}${it.page}" data-item data-text="${esc(`${it.title} ${it.board} ${matchWord(it)}`)}"${cur ? ' aria-current="page"' : ''}>${icon(it.shot ? 'swap' : 'palette')}<span class="w"><strong>${esc(it.title)}</strong><span>${esc(matchWord(it))}</span></span>${icon('right')}</a>`;
+  const BOARD_NOTE = 'The board is drawn from its file in the repository with motion off and the system font in place of its web fonts. Its sample data is invented, so the two never match word for word.';
+  page({
+    file: 'boards.html', title: 'Board and build', active: 'screens', scripts: ['lists.js'],
+    desc: `${parity.items.length} screen boards beside the real captures of the built app: ${built.length} built, average colour match ${avg('colour')}%, layout match ${avg('layout')}%.`,
+    body: `<div data-scope data-noun="screens">
+${head('Board and build', `Each screen as it was designed, beside the same screen as it is built. Pick one to compare them with a slider. ${esc(BOARD_NOTE)}`, searchBox('Search boards', 'Search boards'))}
+<section class="card pscore reveal">
+  ${meter('Colour match, average', avg('colour'), 'How close the colours of the two pictures are, square by square.')}
+  ${meter('Layout match, average', avg('layout'), 'How well the edges of panels, text and buttons line up.')}
+  <span class="cap rupdated">${icon('history', 's')}<span>Measured <time datetime="${esc(parity.checked)}" data-local>${esc(stamp(parity.checked, 'hm'))}</time> by site/board-shots.cjs</span></span>
+</section>
+<div class="feat shotlist">
+  <div class="fsecs">
+    <p class="count" data-count role="status">${parity.items.length} screens</p>
+    <section class="card fsec" data-hide-empty aria-labelledby="bb-all">
+      <header><span class="ico" aria-hidden="true">${icon('palette')}</span><h2 id="bb-all">Screen boards</h2><span class="chip mute">${built.length} of ${parity.items.length} built</span></header>
+${parity.items.map((it) => `      ${boardRow(it, '', false)}`).join('\n')}
+    </section>
+    <p class="empty" data-empty hidden>No board matches this search.</p>
+  </div>
+</div>
+</div>`,
+  });
+  parity.items.forEach((it, n) => {
+    const prev = parity.items[(n - 1 + parity.items.length) % parity.items.length];
+    const next = parity.items[(n + 1) % parity.items.length];
+    const boardImg = `<img src="../img/boards/${esc(it.picture)}" width="1440" height="900" alt="The ${esc(it.title)} board as designed" decoding="async">`;
+    const builtImg = it.shot ? `<img src="../img/${esc(it.shot.file)}" width="${it.shot.w}" height="${it.shot.h}" alt="${esc(it.shot.alt)}" decoding="async">` : '';
+    page({
+      file: it.page, title: `${it.title}: board and build`, active: 'screens',
+      desc: `The ${it.title} board beside the built screen. ${matchWord(it)}. Board ${n + 1} of ${parity.items.length}.`,
+      body: `${head('Board and build', 'The design on one side, the built app on the other. Drag the slider, or use the arrow keys on it, to wipe between them.', '', 'p')}
+<div class="docs rev shotview" data-screen-nav>
+  <article class="card reader">
+    <span class="lbl">Board ${n + 1} of ${parity.items.length} · ${it.shot ? esc(matchWord(it)) : 'Not built yet'}</span>
+    <h1>${esc(it.title)}</h1>
+    <div class="shotnav"><a class="btn tone" href="../${prev.page}" rel="prev" data-key-prev>${icon('left', 's')}<span>Previous</span></a><a class="btn text" href="../boards.html">${icon('list', 's')}<span>All boards</span></a><a class="btn fill" href="../${next.page}" rel="next" data-key-next><span>Next</span>${icon('right', 's')}</a></div>
+${it.shot ? `    <div class="wipe" data-wipe style="--at:50%">
+      <div class="wbase">${builtImg}</div>
+      <div class="wtop" aria-hidden="true">${boardImg.replace(/alt="[^"]*"/, 'alt=""')}</div>
+      <span class="wline" aria-hidden="true"></span>
+      <span class="wtag l" aria-hidden="true">${icon('palette', 's')}Board</span><span class="wtag r" aria-hidden="true">${icon('build', 's')}Built</span>
+      <input class="needs-js" type="range" min="0" max="100" value="50" step="1" aria-label="Wipe between the board and the built screen: higher shows more of the board">
+    </div>
+    <div class="pscore">${meter('Colour match', it.colour, 'Square by square.')}${meter('Layout match', it.layout, 'Edges of panels, text and buttons.')}</div>
+    <div class="pair">
+      <figure><a href="../img/boards/${esc(it.picture)}" title="Open the board at full size">${boardImg}</a><figcaption class="cap">${icon('palette', 's')} Board, drawn from <a href="${GH}/blob/main/${esc(it.boardFile)}" rel="noopener">${esc(it.boardFile.split('/').pop())}</a> in the ${esc(it.theme)} theme</figcaption></figure>
+      <figure><a href="../${it.shot.page}" title="Open this capture on its own page">${builtImg}</a><figcaption class="cap">${icon('build', 's')} Built: <a href="../${it.shot.page}">${esc(it.shot.title)}</a>, a real capture of the app</figcaption></figure>
+    </div>` : `    <figure class="oneshot"><a href="../img/boards/${esc(it.picture)}" title="Open the board at full size">${boardImg}</a><figcaption class="cap">The app has no ${esc(it.title.toLowerCase())} screen yet, so there is nothing to compare. Board drawn from <a href="${GH}/blob/main/${esc(it.boardFile)}" rel="noopener">${esc(it.boardFile.split('/').pop())}</a>.</figcaption></figure>`}
+    <p class="cap">${esc(BOARD_NOTE)} The two numbers are rough guides measured on small copies of the pictures.</p>
+    <p class="cap">Next: <a href="../${next.page}">${esc(next.title)}</a></p>
+  </article>
+  <nav class="card alist" aria-label="Every board" data-scope data-noun="boards">
+    <div class="head" style="display:block">${searchBox('Search boards', 'Search boards')}</div>
+    ${parity.items.map((x) => `<a href="../${x.page}" data-item data-text="${esc(`${x.title} ${matchWord(x)}`)}"${x === it ? ' aria-current="page"' : ''}><strong>${esc(x.title)}</strong><span>${esc(matchWord(x))}</span></a>`).join('\n    ')}
+    <p class="empty" data-empty hidden>No board matches this search.</p>
   </nav>
 </div>`,
     });
@@ -1694,6 +1773,8 @@ ${history.map(relCard).join('\n')}
   await mkdir(join(out, 'docs'), { recursive: true });
   await mkdir(join(out, 'features'), { recursive: true });
   await mkdir(join(out, 'screens'), { recursive: true });
+  await mkdir(join(out, 'boards'), { recursive: true });
+  await mkdir(join(out, 'img', 'boards'), { recursive: true });
   await mkdir(join(out, 'img'), { recursive: true });
   const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
   const js = await readFile(join(here, 'src', 'site.js'), 'utf8');
@@ -1744,7 +1825,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
   const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs };
-  const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && p.file !== '404.html');
+  const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
   for (const f of fontFiles) OFFLINE_BYTES += (await stat(join(here, f))).size;
@@ -1797,6 +1878,7 @@ ${history.map(relCard).join('\n')}
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));
     if (s.tpng) { await mkdir(posix.dirname(join(out, 'img', s.thumb)), { recursive: true }); await writeFile(join(out, 'img', s.thumb), s.tpng); }
   }
+  for (const it of parity.items) await cp(join(repo, 'docs', 'boards', it.picture), join(out, 'img', 'boards', it.picture));
   // every local link and picture must point at a file that exists
   const missing = [];
   for (const p of pages) {

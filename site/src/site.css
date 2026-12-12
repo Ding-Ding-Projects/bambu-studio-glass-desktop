@@ -2197,6 +2197,7 @@ html[data-motion=reduced] :is(.startc,.nrow,.erow,.wsdrop span){transform:none!i
 .oneshot figcaption{margin-top:.5rem}
 .shotview .alist{max-height:calc(100dvh - 6rem);overflow:auto;overscroll-behavior:contain}
 @media (max-width:60rem){.shotview .alist{max-height:60dvh}.shotnav{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'p n' 'a a'}.shotnav .btn{justify-content:center;margin:0}.shotnav [rel=prev]{grid-area:p}.shotnav [rel=next]{grid-area:n}.shotnav .btn.text{grid-area:a}}
+@media (max-width:22.5rem){.shotnav .btn{padding-inline:.5rem;gap:.25rem;min-width:0}}
 
 /* ---------- clipping fixes found by the clipping matrix */
 .rsec li > span{min-width:0;overflow-wrap:anywhere}
@@ -2271,3 +2272,28 @@ html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(5){animation-dela
 html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(6){animation-delay:.16s}
 /* a narrow top bar keeps every button: the search pill shows its magnifier alone, its words stay for screen readers */
 @media (max-width:26.5rem){.top{gap:6px}.top .grow{display:block}.top .ibtn{width:44px;height:44px}.top .pill{width:44px;min-height:44px;flex:none;padding:0;justify-content:center}.top .pill span:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* ---------- board and build */
+.pscore{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem 1.25rem;margin:.75rem 0;align-items:start}
+.pscore .rupdated{grid-column:1/-1}
+.pmeter{display:grid;grid-template-columns:1fr auto;gap:.25rem .75rem;align-items:baseline;min-width:0}
+.pmeter .pml{font-weight:600;min-width:0}
+.pmeter strong{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.pmeter .bar,.pmeter .cap{grid-column:1/-1}
+.wipe{position:relative;margin:.5rem 0 .25rem;border-radius:1rem;overflow:hidden;border:1px solid var(--edge);background:var(--field);box-shadow:0 18px 40px -24px rgba(0,0,0,.55);aspect-ratio:1440/900;touch-action:pan-y}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.wipe .wtop{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at,50%)) 0 0)}
+.wipe .wline{position:absolute;top:0;bottom:0;left:var(--at,50%);width:3px;margin-left:-1.5px;background:var(--acc);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 18px var(--acc);pointer-events:none}
+.wipe .wtag{position:absolute;top:.6rem;display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--dialog);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none}
+.wipe .wtag.l{left:.6rem}.wipe .wtag.r{right:.6rem}
+.wipe .wtag svg{width:1rem;height:1rem}
+.wipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.wipe:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+html:not([data-js]) .wipe{display:none}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem;margin:.5rem 0 .75rem}
+.pair figure{margin:0;min-width:0}
+.pair a{display:block;border-radius:.85rem}
+.pair img{width:100%;height:auto;display:block;border-radius:.85rem;border:1px solid var(--edge);background:var(--field)}
+.pair figcaption{margin-top:.4rem;display:flex;gap:.3rem;align-items:flex-start;flex-wrap:wrap}
+.pair figcaption svg{width:1rem;height:1rem;flex:none;margin-top:.15rem}
+@media (max-width:30rem){.wipe .wtag{top:.35rem;padding:.1rem .45rem;font-size:.68rem}.wipe .wtag.l{left:.35rem}.wipe .wtag.r{right:.35rem}.wipe .wtag svg{width:.8rem;height:.8rem}}

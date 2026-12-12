@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-12T11:34:26.656Z",
+ "checkedAt": "2026-12-12T11:46:19.945Z",
  "widths": [
   1440,
   390,
@@ -30,7 +30,9 @@
   "404.html",
   "features/exports.html",
   "docs/building.html",
-  "docs/move-map.html"
+  "docs/move-map.html",
+  "boards.html",
+  "boards/home.html"
  ],
  "rows": [
   {
@@ -194,6 +196,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 1440,
    "theme": "dark",
@@ -354,6 +376,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 1440,
    "theme": "dark",
@@ -514,6 +556,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 1440,
    "theme": "light",
@@ -674,6 +736,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 1440,
    "theme": "light",
@@ -834,6 +916,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 1440,
    "theme": "light",
@@ -994,6 +1096,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "dark",
@@ -1154,6 +1276,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "dark",
@@ -1314,6 +1456,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "dark",
@@ -1474,6 +1636,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "light",
@@ -1634,6 +1816,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "light",
@@ -1794,6 +1996,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 390,
    "theme": "light",
@@ -1954,6 +2176,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "dark",
@@ -2114,6 +2356,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "dark",
@@ -2274,6 +2536,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "dark",
@@ -2434,6 +2716,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "light",
@@ -2594,6 +2896,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "light",
@@ -2754,6 +3076,26 @@
    "spill": []
   },
   {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "index.html",
    "width": 320,
    "theme": "light",
@@ -2905,6 +3247,26 @@
   },
   {
    "page": "docs/move-map.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "boards/home.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

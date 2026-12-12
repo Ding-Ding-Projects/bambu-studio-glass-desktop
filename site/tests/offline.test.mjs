@@ -17,13 +17,13 @@ test('the keeper calls nothing outside and never fetches by itself', () => {
   }
 });
 
-test('the keeper keeps articles, features and main pages, never screens or pictures', { skip: !built }, () => {
+test('the keeper keeps articles, features and main pages, never screens, boards or pictures', { skip: !built }, () => {
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
   assert.ok(!sw.includes('__VERSION__') && !sw.includes('__KEEP__'));
   const keep = JSON.parse(sw.match(/const KEEP = (\[.*\]);/)[1]);
   const build = JSON.parse(readFileSync(join(dist, 'build.json'), 'utf8'));
   for (const p of build.pages) {
-    if (p.startsWith('screens/') || p === '404.html') assert.ok(!keep.includes(p), `${p} is not kept`);
+    if (p.startsWith('screens/') || p.startsWith('boards/') || p === '404.html') assert.ok(!keep.includes(p), `${p} is not kept`);
     else assert.ok(keep.includes(p), `${p} is kept`);
   }
   assert.ok(!keep.some((f) => f.startsWith('img/')));

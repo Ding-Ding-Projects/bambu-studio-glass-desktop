@@ -2,7 +2,7 @@
 
 # Built to match the design
 
-Proof and captures · **Partly here**. Part of it works on this website.
+Proof and captures · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,13 @@ What is built is compared with its design boards, screen by screen.
 
 ## On this website
 
-The boards this website was drawn on are in the design folder of the repository. Nothing compares a page with its board automatically.
+Board and build sets each of the 14 screen boards beside the same screen of the built app, one board per page, with a slider that wipes the board over the build and two rough numbers: how close the colours are and how well the edges of panels, text and buttons line up. The boards are drawn from their own files by a script in the repository, which also writes the numbers. Calibration has no built screen yet, and says so.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/boards.html)
+
+## How it was checked
+
+12 December 2026: the 14 boards drawn and measured by site/board-shots.cjs; the pages and the slider tried in Electron's Chromium at 1440 and 390 pixels. The numbers are rough: the boards are drawn without their web fonts and hold invented sample data.
 
 ## Related
 

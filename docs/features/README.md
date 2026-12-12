@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 67 work on the website, 14 work there in part, 57 are described only.
+Every feature this project has to account for, one article each: 138 in all. 68 work on the website, 13 work there in part, 57 are described only.
 
 ## Language and voice
 
@@ -119,7 +119,7 @@ Every feature this project has to account for, one article each: 138 in all. 67 
 | [Version and date on the first screen](front-provenance.md) | Works here | The first screen shows the running version and when it was updated, with seconds and a named time zone. |
 | [Real captures, never mockups](product-evidence.md) | Works here | The README and the website show real captures of every screen that has one, in both themes. |
 | [A recording of the built app](screen-recording.md) | Article only | A real recording of the built app at a known commit, shown in the README. |
-| [Built to match the design](design-reference-parity.md) | Partly here | What is built is compared with its design boards, screen by screen. |
+| [Built to match the design](design-reference-parity.md) | Works here | What is built is compared with its design boards, screen by screen. |
 | [Design files in the repository](design-folder.md) | Works here | Every design board is committed to the design folder of the repository. |
 | [Nothing cut off at any size](clipping-matrix.md) | Works here | Every screen is checked for cut-off text and overflow across sizes, themes and text scales. |
 | [Public gallery of captures](public-screenshot-gallery.md) | Works here | A public page that shows every real capture of the project. |

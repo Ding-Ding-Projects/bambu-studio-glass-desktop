@@ -18,7 +18,7 @@ const out = resolve(args[1] || 'site/src/clipping.json');
 const BASE = '/bambu-studio-glass-desktop/';
 const PAGES = ['index.html', 'screens.html', 'roadmap.html', 'features.html', 'tools.html', 'move-map.html', 'docs.html',
   'download.html', 'changes.html', 'settings.html', 'activity.html', 'workspace.html', '404.html',
-  'features/exports.html', 'docs/building.html', 'docs/move-map.html'];
+  'features/exports.html', 'docs/building.html', 'docs/move-map.html', 'boards.html', 'boards/home.html'];
 const WIDTHS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }, { w: 320, h: 640 }];
 const THEMES = ['dark', 'light'];
 const TEXT = ['regular', 'large', 'larger'];

@@ -360,6 +360,14 @@
     if (cur && cur.parentElement) cur.parentElement.scrollTop = Math.max(0, cur.offsetTop - cur.parentElement.clientHeight / 2);
   }
 
+  // ---------- board and build: the slider wipes the board over the built screen
+  for (const w of $$('[data-wipe]')) {
+    const r = $('input[type=range]', w);
+    const set = () => { w.style.setProperty('--at', `${r.value}%`); };
+    r.addEventListener('input', set);
+    set();
+  }
+
   // ---------- move map route
   const mm = $('[data-stages]');
   if (mm) {
