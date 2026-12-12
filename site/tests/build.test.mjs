@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { access, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
@@ -278,13 +280,13 @@ test('every button and button-like link on every page carries an icon', async ()
   }
   assert.ok(seen > 100, 'the pages have buttons to check');
   assert.deepEqual(bare, []);
-  const js = await readFile(join(out, 'site.js'), 'utf8');
+  const js = (await readFile(join(out, 'site.js'), 'utf8')) + (await readFile(join(out, 'tools.js'), 'utf8'));
   for (const m of js.matchAll(/<button\b[^>]*>(.*?)<\/button>/g)) assert.ok(m[1].includes('icon('), `a button the script draws has an icon: ${m[0].slice(0, 80)}`);
 });
 
 test('the wording rule holds in the website\'s own text', async () => {
   // The repository's documents may name the old words when they explain the rule. The website's own templates may not.
-  for (const f of ['build.mjs', 'src/site.js', 'src/screens.json', 'src/features.json', 'release.mjs']) {
+  for (const f of ['build.mjs', 'src/site.js', 'src/tools.js', 'src/screens.json', 'src/features.json', 'release.mjs']) {
     const text = await readFile(join(here, '..', f), 'utf8');
     assert.ok(!/\bAMS\b/.test(text), `${f} says AMS`);
     assert.ok(!/filament/i.test(text), `${f} says filament`);
@@ -302,4 +304,119 @@ test('motion has a reduced path and an off switch, and search fields have a patt
     assert.equal((html.match(/class="rx"/g) || []).length, fields, `${p}: every search field has the pattern button`);
   }
   assert.ok(!/<select\b/.test(await page('screens.html') + await page('roadmap.html') + await page('settings.html')), 'no plain dropdown');
+});
+
+// ---------------------------------------------------------------- the tools page and its sums
+const T = createRequire(import.meta.url)('../src/tools.js');
+const text = (s) => T.textToBytes(s);
+const fails = (fn) => { try { fn(); return null; } catch (e) { assert.ok(e instanceof T.ToolError, e.message); return e.offset; } };
+
+test('Base64 gives the RFC 4648 values in every form, whole and in pieces', () => {
+  const vec = [['', ''], ['f', 'Zg=='], ['fo', 'Zm8='], ['foo', 'Zm9v'], ['foob', 'Zm9vYg=='], ['fooba', 'Zm9vYmE='], ['foobar', 'Zm9vYmFy']];
+  for (const [plain, b64] of vec) {
+    assert.equal(T.encode(text(plain)), b64);
+    assert.equal(T.ascii(T.decode(b64)), plain);
+    assert.equal(T.encode(text(plain), { pad: false }), b64.replace(/=/g, ''));
+  }
+  for (let n = 0; n < 300; n += 13) {
+    const bytes = randomBytes(n);
+    for (const variant of ['std', 'url', 'mime']) for (const wrap of [false, true]) for (const pad of [true, false]) {
+      const o = { variant, wrap, pad };
+      const t = T.encode(bytes, o);
+      let want = bytes.toString(variant === 'url' ? 'base64url' : 'base64').replace(/=/g, '');
+      if (pad || variant === 'mime') want += '='.repeat((4 - (want.length % 4)) % 4);
+      assert.equal(t.replace(/\r\n/g, ''), want, JSON.stringify(o));
+      if (wrap || variant === 'mime') assert.ok(t.split('\r\n').every((line) => line.length <= 76), 'lines of 76 at most');
+      assert.deepEqual(Buffer.from(T.decode(t, o)), bytes);
+      const e = T.makeEncoder(o);
+      const parts = [];
+      for (let i = 0; i < n; i += 5) parts.push(e.push(bytes.subarray(i, i + 5)).slice());
+      parts.push(e.end());
+      assert.equal(T.ascii(T.concat(parts)), t, 'pieces give the same text');
+      const d = T.makeDecoder(o);
+      const back = [];
+      for (let i = 0; i < t.length; i += 7) back.push(d.push(t.slice(i, i + 7)).slice());
+      back.push(d.end());
+      assert.deepEqual(Buffer.from(T.concat(back)), bytes, 'pieces give the same bytes');
+    }
+  }
+});
+
+test('strict Base64 names the position of the first wrong character, and lenient reading skips it', () => {
+  assert.equal(fails(() => T.decode('Zm9v*mFy')), 4);
+  assert.equal(fails(() => T.decode('Zm9-YmFy')), 3);
+  assert.equal(fails(() => T.decode('Zm9v\nYmFy')), 4, 'a line break without line breaking switched on');
+  assert.equal(fails(() => T.decode('Zm9vYh==')), 5, 'bits that should be zero');
+  assert.equal(fails(() => T.decode('Zm9vY')), 4, 'a lone character at the end');
+  assert.equal(fails(() => T.decode('Zg==Zg==')), 4, 'text after the padding');
+  assert.equal(fails(() => T.decode('Zm9vYg===')), 8, 'one = too many');
+  assert.equal(fails(() => T.decode('Zm9vYg==', { pad: false })), 6);
+  assert.equal(fails(() => T.decode('Zm9vYg')), 6, 'padding is expected when it is switched on');
+  assert.equal(T.decode('Zm9v\r\nYmFy', { wrap: true }).length, 6);
+  const d = T.makeDecoder({ strict: false });
+  assert.equal(T.ascii(T.concat([d.push(' Zm9v*Ym_y'), d.end()])), 'foobo\xf2');
+  assert.equal(d.skipped, 1);
+});
+
+test('text encodings, data: addresses and file types read as written', () => {
+  assert.deepEqual([...T.textToBytes('é', 'utf-16le')], [0xe9, 0]);
+  assert.equal(T.bytesToText(T.textToBytes('héllo ✓', 'utf-16le'), 'utf-16le'), 'héllo ✓');
+  assert.equal(fails(() => T.textToBytes('aé€', 'latin1')), 2, 'a character Latin-1 lacks');
+  assert.throws(() => T.bytesToText(Uint8Array.of(0xff, 0xfe, 0xfd)), T.ToolError);
+  const u = T.parseDataUrl('data:text/plain;charset=utf-8;base64,SGk=');
+  assert.deepEqual([u.mime, u.charset, u.base64, u.body, u.bodyOffset], ['text/plain', 'utf-8', true, 'SGk=', 37]);
+  assert.equal(T.ascii(T.percentDecode('a%20b')), 'a b');
+  assert.equal(T.buildDataUrl('SGk=', 'text/plain'), 'data:text/plain;base64,SGk=');
+  assert.equal(T.sniff(Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)).ext, 'png');
+  assert.equal(T.sniff(text('%PDF-1.7')).ext, 'pdf');
+  assert.equal(T.sniff(text('BM is plain text here')), null, 'two letters alone do not make a picture');
+});
+
+test('SHA-256 matches the reference, whole and in pieces', () => {
+  for (const n of [0, 1, 55, 56, 63, 64, 65, 1000, 70000]) {
+    const b = randomBytes(n);
+    const want = createHash('sha256').update(b).digest('hex');
+    assert.equal(T.sha256(b), want);
+    const h = T.makeSha256();
+    for (let i = 0; i < n; i += 37) h.update(b.subarray(i, i + 37));
+    assert.equal(h.hex(), want);
+  }
+});
+
+test('one-time codes match every published RFC 4226 and RFC 6238 value', async () => {
+  const seed = (n) => text('1234567890'.repeat(7).slice(0, n));
+  const hotp = ['755224', '287082', '359152', '969429', '338314', '254676', '287922', '162583', '399871', '520489'];
+  for (let c = 0; c < 10; c++) assert.equal(await T.hotp(seed(20), c), hotp[c], `RFC 4226 count ${c}`);
+  const rows = [[59, '94287082', '46119246', '90693936'], [1111111109, '07081804', '68084774', '25091201'], [1111111111, '14050471', '67062674', '99943326'],
+    [1234567890, '89005924', '91819424', '93441116'], [2000000000, '69279037', '90698825', '38618901'], [20000000000, '65353130', '77737706', '47863826']];
+  for (const [t, s1, s256, s512] of rows) {
+    assert.equal(await T.totp(seed(20), t, { digits: 8 }), s1, `SHA-1 at ${t}`);
+    assert.equal(await T.totp(seed(32), t, { digits: 8, algorithm: 'SHA256' }), s256, `SHA-256 at ${t}`);
+    assert.equal(await T.totp(seed(64), t, { digits: 8, algorithm: 'SHA512' }), s512, `SHA-512 at ${t}`);
+  }
+  assert.equal(T.ascii(T.base32Decode(T.TEST_SECRET)), '12345678901234567890');
+  assert.equal(T.ascii(T.base32Decode('mzxw 6ytb-oi')), 'foobar', 'spaces, hyphens and lower case are fine');
+  assert.equal(fails(() => T.base32Decode('GEZD1')), 4, 'the digit 1 is not base32');
+  assert.deepEqual(await T.selfCheck(), { total: 9, passed: 9, failed: [] });
+});
+
+test('a setup address is read, and one this tool cannot use is refused with the reason', () => {
+  const a = T.parseOtpAuth('otpauth://totp/ACME%20Co:jo@example.com?secret=JBSWY3DPEHPK3PXP&issuer=ACME%20Co&algorithm=SHA256&digits=8&period=60');
+  assert.deepEqual(a, { issuer: 'ACME Co', account: 'jo@example.com', secret: 'JBSWY3DPEHPK3PXP', algorithm: 'SHA256', digits: 8, period: 60 });
+  assert.deepEqual(T.parseOtpAuth('otpauth://totp/plain?secret=JBSWY3DPEHPK3PXP'), { issuer: '', account: 'plain', secret: 'JBSWY3DPEHPK3PXP', algorithm: 'SHA1', digits: 6, period: 30 });
+  for (const bad of ['https://example.com', 'otpauth://hotp/x?secret=JBSW', 'otpauth://totp/x', 'otpauth://totp/x?secret=JBSW&digits=9', 'otpauth://totp/x?secret=JBSW&algorithm=MD5', 'otpauth://totp/x?secret=JBSW&period=0']) {
+    assert.throws(() => T.parseOtpAuth(bad), T.ToolError, bad);
+  }
+});
+
+test('the Tools page carries both tools, loads its script and keeps secrets out of storage', async () => {
+  const html = await page('tools.html');
+  assert.ok(html.includes('<script src="tools.js" defer></script>'));
+  for (const hook of ['data-tool="base64"', 'data-tool="authenticator"', 'data-b64="in"', 'data-b64="out"', 'data-otp="list"', 'role="switch"']) assert.ok(html.includes(hook), hook);
+  assert.ok((await page('index.html')).includes('href="tools.html"'), 'Tools is in the navigation');
+  assert.ok(!html.includes('tools.js') || (await page('tools.js')).length > 1000);
+  const src = await readFile(join(here, '..', 'src', 'tools.js'), 'utf8');
+  assert.ok(!/localStorage|sessionStorage|indexedDB/.test(src), 'nothing in the tools is kept in the browser');
+  const feats = JSON.parse(await readFile(join(here, '..', 'src', 'features.json'), 'utf8')).features;
+  for (const id of ['base64-tools', 'authenticator']) assert.equal(feats.find((f) => f.id === id).link.split('#')[0], 'tools.html', id);
 });

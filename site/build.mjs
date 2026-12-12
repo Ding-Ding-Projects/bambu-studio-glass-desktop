@@ -26,6 +26,7 @@ const NAV = [
   { id: 'screens', file: 'screens.html', label: 'Screens', icon: 'eye' },
   { id: 'roadmap', file: 'roadmap.html', label: 'Roadmap', icon: 'checklist' },
   { id: 'features', file: 'features.html', label: 'Features', icon: 'grid' },
+  { id: 'tools', file: 'tools.html', label: 'Tools', icon: 'tools' },
   { id: 'move-map', file: 'move-map.html', label: 'Move map', icon: 'branch' },
   { id: 'docs', file: 'docs.html', label: 'Docs', icon: 'book' },
   { id: 'download', file: 'download.html', label: 'Download', icon: 'download' },
@@ -277,7 +278,7 @@ export async function build(opts = {}) {
   const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular'})()";
 
   const pages = [];
-  const page = ({ file, title, desc, active, body, after = '', absolute = '' }) => {
+  const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [] }) => {
     const depth = file.split('/').length - 1;
     // The 404 page is served at any address, so its links start at the site's own path.
     const root = absolute || '../'.repeat(depth);
@@ -308,7 +309,7 @@ export async function build(opts = {}) {
 <script src="${root}icons.js" defer></script>
 <script src="${root}search-index.js" defer></script>
 <script src="${root}site.js" defer></script>
-</head>
+${scripts.map((s) => `<script src="${root}${s}" defer></script>\n`).join('')}</head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="aurora" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
@@ -696,6 +697,77 @@ ${a.html}
 </div>`,
   });
 
+  // ---------------------------------------------------------------- Tools
+  const sw = (key, label, on) => `<div class="orow"><span id="opt-${key}">${esc(label)}</span><button type="button" class="switch" role="switch" aria-checked="${on}" aria-labelledby="opt-${key}" data-opt="${key}"><span class="thumb">${icon('check', 's')}</span></button></div>`;
+  const tbtn = (data, ic, label, cls = 'btn text', extra = '') => `<button type="button" class="${cls}" ${data}${extra}>${icon(ic, 's')}<span>${esc(label)}</span></button>`;
+  const b64 = (k) => `data-b64="${k}"`;
+  const otp = (k) => `data-otp="${k}"`;
+  page({
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['tools.js'],
+    desc: 'Small tools that run in your browser: Base64 for text and files, and one-time codes. Nothing you type or drop here leaves this device.',
+    body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['authenticator', 'One-time codes', 'key']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+<noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
+<div class="tpage needs-js" data-tools>
+<div class="tgrid" data-tool="base64">
+  <section class="card tcard tsrc" data-drop aria-labelledby="b64-src">
+    <div class="thead"><h2 id="b64-src" ${b64('srctitle')}>Plain text or a file</h2><span class="chip mute" ${b64('size')}>0 bytes</span></div>
+    <div class="seg" role="group" aria-label="Direction" ${b64('dir')}>${tbtn('data-value="encode" aria-pressed="true"', 'binary', 'Encode', '')}${tbtn('data-value="decode" aria-pressed="false"', 'text', 'Decode', '')}</div>
+    <label class="vh" for="b64-in" ${b64('inlabel')}>Text to encode</label>
+    <textarea class="tin mono" id="b64-in" ${b64('in')} rows="7" spellcheck="false" autocomplete="off"></textarea>
+    <div class="filerow" ${b64('filerow')} hidden>${icon('file')}<div><strong ${b64('fname')}></strong><span class="cap" ${b64('ftype')}></span></div>${tbtn(b64('unfile'), 'x', 'Use typed text')}</div>
+    <p class="cap" ${b64('hint')}>Text is read in the encoding picked under Options. Drop a file anywhere on this card.</p>
+    <div class="trow">${tbtn(b64('pick'), 'upload', 'Choose a file', 'btn tone')}${tbtn(b64('clear'), 'trash', 'Clear')}<input type="file" ${b64('file')} hidden aria-label="Choose a file"></div>
+    <div class="dropveil" aria-hidden="true">${icon('upload')}<span>Drop the file to use it</span></div>
+  </section>
+  <section class="card tcard topts" aria-labelledby="b64-opts">
+    <div class="thead"><h2 id="b64-opts">Options</h2></div>
+    <div class="orow" ${b64('alphabet')}><span>Alphabet</span>${combo('Alphabet', [{ value: 'std', label: 'Standard (+ and /)', icon: 'binary' }, { value: 'url', label: 'URL-safe (- and _)', icon: 'link' }, { value: 'mime', label: 'MIME (lines of 76)', icon: 'send' }])}</div>
+    <div class="orow" ${b64('encoding')}><span>Text encoding</span>${combo('Text encoding', [{ value: 'utf-8', label: 'UTF-8', icon: 'translate' }, { value: 'utf-16le', label: 'UTF-16 LE', icon: 'text' }, { value: 'latin1', label: 'Latin-1', icon: 'english' }])}</div>
+    ${sw('pad', 'Padding with =', true)}
+    ${sw('wrap', 'Break lines at 76', false)}
+    ${sw('strict', 'Strict decoding', true)}
+    <p class="note" ${b64('mimenote')} hidden>${icon('info', 's')}<span>MIME always pads and always breaks lines at 76 characters.</span></p>
+    <p class="cap">Strict decoding stops at the first character that does not belong and tells you where it is. With it off, such characters are skipped and counted.</p>
+  </section>
+  <section class="card tcard tres" aria-labelledby="b64-res">
+    <div class="thead"><h2 id="b64-res" ${b64('outtitle')}>Base64</h2><span class="chip mute" ${b64('status')} role="status">Waiting</span></div>
+    <div class="job" ${b64('job')} hidden><div class="bar flow" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="cap" ${b64('jobtext')}></span>${tbtn(b64('pause'), 'pause', 'Pause')}${tbtn(b64('cancel'), 'cancel', 'Cancel', 'btn text danger')}</div>
+    <div class="terr" ${b64('error')} role="alert" hidden>${icon('error')}<span ${b64('errtext')}></span>${tbtn(b64('showerr'), 'target', 'Show me')}</div>
+    <label class="vh" for="b64-out">Result</label>
+    <textarea class="tin mono" id="b64-out" ${b64('out')} rows="7" readonly spellcheck="false"></textarea>
+    <div class="tprev" ${b64('preview')} hidden></div>
+    <p class="cap tmeta" ${b64('meta')}></p>
+    <div class="trow">${tbtn(b64('copy') + ' disabled', 'copy', 'Copy', 'btn fill')}${tbtn(b64('save') + ' disabled', 'save', 'Save as a file', 'btn tone')}${tbtn(b64('dataurl') + ' disabled', 'link', 'Copy as a data: address', 'btn tone')}${tbtn(b64('swap') + ' disabled', 'swap', 'Swap sides')}</div>
+  </section>
+</div>
+<div class="tgrid" data-tool="authenticator" hidden>
+  <section class="card tcard tcodes" aria-labelledby="otp-list">
+    <div class="thead"><h2 id="otp-list">One-time codes</h2><span class="chip mute" ${otp('count')}>No accounts</span><span class="grow"></span>${tbtn(otp('export') + ' disabled', 'download', 'Save the list without secrets')}</div>
+    <div ${otp('filterbox')} hidden>${searchBox('Filter the accounts', 'Filter by name or kind')}</div>
+    <ul class="otps" ${otp('list')} aria-label="Accounts"></ul>
+    <p class="empty" ${otp('nomatch')} hidden>No account matches the filter.</p>
+    <div class="tempty" ${otp('empty')}>${icon('key')}<strong>No accounts yet</strong><p>Add one with the form, or try the test account from RFC 6238. Its secret is published in the standard and protects nothing.</p>${tbtn(otp('test'), 'spark', 'Add the test account', 'btn tone')}</div>
+    <p class="cap" ${otp('clock')}></p>
+  </section>
+  <section class="card tcard tadd" aria-labelledby="otp-add">
+    <div class="thead"><h2 id="otp-add">Add an account</h2></div>
+    <label class="tfield"><span>Setup address or secret</span><input class="tin mono" type="text" ${otp('secret')} placeholder="otpauth://totp/... or a base32 secret" autocomplete="off" spellcheck="false"></label>
+    <p class="note" ${otp('fromaddr')} hidden></p>
+    <label class="tfield"><span>Name</span><input class="tin" type="text" ${otp('name')} placeholder="Taken from the address when left empty" autocomplete="off"></label>
+    <div class="orow" ${otp('algorithm')}><span>Algorithm</span>${combo('Algorithm', [{ value: 'SHA1', label: 'SHA-1 (usual)', icon: 'shieldlock' }, { value: 'SHA256', label: 'SHA-256', icon: 'shieldlock' }, { value: 'SHA512', label: 'SHA-512', icon: 'shieldlock' }])}</div>
+    <div class="orow" ${otp('digits')}><span>Digits</span>${combo('Digits', [{ value: '6', label: '6 digits', icon: 'dialpad' }, { value: '7', label: '7 digits', icon: 'dialpad' }, { value: '8', label: '8 digits', icon: 'dialpad' }])}</div>
+    <label class="orow"><span>Seconds per code</span><input class="tin num" type="number" ${otp('period')} value="30" min="1" max="3600" step="1"></label>
+    <div class="terr" ${otp('error')} role="alert" hidden>${icon('error')}<span ${otp('errtext')}></span></div>
+    <div class="trow">${tbtn(otp('add'), 'plus', 'Add', 'btn fill')}${tbtn(otp('test2'), 'spark', 'Add the test account')}</div>
+    <p class="note">${icon('shieldlock', 's')}<span>Secrets stay in this tab. They are not saved, so closing or reloading the page forgets them, and nothing is sent anywhere.</span></p>
+    <div class="trow">${tbtn(otp('check'), 'verified', 'Check this browser', 'btn tone')}</div>
+    <p class="cap" ${otp('checked')} aria-live="polite">Runs the published test values of RFC 4226 and RFC 6238 here, so you can see the sums are right in this browser.</p>
+  </section>
+</div>
+</div>`,
+  });
+
   // ---------------------------------------------------------------- Settings
   const seg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
@@ -741,6 +813,8 @@ ${a.html}
   // ---------------------------------------------------------------- search index
   const index = [
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
+    { t: 'Base64: encode and decode text and files', k: 'Tool', u: 'tools.html#base64', i: 'binary', x: 'base64 data url mime url-safe decode encode file' },
+    { t: 'One-time codes (authenticator)', k: 'Tool', u: 'tools.html#authenticator', i: 'key', x: 'totp otp authenticator two-factor code otpauth' },
     ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
     ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}` })),
@@ -755,10 +829,12 @@ ${a.html}
   await mkdir(join(out, 'img'), { recursive: true });
   const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
   const js = await readFile(join(here, 'src', 'site.js'), 'utf8');
+  const toolsJs = await readFile(join(here, 'src', 'tools.js'), 'utf8');
   const files = [
     ['site.css', css, 'css'],
     ['site.js', js, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...js.matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['tools.js', toolsJs, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

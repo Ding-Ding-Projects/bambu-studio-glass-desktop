@@ -22,6 +22,11 @@ const DESK = { w: 1440, h: 900 };
 const PHONE = { w: 390, h: 844 };
 const NARROW = { w: 320, h: 640 };
 const click = (sel) => `document.querySelector(${JSON.stringify(sel)}).click()`;
+// A small picture drawn in the page and pasted as a data: address, to show decoding.
+const picture = `(() => { const c = document.createElement('canvas'); c.width = 360; c.height = 200; const g = c.getContext('2d');
+  const f = g.createLinearGradient(0, 0, 360, 200); f.addColorStop(0, '#1fa84f'); f.addColorStop(1, '#0aa6a6'); g.fillStyle = f; g.fillRect(0, 0, 360, 200);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '700 30px sans-serif'; g.fillText('Decoded in', 28, 92); g.fillText('this browser', 28, 132);
+  const i = document.querySelector('#b64-in'); i.value = c.toDataURL('image/png'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
 // name, page, size, theme, then the steps a person would take before the capture
@@ -36,6 +41,10 @@ const SHOTS = [
   ['features-dark', 'features.html', DESK, 'dark'],
   ['features-works-here-light', 'features.html', DESK, 'light', [click('.head .combo-btn'), click('.head .opts [data-value=here]')]],
   ['feature-article-dark', 'features/regex-search.html', DESK, 'dark'],
+  ['tools-base64-dark', 'tools.html', DESK, 'dark', [type('#b64-in', 'Bambu Studio Glass turns text into Base64 and back, in this browser.')]],
+  ['tools-base64-error-light', 'tools.html', DESK, 'light', [click('[data-b64=dir] [data-value=decode]'), type('#b64-in', 'QmFtYnUgU3R1ZGlv\nIEdsYXNz*IQ==')]],
+  ['tools-base64-picture-dark', 'tools.html', DESK, 'dark', [click('[data-b64=dir] [data-value=decode]'), picture]],
+  ['tools-codes-dark', 'tools.html#authenticator', DESK, 'dark', [click('[data-otp=test]'), type('[data-otp=secret]', 'otpauth://totp/Example:demo@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA256&digits=8&period=60'), click('[data-otp=add]'), click('.otp [data-act=next]'), click('[data-otp=check]')]],
   ['move-map-dark', 'move-map.html', DESK, 'dark', [click('.stop:nth-child(3)')]],
   ['docs-article-dark', 'docs/building.html', DESK, 'dark'],
   ['download-dark', 'download.html', DESK, 'dark'],
@@ -50,11 +59,14 @@ const SHOTS = [
   ['phone-download-dark', 'download.html', PHONE, 'dark'],
   ['phone-features-dark', 'features.html', PHONE, 'dark'],
   ['phone-feature-article-light', 'features/command-palette.html', PHONE, 'light'],
+  ['phone-tools-dark', 'tools.html', PHONE, 'dark', [type('#b64-in', 'Hello from a phone')]],
+  ['phone-codes-light', 'tools.html#authenticator', PHONE, 'light', [click('[data-otp=test]')]],
   ['phone-more-dark', 'index.html', PHONE, 'dark', [click('[data-open-more]')]],
   ['narrow-home-dark', 'index.html', NARROW, 'dark'],
   ['narrow-screens-dark', 'screens.html', NARROW, 'dark'],
   ['narrow-features-dark', 'features.html', NARROW, 'dark'],
   ['narrow-settings-light', 'settings.html', NARROW, 'light'],
+  ['narrow-tools-light', 'tools.html', NARROW, 'light', [type('#b64-in', 'Small screens work too')]],
 ];
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -68,7 +80,9 @@ app.whenReady().then(async () => {
   mkdirSync(out, { recursive: true });
   if (preview) mkdirSync(preview, { recursive: true });
   const report = [];
-  for (const [name, page, size, theme, steps = []] of SHOTS) {
+  // CAPTURE_ONLY=tools retakes only the captures whose names match, while a page is being worked on.
+  const only = process.env.CAPTURE_ONLY ? new RegExp(process.env.CAPTURE_ONLY) : null;
+  for (const [name, page, size, theme, steps = []] of SHOTS.filter(([n]) => !only || only.test(n))) {
     const win = new BrowserWindow({ width: size.w, height: size.h, useContentSize: true, frame: false, show: true, webPreferences: { sandbox: true, contextIsolation: true } });
     win.setContentSize(size.w, size.h);
     // The visitor's settings: the chosen theme, full motion. Stored before the page under test loads.

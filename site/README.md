@@ -17,6 +17,7 @@ It is a website about the app. It does not run the app, and nothing on it stands
 | Move map | the stage table in `docs/move-map.md` |
 | Docs | the articles in `docs/` and `tools/build-assistant/README.md` |
 | Features | `site/src/features.json`: 136 features in 13 groups, each with a state, plus one article page per feature under `features/` |
+| Tools | `site/src/tools.js`: Base64 for text and files, and one-time codes; everything runs in the browser and nothing is kept |
 | Download | the newest GitHub release, checked by `release.mjs` |
 | Settings | theme, accent colour, motion, glass and text size, kept in the browser |
 | Page not found | `404.html` |
@@ -35,7 +36,8 @@ Rules the build holds itself to:
 - A feature's state says what this website does, never what the app does: "Works here", "Partly here", "Article only" (the website only describes it) or "Not built yet" (it is meant to work on the website and does not yet).
 - Every search field has a pattern builder for regular expressions, and every drop-down list is the house list with its own filter field.
 - Motion follows the device's reduced-motion setting unless the visitor chooses otherwise in Settings. Reduced keeps short fades only; Off stops every animation.
-- Without JavaScript every page still reads in full: lists are unfiltered, and the search, the settings and the pattern builder are hidden.
+- Without JavaScript every page still reads in full: lists are unfiltered, and the search, the settings and the pattern builder are hidden. The Tools page says that its tools need JavaScript.
+- The tools keep nothing: no secret, text or file is written to the browser's storage, and a test fails if `tools.js` names a storage API. The sums are tested against published values (RFC 4648, RFC 4226, RFC 6238) and SHA-256 against Node's own.
 
 ## Changing a feature's state
 
@@ -70,7 +72,7 @@ On a machine with a screen, leave out `xvfb-run`. The script also prints, for ea
 
 ## Not done
 
-- Of the 136 listed features, 21 work on the website, 15 work in part, 58 are described only and 42 are meant to work here and are not built yet (the Features page keeps the live count). Among those not built: the tools page, the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
+- Of the 136 listed features, 21 work on the website, 17 work in part, 58 are described only and 40 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
 - The door monitor's captures in `docs/screenshots/door-monitor` are not on the Screens page.
 - A capture that `site/src/screens.json` does not list gets a plain title and plain alt text made from its file name until someone describes it there.
 - Without JavaScript the website stays in the dark theme.

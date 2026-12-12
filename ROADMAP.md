@@ -142,7 +142,8 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [ ] Wiki published (pages ready in `docs/wiki/pending`; the wiki needs its first page)
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
 - [x] Website: a Features page that lists all 136 features with a state each, one article per feature, and a build check that stops when the list and the feature boards disagree (`site/src/features.json`; 21 work on the website, 15 in part, checked on the built pages on 12 December 2026 in Chromium only)
-- [ ] Website: tools page (Base64, file converter, authenticator codes, QR, colour values)
+- [ ] Website: tools page (Base64, file converter, authenticator codes, QR, colour values). Base64 and one-time codes are built and listed below; the file converter, QR and colour values are not
+- [x] Website: Tools page with Base64 (standard, URL-safe and MIME, padding, lines of 76, strict reading with the exact error position, UTF-8, UTF-16 and Latin-1, data: addresses, files in pieces with pause and cancel, a SHA-256 round trip) and one-time codes (otpauth:// addresses and base32 secrets, SHA-1, SHA-256 and SHA-512, 6 to 8 digits, any period), tested against the published RFC values (`site/src/tools.js`)
 - [ ] Website: activity panel (notifications, local history with restore, bulk actions, exports)
 - [ ] Website: right-click menus with shortcuts, the appearance editor, locks with the unlock steps and the help desk form
 - [ ] Website: language modes, playful levels, the words file, School mode, focus modes, the accessibility tools menu, narration and action sounds

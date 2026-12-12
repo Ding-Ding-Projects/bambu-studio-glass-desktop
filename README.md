@@ -48,7 +48,7 @@ Every push builds on GitHub Actions and publishes a normal release with the inst
 
 ## Website
 
-The project website is built from this repository by [`site/`](site/README.md) and published on GitHub Pages at <https://ding-ding-projects.github.io/bambu-studio-glass-desktop/>. It shows the pictures above, the roadmap, the move map, the docs, a Features page that says for each of the 136 listed features whether it works on the website yet, and, only when the newest release passes every check, a download button. It is a website about the app; it does not run the app.
+The project website is built from this repository by [`site/`](site/README.md) and published on GitHub Pages at <https://ding-ding-projects.github.io/bambu-studio-glass-desktop/>. It shows the pictures above, the roadmap, the move map, the docs, a Features page that says for each of the 136 listed features whether it works on the website yet, a Tools page with Base64 and one-time codes that run in the browser and keep nothing, and, only when the newest release passes every check, a download button. It is a website about the app; it does not run the app.
 
 ![The website's Home page in the dark theme, with a real capture of the app, the release state and the roadmap count](docs/screenshots/website/home-dark.png)
 
@@ -67,7 +67,9 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Settings page with theme, accent colour, motion, glass and text size, and a live preview](docs/screenshots/website/settings-dark.png) | ![The Settings page in the light theme with the violet accent colour](docs/screenshots/website/settings-violet-light.png) |
 | ![The search dialog with results for the word ink](docs/screenshots/website/search-dark.png) | ![The page shown for an address that does not exist](docs/screenshots/website/not-found-dark.png) |
 | ![The Features page listing every feature in groups, each with its state, beside a count of how many work on the website](docs/screenshots/website/features-dark.png) | ![The Features page in the light theme with the state list set to Works here](docs/screenshots/website/features-works-here-light.png) |
-| ![A feature article, Search with patterns, with its state, its sections and suggested articles](docs/screenshots/website/feature-article-dark.png) | |
+| ![A feature article, Search with patterns, with its state, its sections and suggested articles](docs/screenshots/website/feature-article-dark.png) | ![The Tools page, Base64: text typed on the left, options on the right, and the result with Round trip checked]($docs/screenshots/website/tools-base64-dark.png) |
+| ![The Tools page in the light theme decoding Base64 that has a line break inside, with the error naming character 17, line 1, column 17]($docs/screenshots/website/tools-base64-error-light.png) | ![The Tools page decoding a data: address back into the picture it holds]($docs/screenshots/website/tools-base64-picture-dark.png) |
+| ![The Tools page, One-time codes: two accounts with their current codes, countdown rings and the next code shown for one, beside the form to add an account]($docs/screenshots/website/tools-codes-dark.png) | |
 
 </details>
 
@@ -78,7 +80,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | --- | --- | --- |
 | ![Home on a phone in the dark theme, with the bottom bar](docs/screenshots/website/phone-home-dark.png) | ![Home on a phone in the light theme](docs/screenshots/website/phone-home-light.png) | ![The Roadmap page on a phone](docs/screenshots/website/phone-roadmap-dark.png) |
 | ![The Download page on a phone](docs/screenshots/website/phone-download-dark.png) | ![The More sheet on a phone, with the rest of the pages](docs/screenshots/website/phone-more-dark.png) | ![The Features page on a phone, with the count first and the groups below](docs/screenshots/website/phone-features-dark.png) |
-| ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | | |
+| ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | ![The Tools page on a phone with text typed for Base64]($docs/screenshots/website/phone-tools-dark.png) | ![One-time codes on a phone in the light theme with the test account]($docs/screenshots/website/phone-codes-light.png) |
 
 </details>
 
@@ -88,7 +90,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | | | |
 | --- | --- | --- |
 | ![Home at 320 pixels wide](docs/screenshots/website/narrow-home-dark.png) | ![The Screens page at 320 pixels wide](docs/screenshots/website/narrow-screens-dark.png) | ![The Settings page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-light.png) |
-| ![The Features page at 320 pixels wide](docs/screenshots/website/narrow-features-dark.png) | | |
+| ![The Features page at 320 pixels wide](docs/screenshots/website/narrow-features-dark.png) | ![The Tools page at 320 pixels wide in the light theme]($docs/screenshots/website/narrow-tools-light.png) | |
 
 </details>
 

@@ -350,4 +350,7 @@
     });
     wrap.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
   }
+
+  // ---------- helpers for page scripts such as tools.js, which load after this file
+  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving });
 })();
