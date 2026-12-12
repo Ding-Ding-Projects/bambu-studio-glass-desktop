@@ -8,6 +8,9 @@ A desktop port of Bambu Studio with a glass interface and a C++ engine, for Wind
 - [[Slicing|Slicing]]: The full slicing engine, the small built-in one, and how the app picks
 - [[Slicing elsewhere|Slicing-elsewhere]]: Slicing on this computer or somewhere else, and fetching the result back
 - [[Interface|Interface]]: Prepare, Preview, Send print, Device, Multi-device, Melodies and Project
+- [[Workspace tabs|Workspace-tabs]]: Keep projects separate, dock workspaces and restore a layout
+- [[Discover|Discover]]: Browse models and MakerLab tools, then review an import
+- [[Host Glass on your network|Hosted-Glass]]: Set up the owner, protect local data and review device access
 - [[Printers on your network|Printers-on-your-network]]: LAN mode: status, controls, sending a print
 - [[H2C and Quick add|H2C-and-Quick-add]]: Choose a nozzle and add a printer while reviewing a job
 - [[Plate settings|Plate-settings]]: Preserve placement, assign Ink and choose a supported preparation mode
