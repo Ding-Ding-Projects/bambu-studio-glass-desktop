@@ -22,3 +22,7 @@ These are the Claude Design boards for the desktop app and the build assistant. 
 ## Door monitor boards
 
 [`door-monitor/`](door-monitor/README.md) holds the twelve boards for the door monitor web app, its deployment assistant and the door cards on the Device page: Monitor (desktop and phone), Door log, Print queue, History, Sign in, First-run setup, Settings, Deployment assistant, Deployment done, Deployment problem and the Device page. They are designs only until `door-monitor/` is built.
+
+## Slice destination boards
+
+[`slice-destinations/`](slice-destinations/README.md) holds the four boards for slicing somewhere other than this computer: the destination picker in Prepare, a slice in progress at a destination (send, slice there, download), the assisted GitHub sign-in with GitHub CLI, and destination setup. The destinations are GitHub Actions, AWS, a Docker slice service, a Windows 11 virtual machine and a Docker host over SSH. They are designs only until the picker is built in the app.
