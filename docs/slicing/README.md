@@ -11,6 +11,8 @@ The answer to a slice says which one ran: `mode` is `full` or `walls-only`.
 
 A slice can also be sent to another place (a slice service, a Docker host or Windows machine over SSH, a Windows server on AWS, or GitHub Actions), sliced there and fetched back. See [Slicing somewhere else](destinations.md).
 
+See [Plate settings and startup modes](plate-settings.md) for positioned objects, build plate settings, Ink order, and quick startup compatibility.
+
 ## Full engine
 
 `bsg-slicer` is a small driver over the slicing library of [Ding-Ding-Projects/BambuStudio](https://github.com/Ding-Ding-Projects/BambuStudio), built at the commit pinned in `engine/slicer/fork.json`. The fork's own command-line program cannot be built without the fork's old interface, so the driver links the slicing library alone. Its commands, its build and its license are in [`engine/slicer/README.md`](../../engine/slicer/README.md).
@@ -26,8 +28,8 @@ The app side is `app/slicer.cjs`. The window reaches it through `window.bsg.slic
 
 | Call | Answer |
 | --- | --- |
-| `state()` | Whether the full engine is present, its version, the fork commit, and the presets chosen so far |
-| `profiles({ printer })` | The printers; with a printer named, also the process and Ink presets that fit it and its defaults |
+| `state()` | Whether the full engine is present, its version, the fork commit, the plate protocol version, and the presets chosen so far |
+| `profiles({ printer })` | The printers; with a printer named, also the process and Ink presets that fit it, plus supported build plates, tool count and startup modes |
 | `select({ printer, process, inks })` | Remembers the choice in the user's settings folder. A new printer clears the process and the Inks, because they belong to the old one |
 | `onProgress(fn)` | Progress while slicing, as `{ percent, text }` |
 

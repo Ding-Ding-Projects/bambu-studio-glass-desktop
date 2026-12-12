@@ -174,3 +174,94 @@ test('the real slicing engine lists profiles and slices a cube', { skip: !real &
   assert.equal(bad.ok, false);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('plate settings stay typed and cannot smuggle malformed sequences into a slice', () => {
+  const { plateSliceArgs, requiresFullSlice, sliceProtocolMatches } = require('../plate-slice.cjs');
+  const opts = {
+    positionedPlate: true, startupMode: 'super-express',
+    plateSettings: { name: '  Lower shelf 試  ', locked: true, bedType: 'Textured PEI Plate', printSequence: 'by layer',
+      spiralMode: false, firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1] },
+  };
+  const args = plateSliceArgs(opts);
+  assert.deepEqual(args.slice(0, 4), ['--startup-mode', 'super-express', '--plate-name', 'Lower shelf 試']);
+  assert.deepEqual(JSON.parse(args[5]), {
+    bedType: 'Textured PEI Plate', printSequence: 'by layer', spiralMode: false,
+    firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1],
+  });
+  assert.equal(requiresFullSlice(opts), true);
+  assert.equal(requiresFullSlice({ plateSettings: { name: 'Named plate', locked: true, spiralMode: null } }), false);
+  assert.equal(requiresFullSlice({ plateSettings: { spiralMode: false } }), true);
+  assert.equal(sliceProtocolMatches({ plate_protocol: 1, startup_mode: 'super-express', plate_name: 'Lower shelf 試' }, opts), false);
+  assert.equal(sliceProtocolMatches({
+    plate_protocol: 1, startup_mode: 'super-express', plate_name: 'Lower shelf 試', positioned_plate: true,
+  }, opts), true);
+  assert.throws(() => plateSliceArgs({ plateSettings: { firstLayerSequence: [1, 1] } }), /first-layer/);
+  assert.throws(() => plateSliceArgs({ plateSettings: { otherLayersSequence: [[2, 9, 1], [9, 10, 1]] } }), /without overlaps/);
+  assert.throws(() => plateSliceArgs({ plateSettings: { inkGrouping: [0] } }), /Ink grouping/);
+  assert.throws(() => plateSliceArgs({ startupMode: 'anything' }), /Choose Normal/);
+});
+
+test('the positioned plate writer carries each object name, Ink slot and absolute bed coordinates', async () => {
+  const { writePlate } = require('../plate.cjs');
+  const dir = tmp();
+  const model = { positions: [0, 0, 0, 2, 0, 0, 0, 2, 0], indices: [0, 1, 2] };
+  const options = { checked: () => { throw new Error('No source file expected'); }, dir, format: 'full', plateName: 'Shelf' };
+  try {
+    const file = await writePlate([
+      { name: 'A', x: 20, y: 30, mesh: model },
+      { name: '試', x: 80, y: 100, scale: [2, 3, 1], inkSlot: 2, mesh: model },
+    ], options);
+    assert.equal(path.extname(file), '.bsgp');
+    const b = fs.readFileSync(file);
+    assert.equal(b.subarray(0, 8).toString(), 'BSGPLT01');
+    assert.equal(b.readUInt32LE(8), 2);
+    let offset = 12;
+    const readObject = () => {
+      const [bytes, vertices, faces, slot] = [0, 4, 8, 12].map((n) => b.readUInt32LE(offset + n));
+      const end = offset + 16 + bytes;
+      const name = b.toString('utf8', offset + 16, end);
+      const first = [0, 4, 8].map((n) => b.readFloatLE(end + n));
+      offset = end + (vertices + faces) * 12;
+      return { name, slot, first };
+    };
+    assert.deepEqual(readObject(), { name: 'A', slot: 1, first: [19, 29, 0] });
+    assert.deepEqual(readObject(), { name: '試', slot: 2, first: [78, 97, 0] });
+    assert.equal(offset, b.length);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the protocol-1 engine exports Super Express from the reviewed A1 template', { skip: !real && 'set BSG_SLICER to a protocol-1 build' }, async (t) => {
+  const dir = tmp();
+  try {
+    const s = createSlicer({ userDataDir: dir });
+    if ((await s.state()).plateProtocol !== 1) { t.skip('the installed engine predates plate protocol 1'); return; }
+    const profiles = await s.profiles({ printer: DEFAULT_PRINTER });
+    assert.deepEqual(profiles.startup_modes, ['normal', 'express', 'super-express']);
+    const cube = path.resolve(__dirname, '../../engine/slicer/fixtures/cube-20mm.stl');
+    const out = path.join(dir, 'express.gcode');
+    const bad = await s.slice(cube, out, {
+      startupMode: 'super-express', overrides: { machine_start_gcode: 'M105' },
+    });
+    assert.equal(bad.code, 'unsupported-startup-mode');
+    const result = await s.slice(cube, out, { startupMode: 'super-express', plateSettings: { name: 'First sample' } });
+    assert.equal(result.ok, true, result.error);
+    assert.equal(result.startup_mode, 'super-express');
+    assert.equal(result.plate_name, 'First sample');
+    const code = fs.readFileSync(out, 'utf8');
+    const start = code.slice(0, code.indexOf('; FEATURE: Outer wall'));
+    assert.match(start, /^G28\b/m);
+    assert.match(start, /^M190\b/m);
+    assert.match(start, /^M109\b/m);
+    assert.match(start, /^M620 S\d+/m);
+    assert.match(start, /^M621 S\d+/m);
+    assert.match(start, /^M412 S1/m);
+    assert.match(start, /^M620\.3 W1/m);
+    assert.match(start, /Super Express: separate purge line omitted/);
+    assert.doesNotMatch(start, /^(?:M1006|M983|G2814)\b/m);
+    assert.doesNotMatch(start, /^\s*G29 A/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
