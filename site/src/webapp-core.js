@@ -213,6 +213,46 @@
     }
     return p;
   }
+  // A new element right before or after another, beside it in the same list (never inside it).
+  function addNear(page, type, id, where) {
+    const p = clone(page);
+    const at = find(p, id);
+    if (!at || !EL[type]) return { page, id: null };
+    if (type === 'section' && at.parent) return { page, id: null };
+    p.next += 1;
+    const it = make(type, 'e' + p.next);
+    const list = listOf(p, at.parent);
+    list.splice(list.indexOf(at.item) + (where === 'before' ? 0 : 1), 0, it);
+    return { page: p, id: it.id };
+  }
+  // Hiding leaves an element in the builder, ghosted, and out of the page it makes.
+  // Locking keeps the builder from changing it until it is unlocked.
+  const flag = (page, id, key, on) => update(page, id, { [key]: Boolean(on) });
+  // A saved component is an element with its children, kept apart from any page.
+  function component(page, id, name) {
+    const at = find(page, id);
+    if (!at) return null;
+    const item = clone(at.item);
+    const strip = (it) => { delete it.locked; if (it.children) it.children.forEach(strip); };
+    strip(item);
+    return { name: String(name || label(at.item)).slice(0, 60), item };
+  }
+  function insertComponent(page, comp, afterId) {
+    if (!comp || !comp.item || !EL[comp.item.type]) return { page, id: null };
+    // Check it the same way a page read from a file is checked.
+    let item;
+    try { item = check({ v: 1, name: 'Component', items: [Object.assign(clone(comp.item), { id: 'e1', children: comp.item.children ? comp.item.children.map((c, n) => Object.assign(clone(c), { id: 'e' + (n + 2) })) : undefined })] }).items[0]; } catch { return { page, id: null }; }
+    if (!comp.item.children) delete item.children;
+    const p = clone(page);
+    const renumber = (it) => { p.next += 1; it.id = 'e' + p.next; if (it.children) it.children.forEach(renumber); };
+    renumber(item);
+    const at = afterId ? find(p, afterId) : null;
+    if (at && at.parent && item.type === 'section') { const list = listOf(p, null); list.splice(list.indexOf(find(p, at.parent.id).item) + 1, 0, item); }
+    else if (at && at.item.type === 'section' && item.type !== 'section') at.item.children.push(item);
+    else if (at) { const list = listOf(p, at.parent); list.splice(list.indexOf(at.item) + 1, 0, item); }
+    else p.items.push(item);
+    return { page: p, id: item.id };
+  }
   const STYLE_KEYS = ['radius', 'tone', 'cols', 'hidePhone'];
   const styleOf = (it) => Object.fromEntries(STYLE_KEYS.filter((k) => k in it).map((k) => [k, clone(it[k])]));
   function pasteStyle(page, id, style) {
@@ -246,6 +286,7 @@
       if ('cols' in it) for (const b of BREAKPOINTS) if (!Number.isInteger(it.cols[b.id]) || it.cols[b.id] < 1 || it.cols[b.id] > 4) fail('Columns must be 1 to 4 at each size.');
       if ('radius' in it && !(Number.isInteger(it.radius) && it.radius >= 0 && it.radius <= 28)) fail('A corner radius must be 0 to 28 pixels.');
       if ('level' in it && ![1, 2, 3].includes(it.level)) fail('A heading level must be 1, 2 or 3.');
+      for (const k of ['hidden', 'locked']) if (k in it && typeof it[k] !== 'boolean') fail(`${EL[it.type].label} ${it.id} has the wrong kind of value in ${k}.`);
       if (it.children) { if (depth > 0) fail('A section cannot hold another section.'); it.children.forEach((c) => one(c, depth + 1)); }
     };
     page.items.forEach((it) => one(it, 0));
@@ -269,8 +310,9 @@
   function html(page, opts = {}) {
     const data = opts.data || SAMPLE;
     const one = (it) => {
+      if (it.hidden && !opts.ids) return '';
       const id = opts.ids ? ` data-id="${esc(it.id)}"` : '';
-      const cls = `wa-el wa-${it.type}${it.hidePhone ? ' wa-nophone' : ''}`;
+      const cls = `wa-el wa-${it.type}${it.hidePhone ? ' wa-nophone' : ''}${it.hidden ? ' wa-hidden' : ''}`;
       const at = `class="${cls}"${id} id="${esc(it.id)}"`;
       switch (it.type) {
         case 'section': return `<section ${at} aria-label="${esc(it.title)}"><h2>${esc(it.title)}</h2>${it.children.map(one).join('')}</section>`;
@@ -401,5 +443,5 @@ div.wa-image{height:180px;background:linear-gradient(135deg,#c9e7d4,#cde6f0)}
   }
 
   return Object.freeze({ ELEMENTS, EL, BREAKPOINTS, TONES, TONE, BINDINGS, BIND, REFRESH, TARGETS, SAMPLE, CSS, DATA_DIR, dataPath,
-    make, sample, flatten, find, label, add, remove, duplicate, wrap, move, place, update, styleOf, pasteStyle, check, html, project, safeHref, slug, esc });
+    make, sample, flatten, find, label, add, addNear, flag, component, insertComponent, remove, duplicate, wrap, move, place, update, styleOf, pasteStyle, check, html, project, safeHref, slug, esc });
 });

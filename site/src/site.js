@@ -159,15 +159,63 @@
     const label = $('span', btn);
     const opts = $$('.opts button', combo);
     const none = $('.empty', pop);
-    const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-    const open = () => { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); inner.input.focus(); };
+    // On a phone the options open as a sheet at the bottom of the screen: whole, solid, and without
+    // the keyboard, because the filter waits for a tap. The sheet lives on the page body while open,
+    // since a glass panel around the combo would otherwise trap and clip it.
+    const phone = () => matchMedia('(max-width: 559.98px)').matches && !combo.closest('dialog');
+    let scrim = null;
+    let head = null;
+    const close = () => {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      pop.style.left = ''; pop.style.right = '';
+      if (pop.classList.contains('sheet')) {
+        pop.classList.remove('sheet');
+        btn.after(pop);
+        scrim?.remove(); scrim = null;
+        document.documentElement.classList.remove('pop-open');
+      }
+    };
+    const open = () => {
+      if (phone()) {
+        if (!head) {
+          head = document.createElement('div');
+          head.className = 'pop-head';
+          head.innerHTML = `<strong></strong><button type="button" class="btn icon text pop-x" aria-label="Close">${icon('x', 's')}</button>`;
+          $('strong', head).textContent = btn.getAttribute('aria-label') || label.textContent;
+          $('button', head).addEventListener('click', () => { close(); btn.focus(); });
+          pop.prepend(head);
+        }
+        scrim = document.createElement('div');
+        scrim.className = 'pop-scrim';
+        scrim.addEventListener('click', () => { close(); btn.focus(); });
+        document.body.append(scrim, pop);
+        pop.classList.add('sheet');
+        document.documentElement.classList.add('pop-open');
+      }
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      if (pop.classList.contains('sheet')) {
+        (opts.find((o) => o.getAttribute('aria-selected') === 'true' && !o.hidden) || opts.find((o) => !o.hidden) || $('.pop-x', pop))?.focus({ preventScroll: true });
+        $('.opts [aria-selected=true]', pop)?.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      // Kept on the screen: a list wider than its button grows to the right when the left edge is near.
+      // It opens under the button's left edge, and under its right edge when that would leave the window.
+      if (getComputedStyle(pop).position === 'absolute') {
+        pop.style.left = '0'; pop.style.right = 'auto';
+        if (pop.getBoundingClientRect().right > innerWidth - 8) { pop.style.left = 'auto'; pop.style.right = '0'; if (pop.getBoundingClientRect().left < 8) { pop.style.left = '0'; pop.style.right = 'auto'; } }
+      }
+      inner.input.focus();
+    };
     const inner = wireSearch($('.search', pop), ({ test }) => {
       let shown = 0;
       for (const o of opts) { o.hidden = !test(o.textContent); if (!o.hidden) shown++; }
       if (none) none.hidden = shown > 0;
     });
     btn.addEventListener('click', () => (pop.hidden ? open() : close()));
-    combo.addEventListener('keydown', (e) => {
+    const keys = (e) => {
       if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); close(); btn.focus(); }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         const vis = opts.filter((o) => !o.hidden);
@@ -176,8 +224,10 @@
         const at = vis.indexOf(document.activeElement);
         vis[(at + (e.key === 'ArrowDown' ? 1 : -1) + vis.length) % vis.length].focus();
       }
-    });
-    document.addEventListener('click', (e) => { if (!combo.contains(e.target)) close(); });
+    };
+    combo.addEventListener('keydown', keys);
+    pop.addEventListener('keydown', (e) => { if (pop.classList.contains('sheet')) keys(e); });
+    document.addEventListener('click', (e) => { if (!combo.contains(e.target) && !pop.contains(e.target) && e.target !== scrim) close(); });
     for (const o of opts) {
       o.addEventListener('click', () => {
         for (const x of opts) x.setAttribute('aria-selected', String(x === o));

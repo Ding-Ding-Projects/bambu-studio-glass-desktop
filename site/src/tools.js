@@ -2063,7 +2063,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       // ---------- the live preview, in its own shadow root so the website's styles stay out
       const host = el('host');
       const shadow = host.attachShadow({ mode: 'open' });
-      const BUILDER_CSS = '[data-id]{cursor:pointer;transition:outline-color .2s}[data-id]:hover{outline:1px dashed rgba(31,168,79,.6);outline-offset:3px}[data-sel]{outline:2px dashed #1fa84f!important;outline-offset:3px;animation:wa-pick .5s cubic-bezier(.3,1.5,.5,1)}[data-drop=before]{box-shadow:0 -4px 0 #1fa84f}[data-drop=after]{box-shadow:0 4px 0 #1fa84f}[data-drop=inside]{background:rgba(31,168,79,.12)!important}@keyframes wa-pick{0%{outline-offset:10px;outline-color:transparent}}@media (prefers-reduced-motion:reduce){[data-sel]{animation:none}}';
+      const BUILDER_CSS = '[data-id]{cursor:pointer;transition:outline-color .2s}[data-id]:hover{outline:1px dashed rgba(31,168,79,.6);outline-offset:3px}[data-sel]{outline:2px dashed #1fa84f!important;outline-offset:3px;animation:wa-pick .5s cubic-bezier(.3,1.5,.5,1)}[data-drop=before]{box-shadow:0 -4px 0 #1fa84f}[data-drop=after]{box-shadow:0 4px 0 #1fa84f}[data-drop=inside]{background:rgba(31,168,79,.12)!important}.wa-hidden{opacity:.32;filter:grayscale(1);outline:1px dashed rgba(127,127,127,.7);outline-offset:2px}@keyframes wa-pick{0%{outline-offset:10px;outline-color:transparent}}@media (prefers-reduced-motion:reduce){[data-sel]{animation:none}}';
       const frame = el('frame');
       const stage = el('stage');
       const fit = () => {
@@ -2109,6 +2109,8 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
           change(placed.page, r.id);
           toast(`${W.EL[dragging.add].label} added ${where === 'inside' ? 'inside the section' : where === 'before' ? 'before' : 'after'} ${W.label(W.find(st.page, targetId).item)}.`);
         } else if (dragging.move) {
+          const m = W.find(st.page, dragging.move);
+          if (m && m.item.locked) { toast(`${W.label(m.item)} is locked. Unlock it to move it.`, { kind: 'info' }); dragging = null; return; }
           const r = W.place(st.page, dragging.move, targetId, where);
           change(r.page, dragging.move);
         }
@@ -2156,7 +2158,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       const drawLayers = () => {
         const rows = W.flatten(st.page);
         el('count').textContent = `${rows.length} element${rows.length === 1 ? '' : 's'}`;
-        layers.innerHTML = `<li><button type="button" data-layer="" aria-pressed="${!st.sel}" style="--depth:0">${icon('webapp', 's')}<span>Page, ${esc(st.page.name)}</span></button></li>` + rows.map((r) => `<li><button type="button" draggable="true" data-layer="${esc(r.item.id)}" aria-pressed="${r.item.id === st.sel}" style="--depth:${r.depth + 1}">${icon('drag', 's grip')}${icon(W.EL[r.item.type].icon, 's')}<span>${esc(W.label(r.item))}</span>${r.item.hidePhone ? `<i class="twaoff" title="Hidden on phones">${icon('phone', 's')}</i>` : ''}</button></li>`).join('');
+        layers.innerHTML = `<li><button type="button" data-layer="" aria-pressed="${!st.sel}" style="--depth:0">${icon('webapp', 's')}<span>Page, ${esc(st.page.name)}</span></button></li>` + rows.map((r) => `<li><button type="button" draggable="true" data-layer="${esc(r.item.id)}" aria-pressed="${r.item.id === st.sel}" style="--depth:${r.depth + 1}">${icon('drag', 's grip')}${icon(W.EL[r.item.type].icon, 's')}<span>${esc(W.label(r.item))}</span>${r.item.hidePhone ? `<i class="twaoff" title="Hidden on phones">${icon('phone', 's')}</i>` : ''}${r.item.hidden ? `<i class="twaoff" title="Hidden from the page">${icon('off', 's')}</i>` : ''}${r.item.locked ? `<i class="twaoff" title="Locked">${icon('lock', 's')}</i>` : ''}</button></li>`).join('');
       };
       layers.addEventListener('click', (e) => { const b = e.target.closest('[data-layer]'); if (!b) return; st.sel = b.dataset.layer || null; draw(); });
       layers.addEventListener('dragstart', (e) => { const b = e.target.closest('[data-layer]'); if (!b || !b.dataset.layer) return; dragging = { move: b.dataset.layer }; e.dataTransfer.setData('text/plain', b.dataset.layer); e.dataTransfer.effectAllowed = 'move'; });
@@ -2222,7 +2224,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       };
       edit('name', 'name'); edit('title', 'title'); edit('text', 'text'); edit('body', 'text'); edit('alt', 'alt');
       edit('href', 'href'); edit('fields', 'fields'); edit('submit', 'submit'); edit('aria', 'aria');
-      const set = (patch) => { const s = sel(); if (s) change(W.update(st.page, s.item.id, patch)); };
+      const set = (patch) => { const s = sel(); if (!s) return; if (s.item.locked) { toast(`${W.label(s.item)} is locked. Unlock it from its menu to change it.`, { kind: 'info' }); drawInspector(); return; } change(W.update(st.page, s.item.id, patch)); };
       el('level').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) set({ level: Number(b.dataset.value) }); });
       wireSwitch($('[data-opt=waphone]', panel), (on) => set({ hidePhone: !on }));
       let radiusTyping = false;
@@ -2266,7 +2268,15 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         const s = sel();
         if (!s) { toast('Select an element first, on the page or in the layers.', { kind: 'info' }); return; }
         const name = W.label(s.item);
-        if (what === 'edit') {
+        const LOCKS = ['wrap', 'up', 'down', 'pastestyle', 'delete', 'hide', 'before', 'after'];
+        if (s.item.locked && LOCKS.includes(what)) { toast(`${name} is locked. Unlock it from its menu first.`, { kind: 'info' }); openMenu(false); return; }
+        if (what === 'parent') { if (!s.parent) { toast(`${name} is not inside a section.`, { kind: 'info' }); return; } st.sel = s.parent.id; draw(); toast(`${W.label(s.parent)} selected.`); }
+        else if (what === 'settings') { st.tab = 'look'; drawInspector(); $('button[data-value="look"]', el('tab'))?.focus(); }
+        else if (what === 'before' || what === 'after') { const type = s.item.type === 'section' && s.parent ? 'text' : s.item.type; const r = W.addNear(st.page, type, s.item.id, what); if (!r.id) return; change(r.page, r.id); toast(`${W.EL[type].label} added ${what} ${name}. Undo takes it out.`); }
+        else if (what === 'hide') { const on = !s.item.hidden; change(W.flag(st.page, s.item.id, 'hidden', on)); toast(on ? `${name} is hidden. It stays here, faded, and is left out of the page you make.` : `${name} shows again.`); }
+        else if (what === 'lock') { const on = !s.item.locked; change(W.flag(st.page, s.item.id, 'locked', on)); toast(on ? `${name} is locked. It cannot be moved, changed or deleted until you unlock it.` : `${name} is unlocked.`); }
+        else if (what === 'component') { saveComponent(s); }
+        else if (what === 'edit') {
           st.tab = 'content'; drawInspector();
           const f = $$('.twaf:not([hidden]) input, .twaf:not([hidden]) textarea', panel)[0];
           if (f) { f.focus(); f.select && f.select(); }
@@ -2279,6 +2289,101 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         openMenu(false);
       };
       el('menuitems').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
+
+      // ---------- saved components, kept in this browser
+      const COMP_KEY = 'bsg-webapp-components';
+      const readComps = () => { try { const a = JSON.parse(localStorage.getItem(COMP_KEY) || '[]'); return Array.isArray(a) ? a.filter((c) => c && typeof c.name === 'string' && W.insertComponent(W.sample(), c, null).id).slice(0, 24) : []; } catch { return []; } };
+      let comps = readComps();
+      const comBox = el('comps');
+      const drawComps = () => {
+        if (!comBox) return;
+        comBox.innerHTML = comps.map((c, n) => `<span class="twacomp"><button type="button" data-comp="${n}" title="Add it after the selected element">${icon(W.EL[c.item.type].icon, 's')}<span>${esc(c.name)}</span></button><button type="button" class="btn icon text" data-uncomp="${n}" aria-label="Remove the component ${esc(c.name)}">${icon('x', 's')}</button></span>`).join('');
+        el('nocomps').hidden = comps.length > 0;
+        el('compcount').textContent = `${comps.length} saved`;
+      };
+      const saveComps = () => { try { localStorage.setItem(COMP_KEY, JSON.stringify(comps)); return true; } catch { toast('This browser would not keep the component. It may be out of room.', { kind: 'warn' }); return false; } };
+      function saveComponent(s) {
+        const c = W.component(st.page, s.item.id);
+        if (!c) return;
+        if (comps.length >= 24) { toast('24 components are kept at most. Remove one first.', { kind: 'info' }); return; }
+        let name = c.name; let k = 2;
+        while (comps.some((x) => x.name === name)) name = `${c.name} (${k++})`;
+        comps.push({ name, item: c.item });
+        if (!saveComps()) { comps.pop(); return; }
+        drawComps();
+        comBox?.lastElementChild?.classList.add('fresh');
+        toast(`${name} saved under Your components. Add it to any page from there.`);
+      }
+      comBox?.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-uncomp]');
+        if (del) { const [c] = comps.splice(Number(del.dataset.uncomp), 1); saveComps(); drawComps(); toast(`${c.name} removed from Your components.`); return; }
+        const b = e.target.closest('[data-comp]'); if (!b) return;
+        const c = comps[Number(b.dataset.comp)];
+        const r = W.insertComponent(st.page, c, st.sel);
+        if (!r.id) { toast('This component could not be read back.', { kind: 'warn' }); return; }
+        change(r.page, r.id);
+        toast(`${c.name} added. Undo takes it out.`);
+      });
+      drawComps();
+
+      // ---------- the right-click menu: in the builder it leads with the builder's own actions,
+      // and every website action waits behind one "More from this site" row.
+      const ctl = window.BSG_CONTROLS;
+      if (ctl && ctl.builder) ctl.builder({
+        name: 'Web app builder',
+        icon: 'webapp',
+        match(target, path) {
+          if (!isOpen() || !target || !panel.contains(target)) return null;
+          // The preview sits in its own shadow root, so the element is found on the event's path.
+          const inner = path.find((n) => n && n.nodeType === 1 && n.getAttribute && n.getAttribute('data-id') && shadow.contains(n));
+          const layer = target.closest('[data-layer]');
+          return { id: inner ? inner.getAttribute('data-id') : layer ? layer.dataset.layer || null : undefined };
+        },
+        title(hit) {
+          const s = hit.id === undefined ? sel() : hit.id ? W.find(st.page, hit.id) : null;
+          if (!s) return `Page: ${st.page.name}`;
+          const words = W.label(s.item).split(', ').slice(1).join(', ');
+          return `Element: ${W.EL[s.item.type].label}${words ? `, ${words}` : ''}`;
+        },
+        items(hit) {
+          if (hit.id !== undefined && hit.id !== st.sel) { st.sel = hit.id; draw(); }
+          const s = sel();
+          const L = [];
+          const undoRedo = [
+            { ic: 'undo', label: 'Undo', keys: 'Ctrl+Z', off: st.undo.length ? '' : 'Nothing to undo yet.', run: undo },
+            { ic: 'redo', label: 'Redo', keys: 'Ctrl+Y', off: st.redo.length ? '' : 'Nothing to redo.', run: redo },
+          ];
+          if (!s) {
+            for (const [type, label] of [['section', 'Add a section'], ['heading', 'Add a heading'], ['text', 'Add text'], ['button', 'Add a button']]) {
+              L.push({ ic: W.EL[type].icon, label, run: () => { const r = W.add(st.page, type, null); change(r.page, r.id); toast(`${W.EL[type].label} added at the end. Undo takes it out.`); } });
+            }
+            if (comps.length) L.push({ ic: 'stack', label: `Add a saved component (${comps.length})`, run: () => { comBox.scrollIntoView({ block: 'nearest', behavior: moving() ? 'smooth' : 'auto' }); comBox.querySelector('[data-comp]')?.focus(); } });
+            L.push('-', ...undoRedo);
+            return L;
+          }
+          const it = s.item;
+          const locked = it.locked ? `${W.label(it)} is locked. Unlock it first.` : '';
+          const kind = W.EL[it.type === 'section' && s.parent ? 'text' : it.type].label.toLowerCase();
+          L.push({ ic: 'tune', label: 'Edit its settings', keys: 'F2', run: () => act('edit') });
+          if (s.parent) L.push({ ic: 'layers', label: 'Select the parent section', run: () => act('parent') });
+          L.push('-');
+          L.push({ ic: 'plus', label: `Add a ${kind} before`, off: locked, run: () => act('before') });
+          L.push({ ic: 'plus', label: `Add a ${kind} after`, off: locked, run: () => act('after') });
+          L.push({ ic: 'copy', label: 'Duplicate', keys: 'Ctrl+D', run: () => act('duplicate') });
+          if (it.type !== 'section' && !s.parent) L.push({ ic: 'wrapin', label: 'Group in a section', keys: 'Ctrl+G', off: locked, run: () => act('wrap') });
+          L.push({ ic: 'up', label: 'Move up', keys: 'Alt+↑', off: locked, run: () => act('up') });
+          L.push({ ic: 'down', label: 'Move down', keys: 'Alt+↓', off: locked, run: () => act('down') });
+          L.push('-');
+          L.push({ ic: 'paint', label: 'Copy its style', keys: 'Ctrl+Alt+C', run: () => act('copystyle') });
+          L.push({ ic: 'paste', label: 'Paste the copied style', keys: 'Ctrl+Alt+V', off: locked || (st.style ? '' : 'Copy a style first, from another element.'), run: () => act('pastestyle') });
+          L.push({ ic: it.hidden ? 'eye' : 'off', label: it.hidden ? 'Show it in the page' : 'Hide it from the page', off: locked, run: () => act('hide') });
+          L.push({ ic: 'lock', label: it.locked ? 'Unlock it' : 'Lock it', run: () => act('lock') });
+          L.push({ ic: 'stack', label: 'Save as a component', run: () => act('component') });
+          L.push('-', ...undoRedo, '-');
+          L.push({ ic: 'trash', label: 'Delete this element', keys: 'Del', danger: true, off: locked, run: () => act('delete') });
+          return L;
+        },
+      });
       document.addEventListener('keydown', (e) => {
         if (!isOpen()) return;
         const t = e.target;

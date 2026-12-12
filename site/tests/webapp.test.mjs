@@ -165,3 +165,26 @@ test('the data folder path is checked and lands in the Compose file and README',
   assert.match(win['README.md'], /Compose reads the data from C:\\farm\\data on the host/);
   assert.throws(() => W.project(W.sample(), 'local', 2, null, '', { dataDir: 'farm' }), /starts with/);
 });
+
+test('the builder menu adds beside, hides, locks and keeps components that are checked on the way back', () => {
+  const p = W.sample();
+  const before = W.addNear(p, 'text', 'e3', 'before');
+  assert.deepEqual(ids(before.page).slice(0, 4), ['e1', 'e2', before.id, 'e3']);
+  const after = W.addNear(p, 'text', 'e5', 'after');
+  assert.ok(ids(after.page).includes(`${after.id}>`), 'added beside an element inside a section, so inside it too');
+  assert.equal(W.addNear(p, 'section', 'e5', 'after').id, null, 'never a section inside a section');
+  const hid = W.flag(p, 'e1', 'hidden', true);
+  assert.doesNotMatch(W.html(hid), /id="e1"/, 'a hidden element is left out of the page it makes');
+  assert.match(W.html(hid, { ids: true }), /wa-hidden/, 'and shown faded in the builder');
+  const locked = W.flag(p, 'e1', 'locked', true);
+  assert.equal(W.check(locked).items[0].locked, true);
+  assert.throws(() => W.check(W.update(p, 'e1', { hidden: 'yes' })), /wrong kind of value in hidden/);
+  const sec = W.flatten(p).find((f) => f.item.type === 'section').item;
+  const comp = W.component(W.flag(p, sec.id, 'locked', true), sec.id);
+  assert.equal(comp.item.locked, undefined, 'a component does not carry a lock');
+  const back = W.insertComponent(p, JSON.parse(JSON.stringify(comp)), null);
+  assert.equal(W.flatten(back.page).length, W.flatten(p).length + 2);
+  assert.equal(new Set(ids(back.page).map((i) => i.replace('>', ''))).size, W.flatten(back.page).length, 'fresh names for every element');
+  assert.equal(W.insertComponent(p, { name: 'x', item: { type: 'script' } }, null).id, null);
+  assert.equal(W.insertComponent(p, { name: 'x', item: Object.assign(W.make('text', 'e1'), { text: 'x'.repeat(3000) }) }, null).id, null);
+});

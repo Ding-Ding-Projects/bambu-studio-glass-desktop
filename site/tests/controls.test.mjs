@@ -205,3 +205,13 @@ test('Settings carries the page tab switches and the strip is built with icons',
   const js = await src('controls.js');
   for (const want of ['Open pages', 'Add to a new group', 'Close every tab that is not pinned', 'Turn page tabs off', 'Dock to the ${d}']) assert.ok(js.includes(want), `tabs carry ${want}`);
 });
+
+test('builders lead the right-click menu with their own actions and keep the site behind one row', async () => {
+  const js = await src('controls.js');
+  for (const want of ['function builder(def)', 'More from this site', 'data-back', 'composedPath', 'bsg-press', 'dropSelection']) assert.ok(js.includes(want), `controls carry ${want}`);
+  const tools = await src('tools.js');
+  for (const want of ['ctl.builder({', "label: 'Edit its settings'", "'Select the parent section'", 'Add a ${kind} before', "'Save as a component'", "'Lock it'", "'Hide it from the page'", "'Delete this element'", 'bsg-webapp-components']) assert.ok(tools.includes(want), `the web app builder menu carries ${want}`);
+  const site = await src('site.js');
+  assert.match(site, /pop\.classList\.add\('sheet'\)/, 'a combo opens as a sheet on a phone');
+  assert.doesNotMatch(site.slice(site.indexOf('function wireCombo'), site.indexOf('// ---------- filtered lists')), /const open = \(\) => \{ pop\.hidden = false; btn\.setAttribute\('aria-expanded', 'true'\); inner\.input\.focus\(\); \};/);
+});

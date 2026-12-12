@@ -122,6 +122,23 @@
     if (back && lastPart && lastPart.focus && document.contains(lastPart)) lastPart.focus({ preventScroll: true });
   };
   const kbd = (id) => { const k = C.keysOf(id); return k ? `<kbd>${esc(k)}</kbd>` : ''; };
+  // Builders (the web app builder, and any other like it) put their own actions first.
+  // The website's own actions then wait behind one "More actions" group.
+  const builders = [];
+  function builder(def) {
+    if (!def || typeof def.match !== 'function' || typeof def.items !== 'function') throw new Error('A builder needs match() and items()');
+    builders.push(def);
+    return () => { const i = builders.indexOf(def); if (i >= 0) builders.splice(i, 1); };
+  }
+  function builderFor(el, path) {
+    for (const b of builders) {
+      let hit = null;
+      try { hit = b.match(el, path || []); } catch { hit = null; }
+      if (hit) return { def: b, hit };
+    }
+    return null;
+  }
+  const itemHtml = (it, n, k) => `<button type="button" role="menuitem" class="${it.danger ? 'danger' : ''}" data-i="${n}" style="--n:${k}"${it.off ? ' aria-disabled="true"' : ''}>${icon(it.ic, 's')}<span>${esc(it.label)}</span>${it.keys ? `<kbd>${esc(it.keys)}</kbd>` : it.id ? kbd(it.id) : ''}</button>`;
   function itemsFor(el) {
     const link = el.closest('a[href]');
     const panel = panelOf(el);
@@ -150,30 +167,71 @@
     L.push({ ic: dark ? 'sun' : 'moon', label: dark ? 'Light theme' : 'Dark theme', run: () => { B.set({ theme: dark ? 'light' : 'dark' }); toast(dark ? 'Light theme on. Settings keeps the choice, or pick another one here.' : 'Dark theme on. Settings keeps the choice, or pick another one here.', { el: window.BSG_PREFS?.fixRow('theme'), ms: 12000 }); } });
     return L;
   }
-  function openMenu(el, x, y) {
+  function openMenu(el, x, y, path) {
     closeMenu(false);
     lastPart = el;
     const m = document.createElement('div');
     m.className = 'ctxmenu';
     m.setAttribute('role', 'menu');
-    m.setAttribute('aria-label', `Menu for ${nameOf(el)}`);
-    const items = itemsFor(el);
-    m.innerHTML = `<div class="cm-head">${icon('target', 's')}<span></span></div>
-      <div class="search cm-filter" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter this menu</span><input type="search" placeholder="Filter this menu" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Filter with a pattern (regular expression)" title="Filter with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>` + items.map((it, n) => (it === '-' ? '<i class="cm-sep" role="separator"></i>'
-      : `<button type="button" role="menuitem" class="${it.danger ? 'danger' : ''}" data-i="${n}" style="--n:${n}">${icon(it.ic, 's')}<span>${esc(it.label)}</span>${it.id ? kbd(it.id) : ''}</button>`)).join('') +
+    const bd = builderFor(el, path);
+    const site = itemsFor(el);
+    let own = [];
+    if (bd) { try { own = (bd.def.items(bd.hit) || []).filter((it) => it === '-' || (it && typeof it.run === 'function')); } catch { own = []; } }
+    const grouped = own.some((it) => it !== '-');
+    // One list keeps the numbers: the builder's actions, then the website's own.
+    const items = grouped ? [...own, ...site] : site;
+    const siteFrom = grouped ? own.length : 0;
+    const thing = grouped ? String((bd.def.title && bd.def.title(bd.hit)) || nameOf(el)) : nameOf(el);
+    m.setAttribute('aria-label', grouped ? `${bd.def.name} menu for ${thing}` : `Menu for ${nameOf(el)}`);
+    const row = (it, n, k) => (it === '-' ? '<i class="cm-sep" role="separator"></i>' : itemHtml(it, n, k));
+    const siteCount = site.filter((it) => it !== '-').length;
+    const head = grouped
+      ? `<div class="cm-head cm-builder">${icon(bd.def.icon || 'target', 's')}<span class="cm-bname"></span><span class="cm-thing"></span></div>`
+      : `<div class="cm-head">${icon('target', 's')}<span></span></div>`;
+    const body = grouped
+      ? own.map((it, n) => row(it, n, n)).join('') +
+        `<i class="cm-sep" role="separator"></i><button type="button" role="menuitem" class="cm-more" data-more aria-expanded="false" aria-controls="cm-more-list" style="--n:${own.length}">${icon('more', 's')}<span>More from this site</span><b class="cm-badge">${siteCount}</b>${icon('chev', 's cm-chev')}</button>` +
+        `<div class="cm-sub" id="cm-more-list" role="group" aria-label="More from this site" inert><div class="cm-subin"><button type="button" role="menuitem" class="cm-back" data-back hidden>${icon('back', 's')}<span>Back to ${esc(bd.def.name.toLowerCase())} actions</span></button>${site.map((it, n) => row(it, n + siteFrom, n)).join('')}</div></div>`
+      : items.map((it, n) => row(it, n, n)).join('');
+    m.innerHTML = head +
+      `<div class="search cm-filter" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter this menu</span><input type="search" placeholder="Filter this menu" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Filter with a pattern (regular expression)" title="Filter with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>` + body +
       '<p class="cm-none" hidden>Nothing matches this filter.</p><p class="cap cm-count" aria-live="polite"></p><p class="cap cm-foot">Shift and right-click opens this browser\'s own menu. Text fields keep it for cut and paste.</p>';
-    $('.cm-head span', m).textContent = nameOf(el);
+    if (grouped) { m.classList.add('has-builder'); $('.cm-bname', m).textContent = bd.def.name; $('.cm-thing', m).textContent = thing; }
+    else $('.cm-head span', m).textContent = nameOf(el);
     document.body.append(m);
     const total = items.filter((it) => it !== '-').length;
+    const more = $('[data-more]', m);
+    const sub = $('.cm-sub', m);
+    let opened = false;
+    const setMore = (on, focus, asPage = true) => {
+      if (!more) return;
+      opened = on;
+      // On a phone the group opens as a second page, with Back at its top.
+      m.classList.toggle('page2', on && asPage && m.classList.contains('sheet'));
+      if (m.classList.contains('page2')) m.scrollTop = 0;
+      const back = $('[data-back]', m); if (back) back.hidden = !m.classList.contains('page2');
+      more.setAttribute('aria-expanded', String(on));
+      sub.classList.toggle('open', on);
+      if (on) sub.removeAttribute('inert'); else sub.setAttribute('inert', '');
+      if (on && focus) $$('[role=menuitem]', sub).find((b) => !b.hidden)?.focus({ preventScroll: true });
+      // A menu that grows past the bottom of the window slides up to stay whole.
+      if (!m.classList.contains('sheet')) setTimeout(() => { if (menu !== m) return; const r = m.getBoundingClientRect(); if (r.bottom > innerHeight - 8) m.style.top = `${Math.max(8, innerHeight - r.height - 8)}px`; if (on && m.scrollHeight > m.clientHeight) m.scrollTo({ top: more.offsetTop - 70, behavior: moving() ? 'smooth' : 'auto' }); }, moving() ? 420 : 0);
+    };
     const filt = B.wireSearch($('.cm-filter', m), (st) => {
-      let n = 0;
-      for (const b of $$('[role=menuitem]', m)) { const ok = st.test(b.textContent); b.hidden = !ok; if (ok) n++; }
+      let n = 0; let inSub = 0;
+      for (const b of $$('[role=menuitem][data-i]', m)) { const ok = st.test(b.textContent); b.hidden = !ok; if (ok) { n++; if (sub && sub.contains(b)) inSub++; } }
       for (const sep of $$('.cm-sep', m)) sep.hidden = Boolean(st.q);
+      if (more) {
+        // A filter looks inside the group too, and opens it when that is where the matches are.
+        more.hidden = Boolean(st.q);
+        m.classList.toggle('filtering', Boolean(st.q));
+        if (st.q) setMore(inSub > 0, false, false); else setMore(opened && m.classList.contains('page2'), false);
+      }
       $('.cm-none', m).hidden = n > 0;
-      $('.cm-count', m).textContent = st.q ? `${n} of ${total} actions match` : `${total} actions`;
+      $('.cm-count', m).textContent = st.q ? `${n} of ${total} actions match` : grouped ? `${total - siteCount} builder actions, ${siteCount} more in the group` : `${total} actions`;
     });
     filt.fire();
-    if (innerWidth < 560) m.classList.add('sheet');
+    if (innerWidth < 560) { m.classList.add('sheet'); requestAnimationFrame(() => { m.scrollTop = 0; }); }
     else {
       // offsetWidth is the size before the opening animation scales it.
       const left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8));
@@ -182,13 +240,20 @@
       m.style.transformOrigin = `${x - left}px ${y - top}px`;
     }
     m.addEventListener('click', (e) => {
+      if (e.target.closest('[data-more]')) { setMore(!opened, !opened); if (!opened) more.focus(); return; }
+      if (e.target.closest('[data-back]')) { setMore(false); more.focus({ preventScroll: true }); return; }
       const b = e.target.closest('[data-i]'); if (!b) return;
       const it = items[Number(b.dataset.i)];
+      if (it.off) { toast(it.off, { kind: 'info' }); return; }
       closeMenu(false);
       it.run();
     });
     m.addEventListener('keydown', (e) => {
-      const btns = $$('[role=menuitem]', m).filter((b) => !b.hidden); const at = btns.indexOf(document.activeElement);
+      const btns = $$('[role=menuitem]', m).filter((b) => !b.hidden && !b.closest('[inert]')); const at = btns.indexOf(document.activeElement);
+      if (more && !e.target.closest('.cm-filter')) {
+        if ((e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') && e.target === more) { e.preventDefault(); setMore(true, true); return; }
+        if ((e.key === 'ArrowLeft' || (e.key === 'Backspace' && m.classList.contains('page2'))) && opened && (e.target === more || sub.contains(e.target))) { e.preventDefault(); setMore(false); more.focus(); return; }
+      }
       const inField = e.target === filt.input;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); return; }
       if (inField) {
@@ -215,17 +280,28 @@
     const el = partOf(e.target);
     if (!el) return;
     e.preventDefault();
-    openMenu(el, e.clientX, e.clientY);
+    openMenu(el, e.clientX, e.clientY, e.composedPath ? e.composedPath() : []);
   });
   // A long press opens the same menu on a touch screen.
   document.addEventListener('pointerdown', (e) => {
     if (menu && !menu.contains(e.target)) closeMenu(false);
     if (e.pointerType === 'mouse' || editable(e.target)) return;
     clearTimeout(pressTimer);
-    pressAt = { x: e.clientX, y: e.clientY, t: e.target };
-    pressTimer = setTimeout(() => { const el = partOf(pressAt.t); if (!el) return; justPressed = Date.now(); navigator.vibrate?.(12); openMenu(el, pressAt.x, pressAt.y); }, 560);
+    pressAt = { x: e.clientX, y: e.clientY, t: e.target, path: e.composedPath ? e.composedPath() : [] };
+    // A held finger would also start the phone's own text selection, which then lands on the menu.
+    // While the press lasts, the page cannot be selected; text fields never get here.
+    if (partOf(e.target)) root.classList.add('bsg-press');
+    pressTimer = setTimeout(() => { const el = partOf(pressAt.t); if (!el) return; justPressed = Date.now(); navigator.vibrate?.(12); dropSelection(); openMenu(el, pressAt.x, pressAt.y, pressAt.path); dropSelection(); }, 560);
   }, { passive: true });
-  const unpress = () => clearTimeout(pressTimer);
+  // Clears a selection the long press may have started, now and for a moment after the menu opens.
+  function dropSelection() {
+    const clear = () => { const s = getSelection?.(); if (s && s.rangeCount && !editable(document.activeElement)) s.removeAllRanges(); };
+    clear();
+    const until = Date.now() + 900;
+    const on = () => { if (Date.now() > until) document.removeEventListener('selectionchange', on); else clear(); };
+    document.addEventListener('selectionchange', on);
+  }
+  const unpress = () => { clearTimeout(pressTimer); setTimeout(() => root.classList.remove('bsg-press'), Date.now() - justPressed < 900 ? 400 : 0); };
   document.addEventListener('pointerup', unpress, { passive: true });
   document.addEventListener('pointercancel', unpress, { passive: true });
   document.addEventListener('pointermove', (e) => { if (pressAt && Math.hypot(e.clientX - pressAt.x, e.clientY - pressAt.y) > 10) unpress(); }, { passive: true });
@@ -1229,5 +1305,5 @@
   const top = $('.top');
   if (top) { const stuck = () => top.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', stuck, { passive: true }); stuck(); }
 
-  window.BSG_CONTROLS = Object.freeze({ openMenu, editLook, newLock, picker, explain, keyOf, page: PAGE, tabs: () => JSON.parse(JSON.stringify(T)) });
+  window.BSG_CONTROLS = Object.freeze({ builder, openMenu, editLook, newLock, picker, explain, keyOf, page: PAGE, tabs: () => JSON.parse(JSON.stringify(T)) });
 })();

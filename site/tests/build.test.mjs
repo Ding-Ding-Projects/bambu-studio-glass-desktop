@@ -474,7 +474,8 @@ test('the Tools page carries its tools, loads its script and keeps secrets only 
   assert.ok(!html.includes('tools.js') || (await page('tools.js')).length > 1000);
   const src = await readFile(join(here, '..', 'src', 'tools.js'), 'utf8');
   assert.ok(!/sessionStorage|indexedDB/.test(src), 'no other browser storage');
-  assert.equal((src.match(/localStorage\.setItem\(/g) || []).length, 1, 'one place writes to the browser');
+  assert.equal((src.match(/localStorage\.setItem\(/g) || []).length, 2, 'two places write to the browser');
+  assert.ok(src.includes("const COMP_KEY = 'bsg-webapp-components'") && src.includes('localStorage.setItem(COMP_KEY, JSON.stringify(comps))'), 'the other keeps only the web app builder components, which hold no secret');
   assert.ok(src.includes("const VKEY = 'bsg-otp-vault'") && src.includes('localStorage.setItem(VKEY, JSON.stringify(rec))'), 'and it writes only the sealed one-time code list');
   assert.ok(/const rec = await sealVault\(/.test(src) && /store\(await sealVault\(/.test(src), 'what is stored comes straight from sealVault');
   const feats = JSON.parse(await readFile(join(here, '..', 'src', 'features.json'), 'utf8')).features;
