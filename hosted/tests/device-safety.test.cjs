@@ -150,3 +150,28 @@ test('the exact sliced 3MF plate must include verified printing moves', async (t
   await assert.rejects(verifyPrintFile(file, 2, true), /no readable printing moves/);
   assert.deepEqual(await verifyPrintFile(file, 1, true), { model: 'a1', nozzle: .4 });
 });
+
+test('the shared printer uploader awaits its hosted check before publishing a start command', async (t) => {
+  const { LanPrinter } = require('../../app/printer/bambu-lan.cjs');
+  const { FtpsUploader } = require('../../app/printer/ftps.cjs');
+  const history = [];
+  const original = { connect: FtpsUploader.prototype.connect, upload: FtpsUploader.prototype.upload, close: FtpsUploader.prototype.close };
+  for (const name of Object.keys(original)) FtpsUploader.prototype[name] = async () => { history.push(name); };
+  t.after(() => Object.assign(FtpsUploader.prototype, original));
+  const device = new LanPrinter({ host: '192.168.10.42', serial: '039123456789012' });
+  device.send = (command) => history.push(command);
+  await assert.rejects(device.sendFile('fixture.gcode', {
+    start: true,
+    async beforePrint() {
+      history.push('guard');
+      throw new Error('Printer became busy.');
+    },
+  }), /Printer became busy/);
+  assert.deepEqual(history, ['connect', 'upload', 'close', 'guard']);
+  history.length = 0;
+  await device.sendFile('fixture.gcode', { start: false, beforePrint: () => assert.fail('Upload-only invoked the start check.') });
+  assert.deepEqual(history, ['connect', 'upload', 'close']);
+  history.length = 0;
+  await device.sendFile('fixture.gcode', { start: true, beforePrint: async () => history.push('guard') });
+  assert.deepEqual(history, ['connect', 'upload', 'close', 'guard', 'print-gcode']);
+});
