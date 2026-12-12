@@ -7,40 +7,112 @@
  "title": "Bambu Studio Glass required features 1: language and look",
  "launch": {
   "view": "canvas",
-  "page": "req-language-1"
+  "page": "req-language-job-experience-document-label"
  },
  "pages": [
   {
-   "id": "req-language-1",
-   "name": "1. Language and voice, part 1 of 4"
+   "id": "req-language-job-experience-document-label",
+   "name": "1. Resume label (out of scope)"
   },
   {
-   "id": "req-language-2",
-   "name": "2. Language and voice, part 2 of 4"
+   "id": "req-language-language",
+   "name": "2. Language modes"
   },
   {
-   "id": "req-language-3",
-   "name": "3. Language and voice, part 3 of 4"
+   "id": "req-language-funny-emoji",
+   "name": "3. Funny levels and emoji"
   },
   {
-   "id": "req-language-4",
-   "name": "4. Language and voice, part 4 of 4"
+   "id": "req-language-personal-vocabulary",
+   "name": "4. Personal vocabulary"
   },
   {
-   "id": "req-look-1",
-   "name": "5. Material Design 3 and look, part 1 of 4"
+   "id": "req-language-vocabulary-drop-apply",
+   "name": "5. Vocabulary file drop"
   },
   {
-   "id": "req-look-2",
-   "name": "6. Material Design 3 and look, part 2 of 4"
+   "id": "req-language-school-mode",
+   "name": "6. School mode"
   },
   {
-   "id": "req-look-3",
-   "name": "7. Material Design 3 and look, part 3 of 4"
+   "id": "req-language-narration",
+   "name": "7. Narrator and voices"
   },
   {
-   "id": "req-look-4",
-   "name": "8. Material Design 3 and look, part 4 of 4"
+   "id": "req-language-action-sound-effects",
+   "name": "8. Action sounds"
+  },
+  {
+   "id": "req-language-scheduled-settings",
+   "name": "9. Scheduled settings"
+  },
+  {
+   "id": "req-language-display-name",
+   "name": "10. Rename the app"
+  },
+  {
+   "id": "req-language-adhd-modes",
+   "name": "11. ADHD modes"
+  },
+  {
+   "id": "req-language-dim-sum",
+   "name": "12. Dim sum surprise"
+  },
+  {
+   "id": "req-language-dim-sum-photo-source",
+   "name": "13. Dim sum picture source"
+  },
+  {
+   "id": "req-look-material-design",
+   "name": "14. Material Design 3"
+  },
+  {
+   "id": "req-look-workflow-navigation",
+   "name": "15. Window and workflow navigation"
+  },
+  {
+   "id": "req-look-motion",
+   "name": "16. Motion and reduced motion"
+  },
+  {
+   "id": "req-look-live-charts",
+   "name": "17. Live print charts"
+  },
+  {
+   "id": "req-look-clean-mess-reminder",
+   "name": "18. Clean-up reminder"
+  },
+  {
+   "id": "req-look-update-coming-soon",
+   "name": "19. Update coming soon"
+  },
+  {
+   "id": "req-look-appearance-editor",
+   "name": "20. Appearance editor"
+  },
+  {
+   "id": "req-look-color-picker",
+   "name": "21. Colour picker"
+  },
+  {
+   "id": "req-look-logo-customization",
+   "name": "22. App logo"
+  },
+  {
+   "id": "req-look-overlay-panels",
+   "name": "23. Overlay panels"
+  },
+  {
+   "id": "req-look-collapse-filters",
+   "name": "24. Collapsible filters"
+  },
+  {
+   "id": "req-look-accessibility-sizing",
+   "name": "25. Accessibility and sizing"
+  },
+  {
+   "id": "req-look-functional-ui",
+   "name": "26. Truthful empty states"
   }
  ],
  "boards": {
@@ -50,34 +122,34 @@
    "w": 1440,
    "h": 900,
    "title": "Employment resume label: out of scope here",
-   "page": "req-language-1",
+   "page": "req-language-job-experience-document-label",
    "is_interactive": true
   },
   "FeatLanguage.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Language modes: English, Cantonese, bilingual",
-   "page": "req-language-1",
+   "page": "req-language-language",
    "is_interactive": true
   },
   "FeatFunnyEmoji.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Funny levels and the dialog emoji switch",
-   "page": "req-language-1",
+   "page": "req-language-funny-emoji",
    "is_interactive": true
   },
   "FeatPersonalVocabulary.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Personal vocabulary upload in settings",
-   "page": "req-language-1",
+   "page": "req-language-personal-vocabulary",
    "is_interactive": true
   },
   "FeatVocabularyDropApply.dc.html": {
@@ -86,34 +158,34 @@
    "w": 1440,
    "h": 900,
    "title": "Drop a personal-vocabulary file onto the window",
-   "page": "req-language-2",
+   "page": "req-language-vocabulary-drop-apply",
    "is_interactive": true
   },
   "FeatSchoolMode.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "School mode, shared across apps",
-   "page": "req-language-2",
+   "page": "req-language-school-mode",
    "is_interactive": true
   },
   "FeatNarration.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Spoken narrator and voice pickers",
-   "page": "req-language-2",
+   "page": "req-language-narration",
    "is_interactive": true
   },
   "FeatActionSoundEffects.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Action sounds with a Settings switch",
-   "page": "req-language-2",
+   "page": "req-language-action-sound-effects",
    "is_interactive": true
   },
   "FeatScheduledSettings.dc.html": {
@@ -122,34 +194,34 @@
    "w": 1440,
    "h": 900,
    "title": "Scheduled and external settings sources",
-   "page": "req-language-3",
+   "page": "req-language-scheduled-settings",
    "is_interactive": true
   },
   "FeatDisplayName.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Renaming the app",
-   "page": "req-language-3",
+   "page": "req-language-display-name",
    "is_interactive": true
   },
   "FeatAdhdModes.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "ADHD modes",
-   "page": "req-language-3",
+   "page": "req-language-adhd-modes",
    "is_interactive": true
   },
   "FeatDimSum.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Dim sum surprise",
-   "page": "req-language-3",
+   "page": "req-language-dim-sum",
    "is_interactive": true
   },
   "FeatDimSumPhotoSource.dc.html": {
@@ -158,7 +230,7 @@
    "w": 1440,
    "h": 900,
    "title": "Public dim sum picture source",
-   "page": "req-language-4",
+   "page": "req-language-dim-sum-photo-source",
    "is_interactive": true
   },
   "FeatMaterialDesign.dc.html": {
@@ -167,34 +239,34 @@
    "w": 1440,
    "h": 900,
    "title": "Material Design 3 conformance",
-   "page": "req-look-1",
+   "page": "req-look-material-design",
    "is_interactive": true
   },
   "FeatWorkflowNavigation.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Workflow navigation and window chrome",
-   "page": "req-look-1",
+   "page": "req-look-workflow-navigation",
    "is_interactive": true
   },
   "FeatMotion.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Motion and the reduced-motion path",
-   "page": "req-look-1",
+   "page": "req-look-motion",
    "is_interactive": true
   },
   "FeatLiveCharts.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Live print charts",
-   "page": "req-look-1",
+   "page": "req-look-live-charts",
    "is_interactive": true
   },
   "FeatCleanMessReminder.dc.html": {
@@ -203,34 +275,34 @@
    "w": 1440,
    "h": 900,
    "title": "Clean-up reminder every 3 hours",
-   "page": "req-look-2",
+   "page": "req-look-clean-mess-reminder",
    "is_interactive": true
   },
   "FeatUpdateComingSoon.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Update coming soon",
-   "page": "req-look-2",
+   "page": "req-look-update-coming-soon",
    "is_interactive": true
   },
   "FeatAppearanceEditor.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Per-element appearance editor",
-   "page": "req-look-2",
+   "page": "req-look-appearance-editor",
    "is_interactive": true
   },
   "FeatColorPicker.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Colour picker and translator",
-   "page": "req-look-2",
+   "page": "req-look-color-picker",
    "is_interactive": true
   },
   "FeatLogoCustomization.dc.html": {
@@ -239,34 +311,34 @@
    "w": 1440,
    "h": 900,
    "title": "App logo customization",
-   "page": "req-look-3",
+   "page": "req-look-logo-customization",
    "is_interactive": true
   },
   "FeatOverlayPanels.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Overlays and panels over the 3D stage",
-   "page": "req-look-3",
+   "page": "req-look-overlay-panels",
    "is_interactive": true
   },
   "FeatCollapseFilters.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Collapsible filters and statistics",
-   "page": "req-look-3",
+   "page": "req-look-collapse-filters",
    "is_interactive": true
   },
   "FeatAccessibilitySizing.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Accessibility tools and sizing",
-   "page": "req-look-3",
+   "page": "req-look-accessibility-sizing",
    "is_interactive": true
   },
   "FeatFunctionalUi.dc.html": {
@@ -275,7 +347,7 @@
    "w": 1440,
    "h": 900,
    "title": "Functional UI and truthful empty states",
-   "page": "req-look-4",
+   "page": "req-look-functional-ui",
    "is_interactive": true
   }
  },
@@ -313,47 +385,15 @@
    "y": 0,
    "w": 480,
    "text": "This rule renames Resume to employment resume in job-related apps only. Bambu Studio Glass has no job workflow, so the board shows the rule in an example job app and states plainly why it does not apply. Try the wording switch, the language dropdown and the scope check button. Nothing here is built or verified; the scope check is an illustration.\nMotion, normal: orbiting badge ring, label swaps rise in, scan line sweeps the workspace list, the result stamp lands with burst rings.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-1",
+   "page": "req-language-job-experience-document-label",
    "fill": "purple"
   },
-  "s_FeatLanguage": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "The language setting with its three modes and a live preview of the Prepare settings panel. Switch modes, pick a bilingual layout, and drag the preview width below 520 px to see the narrow fallback. The string table shows separate wording files and the English fallback for a missing translation. Design only; the Cantonese wording is sample copy, not reviewed.\nMotion, normal: rows re-enter in a stagger on every mode change, the preview width eases, live dot pulses, the slice button glows.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-1",
-   "fill": "purple"
-  },
-  "s_FeatFunnyEmoji": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Two independent funny-level sliders (English and Cantonese, 1 to 5, shipping at 5) and the switch that adds one drawn face beside a dialog title. Pick a message category, move each slider and watch the voice change while the highlighted facts stay identical. Faces are drawn shapes, never in buttons or labels. Sample copy only; nothing is built.\nMotion, normal: dialogs rise in with a spring and replay on demand, body text swaps in, faces bob gently.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-1",
-   "fill": "purple"
-  },
-  "s_FeatPersonalVocabulary": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "The settings control for a local JSON word list that swaps product words for a person's own, with invented sample words such as print shown as bake. Switch between no file, loaded and refused states, search the word list, flip original and applied wording, and clear with type-to-confirm plus a button. Design only: no file is read and no validation runs.\nMotion, dramatic: the upload zone glows while a file is applied, a refused file shakes, clearing sweeps the preview back to the original wording with a toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-1",
-   "fill": "purple"
-  },
-  "t_req-language-1": {
-   "x": 0,
-   "y": -300,
-   "text": "1. Language and voice, part 1 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-language-1"
-  },
-  "l_req-language-1": {
+  "l_req-language-job-experience-document-label": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "1. Language and voice, part 1 of 4\nPage 1 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 1 to 4 of the 13 in this category.\nOn this page, 4 boards: Employment resume label: out of scope here; Language modes: English, Cantonese, bilingual; Funny levels and the dialog emoji switch; Personal vocabulary upload in settings.",
-   "page": "req-language-1",
+   "text": "1. Resume label (out of scope)\nPage 1 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 1 of 13 in this category.\nOn this page, 1 board: Employment resume label: out of scope here.",
+   "page": "req-language-job-experience-document-label",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -362,57 +402,133 @@
    "x": -560,
    "y": 720,
    "w": 480,
-   "text": "Bambu Studio Glass required features 1: language and look\nPages on this canvas:\n1. Language and voice, part 1 of 4\n2. Language and voice, part 2 of 4\n3. Language and voice, part 3 of 4\n4. Language and voice, part 4 of 4\n5. Material Design 3 and look, part 1 of 4\n6. Material Design 3 and look, part 2 of 4\n7. Material Design 3 and look, part 3 of 4\n8. Material Design 3 and look, part 4 of 4",
-   "page": "req-language-1",
+   "text": "Bambu Studio Glass required features 1: language and look\nPages on this canvas:\n1. Resume label (out of scope)\n2. Language modes\n3. Funny levels and emoji\n4. Personal vocabulary\n5. Vocabulary file drop\n6. School mode\n7. Narrator and voices\n8. Action sounds\n9. Scheduled settings\n10. Rename the app\n11. ADHD modes\n12. Dim sum surprise\n13. Dim sum picture source\n14. Material Design 3\n15. Window and workflow navigation\n16. Motion and reduced motion\n17. Live print charts\n18. Clean-up reminder\n19. Update coming soon\n20. Appearance editor\n21. Colour picker\n22. App logo\n23. Overlay panels\n24. Collapsible filters\n25. Accessibility and sizing\n26. Truthful empty states",
+   "page": "req-language-job-experience-document-label",
    "fill": "gray",
    "size": "m"
+  },
+  "s_FeatLanguage": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The language setting with its three modes and a live preview of the Prepare settings panel. Switch modes, pick a bilingual layout, and drag the preview width below 520 px to see the narrow fallback. The string table shows separate wording files and the English fallback for a missing translation. Design only; the Cantonese wording is sample copy, not reviewed.\nMotion, normal: rows re-enter in a stagger on every mode change, the preview width eases, live dot pulses, the slice button glows.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-language",
+   "fill": "purple"
+  },
+  "l_req-language-language": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Language modes\nPage 2 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 2 of 13 in this category.\nOn this page, 1 board: Language modes: English, Cantonese, bilingual.",
+   "page": "req-language-language",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatFunnyEmoji": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Two independent funny-level sliders (English and Cantonese, 1 to 5, shipping at 5) and the switch that adds one drawn face beside a dialog title. Pick a message category, move each slider and watch the voice change while the highlighted facts stay identical. Faces are drawn shapes, never in buttons or labels. Sample copy only; nothing is built.\nMotion, normal: dialogs rise in with a spring and replay on demand, body text swaps in, faces bob gently.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-funny-emoji",
+   "fill": "purple"
+  },
+  "l_req-language-funny-emoji": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Funny levels and emoji\nPage 3 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 3 of 13 in this category.\nOn this page, 1 board: Funny levels and the dialog emoji switch.",
+   "page": "req-language-funny-emoji",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatPersonalVocabulary": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The settings control for a local JSON word list that swaps product words for a person's own, with invented sample words such as print shown as bake. Switch between no file, loaded and refused states, search the word list, flip original and applied wording, and clear with type-to-confirm plus a button. Design only: no file is read and no validation runs.\nMotion, dramatic: the upload zone glows while a file is applied, a refused file shakes, clearing sweeps the preview back to the original wording with a toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-personal-vocabulary",
+   "fill": "purple"
+  },
+  "l_req-language-personal-vocabulary": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Personal vocabulary\nPage 4 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 4 of 13 in this category.\nOn this page, 1 board: Personal vocabulary upload in settings.",
+   "page": "req-language-personal-vocabulary",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatVocabularyDropApply": {
    "x": 1520,
    "y": 0,
    "w": 480,
    "text": "Dropping a word-list JSON anywhere on the window applies it at once with a short full-window celebration whose only text is the file's own headline, or Personal wording applied when it gives none. Pick a sample file and press Drop: the valid ones relabel the panel (print becomes bake), the broken one is refused with a red pulse and nothing changes. Try reduced motion and the sound switch. Design only; no drop handling is built.\nMotion, dramatic: headline zooms in through blur with burst rings and confetti, reduced motion swaps in a calm card, a refused drop pulses the stage red and shakes the toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-2",
+   "page": "req-language-vocabulary-drop-apply",
    "fill": "purple"
   },
-  "s_FeatSchoolMode": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "One renamable switch kept in a shared local record: on forces English and treats Cantonese, bilingual, funny levels, personal vocabulary and optional extras as not installed. Rename it, search the affected list, flip it off (the PIN dialog appears) and back on to watch the change ripple through three running apps. It says plainly it is a comfort lock, not security. Design only; no record or PIN check exists.\nMotion, dramatic: turning it on sends a staggered ripple through each running app, the PIN dialog springs up, rows re-enter in a stagger.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-2",
-   "fill": "purple"
-  },
-  "s_FeatNarration": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Narration settings: off by default (shown on here), English, Cantonese or both spoken one after another, a voice picker per language with Choose automatically and the voice really in effect beneath it, plus rate and pitch. Try the network-only Cantonese voice, the screen reader switch and the queue search, which shows debounce, rate limits and problems that are never skipped. Voice names are examples; nothing is built.\nMotion, normal: equaliser bars pulse while a sample plays and flatten when quiet or yielding, queue rows rise in a stagger.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-2",
-   "fill": "purple"
-  },
-  "s_FeatActionSoundEffects": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the Settings surface for short action cues: one switch that turns every cue off, volume, quiet-hours handling and the cue map with a visible signal for each sound. Sound is drawn as waveforms and level meters; nothing plays. Try Preview on a row, the main switch, the cue style, Simulate no audio device and Run cue check. Design only: no cue is recorded or wired yet.\nMotion, normal: staged entrance, waveform bars pulse on the previewed cue, level meter rises, rows sweep in during the cue check, speaker shakes when audio is missing.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-2",
-   "fill": "purple"
-  },
-  "t_req-language-2": {
-   "x": 0,
-   "y": -300,
-   "text": "2. Language and voice, part 2 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-language-2"
-  },
-  "l_req-language-2": {
+  "l_req-language-vocabulary-drop-apply": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "2. Language and voice, part 2 of 4\nPage 2 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 5 to 8 of the 13 in this category.\nOn this page, 4 boards: Drop a personal-vocabulary file onto the window; School mode, shared across apps; Spoken narrator and voice pickers; Action sounds with a Settings switch.",
-   "page": "req-language-2",
+   "text": "5. Vocabulary file drop\nPage 5 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 5 of 13 in this category.\nOn this page, 1 board: Drop a personal-vocabulary file onto the window.",
+   "page": "req-language-vocabulary-drop-apply",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatSchoolMode": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "One renamable switch kept in a shared local record: on forces English and treats Cantonese, bilingual, funny levels, personal vocabulary and optional extras as not installed. Rename it, search the affected list, flip it off (the PIN dialog appears) and back on to watch the change ripple through three running apps. It says plainly it is a comfort lock, not security. Design only; no record or PIN check exists.\nMotion, dramatic: turning it on sends a staggered ripple through each running app, the PIN dialog springs up, rows re-enter in a stagger.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-school-mode",
+   "fill": "purple"
+  },
+  "l_req-language-school-mode": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. School mode\nPage 6 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 6 of 13 in this category.\nOn this page, 1 board: School mode, shared across apps.",
+   "page": "req-language-school-mode",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatNarration": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Narration settings: off by default (shown on here), English, Cantonese or both spoken one after another, a voice picker per language with Choose automatically and the voice really in effect beneath it, plus rate and pitch. Try the network-only Cantonese voice, the screen reader switch and the queue search, which shows debounce, rate limits and problems that are never skipped. Voice names are examples; nothing is built.\nMotion, normal: equaliser bars pulse while a sample plays and flatten when quiet or yielding, queue rows rise in a stagger.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-narration",
+   "fill": "purple"
+  },
+  "l_req-language-narration": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "7. Narrator and voices\nPage 7 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 7 of 13 in this category.\nOn this page, 1 board: Spoken narrator and voice pickers.",
+   "page": "req-language-narration",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatActionSoundEffects": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the Settings surface for short action cues: one switch that turns every cue off, volume, quiet-hours handling and the cue map with a visible signal for each sound. Sound is drawn as waveforms and level meters; nothing plays. Try Preview on a row, the main switch, the cue style, Simulate no audio device and Run cue check. Design only: no cue is recorded or wired yet.\nMotion, normal: staged entrance, waveform bars pulse on the previewed cue, level meter rises, rows sweep in during the cue check, speaker shakes when audio is missing.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-action-sound-effects",
+   "fill": "purple"
+  },
+  "l_req-language-action-sound-effects": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "8. Action sounds\nPage 8 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 8 of 13 in this category.\nOn this page, 1 board: Action sounds with a Settings switch.",
+   "page": "req-language-action-sound-effects",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -422,47 +538,69 @@
    "y": 0,
    "w": 480,
    "text": "Shows schedule rules for appearance and language values, a week timeline with cross-midnight rules, and a source per rule: local data, an HTTPS API or a Home Assistant entity. Try picking rules, weekday chips, the time fields, the source switch, the refresh stepper and Simulate source failure, which falls back to the base setting. Design only: no schedule engine, API client or credential storage exists yet.\nMotion, dramatic: timeline lanes grow in, live now marker pulses, source card shakes and glows red on a simulated failure, warning toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-3",
+   "page": "req-language-scheduled-settings",
    "fill": "purple"
   },
-  "s_FeatDisplayName": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the display-name setting with a live preview of every place the app introduces itself, a one-action reset, the append-only history and the identity values a rename never touches. Type a name, Apply it, then Reset to shipped name, and check the Unchanged tab. Design only: no rename, history store or diagnostics path exists yet.\nMotion, dramatic: the new name blurs and zooms into every surface at once, burst rings on the title bar, the new history entry slides in, toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-3",
-   "fill": "purple"
-  },
-  "s_FeatAdhdModes": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Shows five separate modes, each off by default, beside a live preview of the Prepare workspace that changes as each mode is switched. The still frame has Focus and Time awareness on. Try every switch alone and together, the Windows reduced motion switch and the time display dropdown. Design only: the School and Kids mode interplay is a proposal, and none of this is built.\nMotion, normal: staged entrance, plate objects bob until Low stimulation stops them, halo on the one action Focus keeps, step and time chips rise in.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-3",
-   "fill": "purple"
-  },
-  "s_FeatDimSum": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the launch surprise: a small card that names one dish in English and Cantonese with its picture, without blocking Home or taking focus. Try Simulate a launch with the condition chips on and off, the launch log filter, and the Settings switch that turns itself back on. The roll sequence is sample data and the pictures are drawn sample art; nothing is built yet.\nMotion, dramatic: the card flies in with a blur and tilt, burst rings and rising steam, auto-dismiss ring counts down, the roll number pops, the Settings note shakes.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-3",
-   "fill": "purple"
-  },
-  "t_req-language-3": {
-   "x": 0,
-   "y": -300,
-   "text": "3. Language and voice, part 3 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-language-3"
-  },
-  "l_req-language-3": {
+  "l_req-language-scheduled-settings": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "3. Language and voice, part 3 of 4\nPage 3 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 9 to 12 of the 13 in this category.\nOn this page, 4 boards: Scheduled and external settings sources; Renaming the app; ADHD modes; Dim sum surprise.",
-   "page": "req-language-3",
+   "text": "9. Scheduled settings\nPage 9 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 9 of 13 in this category.\nOn this page, 1 board: Scheduled and external settings sources.",
+   "page": "req-language-scheduled-settings",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatDisplayName": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the display-name setting with a live preview of every place the app introduces itself, a one-action reset, the append-only history and the identity values a rename never touches. Type a name, Apply it, then Reset to shipped name, and check the Unchanged tab. Design only: no rename, history store or diagnostics path exists yet.\nMotion, dramatic: the new name blurs and zooms into every surface at once, burst rings on the title bar, the new history entry slides in, toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-display-name",
+   "fill": "purple"
+  },
+  "l_req-language-display-name": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "10. Rename the app\nPage 10 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 10 of 13 in this category.\nOn this page, 1 board: Renaming the app.",
+   "page": "req-language-display-name",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatAdhdModes": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows five separate modes, each off by default, beside a live preview of the Prepare workspace that changes as each mode is switched. The still frame has Focus and Time awareness on. Try every switch alone and together, the Windows reduced motion switch and the time display dropdown. Design only: the School and Kids mode interplay is a proposal, and none of this is built.\nMotion, normal: staged entrance, plate objects bob until Low stimulation stops them, halo on the one action Focus keeps, step and time chips rise in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-adhd-modes",
+   "fill": "purple"
+  },
+  "l_req-language-adhd-modes": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "11. ADHD modes\nPage 11 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 11 of 13 in this category.\nOn this page, 1 board: ADHD modes.",
+   "page": "req-language-adhd-modes",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatDimSum": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the launch surprise: a small card that names one dish in English and Cantonese with its picture, without blocking Home or taking focus. Try Simulate a launch with the condition chips on and off, the launch log filter, and the Settings switch that turns itself back on. The roll sequence is sample data and the pictures are drawn sample art; nothing is built yet.\nMotion, dramatic: the card flies in with a blur and tilt, burst rings and rising steam, auto-dismiss ring counts down, the roll number pops, the Settings note shakes.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-language-dim-sum",
+   "fill": "purple"
+  },
+  "l_req-language-dim-sum": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "12. Dim sum surprise\nPage 12 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 12 of 13 in this category.\nOn this page, 1 board: Dim sum surprise.",
+   "page": "req-language-dim-sum",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -472,15 +610,15 @@
    "y": 0,
    "w": 480,
    "text": "Shows the single public route for dim sum pictures, from the catalogue's published release assets to the app data cache, beside the routes that are not allowed. Pick a catalogue entry, change the release, open a row menu, Simulate missing asset to see the unavailable state, and run the repository check. Design only: entries, sizes and check results are sample data, and pictures are drawn sample art.\nMotion, dramatic: a dot travels the allowed route, connectors march, a missing row pulses red and the unavailable icon shakes, scan line on the repository check, warning toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-language-4",
+   "page": "req-language-dim-sum-photo-source",
    "fill": "purple"
   },
-  "l_req-language-4": {
+  "l_req-language-dim-sum-photo-source": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "4. Language and voice, part 4 of 4\nPage 4 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 13 to 13 of the 13 in this category.\nOn this page, 1 board: Public dim sum picture source.",
-   "page": "req-language-4",
+   "text": "13. Dim sum picture source\nPage 13 of 26 on this canvas\nRequired features: Language, voice, and personalization. Tool 13 of 13 in this category.\nOn this page, 1 board: Public dim sum picture source.",
+   "page": "req-language-dim-sum-photo-source",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -490,47 +628,69 @@
    "y": 0,
    "w": 480,
    "text": "The Prepare workspace with an inspect overlay: every part is outlined and listed with the Material 3 primitive behind it, and ink colours on the plate are marked as data, not chrome. Pick a row to outline it, filter the inventory, switch surfaces, and simulate a stray plain button to see the guard turn red. Design only: the inventory and the guard are not built.\nMotion, normal: staged entrance, marching outlines around components, label chip pops in, guard card shakes when a stray element appears.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-1",
+   "page": "req-look-material-design",
    "fill": "pink"
   },
-  "s_FeatWorkflowNavigation": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "The Device workspace split into separate destinations instead of one long page, with back, forward and a more-actions menu, above a small model of the frameless window whose minimize, maximize, restore and close (with a save prompt) all work. The checklist on the right fills in as each control is tried. Design only: the real title bar and navigation are not built.\nMotion, normal: staged entrance, the small window slides and scales between normal, maximized and minimized, destination content slides in on arrival, menus pop in.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-1",
-   "fill": "pink"
-  },
-  "s_FeatMotion": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "The Motion page of Preferences: choose Full, Reduced or Follow Windows, add Low stimulation, change speed, and watch the six sample transitions switch to their calm or reduced path, with their state always written in text. The two buttons play the full-screen install success and install issue moments, which appear without movement when motion is reduced. Design only: none of the motion system is built.\nMotion, dramatic: sample transitions loop, play once or stay still by setting; install success bursts rings, zooms a check and drops confetti; install issue shakes with a red alarm glow.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-1",
-   "fill": "pink"
-  },
-  "s_FeatLiveCharts": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "The Device workspace while Hinge bracket set.3mf prints: a large live chart for nozzle, bed, flow, speed or fan with a gradient fill, a pulsing live edge, a value badge and a scrub crosshair, plus small live cards for every series. Change the series, the time window, scrub with the slider, and step through the honest loading, paused, stale and empty states. Readings are sample data; nothing is connected to a printer and the chart is not built.\nMotion, normal: the line draws in, the newest segment and live dot pulse at the right edge, the progress bar flows; reduced motion snaps the line and stops the pulse.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-1",
-   "fill": "pink"
-  },
-  "t_req-look-1": {
-   "x": 0,
-   "y": -300,
-   "text": "5. Material Design 3 and look, part 1 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-look-1"
-  },
-  "l_req-look-1": {
+  "l_req-look-material-design": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "5. Material Design 3 and look, part 1 of 4\nPage 5 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 1 to 4 of the 13 in this category.\nOn this page, 4 boards: Material Design 3 conformance; Workflow navigation and window chrome; Motion and the reduced-motion path; Live print charts.",
-   "page": "req-look-1",
+   "text": "14. Material Design 3\nPage 14 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 1 of 13 in this category.\nOn this page, 1 board: Material Design 3 conformance.",
+   "page": "req-look-material-design",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatWorkflowNavigation": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Device workspace split into separate destinations instead of one long page, with back, forward and a more-actions menu, above a small model of the frameless window whose minimize, maximize, restore and close (with a save prompt) all work. The checklist on the right fills in as each control is tried. Design only: the real title bar and navigation are not built.\nMotion, normal: staged entrance, the small window slides and scales between normal, maximized and minimized, destination content slides in on arrival, menus pop in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-workflow-navigation",
+   "fill": "pink"
+  },
+  "l_req-look-workflow-navigation": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "15. Window and workflow navigation\nPage 15 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 2 of 13 in this category.\nOn this page, 1 board: Workflow navigation and window chrome.",
+   "page": "req-look-workflow-navigation",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatMotion": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Motion page of Preferences: choose Full, Reduced or Follow Windows, add Low stimulation, change speed, and watch the six sample transitions switch to their calm or reduced path, with their state always written in text. The two buttons play the full-screen install success and install issue moments, which appear without movement when motion is reduced. Design only: none of the motion system is built.\nMotion, dramatic: sample transitions loop, play once or stay still by setting; install success bursts rings, zooms a check and drops confetti; install issue shakes with a red alarm glow.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-motion",
+   "fill": "pink"
+  },
+  "l_req-look-motion": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "16. Motion and reduced motion\nPage 16 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 3 of 13 in this category.\nOn this page, 1 board: Motion and the reduced-motion path.",
+   "page": "req-look-motion",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatLiveCharts": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Device workspace while Hinge bracket set.3mf prints: a large live chart for nozzle, bed, flow, speed or fan with a gradient fill, a pulsing live edge, a value badge and a scrub crosshair, plus small live cards for every series. Change the series, the time window, scrub with the slider, and step through the honest loading, paused, stale and empty states. Readings are sample data; nothing is connected to a printer and the chart is not built.\nMotion, normal: the line draws in, the newest segment and live dot pulse at the right edge, the progress bar flows; reduced motion snaps the line and stops the pulse.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-live-charts",
+   "fill": "pink"
+  },
+  "l_req-look-live-charts": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "17. Live print charts\nPage 17 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 4 of 13 in this category.\nOn this page, 1 board: Live print charts.",
+   "page": "req-look-live-charts",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -540,47 +700,69 @@
    "y": 0,
    "w": 480,
    "text": "The Prepare workspace with the clean-up reminder as a small notice in the corner, carrying the exact two sentences the catalogue asks for, beside its settings: on or off, how often (never more than every 3 hours), quiet hours, sound, and a log of today's reminders across two windows and a restart. Try Done, Remind me in 1 hour and Turn off. Design only: no reminder timer exists yet.\nMotion, normal: the notice rises in softly after the workspace, its bell rings twice and settles, a toast slides in after each action.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-2",
+   "page": "req-look-clean-mess-reminder",
    "fill": "pink"
   },
-  "s_FeatUpdateComingSoon": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "The Update coming soon page while build 1187 is made: build facts, a segmented whole-run bar, every GitHub Actions job with its steps, state chips and bars, what the build will contain, and a live log of the running step. Switch to the failed, offline and unknown states, expand jobs, and press Simulate publish for the update landed moment, which offers to install only when you close the app. Sample data; nothing watches a real build and nothing installs.\nMotion, dramatic: running bars flow, the spinner turns, log lines slide in with a blinking caret; Simulate publish bursts rings, zooms the rocket and drops confetti.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-2",
-   "fill": "pink"
-  },
-  "s_FeatAppearanceEditor": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "A small Prepare preview with the non-modal appearance editor anchored beside the picked element. Pick an element, change its colour, corner radius, size, density, font, weight, easing and duration per interaction state, then undo, redo, reset or copy the style; Right-click it shows the menu whose Edit appearance item opens the editor, and closing returns focus. Design only: the editor, its capability matrix and persistence are not built.\nMotion, normal: the editor and its pointer glide to the picked element, a marching connector links them, the element replays its transition on Play.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-2",
-   "fill": "pink"
-  },
-  "s_FeatColorPicker": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "The infinite colour picker as it opens for an Ink Dispenser ink slot in Prepare: a saturation and brightness field, hue, saturation, brightness and opacity sliders, a translator that accepts hex, rgb(), hsl() or a name and shows HEX, HEX8, RGB, HSL, HWB, LAB, OKLCH and CMYK, contrast, the nearest catalogue inks and recent colours. Try the sliders, type a value, pick a match, then Apply. The colour maths runs in the board; gamut warnings for wide spaces, preset export and import are not shown, and nothing here is built.\nMotion, normal: staged entrances, marker and swatches glide with the sliders, optional animated rainbow preview, burst rings on the slot when a colour is applied, toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-2",
-   "fill": "pink"
-  },
-  "t_req-look-2": {
-   "x": 0,
-   "y": -300,
-   "text": "6. Material Design 3 and look, part 2 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-look-2"
-  },
-  "l_req-look-2": {
+  "l_req-look-clean-mess-reminder": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "6. Material Design 3 and look, part 2 of 4\nPage 6 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 5 to 8 of the 13 in this category.\nOn this page, 4 boards: Clean-up reminder every 3 hours; Update coming soon; Per-element appearance editor; Colour picker and translator.",
-   "page": "req-look-2",
+   "text": "18. Clean-up reminder\nPage 18 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 5 of 13 in this category.\nOn this page, 1 board: Clean-up reminder every 3 hours.",
+   "page": "req-look-clean-mess-reminder",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatUpdateComingSoon": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The Update coming soon page while build 1187 is made: build facts, a segmented whole-run bar, every GitHub Actions job with its steps, state chips and bars, what the build will contain, and a live log of the running step. Switch to the failed, offline and unknown states, expand jobs, and press Simulate publish for the update landed moment, which offers to install only when you close the app. Sample data; nothing watches a real build and nothing installs.\nMotion, dramatic: running bars flow, the spinner turns, log lines slide in with a blinking caret; Simulate publish bursts rings, zooms the rocket and drops confetti.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-update-coming-soon",
+   "fill": "pink"
+  },
+  "l_req-look-update-coming-soon": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "19. Update coming soon\nPage 19 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 6 of 13 in this category.\nOn this page, 1 board: Update coming soon.",
+   "page": "req-look-update-coming-soon",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatAppearanceEditor": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "A small Prepare preview with the non-modal appearance editor anchored beside the picked element. Pick an element, change its colour, corner radius, size, density, font, weight, easing and duration per interaction state, then undo, redo, reset or copy the style; Right-click it shows the menu whose Edit appearance item opens the editor, and closing returns focus. Design only: the editor, its capability matrix and persistence are not built.\nMotion, normal: the editor and its pointer glide to the picked element, a marching connector links them, the element replays its transition on Play.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-appearance-editor",
+   "fill": "pink"
+  },
+  "l_req-look-appearance-editor": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "20. Appearance editor\nPage 20 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 7 of 13 in this category.\nOn this page, 1 board: Per-element appearance editor.",
+   "page": "req-look-appearance-editor",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatColorPicker": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The infinite colour picker as it opens for an Ink Dispenser ink slot in Prepare: a saturation and brightness field, hue, saturation, brightness and opacity sliders, a translator that accepts hex, rgb(), hsl() or a name and shows HEX, HEX8, RGB, HSL, HWB, LAB, OKLCH and CMYK, contrast, the nearest catalogue inks and recent colours. Try the sliders, type a value, pick a match, then Apply. The colour maths runs in the board; gamut warnings for wide spaces, preset export and import are not shown, and nothing here is built.\nMotion, normal: staged entrances, marker and swatches glide with the sliders, optional animated rainbow preview, burst rings on the slot when a colour is applied, toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-color-picker",
+   "fill": "pink"
+  },
+  "l_req-look-color-picker": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "21. Colour picker\nPage 21 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 8 of 13 in this category.\nOn this page, 1 board: Colour picker and translator.",
+   "page": "req-look-color-picker",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -590,47 +772,69 @@
    "y": 0,
    "w": 480,
    "text": "The Appearance page for the logo shown inside the app: six presets, your own image with its empty, loading, rejected and converted states, and an editor for fit, zoom, focal point, safe area and background, previewed at 16 to 96 px and in the title bar. Try a preset, step through the upload states, move the sliders, then Apply logo. The upload states are a static preview: no file is read, decoded or converted, and the installed app icon is never meant to change.\nMotion, dramatic: applying the logo zooms the title bar logo in with burst rings and a toast; the rejected file shakes; staged tiles, a flowing decode bar and a bobbing upload icon.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-3",
+   "page": "req-look-logo-customization",
    "fill": "pink"
   },
-  "s_FeatOverlayPanels": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Prepare with every kind of overlay at once: a resizable floating object panel, a tooltip, the Plate settings popover anchored below its button, and the ink dropdown opening upward because there is no room below. Try the width and height steppers, the short window choice (the popover keeps its surface and scrolls inside), the tooltip switch and Reset layout. Pointer drag, real persistence and viewport measuring are not built; the sizes come from the steppers.\nMotion, normal: panel resizes with an eased width and height and a dashed outline, popover and dropdown pop in, floating model, marching plate outline, scan line.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-3",
-   "fill": "pink"
-  },
-  "s_FeatCollapseFilters": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Print history with its search, filters and statistics as collapsible sections. Filters start collapsed with a printer filter active, and both the section header and the list header say so, with a Clear button; statistics start collapsed because they only describe the list. Try expanding each section, changing the printer, ink or result, searching, sorting and paging. Persistence across a restart is described, not built; the keyboard focus ring is shown on the last header used.\nMotion, normal: sections unfold with a rise, chevrons turn, history rows stagger in, statistic bars grow, the hidden-filter chip slides in.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-3",
-   "fill": "pink"
-  },
-  "s_FeatAccessibilitySizing": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "The accessibility tools panel that the title bar button opens, beside a live sample of Prepare that resizes as you move text size, control size, spacing and contrast, with reduced motion, visible focus, read aloud and keyboard help. Check every scale jumps to 200% text and 150% controls with a sweep; the fit badge is an estimate computed from the sample's own sizes, not a measured clipping check. Hiding the button asks first with Cancel focused. Nothing here is built.\nMotion, dramatic: Check every scale sweeps a light across the sample and flashes it as it grows to the largest size; text and controls ease between sizes, sample spinner, read-aloud level bars.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-3",
-   "fill": "pink"
-  },
-  "t_req-look-3": {
-   "x": 0,
-   "y": -300,
-   "text": "7. Material Design 3 and look, part 3 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-look-3"
-  },
-  "l_req-look-3": {
+  "l_req-look-logo-customization": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "7. Material Design 3 and look, part 3 of 4\nPage 7 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 9 to 12 of the 13 in this category.\nOn this page, 4 boards: App logo customization; Overlays and panels over the 3D stage; Collapsible filters and statistics; Accessibility tools and sizing.",
-   "page": "req-look-3",
+   "text": "22. App logo\nPage 22 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 9 of 13 in this category.\nOn this page, 1 board: App logo customization.",
+   "page": "req-look-logo-customization",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatOverlayPanels": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Prepare with every kind of overlay at once: a resizable floating object panel, a tooltip, the Plate settings popover anchored below its button, and the ink dropdown opening upward because there is no room below. Try the width and height steppers, the short window choice (the popover keeps its surface and scrolls inside), the tooltip switch and Reset layout. Pointer drag, real persistence and viewport measuring are not built; the sizes come from the steppers.\nMotion, normal: panel resizes with an eased width and height and a dashed outline, popover and dropdown pop in, floating model, marching plate outline, scan line.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-overlay-panels",
+   "fill": "pink"
+  },
+  "l_req-look-overlay-panels": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "23. Overlay panels\nPage 23 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 10 of 13 in this category.\nOn this page, 1 board: Overlays and panels over the 3D stage.",
+   "page": "req-look-overlay-panels",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatCollapseFilters": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Print history with its search, filters and statistics as collapsible sections. Filters start collapsed with a printer filter active, and both the section header and the list header say so, with a Clear button; statistics start collapsed because they only describe the list. Try expanding each section, changing the printer, ink or result, searching, sorting and paging. Persistence across a restart is described, not built; the keyboard focus ring is shown on the last header used.\nMotion, normal: sections unfold with a rise, chevrons turn, history rows stagger in, statistic bars grow, the hidden-filter chip slides in.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-collapse-filters",
+   "fill": "pink"
+  },
+  "l_req-look-collapse-filters": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "24. Collapsible filters\nPage 24 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 11 of 13 in this category.\nOn this page, 1 board: Collapsible filters and statistics.",
+   "page": "req-look-collapse-filters",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatAccessibilitySizing": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "The accessibility tools panel that the title bar button opens, beside a live sample of Prepare that resizes as you move text size, control size, spacing and contrast, with reduced motion, visible focus, read aloud and keyboard help. Check every scale jumps to 200% text and 150% controls with a sweep; the fit badge is an estimate computed from the sample's own sizes, not a measured clipping check. Hiding the button asks first with Cancel focused. Nothing here is built.\nMotion, dramatic: Check every scale sweeps a light across the sample and flashes it as it grows to the largest size; text and controls ease between sizes, sample spinner, read-aloud level bars.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-look-accessibility-sizing",
+   "fill": "pink"
+  },
+  "l_req-look-accessibility-sizing": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "25. Accessibility and sizing\nPage 25 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 12 of 13 in this category.\nOn this page, 1 board: Accessibility tools and sizing.",
+   "page": "req-look-accessibility-sizing",
    "fill": "gray",
    "size": "l",
    "bold": true
@@ -640,15 +844,15 @@
    "y": 0,
    "w": 480,
    "text": "Three honest empty states side by side, each with its real next action: an empty print queue (queue a plate or open a project), no printers found (search again or add by IP address, with input checking), and a preset search with no match (clear it or create that preset). The camera thumbnail is labelled a static preview, Pause all is disabled with its reason, and a closed-without-saving entry from local history can be restored. Try Label live and static to tag the live controls. No network search, queueing or file restore actually runs.\nMotion, normal: empty-state drawings bob, the radar sweeps while searching, rows and badges rise in, a scan line passes when labelling is on, toasts slide in.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-look-4",
+   "page": "req-look-functional-ui",
    "fill": "pink"
   },
-  "l_req-look-4": {
+  "l_req-look-functional-ui": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "8. Material Design 3 and look, part 4 of 4\nPage 8 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 13 to 13 of the 13 in this category.\nOn this page, 1 board: Functional UI and truthful empty states.",
-   "page": "req-look-4",
+   "text": "26. Truthful empty states\nPage 26 of 26 on this canvas\nRequired features: Material Design 3, appearance, and layout. Tool 13 of 13 in this category.\nOn this page, 1 board: Functional UI and truthful empty states.",
+   "page": "req-look-functional-ui",
    "fill": "gray",
    "size": "l",
    "bold": true

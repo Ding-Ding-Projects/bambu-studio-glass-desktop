@@ -7,32 +7,84 @@
  "title": "Bambu Studio Glass required features 6: repository records, canonical deliverables, games",
  "launch": {
   "view": "canvas",
-  "page": "req-repo-1"
+  "page": "req-repo-tabbed-readme"
  },
  "pages": [
   {
-   "id": "req-repo-1",
-   "name": "1. Repository records, part 1 of 4"
+   "id": "req-repo-tabbed-readme",
+   "name": "1. Tabbed README"
   },
   {
-   "id": "req-repo-2",
-   "name": "2. Repository records, part 2 of 4"
+   "id": "req-repo-human-time-estimate",
+   "name": "2. Human time estimate"
   },
   {
-   "id": "req-repo-3",
-   "name": "3. Repository records, part 3 of 4"
+   "id": "req-repo-sanitized-instruction-copy",
+   "name": "3. Sanitized instruction mirror"
   },
   {
-   "id": "req-repo-4",
-   "name": "4. Repository records, part 4 of 4"
+   "id": "req-repo-agents-md-vocabulary-block",
+   "name": "4. AGENTS.md vocabulary block"
   },
   {
-   "id": "req-canon",
-   "name": "5. Canonical deliverables"
+   "id": "req-repo-vocabulary-hash-lock",
+   "name": "5. Vocabulary hash lock"
   },
   {
-   "id": "req-games",
-   "name": "6. Video games"
+   "id": "req-repo-roadmap-checklist",
+   "name": "6. Roadmap checklist"
+  },
+  {
+   "id": "req-repo-feature-docs",
+   "name": "7. Feature docs"
+  },
+  {
+   "id": "req-repo-postman-collections",
+   "name": "8. API collections"
+  },
+  {
+   "id": "req-repo-wiki-pages-sync",
+   "name": "9. Wiki and site sync"
+  },
+  {
+   "id": "req-repo-handoff-record",
+   "name": "10. Hand-off record"
+  },
+  {
+   "id": "req-repo-closeout-prompt",
+   "name": "11. Closeout prompt"
+  },
+  {
+   "id": "req-repo-discussion-records",
+   "name": "12. Discussion records"
+  },
+  {
+   "id": "req-repo-project-board",
+   "name": "13. Project board"
+  },
+  {
+   "id": "req-repo-operational-skill",
+   "name": "14. Operations skill card"
+  },
+  {
+   "id": "req-canon-readme-prompt-banner",
+   "name": "15. README prompt banner"
+  },
+  {
+   "id": "req-canon-single-file-editions",
+   "name": "16. Single-file editions"
+  },
+  {
+   "id": "req-canon-project-profile",
+   "name": "17. Project memory folders"
+  },
+  {
+   "id": "req-games-roblox-model-catalogue",
+   "name": "18. Roblox model catalogue"
+  },
+  {
+   "id": "req-games-roblox-visual-realism",
+   "name": "19. Roblox visual realism"
   }
  ],
  "boards": {
@@ -42,34 +94,34 @@
    "w": 1440,
    "h": 900,
    "title": "A tabbed README, not a scroll",
-   "page": "req-repo-1",
+   "page": "req-repo-tabbed-readme",
    "is_interactive": true
   },
   "FeatHumanTimeEstimate.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "How long a human would have taken",
-   "page": "req-repo-1",
+   "page": "req-repo-human-time-estimate",
    "is_interactive": true
   },
   "FeatSanitizedInstructionCopy.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Sanitized instruction mirror",
-   "page": "req-repo-1",
+   "page": "req-repo-sanitized-instruction-copy",
    "is_interactive": true
   },
   "FeatAgentsMdVocabularyBlock.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Vocabulary discipline block in AGENTS.md",
-   "page": "req-repo-1",
+   "page": "req-repo-agents-md-vocabulary-block",
    "is_interactive": true
   },
   "FeatVocabularyHashLock.dc.html": {
@@ -78,34 +130,34 @@
    "w": 1440,
    "h": 900,
    "title": "Vocabulary hash lock on builds and pushes",
-   "page": "req-repo-2",
+   "page": "req-repo-vocabulary-hash-lock",
    "is_interactive": true
   },
   "FeatRoadmapChecklist.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "ROADMAP.md as a real checklist",
-   "page": "req-repo-2",
+   "page": "req-repo-roadmap-checklist",
    "is_interactive": true
   },
   "FeatFeatureDocs.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "One Markdown file per feature",
-   "page": "req-repo-2",
+   "page": "req-repo-feature-docs",
    "is_interactive": true
   },
   "FeatPostmanCollections.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "API collections and the master collection",
-   "page": "req-repo-2",
+   "page": "req-repo-postman-collections",
    "is_interactive": true
   },
   "FeatWikiPagesSync.dc.html": {
@@ -114,34 +166,34 @@
    "w": 1440,
    "h": 900,
    "title": "Wiki and site source kept current",
-   "page": "req-repo-3",
+   "page": "req-repo-wiki-pages-sync",
    "is_interactive": true
   },
   "FeatHandoffRecord.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Hand-off record and its issue section",
-   "page": "req-repo-3",
+   "page": "req-repo-handoff-record",
    "is_interactive": true
   },
   "FeatCloseoutPrompt.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Closeout prompt, pushed and proven",
-   "page": "req-repo-3",
+   "page": "req-repo-closeout-prompt",
    "is_interactive": true
   },
   "FeatDiscussionRecords.dc.html": {
-   "x": 6240,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Discussions as the running record",
-   "page": "req-repo-3",
+   "page": "req-repo-discussion-records",
    "is_interactive": true
   },
   "FeatProjectBoard.dc.html": {
@@ -150,16 +202,16 @@
    "w": 1440,
    "h": 900,
    "title": "Project board linked to the repository",
-   "page": "req-repo-4",
+   "page": "req-repo-project-board",
    "is_interactive": true
   },
   "FeatOperationalSkill.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Repository operations skill card",
-   "page": "req-repo-4",
+   "page": "req-repo-operational-skill",
    "is_interactive": true
   },
   "FeatReadmePromptBanner.dc.html": {
@@ -168,25 +220,25 @@
    "w": 1440,
    "h": 900,
    "title": "README opens with the prompt banner (shared rules)",
-   "page": "req-canon",
+   "page": "req-canon-readme-prompt-banner",
    "is_interactive": true
   },
   "FeatSingleFileEditions.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Single-file editions of the shared rules",
-   "page": "req-canon",
+   "page": "req-canon-single-file-editions",
    "is_interactive": true
   },
   "FeatProjectProfile.dc.html": {
-   "x": 4160,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Project memory folders (shared rules)",
-   "page": "req-canon",
+   "page": "req-canon-project-profile",
    "is_interactive": true
   },
   "FeatRobloxModelCatalogue.dc.html": {
@@ -195,16 +247,16 @@
    "w": 1440,
    "h": 900,
    "title": "Shared Roblox model catalogue (video games)",
-   "page": "req-games",
+   "page": "req-games-roblox-model-catalogue",
    "is_interactive": true
   },
   "FeatRobloxVisualRealism.dc.html": {
-   "x": 2080,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "Roblox visual realism (video games)",
-   "page": "req-games",
+   "page": "req-games-roblox-visual-realism",
    "is_interactive": true
   }
  },
@@ -235,47 +287,15 @@
    "y": 0,
    "w": 480,
    "text": "Shows the repository page for bambu-studio-glass-desktop: a compact index up top, long reference folded into sections with findable summaries, and the Contributing, License, Security and Conduct files as tabs. Try the tabs, the contents chips, the section search and the first-reader check. All content and the check result are sample data; nothing was read from a real repository.\nMotion, normal: staged entrance, floating project mark, glowing index card, accordion swaps, scan line and staggered check rows after the first-reader check.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-1",
+   "page": "req-repo-tabbed-readme",
    "fill": "gray"
   },
-  "s_FeatHumanTimeEstimate": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the README's labelled effort estimate as a range, with its inputs (hand-written lines from the committed counter, rate, multiplier) and one line of arithmetic. Try the rate slider, the multiplier and spread, the release run dropdown and the folder search. Every number is sample data; no counter has run.\nMotion, normal: staged entrance, range band grows and slides as inputs change, pulsing midpoint, sweep and number pop on refresh, toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-1",
-   "fill": "gray"
-  },
-  "s_FeatSanitizedInstructionCopy": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Compares the private shared rules with the labelled public mirror kept in README.md and AGENTS.md: machines, accounts, hosts, paths, addresses and credentials become placeholders, and the private word list is left out. Try the file switch, the highlight switch, both searches, Run leak scan and Simulate a missed detail. All values and scan results are invented sample data.\nMotion, dramatic: scan line over the mirror, burst rings on a clean scan; on a simulated leak the mirror shakes with a red alarm glow.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-1",
-   "fill": "gray"
-  },
-  "s_FeatAgentsMdVocabularyBlock": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the canonical agent conversation vocabulary block, which names no term, across five sample repositories: byte-exact, differing or missing. Pick a repository, add or refresh the block, switch Rendered and Raw, and run the leak scan before the push. Repository states and scan results are sample data; nothing was read or written.\nMotion, dramatic: block drops in when added, glow on a byte-exact block, burst rings on a clean scan, amber glow and shake when the push is held.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-1",
-   "fill": "gray"
-  },
-  "t_req-repo-1": {
-   "x": 0,
-   "y": -300,
-   "text": "1. Repository records, part 1 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-repo-1"
-  },
-  "l_req-repo-1": {
+  "l_req-repo-tabbed-readme": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "1. Repository records, part 1 of 4\nPage 1 of 6 on this canvas\nRequired features: Repository records and README. Boards 1 to 4 of the 14 in this category.\nOn this page, 4 boards: A tabbed README, not a scroll; How long a human would have taken; Sanitized instruction mirror; Vocabulary discipline block in AGENTS.md.",
-   "page": "req-repo-1",
+   "text": "1. Tabbed README\nPage 1 of 19 on this canvas\nRequired features: Repository records and README. Tool 1 of 14 in this category.\nOn this page, 1 board: A tabbed README, not a scroll.",
+   "page": "req-repo-tabbed-readme",
    "fill": "blue",
    "size": "l",
    "bold": true
@@ -284,57 +304,133 @@
    "x": -560,
    "y": 720,
    "w": 480,
-   "text": "Bambu Studio Glass required features 6: repository records, canonical deliverables, games\nPages on this canvas:\n1. Repository records, part 1 of 4\n2. Repository records, part 2 of 4\n3. Repository records, part 3 of 4\n4. Repository records, part 4 of 4\n5. Canonical deliverables\n6. Video games",
-   "page": "req-repo-1",
+   "text": "Bambu Studio Glass required features 6: repository records, canonical deliverables, games\nPages on this canvas:\n1. Tabbed README\n2. Human time estimate\n3. Sanitized instruction mirror\n4. AGENTS.md vocabulary block\n5. Vocabulary hash lock\n6. Roadmap checklist\n7. Feature docs\n8. API collections\n9. Wiki and site sync\n10. Hand-off record\n11. Closeout prompt\n12. Discussion records\n13. Project board\n14. Operations skill card\n15. README prompt banner\n16. Single-file editions\n17. Project memory folders\n18. Roblox model catalogue\n19. Roblox visual realism",
+   "page": "req-repo-tabbed-readme",
    "fill": "blue",
    "size": "m"
+  },
+  "s_FeatHumanTimeEstimate": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the README's labelled effort estimate as a range, with its inputs (hand-written lines from the committed counter, rate, multiplier) and one line of arithmetic. Try the rate slider, the multiplier and spread, the release run dropdown and the folder search. Every number is sample data; no counter has run.\nMotion, normal: staged entrance, range band grows and slides as inputs change, pulsing midpoint, sweep and number pop on refresh, toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-human-time-estimate",
+   "fill": "gray"
+  },
+  "l_req-repo-human-time-estimate": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Human time estimate\nPage 2 of 19 on this canvas\nRequired features: Repository records and README. Tool 2 of 14 in this category.\nOn this page, 1 board: How long a human would have taken.",
+   "page": "req-repo-human-time-estimate",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatSanitizedInstructionCopy": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Compares the private shared rules with the labelled public mirror kept in README.md and AGENTS.md: machines, accounts, hosts, paths, addresses and credentials become placeholders, and the private word list is left out. Try the file switch, the highlight switch, both searches, Run leak scan and Simulate a missed detail. All values and scan results are invented sample data.\nMotion, dramatic: scan line over the mirror, burst rings on a clean scan; on a simulated leak the mirror shakes with a red alarm glow.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-sanitized-instruction-copy",
+   "fill": "gray"
+  },
+  "l_req-repo-sanitized-instruction-copy": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Sanitized instruction mirror\nPage 3 of 19 on this canvas\nRequired features: Repository records and README. Tool 3 of 14 in this category.\nOn this page, 1 board: Sanitized instruction mirror.",
+   "page": "req-repo-sanitized-instruction-copy",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatAgentsMdVocabularyBlock": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the canonical agent conversation vocabulary block, which names no term, across five sample repositories: byte-exact, differing or missing. Pick a repository, add or refresh the block, switch Rendered and Raw, and run the leak scan before the push. Repository states and scan results are sample data; nothing was read or written.\nMotion, dramatic: block drops in when added, glow on a byte-exact block, burst rings on a clean scan, amber glow and shake when the push is held.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-agents-md-vocabulary-block",
+   "fill": "gray"
+  },
+  "l_req-repo-agents-md-vocabulary-block": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. AGENTS.md vocabulary block\nPage 4 of 19 on this canvas\nRequired features: Repository records and README. Tool 4 of 14 in this category.\nOn this page, 1 board: Vocabulary discipline block in AGENTS.md.",
+   "page": "req-repo-agents-md-vocabulary-block",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FeatVocabularyHashLock": {
    "x": 1520,
    "y": 0,
    "w": 480,
    "text": "Shows the build console where a lock derived at run time from a private word list is compared with the expected value kept beside it. Pick a situation (current, source missing, stale), press Run build, and try the log filter, log search and the pre-push hook switch. The words and both hashes are invented samples; no build has run.\nMotion, dramatic: pipeline nodes light up in sequence, log lines stream in; a current lock ends in a burst, a missing source in an amber glow, a stale lock in a red alarm and shake.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-2",
+   "page": "req-repo-vocabulary-hash-lock",
    "fill": "gray"
   },
-  "s_FeatRoadmapChecklist": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Shows ROADMAP.md rendered as phases with real checkboxes, where a tick is allowed only once an item is implemented, verified and captured, and dropped items move, struck through with a reason, to Deliberately not doing. Turn on Captured for the command palette and tick it to see Phase 1 complete; try the phase rings, search, filter and drop. All items and ticks are sample data, not real progress.\nMotion, dramatic: progress rings draw in, ticks pop; completing a phase brings confetti and a zooming check with burst rings.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-2",
-   "fill": "gray"
-  },
-  "s_FeatFeatureDocs": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the documentation browser: categories under docs/ indexed by their README.md, and one article per feature with Behaviour, Configuration, Problem modes, Security and Verification. Try the tree search, the section tabs, the index health check with Create the missing file, and the same-task dropdown. Articles, categories and task links are sample data; no file exists or was created.\nMotion, dramatic: staged entrance, section swaps, health bars grow; creating the missing file brings a popping check with burst rings and a toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-2",
-   "fill": "gray"
-  },
-  "s_FeatPostmanCollections": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "Shows how the repository's Postman collections would read in a collection browser: one collection per HTTP area, a master collection that covers them all, and the printer LAN area marked not applicable because it is not HTTP. Try the search, open a category, switch Params, Body and Docs, change the environment, and press Send sample request. All requests, hosts and responses are sample data; no collection exists yet.\nMotion, dramatic: request rows slide in, the coverage ring draws, and sending lights a sweep, a zooming check with rings and the response lines rising.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-2",
-   "fill": "gray"
-  },
-  "t_req-repo-2": {
-   "x": 0,
-   "y": -300,
-   "text": "2. Repository records, part 2 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-repo-2"
-  },
-  "l_req-repo-2": {
+  "l_req-repo-vocabulary-hash-lock": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "2. Repository records, part 2 of 4\nPage 2 of 6 on this canvas\nRequired features: Repository records and README. Boards 5 to 8 of the 14 in this category.\nOn this page, 4 boards: Vocabulary hash lock on builds and pushes; ROADMAP.md as a real checklist; One Markdown file per feature; API collections and the master collection.",
-   "page": "req-repo-2",
+   "text": "5. Vocabulary hash lock\nPage 5 of 19 on this canvas\nRequired features: Repository records and README. Tool 5 of 14 in this category.\nOn this page, 1 board: Vocabulary hash lock on builds and pushes.",
+   "page": "req-repo-vocabulary-hash-lock",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatRoadmapChecklist": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows ROADMAP.md rendered as phases with real checkboxes, where a tick is allowed only once an item is implemented, verified and captured, and dropped items move, struck through with a reason, to Deliberately not doing. Turn on Captured for the command palette and tick it to see Phase 1 complete; try the phase rings, search, filter and drop. All items and ticks are sample data, not real progress.\nMotion, dramatic: progress rings draw in, ticks pop; completing a phase brings confetti and a zooming check with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-roadmap-checklist",
+   "fill": "gray"
+  },
+  "l_req-repo-roadmap-checklist": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Roadmap checklist\nPage 6 of 19 on this canvas\nRequired features: Repository records and README. Tool 6 of 14 in this category.\nOn this page, 1 board: ROADMAP.md as a real checklist.",
+   "page": "req-repo-roadmap-checklist",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatFeatureDocs": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the documentation browser: categories under docs/ indexed by their README.md, and one article per feature with Behaviour, Configuration, Problem modes, Security and Verification. Try the tree search, the section tabs, the index health check with Create the missing file, and the same-task dropdown. Articles, categories and task links are sample data; no file exists or was created.\nMotion, dramatic: staged entrance, section swaps, health bars grow; creating the missing file brings a popping check with burst rings and a toast.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-feature-docs",
+   "fill": "gray"
+  },
+  "l_req-repo-feature-docs": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "7. Feature docs\nPage 7 of 19 on this canvas\nRequired features: Repository records and README. Tool 7 of 14 in this category.\nOn this page, 1 board: One Markdown file per feature.",
+   "page": "req-repo-feature-docs",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatPostmanCollections": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows how the repository's Postman collections would read in a collection browser: one collection per HTTP area, a master collection that covers them all, and the printer LAN area marked not applicable because it is not HTTP. Try the search, open a category, switch Params, Body and Docs, change the environment, and press Send sample request. All requests, hosts and responses are sample data; no collection exists yet.\nMotion, dramatic: request rows slide in, the coverage ring draws, and sending lights a sweep, a zooming check with rings and the response lines rising.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-postman-collections",
+   "fill": "gray"
+  },
+  "l_req-repo-postman-collections": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "8. API collections\nPage 8 of 19 on this canvas\nRequired features: Repository records and README. Tool 8 of 14 in this category.\nOn this page, 1 board: API collections and the master collection.",
+   "page": "req-repo-postman-collections",
    "fill": "blue",
    "size": "l",
    "bold": true
@@ -344,47 +440,69 @@
    "y": 0,
    "w": 480,
    "text": "Shows the repository view that would track the wiki and the site source changing in the same task as the code, and how a public repository gets a hosted landing site while a private one gets a packaged site app. Try Sync wiki and site, Simulate a publishing loop, the visibility switch, the page search and filter. Every page, commit and status is sample data; nothing here is built or published.\nMotion, dramatic: marching wires, sync draws accent wires with flowing dashes and ticks each node; the loop simulation shakes the card with a red alarm glow.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-3",
+   "page": "req-repo-wiki-pages-sync",
    "fill": "gray"
   },
-  "s_FeatHandoffRecord": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Shows HANDOFF.md as a factual record (what changed, evidence, remaining work, outside blockers) beside the titled section the same hand-off would post to a repository issue. Try the claim search, open each group, press Check claims against the tree to see an unbacked claim taken off the success list, pick the next owner and post the section. Everything shown is sample data; neither record exists yet.\nMotion, dramatic: the check sends a scan line down the record, flashes the card and shakes the unbacked claim; posted sections rise in with a live dot.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-3",
-   "fill": "gray"
-  },
-  "s_FeatCloseoutPrompt": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the closing panel for CLOSEOUT_PROMPT.md: the copy-ready fenced prompt, and the steps that write it, scan it when the repository is public, commit it, push the branch and prove the remote ref with git ls-remote. Try Run the closeout, the visibility switch, the unchanged-prompt and usage-limit switches, Copy the prompt, and the history search. The prompt, commits and output are sample data; nothing runs.\nMotion, dramatic: running fills a flowing track, ticks each step in turn, scans the prompt for leaks and lands a zooming check with rings on the remote proof.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-3",
-   "fill": "gray"
-  },
-  "s_FeatDiscussionRecords": {
-   "x": 7760,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the repository Discussions as the project's running record: one announcement per build with its pushes, workflow verdicts and artifacts as comments, one rolling progress discussion per task, and one record per catalogue feature without reposts. Try the categories, search, sort, pick a discussion, Check coverage, and Simulate a new build to see the pin move while the owner's pin stays. All discussions and numbers are sample data, and listing a feature never means it is built.\nMotion, dramatic: a new build announcement zooms into the list, the list flashes and the detail sweeps in with comments rising; coverage check sweeps its card.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-3",
-   "fill": "gray"
-  },
-  "t_req-repo-3": {
-   "x": 0,
-   "y": -300,
-   "text": "3. Repository records, part 3 of 4",
-   "kind": "title1",
-   "maxW": 8240,
-   "page": "req-repo-3"
-  },
-  "l_req-repo-3": {
+  "l_req-repo-wiki-pages-sync": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "3. Repository records, part 3 of 4\nPage 3 of 6 on this canvas\nRequired features: Repository records and README. Boards 9 to 12 of the 14 in this category.\nOn this page, 4 boards: Wiki and site source kept current; Hand-off record and its issue section; Closeout prompt, pushed and proven; Discussions as the running record.",
-   "page": "req-repo-3",
+   "text": "9. Wiki and site sync\nPage 9 of 19 on this canvas\nRequired features: Repository records and README. Tool 9 of 14 in this category.\nOn this page, 1 board: Wiki and site source kept current.",
+   "page": "req-repo-wiki-pages-sync",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatHandoffRecord": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows HANDOFF.md as a factual record (what changed, evidence, remaining work, outside blockers) beside the titled section the same hand-off would post to a repository issue. Try the claim search, open each group, press Check claims against the tree to see an unbacked claim taken off the success list, pick the next owner and post the section. Everything shown is sample data; neither record exists yet.\nMotion, dramatic: the check sends a scan line down the record, flashes the card and shakes the unbacked claim; posted sections rise in with a live dot.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-handoff-record",
+   "fill": "gray"
+  },
+  "l_req-repo-handoff-record": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "10. Hand-off record\nPage 10 of 19 on this canvas\nRequired features: Repository records and README. Tool 10 of 14 in this category.\nOn this page, 1 board: Hand-off record and its issue section.",
+   "page": "req-repo-handoff-record",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatCloseoutPrompt": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the closing panel for CLOSEOUT_PROMPT.md: the copy-ready fenced prompt, and the steps that write it, scan it when the repository is public, commit it, push the branch and prove the remote ref with git ls-remote. Try Run the closeout, the visibility switch, the unchanged-prompt and usage-limit switches, Copy the prompt, and the history search. The prompt, commits and output are sample data; nothing runs.\nMotion, dramatic: running fills a flowing track, ticks each step in turn, scans the prompt for leaks and lands a zooming check with rings on the remote proof.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-closeout-prompt",
+   "fill": "gray"
+  },
+  "l_req-repo-closeout-prompt": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "11. Closeout prompt\nPage 11 of 19 on this canvas\nRequired features: Repository records and README. Tool 11 of 14 in this category.\nOn this page, 1 board: Closeout prompt, pushed and proven.",
+   "page": "req-repo-closeout-prompt",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatDiscussionRecords": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the repository Discussions as the project's running record: one announcement per build with its pushes, workflow verdicts and artifacts as comments, one rolling progress discussion per task, and one record per catalogue feature without reposts. Try the categories, search, sort, pick a discussion, Check coverage, and Simulate a new build to see the pin move while the owner's pin stays. All discussions and numbers are sample data, and listing a feature never means it is built.\nMotion, dramatic: a new build announcement zooms into the list, the list flashes and the detail sweeps in with comments rising; coverage check sweeps its card.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-discussion-records",
+   "fill": "gray"
+  },
+  "l_req-repo-discussion-records": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "12. Discussion records\nPage 12 of 19 on this canvas\nRequired features: Repository records and README. Tool 12 of 14 in this category.\nOn this page, 1 board: Discussions as the running record.",
+   "page": "req-repo-discussion-records",
    "fill": "blue",
    "size": "l",
    "bold": true
@@ -394,31 +512,33 @@
    "y": 0,
    "w": 480,
    "text": "Shows the repository's linked Project as a board: one card per task, In Progress when the work starts, and Done only once completion and remote proof both hold. Try Start on a Todo card, toggle the two proofs, move a card with its arrow (it refuses and shakes without both proofs), search, filter by label, and simulate a Projects limitation. Every card and status is sample data; no Project exists yet.\nMotion, dramatic: a card moved to Done lands with confetti, a zooming check and a flash on the Done column; a refused move shakes in red.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-4",
+   "page": "req-repo-project-board",
    "fill": "gray"
   },
-  "s_FeatOperationalSkill": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Shows the skill card a review pass would refresh for this repository: eight routes (build, packaging, full interface drive, per-click capture, evidence, verification, release, recovery) with their steps, the private copy beside the sanitized project mirror, and its validation. Try the route search, pick routes, switch the copy to the sanitized mirror, and Validate the skill. Routes, commands and results are sample data; no skill exists yet and nothing runs.\nMotion, dramatic: route tiles and steps rise in, the skill icon floats, and validating ticks each check in a cascade, flashes the card and lands a zooming check with rings.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-repo-4",
-   "fill": "gray"
-  },
-  "t_req-repo-4": {
-   "x": 0,
-   "y": -300,
-   "text": "4. Repository records, part 4 of 4",
-   "kind": "title1",
-   "maxW": 4080,
-   "page": "req-repo-4"
-  },
-  "l_req-repo-4": {
+  "l_req-repo-project-board": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "4. Repository records, part 4 of 4\nPage 4 of 6 on this canvas\nRequired features: Repository records and README. Boards 13 to 14 of the 14 in this category.\nOn this page, 2 boards: Project board linked to the repository; Repository operations skill card.",
-   "page": "req-repo-4",
+   "text": "13. Project board\nPage 13 of 19 on this canvas\nRequired features: Repository records and README. Tool 13 of 14 in this category.\nOn this page, 1 board: Project board linked to the repository.",
+   "page": "req-repo-project-board",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatOperationalSkill": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Shows the skill card a review pass would refresh for this repository: eight routes (build, packaging, full interface drive, per-click capture, evidence, verification, release, recovery) with their steps, the private copy beside the sanitized project mirror, and its validation. Try the route search, pick routes, switch the copy to the sanitized mirror, and Validate the skill. Routes, commands and results are sample data; no skill exists yet and nothing runs.\nMotion, dramatic: route tiles and steps rise in, the skill icon floats, and validating ticks each check in a cascade, flashes the card and lands a zooming check with rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-repo-operational-skill",
+   "fill": "gray"
+  },
+  "l_req-repo-operational-skill": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "14. Operations skill card\nPage 14 of 19 on this canvas\nRequired features: Repository records and README. Tool 14 of 14 in this category.\nOn this page, 1 board: Repository operations skill card.",
+   "page": "req-repo-operational-skill",
    "fill": "blue",
    "size": "l",
    "bold": true
@@ -428,39 +548,51 @@
    "y": 0,
    "w": 480,
    "text": "Out of scope for Bambu Studio Glass: this rule governs the shared rules repository's README, whose first line is a heading linking the prompt edition, with the managed word list block kept beneath it. Try Rendered and Source, the outline search, Run the apply step, and Try a line above the banner to see it refused. Design only: no repository is read and no check runs here.\nMotion, dramatic: the banner title shimmers, and a refused insertion shakes in above it with a stamped REFUSED badge and a pulsing halo on the banner.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-canon",
+   "page": "req-canon-readme-prompt-banner",
    "fill": "gray"
   },
-  "s_FeatSingleFileEditions": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Out of scope for Bambu Studio Glass: the three single-file editions (prompt edition capped at 5,000 characters, full edition under 500,000 bytes, complete uncapped edition with its manifest) are built in the shared rules repository. Try Simulate a rule change, then Rebuild editions, the check search, and the length slider past the cap. Sizes are samples; nothing is built or checked.\nMotion, dramatic: gauges sweep in, a rule change turns them amber, a simulated rebuild ticks each check in sequence with burst rings, confetti and a toast; the cap bar shakes when over.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-canon",
-   "fill": "gray"
-  },
-  "s_FeatProjectProfile": {
-   "x": 5680,
-   "y": 0,
-   "w": 480,
-   "text": "Out of scope for Bambu Studio Glass: project folders live in the shared rules repository, each with a required scoped profile README, optional verified lessons and an optional private snapshot that is never mirrored. The slicer has no folder; its row is a labelled sketch. Try the folder search and rows, the Show files dropdown, Repository versus Public mirror, and Run layout check. Sample folders only; nothing is read or checked.\nMotion, dramatic: in mirror view the private snapshot card shakes and strikes out, and the layout check ticks its four items in sequence with burst rings.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-canon",
-   "fill": "gray"
-  },
-  "t_req-canon": {
-   "x": 0,
-   "y": -300,
-   "text": "5. Canonical deliverables",
-   "kind": "title1",
-   "maxW": 6160,
-   "page": "req-canon"
-  },
-  "l_req-canon": {
+  "l_req-canon-readme-prompt-banner": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "5. Canonical deliverables\nPage 5 of 6 on this canvas\nRequired features: The shared rules canonical deliverables.\nOn this page, 3 boards: README opens with the prompt banner (shared rules); Single-file editions of the shared rules; Project memory folders (shared rules).",
-   "page": "req-canon",
+   "text": "15. README prompt banner\nPage 15 of 19 on this canvas\nRequired features: The shared rules canonical deliverables. Tool 1 of 3 in this category.\nOn this page, 1 board: README opens with the prompt banner (shared rules).",
+   "page": "req-canon-readme-prompt-banner",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatSingleFileEditions": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for Bambu Studio Glass: the three single-file editions (prompt edition capped at 5,000 characters, full edition under 500,000 bytes, complete uncapped edition with its manifest) are built in the shared rules repository. Try Simulate a rule change, then Rebuild editions, the check search, and the length slider past the cap. Sizes are samples; nothing is built or checked.\nMotion, dramatic: gauges sweep in, a rule change turns them amber, a simulated rebuild ticks each check in sequence with burst rings, confetti and a toast; the cap bar shakes when over.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-canon-single-file-editions",
+   "fill": "gray"
+  },
+  "l_req-canon-single-file-editions": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "16. Single-file editions\nPage 16 of 19 on this canvas\nRequired features: The shared rules canonical deliverables. Tool 2 of 3 in this category.\nOn this page, 1 board: Single-file editions of the shared rules.",
+   "page": "req-canon-single-file-editions",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatProjectProfile": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for Bambu Studio Glass: project folders live in the shared rules repository, each with a required scoped profile README, optional verified lessons and an optional private snapshot that is never mirrored. The slicer has no folder; its row is a labelled sketch. Try the folder search and rows, the Show files dropdown, Repository versus Public mirror, and Run layout check. Sample folders only; nothing is read or checked.\nMotion, dramatic: in mirror view the private snapshot card shakes and strikes out, and the layout check ticks its four items in sequence with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-canon-project-profile",
+   "fill": "gray"
+  },
+  "l_req-canon-project-profile": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "17. Project memory folders\nPage 17 of 19 on this canvas\nRequired features: The shared rules canonical deliverables. Tool 3 of 3 in this category.\nOn this page, 1 board: Project memory folders (shared rules).",
+   "page": "req-canon-project-profile",
    "fill": "blue",
    "size": "l",
    "bold": true
@@ -470,31 +602,33 @@
    "y": 0,
    "w": 480,
    "text": "Out of scope for Bambu Studio Glass, which is a slicer and not a game: the rule says every future video game uses every catalogue model, nested ones included, with restored originals and a ledger row naming its native place, working interaction and evidence; pending and unavailable models stay explicit. Try the model search, the status filter, picking a tile, and Count a storage-only copy as used. The ledger is a sample.\nMotion, dramatic: tiles pop in, the mill wheel turns, the boat floats and lamps glow; counting a storage-only copy shakes the ledger with a red wash, a stamped NOT PROOF OF USE and a toast.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-games",
+   "page": "req-games-roblox-model-catalogue",
    "fill": "pink"
   },
-  "s_FeatRobloxVisualRealism": {
-   "x": 3600,
-   "y": 0,
-   "w": 480,
-   "text": "Out of scope for Bambu Studio Glass, which is a slicer and not a game: the rule asks games for convincing objects and working machines with support, visible operation and a timer on an in-world instrument, accepted only after inspecting native captures. Drag the compare slider between a block stand-in and the sawmill, pick an inspection focus, search the rejected stand-ins and press Inspect. Sample art only; no game exists.\nMotion, dramatic: the wheel and saw turn, water flows and the timer needle steps; Inspect sweeps a scan line over the scene while the five checks tick in one by one.\nTweaks: accent colour, theme, motion on or off.",
-   "page": "req-games",
-   "fill": "pink"
-  },
-  "t_req-games": {
-   "x": 0,
-   "y": -300,
-   "text": "6. Video games",
-   "kind": "title1",
-   "maxW": 4080,
-   "page": "req-games"
-  },
-  "l_req-games": {
+  "l_req-games-roblox-model-catalogue": {
    "x": -560,
    "y": 0,
    "w": 480,
-   "text": "6. Video games\nPage 6 of 6 on this canvas\nRequired features: Video games.\nOn this page, 2 boards: Shared Roblox model catalogue (video games); Roblox visual realism (video games).",
-   "page": "req-games",
+   "text": "18. Roblox model catalogue\nPage 18 of 19 on this canvas\nRequired features: Video games. Tool 1 of 2 in this category.\nOn this page, 1 board: Shared Roblox model catalogue (video games).",
+   "page": "req-games-roblox-model-catalogue",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "s_FeatRobloxVisualRealism": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "text": "Out of scope for Bambu Studio Glass, which is a slicer and not a game: the rule asks games for convincing objects and working machines with support, visible operation and a timer on an in-world instrument, accepted only after inspecting native captures. Drag the compare slider between a block stand-in and the sawmill, pick an inspection focus, search the rejected stand-ins and press Inspect. Sample art only; no game exists.\nMotion, dramatic: the wheel and saw turn, water flows and the timer needle steps; Inspect sweeps a scan line over the scene while the five checks tick in one by one.\nTweaks: accent colour, theme, motion on or off.",
+   "page": "req-games-roblox-visual-realism",
+   "fill": "pink"
+  },
+  "l_req-games-roblox-visual-realism": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "19. Roblox visual realism\nPage 19 of 19 on this canvas\nRequired features: Video games. Tool 2 of 2 in this category.\nOn this page, 1 board: Roblox visual realism (video games).",
+   "page": "req-games-roblox-visual-realism",
    "fill": "gray",
    "size": "l",
    "bold": true
