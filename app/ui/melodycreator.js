@@ -30,87 +30,90 @@
   const presetSel = el('select', { id: 'mc-preset', 'aria-label': 'Start from' },
     el('option', { value: '', text: 'Empty melody' }), ...MM.PRESETS.map((p) => el('option', { value: p.id, text: p.name })));
   presetSel.value = 'c_major_scale';
-  const nameIn = el('input', { class: 'g-field', id: 'mc-name', type: 'text', maxlength: String(MM.MAX_NAME), placeholder: 'My tune', 'aria-label': 'Name', spellcheck: 'false' });
-  const tickIn = el('input', { class: 'g-field', id: 'mc-tick', type: 'number', min: String(MM.MIN_TICK_MS), max: String(MM.MAX_TICK_MS), step: '1', 'aria-label': 'Tick length in milliseconds, preview only' });
+  const nameIn = el('input', { class: 'g-field', id: 'mc-name', type: 'text', maxlength: String(MM.MAX_NAME), placeholder: 'Name this tune', 'aria-label': 'Name', spellcheck: 'false' });
+  const tickIn = el('input', { class: 'g-field g-mc-numin', id: 'mc-tick', type: 'number', min: String(MM.MIN_TICK_MS), max: String(MM.MAX_TICK_MS), step: '1', 'aria-label': 'Tick length in milliseconds, preview only' });
   const stepFind = Kit.search({ label: 'steps', placeholder: 'Search notes, such as C4 or F#', onChange: renderSteps });
   const rows = el('tbody', { id: 'mc-rows' });
   const table = el('table', { class: 'g-mc-table', 'aria-label': 'Melody steps' },
     el('thead', {}, el('tr', {},
       el('th', { scope: 'col', text: 'Step' }),
-      ...[1, 2, 3].flatMap((n) => [el('th', { scope: 'col', class: `g-mc-v${n}`, text: `Voice ${n}` }), el('th', { scope: 'col', text: 'Ticks' }), el('th', { scope: 'col', text: 'Vol' })]))),
+      ...[1, 2, 3].flatMap((n) => [el('th', { scope: 'col', class: `g-mc-v${n}`, text: `Voice ${n}` }), el('th', { scope: 'col', text: 'Ticks' }), el('th', { scope: 'col', text: 'Volume' })]))),
     rows);
   const none = el('p', { class: 'g-cap g-mc-none', id: 'mc-none', text: 'No step matches this search.', hidden: true });
-  const lenText = el('span', { class: 'g-chip', id: 'mc-length' });
+  const lenText = el('span', { class: 'g-cap g-mc-len', id: 'mc-length' });
   const undoBtn = btn({ id: 'mc-undo', hidden: true }, 'undo', 'Undo remove', 'is-text');
 
+  // The title card: name, starting tune and Load, as on the board.
   const head = el('div', { class: 'g-card g-mc-head', dataset: { g: 'card' } },
-    el('div', { class: 'g-card-head' },
-      el('span', { class: 'g-door-ic' }, Kit.icon('music', 20)),
-      el('div', { class: 'g-farm-title' }, el('h2', { text: 'Melody creator' }),
-        el('p', { class: 'g-cap', text: 'Write a tune of up to three voices for the printer. Each step gives every voice a note, a length in ticks and a volume.' })),
-      el('span', { class: 'g-spacer' }),
-      btn({ id: 'mc-back' }, 'arrow', 'Back to Melodies', 'is-text g-mc-flip')));
+    el('div', { class: 'g-mc-title' }, el('h2', {}, 'Melody creator', el('span', { class: 'g-mc-sub', text: ' Compose a tune of up to three voices.' }))),
+    el('label', { class: 'g-mc-namef' }, el('span', { class: 'g-sr', text: 'Name' }), nameIn),
+    el('label', { class: 'g-mc-fromf' }, el('span', { class: 'g-sr', text: 'Start from' }), presetSel),
+    btn({ id: 'mc-load' }, 'download', 'Load'));
 
-  const tuneCard = el('section', { class: 'g-card g-mc-tune', 'aria-label': 'The tune', dataset: { g: 'card' } },
-    el('div', { class: 'g-mc-fields' },
-      el('label', { class: 'g-mc-field g-mc-from' }, el('span', { class: 'g-cap', text: 'Start from' }),
-        el('div', { class: 'g-mc-inline' }, presetSel, btn({ id: 'mc-load' }, 'arrow', 'Load'))),
-      el('label', { class: 'g-mc-field' }, el('span', { class: 'g-cap', text: 'Name' }), nameIn),
-      el('label', { class: 'g-mc-field g-mc-tickf' }, el('span', { class: 'g-cap', text: 'Tick length, preview only (ms)' }), tickIn)),
+  // The melody at a glance: one column per step, one bar per voice, higher notes higher up.
+  const roll = el('div', { class: 'g-mc-roll', id: 'mc-roll', role: 'listbox', 'aria-label': 'Steps drawn as a melody' });
+  const rollCard = el('section', { class: 'g-card g-mc-rollcard', 'aria-label': 'Melody', dataset: { g: 'card' } },
+    el('div', { class: 'g-mc-rollhead' },
+      el('span', { class: 'g-mc-eyebrow', text: 'Melody' }),
+      ...[1, 2, 3].map((n) => el('span', { class: 'g-mc-vchip' }, el('span', { class: `g-mc-dot g-mc-v${n}` }), `Voice ${n}`)),
+      el('span', { class: 'g-spacer' }),
+      el('span', { class: 'g-mc-ticklabel', text: 'Tick length, preview only' }),
+      iconBtn({ id: 'mc-tick-down' }, 'minus', 'Shorter tick'),
+      el('label', { class: 'g-mc-stepval' }, tickIn, el('span', { text: 'ms' })),
+      iconBtn({ id: 'mc-tick-up' }, 'plus', 'Longer tick')),
+    roll);
+
+  const backBtn = btn({ id: 'mc-back' }, 'arrow', 'Back to Melodies', 'is-text g-mc-flip');
+  const tuneCard = el('section', { class: 'g-card g-mc-tune', 'aria-label': 'The steps', dataset: { g: 'card' } },
     el('div', { class: 'g-mc-tools' },
-      btn({ id: 'mc-add' }, 'plus', 'Add step'),
-      btn({ id: 'mc-dup' }, 'copy', 'Duplicate', 'is-text'),
-      btn({ id: 'mc-up' }, 'chev', 'Move up', 'is-text g-mc-flip'),
-      btn({ id: 'mc-down' }, 'chev', 'Move down', 'is-text'),
-      btn({ id: 'mc-remove' }, 'trash', 'Remove step', 'is-text is-danger'),
+      el('div', { class: 'g-mc-find' }, stepFind.el),
       el('span', { class: 'g-spacer' }),
-      el('div', { class: 'g-mc-find' }, stepFind.el)),
+      btn({ id: 'mc-add' }, 'plus', 'Add step'),
+      btn({ id: 'mc-dup' }, 'copy', 'Duplicate'),
+      btn({ id: 'mc-up' }, 'chev', 'Move up', 'is-tonal g-mc-flip'),
+      btn({ id: 'mc-down' }, 'chev', 'Move down'),
+      btn({ id: 'mc-remove' }, 'trash', 'Remove step', 'is-tonal is-danger')),
     el('div', { class: 'g-mc-scroll' }, table, none),
-    el('div', { class: 'g-mc-foot' }, lenText, undoBtn));
+    el('div', { class: 'g-mc-foot' }, lenText, undoBtn, el('span', { class: 'g-spacer' }), backBtn));
 
-  // The selected step's editor.
+  // The selected step's editor, the tools and the printer, in one tall card.
   const voiceSeg = el('div', { class: 'g-seg g-mc-voices', role: 'group', 'aria-label': 'Voice' },
     ...[0, 1, 2].map((v) => el('button', { type: 'button', id: `mc-voice-${v + 1}`, 'aria-pressed': String(v === 0) }, el('span', { class: `g-mc-dot g-mc-v${v + 1}` }), `Voice ${v + 1}`)));
-  const noteIn = el('input', { class: 'g-field', id: 'mc-note', type: 'text', 'aria-label': 'Note', placeholder: 'Silent', spellcheck: 'false', autocomplete: 'off' });
-  const ticksIn = el('input', { class: 'g-field', id: 'mc-ticks', type: 'number', min: '0', max: String(MM.MAX_TICKS), 'aria-label': 'Length in ticks' });
+  const noteIn = el('input', { class: 'g-field g-mc-bigin', id: 'mc-note', type: 'text', 'aria-label': 'Note', placeholder: 'rest', spellcheck: 'false', autocomplete: 'off' });
+  const ticksIn = el('input', { class: 'g-field g-mc-bigin g-mc-numin', id: 'mc-ticks', type: 'number', min: '0', max: String(MM.MAX_TICKS), 'aria-label': 'Length in ticks' });
   const volIn = el('input', { class: 'g-range', id: 'mc-vol', type: 'range', min: '0', max: '100', 'aria-label': 'Volume' });
   const volOut = el('span', { class: 'g-mc-volout', id: 'mc-vol-out' });
-  const selTitle = el('h3', { id: 'mc-sel-title' });
-  const editCard = el('section', { class: 'g-card g-mc-edit', 'aria-label': 'Selected step', dataset: { g: 'card' } },
-    el('div', { class: 'g-sp-cardhead' }, Kit.icon('edit', 20), selTitle),
-    voiceSeg,
-    el('div', { class: 'g-mc-editgrid' },
-      el('label', { class: 'g-mc-field' }, el('span', { class: 'g-cap', text: 'Note' }),
-        el('div', { class: 'g-mc-inline' }, iconBtn({ id: 'mc-lower' }, 'minus', 'One note lower'), noteIn, iconBtn({ id: 'mc-higher' }, 'plus', 'One note higher'))),
-      el('label', { class: 'g-mc-field' }, el('span', { class: 'g-cap', text: 'Length (ticks)' }), ticksIn),
-      el('label', { class: 'g-mc-field g-mc-volf' }, el('span', { class: 'g-cap', text: 'Volume' }), el('div', { class: 'g-mc-inline' }, volIn, volOut))),
-    el('p', { class: 'g-cap', id: 'mc-edit-note' }));
-
+  const selTitle = el('h3', { class: 'g-mc-eyebrow', id: 'mc-sel-title' });
   const quickIn = el('input', { class: 'g-field', id: 'mc-quick', type: 'text', placeholder: 'c4 e4/5 g4/20 r c5', 'aria-label': 'Quick notation', spellcheck: 'false', autocomplete: 'off' });
-  const quickCard = el('section', { class: 'g-card g-mc-quick', 'aria-label': 'Quick notation', dataset: { g: 'card' } },
-    el('div', { class: 'g-sp-cardhead' }, Kit.icon('spark', 20), el('h3', { text: 'Quick notation' })),
-    el('div', { class: 'g-mc-inline' }, quickIn, btn({ id: 'mc-quick-go' }, 'refresh', 'Replace steps')),
-    el('p', { class: 'g-cap', text: 'Notes with an optional /ticks, and r for a rest. They go to voice 1 at full volume.' }));
-
   const codeBox = el('pre', { class: 'g-mc-code', id: 'mc-code', tabindex: '0', 'aria-label': 'The G-code' });
-  const codeCard = el('section', { class: 'g-card g-mc-gcode', 'aria-label': 'G-code', dataset: { g: 'card' } },
-    el('div', { class: 'g-sp-cardhead' }, Kit.icon('code', 20), el('h3', { text: 'G-code' }), el('span', { class: 'g-spacer' }), btn({ id: 'mc-copy' }, 'copy', 'Copy G-code', 'is-text')),
-    codeBox);
-
   const previewLabel = el('span', { id: 'mc-preview-label', text: 'Preview' });
-  const previewBtn = btn({ id: 'mc-preview', dataset: { g: 'cta' } }, 'play', previewLabel, 'is-filled');
+  const previewBtn = btn({ id: 'mc-preview' }, 'play', previewLabel);
   const printerSel = el('select', { id: 'mc-printer', 'aria-label': 'Printer to play on' });
-  const playCard = el('section', { class: 'g-card g-mc-play', 'aria-label': 'Play', dataset: { g: 'card' } },
-    el('div', { class: 'g-mc-playrow' },
-      previewBtn,
-      el('label', { class: 'g-mc-field g-mc-printerf' }, el('span', { class: 'g-cap', text: 'Printer' }), printerSel),
-      btn({ id: 'mc-play-printer' }, 'printer', 'Play on printer')),
-    el('div', { class: 'g-mc-files' }, btn({ id: 'mc-save' }, 'download', 'Save', 'is-text'), btn({ id: 'mc-open' }, 'folder', 'Open', 'is-text')),
-    el('p', { class: 'g-cap g-mc-status', id: 'mc-status', role: 'status', 'aria-live': 'polite' }));
+  const sideLen = el('p', { class: 'g-cap g-mc-sidelen', id: 'mc-side-length' });
+  const side = el('aside', { class: 'g-card g-mc-side', 'aria-label': 'Selected step', dataset: { g: 'card' } },
+    selTitle,
+    voiceSeg,
+    el('div', { class: 'g-mc-row' }, el('span', { class: 'g-mc-rowlabel', text: 'Note' }),
+      iconBtn({ id: 'mc-lower' }, 'minus', 'One note lower'), noteIn, iconBtn({ id: 'mc-higher' }, 'plus', 'One note higher')),
+    el('div', { class: 'g-mc-row' }, el('span', { class: 'g-mc-rowlabel', text: 'Duration' }),
+      iconBtn({ id: 'mc-shorter' }, 'minus', 'One tick shorter'),
+      el('label', { class: 'g-mc-stepval is-big' }, ticksIn, el('span', { text: 'ticks' })),
+      iconBtn({ id: 'mc-longer' }, 'plus', 'One tick longer')),
+    el('div', { class: 'g-mc-row g-mc-volrow' }, el('span', { class: 'g-mc-rowlabel', text: 'Volume' }), volIn, volOut),
+    el('p', { class: 'g-cap', id: 'mc-edit-note' }),
+    el('span', { class: 'g-mc-eyebrow', text: 'Quick notation' }),
+    el('div', { class: 'g-mc-inline' }, quickIn, btn({ id: 'mc-quick-go' }, 'refresh', 'Replace steps')),
+    el('p', { class: 'g-cap g-mc-hint', text: 'Notes with an optional /ticks, and r for a rest. They go to voice 1 at full volume.' }),
+    el('span', { class: 'g-mc-eyebrow', text: 'G-code' }),
+    codeBox,
+    el('span', { class: 'g-mc-eyebrow', text: 'Printer' }),
+    printerSel,
+    el('div', { class: 'g-mc-pair' }, previewBtn, btn({ id: 'mc-play-printer', dataset: { g: 'cta' } }, 'printer', 'Play on printer', 'is-filled')),
+    el('div', { class: 'g-mc-trio' }, btn({ id: 'mc-copy' }, 'copy', 'Copy G-code'), btn({ id: 'mc-save' }, 'download', 'Save'), btn({ id: 'mc-open' }, 'folder', 'Open')),
+    el('p', { class: 'g-cap g-mc-status', id: 'mc-status', role: 'status', 'aria-live': 'polite' }),
+    sideLen);
 
-  root.append(head, el('div', { class: 'g-mc-split' },
-    tuneCard,
-    el('div', { class: 'g-mc-side' }, editCard, playCard, quickCard, codeCard)));
+  root.append(el('div', { class: 'g-mc-main' }, head, rollCard, tuneCard), side);
   Kit.enhance(root);
 
   // ---------- Showing the tune ----------
@@ -133,16 +136,45 @@
       const tr = el('tr', { class: i === selected ? 'is-on' : '', dataset: { i: String(i) }, tabindex: i === selected ? '0' : '-1', 'aria-selected': String(i === selected) },
         el('th', { scope: 'row', text: String(i + 1) }),
         ...s.voices.flatMap((v, n) => [
-          el('td', { class: `g-mc-note g-mc-v${n + 1}${v.pitch ? '' : ' is-rest'}`, text: v.pitch ? MM.noteName(v.pitch) : 'Rest' }),
+          el('td', { class: `g-mc-note g-mc-v${n + 1}${v.pitch ? '' : ' is-rest'}`, text: v.pitch ? MM.noteName(v.pitch) : 'rest' }),
           el('td', { class: 'g-mc-num', text: String(v.ticks) }),
-          el('td', { class: 'g-mc-num', text: String(v.volume) })]));
+          el('td', { class: 'g-mc-num', text: `${v.volume}%` })]));
       tr.addEventListener('click', () => select(i));
       rows.append(tr);
     });
     none.hidden = !(tune.steps.length && !shown);
     if (!tune.steps.length) rows.append(el('tr', {}, el('td', { colspan: '10', class: 'g-mc-empty', text: 'No steps yet. Add a step, load a starting tune or type notes in Quick notation.' })));
     const ms = MM.totalMs(tune);
-    lenText.textContent = `${tune.steps.length} ${tune.steps.length === 1 ? 'step' : 'steps'}, ${MM.lengthText(ms)}`;
+    lenText.textContent = `${tune.steps.length} ${tune.steps.length === 1 ? 'step' : 'steps'}, ${MM.lengthText(ms)} at ${tune.tickMs} ms per tick.`;
+    sideLen.textContent = lenText.textContent;
+    renderRoll();
+  }
+
+  // One column per step, as wide as its longest voice; each voice is a bar at its pitch.
+  function renderRoll() {
+    roll.textContent = '';
+    const pitches = tune.steps.flatMap((s) => s.voices.map((v) => v.pitch).filter(Boolean));
+    const lo = pitches.length ? Math.min(...pitches) : 60;
+    const hi = pitches.length ? Math.max(...pitches) : 72;
+    const span = Math.max(1, hi - lo);
+    if (!tune.steps.length) { roll.append(el('p', { class: 'g-cap g-mc-rollnone', text: 'The melody shows here once it has steps.' })); return; }
+    tune.steps.forEach((s, i) => {
+      const most = Math.max(1, ...s.voices.map((v) => v.ticks));
+      const col = el('button', { type: 'button', class: `g-mc-col${i === selected ? ' is-on' : ''}`, role: 'option', 'aria-selected': String(i === selected), tabindex: '-1', dataset: { i: String(i) }, 'aria-label': `Step ${i + 1}` },
+        el('span', { class: 'g-mc-colno', text: String(i + 1) }));
+      col.style.flexGrow = String(most);
+      s.voices.forEach((v, n) => {
+        if (!v.pitch || !v.ticks) return;
+        const bar = el('span', { class: `g-mc-bar g-mc-v${n + 1}` });
+        bar.style.setProperty('--y', `${8 + (1 - (v.pitch - lo) / span) * 64}%`);
+        bar.style.setProperty('--w', `${Math.max(12, (v.ticks / most) * 100)}%`);
+        bar.style.setProperty('--o', String(0.45 + (v.volume / 100) * 0.55));
+        bar.style.setProperty('--d', String(i * 45 + n * 60));
+        col.append(bar);
+      });
+      col.addEventListener('click', () => select(i, false));
+      roll.append(col);
+    });
   }
 
   function renderEditor() {
@@ -153,10 +185,10 @@
     $('mc-down').disabled = !has || selected >= tune.steps.length - 1;
     $('mc-add').disabled = tune.steps.length >= MM.MAX_STEPS;
     [0, 1, 2].forEach((v) => $(`mc-voice-${v + 1}`).setAttribute('aria-pressed', String(v === voiceOn)));
-    for (const n of [noteIn, ticksIn, volIn, $('mc-lower'), $('mc-higher')]) n.disabled = !has;
+    for (const n of [noteIn, ticksIn, volIn, $('mc-lower'), $('mc-higher'), $('mc-shorter'), $('mc-longer')]) n.disabled = !has;
     if (!has) { selTitle.textContent = 'No step selected'; noteIn.value = ''; ticksIn.value = ''; volOut.textContent = ''; $('mc-edit-note').textContent = ''; return; }
     const v = s.voices[voiceOn];
-    selTitle.textContent = `Step ${selected + 1}, voice ${voiceOn + 1}`;
+    selTitle.textContent = `Step ${selected + 1} of ${tune.steps.length}`;
     if (document.activeElement !== noteIn) noteIn.value = noteCell(v);
     if (document.activeElement !== ticksIn) ticksIn.value = String(v.ticks);
     volIn.value = String(v.volume);
@@ -180,6 +212,9 @@
     if (document.activeElement !== nameIn) nameIn.value = tune.name;
     if (document.activeElement !== tickIn) tickIn.value = String(tune.tickMs);
     renderSteps(); renderEditor(); renderCode();
+    // A new tune draws its bars in, one step after another.
+    roll.classList.remove('is-fresh'); void roll.offsetWidth; roll.classList.add('is-fresh');
+    clearTimeout(roll.freshTimer); roll.freshTimer = setTimeout(() => roll.classList.remove('is-fresh'), 3000);
   }
 
   // Every change is kept as a draft, so leaving the page or the app loses nothing.
@@ -272,6 +307,13 @@
     setVoice({ ticks: t }); setStatus('');
   });
   ticksIn.addEventListener('blur', renderEditor);
+  function lengthen(d) {
+    const v = step() && step().voices[voiceOn]; if (!v) return;
+    setVoice({ ticks: Math.max(0, Math.min(MM.MAX_TICKS, v.ticks + d)) });
+    ticksIn.value = String(step().voices[voiceOn].ticks);
+  }
+  $('mc-shorter').addEventListener('click', () => lengthen(-1));
+  $('mc-longer').addEventListener('click', () => lengthen(1));
   volIn.addEventListener('input', () => { setVoice({ volume: Number(volIn.value) }); });
 
   nameIn.addEventListener('input', () => { tune.name = nameIn.value.slice(0, MM.MAX_NAME); changed({ steps: false }); });
@@ -281,6 +323,12 @@
     tune.tickMs = t; setStatus(''); changed();
   });
   tickIn.addEventListener('blur', () => { tickIn.value = String(tune.tickMs); });
+  function tickBy(d) {
+    tune.tickMs = Math.max(MM.MIN_TICK_MS, Math.min(MM.MAX_TICK_MS, tune.tickMs + d));
+    tickIn.value = String(tune.tickMs); setStatus(''); changed();
+  }
+  $('mc-tick-down').addEventListener('click', () => tickBy(-1));
+  $('mc-tick-up').addEventListener('click', () => tickBy(1));
 
   // ---------- Replacing the whole tune ----------
   // Replacing asks first when the current tune has steps, since there is no undo for it.
@@ -312,7 +360,7 @@
     cancelAnimationFrame(playing.raf);
     try { playing.ctx.close(); } catch { /* already closed */ }
     playing = null;
-    rows.querySelectorAll('tr.is-playing').forEach((r) => r.classList.remove('is-playing'));
+    root.querySelectorAll('.is-playing').forEach((r) => r.classList.remove('is-playing'));
     $('mc-preview-label').textContent = 'Preview';
     $('mc-preview').replaceChild(Kit.icon('play', 18), $('mc-preview').firstChild);
     renderCode();
@@ -347,6 +395,7 @@
       rows.querySelectorAll('tr.is-playing').forEach((r) => { if (r.dataset.i !== String(at)) r.classList.remove('is-playing'); });
       const tr = rows.querySelector(`tr[data-i="${at}"]`);
       if (tr && ms >= 0) tr.classList.add('is-playing');
+      roll.querySelectorAll('.g-mc-col').forEach((c) => c.classList.toggle('is-playing', ms >= 0 && c.dataset.i === String(at)));
       playing.raf = requestAnimationFrame(tick);
     };
     playing.raf = requestAnimationFrame(tick);

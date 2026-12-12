@@ -183,7 +183,7 @@ test('the page is wired in, reached from Melodies and the command search, and ev
   assert.match(shell, /'melody'/);
   const page = fs.readFileSync(path.join(UI, 'melodycreator.js'), 'utf8');
   assert.match(page, /Open the Melody creator/);
-  assert.match(page, /id: 'mc-preview', dataset: \{ g: 'cta' \} \}, 'play'/);
+  assert.match(page, /id: 'mc-play-printer', dataset: \{ g: 'cta' \} \}, 'printer'/);
   // Text buttons are built by btn(props, icon, label), which puts the icon first; each names a kit icon.
   const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
   const made = [...page.matchAll(/\bbtn\(\{ id: '([a-z-]+)'[^}]*\}, '([a-z]+)'/g)];
