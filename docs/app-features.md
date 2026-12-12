@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 26, Part 34, Not yet 61, Website 9, Not for this app 8, 138 in all.
+Counts: Built 29, Part 35, Not yet 57, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -84,9 +84,9 @@ Counts: Built 26, Part 34, Not yet 61, Website 9, Not for this app 8, 138 in all
 | Version history on your device (`local-history`) | Part | Settings keep a backup of the last saved state, and projects show their versions; no history of every change. |
 | Export in every format (`exports`) | Part | G-code export, the melody picks file and the Melody creator file; lists do not export. |
 | Select many, act once (`bulk-actions`) | Part | Multi-device selects all shown printers and pauses, resumes or sends to them; other lists do not. |
-| Changelog (`changelog`) | Not yet | The website has a Changes page; the app does not. |
-| Help that works offline (`offline-docs`) | Not yet |  |
-| Markdown shown as it should look (`rendered-provider-text`) | Not yet |  |
+| Changelog (`changelog`) | Built | Help, What is new: every release made from the repository's history when the app is built (newest first, with a Latest badge), filter with the regex builder, change-type chips and a date range, Copy this view and Export this view as Markdown, and each change's commit opens in your browser. |
+| Help that works offline (`offline-docs`) | Built | Help carries the repository's articles inside the app (147 today), grouped, searchable by title and text, with a breadcrumb, On this page, Related and three text sizes. Links between articles open in Help; web links open in your browser. Press F1. |
+| Markdown shown as it should look (`rendered-provider-text`) | Built | One safe Markdown reader (app/ui/lib/markdown.js) draws Help and release notes as text nodes only: raw HTML stays visible as text, only https links stay links, pictures are named, not loaded, and a list shows what was not drawn as written. An empty note says so and nothing is made up. Emoji shortcodes and the blocked list each have a switch. |
 | Toasts and a notification centre (`notifications`) | Part | Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice. |
 | Dockable panels (`dockview-workspace`) | Part | Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated. |
 | Rich text editor (`rich-text-editor`) | Not yet |  |
@@ -119,7 +119,7 @@ Counts: Built 26, Part 34, Not yet 61, Website 9, Not for this app 8, 138 in all
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A full list, checked by the build (`completeness-parity`) | Built | This list; `app/tests/app-features.test.cjs` fails when a feature board is missing from it. |
-| Version and date on the first screen (`front-provenance`) | Not yet | The rail shows the engine version, not the app version and its update time. |
+| Version and date on the first screen (`front-provenance`) | Part | Home shows the version, the time this copy was updated (the release build's stamp, or the newest commit in a checkout) with seconds and a named time zone, and the build commit, with What is new beside them. It says unknown rather than guess. Not yet: a switch to hide the commit. |
 | Real captures, never mockups (`product-evidence`) | Part | Real captures of every built screen in `docs/screenshots`, mostly in the dark theme. |
 | A recording of the built app (`screen-recording`) | Not yet |  |
 | Built to match the design (`design-reference-parity`) | Part | Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md. |

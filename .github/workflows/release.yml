@@ -27,6 +27,9 @@ jobs:
       BSG_BUILD_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history and its tags: scripts/package-app.cjs makes the in-app changelog from them.
+          fetch-depth: 0
 
       - name: build.bat /s
         shell: cmd

@@ -66,7 +66,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {
@@ -144,6 +144,7 @@
     { label: 'Melody creator', icon: 'edit', run: () => showWorkspace('melody') },
     { label: 'Problems', icon: 'warn', run: () => showWorkspace('problems') },
     { label: 'Preferences', icon: 'gear', run: () => showWorkspace('preferences') },
+    { label: 'Help and what is new', icon: 'info', run: () => showWorkspace('help') },
   ]));
 
   // ---------- Accessibility menu ----------

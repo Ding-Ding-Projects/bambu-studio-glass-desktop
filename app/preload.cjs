@@ -57,6 +57,14 @@ contextBridge.exposeInMainWorld('bsg', {
     save: (q) => ipcRenderer.invoke('calibration:save', q),
     forget: (q) => ipcRenderer.invoke('calibration:forget', q),
   },
+  // Help: the articles carried inside the app, the changelog, this copy's version and release notes.
+  help: {
+    list: () => ipcRenderer.invoke('help:list'),
+    get: (id) => ipcRenderer.invoke('help:get', id),
+    changelog: () => ipcRenderer.invoke('help:changelog'),
+    about: () => ipcRenderer.invoke('help:about'),
+    notes: (q) => ipcRenderer.invoke('help:notes', q),
+  },
   // Places a slice can run besides this computer. Slicing itself stays on
   // slice(path, { destination }); progress keeps coming through slicer.onProgress.
   destinations: {

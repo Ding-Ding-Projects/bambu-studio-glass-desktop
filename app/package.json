@@ -57,6 +57,24 @@
       {
         "from": "resources/cert",
         "to": "cert"
+      },
+      {
+        "from": "../docs",
+        "to": "help",
+        "filter": [
+          "README.md",
+          "app-features.md",
+          "interface/*.md",
+          "printers/*.md",
+          "slicing/*.md",
+          "bambu-account/*.md",
+          "building/*.md",
+          "features/*.md"
+        ]
+      },
+      {
+        "from": "resources/changelog.json",
+        "to": "changelog.json"
       }
     ],
     "directories": {
