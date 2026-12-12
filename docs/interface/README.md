@@ -9,6 +9,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 ## Screens
 
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
+- **[Discover](discover.md)** shows MakerWorld staff picks and MakerLab tools, with two preview rows on Home. Review downloaded models before opening them in Prepare.
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.

@@ -138,6 +138,11 @@
   const signLabel = el('span', { text: 'Sign in' });
   function renderAccount() {
     const st = ui.cloud && ui.cloud.state();
+    if (st?.available === false) {
+      accountLine.textContent = ui.cloud.pluginText();
+      signLabel.textContent = 'Discover';
+      return;
+    }
     const inNow = !!(st && st.account && st.account.signedIn);
     accountLine.textContent = inNow
       ? `Signed in${st.account.name ? ' as ' + st.account.name : ''}.`
@@ -244,7 +249,8 @@
         tile('printer', 'Add a printer', 'One on your network', () => (ui.device && ui.device.openAdd ? ui.device.openAdd() : ui.showWorkspace('device')))),
       el('section', { class: 'g-card g-hm-recents', id: 'card-recents', dataset: { g: 'card', lockable: 'Recent files card' } },
         el('div', { class: 'g-hm-rhead' }, el('h2', { text: 'Recent files' }), recentCount, el('span', { class: 'g-spacer' }), modes),
-        recentGrid)),
+        recentGrid),
+      el('div', { id: 'home-discover' })),
     el('aside', { class: 'g-hm-side' },
       el('section', { class: 'g-card g-hm-printers', id: 'card-home-printers', dataset: { g: 'card', lockable: 'Printers card on Home' } },
         el('div', { class: 'g-hm-shead' }, el('h2', { text: 'Printers' }), el('span', { class: 'g-spacer' }), printerCount),
@@ -254,7 +260,7 @@
         el('div', { class: 'g-hm-acrow' },
           el('span', { class: 'g-hm-avatar', 'aria-hidden': 'true' }, Kit.icon('user', 22)),
           el('div', { class: 'g-hm-actext' }, el('h2', { class: 'g-sr', text: 'Bambu account' }), accountLine),
-          el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => (ui.device && ui.device.openAccount ? ui.device.openAccount() : ui.showWorkspace('device')) }, Kit.icon('user', 18), signLabel)),
+          el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => ui.cloud?.state()?.available === false ? ui.showWorkspace('discover') : (ui.device && ui.device.openAccount ? ui.device.openAccount() : ui.showWorkspace('device')) }, Kit.icon('user', 18), signLabel)),
         el('h2', { class: 'g-sr', text: 'This build' }),
         buildLine))));
 
