@@ -50,7 +50,7 @@
       const yes = await Kit.confirmTwoKey({
         title: 'Discard and reset the settings?',
         body: 'Starts over with installer defaults. The unreadable file stays on disk beside the settings. Recent files and saved printers are not touched.',
-        word: 'RESET', confirmLabel: 'Discard and reset',
+        confirmLabel: 'Discard and reset',
       });
       if (!yes) return false;
       await api.prefs.reset(null);

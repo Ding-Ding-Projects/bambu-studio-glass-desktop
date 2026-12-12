@@ -155,7 +155,7 @@
 
   $('d-remove').addEventListener('click', async () => {
     const p = printers.find((x) => x.id === selected); if (!p) return;
-    const yes = await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', word: 'REMOVE', confirmLabel: 'Remove printer' });
+    const yes = await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', confirmLabel: 'Remove printer' });
     if (!yes) return;
     leaving.add(p.id);
     await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id);
@@ -167,7 +167,7 @@
   $('d-pause').addEventListener('click', () => command('pause'));
   $('d-resume').addEventListener('click', () => command('resume'));
   $('d-stop').addEventListener('click', async () => {
-    const yes = await Kit.confirmTwoKey({ title: 'Stop this print?', body: 'A stopped print cannot be resumed.', word: 'STOP', confirmLabel: 'Stop print' });
+    const yes = await Kit.confirmTwoKey({ title: 'Stop this print?', body: 'A stopped print cannot be resumed.', confirmLabel: 'Stop print' });
     if (yes) command('stop');
   });
   $('d-light').addEventListener('change', (e) => command('light', { on: e.target.checked }));

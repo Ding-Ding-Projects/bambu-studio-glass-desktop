@@ -26,6 +26,7 @@
     regex: '<path d="M5 17v.5M12 5v8M8.5 7l7 4M15.5 7l-7 4"></path><path d="M18 14v5"></path>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3"></path><path d="M16 7l3 3"></path><path d="M14 9l2 2"></path>',
     spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path>',
     play: '<path d="M8 5l11 7-11 7z"></path>',
     music: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>',
@@ -341,25 +342,140 @@
     ] });
   }
 
-  // Destructive actions take two keys: type the word and unlock, then press the action.
-  function confirmTwoKey({ title, body, word, confirmLabel }) {
+  // Destructive actions take two keys and nothing is ever typed. First key: press and hold the key
+  // until it turns. Second key: slide the handle all the way. Then the action button unlocks. The key
+  // glows and throws sparks while it turns, and the slide grows more dramatic the further it goes.
+  // `word` from older callers is accepted and not used.
+  function confirmTwoKey({ title, body, confirmLabel }) {
+    const HOLD_MS = 1200;
     return dialog({ title, dismissValue: false, body: (done, box) => {
-      const input = el('input', { class: 'g-field', 'aria-label': `Type ${word} to unlock`, placeholder: word, autocomplete: 'off', spellcheck: 'false', 'data-autofocus': true });
-      const unlock = el('button', { type: 'button', class: 'g-btn is-tonal', disabled: true }, icon('lock', 18), 'Unlock');
-      const state = el('p', { class: 'g-cap', 'aria-live': 'polite', text: `First key: type ${word} and press Unlock. Second key: press ${confirmLabel}.` });
-      input.addEventListener('input', () => { unlock.disabled = input.value.trim() !== word; });
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !unlock.disabled) unlock.click(); });
-      unlock.addEventListener('click', () => {
-        const go = box.querySelector('#g-second-key');
-        go.disabled = false; input.disabled = true; unlock.disabled = true;
-        state.textContent = `Unlocked. Press ${confirmLabel} to go ahead, or Cancel.`;
-        go.focus();
+      const motion = () => document.body.classList.contains('bsg-anim') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ring = el('i', { class: 'g-2k-ring', 'aria-hidden': 'true' });
+      const keyIc = el('span', { class: 'g-2k-keyic', 'aria-hidden': 'true' }, icon('key', 28));
+      const sparks = el('span', { class: 'g-2k-sparks', 'aria-hidden': 'true' });
+      const keyBtn = el('button', { type: 'button', class: 'g-2k-key', 'aria-label': 'First key: press and hold to turn the key', 'data-autofocus': true }, ring, keyIc, sparks);
+      const keyText = el('div', { class: 'g-2k-txt' }, el('b', { text: 'Turn the key' }), el('span', { class: 'g-cap', text: 'Press and hold until it turns. Letting go early turns it back.' }));
+      const keyRow = el('div', { class: 'g-2k-row g-2k-first' }, el('span', { class: 'g-2k-num', text: '1' }), keyBtn, keyText);
+
+      const range = el('input', { type: 'range', min: '0', max: '100', step: '1', value: '0', class: 'g-2k-range', disabled: true, 'aria-label': 'Second key: slide all the way to unlock' });
+      const pct = el('b', { class: 'g-2k-pct', text: '0%' });
+      const track = el('div', { class: 'g-2k-track' }, el('i', { class: 'g-2k-fill', 'aria-hidden': 'true' }), el('i', { class: 'g-2k-stripes', 'aria-hidden': 'true' }), range);
+      const slideText = el('div', { class: 'g-2k-txt' }, el('b', { text: 'Slide all the way' }), el('span', { class: 'g-cap', text: 'Locked until the key is turned.' }));
+      const slideRow = el('div', { class: 'g-2k-row g-2k-second is-locked' }, el('span', { class: 'g-2k-num', text: '2' }), el('div', { class: 'g-2k-slide' }, slideText, track), pct);
+      const state = el('p', { class: 'g-cap g-2k-state', 'aria-live': 'polite', text: `First key: hold to turn the key. Second key: slide all the way. Then press ${confirmLabel}.` });
+
+      // First key: hold to turn. Pointer, Space or Enter all hold it.
+      let t0 = 0, raf = 0, turned = false;
+      const setTurn = (k) => {
+        keyBtn.style.setProperty('--k', k.toFixed(3));
+        box.style.setProperty('--k', k.toFixed(3));
+        if (motion() && k > 0 && Math.random() < 0.25 + k * 0.6) {
+          const sp = el('i');
+          sp.style.setProperty('--a', `${Math.random() * 360}deg`);
+          sp.style.setProperty('--d', `${26 + Math.random() * 26 * (0.5 + k)}px`);
+          sparks.append(sp);
+          setTimeout(() => sp.remove(), 650);
+        }
+      };
+      const tick = () => {
+        const k = Math.min(1, (performance.now() - t0) / HOLD_MS);
+        setTurn(k);
+        if (k >= 1) { finishTurn(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      const press = () => { if (turned || raf) return; keyBtn.classList.add('is-turning'); t0 = performance.now(); raf = requestAnimationFrame(tick); };
+      const release = () => {
+        if (turned || !raf) return;
+        cancelAnimationFrame(raf); raf = 0;
+        keyBtn.classList.remove('is-turning');
+        setTurn(0);
+        state.textContent = 'Let go too early, so the key turned back. Hold it until it turns.';
+      };
+      const finishTurn = () => {
+        cancelAnimationFrame(raf); raf = 0; turned = true;
+        keyBtn.classList.remove('is-turning'); keyBtn.classList.add('is-turned');
+        keyBtn.disabled = true; keyBtn.setAttribute('aria-label', 'First key turned');
+        keyRow.classList.add('is-done');
+        keyText.firstChild.textContent = 'Key turned';
+        keyText.lastChild.textContent = 'The first key is done.';
+        box.classList.add('g-2k-armed');
+        slideRow.classList.remove('is-locked');
+        slideText.lastChild.textContent = 'Drag the handle to the end. Stopping short slides it back.';
+        range.disabled = false;
+        state.textContent = `Key turned. Now slide all the way, then press ${confirmLabel}.`;
+        range.focus();
+      };
+      keyBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); keyBtn.setPointerCapture && keyBtn.setPointerCapture(e.pointerId); press(); });
+      keyBtn.addEventListener('pointerup', release);
+      keyBtn.addEventListener('pointercancel', release);
+      keyBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
+      keyBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
+
+      // Second key: the slide. Everything scales with how far it has gone.
+      let full = false;
+      const setSlide = (v) => {
+        const p = v / 100;
+        box.style.setProperty('--p', p.toFixed(3));
+        const scrim = box.parentElement;
+        if (scrim) scrim.style.setProperty('--p', p.toFixed(3));
+        pct.textContent = `${Math.round(v)}%`;
+        box.classList.toggle('is-hot', p >= 0.5);
+        box.classList.toggle('is-blazing', p >= 0.85);
+      };
+      const go = () => box.querySelector('#g-second-key');
+      range.addEventListener('input', () => {
+        if (full) return;
+        const v = Number(range.value);
+        setSlide(v);
+        if (v >= 100) {
+          full = true; range.disabled = true;
+          box.classList.add('g-2k-open');
+          slideRow.classList.add('is-done');
+          slideText.firstChild.textContent = 'Slid all the way';
+          slideText.lastChild.textContent = 'The second key is done.';
+          state.textContent = `Both keys done. Press ${confirmLabel} to go ahead, or Cancel.`;
+          const r = box.getBoundingClientRect();
+          celebrateDanger(r.left + r.width / 2, r.top + r.height / 2);
+          const b = go(); b.disabled = false; b.focus();
+        }
       });
-      return [].concat(body || [], el('div', { class: 'g-row g-twokey' }, input, unlock), state);
+      // Stopping short slides the handle back, so a slide is never left half done.
+      const settle = () => {
+        if (full || range.disabled) return;
+        const from = Number(range.value);
+        if (!from) return;
+        if (!motion()) { range.value = '0'; setSlide(0); return; }
+        const s0 = performance.now();
+        const back = () => {
+          if (full) return;
+          const t = Math.min(1, (performance.now() - s0) / 380);
+          const v = from * (1 - (1 - Math.pow(1 - t, 3)));
+          range.value = String(v); setSlide(v);
+          if (t < 1) requestAnimationFrame(back);
+        };
+        requestAnimationFrame(back);
+      };
+      // A pointer drag that stops short slides back. Arrow keys and End move it step by step without sliding
+      // back, so the slide works from the keyboard too; leaving the field half done still slides it back.
+      range.addEventListener('pointerup', settle);
+      range.addEventListener('pointercancel', settle);
+      range.addEventListener('blur', settle);
+      setSlide(0); setTurn(0);
+      box.classList.add('g-2k');
+      return [].concat(body || [], el('div', { class: 'g-2k-steps' }, keyRow, slideRow), state);
     }, actions: [
       { label: 'Cancel', value: false },
       { label: confirmLabel, value: true, kind: 'filled', danger: true, disabled: true, id: 'g-second-key' },
     ] });
+  }
+
+  // The burst when the slide reaches the end: red and warm, never confetti. Only when motion is on.
+  function celebrateDanger(x, y) {
+    if (!document.body.classList.contains('bsg-anim') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ring = el('div', { class: 'g-burst g-2k-burst', 'aria-hidden': 'true' });
+    ring.style.left = `${x}px`; ring.style.top = `${y}px`;
+    document.body.append(ring);
+    setTimeout(() => ring.remove(), 1200);
   }
 
   function alarm({ title, body, actions, wide = false }) { return dialog({ title, body, actions, alarm: true, wide, dismissValue: null }); }

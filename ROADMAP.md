@@ -56,6 +56,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] House dropdown and house search (filter, regex builder, "N of M shown") on every dropdown and search field; `app/tests/ui-static.test.cjs` fails on a plain one
 - [x] Right-click menu with a filter, ending with "Edit appearance" and "Lock this element"
 - [x] Two-key confirmation for removing a printer, stopping a print and resetting settings
+- [x] Two-key confirmation with no typing: hold to turn the key, then slide all the way; the glow, stripes, shake and red edge grow with the slide, and reduced motion keeps the colours only (`app/tests/ui-static.test.cjs`, pictures `two-key.png`, `two-key-turning.png`, `two-key-sliding.png`, `two-key-open.png`)
 - [x] Dark and light themes, four accent colours, glass strength, reduced motion, interface size, compact lists
 - [x] First start in six steps: welcome, region, the app's terms (the box is ticked only by the person), printers owned, plug-in or own network only, summary. Nothing is saved before the last step (`app/tests/firststart.test.cjs`)
 - [x] Problems screen and the damaged-settings alarm: every open problem says what happened, what was kept and how to recover; a blocking one opens as a full-screen alarm; a damaged settings file is restored from the backup or reset with two keys (`app/tests/problems.test.cjs`, pictures `problems.png`, `damaged-settings.png`, `problem-reset.png`, `problem-printer-fault.png`)

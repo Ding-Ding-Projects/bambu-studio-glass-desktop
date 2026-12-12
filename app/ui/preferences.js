@@ -47,7 +47,7 @@
       ui.toast(r.ok ? 'Settings restored from the backup.' : r.error, { error: !r.ok });
     },
     async resetAll() {
-      const yes = await Kit.confirmTwoKey({ title: 'Reset every setting?', body: 'Every row in Preferences goes back to its default. Printers, recent files and the Bambu account are not touched. The current settings stay in the backup.', word: 'RESET', confirmLabel: 'Reset settings' });
+      const yes = await Kit.confirmTwoKey({ title: 'Reset every setting?', body: 'Every row in Preferences goes back to its default. Printers, recent files and the Bambu account are not touched. The current settings stay in the backup.', confirmLabel: 'Reset settings' });
       if (!yes) return;
       ui.takePrefs(await api.prefs.reset(null));
       ui.toast('Every setting is back to its default.', { action: { label: 'Undo', run: () => ACTIONS.undoReset() } });
@@ -68,7 +68,7 @@
     async forgetPrinters() {
       const n = ui.printers ? ui.printers().list.length : 0;
       if (!n) { ui.toast('There are no saved printers.', { tone: 'warn' }); return; }
-      const yes = await Kit.confirmTwoKey({ title: 'Remove all saved printers?', body: `${n === 1 ? 'The saved printer and its access code are' : `All ${n} saved printers and their access codes are`} deleted from this computer. This cannot be undone.`, word: 'REMOVE', confirmLabel: 'Remove printers' });
+      const yes = await Kit.confirmTwoKey({ title: 'Remove all saved printers?', body: `${n === 1 ? 'The saved printer and its access code are' : `All ${n} saved printers and their access codes are`} deleted from this computer. This cannot be undone.`, confirmLabel: 'Remove printers' });
       if (!yes) return;
       await ui.forgetPrinters();
       ui.toast('All saved printers were removed.');

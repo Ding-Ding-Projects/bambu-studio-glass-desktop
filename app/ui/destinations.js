@@ -196,7 +196,7 @@
             }
             row.append(el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => test(d, status) }, Kit.icon('play', 18), 'Test this place'));
             row.append(el('button', { type: 'button', class: 'g-btn is-text is-danger', onclick: async () => {
-              const ok = await Kit.confirmTwoKey({ title: `Remove ${d.label}?`, body: 'It leaves the slice places. Slices that were going there run on this computer. Nothing is deleted on the place itself.', word: 'REMOVE', confirmLabel: 'Remove' });
+              const ok = await Kit.confirmTwoKey({ title: `Remove ${d.label}?`, body: 'It leaves the slice places. Slices that were going there run on this computer. Nothing is deleted on the place itself.', confirmLabel: 'Remove' });
               if (!ok) return;
               const r = await api.remove(d.id);
               if (!r.ok) { status.textContent = r.error; status.className = 'g-dest-status is-bad'; return; }

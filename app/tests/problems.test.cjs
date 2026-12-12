@@ -119,6 +119,6 @@ test('the window: every action in the catalogue can be run, and the reset takes 
   for (const id of ids) assert.ok(screen.includes(`'${id}':`), `${id} has a runner`);
   const reset = screen.slice(screen.indexOf("'reset-settings':"), screen.indexOf('async function act('));
   assert.ok(reset.indexOf('confirmTwoKey') > 0 && reset.indexOf('confirmTwoKey') < reset.indexOf('api.prefs.reset'), 'two keys come before the reset');
-  assert.match(reset, /word: 'RESET'/);
+  assert.doesNotMatch(reset, /word:/, 'two keys never ask for a typed word');
   assert.match(reset, /if \(!yes\) return false;/);
 });

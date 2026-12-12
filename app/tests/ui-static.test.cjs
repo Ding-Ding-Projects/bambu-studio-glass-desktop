@@ -93,3 +93,18 @@ test('the bundled fonts ship with their licence texts', () => {
     assert.ok(fs.existsSync(path.join(ui, m[1])), `${m[1]} exists`);
   }
 });
+
+test('the two-key confirmation never asks for a typed word: hold to turn the key, then slide all the way', () => {
+  const kit = read('kit.js');
+  const start = kit.indexOf('function confirmTwoKey');
+  const body = kit.slice(start, kit.indexOf('function celebrateDanger', start));
+  assert.ok(start > 0 && body.length > 500);
+  assert.doesNotMatch(body, /type: 'text'|g-field|word/, 'no text box and no word to type');
+  assert.match(body, /type: 'range'/, 'the second key is a slide');
+  assert.match(body, /HOLD_MS/, 'the first key is held, not clicked');
+  assert.match(body, /disabled: true, id: 'g-second-key'/, 'the go-ahead button waits for both keys');
+  const css = read('kit.css');
+  for (const cls of ['.g-2k-key', '.g-2k-ring', '.g-2k-fill', '.g-2k-stripes', '.g-2k-range', '.g-2k-burst']) assert.ok(css.includes(cls), `${cls} is styled`);
+  assert.match(css, /calc\(var\(--p, 0\) \* 90px\)/, 'the glow grows with the slide');
+  for (const rel of ['preferences.js', 'device.js', 'destinations.js', 'problems.js']) assert.doesNotMatch(read(rel), /confirmTwoKey\(\{[^}]*word:/s, `${rel} passes no word`);
+});

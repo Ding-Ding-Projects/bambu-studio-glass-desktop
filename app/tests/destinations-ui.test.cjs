@@ -77,7 +77,7 @@ test('the window wires the chip, Slice places and the failure card', () => {
   assert.ok(html.indexOf('src="destinations.js"') < html.indexOf('src="app.js"'));
   const js = ui('destinations.js');
   for (const call of ['api.list()', 'api.select(', 'api.save(', 'api.remove(', 'api.check(', 'api.signIn(', 'api.setUp(', 'api.options(', 'api.cancel()']) assert.ok(js.includes(call), call);
-  assert.match(js, /confirmTwoKey\(\{.*word: 'REMOVE'/);
+  assert.match(js, /confirmTwoKey\(\{ title: `Remove /);
   assert.match(ui('app.js'), /ui\.destinations\.showFailure\(res\)/);
   assert.match(ui('app.js'), /opts\.destination = 'local'/);
 });
