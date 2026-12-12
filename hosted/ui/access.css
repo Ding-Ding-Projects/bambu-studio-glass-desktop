@@ -1,0 +1,13 @@
+main { display: flex; overflow: auto; flex: 1; padding: clamp(14px, 4vw, 48px); position: relative; }
+section { width: min(100%, 440px); margin: auto; padding: clamp(20px, 5vw, 36px); border-radius: 30px; overflow-wrap: anywhere; }
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; color: var(--acc); }
+p { color: var(--muted); line-height: 1.6; margin-top: 12px; }
+p:empty { display: none; }
+form, label { display: grid; gap: 8px; min-width: 0; }
+form { margin-top: 24px; gap: 20px; }
+label { font-weight: 600; }
+input, select { height: 48px; background: var(--field); border: 1px solid var(--outline); border-radius: 14px; color: var(--text); padding: 0 12px; min-width: 0; font-size: 16px; }
+option { background: var(--solid); }
+.g-btn { min-height: 48px; height: auto; padding-block: 10px; white-space: normal; }
+#retry { margin-top: 14px; }
+#status { color: var(--danger); }

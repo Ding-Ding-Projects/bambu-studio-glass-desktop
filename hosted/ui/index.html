@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Bambu Studio Glass</title>
+  <link rel="stylesheet" href="/host-ui/kit.css">
+  <link rel="stylesheet" href="/host-ui/access.css">
+  <script src="/host-ui/access.js" defer></script>
+</head>
+<body>
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
+  <main>
+    <section class="g-glass" aria-labelledby="title">
+      <header>
+        <strong>Bambu Studio Glass</strong>
+        <select id="language" aria-label="Language / 語言">
+          <option value="en">English</option>
+          <option value="zh-HK">廣東話</option>
+          <option value="both">Both / 雙語</option>
+        </select>
+      </header>
+      <h1 id="title">Connecting…</h1>
+      <p id="description"></p>
+      <form method="post" hidden>
+        <label><span id="userLabel"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label><span id="passLabel"></span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="g-btn is-filled">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          <span id="action"></span>
+        </button>
+      </form>
+      <p role="status" id="status"></p>
+      <button id="retry" type="button" class="g-btn is-tonal" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
+        <span id="retryLabel"></span>
+      </button>
+      <noscript>Enable JavaScript to sign in. 請啟用 JavaScript 登入。</noscript>
+    </section>
+  </main>
+</body>
+</html>
