@@ -1,156 +1,1951 @@
 {
- "note": "The hand-written list of every feature this project must account for. The website build fails when this list and the feature boards in design/screen-map disagree. States say what THIS WEBSITE does: here, part, article (described only) or todo (not built here yet). They never say whether the app has the feature.",
- "groups": [
-  {"id": "language", "title": "Language and voice", "icon": "translate"},
-  {"id": "look", "title": "Look and layout", "icon": "palette"},
-  {"id": "nav", "title": "Finding your way", "icon": "map"},
-  {"id": "safety", "title": "Safety and locks", "icon": "shieldlock"},
-  {"id": "records", "title": "Records and history", "icon": "history"},
-  {"id": "tools", "title": "Tools and hand-off", "icon": "tools"},
-  {"id": "evidence", "title": "Proof and captures", "icon": "verified"},
-  {"id": "pages", "title": "This website and links", "icon": "globe"},
-  {"id": "status", "title": "Status reporting", "icon": "server"},
-  {"id": "build", "title": "Build and install", "icon": "build"},
-  {"id": "release", "title": "Releases", "icon": "rocket"},
-  {"id": "repo", "title": "Repository records", "icon": "code"},
-  {"id": "other", "title": "Shared rules and other projects", "icon": "stack"}
- ],
- "features": [
-  {"id": "job-experience-document-label", "group": "language", "title": "A label for employment documents", "state": "article", "sum": "A rule about what a job history document is called in apps that handle job applications.", "site": "Nothing in this project handles job applications, so there is nothing to build. Its design board says the same.", "rel": ["language", "personal-vocabulary"]},
-  {"id": "language", "group": "language", "title": "Three language modes", "state": "todo", "sum": "A saved choice between English, playful Hong Kong Cantonese, and both together.", "site": "Not built on this website yet. Every page is in English only.", "rel": ["funny-emoji", "school-mode", "narration"]},
-  {"id": "funny-emoji", "group": "language", "title": "Playful levels and the emoji switch", "state": "todo", "sum": "Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages.", "site": "Not built on this website yet. Messages here have one fixed tone.", "rel": ["language", "narration", "notifications"]},
-  {"id": "personal-vocabulary", "group": "language", "title": "Your own words file", "state": "todo", "sum": "A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones.", "site": "Not built on this website yet.", "rel": ["school-mode", "language", "exports"]},
-  {"id": "vocabulary-drop-apply", "group": "language", "title": "Drop a words file onto the window", "state": "todo", "sum": "Dropping a words file anywhere on the window checks it and applies it at once.", "site": "Not built on this website yet.", "rel": ["personal-vocabulary", "notifications", "motion"]},
-  {"id": "school-mode", "group": "language", "title": "School mode", "state": "todo", "sum": "One switch, which you can rename, that keeps playful extras out of the way while it is on.", "site": "Not built on this website yet.", "rel": ["unlock-ladder", "dim-sum", "personal-vocabulary"]},
-  {"id": "narration", "group": "language", "title": "Spoken narrator", "state": "todo", "sum": "A voice that reads events aloud, off until you turn it on, in English, Cantonese or both.", "site": "Not built on this website yet. The website makes no sound.", "rel": ["language", "funny-emoji", "notifications"]},
-  {"id": "action-sound-effects", "group": "language", "title": "Action sounds", "state": "todo", "sum": "Short sounds for a few meaningful actions, with one switch that turns them all off.", "site": "Not built on this website yet. The website makes no sound.", "rel": ["narration", "notifications", "vocabulary-drop-apply"]},
-  {"id": "scheduled-settings", "group": "language", "title": "Settings on a schedule", "state": "todo", "sum": "Look and language settings that change by themselves at times you choose.", "site": "Not built on this website yet. Theme and motion can already follow this device, which may itself change by time of day.", "rel": ["language", "appearance-editor", "local-history"]},
-  {"id": "display-name", "group": "language", "title": "Renaming the app", "state": "todo", "sum": "You can change the name the app shows you, and put the original back in one step.", "site": "Not built on this website yet.", "rel": ["local-history", "logo-customization", "scheduled-settings"]},
-  {"id": "adhd-modes", "group": "language", "title": "Five focus modes", "state": "todo", "sum": "Five separate switches made for people with ADHD: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.", "site": "Not built on this website yet.", "rel": ["motion", "notifications", "school-mode"]},
-  {"id": "dim-sum", "group": "language", "title": "Dim sum surprise", "state": "todo", "sum": "One start in ten shows a single dim sum dish with its English and Cantonese names and its picture, then goes away by itself.", "site": "Not built on this website yet.", "rel": ["dim-sum-photo-source", "dim-sum-code-names", "school-mode"]},
-  {"id": "dim-sum-photo-source", "group": "language", "title": "Where dim sum pictures come from", "state": "article", "sum": "Dim sum pictures come from one public picture repository and are never made up or copied from anywhere else.", "site": "The website ships no dim sum picture today, so there is nothing to source.", "rel": ["dim-sum", "dim-sum-code-names", "release-dim-sum-photo"]},
-  {"id": "material-design", "group": "look", "title": "Material Design 3", "state": "here", "sum": "Every surface follows Material Design 3: its colour roles, type scale, shapes, elevation, motion and the anatomy of its parts.", "site": "Every page is built from Material Design 3 parts on glass panels, with Material Symbols icons that ship with the website.", "link": "settings.html", "set": "Theme, accent colour, glass strength and text size are on the Settings page. They apply at once.", "wrong": "Without JavaScript the pages keep the dark theme and the green accent, and every page still reads in full.", "privacy": "Your choices for the look are kept in this browser and sent nowhere.", "checked": "A test fails the build when a button has no icon. Captures of every page at 1440, 390 and 320 pixels wide were looked at one by one. Firefox and Safari were not checked.", "rel": ["workflow-navigation", "motion", "appearance-editor"]},
-  {"id": "workflow-navigation", "group": "look", "title": "Navigation and layout", "state": "here", "sum": "The app opens straight into working screens, and a website about it keeps to clear navigation of its own.", "site": "A side rail on wide screens, a bottom bar with a More sheet on phones, and a search button on every page.", "link": "index.html", "wrong": "A link to a page that is not in the build stops the build, so the navigation cannot lead to a missing page. A mistyped address gets a page that offers every destination.", "checked": "Captured at three widths. A build check follows every local link on every page.", "rel": ["tabs", "functional-ui", "material-design"]},
-  {"id": "motion", "group": "look", "title": "Motion and the reduced-motion path", "state": "here", "sum": "Animation follows Material motion, and anyone who asks for less motion gets less.", "site": "Entrance, hover and progress animations run on every page. Settings offers Device, Full, Reduced and Off.", "link": "settings.html", "set": "Motion, on the Settings page. Device follows the reduced-motion setting of this device.", "wrong": "With motion off nothing animates and nothing is hidden: content that would fade in is simply there.", "privacy": "The choice is kept in this browser.", "checked": "A test checks that the style sheet has a reduced path and an off switch.", "rel": ["material-design", "color-picker", "adhd-modes"]},
-  {"id": "live-charts", "group": "look", "title": "Live print charts", "state": "article", "sum": "Charts that update while you watch move smoothly, with a pulsing dot on the newest value.", "site": "The website has no live data, so it has no live chart.", "rel": ["motion", "material-design", "appearance-editor"]},
-  {"id": "clean-mess-reminder", "group": "look", "title": "Clean-up reminder", "state": "todo", "sum": "A friendly reminder to tidy up, shown at most once every three hours.", "site": "Not built on this website yet.", "rel": ["notifications", "action-sound-effects", "motion"]},
-  {"id": "update-coming-soon", "group": "look", "title": "Update coming soon", "state": "article", "sum": "While a newer build is being made, the app says so and shows each stage of that build.", "site": "A website is replaced whole on every push, so it has nothing to announce. The Download page shows the newest checked release.", "link": "download.html", "rel": ["motion", "notifications", "live-charts"]},
-  {"id": "appearance-editor", "group": "look", "title": "Appearance editor for any element", "state": "todo", "sum": "Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset.", "site": "Not built on this website yet. Settings changes the look of the whole website.", "rel": ["color-picker", "element-locks", "context-menus"]},
-  {"id": "color-picker", "group": "look", "title": "Colour picker and translator", "state": "todo", "sum": "A picker with a continuous colour field and number entry, which also translates between colour notations.", "site": "Not built on this website yet. The accent colour is chosen from four swatches.", "rel": ["appearance-editor", "motion", "logo-customization"]},
-  {"id": "logo-customization", "group": "look", "title": "Changing the logo", "state": "todo", "sum": "A few logo choices plus your own picture, kept on your device.", "site": "Not built on this website yet.", "rel": ["app-icon", "appearance-editor", "color-picker"]},
-  {"id": "overlay-panels", "group": "look", "title": "Menus and panels that stay on screen", "state": "here", "sum": "Every menu, list and panel draws its own background, stays inside the window and scrolls when it is too long.", "site": "The search window, the More sheet, the capture viewer and every option list stay inside the screen and scroll inside themselves.", "link": "screens.html", "wrong": "On a short screen a long list scrolls inside itself, and the page behind it does not move.", "checked": "The capture script reports anything that reaches past the screen edge at three widths. Its last run reported only a decorative blur on the Settings preview.", "rel": ["accessibility-sizing", "context-menus", "mobile-site"]},
-  {"id": "collapse-filters", "group": "look", "title": "Collapsible filters and numbers", "state": "todo", "sum": "Search rows, filter rows and summary panels can fold away, and remember that they did.", "site": "Not built on this website yet. Filters are always open.", "rel": ["regex-search", "bulk-actions"]},
-  {"id": "accessibility-sizing", "group": "look", "title": "Accessibility tools and sizing", "state": "part", "sum": "Keyboard reach, visible focus, contrast, reduced motion and text that is never cut off are treated as must-haves.", "site": "Text size, stronger glass for contrast and reduced motion are in Settings, every control works from the keyboard, and each page starts with a skip link. The one-press accessibility menu is not built yet.", "link": "settings.html", "set": "Text size, Glass and Motion, on the Settings page.", "wrong": "Nothing here depends on a mouse. If a label were cut off at a narrow width, the capture script would report it.", "checked": "The capture script looks for cut-off labels and sideways scroll at three widths. No screen reader run has been recorded.", "rel": ["clipping-matrix", "motion", "overlay-panels"]},
-  {"id": "functional-ui", "group": "look", "title": "Nothing fake on screen", "state": "here", "sum": "Anything that looks usable does what its label says, and empty or failed states say so plainly.", "site": "Every button does something, lists say when nothing matches, and the Download page shows no button unless the release passed its checks.", "link": "download.html", "wrong": "Controls that need JavaScript are hidden when it is off, so no dead button is shown.", "checked": "Tests cover the three download states, and the build fails on a broken link.", "rel": ["workflow-navigation", "local-history", "blank-editors"]},
-  {"id": "onboarding-wizard", "group": "nav", "title": "First-run setup", "state": "todo", "sum": "A first-run guide that really sets things up, step by step, and can be skipped or picked up again.", "site": "Not built on this website yet. The website needs no setup to read.", "rel": ["guided-forms", "workflow-navigation"]},
-  {"id": "extension-support", "group": "nav", "title": "Extensions", "state": "article", "sum": "A manager for add-ons that checks what each one asks for and gets your consent first.", "site": "A static website loads no add-ons, so there is nothing to manage here.", "rel": ["onboarding-wizard", "command-palette", "settings-explanations"]},
-  {"id": "tabs", "group": "nav", "title": "Browser-style tabs", "state": "todo", "sum": "Content opens in tabs that can be pinned, reordered, grouped and docked to any edge.", "site": "Not built on this website yet. Pages open one at a time.", "rel": ["workflow-navigation", "regex-search", "element-locks"]},
-  {"id": "regex-search", "group": "nav", "title": "Search with patterns", "state": "here", "sum": "Every search field takes regular expressions and has a builder that writes them for you.", "site": "Every search field on the website has a pattern button. It opens a builder with ready pieces and says when a pattern cannot be read.", "link": "roadmap.html", "set": "Press the pattern button inside a search field to switch between plain words and a pattern.", "wrong": "A pattern that cannot be read is named, with the reason, and nothing matches until it is fixed.", "privacy": "Searching happens in this browser. Nothing you type is sent anywhere.", "checked": "A test checks that search fields carry the pattern builder. Captured with a pattern in use on the Roadmap and Screens pages.", "rel": ["command-palette", "collapse-filters", "rich-controls"]},
-  {"id": "command-palette", "group": "nav", "title": "Search everything with Ctrl+Shift+F", "state": "here", "sum": "One window, opened with Ctrl+Shift+F, that finds every page, article, setting and command.", "site": "Ctrl+Shift+F or the / key opens a search over every page, capture, article, feature, roadmap item and move map stage.", "link": "index.html", "set": "Nothing to set. The shortcut is shown on the search button and on the Settings page.", "wrong": "When nothing matches it says so. Without JavaScript the search button is hidden and the page links still work.", "privacy": "The list it searches ships with the website. Nothing is looked up online.", "checked": "Captured open with a search typed in.", "rel": ["rich-controls", "regex-search", "element-locks"]},
-  {"id": "context-menus", "group": "nav", "title": "Right-click menus", "state": "todo", "sum": "Every element has its own right-click menu, with keyboard and touch ways to open it.", "site": "Not built on this website yet. A right-click opens the menu of this browser.", "rel": ["menu-shortcuts", "appearance-editor", "element-locks"]},
-  {"id": "menu-shortcuts", "group": "nav", "title": "Shortcuts shown in menus", "state": "part", "sum": "Menu items show their keyboard shortcut, taken from the same list that makes the shortcut work.", "site": "The search button and the search window show their keys. There is no menu with a list of shortcuts yet.", "link": "settings.html", "rel": ["context-menus", "command-palette"]},
-  {"id": "rich-controls", "group": "nav", "title": "Real controls, not printouts", "state": "part", "sum": "Where a value is shown, the real control for it is shown too, wired to the same checks.", "site": "Option lists have a filter field with a pattern builder, and settings use segmented buttons that apply at once. Lists do not carry a control in every row yet.", "link": "settings.html", "rel": ["command-palette", "guided-forms", "settings-explanations"]},
-  {"id": "guided-forms", "group": "nav", "title": "Forms that guide you", "state": "todo", "sum": "Forms offer real choices and sensible starting values, and check what you type as you type it.", "site": "Not built on this website yet. The website has no form.", "rel": ["rich-controls", "settings-explanations", "ollama-suite"]},
-  {"id": "info-icon-guidance", "group": "nav", "title": "An info button above every control", "state": "todo", "sum": "Each control has a small info button that opens an explanation and steps for that control.", "site": "Not built on this website yet. Settings rows carry their explanation in plain sight.", "rel": ["guided-forms", "settings-explanations", "rich-controls"]},
-  {"id": "settings-explanations", "group": "nav", "title": "Settings that explain themselves", "state": "here", "sum": "Each setting says what it does, not just its name, and says where its value came from.", "site": "Every row on the Settings page says what the setting does, and the page says the values are kept in this browser.", "link": "settings.html", "set": "The Settings page itself.", "wrong": "Reset asks before it puts every value back, and offers a way to keep them.", "privacy": "Settings are kept in this browser only. Clearing the site data of this browser removes them.", "checked": "Captured in both themes and at 320 pixels wide.", "rel": ["guided-forms", "rich-controls", "scheduled-settings"]},
-  {"id": "settings-quick-add", "group": "nav", "title": "Fix it right where it is mentioned", "state": "todo", "sum": "When a message tells you to set something in Settings, the field and its Save button are right there.", "site": "Not built on this website yet.", "rel": ["settings-explanations", "functional-ui", "rich-controls"]},
-  {"id": "data-folder-choice", "group": "nav", "title": "Choosing where data is kept", "state": "article", "sum": "The app lets you choose its profile folder and its save folder with a real folder picker.", "site": "A website cannot choose folders on your disk. What it keeps is in the storage this browser gives this site.", "rel": ["settings-explanations", "settings-quick-add", "rich-controls"]},
-  {"id": "path-drop-helper", "group": "nav", "title": "Drop a file to fill a path", "state": "todo", "sum": "Beside each path field is a spot where you drop a file or folder to fill in the path.", "site": "Not built on this website yet. It is planned to arrive with the file tools.", "rel": ["data-folder-choice", "onboarding-wizard", "personal-vocabulary"]},
-  {"id": "blank-editors", "group": "nav", "title": "Starting points for an empty editor", "state": "todo", "sum": "An editor that opens empty offers presets made from the real defaults.", "site": "Not built on this website yet. The website has no editor.", "rel": ["functional-ui", "local-history", "appearance-editor"]},
-  {"id": "super-confirmation", "group": "safety", "title": "Two-key confirmation", "state": "part", "sum": "Anything destructive needs two separate keys and names exactly what will be lost.", "site": "Reset on the Settings page asks for a second, separate press and offers a way back. The full version with two keys and a slider is not built yet.", "link": "settings.html", "rel": ["bulk-actions", "support-tickets", "authenticator"]},
-  {"id": "element-locks", "group": "safety", "title": "Locks on any element", "state": "todo", "sum": "Any element can be locked behind a PIN, a password, a one-time code, or a mix of them.", "site": "Not built on this website yet.", "rel": ["support-tickets", "unlock-ladder", "authenticator"]},
-  {"id": "support-tickets", "group": "safety", "title": "Help desk for lockouts", "state": "todo", "sum": "Someone who is locked out can reach a small help desk that shows where the data is kept.", "site": "Not built on this website yet.", "rel": ["element-locks", "super-confirmation", "unlock-ladder"]},
-  {"id": "unlock-ladder", "group": "safety", "title": "Games that shorten a wait", "state": "todo", "sum": "After wrong tries there is a wait. Small games can clear the wait, but never the lock itself.", "site": "Not built on this website yet.", "rel": ["element-locks", "school-mode", "dim-sum"]},
-  {"id": "authenticator", "group": "safety", "title": "Built-in authenticator", "state": "part", "sum": "A place to keep one-time code secrets and read the current six-digit codes.", "site": "The Tools page makes time-based one-time codes from a setup address or a base32 secret, with SHA-1, SHA-256 or SHA-512, 6 to 8 digits and any period. Each code shows large, with a countdown and the next code on request. Reading a QR code from a picture or the camera, keeping accounts after the page closes, and checking the clock against a server are not built.", "link": "tools.html#authenticator", "set": "Paste an otpauth:// address or a base32 secret, or add the public test account, then copy a code with one press.", "wrong": "A secret or address that cannot be read is named with the position of the first wrong character. The page can check its own sums against the published test values from RFC 4226 and RFC 6238.", "privacy": "Secrets stay in the open tab and are forgotten when it closes. The saved list of accounts leaves every secret out.", "checked": "Tests check the codes against every published RFC 4226 and RFC 6238 value for SHA-1, SHA-256 and SHA-512. Captured with the test account.", "rel": ["qr-pairing", "element-locks", "local-history"]},
-  {"id": "qr-pairing", "group": "safety", "title": "QR code for pairing", "state": "todo", "sum": "When pairing an authenticator, the secret is made on your device and drawn as a QR code with no online service.", "site": "Not built on this website yet.", "rel": ["authenticator", "element-locks"]},
-  {"id": "honest-monetization", "group": "safety", "title": "Free, and never nagging", "state": "here", "sum": "Free by default. Accessibility, language and export are never sold, and nothing nags.", "site": "The website has no ads, no payments, no sign-up and no pop-up that asks for anything.", "link": "index.html", "wrong": "There is nothing to buy, so nothing can be locked behind a payment.", "privacy": "No analytics and no cookies. The build fails if a page would load anything from another site.", "checked": "A test scans every built page, style sheet and script for loads from other sites and for network calls.", "rel": ["notifications", "school-mode", "unlock-ladder"]},
-  {"id": "first-account-owner", "group": "safety", "title": "The first account is the owner", "state": "article", "sum": "On a fresh install that has accounts, the first person to register becomes the owner and nobody else can.", "site": "The website has no accounts.", "rel": ["onboarding-wizard", "interactive-setup", "unlock-ladder"]},
-  {"id": "local-history", "group": "records", "title": "Version history on your device", "state": "todo", "sum": "Changes to what you manage are kept as history on your device, so an earlier state can be brought back.", "site": "Not built on this website yet.", "rel": ["display-name", "authenticator", "bulk-actions"]},
-  {"id": "exports", "group": "records", "title": "Export in every format", "state": "todo", "sum": "Every list and record can be saved to a file, in each format that can carry it.", "site": "Not built on this website yet.", "rel": ["external-editor", "bulk-actions", "local-history"]},
-  {"id": "bulk-actions", "group": "records", "title": "Select many, act once", "state": "todo", "sum": "Every list lets you tick several rows, or all that match, and act on them together.", "site": "Not built on this website yet.", "rel": ["super-confirmation", "local-history", "exports"]},
-  {"id": "changelog", "group": "records", "title": "Changelog", "state": "todo", "sum": "A viewer of every released version with its date, its changes and its commit.", "site": "Not built on this website yet. Each page shows the commit it was built from.", "rel": ["dim-sum-code-names", "local-history", "exports"]},
-  {"id": "offline-docs", "group": "records", "title": "Help that works offline", "state": "part", "sum": "The app carries every article inside it, so help opens with no connection.", "site": "Every article is one of the website's own files and loads nothing from elsewhere. The website is not saved for reading with no connection.", "link": "docs.html", "rel": ["feature-articles", "rendered-provider-text", "regex-search"]},
-  {"id": "rendered-provider-text", "group": "records", "title": "Markdown shown as it should look", "state": "part", "sum": "Release notes and other Markdown text are drawn as formatted text by one safe renderer.", "site": "The articles, the roadmap and the move map are Markdown files drawn by the website's own renderer, and raw HTML in them is shown as text. Release notes are not shown here.", "link": "docs.html", "checked": "A test renders Markdown and checks that raw HTML comes out as text.", "rel": ["offline-docs", "changelog", "forge-publishing"]},
-  {"id": "notifications", "group": "records", "title": "Toasts and a notification centre", "state": "part", "sum": "Small messages appear in a corner without blocking you, and a centre keeps the ones you missed.", "site": "Copy buttons and settings confirm with a small message at the bottom of the screen. There is no notification centre yet.", "link": "download.html", "rel": ["bulk-actions", "honest-monetization", "progress-recovery"]},
-  {"id": "dockview-workspace", "group": "records", "title": "Dockable panels", "state": "todo", "sum": "Panels can be moved, split, docked and floated, and the layout is saved.", "site": "Not built on this website yet. Pages have a fixed layout.", "rel": ["tabs", "workflow-navigation", "motion"]},
-  {"id": "rich-text-editor", "group": "records", "title": "Rich text editor", "state": "todo", "sum": "Any field for formatted text uses one bundled rich text editor.", "site": "Not built on this website yet. The website has no text to edit.", "rel": ["local-history", "appearance-editor", "language"]},
-  {"id": "file-converter", "group": "tools", "title": "File converter", "state": "todo", "sum": "A converter that works on your device, tells the file type by looking inside the file, and names what each conversion needs.", "site": "Not built on this website yet.", "rel": ["ollama-suite", "bundled-dependencies", "bulk-actions"]},
-  {"id": "base64-tools", "group": "tools", "title": "Base64 tools", "state": "part", "sum": "Encode and decode text and files as Base64, with the usual variants and the exact position of any error.", "site": "The Tools page encodes and decodes text and files of any size in pieces, with progress, pause and cancel. It knows the standard, URL-safe and MIME forms, padding, lines of 76, strict or lenient reading, UTF-8, UTF-16 and Latin-1, and data: addresses. Each encoding is decoded again and compared by SHA-256. A history with undo and exports as JSON or ZIP are not built.", "link": "tools.html#base64", "set": "Type or drop on the left card, pick the form under Options, and copy or save the result.", "wrong": "Strict reading stops at the first character that does not belong and names its position, line and column. Lenient reading skips it and says how many were skipped.", "privacy": "Everything happens in this browser. Nothing you type or drop is sent anywhere.", "checked": "Tests check the RFC 4648 values, every form in pieces of odd sizes, the error positions, and SHA-256 against a reference. Captured with text and with a decoded picture.", "rel": ["file-converter", "exports", "local-history"]},
-  {"id": "quicktype-studio", "group": "tools", "title": "Type generator and JSON editor", "state": "todo", "sum": "Turns JSON samples into typed code for many languages, with a JSON editor beside it.", "site": "Not built on this website yet.", "rel": ["file-converter", "base64-tools", "regex-search"]},
-  {"id": "virtual-disk-manager", "group": "tools", "title": "Virtual disk manager", "state": "article", "sum": "Creates, attaches, resizes and converts Windows virtual disk files.", "site": "A browser cannot manage disks, so this stays in the app.", "rel": ["base64-tools", "file-converter", "super-confirmation"]},
-  {"id": "remote-quick-pack", "group": "tools", "title": "Packing on a hosted machine", "state": "article", "sum": "Packing a folder can run on a hosted build machine, with the files encrypted on your PC first.", "site": "A static website cannot start jobs on other machines, so this stays in the app.", "rel": ["virtual-disk-manager", "forge-publishing", "super-confirmation"]},
-  {"id": "test-vm-manager", "group": "tools", "title": "Throwaway test machines", "state": "article", "sum": "Creates and manages disposable Windows test machines in one click.", "site": "A browser cannot run virtual machines, so this stays in the app.", "rel": ["virtual-disk-manager", "interactive-setup", "dependency-fetcher"]},
-  {"id": "installer-builder", "group": "tools", "title": "Visual installer builder", "state": "article", "sum": "A studio for designing Windows installers without writing scripts.", "site": "A browser cannot build installers, so this stays in the app.", "rel": ["virtual-disk-manager", "test-vm-manager", "file-converter"]},
-  {"id": "docker-app-builder", "group": "tools", "title": "Web app builder", "state": "todo", "sum": "A drag-and-drop studio that builds web apps which run in Docker.", "site": "Not built on this website yet. It is a large studio of its own.", "rel": ["installer-builder", "dockview-workspace", "rich-text-editor"]},
-  {"id": "minecraft-server-manager", "group": "tools", "title": "Minecraft server manager", "state": "article", "sum": "Creates and runs Minecraft servers on this PC, in Docker or over SSH.", "site": "A browser cannot run servers, so this stays in the app.", "rel": ["guided-forms", "rich-controls", "progress-recovery"]},
-  {"id": "minecraft-whitelist-approval", "group": "tools", "title": "Minecraft whitelist approval", "state": "article", "sum": "Lets server operators approve players for the whitelist.", "site": "Out of scope for this project, as its design board says.", "rel": ["minecraft-server-manager", "guided-forms", "rich-controls"]},
-  {"id": "minecraft-world-generator", "group": "tools", "title": "Minecraft world generator", "state": "article", "sum": "Generates Minecraft worlds with typed settings and a chosen size.", "site": "Out of scope for this project, as its design board says.", "rel": ["minecraft-server-manager", "rich-controls", "guided-forms"]},
-  {"id": "ollama-suite", "group": "tools", "title": "Local model manager", "state": "article", "sum": "Manages AI models that run on your own PC through Ollama.", "site": "The website makes no network calls at all, by its own build rule, so it cannot talk to a model server.", "rel": ["file-converter", "guided-forms", "super-confirmation"]},
-  {"id": "api-running-machine", "group": "tools", "title": "API runner", "state": "article", "sum": "Sends web requests and keeps them in collections, like a request workbench.", "site": "The website makes no network calls at all, by its own build rule, so it cannot send requests.", "rel": ["postman-collections", "regex-search", "command-palette"]},
-  {"id": "external-editor", "group": "tools", "title": "Open in your editor", "state": "article", "sum": "Finds the code editors you have and opens a project or a file in the one you choose.", "site": "A website cannot start programs on your PC.", "rel": ["exports", "bundled-dependencies"]},
-  {"id": "download-handoff", "group": "tools", "title": "Downloads handed to the browser", "state": "here", "sum": "A download starts only after you can see what the file is, where it comes from and how big it is.", "site": "The Download page names the installer, its size and its SHA-256 before you press the button, and this browser fetches the file from GitHub.", "link": "download.html", "set": "Nothing to set. Where the file is saved is up to this browser.", "wrong": "If the newest release fails a check there is no button, and the page says why.", "privacy": "The file comes straight from GitHub. The website does not see the download.", "checked": "Tests cover a checked release, no release, and each kind of broken release.", "rel": ["progress-recovery", "notifications"]},
-  {"id": "forge-publishing", "group": "tools", "title": "Publishing to GitHub from the app", "state": "article", "sum": "The app can publish a repository under an account you choose, with tokens kept in the credential store of the system.", "site": "A static website cannot sign in or publish.", "rel": ["progress-recovery", "rendered-provider-text"]},
-  {"id": "progress-recovery", "group": "tools", "title": "Progress where it started, recovery where it broke", "state": "todo", "sum": "A long job shows its real progress in the window that started it, and a failure offers the fix right there.", "site": "Not built on this website yet. Nothing on the website runs long enough to need it.", "rel": ["download-handoff", "forge-publishing", "notifications"]},
-  {"id": "drawesome-drawing", "group": "tools", "title": "Drawing on pictures", "state": "todo", "sum": "Pens, an eraser and shapes for drawing on captures, pictures or a blank board.", "site": "Not built on this website yet.", "rel": ["exports", "local-history", "menu-shortcuts"]},
-  {"id": "completeness-parity", "group": "evidence", "title": "A full list, checked by the build", "state": "here", "sum": "Each project keeps a hand-written list of every feature, and its build fails when one is missing.", "site": "The Features page is that list. The website build stops if the list misses a feature that has a design board, or names one that has none.", "link": "features.html", "set": "Nothing to set.", "wrong": "A missing or unknown feature stops the build and names it, so the website cannot go out with a gap in the list.", "checked": "A test takes one feature out of the list and expects the build to fail.", "rel": ["front-provenance", "product-evidence", "landing-site"]},
-  {"id": "front-provenance", "group": "evidence", "title": "Version and date on the first screen", "state": "here", "sum": "The first screen shows the running version and when it was updated, with seconds and a named time zone.", "site": "Every page shows the version, the build time in UTC with seconds, and the commit it was built from. Point at the time to read it in your own time zone.", "link": "index.html", "wrong": "If the commit is not known when the website is built, the page says unknown instead of guessing.", "checked": "A test checks all three on every page.", "rel": ["completeness-parity", "changelog"]},
-  {"id": "product-evidence", "group": "evidence", "title": "Real captures, never mockups", "state": "here", "sum": "The README and the website show real captures of every screen that has one, in both themes.", "site": "The Screens page shows every capture in the repository with alt text. A new capture appears by itself on the next build.", "link": "screens.html", "wrong": "A capture file that is not a real picture stops the build.", "checked": "A test checks that every capture file is on the page with alt text.", "rel": ["screen-recording", "public-screenshot-gallery", "clipping-matrix"]},
-  {"id": "screen-recording", "group": "evidence", "title": "A recording of the built app", "state": "article", "sum": "A real recording of the built app at a known commit, shown in the README.", "site": "The website shows no recording.", "rel": ["product-evidence", "tabbed-readme"]},
-  {"id": "design-reference-parity", "group": "evidence", "title": "Built to match the design", "state": "part", "sum": "What is built is compared with its design boards, screen by screen.", "site": "The boards this website was drawn on are in the design folder of the repository. Nothing compares a page with its board automatically.", "rel": ["material-design", "design-folder", "clipping-matrix"]},
-  {"id": "design-folder", "group": "evidence", "title": "Design files in the repository", "state": "here", "sum": "Every design board is committed to the design folder of the repository.", "site": "Each feature article links to the design board of that feature in the repository.", "link": "features.html", "wrong": "A feature with no board stops the build, so every article has a board to link to.", "checked": "The build reads the board files to make each link.", "rel": ["design-reference-parity", "clipping-matrix"]},
-  {"id": "clipping-matrix", "group": "evidence", "title": "Nothing cut off at any size", "state": "part", "sum": "Every screen is checked for cut-off text and overflow across sizes, themes and text scales.", "site": "The capture script measures sideways scroll, cut-off labels and parts past the screen edge at 1440, 390 and 320 pixels wide. It does not cover every mix of text size and theme.", "rel": ["accessibility-sizing", "mobile-site", "design-reference-parity"]},
-  {"id": "public-screenshot-gallery", "group": "evidence", "title": "Public gallery of captures", "state": "here", "sum": "A public page that shows every real capture of the project.", "site": "The Screens page is that gallery: search it, filter by surface, and open any capture large.", "link": "screens.html", "checked": "Captured with the viewer open and with the surface list filtered.", "rel": ["product-evidence", "closeout-prompt"]},
-  {"id": "landing-site", "group": "pages", "title": "This website", "state": "part", "sum": "A public repository gets a website that presents the app and carries each feature in a form that works in the browser.", "site": "The website is live with the screens, the roadmap, the move map, the articles and the download. Most features in this list are not built on it yet.", "link": "index.html", "rel": ["mobile-site", "feature-articles", "installer-download-button"]},
-  {"id": "mobile-site", "group": "pages", "title": "Works on a phone", "state": "here", "sum": "The website works from about 320 pixels wide, with no sideways scroll and controls big enough to touch.", "site": "Every page reflows for a phone, with a bottom bar and a More sheet.", "link": "index.html", "checked": "Captured at 390 and 320 pixels wide. The capture script reports any sideways scroll, and its last run reported none.", "rel": ["landing-site", "clipping-matrix", "overlay-panels"]},
-  {"id": "installer-download-button", "group": "pages", "title": "Download button for a checked installer", "state": "here", "sum": "When a checked installer exists, the website offers it with one clear button.", "site": "The button appears only after the newest release passes every check, and it comes with the file name, the size and the SHA-256.", "link": "download.html", "wrong": "No release, a release that cannot be read, or a failed check: no button, and the page says which it was.", "checked": "A test checks that the button shows for a checked release and for nothing else.", "rel": ["landing-site", "release-workflow", "squirrel-installer"]},
-  {"id": "feature-articles", "group": "pages", "title": "An article for every feature", "state": "part", "sum": "Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked.", "site": "Every feature in this list has its own page that ends with suggested articles. Only features that work here have every part filled in.", "link": "features.html", "rel": ["offline-docs", "feature-docs", "landing-site"]},
-  {"id": "vendored-fonts", "group": "pages", "title": "Fonts that ship with the website", "state": "here", "sum": "Fonts are stored with the project and never loaded from a font service.", "site": "The text fonts and the icons are files of this website. Nothing is loaded from a font service.", "wrong": "If a font file fails to load, the text falls back to a font of this device and stays readable.", "privacy": "No font service sees your visit.", "checked": "A test checks that the fonts ship with the build and that no page loads from another site.", "rel": ["landing-site", "material-design"]},
-  {"id": "shared-link-embed", "group": "pages", "title": "A real picture when a link is shared", "state": "part", "sum": "A shared link shows a large picture of the real product, not a generic card.", "site": "Every page names a real capture of the app as its sharing picture. How chat apps draw it has not been checked.", "rel": ["homepage-link", "app-icon", "landing-site"]},
-  {"id": "homepage-link", "group": "pages", "title": "Website linked from the repository", "state": "here", "sum": "The About box of the repository links to the live website.", "site": "The website field of the repository points at this website.", "checked": "Read from the settings of the repository on 12 December 2026.", "rel": ["shared-link-embed", "landing-site", "tabbed-readme"]},
-  {"id": "vocabulary-unlock-boundary", "group": "pages", "title": "Personal words stay behind sign-in", "state": "part", "sum": "Pages that anyone can open use ordinary wording. Personal wording appears only after signing in.", "site": "Every page here uses ordinary wording. There is no sign-in on the website.", "checked": "A test checks the wording rule in the text of the website.", "rel": ["personal-vocabulary", "status-hub", "agents-md-vocabulary-block"]},
-  {"id": "private-pages-app", "group": "pages", "title": "Website as a desktop app for private repositories", "state": "article", "sum": "A private repository ships its website as a desktop app instead of hosting it.", "site": "This repository is public, so its website is hosted.", "rel": ["landing-site", "homepage-link", "wiki-pages-sync"]},
-  {"id": "pages-pdf-edition", "group": "pages", "title": "PDF edition for phones", "state": "todo", "sum": "The website also comes as a PDF sized for a phone, with every article and working links.", "site": "Not built on this website yet.", "rel": ["private-pages-app", "feature-articles", "mobile-site"]},
-  {"id": "status-hub", "group": "status", "title": "Status Hub", "state": "article", "sum": "A shared place where each project reports its repository, its release channel and the result of its release checks.", "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.", "rel": ["discord-status-bridge", "panic-webhooks", "tidbyt-displays"]},
-  {"id": "discord-status-bridge", "group": "status", "title": "Status in Discord", "state": "article", "sum": "The Status Hub can pass status on to Discord through a bridge.", "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.", "rel": ["status-hub", "panic-webhooks"]},
-  {"id": "panic-webhooks", "group": "status", "title": "Alarm messages", "state": "article", "sum": "Verified alarm conditions are sent out through destinations that are set in the Status Hub.", "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.", "rel": ["status-hub", "discord-status-bridge", "tidbyt-displays"]},
-  {"id": "tidbyt-displays", "group": "status", "title": "Status on a Tidbyt display", "state": "article", "sum": "Status frames for a small pixel display.", "site": "Suspended, as its design board says.", "rel": ["status-hub", "panic-webhooks"]},
-  {"id": "build-entrypoints", "group": "build", "title": "Build scripts", "state": "article", "sum": "The repository builds with build.bat and makes an installer with build-installer.bat.", "site": "The Building article lists the commands and every flag.", "link": "docs/building.html", "rel": ["fresh-build-run-command", "dependency-fetcher", "squirrel-installer"]},
-  {"id": "fresh-build-run-command", "group": "build", "title": "One command to build and run", "state": "here", "sum": "One command on a fresh Windows machine installs what is missing, builds the app and starts it.", "site": "The Download page shows that command with a copy button.", "link": "download.html", "wrong": "If this browser blocks copying, a message says so, and the command is still on the page to select by hand.", "checked": "Captured on the Download page in both themes.", "rel": ["build-entrypoints", "dependency-fetcher"]},
-  {"id": "interactive-setup", "group": "build", "title": "Setup wizard in the terminal", "state": "article", "sum": "One command starts a guided setup in the terminal.", "site": "The Building article is where setup is described.", "link": "docs/building.html", "rel": ["fresh-build-run-command", "dependency-fetcher", "bundled-dependencies"]},
-  {"id": "dependency-fetcher", "group": "build", "title": "Fetching what a build needs", "state": "article", "sum": "One step fetches the tools and libraries that a build needs.", "site": "The Building article is where this is described.", "link": "docs/building.html", "rel": ["build-entrypoints", "fresh-build-run-command", "bundled-dependencies"]},
-  {"id": "bundled-dependencies", "group": "build", "title": "Everything bundled, works offline", "state": "article", "sum": "The app carries every tool it needs, so it works with no connection.", "site": "The website follows the same idea in its own way: its fonts and icons ship with it.", "rel": ["dependency-fetcher", "external-editor", "file-converter"]},
-  {"id": "squirrel-installer", "group": "build", "title": "Windows installer", "state": "article", "sum": "The app is packaged as a Squirrel.Windows installer with its release files.", "site": "The Download page offers the installer when its release passes the checks.", "link": "download.html", "rel": ["auto-updates", "self-signing", "build-entrypoints"]},
-  {"id": "install-on-path", "group": "build", "title": "A command on PATH after installing", "state": "article", "sum": "Installing adds a command to your PATH, and uninstalling removes it.", "site": "The Download page mentions the command.", "link": "download.html", "rel": ["squirrel-installer", "build-entrypoints", "auto-updates"]},
-  {"id": "local-installer-release", "group": "build", "title": "A local build can publish a release", "state": "article", "sum": "A build on your own PC can publish its installer as a GitHub release.", "site": "This is about the app or its repository. The website describes it and builds nothing for it.", "rel": ["build-entrypoints", "squirrel-installer", "release-workflow"]},
-  {"id": "self-signing", "group": "build", "title": "Signing only where it is required", "state": "article", "sum": "Files are self-signed only where a format demands a signature.", "site": "The Download page says plainly that nothing is signed.", "link": "download.html", "rel": ["squirrel-installer", "auto-updates"]},
-  {"id": "auto-updates", "group": "build", "title": "Automatic updates", "state": "article", "sum": "The app updates itself and shows a banner when an update is ready.", "site": "A website is the newest build as soon as the page is loaded again.", "rel": ["squirrel-installer", "notifications", "honest-monetization"]},
-  {"id": "app-icon", "group": "build", "title": "App icon", "state": "article", "sum": "The app has an original logo of its own, packaged as its icon.", "site": "The website draws a small mark of its own as its tab icon.", "rel": ["logo-customization", "shared-link-embed", "squirrel-installer"]},
-  {"id": "release-workflow", "group": "release", "title": "A release on every push", "state": "article", "sum": "Every push builds and publishes a new release.", "site": "The Download page reads the newest release when the website is built.", "link": "download.html", "rel": ["release-timing", "release-line-counts", "release-dim-sum-photo"]},
-  {"id": "release-timing", "group": "release", "title": "Build times in release notes", "state": "article", "sum": "Release notes say how long each part of the build took.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["release-workflow", "encrypted-public-builder"]},
-  {"id": "release-line-counts", "group": "release", "title": "Line counts in releases", "state": "article", "sum": "Release notes carry the number of lines of code.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["human-time-estimate", "release-workflow", "tabbed-readme"]},
-  {"id": "release-dim-sum-photo", "group": "release", "title": "A dim sum photo in each release", "state": "article", "sum": "Each release shows one dim sum photo.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["dim-sum-code-names", "dim-sum-photo-source", "release-workflow"]},
-  {"id": "dim-sum-code-names", "group": "release", "title": "Dim sum code names", "state": "article", "sum": "Each version carries the name of a dim sum dish.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["dim-sum", "dim-sum-photo-source", "changelog"]},
-  {"id": "ci-bootstrap", "group": "release", "title": "Build machines that set themselves up", "state": "article", "sum": "The build machines install what they need first and publish only checked outputs.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["release-workflow", "runner-selection", "build-entrypoints"]},
-  {"id": "runner-selection", "group": "release", "title": "Choosing a build machine", "state": "article", "sum": "The build picks a machine that is available at that moment.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["ci-bootstrap", "encrypted-public-builder"]},
-  {"id": "encrypted-public-builder", "group": "release", "title": "Encrypted builds on public machines", "state": "article", "sum": "A build can run on public machines with its inputs encrypted.", "site": "This is about how releases are made. The website builds nothing for it.", "rel": ["release-workflow", "runner-selection", "release-timing"]},
-  {"id": "tabbed-readme", "group": "repo", "title": "A README with tabs", "state": "article", "sum": "The README is split into short tabs instead of one long scroll.", "site": "On the website, the navigation does that job.", "rel": ["product-evidence", "human-time-estimate", "homepage-link"]},
-  {"id": "human-time-estimate", "group": "repo", "title": "How long a person would have taken", "state": "article", "sum": "The records carry an estimate of how long the work would take a person.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["release-line-counts", "tabbed-readme"]},
-  {"id": "sanitized-instruction-copy", "group": "repo", "title": "A clean copy of the instructions", "state": "article", "sum": "The repository keeps a copy of its working instructions that is safe to publish.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["agents-md-vocabulary-block", "tabbed-readme"]},
-  {"id": "agents-md-vocabulary-block", "group": "repo", "title": "Wording rules in AGENTS.md", "state": "article", "sum": "AGENTS.md carries the rules for which words may appear in public files.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["sanitized-instruction-copy", "vocabulary-hash-lock", "vocabulary-unlock-boundary"]},
-  {"id": "vocabulary-hash-lock", "group": "repo", "title": "A lock on the wording rules", "state": "article", "sum": "Builds and pushes check that the wording rules have not been changed quietly.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["agents-md-vocabulary-block", "build-entrypoints"]},
-  {"id": "roadmap-checklist", "group": "repo", "title": "The roadmap is a real checklist", "state": "here", "sum": "ROADMAP.md is a checklist that is ticked only when an item is built and checked.", "site": "The Roadmap page reads ROADMAP.md when the website is built, counts the ticks, and lets you search and filter the items.", "link": "roadmap.html", "wrong": "A roadmap with no items stops the build.", "checked": "A test checks that the page shows the numbers that are in the file.", "rel": ["handoff-record", "feature-docs"]},
-  {"id": "feature-docs", "group": "repo", "title": "One Markdown file per feature", "state": "part", "sum": "Each feature of the app has its own Markdown article in the repository.", "site": "The articles of the repository are drawn on the Docs page. The repository does not hold one file for each feature in this list.", "link": "docs.html", "rel": ["feature-articles", "postman-collections", "roadmap-checklist"]},
-  {"id": "postman-collections", "group": "repo", "title": "Request collections", "state": "article", "sum": "Projects with a web API keep request collections for it.", "site": "The app has no HTTP API of its own, as the Docs page says.", "link": "docs.html", "rel": ["feature-docs"]},
-  {"id": "wiki-pages-sync", "group": "repo", "title": "Wiki and website kept current", "state": "part", "sum": "The wiki and the website are rebuilt from the repository, so they never fall behind it.", "site": "The website is rebuilt from the files of the repository on every push. The wiki is not covered here.", "rel": ["feature-articles", "landing-site", "homepage-link"]},
-  {"id": "handoff-record", "group": "repo", "title": "Hand-off record", "state": "article", "sum": "HANDOFF.md says where the work stands, for whoever picks it up next.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["closeout-prompt", "roadmap-checklist", "discussion-records"]},
-  {"id": "closeout-prompt", "group": "repo", "title": "Closeout prompt", "state": "article", "sum": "CLOSEOUT_PROMPT.md holds a ready prompt for carrying the work on.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["handoff-record", "public-screenshot-gallery"]},
-  {"id": "discussion-records", "group": "repo", "title": "Discussions as a running record", "state": "article", "sum": "GitHub Discussions keep a running record of the work.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["handoff-record", "project-board", "release-workflow"]},
-  {"id": "project-board", "group": "repo", "title": "Project board", "state": "article", "sum": "A project board linked to the repository tracks the work.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["discussion-records", "handoff-record"]},
-  {"id": "operational-skill", "group": "repo", "title": "Repository operations card", "state": "article", "sum": "A short card that says how to work in this repository.", "site": "This is a record kept in the repository. The website builds nothing for it.", "rel": ["build-entrypoints", "completeness-parity"]},
-  {"id": "readme-prompt-banner", "group": "other", "title": "README prompt banner", "state": "article", "sum": "A rule for the README of the shared rule book.", "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.", "rel": ["single-file-editions"]},
-  {"id": "single-file-editions", "group": "other", "title": "Single-file editions", "state": "article", "sum": "The shared rules also come as single files.", "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.", "rel": ["readme-prompt-banner", "project-profile"]},
-  {"id": "project-profile", "group": "other", "title": "Project memory folders", "state": "article", "sum": "A rule about where the notes of a project are kept.", "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.", "rel": ["single-file-editions"]},
-  {"id": "roblox-model-catalogue", "group": "other", "title": "Roblox model catalogue", "state": "article", "sum": "A shared catalogue of models for Roblox games.", "site": "This belongs to game projects, not to this one. It is listed so that the list is complete.", "rel": ["roblox-visual-realism"]},
-  {"id": "roblox-visual-realism", "group": "other", "title": "Roblox visual realism", "state": "article", "sum": "Rules for realistic visuals in Roblox games.", "site": "This belongs to game projects, not to this one. It is listed so that the list is complete.", "rel": ["roblox-model-catalogue"]}
- ]
+  "note": "The hand-written list of every feature this project must account for. The website build fails when this list and the feature boards in design/screen-map disagree. States say what THIS WEBSITE does: here, part, article (described only) or todo (not built here yet). They never say whether the app has the feature.",
+  "groups": [
+    {
+      "id": "language",
+      "title": "Language and voice",
+      "icon": "translate"
+    },
+    {
+      "id": "look",
+      "title": "Look and layout",
+      "icon": "palette"
+    },
+    {
+      "id": "nav",
+      "title": "Finding your way",
+      "icon": "map"
+    },
+    {
+      "id": "safety",
+      "title": "Safety and locks",
+      "icon": "shieldlock"
+    },
+    {
+      "id": "records",
+      "title": "Records and history",
+      "icon": "history"
+    },
+    {
+      "id": "tools",
+      "title": "Tools and hand-off",
+      "icon": "tools"
+    },
+    {
+      "id": "evidence",
+      "title": "Proof and captures",
+      "icon": "verified"
+    },
+    {
+      "id": "pages",
+      "title": "This website and links",
+      "icon": "globe"
+    },
+    {
+      "id": "status",
+      "title": "Status reporting",
+      "icon": "server"
+    },
+    {
+      "id": "build",
+      "title": "Build and install",
+      "icon": "build"
+    },
+    {
+      "id": "release",
+      "title": "Releases",
+      "icon": "rocket"
+    },
+    {
+      "id": "repo",
+      "title": "Repository records",
+      "icon": "code"
+    },
+    {
+      "id": "other",
+      "title": "Shared rules and other projects",
+      "icon": "stack"
+    }
+  ],
+  "features": [
+    {
+      "id": "job-experience-document-label",
+      "group": "language",
+      "title": "A label for employment documents",
+      "state": "article",
+      "sum": "A rule about what a job history document is called in apps that handle job applications.",
+      "site": "Nothing in this project handles job applications, so there is nothing to build. Its design board says the same.",
+      "rel": [
+        "language",
+        "personal-vocabulary"
+      ]
+    },
+    {
+      "id": "language",
+      "group": "language",
+      "title": "Three language modes",
+      "state": "todo",
+      "sum": "A saved choice between English, playful Hong Kong Cantonese, and both together.",
+      "site": "Not built on this website yet. Every page is in English only.",
+      "rel": [
+        "funny-emoji",
+        "school-mode",
+        "narration"
+      ]
+    },
+    {
+      "id": "funny-emoji",
+      "group": "language",
+      "title": "Playful levels and the emoji switch",
+      "state": "todo",
+      "sum": "Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages.",
+      "site": "Not built on this website yet. Messages here have one fixed tone.",
+      "rel": [
+        "language",
+        "narration",
+        "notifications"
+      ]
+    },
+    {
+      "id": "personal-vocabulary",
+      "group": "language",
+      "title": "Your own words file",
+      "state": "todo",
+      "sum": "A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "school-mode",
+        "language",
+        "exports"
+      ]
+    },
+    {
+      "id": "vocabulary-drop-apply",
+      "group": "language",
+      "title": "Drop a words file onto the window",
+      "state": "todo",
+      "sum": "Dropping a words file anywhere on the window checks it and applies it at once.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "personal-vocabulary",
+        "notifications",
+        "motion"
+      ]
+    },
+    {
+      "id": "school-mode",
+      "group": "language",
+      "title": "School mode",
+      "state": "todo",
+      "sum": "One switch, which you can rename, that keeps playful extras out of the way while it is on.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "unlock-ladder",
+        "dim-sum",
+        "personal-vocabulary"
+      ]
+    },
+    {
+      "id": "narration",
+      "group": "language",
+      "title": "Spoken narrator",
+      "state": "todo",
+      "sum": "A voice that reads events aloud, off until you turn it on, in English, Cantonese or both.",
+      "site": "Not built on this website yet. The website makes no sound.",
+      "rel": [
+        "language",
+        "funny-emoji",
+        "notifications"
+      ]
+    },
+    {
+      "id": "action-sound-effects",
+      "group": "language",
+      "title": "Action sounds",
+      "state": "todo",
+      "sum": "Short sounds for a few meaningful actions, with one switch that turns them all off.",
+      "site": "Not built on this website yet. The website makes no sound.",
+      "rel": [
+        "narration",
+        "notifications",
+        "vocabulary-drop-apply"
+      ]
+    },
+    {
+      "id": "scheduled-settings",
+      "group": "language",
+      "title": "Settings on a schedule",
+      "state": "todo",
+      "sum": "Look and language settings that change by themselves at times you choose.",
+      "site": "Not built on this website yet. Theme and motion can already follow this device, which may itself change by time of day.",
+      "rel": [
+        "language",
+        "appearance-editor",
+        "local-history"
+      ]
+    },
+    {
+      "id": "display-name",
+      "group": "language",
+      "title": "Renaming the app",
+      "state": "todo",
+      "sum": "You can change the name the app shows you, and put the original back in one step.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "local-history",
+        "logo-customization",
+        "scheduled-settings"
+      ]
+    },
+    {
+      "id": "adhd-modes",
+      "group": "language",
+      "title": "Five focus modes",
+      "state": "todo",
+      "sum": "Five separate switches made for people with ADHD: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "motion",
+        "notifications",
+        "school-mode"
+      ]
+    },
+    {
+      "id": "dim-sum",
+      "group": "language",
+      "title": "Dim sum surprise",
+      "state": "todo",
+      "sum": "One start in ten shows a single dim sum dish with its English and Cantonese names and its picture, then goes away by itself.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "dim-sum-photo-source",
+        "dim-sum-code-names",
+        "school-mode"
+      ]
+    },
+    {
+      "id": "dim-sum-photo-source",
+      "group": "language",
+      "title": "Where dim sum pictures come from",
+      "state": "article",
+      "sum": "Dim sum pictures come from one public picture repository and are never made up or copied from anywhere else.",
+      "site": "The website ships no dim sum picture today, so there is nothing to source.",
+      "rel": [
+        "dim-sum",
+        "dim-sum-code-names",
+        "release-dim-sum-photo"
+      ]
+    },
+    {
+      "id": "material-design",
+      "group": "look",
+      "title": "Material Design 3",
+      "state": "here",
+      "sum": "Every surface follows Material Design 3: its colour roles, type scale, shapes, elevation, motion and the anatomy of its parts.",
+      "site": "Every page is built from Material Design 3 parts on glass panels, with Material Symbols icons that ship with the website.",
+      "link": "settings.html",
+      "set": "Theme, accent colour, glass strength and text size are on the Settings page. They apply at once.",
+      "wrong": "Without JavaScript the pages keep the dark theme and the green accent, and every page still reads in full.",
+      "privacy": "Your choices for the look are kept in this browser and sent nowhere.",
+      "checked": "A test fails the build when a button has no icon. Captures of every page at 1440, 390 and 320 pixels wide were looked at one by one. Firefox and Safari were not checked.",
+      "rel": [
+        "workflow-navigation",
+        "motion",
+        "appearance-editor"
+      ]
+    },
+    {
+      "id": "workflow-navigation",
+      "group": "look",
+      "title": "Navigation and layout",
+      "state": "here",
+      "sum": "The app opens straight into working screens, and a website about it keeps to clear navigation of its own.",
+      "site": "A side rail on wide screens, a bottom bar with a More sheet on phones, and a search button on every page.",
+      "link": "index.html",
+      "wrong": "A link to a page that is not in the build stops the build, so the navigation cannot lead to a missing page. A mistyped address gets a page that offers every destination.",
+      "checked": "Captured at three widths. A build check follows every local link on every page.",
+      "rel": [
+        "tabs",
+        "functional-ui",
+        "material-design"
+      ]
+    },
+    {
+      "id": "motion",
+      "group": "look",
+      "title": "Motion and the reduced-motion path",
+      "state": "here",
+      "sum": "Animation follows Material motion, and anyone who asks for less motion gets less.",
+      "site": "Entrance, hover and progress animations run on every page. Settings offers Device, Full, Reduced and Off.",
+      "link": "settings.html",
+      "set": "Motion, on the Settings page. Device follows the reduced-motion setting of this device.",
+      "wrong": "With motion off nothing animates and nothing is hidden: content that would fade in is simply there.",
+      "privacy": "The choice is kept in this browser.",
+      "checked": "A test checks that the style sheet has a reduced path and an off switch.",
+      "rel": [
+        "material-design",
+        "color-picker",
+        "adhd-modes"
+      ]
+    },
+    {
+      "id": "live-charts",
+      "group": "look",
+      "title": "Live print charts",
+      "state": "article",
+      "sum": "Charts that update while you watch move smoothly, with a pulsing dot on the newest value.",
+      "site": "The website has no live data, so it has no live chart.",
+      "rel": [
+        "motion",
+        "material-design",
+        "appearance-editor"
+      ]
+    },
+    {
+      "id": "clean-mess-reminder",
+      "group": "look",
+      "title": "Clean-up reminder",
+      "state": "todo",
+      "sum": "A friendly reminder to tidy up, shown at most once every three hours.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "notifications",
+        "action-sound-effects",
+        "motion"
+      ]
+    },
+    {
+      "id": "update-coming-soon",
+      "group": "look",
+      "title": "Update coming soon",
+      "state": "article",
+      "sum": "While a newer build is being made, the app says so and shows each stage of that build.",
+      "site": "A website is replaced whole on every push, so it has nothing to announce. The Download page shows the newest checked release.",
+      "link": "download.html",
+      "rel": [
+        "motion",
+        "notifications",
+        "live-charts"
+      ]
+    },
+    {
+      "id": "appearance-editor",
+      "group": "look",
+      "title": "Appearance editor for any element",
+      "state": "todo",
+      "sum": "Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset.",
+      "site": "Not built on this website yet. Settings changes the look of the whole website.",
+      "rel": [
+        "color-picker",
+        "element-locks",
+        "context-menus"
+      ]
+    },
+    {
+      "id": "color-picker",
+      "group": "look",
+      "title": "Colour picker and translator",
+      "state": "todo",
+      "sum": "A picker with a continuous colour field and number entry, which also translates between colour notations.",
+      "site": "Not built on this website yet. The accent colour is chosen from four swatches.",
+      "rel": [
+        "appearance-editor",
+        "motion",
+        "logo-customization"
+      ]
+    },
+    {
+      "id": "logo-customization",
+      "group": "look",
+      "title": "Changing the logo",
+      "state": "todo",
+      "sum": "A few logo choices plus your own picture, kept on your device.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "app-icon",
+        "appearance-editor",
+        "color-picker"
+      ]
+    },
+    {
+      "id": "overlay-panels",
+      "group": "look",
+      "title": "Menus and panels that stay on screen",
+      "state": "here",
+      "sum": "Every menu, list and panel draws its own background, stays inside the window and scrolls when it is too long.",
+      "site": "The search window, the More sheet, the capture viewer and every option list stay inside the screen and scroll inside themselves.",
+      "link": "screens.html",
+      "wrong": "On a short screen a long list scrolls inside itself, and the page behind it does not move.",
+      "checked": "The capture script reports anything that reaches past the screen edge at three widths. Its last run reported only a decorative blur on the Settings preview.",
+      "rel": [
+        "accessibility-sizing",
+        "context-menus",
+        "mobile-site"
+      ]
+    },
+    {
+      "id": "collapse-filters",
+      "group": "look",
+      "title": "Collapsible filters and numbers",
+      "state": "todo",
+      "sum": "Search rows, filter rows and summary panels can fold away, and remember that they did.",
+      "site": "Not built on this website yet. Filters are always open.",
+      "rel": [
+        "regex-search",
+        "bulk-actions"
+      ]
+    },
+    {
+      "id": "accessibility-sizing",
+      "group": "look",
+      "title": "Accessibility tools and sizing",
+      "state": "part",
+      "sum": "Keyboard reach, visible focus, contrast, reduced motion and text that is never cut off are treated as must-haves.",
+      "site": "Text size, stronger glass for contrast and reduced motion are in Settings, every control works from the keyboard, and each page starts with a skip link. The one-press accessibility menu is not built yet.",
+      "link": "settings.html",
+      "set": "Text size, Glass and Motion, on the Settings page.",
+      "wrong": "Nothing here depends on a mouse. If a label were cut off at a narrow width, the capture script would report it.",
+      "checked": "The capture script looks for cut-off labels and sideways scroll at three widths. No screen reader run has been recorded.",
+      "rel": [
+        "clipping-matrix",
+        "motion",
+        "overlay-panels"
+      ]
+    },
+    {
+      "id": "functional-ui",
+      "group": "look",
+      "title": "Nothing fake on screen",
+      "state": "here",
+      "sum": "Anything that looks usable does what its label says, and empty or failed states say so plainly.",
+      "site": "Every button does something, lists say when nothing matches, and the Download page shows no button unless the release passed its checks.",
+      "link": "download.html",
+      "wrong": "Controls that need JavaScript are hidden when it is off, so no dead button is shown.",
+      "checked": "Tests cover the three download states, and the build fails on a broken link.",
+      "rel": [
+        "workflow-navigation",
+        "local-history",
+        "blank-editors"
+      ]
+    },
+    {
+      "id": "onboarding-wizard",
+      "group": "nav",
+      "title": "First-run setup",
+      "state": "todo",
+      "sum": "A first-run guide that really sets things up, step by step, and can be skipped or picked up again.",
+      "site": "Not built on this website yet. The website needs no setup to read.",
+      "rel": [
+        "guided-forms",
+        "workflow-navigation"
+      ]
+    },
+    {
+      "id": "extension-support",
+      "group": "nav",
+      "title": "Extensions",
+      "state": "article",
+      "sum": "A manager for add-ons that checks what each one asks for and gets your consent first.",
+      "site": "A static website loads no add-ons, so there is nothing to manage here.",
+      "rel": [
+        "onboarding-wizard",
+        "command-palette",
+        "settings-explanations"
+      ]
+    },
+    {
+      "id": "tabs",
+      "group": "nav",
+      "title": "Browser-style tabs",
+      "state": "todo",
+      "sum": "Content opens in tabs that can be pinned, reordered, grouped and docked to any edge.",
+      "site": "Not built on this website yet. Pages open one at a time.",
+      "rel": [
+        "workflow-navigation",
+        "regex-search",
+        "element-locks"
+      ]
+    },
+    {
+      "id": "regex-search",
+      "group": "nav",
+      "title": "Search with patterns",
+      "state": "here",
+      "sum": "Every search field takes regular expressions and has a builder that writes them for you.",
+      "site": "Every search field on the website has a pattern button. It opens a builder with ready pieces and says when a pattern cannot be read.",
+      "link": "roadmap.html",
+      "set": "Press the pattern button inside a search field to switch between plain words and a pattern.",
+      "wrong": "A pattern that cannot be read is named, with the reason, and nothing matches until it is fixed.",
+      "privacy": "Searching happens in this browser. Nothing you type is sent anywhere.",
+      "checked": "A test checks that search fields carry the pattern builder. Captured with a pattern in use on the Roadmap and Screens pages.",
+      "rel": [
+        "command-palette",
+        "collapse-filters",
+        "rich-controls"
+      ]
+    },
+    {
+      "id": "command-palette",
+      "group": "nav",
+      "title": "Search everything with Ctrl+Shift+F",
+      "state": "here",
+      "sum": "One window, opened with Ctrl+Shift+F, that finds every page, article, setting and command.",
+      "site": "Ctrl+Shift+F or the / key opens a search over every page, capture, article, feature, roadmap item and move map stage.",
+      "link": "index.html",
+      "set": "Nothing to set. The shortcut is shown on the search button and on the Settings page.",
+      "wrong": "When nothing matches it says so. Without JavaScript the search button is hidden and the page links still work.",
+      "privacy": "The list it searches ships with the website. Nothing is looked up online.",
+      "checked": "Captured open with a search typed in.",
+      "rel": [
+        "rich-controls",
+        "regex-search",
+        "element-locks"
+      ]
+    },
+    {
+      "id": "context-menus",
+      "group": "nav",
+      "title": "Right-click menus",
+      "state": "todo",
+      "sum": "Every element has its own right-click menu, with keyboard and touch ways to open it.",
+      "site": "Not built on this website yet. A right-click opens the menu of this browser.",
+      "rel": [
+        "menu-shortcuts",
+        "appearance-editor",
+        "element-locks"
+      ]
+    },
+    {
+      "id": "menu-shortcuts",
+      "group": "nav",
+      "title": "Shortcuts shown in menus",
+      "state": "part",
+      "sum": "Menu items show their keyboard shortcut, taken from the same list that makes the shortcut work.",
+      "site": "The search button and the search window show their keys. There is no menu with a list of shortcuts yet.",
+      "link": "settings.html",
+      "rel": [
+        "context-menus",
+        "command-palette"
+      ]
+    },
+    {
+      "id": "rich-controls",
+      "group": "nav",
+      "title": "Real controls, not printouts",
+      "state": "part",
+      "sum": "Where a value is shown, the real control for it is shown too, wired to the same checks.",
+      "site": "Option lists have a filter field with a pattern builder, and settings use segmented buttons that apply at once. Lists do not carry a control in every row yet.",
+      "link": "settings.html",
+      "rel": [
+        "command-palette",
+        "guided-forms",
+        "settings-explanations"
+      ]
+    },
+    {
+      "id": "guided-forms",
+      "group": "nav",
+      "title": "Forms that guide you",
+      "state": "todo",
+      "sum": "Forms offer real choices and sensible starting values, and check what you type as you type it.",
+      "site": "Not built on this website yet. The website has no form.",
+      "rel": [
+        "rich-controls",
+        "settings-explanations",
+        "ollama-suite"
+      ]
+    },
+    {
+      "id": "info-icon-guidance",
+      "group": "nav",
+      "title": "An info button above every control",
+      "state": "todo",
+      "sum": "Each control has a small info button that opens an explanation and steps for that control.",
+      "site": "Not built on this website yet. Settings rows carry their explanation in plain sight.",
+      "rel": [
+        "guided-forms",
+        "settings-explanations",
+        "rich-controls"
+      ]
+    },
+    {
+      "id": "settings-explanations",
+      "group": "nav",
+      "title": "Settings that explain themselves",
+      "state": "here",
+      "sum": "Each setting says what it does, not just its name, and says where its value came from.",
+      "site": "Every row on the Settings page says what the setting does, and the page says the values are kept in this browser.",
+      "link": "settings.html",
+      "set": "The Settings page itself.",
+      "wrong": "Reset asks before it puts every value back, and offers a way to keep them.",
+      "privacy": "Settings are kept in this browser only. Clearing the site data of this browser removes them.",
+      "checked": "Captured in both themes and at 320 pixels wide.",
+      "rel": [
+        "guided-forms",
+        "rich-controls",
+        "scheduled-settings"
+      ]
+    },
+    {
+      "id": "settings-quick-add",
+      "group": "nav",
+      "title": "Fix it right where it is mentioned",
+      "state": "todo",
+      "sum": "When a message tells you to set something in Settings, the field and its Save button are right there.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "settings-explanations",
+        "functional-ui",
+        "rich-controls"
+      ]
+    },
+    {
+      "id": "data-folder-choice",
+      "group": "nav",
+      "title": "Choosing where data is kept",
+      "state": "article",
+      "sum": "The app lets you choose its profile folder and its save folder with a real folder picker.",
+      "site": "A website cannot choose folders on your disk. What it keeps is in the storage this browser gives this site.",
+      "rel": [
+        "settings-explanations",
+        "settings-quick-add",
+        "rich-controls"
+      ]
+    },
+    {
+      "id": "path-drop-helper",
+      "group": "nav",
+      "title": "Drop a file to fill a path",
+      "state": "todo",
+      "sum": "Beside each path field is a spot where you drop a file or folder to fill in the path.",
+      "site": "Not built on this website yet. It is planned to arrive with the file tools.",
+      "rel": [
+        "data-folder-choice",
+        "onboarding-wizard",
+        "personal-vocabulary"
+      ]
+    },
+    {
+      "id": "blank-editors",
+      "group": "nav",
+      "title": "Starting points for an empty editor",
+      "state": "todo",
+      "sum": "An editor that opens empty offers presets made from the real defaults.",
+      "site": "Not built on this website yet. The website has no editor.",
+      "rel": [
+        "functional-ui",
+        "local-history",
+        "appearance-editor"
+      ]
+    },
+    {
+      "id": "super-confirmation",
+      "group": "safety",
+      "title": "Two-key confirmation",
+      "state": "here",
+      "sum": "Anything destructive needs two separate keys and names exactly what will be lost.",
+      "site": "Reset on the Settings page opens a two-key lock: turn key 1 and key 2, then slide all the way to the end. Nothing is typed. Sparks, stripes and a shake grow the further the slider goes; stopping short slides it back.",
+      "link": "settings.html",
+      "rel": [
+        "bulk-actions",
+        "support-tickets",
+        "authenticator"
+      ],
+      "set": "Open Settings and press Reset every setting. Keep them closes the lock without changing anything.",
+      "wrong": "With reduced motion the keys, the armed state and the slide all still work, without the movement. Escape closes the lock.",
+      "privacy": "Resetting only clears the look settings kept in this browser.",
+      "checked": "Turned both keys, slid to the end and saw every setting go back to its default in a built page; a short slide springs back. A test checks the lock has two keys and no text box. Firefox and Safari were not checked."
+    },
+    {
+      "id": "element-locks",
+      "group": "safety",
+      "title": "Locks on any element",
+      "state": "todo",
+      "sum": "Any element can be locked behind a PIN, a password, a one-time code, or a mix of them.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "support-tickets",
+        "unlock-ladder",
+        "authenticator"
+      ]
+    },
+    {
+      "id": "support-tickets",
+      "group": "safety",
+      "title": "Help desk for lockouts",
+      "state": "todo",
+      "sum": "Someone who is locked out can reach a small help desk that shows where the data is kept.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "element-locks",
+        "super-confirmation",
+        "unlock-ladder"
+      ]
+    },
+    {
+      "id": "unlock-ladder",
+      "group": "safety",
+      "title": "Games that shorten a wait",
+      "state": "todo",
+      "sum": "After wrong tries there is a wait. Small games can clear the wait, but never the lock itself.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "element-locks",
+        "school-mode",
+        "dim-sum"
+      ]
+    },
+    {
+      "id": "authenticator",
+      "group": "safety",
+      "title": "Built-in authenticator",
+      "state": "part",
+      "sum": "A place to keep one-time code secrets and read the current six-digit codes.",
+      "site": "The Tools page makes time-based one-time codes from a setup address or a base32 secret, with SHA-1, SHA-256 or SHA-512, 6 to 8 digits and any period. Each code shows large, with a countdown and the next code on request. Reading a QR code from a picture or the camera, keeping accounts after the page closes, and checking the clock against a server are not built.",
+      "link": "tools.html#authenticator",
+      "set": "Paste an otpauth:// address or a base32 secret, or add the public test account, then copy a code with one press.",
+      "wrong": "A secret or address that cannot be read is named with the position of the first wrong character. The page can check its own sums against the published test values from RFC 4226 and RFC 6238.",
+      "privacy": "Secrets stay in the open tab and are forgotten when it closes. The saved list of accounts leaves every secret out.",
+      "checked": "Tests check the codes against every published RFC 4226 and RFC 6238 value for SHA-1, SHA-256 and SHA-512. Captured with the test account.",
+      "rel": [
+        "qr-pairing",
+        "element-locks",
+        "local-history"
+      ]
+    },
+    {
+      "id": "qr-pairing",
+      "group": "safety",
+      "title": "QR code for pairing",
+      "state": "todo",
+      "sum": "When pairing an authenticator, the secret is made on your device and drawn as a QR code with no online service.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "authenticator",
+        "element-locks"
+      ]
+    },
+    {
+      "id": "honest-monetization",
+      "group": "safety",
+      "title": "Free, and never nagging",
+      "state": "here",
+      "sum": "Free by default. Accessibility, language and export are never sold, and nothing nags.",
+      "site": "The website has no ads, no payments, no sign-up and no pop-up that asks for anything.",
+      "link": "index.html",
+      "wrong": "There is nothing to buy, so nothing can be locked behind a payment.",
+      "privacy": "No analytics and no cookies. The build fails if a page would load anything from another site.",
+      "checked": "A test scans every built page, style sheet and script for loads from other sites and for network calls.",
+      "rel": [
+        "notifications",
+        "school-mode",
+        "unlock-ladder"
+      ]
+    },
+    {
+      "id": "first-account-owner",
+      "group": "safety",
+      "title": "The first account is the owner",
+      "state": "article",
+      "sum": "On a fresh install that has accounts, the first person to register becomes the owner and nobody else can.",
+      "site": "The website has no accounts.",
+      "rel": [
+        "onboarding-wizard",
+        "interactive-setup",
+        "unlock-ladder"
+      ]
+    },
+    {
+      "id": "local-history",
+      "group": "records",
+      "title": "Version history on your device",
+      "state": "todo",
+      "sum": "Changes to what you manage are kept as history on your device, so an earlier state can be brought back.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "display-name",
+        "authenticator",
+        "bulk-actions"
+      ]
+    },
+    {
+      "id": "exports",
+      "group": "records",
+      "title": "Export in every format",
+      "state": "todo",
+      "sum": "Every list and record can be saved to a file, in each format that can carry it.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "external-editor",
+        "bulk-actions",
+        "local-history"
+      ]
+    },
+    {
+      "id": "bulk-actions",
+      "group": "records",
+      "title": "Select many, act once",
+      "state": "todo",
+      "sum": "Every list lets you tick several rows, or all that match, and act on them together.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "super-confirmation",
+        "local-history",
+        "exports"
+      ]
+    },
+    {
+      "id": "changelog",
+      "group": "records",
+      "title": "Changelog",
+      "state": "here",
+      "sum": "A viewer of every released version with its date, its changes and its commit.",
+      "site": "The Changes page lists every release read when the website was built: its code name, date, build time, the commit it was built from and every commit it brought. The Download page shows what changed in the newest release.",
+      "rel": [
+        "dim-sum-code-names",
+        "local-history",
+        "exports"
+      ],
+      "link": "changes.html",
+      "set": "Search the releases and their changes with the search box and its regex builder, or show only releases whose changes are listed.",
+      "wrong": "When a release's commits were not in the list that was read, the page says so and links the release on GitHub instead of showing a short list.",
+      "privacy": "The list is read from GitHub when the website is built. Opening the page calls nothing.",
+      "checked": "A test builds the page from a known list of releases and commits and checks every change, the commit links and the note for a release without its commits. The built page was opened and searched."
+    },
+    {
+      "id": "offline-docs",
+      "group": "records",
+      "title": "Help that works offline",
+      "state": "part",
+      "sum": "The app carries every article inside it, so help opens with no connection.",
+      "site": "Every article is one of the website's own files and loads nothing from elsewhere. The website is not saved for reading with no connection.",
+      "link": "docs.html",
+      "rel": [
+        "feature-articles",
+        "rendered-provider-text",
+        "regex-search"
+      ]
+    },
+    {
+      "id": "rendered-provider-text",
+      "group": "records",
+      "title": "Markdown shown as it should look",
+      "state": "part",
+      "sum": "Release notes and other Markdown text are drawn as formatted text by one safe renderer.",
+      "site": "The articles, the roadmap and the move map are Markdown files drawn by the website's own renderer, and raw HTML in them is shown as text. Release notes are not shown here.",
+      "link": "docs.html",
+      "checked": "A test renders Markdown and checks that raw HTML comes out as text.",
+      "rel": [
+        "offline-docs",
+        "changelog",
+        "forge-publishing"
+      ]
+    },
+    {
+      "id": "notifications",
+      "group": "records",
+      "title": "Toasts and a notification centre",
+      "state": "part",
+      "sum": "Small messages appear in a corner without blocking you, and a centre keeps the ones you missed.",
+      "site": "Copy buttons and settings confirm with a small message at the bottom of the screen. There is no notification centre yet.",
+      "link": "download.html",
+      "rel": [
+        "bulk-actions",
+        "honest-monetization",
+        "progress-recovery"
+      ]
+    },
+    {
+      "id": "dockview-workspace",
+      "group": "records",
+      "title": "Dockable panels",
+      "state": "todo",
+      "sum": "Panels can be moved, split, docked and floated, and the layout is saved.",
+      "site": "Not built on this website yet. Pages have a fixed layout.",
+      "rel": [
+        "tabs",
+        "workflow-navigation",
+        "motion"
+      ]
+    },
+    {
+      "id": "rich-text-editor",
+      "group": "records",
+      "title": "Rich text editor",
+      "state": "todo",
+      "sum": "Any field for formatted text uses one bundled rich text editor.",
+      "site": "Not built on this website yet. The website has no text to edit.",
+      "rel": [
+        "local-history",
+        "appearance-editor",
+        "language"
+      ]
+    },
+    {
+      "id": "file-converter",
+      "group": "tools",
+      "title": "File converter",
+      "state": "todo",
+      "sum": "A converter that works on your device, tells the file type by looking inside the file, and names what each conversion needs.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "ollama-suite",
+        "bundled-dependencies",
+        "bulk-actions"
+      ]
+    },
+    {
+      "id": "base64-tools",
+      "group": "tools",
+      "title": "Base64 tools",
+      "state": "part",
+      "sum": "Encode and decode text and files as Base64, with the usual variants and the exact position of any error.",
+      "site": "The Tools page encodes and decodes text and files of any size in pieces, with progress, pause and cancel. It knows the standard, URL-safe and MIME forms, padding, lines of 76, strict or lenient reading, UTF-8, UTF-16 and Latin-1, and data: addresses. Each encoding is decoded again and compared by SHA-256. A history with undo and exports as JSON or ZIP are not built.",
+      "link": "tools.html#base64",
+      "set": "Type or drop on the left card, pick the form under Options, and copy or save the result.",
+      "wrong": "Strict reading stops at the first character that does not belong and names its position, line and column. Lenient reading skips it and says how many were skipped.",
+      "privacy": "Everything happens in this browser. Nothing you type or drop is sent anywhere.",
+      "checked": "Tests check the RFC 4648 values, every form in pieces of odd sizes, the error positions, and SHA-256 against a reference. Captured with text and with a decoded picture.",
+      "rel": [
+        "file-converter",
+        "exports",
+        "local-history"
+      ]
+    },
+    {
+      "id": "quicktype-studio",
+      "group": "tools",
+      "title": "Type generator and JSON editor",
+      "state": "todo",
+      "sum": "Turns JSON samples into typed code for many languages, with a JSON editor beside it.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "file-converter",
+        "base64-tools",
+        "regex-search"
+      ]
+    },
+    {
+      "id": "virtual-disk-manager",
+      "group": "tools",
+      "title": "Virtual disk manager",
+      "state": "article",
+      "sum": "Creates, attaches, resizes and converts Windows virtual disk files.",
+      "site": "A browser cannot manage disks, so this stays in the app.",
+      "rel": [
+        "base64-tools",
+        "file-converter",
+        "super-confirmation"
+      ]
+    },
+    {
+      "id": "remote-quick-pack",
+      "group": "tools",
+      "title": "Packing on a hosted machine",
+      "state": "article",
+      "sum": "Packing a folder can run on a hosted build machine, with the files encrypted on your PC first.",
+      "site": "A static website cannot start jobs on other machines, so this stays in the app.",
+      "rel": [
+        "virtual-disk-manager",
+        "forge-publishing",
+        "super-confirmation"
+      ]
+    },
+    {
+      "id": "test-vm-manager",
+      "group": "tools",
+      "title": "Throwaway test machines",
+      "state": "article",
+      "sum": "Creates and manages disposable Windows test machines in one click.",
+      "site": "A browser cannot run virtual machines, so this stays in the app.",
+      "rel": [
+        "virtual-disk-manager",
+        "interactive-setup",
+        "dependency-fetcher"
+      ]
+    },
+    {
+      "id": "installer-builder",
+      "group": "tools",
+      "title": "Visual installer builder",
+      "state": "article",
+      "sum": "A studio for designing Windows installers without writing scripts.",
+      "site": "A browser cannot build installers, so this stays in the app.",
+      "rel": [
+        "virtual-disk-manager",
+        "test-vm-manager",
+        "file-converter"
+      ]
+    },
+    {
+      "id": "docker-app-builder",
+      "group": "tools",
+      "title": "Web app builder",
+      "state": "todo",
+      "sum": "A drag-and-drop studio that builds web apps which run in Docker.",
+      "site": "Not built on this website yet. It is a large studio of its own.",
+      "rel": [
+        "installer-builder",
+        "dockview-workspace",
+        "rich-text-editor"
+      ]
+    },
+    {
+      "id": "minecraft-server-manager",
+      "group": "tools",
+      "title": "Minecraft server manager",
+      "state": "article",
+      "sum": "Creates and runs Minecraft servers on this PC, in Docker or over SSH.",
+      "site": "A browser cannot run servers, so this stays in the app.",
+      "rel": [
+        "guided-forms",
+        "rich-controls",
+        "progress-recovery"
+      ]
+    },
+    {
+      "id": "minecraft-whitelist-approval",
+      "group": "tools",
+      "title": "Minecraft whitelist approval",
+      "state": "article",
+      "sum": "Lets server operators approve players for the whitelist.",
+      "site": "Out of scope for this project, as its design board says.",
+      "rel": [
+        "minecraft-server-manager",
+        "guided-forms",
+        "rich-controls"
+      ]
+    },
+    {
+      "id": "minecraft-world-generator",
+      "group": "tools",
+      "title": "Minecraft world generator",
+      "state": "article",
+      "sum": "Generates Minecraft worlds with typed settings and a chosen size.",
+      "site": "Out of scope for this project, as its design board says.",
+      "rel": [
+        "minecraft-server-manager",
+        "rich-controls",
+        "guided-forms"
+      ]
+    },
+    {
+      "id": "ollama-suite",
+      "group": "tools",
+      "title": "Local model manager",
+      "state": "article",
+      "sum": "Manages AI models that run on your own PC through Ollama.",
+      "site": "The website makes no network calls at all, by its own build rule, so it cannot talk to a model server.",
+      "rel": [
+        "file-converter",
+        "guided-forms",
+        "super-confirmation"
+      ]
+    },
+    {
+      "id": "api-running-machine",
+      "group": "tools",
+      "title": "API runner",
+      "state": "article",
+      "sum": "Sends web requests and keeps them in collections, like a request workbench.",
+      "site": "The website makes no network calls at all, by its own build rule, so it cannot send requests.",
+      "rel": [
+        "postman-collections",
+        "regex-search",
+        "command-palette"
+      ]
+    },
+    {
+      "id": "external-editor",
+      "group": "tools",
+      "title": "Open in your editor",
+      "state": "article",
+      "sum": "Finds the code editors you have and opens a project or a file in the one you choose.",
+      "site": "A website cannot start programs on your PC.",
+      "rel": [
+        "exports",
+        "bundled-dependencies"
+      ]
+    },
+    {
+      "id": "download-handoff",
+      "group": "tools",
+      "title": "Downloads handed to the browser",
+      "state": "here",
+      "sum": "A download starts only after you can see what the file is, where it comes from and how big it is.",
+      "site": "The Download page names the installer, its size and its SHA-256 before you press the button, and this browser fetches the file from GitHub.",
+      "link": "download.html",
+      "set": "Nothing to set. Where the file is saved is up to this browser.",
+      "wrong": "If the newest release fails a check there is no button, and the page says why.",
+      "privacy": "The file comes straight from GitHub. The website does not see the download.",
+      "checked": "Tests cover a checked release, no release, and each kind of broken release.",
+      "rel": [
+        "progress-recovery",
+        "notifications"
+      ]
+    },
+    {
+      "id": "forge-publishing",
+      "group": "tools",
+      "title": "Publishing to GitHub from the app",
+      "state": "article",
+      "sum": "The app can publish a repository under an account you choose, with tokens kept in the credential store of the system.",
+      "site": "A static website cannot sign in or publish.",
+      "rel": [
+        "progress-recovery",
+        "rendered-provider-text"
+      ]
+    },
+    {
+      "id": "progress-recovery",
+      "group": "tools",
+      "title": "Progress where it started, recovery where it broke",
+      "state": "todo",
+      "sum": "A long job shows its real progress in the window that started it, and a failure offers the fix right there.",
+      "site": "Not built on this website yet. Nothing on the website runs long enough to need it.",
+      "rel": [
+        "download-handoff",
+        "forge-publishing",
+        "notifications"
+      ]
+    },
+    {
+      "id": "drawesome-drawing",
+      "group": "tools",
+      "title": "Drawing on pictures",
+      "state": "todo",
+      "sum": "Pens, an eraser and shapes for drawing on captures, pictures or a blank board.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "exports",
+        "local-history",
+        "menu-shortcuts"
+      ]
+    },
+    {
+      "id": "completeness-parity",
+      "group": "evidence",
+      "title": "A full list, checked by the build",
+      "state": "here",
+      "sum": "Each project keeps a hand-written list of every feature, and its build fails when one is missing.",
+      "site": "The Features page is that list. The website build stops if the list misses a feature that has a design board, or names one that has none.",
+      "link": "features.html",
+      "set": "Nothing to set.",
+      "wrong": "A missing or unknown feature stops the build and names it, so the website cannot go out with a gap in the list.",
+      "checked": "A test takes one feature out of the list and expects the build to fail.",
+      "rel": [
+        "front-provenance",
+        "product-evidence",
+        "landing-site"
+      ]
+    },
+    {
+      "id": "front-provenance",
+      "group": "evidence",
+      "title": "Version and date on the first screen",
+      "state": "here",
+      "sum": "The first screen shows the running version and when it was updated, with seconds and a named time zone.",
+      "site": "Every page shows the version, the build time in UTC with seconds, and the commit it was built from. Point at the time to read it in your own time zone.",
+      "link": "index.html",
+      "wrong": "If the commit is not known when the website is built, the page says unknown instead of guessing.",
+      "checked": "A test checks all three on every page.",
+      "rel": [
+        "completeness-parity",
+        "changelog"
+      ]
+    },
+    {
+      "id": "product-evidence",
+      "group": "evidence",
+      "title": "Real captures, never mockups",
+      "state": "here",
+      "sum": "The README and the website show real captures of every screen that has one, in both themes.",
+      "site": "The Screens page shows every capture in the repository with alt text. A new capture appears by itself on the next build.",
+      "link": "screens.html",
+      "wrong": "A capture file that is not a real picture stops the build.",
+      "checked": "A test checks that every capture file is on the page with alt text.",
+      "rel": [
+        "screen-recording",
+        "public-screenshot-gallery",
+        "clipping-matrix"
+      ]
+    },
+    {
+      "id": "screen-recording",
+      "group": "evidence",
+      "title": "A recording of the built app",
+      "state": "article",
+      "sum": "A real recording of the built app at a known commit, shown in the README.",
+      "site": "The website shows no recording.",
+      "rel": [
+        "product-evidence",
+        "tabbed-readme"
+      ]
+    },
+    {
+      "id": "design-reference-parity",
+      "group": "evidence",
+      "title": "Built to match the design",
+      "state": "part",
+      "sum": "What is built is compared with its design boards, screen by screen.",
+      "site": "The boards this website was drawn on are in the design folder of the repository. Nothing compares a page with its board automatically.",
+      "rel": [
+        "material-design",
+        "design-folder",
+        "clipping-matrix"
+      ]
+    },
+    {
+      "id": "design-folder",
+      "group": "evidence",
+      "title": "Design files in the repository",
+      "state": "here",
+      "sum": "Every design board is committed to the design folder of the repository.",
+      "site": "Each feature article links to the design board of that feature in the repository.",
+      "link": "features.html",
+      "wrong": "A feature with no board stops the build, so every article has a board to link to.",
+      "checked": "The build reads the board files to make each link.",
+      "rel": [
+        "design-reference-parity",
+        "clipping-matrix"
+      ]
+    },
+    {
+      "id": "clipping-matrix",
+      "group": "evidence",
+      "title": "Nothing cut off at any size",
+      "state": "part",
+      "sum": "Every screen is checked for cut-off text and overflow across sizes, themes and text scales.",
+      "site": "The capture script measures sideways scroll, cut-off labels and parts past the screen edge at 1440, 390 and 320 pixels wide. It does not cover every mix of text size and theme.",
+      "rel": [
+        "accessibility-sizing",
+        "mobile-site",
+        "design-reference-parity"
+      ]
+    },
+    {
+      "id": "public-screenshot-gallery",
+      "group": "evidence",
+      "title": "Public gallery of captures",
+      "state": "here",
+      "sum": "A public page that shows every real capture of the project.",
+      "site": "The Screens page is that gallery: search it, filter by surface, and open any capture large.",
+      "link": "screens.html",
+      "checked": "Captured with the viewer open and with the surface list filtered.",
+      "rel": [
+        "product-evidence",
+        "closeout-prompt"
+      ]
+    },
+    {
+      "id": "landing-site",
+      "group": "pages",
+      "title": "This website",
+      "state": "part",
+      "sum": "A public repository gets a website that presents the app and carries each feature in a form that works in the browser.",
+      "site": "The website is live with the screens, the roadmap, the move map, the articles and the download. Most features in this list are not built on it yet.",
+      "link": "index.html",
+      "rel": [
+        "mobile-site",
+        "feature-articles",
+        "installer-download-button"
+      ]
+    },
+    {
+      "id": "mobile-site",
+      "group": "pages",
+      "title": "Works on a phone",
+      "state": "here",
+      "sum": "The website works from about 320 pixels wide, with no sideways scroll and controls big enough to touch.",
+      "site": "Every page reflows for a phone, with a bottom bar and a More sheet.",
+      "link": "index.html",
+      "checked": "Captured at 390 and 320 pixels wide. The capture script reports any sideways scroll, and its last run reported none.",
+      "rel": [
+        "landing-site",
+        "clipping-matrix",
+        "overlay-panels"
+      ]
+    },
+    {
+      "id": "installer-download-button",
+      "group": "pages",
+      "title": "Download button for a checked installer",
+      "state": "here",
+      "sum": "When a checked installer exists, the website offers it with one clear button.",
+      "site": "The button appears only after the newest release passes every check, and it comes with the file name, the size and the SHA-256.",
+      "link": "download.html",
+      "wrong": "No release, a release that cannot be read, or a failed check: no button, and the page says which it was.",
+      "checked": "A test checks that the button shows for a checked release and for nothing else.",
+      "rel": [
+        "landing-site",
+        "release-workflow",
+        "squirrel-installer"
+      ]
+    },
+    {
+      "id": "feature-articles",
+      "group": "pages",
+      "title": "An article for every feature",
+      "state": "part",
+      "sum": "Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked.",
+      "site": "Every feature in this list has its own page that ends with suggested articles. Only features that work here have every part filled in.",
+      "link": "features.html",
+      "rel": [
+        "offline-docs",
+        "feature-docs",
+        "landing-site"
+      ]
+    },
+    {
+      "id": "vendored-fonts",
+      "group": "pages",
+      "title": "Fonts that ship with the website",
+      "state": "here",
+      "sum": "Fonts are stored with the project and never loaded from a font service.",
+      "site": "The text fonts and the icons are files of this website. Nothing is loaded from a font service.",
+      "wrong": "If a font file fails to load, the text falls back to a font of this device and stays readable.",
+      "privacy": "No font service sees your visit.",
+      "checked": "A test checks that the fonts ship with the build and that no page loads from another site.",
+      "rel": [
+        "landing-site",
+        "material-design"
+      ]
+    },
+    {
+      "id": "shared-link-embed",
+      "group": "pages",
+      "title": "A real picture when a link is shared",
+      "state": "part",
+      "sum": "A shared link shows a large picture of the real product, not a generic card.",
+      "site": "Every page names a real capture of the app as its sharing picture. How chat apps draw it has not been checked.",
+      "rel": [
+        "homepage-link",
+        "app-icon",
+        "landing-site"
+      ]
+    },
+    {
+      "id": "homepage-link",
+      "group": "pages",
+      "title": "Website linked from the repository",
+      "state": "here",
+      "sum": "The About box of the repository links to the live website.",
+      "site": "The website field of the repository points at this website.",
+      "checked": "Read from the settings of the repository on 12 December 2026.",
+      "rel": [
+        "shared-link-embed",
+        "landing-site",
+        "tabbed-readme"
+      ]
+    },
+    {
+      "id": "vocabulary-unlock-boundary",
+      "group": "pages",
+      "title": "Personal words stay behind sign-in",
+      "state": "part",
+      "sum": "Pages that anyone can open use ordinary wording. Personal wording appears only after signing in.",
+      "site": "Every page here uses ordinary wording. There is no sign-in on the website.",
+      "checked": "A test checks the wording rule in the text of the website.",
+      "rel": [
+        "personal-vocabulary",
+        "status-hub",
+        "agents-md-vocabulary-block"
+      ]
+    },
+    {
+      "id": "private-pages-app",
+      "group": "pages",
+      "title": "Website as a desktop app for private repositories",
+      "state": "article",
+      "sum": "A private repository ships its website as a desktop app instead of hosting it.",
+      "site": "This repository is public, so its website is hosted.",
+      "rel": [
+        "landing-site",
+        "homepage-link",
+        "wiki-pages-sync"
+      ]
+    },
+    {
+      "id": "pages-pdf-edition",
+      "group": "pages",
+      "title": "PDF edition for phones",
+      "state": "todo",
+      "sum": "The website also comes as a PDF sized for a phone, with every article and working links.",
+      "site": "Not built on this website yet.",
+      "rel": [
+        "private-pages-app",
+        "feature-articles",
+        "mobile-site"
+      ]
+    },
+    {
+      "id": "status-hub",
+      "group": "status",
+      "title": "Status Hub",
+      "state": "article",
+      "sum": "A shared place where each project reports its repository, its release channel and the result of its release checks.",
+      "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.",
+      "rel": [
+        "discord-status-bridge",
+        "panic-webhooks",
+        "tidbyt-displays"
+      ]
+    },
+    {
+      "id": "discord-status-bridge",
+      "group": "status",
+      "title": "Status in Discord",
+      "state": "article",
+      "sum": "The Status Hub can pass status on to Discord through a bridge.",
+      "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.",
+      "rel": [
+        "status-hub",
+        "panic-webhooks"
+      ]
+    },
+    {
+      "id": "panic-webhooks",
+      "group": "status",
+      "title": "Alarm messages",
+      "state": "article",
+      "sum": "Verified alarm conditions are sent out through destinations that are set in the Status Hub.",
+      "site": "That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.",
+      "rel": [
+        "status-hub",
+        "discord-status-bridge",
+        "tidbyt-displays"
+      ]
+    },
+    {
+      "id": "tidbyt-displays",
+      "group": "status",
+      "title": "Status on a Tidbyt display",
+      "state": "article",
+      "sum": "Status frames for a small pixel display.",
+      "site": "Suspended, as its design board says.",
+      "rel": [
+        "status-hub",
+        "panic-webhooks"
+      ]
+    },
+    {
+      "id": "build-entrypoints",
+      "group": "build",
+      "title": "Build scripts",
+      "state": "article",
+      "sum": "The repository builds with build.bat and makes an installer with build-installer.bat.",
+      "site": "The Building article lists the commands and every flag.",
+      "link": "docs/building.html",
+      "rel": [
+        "fresh-build-run-command",
+        "dependency-fetcher",
+        "squirrel-installer"
+      ]
+    },
+    {
+      "id": "fresh-build-run-command",
+      "group": "build",
+      "title": "One command to build and run",
+      "state": "here",
+      "sum": "One command on a fresh Windows machine installs what is missing, builds the app and starts it.",
+      "site": "The Download page shows that command with a copy button.",
+      "link": "download.html",
+      "wrong": "If this browser blocks copying, a message says so, and the command is still on the page to select by hand.",
+      "checked": "Captured on the Download page in both themes.",
+      "rel": [
+        "build-entrypoints",
+        "dependency-fetcher"
+      ]
+    },
+    {
+      "id": "interactive-setup",
+      "group": "build",
+      "title": "Setup wizard in the terminal",
+      "state": "article",
+      "sum": "One command starts a guided setup in the terminal.",
+      "site": "The Building article is where setup is described.",
+      "link": "docs/building.html",
+      "rel": [
+        "fresh-build-run-command",
+        "dependency-fetcher",
+        "bundled-dependencies"
+      ]
+    },
+    {
+      "id": "dependency-fetcher",
+      "group": "build",
+      "title": "Fetching what a build needs",
+      "state": "article",
+      "sum": "One step fetches the tools and libraries that a build needs.",
+      "site": "The Building article is where this is described.",
+      "link": "docs/building.html",
+      "rel": [
+        "build-entrypoints",
+        "fresh-build-run-command",
+        "bundled-dependencies"
+      ]
+    },
+    {
+      "id": "bundled-dependencies",
+      "group": "build",
+      "title": "Everything bundled, works offline",
+      "state": "article",
+      "sum": "The app carries every tool it needs, so it works with no connection.",
+      "site": "The website follows the same idea in its own way: its fonts and icons ship with it.",
+      "rel": [
+        "dependency-fetcher",
+        "external-editor",
+        "file-converter"
+      ]
+    },
+    {
+      "id": "squirrel-installer",
+      "group": "build",
+      "title": "Windows installer",
+      "state": "article",
+      "sum": "The app is packaged as a Squirrel.Windows installer with its release files.",
+      "site": "The Download page offers the installer when its release passes the checks.",
+      "link": "download.html",
+      "rel": [
+        "auto-updates",
+        "self-signing",
+        "build-entrypoints"
+      ]
+    },
+    {
+      "id": "install-on-path",
+      "group": "build",
+      "title": "A command on PATH after installing",
+      "state": "article",
+      "sum": "Installing adds a command to your PATH, and uninstalling removes it.",
+      "site": "The Download page mentions the command.",
+      "link": "download.html",
+      "rel": [
+        "squirrel-installer",
+        "build-entrypoints",
+        "auto-updates"
+      ]
+    },
+    {
+      "id": "local-installer-release",
+      "group": "build",
+      "title": "A local build can publish a release",
+      "state": "article",
+      "sum": "A build on your own PC can publish its installer as a GitHub release.",
+      "site": "This is about the app or its repository. The website describes it and builds nothing for it.",
+      "rel": [
+        "build-entrypoints",
+        "squirrel-installer",
+        "release-workflow"
+      ]
+    },
+    {
+      "id": "self-signing",
+      "group": "build",
+      "title": "Signing only where it is required",
+      "state": "article",
+      "sum": "Files are self-signed only where a format demands a signature.",
+      "site": "The Download page says plainly that nothing is signed.",
+      "link": "download.html",
+      "rel": [
+        "squirrel-installer",
+        "auto-updates"
+      ]
+    },
+    {
+      "id": "auto-updates",
+      "group": "build",
+      "title": "Automatic updates",
+      "state": "article",
+      "sum": "The app updates itself and shows a banner when an update is ready.",
+      "site": "A website is the newest build as soon as the page is loaded again.",
+      "rel": [
+        "squirrel-installer",
+        "notifications",
+        "honest-monetization"
+      ]
+    },
+    {
+      "id": "app-icon",
+      "group": "build",
+      "title": "App icon",
+      "state": "article",
+      "sum": "The app has an original logo of its own, packaged as its icon.",
+      "site": "The website draws a small mark of its own as its tab icon.",
+      "rel": [
+        "logo-customization",
+        "shared-link-embed",
+        "squirrel-installer"
+      ]
+    },
+    {
+      "id": "release-workflow",
+      "group": "release",
+      "title": "A release on every push",
+      "state": "article",
+      "sum": "Every push builds and publishes a new release.",
+      "site": "The Download page reads the newest release when the website is built.",
+      "link": "download.html",
+      "rel": [
+        "release-timing",
+        "release-line-counts",
+        "release-dim-sum-photo"
+      ]
+    },
+    {
+      "id": "release-timing",
+      "group": "release",
+      "title": "Build times in release notes",
+      "state": "article",
+      "sum": "Release notes say how long each part of the build took.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "release-workflow",
+        "encrypted-public-builder"
+      ]
+    },
+    {
+      "id": "release-line-counts",
+      "group": "release",
+      "title": "Line counts in releases",
+      "state": "article",
+      "sum": "Release notes carry the number of lines of code.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "human-time-estimate",
+        "release-workflow",
+        "tabbed-readme"
+      ]
+    },
+    {
+      "id": "release-dim-sum-photo",
+      "group": "release",
+      "title": "A dim sum photo in each release",
+      "state": "article",
+      "sum": "Each release shows one dim sum photo.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "dim-sum-code-names",
+        "dim-sum-photo-source",
+        "release-workflow"
+      ]
+    },
+    {
+      "id": "dim-sum-code-names",
+      "group": "release",
+      "title": "Dim sum code names",
+      "state": "article",
+      "sum": "Each version carries the name of a dim sum dish.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "dim-sum",
+        "dim-sum-photo-source",
+        "changelog"
+      ]
+    },
+    {
+      "id": "ci-bootstrap",
+      "group": "release",
+      "title": "Build machines that set themselves up",
+      "state": "article",
+      "sum": "The build machines install what they need first and publish only checked outputs.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "release-workflow",
+        "runner-selection",
+        "build-entrypoints"
+      ]
+    },
+    {
+      "id": "runner-selection",
+      "group": "release",
+      "title": "Choosing a build machine",
+      "state": "article",
+      "sum": "The build picks a machine that is available at that moment.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "ci-bootstrap",
+        "encrypted-public-builder"
+      ]
+    },
+    {
+      "id": "encrypted-public-builder",
+      "group": "release",
+      "title": "Encrypted builds on public machines",
+      "state": "article",
+      "sum": "A build can run on public machines with its inputs encrypted.",
+      "site": "This is about how releases are made. The website builds nothing for it.",
+      "rel": [
+        "release-workflow",
+        "runner-selection",
+        "release-timing"
+      ]
+    },
+    {
+      "id": "tabbed-readme",
+      "group": "repo",
+      "title": "A README with tabs",
+      "state": "article",
+      "sum": "The README is split into short tabs instead of one long scroll.",
+      "site": "On the website, the navigation does that job.",
+      "rel": [
+        "product-evidence",
+        "human-time-estimate",
+        "homepage-link"
+      ]
+    },
+    {
+      "id": "human-time-estimate",
+      "group": "repo",
+      "title": "How long a person would have taken",
+      "state": "article",
+      "sum": "The records carry an estimate of how long the work would take a person.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "release-line-counts",
+        "tabbed-readme"
+      ]
+    },
+    {
+      "id": "sanitized-instruction-copy",
+      "group": "repo",
+      "title": "A clean copy of the instructions",
+      "state": "article",
+      "sum": "The repository keeps a copy of its working instructions that is safe to publish.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "agents-md-vocabulary-block",
+        "tabbed-readme"
+      ]
+    },
+    {
+      "id": "agents-md-vocabulary-block",
+      "group": "repo",
+      "title": "Wording rules in AGENTS.md",
+      "state": "article",
+      "sum": "AGENTS.md carries the rules for which words may appear in public files.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "sanitized-instruction-copy",
+        "vocabulary-hash-lock",
+        "vocabulary-unlock-boundary"
+      ]
+    },
+    {
+      "id": "vocabulary-hash-lock",
+      "group": "repo",
+      "title": "A lock on the wording rules",
+      "state": "article",
+      "sum": "Builds and pushes check that the wording rules have not been changed quietly.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "agents-md-vocabulary-block",
+        "build-entrypoints"
+      ]
+    },
+    {
+      "id": "roadmap-checklist",
+      "group": "repo",
+      "title": "The roadmap is a real checklist",
+      "state": "here",
+      "sum": "ROADMAP.md is a checklist that is ticked only when an item is built and checked.",
+      "site": "The Roadmap page reads ROADMAP.md when the website is built, counts the ticks, and lets you search and filter the items.",
+      "link": "roadmap.html",
+      "wrong": "A roadmap with no items stops the build.",
+      "checked": "A test checks that the page shows the numbers that are in the file.",
+      "rel": [
+        "handoff-record",
+        "feature-docs"
+      ]
+    },
+    {
+      "id": "feature-docs",
+      "group": "repo",
+      "title": "One Markdown file per feature",
+      "state": "part",
+      "sum": "Each feature of the app has its own Markdown article in the repository.",
+      "site": "The articles of the repository are drawn on the Docs page. The repository does not hold one file for each feature in this list.",
+      "link": "docs.html",
+      "rel": [
+        "feature-articles",
+        "postman-collections",
+        "roadmap-checklist"
+      ]
+    },
+    {
+      "id": "postman-collections",
+      "group": "repo",
+      "title": "Request collections",
+      "state": "article",
+      "sum": "Projects with a web API keep request collections for it.",
+      "site": "The app has no HTTP API of its own, as the Docs page says.",
+      "link": "docs.html",
+      "rel": [
+        "feature-docs"
+      ]
+    },
+    {
+      "id": "wiki-pages-sync",
+      "group": "repo",
+      "title": "Wiki and website kept current",
+      "state": "part",
+      "sum": "The wiki and the website are rebuilt from the repository, so they never fall behind it.",
+      "site": "The website is rebuilt from the files of the repository on every push. The wiki is not covered here.",
+      "rel": [
+        "feature-articles",
+        "landing-site",
+        "homepage-link"
+      ]
+    },
+    {
+      "id": "handoff-record",
+      "group": "repo",
+      "title": "Hand-off record",
+      "state": "article",
+      "sum": "HANDOFF.md says where the work stands, for whoever picks it up next.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "closeout-prompt",
+        "roadmap-checklist",
+        "discussion-records"
+      ]
+    },
+    {
+      "id": "closeout-prompt",
+      "group": "repo",
+      "title": "Closeout prompt",
+      "state": "article",
+      "sum": "CLOSEOUT_PROMPT.md holds a ready prompt for carrying the work on.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "handoff-record",
+        "public-screenshot-gallery"
+      ]
+    },
+    {
+      "id": "discussion-records",
+      "group": "repo",
+      "title": "Discussions as a running record",
+      "state": "article",
+      "sum": "GitHub Discussions keep a running record of the work.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "handoff-record",
+        "project-board",
+        "release-workflow"
+      ]
+    },
+    {
+      "id": "project-board",
+      "group": "repo",
+      "title": "Project board",
+      "state": "article",
+      "sum": "A project board linked to the repository tracks the work.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "discussion-records",
+        "handoff-record"
+      ]
+    },
+    {
+      "id": "operational-skill",
+      "group": "repo",
+      "title": "Repository operations card",
+      "state": "article",
+      "sum": "A short card that says how to work in this repository.",
+      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "rel": [
+        "build-entrypoints",
+        "completeness-parity"
+      ]
+    },
+    {
+      "id": "readme-prompt-banner",
+      "group": "other",
+      "title": "README prompt banner",
+      "state": "article",
+      "sum": "A rule for the README of the shared rule book.",
+      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "rel": [
+        "single-file-editions"
+      ]
+    },
+    {
+      "id": "single-file-editions",
+      "group": "other",
+      "title": "Single-file editions",
+      "state": "article",
+      "sum": "The shared rules also come as single files.",
+      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "rel": [
+        "readme-prompt-banner",
+        "project-profile"
+      ]
+    },
+    {
+      "id": "project-profile",
+      "group": "other",
+      "title": "Project memory folders",
+      "state": "article",
+      "sum": "A rule about where the notes of a project are kept.",
+      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "rel": [
+        "single-file-editions"
+      ]
+    },
+    {
+      "id": "roblox-model-catalogue",
+      "group": "other",
+      "title": "Roblox model catalogue",
+      "state": "article",
+      "sum": "A shared catalogue of models for Roblox games.",
+      "site": "This belongs to game projects, not to this one. It is listed so that the list is complete.",
+      "rel": [
+        "roblox-visual-realism"
+      ]
+    },
+    {
+      "id": "roblox-visual-realism",
+      "group": "other",
+      "title": "Roblox visual realism",
+      "state": "article",
+      "sum": "Rules for realistic visuals in Roblox games.",
+      "site": "This belongs to game projects, not to this one. It is listed so that the list is complete.",
+      "rel": [
+        "roblox-model-catalogue"
+      ]
+    },
+    {
+      "id": "important-button-shine",
+      "group": "look",
+      "title": "Shiny highlight on important buttons",
+      "state": "here",
+      "sum": "Every important button carries a moving shine and a soft glow, on a modern flush look. Danger buttons never shine.",
+      "site": "Every filled button on this website, such as Download and the main action on each page, carries the moving shine and a glow that breathes.",
+      "link": "download.html",
+      "set": "The shine follows the motion setting on the Settings page.",
+      "wrong": "With reduced motion the button keeps its colour and drops the shine.",
+      "privacy": "Nothing is stored for it.",
+      "checked": "Seen on built pages at three widths; the reduced motion setting was checked to stop it.",
+      "noBoard": "Added to the shared feature list on 12 Dec 2026, after the design boards were drawn.",
+      "rel": [
+        "material-design",
+        "motion"
+      ]
+    },
+    {
+      "id": "ci-disabled-drumroll",
+      "group": "release",
+      "title": "A drumroll when the build service is turned off",
+      "state": "todo",
+      "sum": "When GitHub Actions is disabled for an account, the app plays a full drumroll and then reveals which account it was.",
+      "site": "Not built on this website yet. When the release check cannot read the build service, the Download page says so in plain words without the drumroll.",
+      "link": "download.html",
+      "noBoard": "Added to the shared feature list on 12 Dec 2026, after the design boards were drawn.",
+      "rel": [
+        "release-workflow",
+        "notifications"
+      ]
+    }
+  ]
 }

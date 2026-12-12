@@ -285,20 +285,119 @@
       if (b) save({ [group.dataset.set]: b.dataset.value });
     });
   }
+  // Reset takes two keys and a slide, never a typed word. Turn key 1 and key 2 (a second press turns a
+  // key back); with both turned the slide unlocks and reaching the very end resets. Sparks, stripes and
+  // the shake grow with the slide. A pointer that stops short slides back. Reduced motion keeps the states.
   const reset = $('[data-reset]');
-  if (reset) {
-    const confirm = $('[data-reset-confirm]');
-    const cancel = $('[data-reset-cancel]');
-    const step = (asking) => { reset.hidden = asking; confirm.hidden = !asking; cancel.hidden = !asking; };
-    reset.addEventListener('click', () => { step(true); confirm.focus(); });
-    cancel.addEventListener('click', () => { step(false); reset.focus(); });
-    confirm.addEventListener('click', () => {
-      try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ }
-      settings = Object.assign({}, DEFAULTS);
-      apply(settings);
-      step(false);
-      toast('Every setting is back to its default');
+  const tk = $('[data-twokey]');
+  if (reset && tk) {
+    const cancel = $('[data-reset-cancel]', tk);
+    const keys = $$('[data-tk-key]', tk);
+    const range = $('.tk-range', tk);
+    const pct = $('.tk-pct', tk);
+    const slide = $('.tk-slide', tk);
+    const trail = $('.tk-trail', tk);
+    const state = $('.tk-state', tk);
+    const turned = [false, false];
+    let full = false;
+    const armed = () => turned[0] && turned[1];
+    const spark = (host, n, spread) => {
+      if (!moving() || !host) return;
+      for (let i = 0; i < n; i++) {
+        const sp = document.createElement('i');
+        sp.style.setProperty('--a', `${Math.random() * 360}deg`);
+        sp.style.setProperty('--d', `${18 + Math.random() * spread}px`);
+        host.append(sp);
+        setTimeout(() => sp.remove(), 700);
+      }
+    };
+    const setSlide = (v) => {
+      const p = v / 100;
+      tk.style.setProperty('--p', p.toFixed(3));
+      pct.textContent = `${Math.round(v)}%`;
+      tk.classList.toggle('is-hot', p >= 0.5);
+      tk.classList.toggle('is-blazing', p >= 0.85);
+    };
+    const refresh = () => {
+      for (const k of keys) {
+        const n = Number(k.dataset.tkKey); const on = turned[n - 1];
+        k.classList.toggle('is-turned', on);
+        k.classList.toggle('is-waiting', on && !armed());
+        k.setAttribute('aria-pressed', String(on));
+        k.setAttribute('aria-label', `${on ? 'Turn back' : 'Turn'} key ${n}`);
+        $('b', k).textContent = on ? `Key ${n} turned` : `Key ${n}`;
+        $('.cap', k).textContent = on ? 'Press to turn it back' : 'Press to turn';
+      }
+      tk.classList.toggle('is-armed', armed());
+      slide.classList.toggle('is-locked', !armed());
+      range.disabled = !armed() || full;
+      if (!armed() && Number(range.value)) { range.value = '0'; setSlide(0); }
+      state.textContent = full ? 'The slide reached the end. Resetting now.'
+        : armed() ? 'Both keys turned. Armed: slide all the way to reset every setting.'
+        : turned[0] || turned[1] ? 'One key is turned. Turn the other key to arm the slide.'
+        : 'Nothing happens until both keys are turned and the slide reaches the very end.';
+    };
+    const close = (focusReset) => {
+      turned[0] = turned[1] = false; full = false;
+      range.value = '0'; setSlide(0);
+      tk.classList.remove('is-open');
+      refresh();
+      tk.hidden = true; reset.hidden = false; reset.setAttribute('aria-expanded', 'false');
+      if (focusReset) reset.focus();
+    };
+    reset.addEventListener('click', () => {
+      tk.hidden = false; reset.hidden = true; reset.setAttribute('aria-expanded', 'true');
+      refresh(); keys[0].focus();
     });
+    cancel.addEventListener('click', () => close(true));
+    tk.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+    for (const k of keys) {
+      k.addEventListener('click', () => {
+        if (full) return;
+        const n = Number(k.dataset.tkKey);
+        turned[n - 1] = !turned[n - 1];
+        if (turned[n - 1]) spark($('.tk-sparks', k), 10, 26);
+        refresh();
+        if (armed()) { for (const kk of keys) spark($('.tk-sparks', kk), 8, 30); range.focus(); }
+      });
+    }
+    range.addEventListener('input', () => {
+      if (full) return;
+      const v = Number(range.value);
+      setSlide(v);
+      trail.style.left = `calc(24px + (100% - 48px) * ${v / 100})`;
+      if (Math.random() < 0.3 + v / 140) spark(trail, 1 + Math.round(v / 30), 10 + v / 2);
+      if (v >= 100) {
+        full = true; range.disabled = true;
+        tk.classList.add('is-open');
+        refresh();
+        setTimeout(() => {
+          try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ }
+          settings = Object.assign({}, DEFAULTS);
+          apply(settings);
+          close(true);
+          toast('Every setting is back to its default');
+        }, moving() ? 750 : 120);
+      }
+    });
+    const settle = () => {
+      if (full || range.disabled) return;
+      const from = Number(range.value);
+      if (!from) return;
+      if (!moving()) { range.value = '0'; setSlide(0); return; }
+      const t0 = performance.now();
+      const back = () => {
+        if (full) return;
+        const t = Math.min(1, (performance.now() - t0) / 380);
+        const v = from * Math.pow(1 - t, 3);
+        range.value = String(v); setSlide(v);
+        if (t < 1) requestAnimationFrame(back);
+      };
+      requestAnimationFrame(back);
+    };
+    range.addEventListener('pointerup', settle);
+    range.addEventListener('pointercancel', settle);
+    range.addEventListener('blur', settle);
   }
 
   // ---------- copy buttons

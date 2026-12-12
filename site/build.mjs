@@ -30,17 +30,20 @@ const NAV = [
   { id: 'move-map', file: 'move-map.html', label: 'Move map', icon: 'branch' },
   { id: 'docs', file: 'docs.html', label: 'Docs', icon: 'book' },
   { id: 'download', file: 'download.html', label: 'Download', icon: 'download' },
+  { id: 'changes', file: 'changes.html', label: 'Changes', icon: 'history' },
   { id: 'settings', file: 'settings.html', label: 'Settings', icon: 'gear' },
 ];
 
 // The articles, in reading order. Each one ends by pointing to the next.
 const ARTICLES = [
   { slug: 'building', path: 'docs/building/README.md', cover: 'One command builds, the flags, the build assistant, releases' },
-  { slug: 'slicing', path: 'docs/slicing/README.md', cover: 'The C++ engine and its commands' },
-  { slug: 'interface', path: 'docs/interface/README.md', cover: 'Prepare, Preview, Device and Settings' },
+  { slug: 'slicing', path: 'docs/slicing/README.md', cover: 'The full slicing engine, the small built-in one, and how the app picks' },
+  { slug: 'slice-places', path: 'docs/slicing/destinations.md', cover: 'Slicing on this computer or somewhere else, and fetching the result back' },
+  { slug: 'interface', path: 'docs/interface/README.md', cover: 'Prepare, Preview, Send print, Device, Multi-device, Melodies and Project' },
   { slug: 'printers', path: 'docs/printers/README.md', cover: 'LAN mode: status, controls, sending a print' },
   { slug: 'bambu-account', path: 'docs/bambu-account/README.md', cover: 'First-start terms, the network plugin, sign-in, tracking' },
   { slug: 'build-assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
+  { slug: 'door-monitor', path: 'door-monitor/README.md', cover: 'A web app in Docker that watches the printer doors, and its deployment assistant' },
   { slug: 'move-map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
 ];
 
@@ -153,7 +156,10 @@ export function checkFeatures(list, boardIds) {
   for (const f of list.features || []) for (const r of f.rel || []) if (!seen.has(r)) problems.push(`features.json, ${f.id}: suggests "${r}", which is not in the list`);
   const boards = new Set(boardIds);
   for (const id of boards) if (!seen.has(id)) problems.push(`features.json misses "${id}", which has a board in design/screen-map`);
-  for (const id of seen) if (!boards.has(id)) problems.push(`features.json lists "${id}", which has no board in design/screen-map`);
+  // A feature added to the shared list after the boards were drawn may wait for its board, if it says why.
+  const waiting = new Set((list.features || []).filter((f) => typeof f.noBoard === 'string' && f.noBoard.trim().length >= 8).map((f) => f.id));
+  for (const id of seen) if (!boards.has(id) && !waiting.has(id)) problems.push(`features.json lists "${id}", which has no board in design/screen-map`);
+  for (const id of waiting) if (boards.has(id)) problems.push(`features.json, ${id}: it has a board now, so take away its noBoard note`);
   if (!boards.size) problems.push('design/screen-map holds no feature board');
   if (problems.length) throw new Error('The feature list does not hold:\n' + problems.join('\n'));
 }
@@ -204,17 +210,25 @@ export async function build(opts = {}) {
   // captures
   const shotsDir = join(repo, 'docs', 'screenshots');
   const listed = JSON.parse(await readFile(join(here, 'src', 'screens.json'), 'utf8'));
-  const onDisk = (await readdir(shotsDir)).filter((f) => f.endsWith('.png')).sort();
+  // Top-level captures plus the door monitor and its deployment assistant, which keep their own folders.
+  // docs/screenshots/website holds this website's own captures and is shown in the README, not here.
+  const SHOT_DIRS = ['', 'door-monitor/', 'door-monitor/assistant/'];
+  const onDisk = [];
+  for (const d of SHOT_DIRS) {
+    let names = [];
+    try { names = await readdir(join(shotsDir, d)); } catch { continue; }
+    onDisk.push(...names.filter((f) => f.endsWith('.png')).sort().map((f) => d + f));
+  }
   // screens.json gives titles, alt text and order. A capture that it does not list is still shown, so a new
   // picture from another change never breaks the website build.
   const known = new Map(listed.captures.map((c) => [c.file, c]));
   const order = [...listed.captures.map((c) => c.file).filter((f) => onDisk.includes(f)), ...onDisk.filter((f) => !known.has(f))];
   if (!order.length) throw new Error('docs/screenshots holds no capture');
   const fromName = (file) => {
-    const words = file.replace(/\.png$/, '').split(/[-_]+/).filter(Boolean);
+    const words = file.replace(/^.*\//, '').replace(/\.png$/, '').split(/[-_]+/).filter(Boolean);
     const theme = words.includes('light') ? 'light' : words.includes('dark') ? 'dark' : '';
     const title = words.join(' ').replace(/^./, (c) => c.toUpperCase());
-    return { file, title, surface: file.startsWith('build-assistant') ? 'Build assistant' : 'Desktop app', theme, alt: `Screen capture of the app: ${title}` };
+    return { file, title, surface: file.startsWith('door-monitor/assistant/') ? 'Deployment assistant' : file.startsWith('door-monitor/') ? 'Door monitor' : file.startsWith('build-assistant') ? 'Build assistant' : 'Desktop app', theme, alt: `Screen capture of the app: ${title}` };
   };
   const shots = [];
   for (const file of order) {
@@ -239,7 +253,7 @@ export async function build(opts = {}) {
     const [target, hash = ''] = href.split('#');
     const abs = posix.normalize(posix.join(posix.dirname(fromPath), target)).replace(/\/$/, '');
     const tail = hash ? '#' + hash : '';
-    const shot = /^docs\/screenshots\/([^/]+\.png)$/.exec(abs);
+    const shot = /^docs\/screenshots\/((?:door-monitor\/(?:assistant\/)?)?[^/]+\.png)$/.exec(abs);
     if (shot) return { href: `${root}img/${shot[1]}` };
     if (isImage) throw new Error(`${fromPath} shows a picture the website does not ship: ${href}`);
     if (docPage.has(abs)) return { href: root + docPage.get(abs) + tail };
@@ -394,10 +408,10 @@ ${after}
   </div>
 </section>
 <div class="tiles">
-  ${tile('screens.html', 'eye', 'Screens', 'Real captures of the app and the build assistant. No mockups.', `${shots.length} captures`)}
+  ${tile('screens.html', 'eye', 'Screens', 'Real captures of the app, the build assistant, the door monitor and its deployment assistant. No mockups.', `${shots.length} captures`)}
   ${tile('roadmap.html', 'check', 'Roadmap', 'Every item, ticked only when it is built and checked.', `${roadmap.done} of ${roadmap.total} built`)}
   ${tile('move-map.html', 'branch', 'Move map', 'What it takes to move Bambu Studio into this app, smallest stage first.', `${stages.length} stages`)}
-  ${tile('docs.html', 'book', 'Docs', 'Building, slicing, the interface, printers and the Bambu account.', `${articles.length} articles`)}
+  ${tile('docs.html', 'book', 'Docs', 'Building, slicing and where a slice runs, the interface, printers, the Bambu account and the door monitor.', `${articles.length} articles`)}
 </div>
 <div class="duo">
   <a class="card reveal" href="roadmap.html">
@@ -428,9 +442,9 @@ ${after}
   // ---------------------------------------------------------------- Screens
   page({
     file: 'screens.html', title: 'Screens', active: 'screens',
-    desc: 'Real screen captures of the desktop app and the build assistant. Nothing on this page is a mockup.',
+    desc: 'Real screen captures of the desktop app, the build assistant, the door monitor and its deployment assistant. Nothing on this page is a mockup.',
     body: `<div data-scope data-noun="captures">
-${head('Screens', 'Real captures of the built app and the build assistant. Nothing on this page is a mockup.',
+${head('Screens', 'Real captures of the built app, the build assistant, the door monitor and its deployment assistant. Nothing on this page is a mockup.',
       searchBox('Search captures', 'Search captures') + combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((s) => ({ value: s, label: s, icon: 'image' }))]))}
 <p class="count" data-count role="status" style="margin:.5rem 0">${shots.length} captures</p>
 <div class="grid3">
@@ -533,7 +547,7 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
       ${f.state === 'todo' ? '<p>This article is short because the feature is not built here. It will grow when the feature lands.</p>' : ''}
 ${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>`).join('\n')}
       <h2 id="board">Its design board</h2>
-      <p>The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.</p>
+      <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
     </div>
     <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a>.</span></p>
     ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
@@ -603,7 +617,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   </nav>`;
   page({
     file: 'docs.html', title: 'Docs', active: 'docs',
-    desc: 'The repository\'s articles: building, slicing, the interface, printers on your network, the Bambu account, the build assistant and the move map.',
+    desc: 'The repository\'s articles: building, slicing, where a slice runs, the interface, printers on your network, the Bambu account, the build assistant, the door monitor and the move map.',
     body: `${head('Docs', 'The repository\'s articles, rendered on this website. Each one ends by pointing to the next.')}
 <div class="docs">
   ${alist('', '')}
@@ -648,6 +662,12 @@ ${a.html}
       <div class="prose" style="font-size:.875rem"><p>On Windows, from a fresh machine:</p><pre><code>.\\build.bat --run</code></pre><p>That installs what is missing, builds the engine and the app, and starts it. <a href="docs/building.html">Building</a> lists every flag.</p></div>
       <button type="button" class="btn tone needs-js" style="margin-top:.625rem" data-copy=".\\build.bat --run" data-done="The build command is copied">${icon('copy', 's')}Copy the command</button>
     </section>`;
+  const history = Array.isArray(release.history) ? release.history : [];
+  const changeList = (r) => (r.changes === null
+    ? `<p class="cap">${icon('info', 's')} The commits of this release were not in the list read when this page was built. <a href="${GH}/releases/tag/${encodeURIComponent(r.tag)}" rel="noopener">The release on GitHub</a> has them.</p>`
+    : r.changes.length
+      ? `<ul class="clist">${r.changes.map((c) => `<li><a href="${GH}/commit/${esc(c.sha)}" rel="noopener"><code>${esc(c.sha.slice(0, 7))}</code></a> <span>${esc(c.subject)}</span></li>`).join('')}</ul>`
+      : `<p class="cap">No new commits since the release before it.</p>`);
   let dlMain;
   if (release.state === 'checked') {
     dlMain = `<section class="card main">
@@ -690,10 +710,37 @@ ${a.html}
     ${dlMain}
   <div class="side">
     ${buildIt}
+    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
     <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>
       <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
     </section>
   </div>
+</div>`,
+  });
+
+  // ---------------------------------------------------------------- Changes
+  // Every release of the app the release check read, newest first, with the commits each one added.
+  const relCard = (r, n) => `<article class="card rel reveal" data-item data-group="${r.changes === null ? 'unlisted' : 'listed'}" data-text="${esc(`${r.tag} ${r.name} ${(r.changes || []).map((c) => c.subject).join(' ')}`)}">
+    <header class="relhead"><span class="ic">${icon(n === 0 ? 'news' : 'tag', 's')}</span><div><h2>${esc(r.codeName || r.name)}</h2>
+      <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
+      ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}</header>
+    ${changeList(r)}
+    <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>
+  </article>`;
+  page({
+    file: 'changes.html', title: 'Changes', active: 'changes',
+    desc: 'Every release of Bambu Studio Glass with its date, its code name, the commit it was built from and the changes it brought.',
+    body: `<div data-scope data-noun="releases">
+${head('Changes', 'Every release with its date, the commit it was built from and the changes it brought. Read from GitHub when this page was built.',
+      searchBox('Search releases and changes', 'Search releases and changes') + combo('Show', [{ value: '', label: 'Every release', icon: 'layers' }, { value: 'listed', label: 'Changes listed', icon: 'list' }, { value: 'unlisted', label: 'Changes only on GitHub', icon: 'open' }]))}
+${history.length
+    ? `<p class="count" data-count role="status" style="margin:.5rem 0">${history.length} releases</p>
+<div class="rels">
+${history.map(relCard).join('\n')}
+</div>
+<div class="empty" data-empty hidden>${icon('search', 'l')}<p>No release matches.</p></div>`
+    : `<div class="empty">${icon('history', 'l')}<p>${release.state === 'failed' ? esc(release.reason || 'The releases could not be read when this page was built.') : 'No release of the app has been published yet.'}</p></div>`}
+<p class="cap" style="margin-top:1rem">Read <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>. A newer release may exist; <a href="${GH}/releases" rel="noopener">every release is on GitHub</a>.</p>
 </div>`,
   });
 
@@ -785,7 +832,14 @@ ${a.html}
     ${srow('Text size', 'Makes every text on this website larger.', seg('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']]))}
     ${srow('Search', 'Opens from any page. Every search field has a pattern builder for regular expressions.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><kbd>Ctrl+Shift+F</kbd><span class="cap">or</span><kbd>/</kbd><button type="button" class="btn tone" data-open-palette>${icon('search', 's')}Open search</button></div>`)}
     <div class="srow resetrow"><div><strong>Reset</strong><p>Puts every setting on this page back to its default.</p></div>
-      <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset>${icon('reset', 's')}Reset every setting</button><button type="button" class="btn tone danger" data-reset-confirm hidden>${icon('trash', 's')}Yes, reset them</button><button type="button" class="btn text" data-reset-cancel hidden>${icon('undo', 's')}Keep them</button></div></div>
+      <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset aria-expanded="false" aria-controls="twokey">${icon('reset', 's')}Reset every setting</button></div></div>
+    <div class="twokey" id="twokey" data-twokey hidden>
+      <p class="tk-ask"><strong>Reset every setting on this page?</strong> Theme, accent, motion, glass and text size go back to their defaults. Nothing is typed: turn both keys, then slide all the way.</p>
+      <div class="tk-keys">${[1, 2].map((n) => `<button type="button" class="tk-key" data-tk-key="${n}" aria-pressed="false" aria-label="Turn key ${n}"><span class="tk-dial" aria-hidden="true"><i class="tk-ring"></i><span class="tk-face"><span class="tk-ic">${icon('key', 's')}</span></span><span class="tk-sparks"></span></span><span class="tk-txt"><b>Key ${n}</b><span class="cap">Press to turn</span><span class="tk-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span></button>`).join('<i class="tk-beam" aria-hidden="true"></i>')}<span class="tk-stamp" aria-hidden="true">Armed</span></div>
+      <div class="tk-slide is-locked"><span class="tk-lock" aria-hidden="true">${icon('lock', 's shut')}${icon('unlock', 's open')}</span><div class="tk-track"><i class="tk-fill" aria-hidden="true"></i><i class="tk-stripes" aria-hidden="true"></i><span class="tk-sparks tk-trail" aria-hidden="true"></span><input type="range" min="0" max="100" step="1" value="0" class="tk-range" disabled aria-label="Slide all the way to reset every setting"></div><b class="tk-pct">0%</b></div>
+      <p class="cap tk-state" aria-live="polite">Nothing happens until both keys are turned and the slide reaches the very end.</p>
+      <div class="row"><button type="button" class="btn text" data-reset-cancel>${icon('undo', 's')}Keep them</button></div>
+    </div>
   </section>
   <section class="card pv" aria-label="Preview">
     <span class="lbl">Live preview</span>
@@ -851,7 +905,10 @@ ${a.html}
   if (problems.length) throw new Error('The website would load from another site or call out:\n' + problems.join('\n'));
   await cp(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
   await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
-  for (const s of shots) await cp(join(shotsDir, s.file), join(out, 'img', s.file));
+  for (const s of shots) {
+    await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
+    await cp(join(shotsDir, s.file), join(out, 'img', s.file));
+  }
   // every local link and picture must point at a file that exists
   const missing = [];
   for (const p of pages) {

@@ -612,3 +612,102 @@ html[data-motion=full] .otp{animation:rise .5s var(--spring) both}
   .trow .btn{flex:1 1 auto}
   .head:has(.tabs) .tools,.tabs{width:100%}
 }
+
+/* Changes: every release and the commits it brought */
+.rels{display:grid;gap:1rem}
+.rel{display:grid;gap:.75rem}
+.relhead{display:flex;align-items:flex-start;gap:.875rem}
+.relhead>div{flex:1;min-width:0}
+.relhead h2{font-size:1.0625rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.relhead .ic{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.875rem;background:rgba(var(--acc-rgb),.16);color:var(--acc)}
+.relhead .chip{flex:none}
+.clist{list-style:none;display:grid;gap:.375rem;margin:0;padding:0;font-size:.875rem}
+.clist li{display:flex;gap:.625rem;align-items:baseline;padding:.375rem .625rem;border-radius:.75rem;background:var(--sunk,rgba(127,127,127,.08));min-width:0}
+.clist li span{min-width:0;overflow-wrap:anywhere}
+.clist code{font-size:.75rem}
+.rel .row{display:flex;flex-wrap:wrap;gap:.5rem}
+@media (max-width:520px){.relhead .chip{display:none}}
+
+/* Reset: two keys, then the slide. Nothing is typed. */
+.twokey{--p:0;margin-top:.875rem;padding:1rem;border-radius:1.25rem;border:1px solid color-mix(in srgb,var(--danger) calc(var(--p)*80%),var(--edge));background:var(--field);display:grid;gap:.875rem;box-shadow:0 0 calc(var(--p)*44px) color-mix(in srgb,var(--danger) calc(var(--p)*45%),transparent)}
+.tk-ask{font-size:.875rem;line-height:1.5}
+.tk-keys{position:relative;display:grid;grid-template-columns:1fr 36px 1fr;align-items:center}
+.tk-key{position:relative;display:flex;align-items:center;gap:.75rem;min-width:0;min-height:5rem;padding:0 .875rem 0 .75rem;border-radius:1.375rem;border:1px solid var(--edge);background:var(--field);color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .3s var(--ease),background .3s var(--ease),box-shadow .3s var(--ease)}
+.tk-key:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.tk-key.is-turned{border-color:color-mix(in srgb,var(--acc) 70%,var(--edge));background:color-mix(in srgb,var(--acc) 12%,var(--field));box-shadow:0 0 26px color-mix(in srgb,var(--acc) 35%,transparent)}
+.is-armed .tk-key.is-turned{border-color:color-mix(in srgb,var(--danger) 60%,var(--edge));box-shadow:0 0 30px color-mix(in srgb,var(--danger) 40%,transparent)}
+.tk-dial{position:relative;flex:none;width:54px;height:54px}
+.tk-ring{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--edge)}
+.tk-key.is-turned .tk-ring{border-color:var(--acc)}
+.is-armed .tk-key.is-turned .tk-ring{border-color:var(--danger)}
+.tk-face{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--muted);box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.tk-key.is-turned .tk-face{background:linear-gradient(140deg,var(--acc),var(--acc2));color:var(--on)}
+.is-armed .tk-key.is-turned .tk-face{background:linear-gradient(140deg,var(--warn),var(--danger))}
+.tk-ic{display:inline-flex;transition:transform .5s var(--spring)}
+.tk-key.is-turned .tk-ic{transform:rotate(90deg)}
+.tk-txt{display:grid;gap:3px;min-width:0}
+.tk-txt b{font-size:.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-txt .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-pins{display:flex;gap:4px}
+.tk-pins i{width:12px;height:5px;border-radius:3px;background:var(--edge)}
+.tk-key.is-turned .tk-pins i{background:var(--acc)}
+.tk-key.is-turned .tk-pins i:nth-child(2n){background:var(--acc2)}
+.tk-beam{height:4px;border-radius:2px;background:var(--edge);opacity:.6}
+.is-armed .tk-beam{opacity:1;background:linear-gradient(90deg,var(--warn),var(--danger),var(--warn));background-size:200% 100%;box-shadow:0 0 14px var(--danger)}
+.tk-stamp{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-6deg) scale(.6);padding:2px 12px;border-radius:8px;border:2px solid var(--danger);color:var(--danger);background:var(--dialog);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:.75rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--spring)}
+.is-armed .tk-stamp{opacity:1;transform:translateX(-50%) rotate(-6deg) scale(1)}
+.tk-sparks{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+.tk-sparks i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:3px;background:var(--warn);box-shadow:0 0 8px var(--danger)}
+.tk-slide{display:flex;align-items:center;gap:.75rem;padding:.75rem .875rem;border-radius:1.375rem;border:1px solid var(--edge);background:var(--field);transition:opacity .45s var(--ease),border-color .3s var(--ease)}
+.tk-slide.is-locked{opacity:.5}
+.tk-lock{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--sel);color:var(--muted)}
+.tk-lock .open,.is-armed .tk-lock .shut{display:none}.is-armed .tk-lock .open{display:block}
+.is-armed .tk-lock{color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--sel))}
+.is-open .tk-lock{color:var(--on);background:var(--ok)}
+.tk-pct{flex:none;width:3.25rem;text-align:right;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--danger) calc(var(--p)*100%),var(--muted))}
+.tk-track{position:relative;flex:1;min-width:0;height:48px;border-radius:24px;background:var(--sel);border:1px solid var(--edge)}
+.tk-fill{position:absolute;left:0;top:0;bottom:0;width:calc(24px + var(--p)*(100% - 24px));border-radius:24px;background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 60%,transparent),var(--danger));opacity:calc(.25 + var(--p)*.75)}
+.tk-stripes{position:absolute;inset:0;border-radius:24px;pointer-events:none;opacity:calc(var(--p)*.5);background:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px)}
+.tk-trail{left:24px}
+.tk-range{position:absolute;inset:0;width:100%;height:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:grab}
+.tk-range:disabled{cursor:not-allowed}
+.tk-range::-webkit-slider-runnable-track{height:48px;background:transparent}
+.tk-range::-moz-range-track{height:48px;background:transparent}
+.tk-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin-top:2px;border-radius:22px;background:var(--danger);border:3px solid var(--on);box-shadow:0 0 calc(10px + var(--p)*30px) color-mix(in srgb,var(--danger) 70%,transparent)}
+.tk-range::-moz-range-thumb{width:38px;height:38px;border-radius:22px;background:var(--danger);border:3px solid var(--on)}
+.tk-range:disabled::-webkit-slider-thumb{background:var(--muted);box-shadow:none}
+.tk-range:disabled::-moz-range-thumb{background:var(--muted)}
+.tk-range:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:24px}
+.is-open .tk-slide{border-color:var(--ok)}
+.is-open .tk-range:disabled::-webkit-slider-thumb{background:var(--ok);transform:scale(1.2);box-shadow:0 0 34px 6px color-mix(in srgb,var(--ok) 60%,transparent)}
+.twokey .row{display:flex;justify-content:flex-end}
+@media (max-width:560px){.tk-keys{grid-template-columns:1fr;gap:.625rem}.tk-beam{display:none}}
+@keyframes tk-spark{from{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) scale(.2);opacity:0}}
+@keyframes tk-quiver{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--p)*-3px),calc(var(--p)*1px))}50%{transform:translate(calc(var(--p)*3px),calc(var(--p)*-1px))}75%{transform:translate(calc(var(--p)*-2px),calc(var(--p)*-1px))}}
+@keyframes tk-wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}}
+@keyframes tk-pin{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(1.8);opacity:.6}}
+@keyframes tk-beam{to{background-position:-200% 0}}
+@keyframes tk-stamp{0%{transform:translateX(-50%) rotate(-18deg) scale(2.2);opacity:0}60%{transform:translateX(-50%) rotate(-4deg) scale(.92);opacity:1}100%{transform:translateX(-50%) rotate(-6deg) scale(1)}}
+@keyframes tk-wait{0%,100%{box-shadow:0 0 10px color-mix(in srgb,var(--acc) 25%,transparent)}50%{box-shadow:0 0 30px color-mix(in srgb,var(--acc) 55%,transparent)}}
+@keyframes tk-throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes tk-slide{to{background-position:28.3px 0}}
+@keyframes tk-spin{to{transform:rotate(360deg)}}
+@keyframes tk-open{0%{transform:scale(1)}30%{transform:scale(1.03)}60%{transform:scale(.99)}100%{transform:scale(1)}}
+@keyframes tk-in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+html[data-motion=full] .twokey:not([hidden]){animation:tk-in .4s var(--spring)}
+html[data-motion=full] .tk-sparks i{animation:tk-spark .65s ease-out forwards}
+html[data-motion=full] .tk-key.is-turned .tk-ic{animation:tk-wiggle 1.6s ease-in-out infinite}
+html[data-motion=full] .tk-key.is-turned .tk-pins i{animation:tk-pin .9s ease-in-out infinite}
+html[data-motion=full] .tk-key.is-turned .tk-pins i:nth-child(2){animation-delay:.14s}
+html[data-motion=full] .tk-key.is-turned .tk-pins i:nth-child(3){animation-delay:.28s}
+html[data-motion=full] .tk-key.is-turned .tk-pins i:nth-child(4){animation-delay:.42s}
+html[data-motion=full] .tk-key.is-turned .tk-ring{animation:tk-spin 6s linear infinite}
+html[data-motion=full] .is-armed .tk-key.is-turned .tk-ring{animation-duration:2s}
+html[data-motion=full] .tk-key.is-waiting{animation:tk-wait 1.2s ease-in-out infinite}
+html[data-motion=full] .is-armed .tk-beam{animation:tk-beam 1.1s linear infinite}
+html[data-motion=full] .is-armed .tk-stamp{animation:tk-stamp .55s var(--spring)}
+html[data-motion=full] .is-armed .tk-lock{animation:tk-throb .8s ease-in-out infinite}
+html[data-motion=full] .tk-stripes{animation:tk-slide calc(1.6s - var(--p)*1.3s) linear infinite}
+html[data-motion=full] .twokey.is-hot{animation:tk-quiver calc(.24s - var(--p)*.12s) linear infinite}
+html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
+@media (max-width:400px){.tk-slide .tk-lock{display:none}.tk-slide{gap:.5rem;padding:.625rem}}

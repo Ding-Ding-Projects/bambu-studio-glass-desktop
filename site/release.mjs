@@ -76,3 +76,44 @@ export function verifyRelease(releases, sumsFor, repo = REPO) {
     checks,
   };
 }
+
+const SHA = /\bbuilt from ([0-9a-f]{40})\b/;
+const LINE = (body, label) => (new RegExp(`^${label}: (.+)$`, 'm').exec(String(body || '')) || [])[1] || null;
+
+/**
+ * The app's releases, newest first, each with the commits it added since the release before it.
+ * @param releases the list from GET /repos/{repo}/releases
+ * @param commits  the list from GET /repos/{repo}/commits on main, newest first, or null
+ * @returns {{tag,name,publishedAt,htmlUrl,commit,duration,codeName,changes:{sha,subject,date}[]|null}[]}
+ */
+export function changelog(releases, commits, limit = 30) {
+  const list = [...(Array.isArray(releases) ? releases : [])]
+    .filter((r) => r && !r.draft && r.published_at && APP_TAG.test(String(r.tag_name || '')))
+    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))
+    .slice(0, limit);
+  const order = Array.isArray(commits) ? commits.map((c) => c && c.sha).filter(Boolean) : [];
+  const at = new Map(order.map((s, i) => [s, i]));
+  return list.map((r, i) => {
+    const commit = (SHA.exec(String(r.body || '')) || [])[1] || null;
+    const older = list[i + 1] && (SHA.exec(String(list[i + 1].body || '')) || [])[1];
+    let changes = null;
+    // Only list changes when both ends are in the commit list, so a list is never cut short silently.
+    if (commit && older && at.has(commit) && at.has(older) && at.get(older) >= at.get(commit)) {
+      changes = commits.slice(at.get(commit), at.get(older)).map((c) => ({
+        sha: c.sha,
+        subject: String(c.commit?.message || '').split('\n')[0].slice(0, 200),
+        date: c.commit?.committer?.date || c.commit?.author?.date || null,
+      }));
+    }
+    return {
+      tag: r.tag_name,
+      name: r.name || r.tag_name,
+      publishedAt: r.published_at,
+      htmlUrl: r.html_url,
+      commit,
+      duration: LINE(r.body, 'Workflow duration'),
+      codeName: (LINE(r.body, 'Code name') || '').replace(/\s*\(\[photo\].*$/, '') || null,
+      changes,
+    };
+  });
+}

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
-import { newest, parseSums, verifyRelease } from '../release.mjs';
+import { changelog, newest, parseSums, verifyRelease } from '../release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
@@ -109,7 +109,29 @@ test('the build time is written in UTC with seconds', () => {
 // ---------------------------------------------------------------- the real build, from this repository
 let out;
 let result;
-const checked = verifyRelease([release('v9.9.9-ci.1', '2026-01-02T00:00:00Z')], () => sums);
+const SHA_A = 'a1'.repeat(20);
+const SHA_B = 'b2'.repeat(20);
+const SHA_C = 'c3'.repeat(20);
+const commitRow = (sha, subject) => ({ sha, commit: { message: `${subject}\n\nbody`, committer: { date: '2026-01-02T00:00:00Z' } } });
+const COMMITS = [commitRow(SHA_A, 'Add the door monitor page'), commitRow(SHA_B, 'Fix the slider'), commitRow(SHA_C, 'First release')];
+const RELEASES = [
+  release('v9.9.9-ci.2', '2026-01-02T00:00:00Z', { body: `Built, built from ${SHA_A}.\n\nCode name: Har Gow · x ([photo](https://example.invalid/p.png)).\n\nWorkflow duration: 00:12:23\n` }),
+  release('v9.9.9-ci.1', '2026-01-01T00:00:00Z', { body: `Built, built from ${SHA_C}.\n` }),
+];
+const checked = { ...verifyRelease([release('v9.9.9-ci.1', '2026-01-02T00:00:00Z')], () => sums), history: changelog(RELEASES, COMMITS) };
+
+test('the changelog lists each release with the commits it added, and never a cut-short list', () => {
+  const h = changelog(RELEASES, COMMITS);
+  assert.equal(h.length, 2);
+  assert.equal(h[0].tag, 'v9.9.9-ci.2');
+  assert.equal(h[0].codeName, 'Har Gow · x');
+  assert.equal(h[0].duration, '00:12:23');
+  assert.deepEqual(h[0].changes.map((c) => c.subject), ['Add the door monitor page', 'Fix the slider']);
+  assert.equal(h[1].changes, null, 'the oldest release has no release before it, so its changes are not guessed');
+  assert.equal(changelog(RELEASES, null)[0].changes, null, 'no commit list, no change list');
+  assert.equal(changelog(RELEASES, COMMITS.slice(0, 2))[0].changes, null, 'the older end is missing, so nothing is listed');
+  assert.equal(changelog([{ ...RELEASES[0], tag_name: 'engine-1' }], COMMITS).length, 0, 'other packages are not app releases');
+});
 before(async () => {
   out = await mkdtemp(join(tmpdir(), 'bsg-site-'));
   result = await build({ repo, out, release: checked, commit: '0123456789abcdef0123456789abcdef01234567', builtAt: '2026-12-11T23:41:07Z' });
@@ -118,7 +140,7 @@ after(async () => { await rm(out, { recursive: true, force: true }); });
 const page = (name) => readFile(join(out, name), 'utf8');
 
 test('every page is built and carries the version, the build time and the commit', async () => {
-  for (const p of ['index.html', 'screens.html', 'roadmap.html', 'move-map.html', 'docs.html', 'download.html', 'settings.html', '404.html', 'docs/building.html', 'docs/move-map.html', 'features.html', 'features/regex-search.html', 'features/minecraft-world-generator.html']) {
+  for (const p of ['index.html', 'screens.html', 'changes.html', 'docs/door-monitor.html', 'docs/slice-places.html', 'roadmap.html', 'move-map.html', 'docs.html', 'download.html', 'settings.html', '404.html', 'docs/building.html', 'docs/move-map.html', 'features.html', 'features/regex-search.html', 'features/minecraft-world-generator.html']) {
     assert.ok(result.pages.includes(p), p);
     const html = await page(p);
     assert.ok(html.includes('11 Dec 2026, 23:41:07 UTC'), `${p} shows when it was built`);
@@ -130,6 +152,16 @@ test('every page is built and carries the version, the build time and the commit
     assert.ok(html.includes('<a class="skip" href="#main">'), `${p} has a skip link`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${p} has one main heading`);
   }
+});
+
+test('the Changes page lists every release and the Download page the newest changes', async () => {
+  const html = await page('changes.html');
+  assert.equal((html.match(/class="card rel reveal"/g) || []).length, 2);
+  assert.ok(html.includes('Add the door monitor page') && html.includes('Fix the slider'));
+  assert.ok(html.includes(`/commit/${SHA_A}`));
+  assert.ok(html.includes('were not in the list read when this page was built'), 'a release without its commits says so');
+  const dl = await page('download.html');
+  assert.ok(dl.includes('What changed in v9.9.9-ci.2') && dl.includes('Fix the slider'));
 });
 
 test('the pages show the numbers that are in the repository', async () => {
@@ -147,10 +179,26 @@ test('the pages show the numbers that are in the repository', async () => {
 });
 
 test('every capture in docs/screenshots is on the Screens page with alt text', async () => {
-  const files = (await readdir(join(repo, 'docs', 'screenshots'))).filter((f) => f.endsWith('.png'));
+  const files = [];
+  for (const d of ['', 'door-monitor/', 'door-monitor/assistant/']) {
+    files.push(...(await readdir(join(repo, 'docs', 'screenshots', d))).filter((f) => f.endsWith('.png')).map((f) => d + f));
+  }
+  assert.ok(files.some((f) => f.startsWith('door-monitor/assistant/')), 'the deployment assistant captures are counted');
   const html = await page('screens.html');
-  for (const f of files) assert.ok(new RegExp(`<img src="img/${f}"[^>]* alt="[^"]{10,}"`).test(html), f);
+  for (const f of files) {
+    assert.ok(new RegExp(`<img src="img/${f}"[^>]* alt="[^"]{10,}"`).test(html), f);
+    await access(join(out, 'img', f));
+  }
+  assert.ok(!html.includes('img/website/'), 'the website captures stay in the README');
   assert.equal(result.shots, files.length);
+  for (const s of ['Door monitor', 'Deployment assistant']) assert.ok(html.includes(`data-value="${s}"`), s);
+});
+
+test('every capture has a written title and alt text in screens.json, not one made from its file name', async () => {
+  const listed = new Set(JSON.parse(await readFile(join(here, '..', 'src', 'screens.json'), 'utf8')).captures.map((c) => c.file));
+  for (const d of ['', 'door-monitor/', 'door-monitor/assistant/']) {
+    for (const f of (await readdir(join(repo, 'docs', 'screenshots', d))).filter((n) => n.endsWith('.png'))) assert.ok(listed.has(d + f), d + f);
+  }
 });
 
 test('a capture that screens.json does not list is still shown, and a listed one that is gone is skipped', async () => {
@@ -164,6 +212,8 @@ test('a capture that screens.json does not list is still shown, and a listed one
     await copyFile(join(repo, 'app', 'package.json'), join(copy, 'app', 'package.json'));
     await mkdir(join(copy, 'tools', 'build-assistant'), { recursive: true });
     await copyFile(join(repo, 'tools', 'build-assistant', 'README.md'), join(copy, 'tools', 'build-assistant', 'README.md'));
+    await mkdir(join(copy, 'door-monitor'), { recursive: true });
+    await copyFile(join(repo, 'door-monitor', 'README.md'), join(copy, 'door-monitor', 'README.md'));
     const shotsDir = join(copy, 'docs', 'screenshots');
     await copyFile(join(shotsDir, 'damaged-settings.png'), join(shotsDir, 'plate-tools-light.png'));
     await rm(join(shotsDir, 'damaged-settings.png'));
@@ -196,14 +246,17 @@ test('every feature that has a board is on the Features page, with an article of
   assert.ok(ids.length > 100, 'the repository holds the feature boards');
   assert.equal(boardId('FeatBase64Tools.dc.html'), 'base64-tools');
   const html = await page('features.html');
-  assert.equal((html.match(/<a class="frow" /g) || []).length, ids.length);
-  assert.equal(result.features.total, ids.length);
+  const waiting = list.features.filter((f) => f.noBoard).map((f) => f.id);
+  assert.ok(waiting.every((id) => !ids.includes(id)), 'a feature waiting for its board has none');
+  assert.equal(result.features.total, ids.length + waiting.length);
+  assert.equal((html.match(/<a class="frow" /g) || []).length, result.features.total);
   for (const k of Object.keys(STATES)) assert.equal((html.match(new RegExp(`data-group="${k}"`, 'g')) || []).length, result.features[k], `the ${k} rows match the tally`);
   for (const f of list.features) {
     assert.ok(html.includes(`href="features/${f.id}.html"`), `${f.id} is on the list`);
     const a = await page(`features/${f.id}.html`);
     for (const id of ['what', 'here', 'board']) assert.ok(a.includes(`<h2 id="${id}">`), `${f.id} has the ${id} part`);
-    assert.ok(new RegExp(`/blob/main/design/screen-map/features-[a-z0-9-]+/Feat[A-Za-z0-9]+\\.dc\\.html"`).test(a), `${f.id} links to its board`);
+    if (f.noBoard) assert.ok(a.includes('It has no board yet.'), `${f.id} says it has no board yet`);
+    else assert.ok(new RegExp(`/blob/main/design/screen-map/features-[a-z0-9-]+/Feat[A-Za-z0-9]+\\.dc\\.html"`).test(a), `${f.id} links to its board`);
     assert.ok(a.includes(STATES[f.state].label), `${f.id} shows its state`);
     if (f.state === 'here') assert.ok(a.includes('<h2 id="checked">'), `${f.id} works here, so it says how it was checked`);
     assert.ok(a.includes('The state on this page says what this website does.'), `${f.id} does not pass as a claim about the app`);
@@ -217,6 +270,10 @@ test('the feature list guard stops a missing, an unknown and a broken entry', as
   const less = { ...list, features: list.features.filter((f) => f.id !== 'regex-search') };
   assert.throws(() => checkFeatures(less, ids), /misses "regex-search"/);
   assert.throws(() => checkFeatures(list, ids.filter((i) => i !== 'tabs')), /lists "tabs", which has no board/);
+  const tabs = list.features.find((f) => f.id === 'tabs');
+  assert.throws(() => checkFeatures({ ...list, features: list.features.map((f) => (f === tabs ? { ...f, noBoard: 'Waiting for its board.' } : f)) }, ids), /it has a board now/);
+  const waiting = list.features.find((f) => f.noBoard);
+  assert.throws(() => checkFeatures({ ...list, features: list.features.map((f) => (f === waiting ? { ...f, noBoard: '' } : f)) }, ids), /which has no board/);
   const twice = { ...list, features: [...list.features, list.features[0]] };
   assert.throws(() => checkFeatures(twice, ids), /listed twice/);
   const bad = { ...list, features: list.features.map((f) => (f.id === 'motion' ? { ...f, state: 'done', checked: '' } : f)) };
@@ -419,4 +476,16 @@ test('the Tools page carries both tools, loads its script and keeps secrets out 
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(src), 'nothing in the tools is kept in the browser');
   const feats = JSON.parse(await readFile(join(here, '..', 'src', 'features.json'), 'utf8')).features;
   for (const id of ['base64-tools', 'authenticator']) assert.equal(feats.find((f) => f.id === id).link.split('#')[0], 'tools.html', id);
+});
+
+test('Reset on the Settings page takes two keys and a slide, and nothing is typed', async () => {
+  const html = await page('settings.html');
+  const lock = /<div class="twokey" id="twokey" data-twokey hidden>([\s\S]*?)\n    <\/div>/.exec(html);
+  assert.ok(lock, 'the two-key lock is on the page');
+  assert.equal((lock[1].match(/data-tk-key="/g) || []).length, 2, 'two keys');
+  assert.ok(/<input type="range"[^>]*class="tk-range" disabled/.test(lock[1]), 'a slide that starts locked');
+  assert.ok(!/<input type="(?:text|search)"|<textarea/.test(lock[1]), 'no box to type into');
+  assert.ok(!/data-reset-confirm/.test(html), 'no one-press confirm button is left');
+  const js = await readFile(join(out, 'site.js'), 'utf8');
+  assert.ok(js.includes('v >= 100') && js.includes('armed()'), 'the reset waits for both keys and the very end of the slide');
 });

@@ -12,14 +12,15 @@ It is a website about the app. It does not run the app, and nothing on it stands
 | Page | Built from |
 | --- | --- |
 | Home | `README.md`, `ROADMAP.md`, `docs/move-map.md`, and the lead picture named in `site/src/screens.json` |
-| Screens | every picture in `docs/screenshots`; `site/src/screens.json` gives titles, alt text and order |
+| Screens | every picture in `docs/screenshots`, `docs/screenshots/door-monitor` and `docs/screenshots/door-monitor/assistant` (not the website's own pictures); `site/src/screens.json` gives titles, alt text and order |
 | Roadmap | `ROADMAP.md` |
 | Move map | the stage table in `docs/move-map.md` |
-| Docs | the articles in `docs/` and `tools/build-assistant/README.md` |
-| Features | `site/src/features.json`: 136 features in 13 groups, each with a state, plus one article page per feature under `features/` |
+| Docs | the articles in `docs/`, `tools/build-assistant/README.md` and `door-monitor/README.md` |
+| Features | `site/src/features.json`: 138 features in 13 groups, each with a state, plus one article page per feature under `features/` |
 | Tools | `site/src/tools.js`: Base64 for text and files, and one-time codes; everything runs in the browser and nothing is kept |
-| Download | the newest GitHub release, checked by `release.mjs` |
-| Settings | theme, accent colour, motion, glass and text size, kept in the browser |
+| Download | the newest GitHub release, checked by `release.mjs`, with what changed in it |
+| Changes | every app release, newest first, with its code name, date, build time, the commit it was built from and the commits since the release before it, read from GitHub when the page is built |
+| Settings | theme, accent colour, motion, glass and text size, kept in the browser; Reset asks for two keys and a full slide, with nothing to type |
 | Page not found | `404.html` |
 
 The look follows the boards in [`design/website`](../design/website/README.md).
@@ -32,7 +33,7 @@ Rules the build holds itself to:
 - The download button appears only when the newest release passes every check in `release.mjs`: it is published, the installer is fully uploaded, `SHA256SUMS.txt` lists it, the link points at that exact release, and GitHub's own hash of the file matches. Otherwise the page says "no release" or "check failed" and gives the reason. Only app releases count (tags that start with `v` and a digit, such as `v0.1.0-ci.15`), so another release in the repository, such as an engine package, never hides the button.
 - Every page shows the app version, when the page was built (UTC, with seconds) and the commit.
 - Every picture in `docs/screenshots` is shown. One that `site/src/screens.json` does not list still appears, after the listed ones, with a title made from its file name, so a new capture never breaks the build. Add it to `screens.json` to give it a proper title and alt text. A listed picture that is gone is skipped.
-- Every feature that has a design board in `design/screen-map/features-*` is on the Features page with an article of its own. The build stops, naming the feature, if the list and the boards disagree, if an entry has no title, summary or note, or if one marked "Works here" does not say how it was checked. A feature is never taken off the list.
+- Every feature that has a design board in `design/screen-map/features-*` is on the Features page with an article of its own. A feature that has no board yet carries a `noBoard` sentence saying so, and the build stops if such a feature later gets a board. The build stops, naming the feature, if the list and the boards disagree, if an entry has no title, summary or note, or if one marked "Works here" does not say how it was checked. A feature is never taken off the list.
 - A feature's state says what this website does, never what the app does: "Works here", "Partly here", "Article only" (the website only describes it) or "Not built yet" (it is meant to work on the website and does not yet).
 - Every search field has a pattern builder for regular expressions, and every drop-down list is the house list with its own filter field.
 - Motion follows the device's reduced-motion setting unless the visitor chooses otherwise in Settings. Reduced keeps short fades only; Off stops every animation.
@@ -46,13 +47,13 @@ Edit its entry in `site/src/features.json`: `state` is `here`, `part`, `article`
 ## Commands
 
 ```
-node site/fetch-release.mjs      # optional: checks the newest release
+node site/fetch-release.mjs      # optional: checks the newest release and reads the release history
 node site/build.mjs              # writes site/dist
 node site/serve.mjs 4173         # http://127.0.0.1:4173/bambu-studio-glass-desktop/
 node --test site/tests/*.test.mjs
 ```
 
-Without `fetch-release.mjs` the Download page says the check did not run and shows no button.
+Without `fetch-release.mjs` the Download page says the check did not run and shows no button, and the Changes page has no releases. `SITE_RELEASES_FILE`, `SITE_SUMS_FILE` and `SITE_COMMITS_FILE` point it at saved copies of GitHub's answers instead, for a build with no network.
 
 ## Publishing
 
@@ -72,8 +73,7 @@ On a machine with a screen, leave out `xvfb-run`. The script also prints, for ea
 
 ## Not done
 
-- Of the 136 listed features, 21 work on the website, 17 work in part, 58 are described only and 40 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
-- The door monitor's captures in `docs/screenshots/door-monitor` are not on the Screens page.
+- Of the 138 listed features, 24 work on the website, 16 work in part, 58 are described only and 40 are meant to work here and are not built yet (the Features page keeps the live count). The Tools page has Base64 and one-time codes; it has no file converter, QR drawing or reading, colour values, history or ZIP export yet, and it keeps no account after the tab closes. Among those not built: the activity and history panel, right-click menus, the appearance editor, locks, language modes and the focus modes.
 - A capture that `site/src/screens.json` does not list gets a plain title and plain alt text made from its file name until someone describes it there.
 - Without JavaScript the website stays in the dark theme.
 - The pages were looked at in one browser engine (Chromium, through the desktop runtime). Firefox and Safari were not tried.

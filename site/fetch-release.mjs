@@ -11,7 +11,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO, newest, verifyRelease } from './release.mjs';
+import { REPO, changelog, newest, verifyRelease } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '.cache', 'release.json');
@@ -28,15 +28,27 @@ let result;
 try {
   let releases;
   let sumsText = null;
+  let commits = null;
   if (process.env.SITE_RELEASES_FILE) {
     releases = JSON.parse(await readFile(process.env.SITE_RELEASES_FILE, 'utf8'));
     if (process.env.SITE_SUMS_FILE) sumsText = await readFile(process.env.SITE_SUMS_FILE, 'utf8');
+    if (process.env.SITE_COMMITS_FILE) commits = JSON.parse(await readFile(process.env.SITE_COMMITS_FILE, 'utf8'));
   } else {
     releases = await (await get(`https://api.github.com/repos/${REPO}/releases?per_page=30`, 'application/vnd.github+json')).json();
     const sums = newest(releases)?.assets?.find((a) => a.name === 'SHA256SUMS.txt');
     if (sums) sumsText = await (await get(`https://api.github.com/repos/${REPO}/releases/assets/${sums.id}`, 'application/octet-stream')).text();
+    // The commits on main, for the list of changes in each release. Losing them never fails the check.
+    try {
+      commits = [];
+      for (let page = 1; page <= 4; page++) {
+        const batch = await (await get(`https://api.github.com/repos/${REPO}/commits?sha=main&per_page=100&page=${page}`, 'application/vnd.github+json')).json();
+        commits.push(...batch);
+        if (batch.length < 100) break;
+      }
+    } catch { commits = null; }
   }
   result = verifyRelease(releases, () => sumsText);
+  result.history = changelog(releases, commits);
 } catch (err) {
   result = { state: 'failed', reason: 'GitHub could not be read when this page was built (' + String(err.message || err).slice(0, 120) + ').' };
 }
