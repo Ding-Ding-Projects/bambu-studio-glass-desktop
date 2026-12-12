@@ -1,6 +1,6 @@
 # Website boards
 
-Claude Design boards for the project website (GitHub Pages). The website in `site/` is built from these boards. Seventeen boards on nine pages, one category per page and at most four boards on a page; `canvas.json` is the canvas index with the frames and the sticky notes.
+Claude Design boards for the project website (GitHub Pages). The website in `site/` is built from these boards. Eighteen boards on nine pages, one category per page and at most four boards on a page; `canvas.json` is the canvas index with the frames and the sticky notes.
 
 ## Rules the boards follow
 
@@ -38,18 +38,19 @@ Claude Design boards for the project website (GitHub Pages). The website in `sit
 | `SiteRoadmap.dc.html`: Roadmap | `roadmap-checklist` | normal: cards rise in a stagger and every bar grows from the left, the overall bar keeps flowing | accent, theme, motion | The roadmap as a page: one card per section with its tally and bar, read from ROADMAP.md when the website is built. Try the search and the dropdown that shows everything, only built and checked items, or only what is not done. The board shows four items per section; the built page lists them all. |
 | `SiteMoveMap.dc.html`: Move map | `move-map` | dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow | accent, theme, motion | The 11 stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website. |
 
-### 3. Docs and Download pages (`docs`)
+### 3. Docs, Download and Changes pages (`docs`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteDocs.dc.html`: Docs | `feature-articles` | normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen | accent, theme, motion | The repository's five articles as pages of the website: a searchable list on the left (regex builder inside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next. |
 | `SiteDownload.dc.html`: Download | `installer-download-button` | dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly | accent, theme, motion | The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address. |
+| `SiteChanges.dc.html`: Changes | `changelog` | normal: release cards rise in one after another and the newest one carries a soft accent glow | accent, theme, motion | The Changes page: every app release, newest first, with its code name, tag, date, how long it took to build, the commit it was built from and the commits it brought. The newest is marked. Search and the Show list narrow it: every release, releases with their changes listed, or releases whose changes are on GitHub only. Releases are the six newest when the board was drawn. |
 
 ### 4. Settings page and site-wide search (`settings`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `SiteSettings.dc.html`: Settings | `appearance-settings` | normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once | accent, theme, motion | The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only. |
+| `SiteSettings.dc.html`: Settings | `appearance-settings` | normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and on Reset the keys swing round, an Armed stamp pops in, and the stripes, glow and shake grow faster the further the slide goes | accent, theme, motion | The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset opens two keys and a locked slide: turn both keys to arm it, then slide all the way. Nothing is typed. The slide springs back if let go early. Choices are kept in the visitor's browser only. |
 | `SitePalette.dc.html`: Search | `command-palette` | dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot | accent, theme, motion | Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits inside the field. Type in the field to filter the results. |
 
 ### 5. Page not found (`problems`)

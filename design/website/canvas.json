@@ -20,7 +20,7 @@
   },
   {
    "id": "docs",
-   "name": "3. Docs and Download pages"
+   "name": "3. Docs, Download and Changes pages"
   },
   {
    "id": "settings",
@@ -108,6 +108,15 @@
    "w": 1440,
    "h": 900,
    "title": "3.2 Website: Download",
+   "page": "docs",
+   "is_interactive": true
+  },
+  "SiteChanges.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "3.3 Website: Changes",
    "page": "docs",
    "is_interactive": true
   },
@@ -210,6 +219,7 @@
   "SiteMoveMap.dc.html",
   "SiteDocs.dc.html",
   "SiteDownload.dc.html",
+  "SiteChanges.dc.html",
   "SiteSettings.dc.html",
   "SitePalette.dc.html",
   "SiteNotFound.dc.html",
@@ -297,9 +307,9 @@
   "t_docs": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 3 of 9: Docs and Download pages",
+   "text": "Website, page 3 of 9: Docs, Download and Changes pages",
    "kind": "title1",
-   "maxW": 4080,
+   "maxW": 6160,
    "page": "docs"
   },
   "p_docs": {
@@ -308,7 +318,7 @@
    "w": 480,
    "page": "docs",
    "fill": "purple",
-   "text": "Page 3 of 9 of the website boards.\nOn this page, left to right (2 boards):\n3.1 Docs\n3.2 Download\nEach board has a green note on its right that says what it shows."
+   "text": "Page 3 of 9 of the website boards.\nOn this page, left to right (3 boards):\n3.1 Docs\n3.2 Download\n3.3 Changes\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteDocs": {
    "x": 1520,
@@ -325,6 +335,14 @@
    "page": "docs",
    "fill": "green",
    "text": "3.2 Download. The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address.\nMotion, dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteChanges": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "docs",
+   "fill": "green",
+   "text": "3.3 Changes. The Changes page: every app release, newest first, with its code name, tag, date, how long it took to build, the commit it was built from and the commits it brought. The newest is marked. Search and the Show list narrow it: every release, releases with their changes listed, or releases whose changes are on GitHub only. Releases are the six newest when the board was drawn.\nMotion, normal: release cards rise in one after another and the newest one carries a soft accent glow.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_settings": {
    "x": 0,
@@ -348,7 +366,7 @@
    "w": 480,
    "page": "settings",
    "fill": "green",
-   "text": "4.1 Settings. The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only.\nMotion, normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once.\nTweaks: accent colour, theme, motion on or off."
+   "text": "4.1 Settings. The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset opens two keys and a locked slide: turn both keys to arm it, then slide all the way. Nothing is typed. The slide springs back if let go early. Choices are kept in the visitor's browser only.\nMotion, normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and on Reset the keys swing round, an Armed stamp pops in, and the stripes, glow and shake grow faster the further the slide goes.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SitePalette": {
    "x": 3600,
