@@ -114,11 +114,12 @@
         // ---------- Right: the printer, the route, the slots and the options ----------
         const printerSel = el('select', { id: 'sp-printer', 'aria-label': 'Printer' });
         const printerNote = el('span', { class: 'g-chip g-sp-note', id: 'sp-printer-note' });
+        const tick = () => el('span', { class: 'g-sp-segtick', 'aria-hidden': 'true' }, Kit.icon('check', 14));
         const routeNode = (icon, cls = '') => el('span', { class: `g-sp-node ${cls}` }, Kit.icon(icon, 18));
         const route = el('div', { class: 'g-sp-routerow' },
           el('div', { class: 'g-seg g-sp-routes', role: 'group', 'aria-label': 'Connection route' },
-            el('button', { type: 'button', 'aria-pressed': 'true', text: 'LAN direct' }),
-            el('button', { type: 'button', 'aria-pressed': 'false', disabled: true, title: 'Cloud printers come in a later stage', text: 'Cloud relay' })),
+            el('button', { type: 'button', 'aria-pressed': 'true' }, tick(), 'LAN direct'),
+            el('button', { type: 'button', 'aria-pressed': 'false', disabled: true, title: 'Cloud printers come in a later stage' }, tick(), 'Cloud relay')),
           el('div', { class: 'g-sp-path', 'aria-hidden': 'true' },
             routeNode('disk'), el('i', { class: 'g-sp-dash' }), routeNode('plug'), el('i', { class: 'g-sp-dash' }), routeNode('printer', 'is-end')));
         const routeNote = el('p', { class: 'g-cap g-sp-routenote', text: 'Straight to the printer on this network. The file stays on your network.' });
@@ -211,7 +212,7 @@
           plateRow.hidden = plateHead.hidden = job.kind !== '3mf' || job.plates.length < 2;
           for (const p of job.plates) {
             plateRow.append(el('button', { type: 'button', 'aria-pressed': String(p.index === st.plate),
-              onclick: () => { st.plate = p.index; st.picks = null; render(); } }, `Plate ${p.index}`));
+              onclick: () => { st.plate = p.index; st.picks = null; render(); } }, tick(), `Plate ${p.index}`));
           }
           renderStage(pf, sum);
           const rows = [
