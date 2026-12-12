@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/Ding-Ding-Projects/dockview-material",
+  "revision": "020974734536782fcd1b5cf2d4b1d5200360e303",
+  "package": "packages/dockview-core",
+  "version": "8.9.1",
+  "license": "MIT",
+  "tools": {
+    "sass-embedded": "1.100.0",
+    "rolldown": "1.1.5"
+  },
+  "steps": [
+    "node scripts/build-css.js",
+    "rolldown -c rolldown.config.mjs",
+    "Copy dist/dockview-core.min.js and LICENCE.md with LF line endings."
+  ],
+  "sha256": {
+    "dockview-core.min.js": "3f53e95d46639cc5bd3184759fc3c207e8902682a87778ed2c5bf86f07506d62",
+    "LICENCE.md": "1d56757fdc06c9b33c0f80821efe4f4b11960dd7fb6544232cff61752101f513"
+  }
+}
