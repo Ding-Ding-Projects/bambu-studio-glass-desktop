@@ -103,11 +103,14 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-pv-vrange::-webkit-slider-runnable-track { width: 10px; border-radius: 5px; background: linear-gradient(0deg, var(--acc), var(--acc2)) bottom / 100% var(--fill) no-repeat; box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 55%, transparent); }
 .g-pv-vrange::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 14px; background: var(--acc); border: 3px solid var(--on); box-sizing: border-box; box-shadow: 0 0 0 6px var(--sel); margin-left: -9px; }
 .g-pv-vrange:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
-.g-pv-moves { position: absolute; left: 16px; right: 96px; bottom: 16px; min-height: 80px; padding: 0 12px 0 18px; display: flex; align-items: center; gap: 10px; }
+.g-pv-moves { position: absolute; left: 16px; right: 140px; bottom: 16px; min-height: 80px; padding: 0 12px 0 18px; display: flex; align-items: center; gap: 10px; }
 .g-pv-movetext { display: flex; flex-direction: column; width: 128px; flex: none; }
 .g-pv-movetext b { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .g-pv-moves .g-range { min-width: 60px; }
-.g-pv-zoom { position: absolute; right: 16px; bottom: 16px; width: 64px; height: 80px; display: grid; place-items: center; }
+.g-pv-zoom { position: absolute; right: 16px; bottom: 16px; width: 112px; height: 80px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.g-pv-mode[aria-pressed=true] { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 8px 20px -10px var(--acc); }
+body.bsg-anim .g-pv-mode { transition: background .3s ease, transform .3s cubic-bezier(.2, .9, .3, 1.4); }
+body.bsg-anim .g-pv-mode:active { transform: rotate(-20deg) scale(.92); }
 .g-pv-hero { flex: none; min-height: 96px; padding: 12px 16px; border-radius: 20px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); display: flex; flex-direction: column; justify-content: center; box-shadow: 0 18px 40px -18px var(--acc); }
 .g-pv-herocap { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .g-pv-hero strong { font-size: 30px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }

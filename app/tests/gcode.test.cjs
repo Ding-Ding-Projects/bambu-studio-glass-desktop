@@ -477,3 +477,14 @@ test('the reader runs in the main process and its helpers load before the screen
   const page = fs.readFileSync(path.join(ui, 'previewpage.js'), 'utf8');
   for (const key of ['previewColour', 'travelDefault', 'invertZoom']) assert.ok(page.includes(`'${key}'`) || page.includes(`.${key}`), `Preview follows the ${key} preference`);
 });
+
+test('Preview opens on the 3D layer stack and can switch to the view from above', () => {
+  const ui = path.join(__dirname, '..', 'ui');
+  const html = fs.readFileSync(path.join(ui, 'index.html'), 'utf8');
+  assert.match(html, /id="btn-view-mode"[^>]*aria-pressed="true"/);
+  const pv = fs.readFileSync(path.join(ui, 'preview.js'), 'utf8');
+  assert.match(pv, /this\.mode = '3d'/);
+  assert.match(pv, /draw3d\(\)/);
+  const page = fs.readFileSync(path.join(ui, 'previewpage.js'), 'utf8');
+  assert.match(page, /setViewMode\(view\.mode === '3d' \? 'top' : '3d'\)/);
+});

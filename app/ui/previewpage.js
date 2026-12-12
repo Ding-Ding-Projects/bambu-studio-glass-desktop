@@ -129,6 +129,18 @@
   $('btn-move-back').addEventListener('click', () => stepMove(-1));
   $('btn-move-next').addEventListener('click', () => stepMove(1));
   $('btn-fit-view').addEventListener('click', () => view.resetView());
+  // The 3D stack on the plate, or the plate from above.
+  function setViewMode(mode) {
+    view.setMode(mode);
+    const three = view.mode === '3d';
+    const b = $('btn-view-mode');
+    b.setAttribute('aria-pressed', String(three));
+    b.setAttribute('aria-label', three ? '3D view' : 'View from above');
+    b.title = three ? '3D view: drag to turn, Shift and drag to move. Press to look from above.' : 'View from above. Press for the 3D view.';
+    b.textContent = ''; b.append(Kit.icon(three ? 'cube' : 'grid', 20));
+    $('layers').setAttribute('aria-label', three ? 'Layer preview in 3D. Scroll to zoom, drag to turn, Shift and drag to move, double-click to fit.' : 'Layer preview from above. Scroll to zoom, drag to move, double-click to fit.');
+  }
+  $('btn-view-mode').addEventListener('click', () => setViewMode(view.mode === '3d' ? 'top' : '3d'));
 
   // ---------- Playing the build ----------
   function playLook(on) {
@@ -258,6 +270,7 @@
     const keys = {
       ArrowUp: () => stepLayer(1), ArrowDown: () => stepLayer(-1), ArrowRight: () => stepMove(1), ArrowLeft: () => stepMove(-1),
       ' ': play, '+': () => view.zoomBy(1.3), '=': () => view.zoomBy(1.3), '-': () => view.zoomBy(1 / 1.3), 0: () => view.resetView(),
+      v: () => setViewMode(view.mode === '3d' ? 'top' : '3d'),
     };
     const run = keys[e.key];
     if (run) { e.preventDefault(); run(); }
@@ -276,11 +289,13 @@
   });
 
   ui.addCommand({ label: 'Play the build in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); if (!state.playing) play(); } });
+  ui.addCommand({ label: 'Preview: the 3D view', when: () => view.mode !== '3d', run: () => { ui.showWorkspace('preview'); setViewMode('3d'); } });
+  ui.addCommand({ label: 'Preview: the view from above', when: () => view.mode === '3d', run: () => { ui.showWorkspace('preview'); setViewMode('top'); } });
   ui.addCommand({ label: 'Fit the plate in the Preview view', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); view.resetView(); } });
   ui.addCommand({ label: 'Go to the first layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(0); } });
   ui.addCommand({ label: 'Go to the last layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(layers().length - 1); } });
 
   // What Send print shows about the plate on show: time, Ink and the nozzle it was sliced for.
   const summary = () => (state.data ? { seconds: state.data.estimated_seconds, grams: state.data.grams, inks: state.data.inks || [], nozzle: (state.data.meta && state.data.meta.nozzle) || 0 } : null);
-  ui.previewPage = { view, show, setLayer, play, pause, summary, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
+  ui.previewPage = { view, show, setLayer, play, pause, setViewMode, summary, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
 })();

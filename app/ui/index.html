@@ -202,7 +202,7 @@
           </div>
         </aside>
         <div class="g-stage g-grow" id="preview-stage" data-g="stage">
-          <canvas id="layers" class="g-gl" aria-label="Layer preview. Scroll to zoom, drag to move, double-click to fit."></canvas>
+          <canvas id="layers" class="g-gl" aria-label="Layer preview in 3D. Scroll to zoom, drag to turn, Shift and drag to move, double-click to fit."></canvas>
           <div class="g-drop" aria-hidden="true"><span data-icon="layers" data-size="40"></span><span>Slice a plate in Prepare, or open or drop a G-code file here.</span></div>
           <div class="g-hud g-pv-read g-pv-live" data-g="hud" aria-live="polite">
             <div class="g-pv-big"><strong id="r-layer">0</strong><span class="g-cap" id="r-layer-of">of 0 layers</span></div>
@@ -225,6 +225,7 @@
             <button class="g-ibtn" id="btn-move-next" type="button" aria-label="Next move" title="Next move"><span data-icon="arrow" data-size="20"></span></button>
           </div>
           <div class="g-hud g-pv-zoom g-pv-live" data-g="hud">
+            <button class="g-ibtn g-pv-mode" id="btn-view-mode" type="button" aria-pressed="true" aria-label="3D view" title="3D view: drag to turn, Shift and drag to move"><span data-icon="cube" data-size="20"></span></button>
             <button class="g-ibtn" id="btn-fit-view" type="button" aria-label="Fit the plate in the view" title="Fit the plate in the view"><span data-icon="max" data-size="20"></span></button>
           </div>
         </div>
