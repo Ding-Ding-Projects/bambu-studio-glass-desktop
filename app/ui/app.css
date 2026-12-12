@@ -972,55 +972,82 @@ body.bsg-anim .g-farm-qrow { animation: g-farm-in .45s cubic-bezier(.2,.9,.25,1.
 
 /* ---------- Print melodies ---------- */
 .g-mel-card .g-mel-open { width: 100%; justify-content: center; }
-.g-dialog.g-mel-dialog { width: min(1180px, 100%) !important; height: min(860px, 100%); gap: 10px; }
-.g-mel-dialog > .g-dialog-actions:empty { display: none; }
-.g-mel-lede { margin: -4px 0 0; }
-.g-mel-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 12px; }
-.g-mel-pane { min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; border: 1px solid var(--edge); background: var(--raised, var(--field)); }
-.g-mel-filters { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-.g-mel-filter { display: grid; gap: 4px; flex: 1 1 170px; min-width: 0; }
-.g-mel-kids { display: inline-flex; align-items: center; gap: 8px; height: 40px; cursor: pointer; white-space: nowrap; }
-.g-mel-counts { display: flex; align-items: center; gap: 8px; }
-.g-mel-list, .g-mel-stages { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 6px; padding: 2px 4px 2px 2px; }
-/* On short windows each list keeps at least three rows and its pane scrolls, so the stage list never shrinks to nothing. */
-.g-mel-pane { overflow-y: auto; }
-.g-mel-list, .g-mel-stages { min-height: 148px; flex-shrink: 0; flex-basis: 148px; flex-grow: 1; }
-.g-mel-tune { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid transparent; background: var(--field); transition: border-color .2s ease, background .2s ease, transform .2s ease; animation: g-mel-in .45s cubic-bezier(.2,.9,.25,1.1) both; animation-delay: calc(var(--i, 24) * 22ms); }
-.g-mel-tune:hover { transform: translateX(3px); }
-.g-mel-tune.is-on { border-color: var(--acc); background: var(--sel); }
-.g-mel-tune.is-playing { border-color: var(--acc2, var(--acc)); box-shadow: 0 0 0 1px var(--acc2, var(--acc)), 0 10px 30px -14px var(--acc); }
-.g-mel-tune.is-playing .g-mel-play { animation: g-mel-beat .5s ease-in-out infinite alternate; color: var(--acc); }
-.g-mel-tune-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.g-mel-tune-txt b, .g-mel-tune-txt .g-cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Melodies: a page of Prepare. Left: the heading, the filters and the tunes; right: the stage tunes. */
+.g-ws.g-mel-ws { display: flex; overflow: hidden; }
+.g-mel-page { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: 12px; padding: 4px; }
+.g-mel-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.g-mel-head { display: flex; align-items: center; gap: 16px; }
+.g-mel-title { flex: 1; min-width: 0; }
+.g-mel-title h1 { display: inline; font-size: 26px; font-weight: 800; margin-right: 10px; background: linear-gradient(90deg, var(--text), var(--acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-mel-title p { display: inline; font-size: 14px; }
+.g-mel-headfind { flex: 0 1 340px; min-width: 220px; }
+.g-mel-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.g-mel-filter { flex: 1 1 200px; min-width: 0; }
+.g-mel-filters > .g-chip { flex: none; }
+.g-mel-kids { display: inline-flex; align-items: center; gap: 12px; height: 40px; cursor: pointer; white-space: nowrap; font-weight: 600; margin-left: auto; }
+.g-mel-find { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.g-mel-list, .g-mel-stages { min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 2px 4px 2px 2px; }
+.g-mel-list { flex: 1; gap: 0; }
+.g-mel-tune { display: flex; align-items: center; gap: 14px; padding: 10px 6px; border-bottom: 1px solid var(--edge); border-radius: 0; transition: background .2s ease, transform .2s ease; animation: g-mel-in .45s cubic-bezier(.2,.9,.25,1.1) both; animation-delay: calc(var(--i, 24) * 22ms); }
+.g-mel-tune:last-child { border-bottom: 0; }
+.g-mel-tune:hover { transform: translateX(3px); background: color-mix(in srgb, var(--field) 60%, transparent); border-radius: 14px; }
+.g-mel-tune.is-on { background: var(--sel); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--acc); }
+.g-mel-tune.is-playing { box-shadow: inset 0 0 0 1px var(--acc2, var(--acc)), 0 10px 30px -14px var(--acc); border-radius: 14px; }
+.g-mel-play { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--field); flex: none; }
+.g-mel-tune.is-playing .g-mel-play { animation: g-mel-beat .5s ease-in-out infinite alternate; color: var(--acc); border-color: var(--acc); }
+.g-mel-tune-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-mel-tune-txt b { font-size: 15.5px; }
+.g-mel-tune-txt .g-cap { font-size: 13px; }
 .g-mel-tune .g-chip { flex: none; }
-.g-mel-use { flex: none; height: 36px; font-size: 13px; }
+.g-mel-use { flex: none; height: 40px; }
 .g-mel-use[aria-pressed=true] { opacity: 1; }
 .g-mel-none { text-align: center; padding: 18px; }
-.g-mel-note { min-height: 1.2em; margin: 0; color: var(--acc); }
+.g-mel-note { margin: 0; color: var(--acc); }
+.g-mel-note:empty { display: none; }
+.g-mel-listfoot { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.g-mel-side { min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .g-mel-side-head { display: flex; align-items: center; gap: 8px; }
-.g-mel-side-head h3 { margin: 0; font-size: 16px; }
-.g-mel-stage { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 0; border-radius: 12px; border: 1px solid transparent; transition: border-color .2s ease, background .2s ease; }
-.g-mel-stage.is-focus { border-color: var(--edge); background: var(--field); }
-.g-mel-stage.is-changed .g-mel-stage-txt b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--warn); vertical-align: middle; animation: g-pulse 1.4s ease-in-out infinite; }
-.g-mel-stage-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 10px; border: 0; background: transparent; color: var(--text); border-radius: 10px; font: inherit; }
+.g-mel-side-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+.g-mel-stages { flex: 1 1 200px; gap: 0; }
+.g-mel-stage { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--edge); transition: background .2s ease; }
+.g-mel-stage:last-child { border-bottom: 0; }
+.g-mel-stage.is-focus { background: var(--field); border-radius: 12px; }
+.g-mel-stage.is-changed .g-mel-stage-txt b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--acc); vertical-align: middle; animation: g-pulse 1.4s ease-in-out infinite; }
+.g-mel-stage-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 6px; border: 0; background: transparent; color: var(--text); border-radius: 10px; font: inherit; }
 .g-mel-stage-main:hover { background: var(--field); }
 .g-mel-stage-main > svg { flex: none; color: var(--acc); }
-.g-mel-stage-txt { min-width: 0; display: grid; gap: 1px; }
-.g-mel-stage-main b, .g-mel-stage-main .g-cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-mel-stage-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-mel-stage-txt b { font-size: 14px; }
+.g-mel-stage .g-ibtn { width: 32px; height: 32px; }
 .g-mel-stage .g-ibtn[aria-pressed=true] { color: var(--warn); }
-.g-mel-kept { display: grid; gap: 10px; padding: 12px; border-radius: 16px; border: 1px dashed var(--edge); }
-.g-mel-kept-head { display: flex; gap: 10px; align-items: center; color: var(--acc); }
-.g-mel-kept-head > div { display: grid; color: var(--text); }
-.g-mel-row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.g-mel-theme { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
-.g-mel-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.g-mel-kept { display: grid; gap: 8px; padding: 10px 0 0; border-top: 1px solid var(--edge); }
+.g-mel-kept-head { display: flex; gap: 10px; align-items: center; }
+.g-mel-kept-ic { color: var(--ok); display: grid; flex: none; }
+.g-mel-kept-head > div:not(.g-mel-row-btns) { flex: 1; min-width: 0; display: grid; }
+.g-mel-row-btns { display: flex; gap: 6px; flex: none; }
+.g-mel-row-btns .g-btn { height: 36px; padding: 0 12px; font-size: 13.5px; }
+.g-mel-note:not(:empty) ~ .g-mel-static { display: none; }
+.g-mel-sidefoot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.g-mel-theme { display: flex; gap: 8px; align-items: center; }
+.g-mel-themesel { flex: 0 1 150px; min-width: 120px; }
+.g-mel-theme > .g-btn { flex: 1; justify-content: center; }
+.g-mel-sidefoot > #mel-reset { align-self: flex-start; }
+.g-mel-sidefoot > .g-mel-engine { margin: 0; }
+.g-mel-keeprow { display: flex; gap: 8px; justify-content: flex-end; }
+.g-mel-sidefoot > #mel-slice { width: 100%; justify-content: center; height: 50px; font-size: 16px; }
 .g-mel-foot-txt { flex: 1 1 320px; min-width: 0; display: grid; gap: 2px; }
 .g-mel-foot-txt p { margin: 0; }
-.g-mel-status { color: var(--text); min-height: 1.2em; }
+.g-mel-status { color: var(--text); margin: 0; }
+.g-mel-status:empty { display: none; }
+body.bsg-anim .g-mel-page.is-in .g-mel-main > *, body.bsg-anim .g-mel-page.is-in .g-mel-side { animation: g-proj-in .5s cubic-bezier(.2,.9,.25,1.2) both; }
+body.bsg-anim .g-mel-page.is-in .g-mel-main > :nth-child(2) { animation-delay: 60ms; }
+body.bsg-anim .g-mel-page.is-in .g-mel-main > :nth-child(3) { animation-delay: 120ms; }
+body.bsg-anim .g-mel-page.is-in .g-mel-side { animation-delay: 90ms; }
 @keyframes g-mel-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @keyframes g-mel-beat { from { transform: scale(1); } to { transform: scale(1.18); } }
-@media (max-width: 980px) { .g-mel-split { grid-template-columns: 1fr; overflow-y: auto; } .g-dialog.g-mel-dialog { height: 100%; } }
-@media (prefers-reduced-motion: reduce) { .g-mel-tune, .g-mel-tune.is-playing .g-mel-play, .g-mel-stage.is-changed .g-mel-stage-txt b::after { animation: none; } }
+@media (max-width: 1180px) { .g-mel-page { grid-template-columns: minmax(0, 1fr) 330px; } .g-mel-head { flex-wrap: wrap; } .g-mel-title p { display: block; } }
+@media (max-width: 900px) { .g-mel-page { grid-template-columns: 1fr; overflow-y: auto; } }
+@media (prefers-reduced-motion: reduce) { .g-mel-tune, .g-mel-tune.is-playing .g-mel-play, .g-mel-stage.is-changed .g-mel-stage-txt b::before { animation: none; } }
 
 /* Melody creator */
 .g-ws.g-mc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 12px; overflow: hidden; }
