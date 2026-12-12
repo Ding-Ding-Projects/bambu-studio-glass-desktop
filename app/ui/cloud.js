@@ -10,7 +10,15 @@
 
   const PLUGIN_TEXT = { idle: 'Not downloaded.', checking: 'Checking Bambu Lab for the network plug-in.', downloading: 'Downloading the network plug-in in the background.', verifying: 'Checking the plug-in.', ready: 'Network plug-in ready.', error: 'The network plug-in could not be installed.' };
 
+  function desktopNotice() {
+    const mode = ui.wording?.mode();
+    const en = 'Bambu sign-in needs the network plug-in in Glass desktop. Open the desktop edition and choose Device, then Bambu account. Discover works separately.';
+    const zh = '登入 Bambu 要用 Glass 桌面版嘅網絡插件。請開啟桌面版，揀裝置，再揀 Bambu 帳戶。探索功能可獨立使用。';
+    return mode === 'yue' ? zh : mode === 'both' ? en + ' / ' + zh : en;
+  }
+
   function pluginText() {
+    if (st?.available === false) return desktopNotice();
     if (!st) return 'Checking.';
     const p = st.plugin || {};
     if (!st.termsAccepted) return 'Off until the terms are accepted.';
@@ -21,7 +29,12 @@
     if (!st) return;
     const p = st.plugin || {};
     const btn = $('btn-cloud');
-    if (!st.termsAccepted) {
+    if (st.available === false) {
+      $('cloud-state').textContent = desktopNotice();
+      $('btn-cloud-label').textContent = 'Discover';
+      btn.disabled = false;
+      btn.dataset.action = 'discover';
+    } else if (!st.termsAccepted) {
       $('cloud-state').textContent = 'Bambu Lab services are off. Agree to the terms to use your Bambu account.';
       $('btn-cloud-label').textContent = 'Review terms'; btn.disabled = false; btn.dataset.action = 'terms';
     } else if (st.account && st.account.signedIn) {
@@ -45,6 +58,7 @@
 
   let before = null;
   function showTerms(on) {
+    if (on && st?.available === false) { ui.toast(desktopNotice()); return; }
     if (on) before = document.activeElement;
     $('terms').hidden = !on;
     // Focus starts on the choice that changes nothing, so a stray Enter never accepts.
@@ -66,7 +80,8 @@
 
   $('btn-cloud').addEventListener('click', async () => {
     const a = $('btn-cloud').dataset.action;
-    if (a === 'terms') showTerms(true);
+    if (a === 'discover') ui.showWorkspace('discover');
+    else if (a === 'terms') showTerms(true);
     else if (a === 'download') await api.downloadNow();
     else if (a === 'signin') { const r = await api.signIn(); if (!r.ok) ui.problems.report('signin-failed', { error: r.error }); else ui.problems.resolve('signin-failed'); }
     else if (a === 'signout') { st.account = await api.signOut(); render(); }
