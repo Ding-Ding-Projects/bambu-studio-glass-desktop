@@ -221,13 +221,18 @@
             const picked = !!draft[r.id];
             const mine = r.id === 'start' ? own.start : r.id === 'print_finish' ? own.end : null;
             const silent = r.next === 'silent';
-            const row = el('div', { class: 'g-mel-stage' + (f.stage === r.id ? ' is-focus' : '') + (r.changed ? ' is-changed' : ''), role: 'listitem' },
+            // A stage on Random (set in the Melody creator) plays its shown next tune, then rolls again.
+            const rnd = random.stages.includes(r.id);
+            const rndText = rnd ? `. Random: a new tune at every slice, next ${M.tuneName(random.next[r.id] || '')}` : '';
+            const row = el('div', { class: 'g-mel-stage' + (f.stage === r.id ? ' is-focus' : '') + (r.changed ? ' is-changed' : '') + (rnd ? ' is-rnd' : ''), role: 'listitem' },
               el('button', { type: 'button', class: 'g-mel-stage-main', 'aria-label': `Show the tunes for ${r.name}`, onclick: () => { f.stage = r.id; stageSel.value = r.id; renderList(); renderStages(); } },
-                Kit.icon(silent ? 'mute' : 'music', 18),
+                Kit.icon(rnd ? 'dice' : silent ? 'mute' : 'music', 18),
                 el('span', { class: 'g-mel-stage-txt' }, el('b', { text: r.name }), ' ',
-                  el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', waiting to be kept' : ''}${mine ? `. "${mine.name || 'Untitled tune'}" from the Melody creator plays in its place on this printer` : ''}` }))),
+                  el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', waiting to be kept' : ''}${rndText}${mine ? `. "${mine.name || 'Untitled tune'}" from the Melody creator plays in its place on this printer` : ''}` }))),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Preview the tune for ${r.name}`, disabled: silent, onclick: () => preview(r.next, () => { renderList(); renderStages(); }) }, Kit.icon(playing && playing.id === r.next ? 'stop' : 'play', 18)),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Make ${r.name} silent`, 'aria-pressed': String(silent), onclick: () => use(r.id, !silent ? 'silent' : usual(r.id) !== 'silent' ? usual(r.id) : defaultOf(r.id)) }, Kit.icon('mute', 18)),
+              el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Random tune for ${r.name}, a new one at every slice`, 'aria-pressed': String(rnd), disabled: !M.canRandom(r.id),
+                onclick: async () => { random = await api.randomSet(M.setRandom(random, r.id, !rnd)); setStatus(rnd ? `Random off for ${r.name}.` : `${r.name} picks a new tune at every slice.`); changed(); renderAll(); } }, Kit.icon('shuffle', 18)),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Use the usual tune for ${r.name}`, disabled: !picked, onclick: () => { delete draft[r.id]; setStatus(`${r.name} goes back to its usual tune.`); renderAll(); } }, Kit.icon('undo', 18)));
             stageList.append(row);
           }

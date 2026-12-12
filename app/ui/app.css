@@ -1091,6 +1091,9 @@ body.bsg-anim .g-farm-tile.is-shake { animation: g-farm-shake .5s cubic-bezier(.
 .g-mel-stage-txt b { font-size: 14px; }
 .g-mel-stage .g-ibtn { width: 32px; height: 32px; }
 .g-mel-stage .g-ibtn[aria-pressed=true] { color: var(--warn); }
+.g-mel-stage .g-ibtn[aria-label^="Random"][aria-pressed=true] { color: var(--acc); }
+.g-mel-stage.is-rnd { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.1) 50%, transparent 70%); background-size: 250% 100%; }
+body.bsg-anim .g-mel-stage.is-rnd { animation: g-mc-sheen 3.2s linear infinite; }
 .g-mel-kept { display: grid; gap: 8px; padding: 10px 0 0; border-top: 1px solid var(--edge); }
 .g-mel-kept-head { display: flex; gap: 10px; align-items: center; }
 .g-mel-kept-ic { color: var(--ok); display: grid; flex: none; }
