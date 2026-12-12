@@ -13,7 +13,7 @@ These are the Claude Design boards for the desktop app and the build assistant. 
 
 ## Screen map and required-feature boards
 
-[`screen-map/`](screen-map/README.md) holds the boards for the move of Bambu Studio to this app: 15 screens and one board for each of the 136 required features, 151 boards in 7 canvases (one folder each, with its own `canvas.json`). They are modern glass Material Design 3 with heavy motion. They are designs only; the code does not match them yet. On every board the AMS is shown as "Ink Dispenser" and filament as "Ink".
+[`screen-map/`](screen-map/README.md) holds the boards for the move of Bambu Studio to this app: 15 screens and one board for each of the 136 required features, 151 boards in 7 canvases (one folder each, with its own `canvas.json`). They are modern glass Material Design 3 with heavy motion. They are designs only; the code does not match them yet. On every board the AMS is shown as "Ink Dispenser" and filament as "Ink". Every canvas page is numbered and labelled with what it holds, the regex builder toggle sits flush inside each search field, and buttons carry a Material icon.
 
 ## Website boards
 

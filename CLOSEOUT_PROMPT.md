@@ -24,6 +24,9 @@ Done in this round:
 - Wording rule: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 - docs/move-map.md also covers how slicing works (today and planned) and the source fork's
   print melodies, which are drawn (Melodies, MelodyCreator boards) but not built here.
+  The Melodies board also draws keeping the picks for the next project, with Import and
+  Export of the picks (asked by the owner, not built). Canvas pages are numbered and
+  labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
 
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
   files), Preferences (nine categories, search, defaults, backup), house dropdowns and search

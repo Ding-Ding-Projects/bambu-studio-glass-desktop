@@ -12,23 +12,23 @@
  "pages": [
   {
    "id": "req-build-1",
-   "name": "Build and install 1 of 3"
+   "name": "1. Build and install, part 1 of 3"
   },
   {
    "id": "req-build-2",
-   "name": "Build and install 2 of 3"
+   "name": "2. Build and install, part 2 of 3"
   },
   {
    "id": "req-build-3",
-   "name": "Build and install 3 of 3"
+   "name": "3. Build and install, part 3 of 3"
   },
   {
    "id": "req-release-1",
-   "name": "Release pipeline 1 of 2"
+   "name": "4. Release pipeline, part 1 of 2"
   },
   {
    "id": "req-release-2",
-   "name": "Release pipeline 2 of 2"
+   "name": "5. Release pipeline, part 2 of 2"
   }
  ],
  "boards": {
@@ -261,10 +261,29 @@
   "t_req-build-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Build and install, part 1 of 3 (11 boards in this category)",
+   "text": "1. Build and install, part 1 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-build-1"
+  },
+  "l_req-build-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Build and install, part 1 of 3\nPage 1 of 5 on this canvas\nRequired features: Build and install. Boards 1 to 4 of the 11 in this category.\nOn this page, 4 boards: Build console for build.bat and build-installer.bat; One fresh Windows build and run command; One-command setup with a terminal wizard; One-click dependency fetcher.",
+   "page": "req-build-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 5: build and release\nPages on this canvas:\n1. Build and install, part 1 of 3\n2. Build and install, part 2 of 3\n3. Build and install, part 3 of 3\n4. Release pipeline, part 1 of 2\n5. Release pipeline, part 2 of 2",
+   "page": "req-build-1",
+   "fill": "gray",
+   "size": "m"
   },
   "s_FeatBundledDependencies": {
    "x": 1520,
@@ -301,10 +320,20 @@
   "t_req-build-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Build and install, part 2 of 3 (11 boards in this category)",
+   "text": "2. Build and install, part 2 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-build-2"
+  },
+  "l_req-build-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Build and install, part 2 of 3\nPage 2 of 5 on this canvas\nRequired features: Build and install. Boards 5 to 8 of the 11 in this category.\nOn this page, 4 boards: Every tool bundled, works offline; Squirrel.Windows installer and release assets; Installing puts the command on PATH; Local build publishes a GitHub release.",
+   "page": "req-build-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatSelfSigning": {
    "x": 1520,
@@ -333,10 +362,20 @@
   "t_req-build-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Build and install, part 3 of 3 (11 boards in this category)",
+   "text": "3. Build and install, part 3 of 3",
    "kind": "title1",
    "maxW": 6160,
    "page": "req-build-3"
+  },
+  "l_req-build-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Build and install, part 3 of 3\nPage 3 of 5 on this canvas\nRequired features: Build and install. Boards 9 to 11 of the 11 in this category.\nOn this page, 3 boards: Self-signing only where a format requires it; Automatic updates with a ready banner; Original logo and packaged icon.",
+   "page": "req-build-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatReleaseWorkflow": {
    "x": 1520,
@@ -373,10 +412,20 @@
   "t_req-release-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Release pipeline, part 1 of 2 (8 boards in this category)",
+   "text": "4. Release pipeline, part 1 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-release-1"
+  },
+  "l_req-release-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Release pipeline, part 1 of 2\nPage 4 of 5 on this canvas\nRequired features: Release pipeline. Boards 1 to 4 of the 8 in this category.\nOn this page, 4 boards: Release on every push; Workflow timing in release notes; Line counts in releases; Dim sum photo in releases.",
+   "page": "req-release-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatDimSumCodeNames": {
    "x": 1520,
@@ -413,10 +462,20 @@
   "t_req-release-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Release pipeline, part 2 of 2 (8 boards in this category)",
+   "text": "5. Release pipeline, part 2 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-release-2"
+  },
+  "l_req-release-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Release pipeline, part 2 of 2\nPage 5 of 5 on this canvas\nRequired features: Release pipeline. Boards 5 to 8 of the 8 in this category.\nOn this page, 4 boards: Dim sum code names; Dependency bootstrap and safe outputs; Live runner selection; Encrypted public builder.",
+   "page": "req-release-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

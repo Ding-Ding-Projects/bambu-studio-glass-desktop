@@ -12,27 +12,27 @@
  "pages": [
   {
    "id": "req-repo-1",
-   "name": "Repository records 1 of 4"
+   "name": "1. Repository records, part 1 of 4"
   },
   {
    "id": "req-repo-2",
-   "name": "Repository records 2 of 4"
+   "name": "2. Repository records, part 2 of 4"
   },
   {
    "id": "req-repo-3",
-   "name": "Repository records 3 of 4"
+   "name": "3. Repository records, part 3 of 4"
   },
   {
    "id": "req-repo-4",
-   "name": "Repository records 4 of 4"
+   "name": "4. Repository records, part 4 of 4"
   },
   {
    "id": "req-canon",
-   "name": "Canonical deliverables"
+   "name": "5. Canonical deliverables"
   },
   {
    "id": "req-games",
-   "name": "Video games"
+   "name": "6. Video games"
   }
  ],
  "boards": {
@@ -265,10 +265,29 @@
   "t_req-repo-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Repository records and README, part 1 of 4 (14 boards in this category)",
+   "text": "1. Repository records, part 1 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-repo-1"
+  },
+  "l_req-repo-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Repository records, part 1 of 4\nPage 1 of 6 on this canvas\nRequired features: Repository records and README. Boards 1 to 4 of the 14 in this category.\nOn this page, 4 boards: A tabbed README, not a scroll; How long a human would have taken; Sanitized instruction mirror; Vocabulary discipline block in AGENTS.md.",
+   "page": "req-repo-1",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 6: repository records, canonical deliverables, games\nPages on this canvas:\n1. Repository records, part 1 of 4\n2. Repository records, part 2 of 4\n3. Repository records, part 3 of 4\n4. Repository records, part 4 of 4\n5. Canonical deliverables\n6. Video games",
+   "page": "req-repo-1",
+   "fill": "blue",
+   "size": "m"
   },
   "s_FeatVocabularyHashLock": {
    "x": 1520,
@@ -305,10 +324,20 @@
   "t_req-repo-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Repository records and README, part 2 of 4 (14 boards in this category)",
+   "text": "2. Repository records, part 2 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-repo-2"
+  },
+  "l_req-repo-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Repository records, part 2 of 4\nPage 2 of 6 on this canvas\nRequired features: Repository records and README. Boards 5 to 8 of the 14 in this category.\nOn this page, 4 boards: Vocabulary hash lock on builds and pushes; ROADMAP.md as a real checklist; One Markdown file per feature; API collections and the master collection.",
+   "page": "req-repo-2",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FeatWikiPagesSync": {
    "x": 1520,
@@ -345,10 +374,20 @@
   "t_req-repo-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Repository records and README, part 3 of 4 (14 boards in this category)",
+   "text": "3. Repository records, part 3 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-repo-3"
+  },
+  "l_req-repo-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Repository records, part 3 of 4\nPage 3 of 6 on this canvas\nRequired features: Repository records and README. Boards 9 to 12 of the 14 in this category.\nOn this page, 4 boards: Wiki and site source kept current; Hand-off record and its issue section; Closeout prompt, pushed and proven; Discussions as the running record.",
+   "page": "req-repo-3",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FeatProjectBoard": {
    "x": 1520,
@@ -369,10 +408,20 @@
   "t_req-repo-4": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Repository records and README, part 4 of 4 (14 boards in this category)",
+   "text": "4. Repository records, part 4 of 4",
    "kind": "title1",
    "maxW": 4080,
    "page": "req-repo-4"
+  },
+  "l_req-repo-4": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Repository records, part 4 of 4\nPage 4 of 6 on this canvas\nRequired features: Repository records and README. Boards 13 to 14 of the 14 in this category.\nOn this page, 2 boards: Project board linked to the repository; Repository operations skill card.",
+   "page": "req-repo-4",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FeatReadmePromptBanner": {
    "x": 1520,
@@ -401,10 +450,20 @@
   "t_req-canon": {
    "x": 0,
    "y": -300,
-   "text": "Required features: The shared rules canonical deliverables (3 boards in this category)",
+   "text": "5. Canonical deliverables",
    "kind": "title1",
    "maxW": 6160,
    "page": "req-canon"
+  },
+  "l_req-canon": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Canonical deliverables\nPage 5 of 6 on this canvas\nRequired features: The shared rules canonical deliverables.\nOn this page, 3 boards: README opens with the prompt banner (shared rules); Single-file editions of the shared rules; Project memory folders (shared rules).",
+   "page": "req-canon",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FeatRobloxModelCatalogue": {
    "x": 1520,
@@ -425,10 +484,20 @@
   "t_req-games": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Video games (2 boards in this category)",
+   "text": "6. Video games",
    "kind": "title1",
    "maxW": 4080,
    "page": "req-games"
+  },
+  "l_req-games": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Video games\nPage 6 of 6 on this canvas\nRequired features: Video games.\nOn this page, 2 boards: Shared Roblox model catalogue (video games); Roblox visual realism (video games).",
+   "page": "req-games",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

@@ -12,27 +12,27 @@
  "pages": [
   {
    "id": "req-navigation-1",
-   "name": "Navigation and search 1 of 4"
+   "name": "1. Navigation and search, part 1 of 4"
   },
   {
    "id": "req-navigation-2",
-   "name": "Navigation and search 2 of 4"
+   "name": "2. Navigation and search, part 2 of 4"
   },
   {
    "id": "req-navigation-3",
-   "name": "Navigation and search 3 of 4"
+   "name": "3. Navigation and search, part 3 of 4"
   },
   {
    "id": "req-navigation-4",
-   "name": "Navigation and search 4 of 4"
+   "name": "4. Navigation and search, part 4 of 4"
   },
   {
    "id": "req-safety-1",
-   "name": "Safety and locks 1 of 2"
+   "name": "5. Safety and locks, part 1 of 2"
   },
   {
    "id": "req-safety-2",
-   "name": "Safety and locks 2 of 2"
+   "name": "6. Safety and locks, part 2 of 2"
   }
  ],
  "boards": {
@@ -305,10 +305,29 @@
   "t_req-navigation-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Navigation, search, and commands, part 1 of 4 (15 boards in this category)",
+   "text": "1. Navigation and search, part 1 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-navigation-1"
+  },
+  "l_req-navigation-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Navigation and search, part 1 of 4\nPage 1 of 6 on this canvas\nRequired features: Navigation, search, and commands. Boards 1 to 4 of the 15 in this category.\nOn this page, 4 boards: First-run setup wizard; Extensions manager and consent; Browser-style tabs: pin, reorder, dock, overflow; Regex builder workbench.",
+   "page": "req-navigation-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 2: navigation and safety\nPages on this canvas:\n1. Navigation and search, part 1 of 4\n2. Navigation and search, part 2 of 4\n3. Navigation and search, part 3 of 4\n4. Navigation and search, part 4 of 4\n5. Safety and locks, part 1 of 2\n6. Safety and locks, part 2 of 2",
+   "page": "req-navigation-1",
+   "fill": "gray",
+   "size": "m"
   },
   "s_FeatCommandPalette": {
    "x": 1520,
@@ -345,10 +364,20 @@
   "t_req-navigation-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Navigation, search, and commands, part 2 of 4 (15 boards in this category)",
+   "text": "2. Navigation and search, part 2 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-navigation-2"
+  },
+  "l_req-navigation-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Navigation and search, part 2 of 4\nPage 2 of 6 on this canvas\nRequired features: Navigation, search, and commands. Boards 5 to 8 of the 15 in this category.\nOn this page, 4 boards: Command palette (Ctrl+Shift+F); Context menus on every element; Menu shortcuts from one registry; Rich controls in a long object table.",
+   "page": "req-navigation-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatGuidedForms": {
    "x": 1520,
@@ -385,10 +414,20 @@
   "t_req-navigation-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Navigation, search, and commands, part 3 of 4 (15 boards in this category)",
+   "text": "3. Navigation and search, part 3 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-navigation-3"
+  },
+  "l_req-navigation-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Navigation and search, part 3 of 4\nPage 3 of 6 on this canvas\nRequired features: Navigation, search, and commands. Boards 9 to 12 of the 15 in this category.\nOn this page, 4 boards: Guided forms: adding a printer; Info buttons above every process control; Ink settings that explain themselves; Quick add beside every Settings pointer.",
+   "page": "req-navigation-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatDataFolderChoice": {
    "x": 1520,
@@ -417,10 +456,20 @@
   "t_req-navigation-4": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Navigation, search, and commands, part 4 of 4 (15 boards in this category)",
+   "text": "4. Navigation and search, part 4 of 4",
    "kind": "title1",
    "maxW": 6160,
    "page": "req-navigation-4"
+  },
+  "l_req-navigation-4": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Navigation and search, part 4 of 4\nPage 4 of 6 on this canvas\nRequired features: Navigation, search, and commands. Boards 13 to 15 of the 15 in this category.\nOn this page, 3 boards: Choosing the profile folder and save folder; A drop helper beside every path box; Presets for an empty G-code editor.",
+   "page": "req-navigation-4",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatSuperConfirmation": {
    "x": 1520,
@@ -457,10 +506,20 @@
   "t_req-safety-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Safety, locks, and authentication, part 1 of 2 (8 boards in this category)",
+   "text": "5. Safety and locks, part 1 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-safety-1"
+  },
+  "l_req-safety-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Safety and locks, part 1 of 2\nPage 5 of 6 on this canvas\nRequired features: Safety, locks, and authentication. Boards 1 to 4 of the 8 in this category.\nOn this page, 4 boards: Two-key super confirmation; Locks on every element; Support Tickets recovery desk; The unlock ladder.",
+   "page": "req-safety-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatAuthenticator": {
    "x": 1520,
@@ -497,10 +556,20 @@
   "t_req-safety-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Safety, locks, and authentication, part 2 of 2 (8 boards in this category)",
+   "text": "6. Safety and locks, part 2 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-safety-2"
+  },
+  "l_req-safety-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Safety and locks, part 2 of 2\nPage 6 of 6 on this canvas\nRequired features: Safety, locks, and authentication. Boards 5 to 8 of the 8 in this category.\nOn this page, 4 boards: Built-in authenticator; QR pairing for an authenticator; Free by default, never nagging; The first account becomes the owner.",
+   "page": "req-safety-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

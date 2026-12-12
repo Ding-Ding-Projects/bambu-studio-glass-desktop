@@ -12,27 +12,27 @@
  "pages": [
   {
    "id": "req-evidence-1",
-   "name": "Completeness and evidence 1 of 2"
+   "name": "1. Completeness and evidence, part 1 of 2"
   },
   {
    "id": "req-evidence-2",
-   "name": "Completeness and evidence 2 of 2"
+   "name": "2. Completeness and evidence, part 2 of 2"
   },
   {
    "id": "req-site-1",
-   "name": "GitHub Pages and links 1 of 3"
+   "name": "3. GitHub Pages and links, part 1 of 3"
   },
   {
    "id": "req-site-2",
-   "name": "GitHub Pages and links 2 of 3"
+   "name": "4. GitHub Pages and links, part 2 of 3"
   },
   {
    "id": "req-site-3",
-   "name": "GitHub Pages and links 3 of 3"
+   "name": "5. GitHub Pages and links, part 3 of 3"
   },
   {
    "id": "req-status",
-   "name": "Status Hub"
+   "name": "6. Status Hub"
   }
  ],
  "boards": {
@@ -295,10 +295,29 @@
   "t_req-evidence-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Completeness and evidence, part 1 of 2 (8 boards in this category)",
+   "text": "1. Completeness and evidence, part 1 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-evidence-1"
+  },
+  "l_req-evidence-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Completeness and evidence, part 1 of 2\nPage 1 of 6 on this canvas\nRequired features: Completeness and evidence. Boards 1 to 4 of the 8 in this category.\nOn this page, 4 boards: Completeness inventory and parity; Front-screen version provenance; Screen captures in the README; Screen recording of the built app.",
+   "page": "req-evidence-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 4: evidence, GitHub Pages, Status Hub\nPages on this canvas:\n1. Completeness and evidence, part 1 of 2\n2. Completeness and evidence, part 2 of 2\n3. GitHub Pages and links, part 1 of 3\n4. GitHub Pages and links, part 2 of 3\n5. GitHub Pages and links, part 3 of 3\n6. Status Hub",
+   "page": "req-evidence-1",
+   "fill": "gray",
+   "size": "m"
   },
   "s_FeatDesignReferenceParity": {
    "x": 1520,
@@ -335,10 +354,20 @@
   "t_req-evidence-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Completeness and evidence, part 2 of 2 (8 boards in this category)",
+   "text": "2. Completeness and evidence, part 2 of 2",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-evidence-2"
+  },
+  "l_req-evidence-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Completeness and evidence, part 2 of 2\nPage 2 of 6 on this canvas\nRequired features: Completeness and evidence. Boards 5 to 8 of the 8 in this category.\nOn this page, 4 boards: Design reference parity; Design files in the repository; Clipping matrix; Public screen capture gallery.",
+   "page": "req-evidence-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatLandingSite": {
    "x": 1520,
@@ -375,10 +404,20 @@
   "t_req-site-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: GitHub Pages and shared links, part 1 of 3 (10 boards in this category)",
+   "text": "3. GitHub Pages and links, part 1 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-site-1"
+  },
+  "l_req-site-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. GitHub Pages and links, part 1 of 3\nPage 3 of 6 on this canvas\nRequired features: GitHub Pages and shared links. Boards 1 to 4 of the 10 in this category.\nOn this page, 4 boards: Landing site; Mobile site; Installer download button; Feature articles.",
+   "page": "req-site-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatVendoredFonts": {
    "x": 1520,
@@ -415,10 +454,20 @@
   "t_req-site-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: GitHub Pages and shared links, part 2 of 3 (10 boards in this category)",
+   "text": "4. GitHub Pages and links, part 2 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-site-2"
+  },
+  "l_req-site-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. GitHub Pages and links, part 2 of 3\nPage 4 of 6 on this canvas\nRequired features: GitHub Pages and shared links. Boards 5 to 8 of the 10 in this category.\nOn this page, 4 boards: Vendored fonts; Real picture when a link is shared; Site linked from the repository; Personal words stay behind sign-in.",
+   "page": "req-site-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatPrivatePagesApp": {
    "x": 1520,
@@ -439,10 +488,20 @@
   "t_req-site-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: GitHub Pages and shared links, part 3 of 3 (10 boards in this category)",
+   "text": "5. GitHub Pages and links, part 3 of 3",
    "kind": "title1",
    "maxW": 4080,
    "page": "req-site-3"
+  },
+  "l_req-site-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. GitHub Pages and links, part 3 of 3\nPage 5 of 6 on this canvas\nRequired features: GitHub Pages and shared links. Boards 9 to 10 of the 10 in this category.\nOn this page, 2 boards: Site as a desktop app for private repositories; Phone-size PDF edition of the site.",
+   "page": "req-site-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatStatusHub": {
    "x": 1520,
@@ -479,10 +538,20 @@
   "t_req-status": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Status Hub (4 boards in this category)",
+   "text": "6. Status Hub",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-status"
+  },
+  "l_req-status": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Status Hub\nPage 6 of 6 on this canvas\nRequired features: Status Hub.\nOn this page, 4 boards: Status Hub registration and status surface; Discord status bridge (in the Status Hub app); Verified panic dispatch (as the Status Hub reports it); Tidbyt status frames (suspended).",
+   "page": "req-status",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

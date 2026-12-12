@@ -93,6 +93,7 @@ What moving them takes:
 
 - The tunes live in the G-code, so they need the real engine and Bambu Lab's start G-code (stage 7). Today's engine writes neither, so nothing would play.
 - The tune list belongs in Send print (stage 6): choose a tune for a stage, then slice again.
+- The owner asked for two things the fork's guides do not describe: the chosen tunes are kept, so the next project starts with them and nobody has to choose again, and the choices can be exported to a file and imported from one. That needs the picks saved with the app's settings instead of with one project, a file format for them, and a check of an imported file before it replaces the current picks. The `Melodies` board draws it (kept-picks row, Import, Export, Undo import); the file name and format are not decided.
 - The Melody creator is one more dialog. Its model can be reused as it is behind the engine program or rewritten in JavaScript; the preview on the computer can use the window's own audio.
 - "Play on printer" needs a live G-code command over the LAN route. This app only starts a G-code file or a project file today. The fork has not observed whether a printer plays `M1006` sent that way.
 - Express print mode and Lubricate mode change the start G-code too, so they arrive with stage 7 as well.

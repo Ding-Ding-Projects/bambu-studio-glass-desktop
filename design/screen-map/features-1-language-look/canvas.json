@@ -12,35 +12,35 @@
  "pages": [
   {
    "id": "req-language-1",
-   "name": "Language and voice 1 of 4"
+   "name": "1. Language and voice, part 1 of 4"
   },
   {
    "id": "req-language-2",
-   "name": "Language and voice 2 of 4"
+   "name": "2. Language and voice, part 2 of 4"
   },
   {
    "id": "req-language-3",
-   "name": "Language and voice 3 of 4"
+   "name": "3. Language and voice, part 3 of 4"
   },
   {
    "id": "req-language-4",
-   "name": "Language and voice 4 of 4"
+   "name": "4. Language and voice, part 4 of 4"
   },
   {
    "id": "req-look-1",
-   "name": "Material Design 3 and look 1 of 4"
+   "name": "5. Material Design 3 and look, part 1 of 4"
   },
   {
    "id": "req-look-2",
-   "name": "Material Design 3 and look 2 of 4"
+   "name": "6. Material Design 3 and look, part 2 of 4"
   },
   {
    "id": "req-look-3",
-   "name": "Material Design 3 and look 3 of 4"
+   "name": "7. Material Design 3 and look, part 3 of 4"
   },
   {
    "id": "req-look-4",
-   "name": "Material Design 3 and look 4 of 4"
+   "name": "8. Material Design 3 and look, part 4 of 4"
   }
  ],
  "boards": {
@@ -343,10 +343,29 @@
   "t_req-language-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Language, voice, and personalization, part 1 of 4 (13 boards in this category)",
+   "text": "1. Language and voice, part 1 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-language-1"
+  },
+  "l_req-language-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Language and voice, part 1 of 4\nPage 1 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 1 to 4 of the 13 in this category.\nOn this page, 4 boards: Employment resume label: out of scope here; Language modes: English, Cantonese, bilingual; Funny levels and the dialog emoji switch; Personal vocabulary upload in settings.",
+   "page": "req-language-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 1: language and look\nPages on this canvas:\n1. Language and voice, part 1 of 4\n2. Language and voice, part 2 of 4\n3. Language and voice, part 3 of 4\n4. Language and voice, part 4 of 4\n5. Material Design 3 and look, part 1 of 4\n6. Material Design 3 and look, part 2 of 4\n7. Material Design 3 and look, part 3 of 4\n8. Material Design 3 and look, part 4 of 4",
+   "page": "req-language-1",
+   "fill": "gray",
+   "size": "m"
   },
   "s_FeatVocabularyDropApply": {
    "x": 1520,
@@ -383,10 +402,20 @@
   "t_req-language-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Language, voice, and personalization, part 2 of 4 (13 boards in this category)",
+   "text": "2. Language and voice, part 2 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-language-2"
+  },
+  "l_req-language-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Language and voice, part 2 of 4\nPage 2 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 5 to 8 of the 13 in this category.\nOn this page, 4 boards: Drop a personal-vocabulary file onto the window; School mode, shared across apps; Spoken narrator and voice pickers; Action sounds with a Settings switch.",
+   "page": "req-language-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatScheduledSettings": {
    "x": 1520,
@@ -423,10 +452,20 @@
   "t_req-language-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Language, voice, and personalization, part 3 of 4 (13 boards in this category)",
+   "text": "3. Language and voice, part 3 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-language-3"
+  },
+  "l_req-language-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Language and voice, part 3 of 4\nPage 3 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 9 to 12 of the 13 in this category.\nOn this page, 4 boards: Scheduled and external settings sources; Renaming the app; ADHD modes; Dim sum surprise.",
+   "page": "req-language-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatDimSumPhotoSource": {
    "x": 1520,
@@ -435,6 +474,16 @@
    "text": "Shows the single public route for dim sum pictures, from the catalogue's published release assets to the app data cache, beside the routes that are not allowed. Pick a catalogue entry, change the release, open a row menu, Simulate missing asset to see the unavailable state, and run the repository check. Design only: entries, sizes and check results are sample data, and pictures are drawn sample art.\nMotion, dramatic: a dot travels the allowed route, connectors march, a missing row pulses red and the unavailable icon shakes, scan line on the repository check, warning toast.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-language-4",
    "fill": "purple"
+  },
+  "l_req-language-4": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Language and voice, part 4 of 4\nPage 4 of 8 on this canvas\nRequired features: Language, voice, and personalization. Boards 13 to 13 of the 13 in this category.\nOn this page, 1 board: Public dim sum picture source.",
+   "page": "req-language-4",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatMaterialDesign": {
    "x": 1520,
@@ -471,10 +520,20 @@
   "t_req-look-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Material Design 3, appearance, and layout, part 1 of 4 (13 boards in this category)",
+   "text": "5. Material Design 3 and look, part 1 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-look-1"
+  },
+  "l_req-look-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Material Design 3 and look, part 1 of 4\nPage 5 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 1 to 4 of the 13 in this category.\nOn this page, 4 boards: Material Design 3 conformance; Workflow navigation and window chrome; Motion and the reduced-motion path; Live print charts.",
+   "page": "req-look-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatCleanMessReminder": {
    "x": 1520,
@@ -511,10 +570,20 @@
   "t_req-look-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Material Design 3, appearance, and layout, part 2 of 4 (13 boards in this category)",
+   "text": "6. Material Design 3 and look, part 2 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-look-2"
+  },
+  "l_req-look-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Material Design 3 and look, part 2 of 4\nPage 6 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 5 to 8 of the 13 in this category.\nOn this page, 4 boards: Clean-up reminder every 3 hours; Update coming soon; Per-element appearance editor; Colour picker and translator.",
+   "page": "req-look-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatLogoCustomization": {
    "x": 1520,
@@ -551,10 +620,20 @@
   "t_req-look-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Material Design 3, appearance, and layout, part 3 of 4 (13 boards in this category)",
+   "text": "7. Material Design 3 and look, part 3 of 4",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-look-3"
+  },
+  "l_req-look-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "7. Material Design 3 and look, part 3 of 4\nPage 7 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 9 to 12 of the 13 in this category.\nOn this page, 4 boards: App logo customization; Overlays and panels over the 3D stage; Collapsible filters and statistics; Accessibility tools and sizing.",
+   "page": "req-look-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatFunctionalUi": {
    "x": 1520,
@@ -563,6 +642,16 @@
    "text": "Three honest empty states side by side, each with its real next action: an empty print queue (queue a plate or open a project), no printers found (search again or add by IP address, with input checking), and a preset search with no match (clear it or create that preset). The camera thumbnail is labelled a static preview, Pause all is disabled with its reason, and a closed-without-saving entry from local history can be restored. Try Label live and static to tag the live controls. No network search, queueing or file restore actually runs.\nMotion, normal: empty-state drawings bob, the radar sweeps while searching, rows and badges rise in, a scan line passes when labelling is on, toasts slide in.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-look-4",
    "fill": "pink"
+  },
+  "l_req-look-4": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "8. Material Design 3 and look, part 4 of 4\nPage 8 of 8 on this canvas\nRequired features: Material Design 3, appearance, and layout. Boards 13 to 13 of the 13 in this category.\nOn this page, 1 board: Functional UI and truthful empty states.",
+   "page": "req-look-4",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

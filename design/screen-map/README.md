@@ -8,7 +8,7 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 
 - 151 boards in 7 canvases, one folder per canvas. Each folder holds its `canvas.json` (pages, frames, notes) and one `.dc.html` file per board.
 - The feature boards are split over six canvases with at most four boards per page, so a canvas opens quickly. A link from one board to a board on another canvas is switched off and says so in its tooltip.
-- One feature category per page. Pages with more than one board carry a title note above the row.
+- One feature category per page. Every page name is numbered and says what the page holds. A label note to the left of each page repeats its number, its name and its boards, and the first page of each canvas lists every page of that canvas. Pages with more than one board also carry a title note above the row.
 - Every board has Tweaks for the accent colour, the theme (dark or light) and motion (full or reduced), and its own sticky note to the right of the frame. The sticky note text is repeated in the tables below.
 - Motion is marked per board as dramatic (a full-screen moment on success or failure) or normal. Every board has a reduced-motion path.
 
@@ -17,13 +17,15 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 - Material Design 3 with glass surfaces, heavy motion, and a dramatic animation where a task succeeds or fails.
 - Wording: the AMS is always shown as "Ink Dispenser" and filament is always shown as "Ink". Setting keys such as `filament_density` keep their real names because profile files use them.
 - The main button of a view has a glow and a moving sheen (the "shiny highlight"). The owner asked to keep it. 124 of the 151 boards use it.
-- Every dropdown opens with a filter field and its own regex builder button. Every search bar has a regex builder beside it. Every list or panel has its own search.
+- Every dropdown opens with a filter field. Every filter field and search bar carries its own regex builder toggle inside the field, at its trailing end, as a flush round icon button with no box around it. Every list or panel has its own search.
+- Buttons carry a Material icon before the label: 3155 of the 3232 buttons and button-styled links on the boards. The 77 without one are colour swatches, single-character keys (regex tokens, plate and step numbers, day letters) and list rows, picture tiles and cards with their own inner layout. Segmented choices and dropdown options show a check on the picked one, and each right-click menu item has a leading icon.
+- Controls are flush: no boxed outline on icon buttons, steppers or single-character keys.
 - Right-click menus on elements, including "Edit appearance" and "Lock this element". Frameless window with a custom title bar, tabs docked on the left, a command palette on `Ctrl+Shift+F`, an accessibility entry, two-key confirmation for destructive actions, toasts.
 
 ## What was and was not checked
 
 - Checked by script: every board parses, uses only the shared kit's animation names, and no frame overlaps another on its canvas. Board files on disk match the frames listed in each `canvas.json`.
-- Not checked: how the boards look. They could not be rendered where they were made, so fit, clipping and motion were judged from the source and by arithmetic only. "Ink Dispenser" is longer than the label it replaced and may crowd small chips.
+- Not checked: how the boards look. They could not be rendered where they were made, so fit, clipping and motion were judged from the source and by arithmetic only. "Ink Dispenser" is longer than the label it replaced and may crowd small chips. The icons were added to the buttons by a script pass that trims the side padding, so a button grows by about 4 to 11 pixels; whether every row still fits was not checked board by board.
 - The motion follows the principles of the Stageshow skill's motion reference, which was read but not installed.
 - Each board was written by a separate drafting pass and then checked and assembled; the wording change to Ink Dispenser and Ink was applied to all boards afterwards by script.
 - The `Melodies` and `MelodyCreator` boards were added after the others, from the source fork's user guides and its melody picker design note. The fork's code was not read for them.
@@ -40,6 +42,7 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 - The dim sum roll sequence on the code-name boards is sample data.
 - `FeatDiscussionRecords` and `FeatProjectBoard` have no right-click menu. A few small fixed diagrams have no local search.
 - `FeatRegexSearch` and `FeatRichTextEditor` use a `<textarea>`; `FeatUpdateComingSoon` and `Problems` use CSS `color-mix()`; `FeatMaterialDesign`, `FeatLiveCharts` and `Calibration` use loop and condition tags inside `<svg>`. None of these was proved in the canvas viewer.
+- `Melodies` shows that the picks are kept for the next project and offers Import, Export and Undo import for them. The owner asked for all of that; it is not in the source fork. The file name `melody-picks.json`, its format and where the picks are stored are not decided.
 - `Melodies` shows 38 tunes and nine print stages as a sample. The source fork's own pages give two different totals: 283 tunes across 18 stages in its README, and 312 across 19 in its catalogue page. `MelodyCreator` shows at most six steps where the fork allows 256, and its G-code block is a fixed sample from a stock start tune.
 - The regex strip may spill past some narrow cards. A few buttons in `Project` are not wired. `Preferences` leaves out "Clear saved printer access codes". `Parameters` shows at most 8 rows per section. `FeatCleanMessReminder` shows the catalogue's two sentences as written.
 
@@ -49,76 +52,76 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 
 Folder: `screens/`. 104 links to boards on other canvases are switched off.
 
-#### Move map (`map`)
+#### 1. Move map (`map`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Main.dc.html`: The move in eight stages | `Main` | dramatic: the route draws itself in, stage nodes pop in one after another, a glowing marker travels the route, the picked stage pulses and the catalogue bars grow | accent, theme, motion | The map of the move from the native fork to the desktop web app: eight stages on one route, smallest first, each with its size, what it takes, when it is done and the boards that cover it. Pick a node or use the arrows. Stage 7 now counts the shared catalogue of 136 required features the new app owes, almost none of which exist in the new shell yet. Status lines describe the plan, not finished work. |
 
-#### Home (`home`)
+#### 2. Home (`home`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Home.dc.html`: Home | `Home` | dramatic: tiles rise in a stagger, project models float, the print and build bars flow, and publishing the update zooms in a check with burst rings, a glow and a toast | accent, theme, motion | The first screen with no project open: recent projects as rich tiles with their printer, time, weight and ink, quick starts, the printers on the network and an update notice with its build stages. Try the project search, the All, Pinned and This week views, the update tabs and Show the published state. All data is sample data; nothing here is built yet. |
 
-#### Prepare (`prepare`)
+#### 3. Prepare and Parameters (`prepare`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Prepare.dc.html`: Prepare workspace | `Prepare` | dramatic: models float over the plate, the selection outline marches, and Slice plate runs a flowing progress bar, a scanning layer line and ticking steps, then a success burst with confetti and the time, grams and layers | accent, theme, motion | The main workspace: the object list with its search, the build plate with floating models and glass toolbars, and the printer, ink and process presets with the key settings beside it. Try Slice plate for the slicing moment, change layer height, infill, walls or supports and slice again to see the result follow, pick objects and plates, and open the right-click menu. The 3D stage is a drawing; no engine or WebGL scene behind it is built yet. |
 | `Parameters.dc.html`: Process parameter editor | `Parameters` | normal: rows rise in a stagger, changed markers pop and pulse, difference chips slide in, estimate bars grow and the saved toast slides in | accent, theme, motion | The full parameter editor for process, ink and printer presets: sections with their own filter, one search across every parameter, and each setting as a slider, stepper, switch or dropdown with a one-line explanation and where its default comes from. Change a value to see its changed marker and reset button, then compare against another preset in the strip below. Values and estimates are sample data; the editor is not built yet. |
 
-#### Preview (`preview`)
+#### 4. Preview (`preview`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Preview.dc.html`: Preview: sliced layer view | `Preview` | dramatic: Play print stacks every layer in order with a rising scan plane and a filling slider, then a completion chip zooms in; legend rows rise in turn, chart bars grow, nozzle glow pulses, travel moves march | accent, theme, motion | The sliced result of plate 1 as a layer view that builds up as you drag the vertical layer slider; the move slider walks the nozzle along the current layer. Try Colour by, the line type switches and their search, Only the current layer, and Play print. Design only: the drawing and the numbers are sample data, and none of this is built yet. |
 
-#### Device and sending (`device`)
+#### 5. Device and Send print (`device`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Device.dc.html`: Device: live printer control | `Device` | dramatic: Simulate failure shakes the board, pulses a red border three times and drops in the alarm with recovery actions; otherwise the toolhead sweeps at the chosen speed, a scan line crosses the camera, live dots pulse, progress and the feeding slot flow, sparklines draw in, the fan spins with its setting | accent, theme, motion | Live control of one printer: camera, job progress, temperatures with targets and short history, speed, part fan, Ink Dispenser slots and the chamber light. Try the printer dropdown, the steppers, Pause, Stop (type stop, then press Stop print) and Simulate failure for the alarm state. Design only: the camera is a drawing and every reading is sample data; nothing talks to a printer yet. |
 | `SendPrint.dc.html`: Send print job | `SendPrint` | dramatic: Send shows an upload bar, then burst rings, confetti and a zooming check with Sent to the printer, and a toast slides in; the dialog rises in, route dashes march, the plate preview floats, a blocked Send nudges the status line | accent, theme, motion | The send dialog over a dimmed Prepare screen: pick the printer and connection route, map each ink to an Ink Dispenser slot, set the pre-print checks, then Send. Try a slot that does not match, turning off the Ink Dispenser, the offline A1 mini, and Send for the sending and success moment. Design only: nothing is sent and the sizes and times are sample data. |
 
-#### Print melodies (`melodies`)
+#### 6. Melodies and Melody creator (`melodies`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `Melodies.dc.html`: Print melodies in Send print job | `Melodies` | normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen | accent, theme, motion | The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. Try the play button, Use for, the Silent button on a stage, a seasonal theme and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, and nothing is sliced. |
+| `Melodies.dc.html`: Print melodies in Send print job | `Melodies` | normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen | accent, theme, motion | The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. The picks are kept on the computer, so a new project starts with them, and Import and Export move the picks through a file; the owner asked for both, and they are not taken from the fork. Try the play button, Use for, the Silent button on a stage, a seasonal theme, Import with Undo import, Export and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, no file is read or written, and nothing is sliced. |
 | `MelodyCreator.dc.html`: Melody creator | `MelodyCreator` | normal: bars redraw as steps change, a playhead sweeps the melody during preview, a refused action nudges the status line, a toast slides in after Play on printer | accent, theme, motion | The source fork's Melody creator as one workspace: name a tune, start from a preset, edit each step's three voices, type quick notation, preview it and play it on a printer. Try the note and duration steppers, the volume slider, Quick notation with Replace steps, the step buttons, and Play on printer with each printer. Design only: no sound plays, nothing is sent, the G-code block is a fixed sample from a stock start tune, and the meaning of the M1006 parameters is not confirmed on a printer. |
 
-#### Multi-device (`multi`)
+#### 7. Multi-device (`multi`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `MultiDevice.dc.html`: Multi-device: printer farm | `Multi-device` | dramatic: staggered tile entrance, parts grow and heads sweep, flowing bars and pulsing live dots; Play finish bursts rings, a zooming check and confetti on Farm 02; Simulate jam shakes Farm 04 with a red alarm pulse | accent, theme, motion | The printer farm as live glass tiles: state, job, flowing progress, time left and a moving print head per printer, with a tiles or list view, search, state and model filters, bulk pause, resume and send on the selected printers, and the queue of waiting jobs. Try ticking tiles, the bulk buttons, the filters, then Play finish and Simulate jam in the queue panel. Design only: no printer is contacted and nothing here is built. |
 
-#### Project (`project`)
+#### 8. Project (`project`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Project.dc.html`: Project page | `Project` | normal: cover scene floats in, plates float with parts rising onto the plate, staggered rows and cards, a drawing version line, toast on save | accent, theme, motion | The project page for Hinge bracket set.3mf: a live cover, description and provenance line, the print profile with its time and ink, and sub-tabs for plates, the bill of materials, attached files and pictures, and versions, each with its own search. Try the cover switch, the profile dropdown, the sets stepper in the bill of materials, a file's more button and Save as new version. Design only: nothing is read from or written to a real 3MF. |
 
-#### Calibration (`calibration`)
+#### 9. Calibration (`calibration`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Calibration.dc.html`: Guided calibration | `Calibration` | dramatic: pattern strokes draw in row by row, scan line and live dots while printing, flowing step bar, the pick marker springs between lines; Save plays burst rings, a drawing check, a zooming value and confetti | accent, theme, motion | Guided calibration: pick a kind on the left, step through preset, test print, result and save. The test pattern is drawn per kind, and the result step offers a line slider, a fine adjust stepper and a suggested-line switch; history and a K value trend sit on the right, each list with its own search. Try moving the slider, then Next and Save to play the saved moment. Design only: no test print, camera scan or preset write happens. |
 
-#### Preferences (`preferences`)
+#### 10. Preferences (`preferences`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Preferences.dc.html`: Preferences | `Preferences` | normal: rail and cards rise in, rows re-stagger on every category change, the header icon floats, the saved dot pulses, the preview blur and scale ease, toast slides in | accent, theme, motion | Settings as a glass workspace: nine categories on the left with a search across every setting, and rows with real switches, house dropdowns, sliders and segmented choices. Each row explains itself and says where its value came from; once you change it, the row shows the old default instead. Try the Language dropdown, the Motion choice and the Glass blur slider and watch the live preview. Design only: nothing here is built or saved. |
 
-#### First start (`firststart`)
+#### 11. First start (`firststart`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FirstStart.dc.html`: First start | `FirstStart` | dramatic: steps slide in with a blur, the stepper line and progress bar grow, current step halo pulses, welcome scene floats and draws, region pin flies, finale has burst rings, a zooming check and falling confetti | accent, theme, motion | The first-run flow as a full-window welcome: six steps on a vertical stepper whose line fills as you go, from welcome through region, terms, printers and the network plug-in choice to a finish. The terms are shown for the owner to read and accept with their own tick; Continue will not pass the terms step without it. Try the region dropdown (the pin flies across the globe), the printer search and tiles, the plug-in cards, and Finish setup for the finale. Design only: nothing is installed, downloaded or saved. |
 
-#### Problem states (`problems`)
+#### 12. Problem states (`problems`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -128,7 +131,7 @@ Folder: `screens/`. 104 links to boards on other canvases are switched off.
 
 Folder: `features-1-language-look/`. 354 links to boards on other canvases are switched off.
 
-#### Language and voice 1 of 4 (`req-language-1`)
+#### 1. Language and voice, part 1 of 4 (`req-language-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -137,7 +140,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatFunnyEmoji.dc.html`: Funny levels and the dialog emoji switch | `funny-emoji` | normal: dialogs rise in with a spring and replay on demand, body text swaps in, faces bob gently | accent, theme, motion | Two independent funny-level sliders (English and Cantonese, 1 to 5, shipping at 5) and the switch that adds one drawn face beside a dialog title. Pick a message category, move each slider and watch the voice change while the highlighted facts stay identical. Faces are drawn shapes, never in buttons or labels. Sample copy only; nothing is built. |
 | `FeatPersonalVocabulary.dc.html`: Personal vocabulary upload in settings | `personal-vocabulary` | dramatic: the upload zone glows while a file is applied, a refused file shakes, clearing sweeps the preview back to the original wording with a toast | accent, theme, motion | The settings control for a local JSON word list that swaps product words for a person's own, with invented sample words such as print shown as bake. Switch between no file, loaded and refused states, search the word list, flip original and applied wording, and clear with type-to-confirm plus a button. Design only: no file is read and no validation runs. |
 
-#### Language and voice 2 of 4 (`req-language-2`)
+#### 2. Language and voice, part 2 of 4 (`req-language-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -146,7 +149,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatNarration.dc.html`: Spoken narrator and voice pickers | `narration` | normal: equaliser bars pulse while a sample plays and flatten when quiet or yielding, queue rows rise in a stagger | accent, theme, motion | Narration settings: off by default (shown on here), English, Cantonese or both spoken one after another, a voice picker per language with Choose automatically and the voice really in effect beneath it, plus rate and pitch. Try the network-only Cantonese voice, the screen reader switch and the queue search, which shows debounce, rate limits and problems that are never skipped. Voice names are examples; nothing is built. |
 | `FeatActionSoundEffects.dc.html`: Action sounds with a Settings switch | `action-sound-effects` | normal: staged entrance, waveform bars pulse on the previewed cue, level meter rises, rows sweep in during the cue check, speaker shakes when audio is missing | accent, theme, motion | Shows the Settings surface for short action cues: one switch that turns every cue off, volume, quiet-hours handling and the cue map with a visible signal for each sound. Sound is drawn as waveforms and level meters; nothing plays. Try Preview on a row, the main switch, the cue style, Simulate no audio device and Run cue check. Design only: no cue is recorded or wired yet. |
 
-#### Language and voice 3 of 4 (`req-language-3`)
+#### 3. Language and voice, part 3 of 4 (`req-language-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -155,13 +158,13 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatAdhdModes.dc.html`: ADHD modes | `adhd-modes` | normal: staged entrance, plate objects bob until Low stimulation stops them, halo on the one action Focus keeps, step and time chips rise in | accent, theme, motion | Shows five separate modes, each off by default, beside a live preview of the Prepare workspace that changes as each mode is switched. The still frame has Focus and Time awareness on. Try every switch alone and together, the Windows reduced motion switch and the time display dropdown. Design only: the School and Kids mode interplay is a proposal, and none of this is built. |
 | `FeatDimSum.dc.html`: Dim sum surprise | `dim-sum` | dramatic: the card flies in with a blur and tilt, burst rings and rising steam, auto-dismiss ring counts down, the roll number pops, the Settings note shakes | accent, theme, motion | Shows the launch surprise: a small card that names one dish in English and Cantonese with its picture, without blocking Home or taking focus. Try Simulate a launch with the condition chips on and off, the launch log filter, and the Settings switch that turns itself back on. The roll sequence is sample data and the pictures are drawn sample art; nothing is built yet. |
 
-#### Language and voice 4 of 4 (`req-language-4`)
+#### 4. Language and voice, part 4 of 4 (`req-language-4`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FeatDimSumPhotoSource.dc.html`: Public dim sum picture source | `dim-sum-photo-source` | dramatic: a dot travels the allowed route, connectors march, a missing row pulses red and the unavailable icon shakes, scan line on the repository check, warning toast | accent, theme, motion | Shows the single public route for dim sum pictures, from the catalogue's published release assets to the app data cache, beside the routes that are not allowed. Pick a catalogue entry, change the release, open a row menu, Simulate missing asset to see the unavailable state, and run the repository check. Design only: entries, sizes and check results are sample data, and pictures are drawn sample art. |
 
-#### Material Design 3 and look 1 of 4 (`req-look-1`)
+#### 5. Material Design 3 and look, part 1 of 4 (`req-look-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -170,7 +173,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatMotion.dc.html`: Motion and the reduced-motion path | `motion` | dramatic: sample transitions loop, play once or stay still by setting; install success bursts rings, zooms a check and drops confetti; install issue shakes with a red alarm glow | accent, theme, motion | The Motion page of Preferences: choose Full, Reduced or Follow Windows, add Low stimulation, change speed, and watch the six sample transitions switch to their calm or reduced path, with their state always written in text. The two buttons play the full-screen install success and install issue moments, which appear without movement when motion is reduced. Design only: none of the motion system is built. |
 | `FeatLiveCharts.dc.html`: Live print charts | `live-charts` | normal: the line draws in, the newest segment and live dot pulse at the right edge, the progress bar flows; reduced motion snaps the line and stops the pulse | accent, theme, motion | The Device workspace while Hinge bracket set.3mf prints: a large live chart for nozzle, bed, flow, speed or fan with a gradient fill, a pulsing live edge, a value badge and a scrub crosshair, plus small live cards for every series. Change the series, the time window, scrub with the slider, and step through the honest loading, paused, stale and empty states. Readings are sample data; nothing is connected to a printer and the chart is not built. |
 
-#### Material Design 3 and look 2 of 4 (`req-look-2`)
+#### 6. Material Design 3 and look, part 2 of 4 (`req-look-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -179,7 +182,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatAppearanceEditor.dc.html`: Per-element appearance editor | `appearance-editor` | normal: the editor and its pointer glide to the picked element, a marching connector links them, the element replays its transition on Play | accent, theme, motion | A small Prepare preview with the non-modal appearance editor anchored beside the picked element. Pick an element, change its colour, corner radius, size, density, font, weight, easing and duration per interaction state, then undo, redo, reset or copy the style; Right-click it shows the menu whose Edit appearance item opens the editor, and closing returns focus. Design only: the editor, its capability matrix and persistence are not built. |
 | `FeatColorPicker.dc.html`: Colour picker and translator | `color-picker` | normal: staged entrances, marker and swatches glide with the sliders, optional animated rainbow preview, burst rings on the slot when a colour is applied, toast | accent, theme, motion | The infinite colour picker as it opens for an Ink Dispenser ink slot in Prepare: a saturation and brightness field, hue, saturation, brightness and opacity sliders, a translator that accepts hex, rgb(), hsl() or a name and shows HEX, HEX8, RGB, HSL, HWB, LAB, OKLCH and CMYK, contrast, the nearest catalogue inks and recent colours. Try the sliders, type a value, pick a match, then Apply. The colour maths runs in the board; gamut warnings for wide spaces, preset export and import are not shown, and nothing here is built. |
 
-#### Material Design 3 and look 3 of 4 (`req-look-3`)
+#### 7. Material Design 3 and look, part 3 of 4 (`req-look-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -188,7 +191,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 | `FeatCollapseFilters.dc.html`: Collapsible filters and statistics | `collapse-filters` | normal: sections unfold with a rise, chevrons turn, history rows stagger in, statistic bars grow, the hidden-filter chip slides in | accent, theme, motion | Print history with its search, filters and statistics as collapsible sections. Filters start collapsed with a printer filter active, and both the section header and the list header say so, with a Clear button; statistics start collapsed because they only describe the list. Try expanding each section, changing the printer, ink or result, searching, sorting and paging. Persistence across a restart is described, not built; the keyboard focus ring is shown on the last header used. |
 | `FeatAccessibilitySizing.dc.html`: Accessibility tools and sizing | `accessibility-sizing` | dramatic: Check every scale sweeps a light across the sample and flashes it as it grows to the largest size; text and controls ease between sizes, sample spinner, read-aloud level bars | accent, theme, motion | The accessibility tools panel that the title bar button opens, beside a live sample of Prepare that resizes as you move text size, control size, spacing and contrast, with reduced motion, visible focus, read aloud and keyboard help. Check every scale jumps to 200% text and 150% controls with a sweep; the fit badge is an estimate computed from the sample's own sizes, not a measured clipping check. Hiding the button asks first with Cancel focused. Nothing here is built. |
 
-#### Material Design 3 and look 4 of 4 (`req-look-4`)
+#### 8. Material Design 3 and look, part 4 of 4 (`req-look-4`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -198,7 +201,7 @@ Folder: `features-1-language-look/`. 354 links to boards on other canvases are s
 
 Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases are switched off.
 
-#### Navigation and search 1 of 4 (`req-navigation-1`)
+#### 1. Navigation and search, part 1 of 4 (`req-navigation-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -207,7 +210,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 | `FeatTabs.dc.html`: Browser-style tabs: pin, reorder, dock, overflow | `tabs` | normal: tab rows rise in order, the layout preview glides the strip to the chosen edge, overflow menu pops, toast slides in | accent, theme, motion | The tab behaviours behind the workspace strip, which docks left by default: pin and unpin, move up and down, close, the overflow list, Open every tab, a dock-edge picker whose small layout preview moves the strip, and Close tabs by text with a preview that never runs on an empty query or invalid pattern and skips pinned tabs. Try them all. Design only: tab persistence, grouping and drag reorder are not built. |
 | `FeatRegexSearch.dc.html`: Regex builder workbench | `regex-search` | normal: panels slide in from both sides, a scan line sweeps the test text, explain rows rise in order, an invalid pattern shakes | accent, theme, motion | The full builder that opens from the small regex button beside every search field, here the Objects search in Prepare. Plain text is the default; this field has been switched to regex. Type a pattern, flip flags, insert tokens, edit the test text, or break the pattern to see the error; matches are computed live and the Objects list filters with the same pattern. Design only: replacement, debugging, benchmarking and engine comparison from the full parity list are not shown or built. |
 
-#### Navigation and search 2 of 4 (`req-navigation-2`)
+#### 2. Navigation and search, part 2 of 4 (`req-navigation-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -216,7 +219,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 | `FeatMenuShortcuts.dc.html`: Menu shortcuts from one registry | `menu-shortcuts` | dramatic: cards rise, the menu pops, the preview floats; Simulate a drift shakes the warning and pulses the check card red | accent, theme, motion | Right-click menus show each item's working shortcut on the right, read from the same registry that binds the key, in the platform's own notation. Change a key in a row's dropdown and the live menu redraws; pick clashing keys to see the warning; switch Windows, macOS or Linux; switch the menu context. Simulate a drift to see the release check block a menu whose keycap no longer matches its key. Design only: no registry or release check exists yet. |
 | `FeatRichControls.dc.html`: Rich controls in a long object table | `rich-controls` | normal: table card rises and the panel slides in, dropdowns pop, switches slide, the agreement dot pulses | accent, theme, motion | A table of 1,240 objects where every value is its real control: an ink dropdown, a layer height stepper, an infill slider and a supports switch, all writing the same value as the object settings panel on the right, so the two never disagree. The time column is a read-only estimate with its reason named and Slice one step away. Try a row's controls, pick a row to load the panel, change it there, search, sort, and drag the row slider. Design only: virtualization and slicing estimates are not built. |
 
-#### Navigation and search 3 of 4 (`req-navigation-3`)
+#### 3. Navigation and search, part 3 of 4 (`req-navigation-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -225,7 +228,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 | `FeatSettingsExplanations.dc.html`: Ink settings that explain themselves | `settings-explanations` | normal: panels slide in, rows rise, coverage ring draws, chevrons turn and the explanation panel rises open, toast on save | accent, theme, motion | An ink profile editor where every row says what the setting does in one line, opens a fuller explanation with range, effect, example and a help topic id, and carries a provenance line naming whether the value came from the profile file (with its line) or the built-in default, and what that default is. Try the chevrons, the steppers, Reset (the provenance line changes), the group list, the Changed filter, and searching for words inside explanations. The 20 of 20 coverage ring illustrates the hand-written inventory rule; nothing here is built or checked. |
 | `FeatSettingsQuickAdd.dc.html`: Quick add beside every Settings pointer | `settings-quick-add` | normal: cards rise, printer floats with a flowing progress bar, saved values tick in with a burst, the mirrored Settings row glows, a refused save shakes its card | accent, theme, motion | Device, where an alerts switch that needs a Discord webhook and a camera that needs an access code each carry the quick entry and Save right where the pointer is. The right column mirrors the Settings rows: saving writes the same stored key, masked and encrypted, and the row lights up. Try Save, Paste a wrong address then Save, Change, and an access code of 8 digits. Design only: nothing is stored or sent. |
 
-#### Navigation and search 4 of 4 (`req-navigation-4`)
+#### 4. Navigation and search, part 4 of 4 (`req-navigation-4`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -233,7 +236,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 | `FeatPathDropHelper.dc.html`: A drop helper beside every path box | `path-drop-helper` | dramatic: staged entrance; while dragging a veil covers the window except the hovered helper, matching helpers float and glow; an accepted drop bursts green, a refused drop shakes the row with a warning toast | accent, theme, motion | Preferences, Files: each folder or file path box has a drop helper beside it, with typing and Browse unchanged. The right panel simulates a drag: pick an item, Start dragging, press a helper once to hover (the window-wide drop target steps aside around it) and again to drop. The right kind fills the box; a wrong kind, wrong extension or two items is refused with the reason and the box keeps its value. Design only: no real drag and drop is wired. |
 | `FeatBlankEditors.dc.html`: Presets for an empty G-code editor | `blank-editors` | normal: panels slide in, preset tiles pop, applied lines cascade in one by one, the history entry rises in, undo toast | accent, theme, motion | Printer settings, Machine G-code: the Layer change editor is empty, so it offers presets built only from the printer defaults and templates, each saying exactly how many lines it creates and what else it sets. Apply one and the lines cascade in, with a local history entry and Undo; Reset to defaults writes the same lines as the Printer default preset. Try other editors, Apply, Undo, Clear editor and the history search. Design only: the code view is a static preview and nothing is saved. |
 
-#### Safety and locks 1 of 2 (`req-safety-1`)
+#### 5. Safety and locks, part 1 of 2 (`req-safety-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -242,7 +245,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 | `FeatSupportTickets.dc.html`: Support Tickets recovery desk | `support-tickets` | dramatic: messages rise in turn, the live ticket dot pulses, Open slams a Resolved stamp onto the ticket and a toast slides in | accent, theme, motion | The local ticket desk a locked-out person reaches from the unlock prompt, the lock setting or Help. Its resolution opens the app data folder with the exact path shown and copyable; the desk never deletes, and the plain line about nothing being sent stays the same at both funny levels. Try the entry route and funny level, the ticket search and bulk select, the platform dropdown, Copy path and Open. Design only: no folder is opened and nothing is built yet. |
 | `FeatUnlockLadder.dc.html`: The unlock ladder | `unlock-ladder` | dramatic: steam rises from the dish, sums flip in, moles pop up, the clock hand turns; winning a rung brings confetti and a zooming check, losing shakes | accent, theme, motion | After a lockout the person can play their way out of the wait: name a dish, ten easy sums, hit three moles, or wait out the clock. Winning clears only the waiting; the PIN is still needed, used tries are not refunded, the doubling waits stay, and uses are capped per hour. Try each rung (a wrong answer moves you down), School mode, and winning a rung. Design only: no grading service exists yet. |
 
-#### Safety and locks 2 of 2 (`req-safety-2`)
+#### 6. Safety and locks, part 2 of 2 (`req-safety-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -255,7 +258,7 @@ Folder: `features-2-navigation-safety/`. 214 links to boards on other canvases a
 
 Folder: `features-3-records-tools/`. 367 links to boards on other canvases are switched off.
 
-#### Records and history 1 of 3 (`req-records-1`)
+#### 1. Records and history, part 1 of 3 (`req-records-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -264,7 +267,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatBulkActions.dc.html`: Bulk actions on print jobs | `bulk-actions` | dramatic: running a batch flashes each changed row and zooms in the result bar; the delete confirmation pulses red with a halo | accent, theme, motion | Shows multi-select over the farm's print jobs: select this page, invert, clear, and an honestly worded select-all of every matching job across pages. The panel on the right previews the exact count and every skipped job with its reason before anything runs; Delete asks for a typed phrase and a second key. Try Re-queue, Move to the A1 mini, then Delete. Design only: no queue is changed and the undo route is the intended behaviour. |
 | `FeatChangelog.dc.html`: Changelog viewer with dates and commit references | `changelog` | normal: release cards rise in order, the Latest badge shimmers, the open release turns its chevron and full references slide in | accent, theme, motion | Shows the changelog reached from Help or About: every release with its date, changes grouped as added, changed or fixed, and each change's commit as a short reference that expands to the full one. Type a date (try 2026-11 or a word) to see the inline problem that keeps your text, pick two days in the calendar, search, and copy or export exactly the filtered view. The releases and commit references here are sample data for the design, and nothing is checked against a repository yet. |
 
-#### Records and history 2 of 3 (`req-records-2`)
+#### 2. Records and history, part 2 of 3 (`req-records-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -273,13 +276,13 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatNotifications.dc.html`: Non-blocking toasts and the notification centre | `notifications` | dramatic: the success toast counts down, the upload flows, and a simulated failure shakes in with a red glow around the screen | accent, theme, motion | Shows the Device screen with the notification centre open: search, filters, select-all and bulk dismiss, and a Dismissed view that keeps old messages reviewable. Toasts stack in the bottom right without covering each other: success closes on its own, progress stays while it runs, warnings and failures stay until dismissed. Press Simulate a print failure for the failure toast; no dialog interrupts. Design only: no printer is connected and nothing is announced yet. |
 | `FeatDockviewWorkspace.dc.html`: Dockable panels around the 3D stage | `dockview-workspace` | dramatic: groups resize smoothly between layouts, dock targets march and pulse, and Reset layout flashes the default group outlines into place | accent, theme, motion | Shows the Prepare workspace built from docked groups: named, coloured groups with tabs that carry a text Close button, a pinned tab and a locked tab, a floating Measure group, dock targets over the stage, saved layouts and Reset layout. Try closing tabs, switching layouts, searching tabs, the tab menu, and Narrow window for the one-group collapse. Design only: the docking library is planned as a pinned dependency and nothing here is wired to it. |
 
-#### Records and history 3 of 3 (`req-records-3`)
+#### 3. Records and history, part 3 of 3 (`req-records-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FeatRichTextEditor.dc.html`: Rich text editor for project notes | `rich-text-editor` | dramatic: notes rise in order, the caret blinks, toolbar toggles ease, and a paste sends a scan line over the note with the cleaning report rising in | accent, theme, motion | Shows project notes in the planned bundled rich text editor, themed like the rest of the app: block format dropdown, bold, italic, underline, lists, links, undo and redo acting on the selected words, autosave and a spelling language. The plate label beside it stays a plain text box. Paste from a web page shows the cleaning step that strips scripts and foreign styles. Design only: the editor is drawn, not running, and the cleaning report is sample text. |
 
-#### Built-in tools 1 of 5 (`req-tools-1`)
+#### 4. Built-in tools, part 1 of 5 (`req-tools-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -288,7 +291,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatQuicktypeStudio.dc.html`: Type generator and JSON editor | `quicktype-studio` | dramatic: shake and pulsing alarm when the shape lock catches a type change, code lines stream in on every change, tree rows press and slide | accent, theme, motion | A print job record open in the JSON editor beside live generated types. Switch the view (Tree, Code, Split, Table), filter by JSONPath, collapse nodes, pick a value and change its type: the code and the inferred types follow. Turn on the shape lock, then change a type to see the validation alarm. Six target languages are drawn; the real generator, every engine option and file open and save are not built. |
 | `FeatVirtualDiskManager.dc.html`: Virtual disk manager and Quick pack | `virtual-disk-manager` | dramatic: Quick pack success with burst rings, confetti and a bar that grows past its planned size; usage ring draws in, merge button shakes without the typed key | accent, theme, motion | A Microsoft Windows tool for VHD, VHDX, VHD Set and ISO files: pick a disk, attach or detach, resize, compact or convert, and read the equivalent diskpart script for each action. Merge needs two keys (type MERGE, then press Merge). Quick pack on the right shows the automatic growth and SHA-256 check. On macOS and Linux the panel only states the Windows requirement. Design only: nothing here touches a disk yet. |
 
-#### Built-in tools 2 of 5 (`req-tools-2`)
+#### 5. Built-in tools, part 2 of 5 (`req-tools-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -297,7 +300,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatInstallerBuilder.dc.html`: Visual installer studio | `installer-builder` | dramatic: build takeover with a rocket burst, confetti and output bars filling one after another; marching flow line, floating page preview | accent, theme, motion | The installer studio with this app's own payload: a searchable payload explorer that opens as a virtual disk, the setup flow with a live page preview, and pinned toolchains for Inno Setup, NSIS, WiX MSI, Squirrel, 7-Zip and portable zip (MSIX shown as unavailable with its reason). Try the build location, signing, page switches and Build. Microsoft Windows hosts only. Design only: nothing is built, converted or signed. |
 | `FeatDockerAppBuilder.dc.html`: Docker-hosted web app builder | `docker-app-builder` | dramatic: deployment takeover with rocket burst and confetti; canvas frame resizes between breakpoints, new elements pop in, live printer dots and flowing progress | accent, theme, motion | The builder studio with a print farm status page: element palette with search, layers, a live canvas and an inspector. Switch Desktop, Tablet and Phone, change the columns, radius and colour for the selected card grid, edit the heading, add an element, open the element menu, pick a deployment target and press Deploy. Design only: no project, image, Git history or deployment exists. |
 
-#### Built-in tools 3 of 5 (`req-tools-3`)
+#### 6. Built-in tools, part 3 of 5 (`req-tools-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -306,7 +309,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatMinecraftWorldGenerator.dc.html`: Minecraft world generator (out of scope) | `minecraft-world-generator` | normal: scanning line over the chunk grid, outline draws in, batch bands sweep in order on request | accent, theme, motion | The rule asks every Minecraft server tab for a world generator; this slicer has no server tabs, so the board marks it out of scope. The controls illustrate the rule: change the size stepper, switch Square or Drawn area, pick Folder or ZIP, accept the EULA and press Show the batch order. Nothing runs, and a server manager in this app would be needed first. |
 | `FeatOllamaSuite.dc.html`: Local model manager (Ollama) | `ollama-suite` | dramatic: memory bars grow in, queued pulls fill in sequence with a burst and toast, live runtime dot pulses | accent, theme, motion | A built-in panel for running local models through Ollama, to ask about print problems without uploading anything. Change a model's tag and watch its hardware fit verdict change, filter by verdict, search, add to the pull queue and press Pull; Simulate offline shows the stale catalogue state. Chat, installer and troubleshooter surfaces are not drawn here, and none of it is built or measured. |
 
-#### Built-in tools 4 of 5 (`req-tools-4`)
+#### 7. Built-in tools, part 4 of 5 (`req-tools-4`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -315,7 +318,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 | `FeatDownloadHandoff.dc.html`: Browser download hand-off | `download-handoff` | dramatic: flowing progress and connection bars, live dot while receiving, completion burst and toast | accent, theme, motion | The three app-side surfaces a browser extension hand-off would open: Start download, Downloading and Download complete. Press Start download, Pause or Resume, Skip to the end, then Open in Prepare, or jump with the stage buttons. This needs a companion browser extension that this design set does not include, and nothing here is built. |
 | `FeatForgePublishing.dc.html`: Publishing to a forge | `forge-publishing` | dramatic: steps check off in sequence, route report rises with a burst, refresh icon spins | accent, theme, motion | Publishing a project's profiles as a repository, with several forge accounts signed in at once. Search and select accounts, Set active, Sign out, choose the publishing account and owner, then pick a route: the self-hosted sample has no fork support, so only Copy and push is offered. Publish shows the reported route. Account names and the credential key are invented samples; nothing is built. |
 
-#### Built-in tools 5 of 5 (`req-tools-5`)
+#### 8. Built-in tools, part 5 of 5 (`req-tools-5`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -326,7 +329,7 @@ Folder: `features-3-records-tools/`. 367 links to boards on other canvases are s
 
 Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvases are switched off.
 
-#### Completeness and evidence 1 of 2 (`req-evidence-1`)
+#### 1. Completeness and evidence, part 1 of 2 (`req-evidence-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -335,7 +338,7 @@ Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvas
 | `FeatProductEvidence.dc.html`: Screen captures in the README | `product-evidence` | dramatic: thumbnails rise in turn, the diagram draws itself, a scan sweeps the gallery, the stale card shakes, then zooms green after the refresh | accent, theme, motion | The repository README with screen captures of every surface, grouped under collapsible headings with alt text, a capture record per picture (commit, viewport, scale, theme, method, privacy) and a top-to-bottom workflow diagram. Expand groups, search alt text, switch theme, and run the stale check, then the refresh. All pictures are drawn placeholders and every record is sample data. |
 | `FeatScreenRecording.dc.html`: Screen recording of the built app | `screen-recording` | dramatic: a pointer travels the drawn window, a red recording ring pulses and the progress fills while recording, chapters highlight as you scrub | accent, theme, motion | A release console view for recording a real end-to-end path through the built app on an off-screen desktop, never the monitor. Pick the source and the path, change frame rate and the large-file switch, scrub the chapters, then record and stop. The player shows a drawn placeholder and the build, size and folder are sample values; nothing is recorded or committed. |
 
-#### Completeness and evidence 2 of 2 (`req-evidence-2`)
+#### 2. Completeness and evidence, part 2 of 2 (`req-evidence-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -344,7 +347,7 @@ Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvas
 | `FeatClippingMatrix.dc.html`: Clipping matrix | `clipping-matrix` | dramatic: the 48 cells ripple in as a staggered wave, replayable from the header, the detail card swaps with a rise on each pick | accent, theme, motion | The layout check for every built surface: normal and minimum viewport, English, Cantonese and both together, light and dark, 100 to 200% scale, bound to one source commit and output hash. Pick a cell to read its receipt, blocker and next safe action, filter to findings, switch to the landing site, search findings and replay the matrix. Every result is sample data; no capture or probe has run. |
 | `FeatPublicScreenshotGallery.dc.html`: Public screen capture gallery | `public-screenshot-gallery` | dramatic: tiles pop in, the preview dialog zooms up from the scrim, check marks pop in turn with burst rings behind the button | accent, theme, motion | The public gallery site that carries reviewed, publishable captures while the source repository stays private, with a review panel listing withheld pictures and their reasons and separate visibility checks. Search captions, filter by workspace, open a picture in the preview, and run the checks. Every picture is a drawn placeholder and every check result is sample data; nothing is published. |
 
-#### GitHub Pages and links 1 of 3 (`req-site-1`)
+#### 3. GitHub Pages and links, part 1 of 3 (`req-site-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -353,7 +356,7 @@ Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvas
 | `FeatInstallerDownloadButton.dc.html`: Installer download button | `installer-download-button` | dramatic: staged entrance; the check marks pop in one by one, and in the verified state the button zooms in from a blur with burst rings around its check | accent, theme, motion | The site's Home page and the rule for its download button: it appears only after the release is published and verified for the chosen platform, and is absent otherwise. Pick None, Candidate or Verified on the left, choose a platform, then Run the release check. No release exists yet: the version, file name, digest and checks are samples, the button is a static preview, and nothing is built. |
 | `FeatFeatureArticles.dc.html`: Feature articles | `feature-articles` | normal: staged entrance, section and title swap with a soft rise, reading progress bar eases, Read next cards pop in | accent, theme, motion | One documentation article per feature on the site: an article index with search and category, five navigable sections (behaviour, configuration, problem modes, security, verification), three language modes, and Read next cards so no page is a dead end. Pick articles and sections, switch language, and open the article actions menu. Design only: the article text, version and change id are samples and no article is written yet. |
 
-#### GitHub Pages and links 2 of 3 (`req-site-2`)
+#### 4. GitHub Pages and links, part 2 of 3 (`req-site-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -362,14 +365,14 @@ Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvas
 | `FeatHomepageLink.dc.html`: Site linked from the repository | `homepage-link` | dramatic: live page success with burst rings and a zooming check, or a shaking red 404 card; pulsing website links, rising rows, staged entrances | accent, theme, motion | Shows the repository page with its About website field and the README link both pointing at the deployed site, plus the base path that keeps a project-path site from breaking. Try the hosting choice, the base path switch, editing the address, Set website and Open live page (turn the base path off first to see the 404). The repository, address and results are sample data; nothing is set or checked. |
 | `FeatVocabularyUnlockBoundary.dc.html`: Personal words stay behind sign-in | `vocabulary-unlock-boundary` | dramatic: a simulated leak shakes the release gate and pulses the page red; scan line sweeps the page, chips pop in, words swap with a blur | accent, theme, motion | Shows a docs page of the site in ordinary words for a signed-out visitor, and the same page with a person's own word list after sign-in. Try Signed out and Signed in, the word list search, Run leak scan and Simulate a leak to see the release gate block. The words are invented samples and the scan results are mock data; no scan or sign-in exists yet. |
 
-#### GitHub Pages and links 3 of 3 (`req-site-3`)
+#### 5. GitHub Pages and links, part 3 of 3 (`req-site-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FeatPrivatePagesApp.dc.html`: Site as a desktop app for private repositories | `private-pages-app` | dramatic: launching opens a dialog with burst rings and a zooming rocket; marching connectors between steps, steps and pages swap with a blur, floating book | accent, theme, motion | States plainly that this rule is out of scope today: the Bambu Studio Glass repository is public, so its site is hosted on GitHub Pages. Switch to Private, what-if to see the packaged desktop app route, its offline preview and the build steps; try Home, Article and Wiki, the content search and the launch button. It would come into scope only if the repository became private; nothing here is built. |
 | `FeatPagesPdfEdition.dc.html`: Phone-size PDF edition of the site | `pages-pdf-edition` | dramatic: building fans the pages out with confetti and a flowing progress bar, the new asset pulses; contents swap with a blur, floating cube | accent, theme, motion | Shows the phone-size PDF of the docs and wiki as a three-page spread, with the release it would be attached to. Tap a contents entry or a See also link, change the page size and repository visibility, search the assets, then Build the PDF. The page counts, sizes and check results are sample data; no PDF is generated and nothing is attached. |
 
-#### Status Hub (`req-status`)
+#### 6. Status Hub (`req-status`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -382,7 +385,7 @@ Folder: `features-4-evidence-pages-status/`. 100 links to boards on other canvas
 
 Folder: `features-5-build-release/`. 78 links to boards on other canvases are switched off.
 
-#### Build and install 1 of 3 (`req-build-1`)
+#### 1. Build and install, part 1 of 3 (`req-build-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -391,7 +394,7 @@ Folder: `features-5-build-release/`. 78 links to boards on other canvases are sw
 | `FeatInteractiveSetup.dc.html`: One-command setup with a terminal wizard | `interactive-setup` | dramatic: steps swap in with a rise, the progress bar flows, a bad value shakes, finishing bursts a check with confetti, plain prompts type in line by line | accent, theme, motion | The one setup command and the full-screen terminal wizard it opens: data folder, printer address, access code, cloud region and a review screen, plus plain prompts and a flags-only path. Type a bad address and press Next, jump between steps, then Write and start for the finish. Values and output are sample data for a design board; no setup script exists yet. |
 | `FeatDependencyFetcher.dc.html`: One-click dependency fetcher | `dependency-fetcher` | dramatic: the active row's bar flows, the ring draws to the count, a digest mismatch shakes its row and pulses the summary red, a finished fetch bursts rings | accent, theme, motion | The download-dependencies script's progress as a list: pinned versions, canonical sources, sizes and per-file digest checks. Switch Cold or Warm run, the platform dropdown and Silent, search the list, then Simulate mismatch or Finish fetch. Versions, sizes and results are sample data for a design board; nothing is fetched or checked. |
 
-#### Build and install 2 of 3 (`req-build-2`)
+#### 2. Build and install, part 2 of 3 (`req-build-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -400,7 +403,7 @@ Folder: `features-5-build-release/`. 78 links to boards on other canvases are sw
 | `FeatInstallOnPath.dc.html`: Installing puts the command on PATH | `install-on-path` | normal: steps slide in, the app's PATH entry sweeps into place, terminal lines type in and replay, success check zooms in with rings after Install | accent, theme, motion | The installer's command line page: every installed form adds one bambu-glass launcher to PATH with no extra step, and a portable copy changes nothing. Switch the install type, flip the PATH view between install, update and uninstall, search the entries, open a new terminal to replay the sample session, and press Install. Design only: no installer exists yet and every path, version and terminal line is sample data. |
 | `FeatLocalInstallerRelease.dc.html`: Local build publishes a GitHub release | `local-installer-release` | dramatic: gate rows and log lines rise in order, a clean run lands with a zooming result and burst rings, a refusal shakes with a red pulse | accent, theme, motion | The console and release folder a maintainer sees after running build-installer.bat: gates for uncommitted changes, an unpushed HEAD, an existing tag and a missing artifact refuse before anything is uploaded, and a clean run publishes through gh and reads the release back. Pick a start state, press Run, search the release files. Design only: the script, the run, the hashes and the release are all sample data. |
 
-#### Build and install 3 of 3 (`req-build-3`)
+#### 3. Build and install, part 3 of 3 (`req-build-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -408,7 +411,7 @@ Folder: `features-5-build-release/`. 78 links to boards on other canvases are sw
 | `FeatAutoUpdates.dc.html`: Automatic updates with a ready banner | `auto-updates` | dramatic: the ready banner drops in with a blur, light sweep, burst rings and sparks around the icon and a popping version chip; a hash failure shakes the banner with a red alarm glow; the download bar flows | accent, theme, motion | The Prepare workspace with the persistent, non-blocking update banner: exact version, release notes, an unsigned-build warning, Restart to install update and Later, plus update settings with a visible state and a manual Check for updates. Press Update ready for the arrival moment, Hash failure for the failure state, Later, Restart (which asks to save the open project first), and the settings controls. Design only: no updater, feed or version 0.5.0 exists, and every version, size and date is sample data. |
 | `FeatAppIcon.dc.html`: Original logo and packaged icon | `app-icon` | dramatic: the master mark floats over a breathing glow, size tiles scale in, .ico frames fly into line when packed, a default icon shakes the gate and turns it red | accent, theme, motion | An icon sheet for release review: the original master mark, generated sizes from 128 down to 16 px on sample desktop backgrounds, a pixel check of the 16 px frame, the app.ico frames, and every place the icon is wired (title bar, executable, installer, update metadata, shortcuts). Switch backgrounds, zoom the pixel check, search placements, press Pack app.ico, and Simulate a default icon to see the gate block. Design only: the mark is a proposal and no icon file has been built or inspected. |
 
-#### Release pipeline 1 of 2 (`req-release-1`)
+#### 4. Release pipeline, part 1 of 2 (`req-release-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -417,7 +420,7 @@ Folder: `features-5-build-release/`. 78 links to boards on other canvases are sw
 | `FeatReleaseLineCounts.dc.html`: Line counts in releases | `release-line-counts` | dramatic: tiles and table rows rise in, share bars and the attribution bar grow; the check zooms a tick with burst rings, a mismatch shakes the result red | accent, theme, motion | The line count table a release would carry: source, tests and styles or markup with total and non-blank lines, generated files counted apart, exclusions, project and grand totals, and who wrote the surviving lines by git blame under a stated rule, with the counting command recorded. Switch total and non-blank, search areas, change the attribution rule, introduce a mismatch and run the agreement check. Every figure is sample data: no release exists yet, so nothing has been counted by the workflow. |
 | `FeatReleaseDimSumPhoto.dc.html`: Dim sum photo in releases | `release-dim-sum-photo` | dramatic: steam rises from the drawn basket and it floats gently, assets rise in; publishing bursts rings and drops confetti, checks zoom in one by one, an unavailable catalogue shakes its card | accent, theme, motion | A release page that links its code name photo in the public dim sum catalogue instead of carrying a copy: exact English and Traditional Chinese names, alt text, and an asset list with no photo files. Turn the catalogue off to see the release go out with the version alone, run the repository checks, search the assets and play the publish preview. The release, its assets and the photo are sample data and drawn sample art: this product has no release yet. |
 
-#### Release pipeline 2 of 2 (`req-release-2`)
+#### 5. Release pipeline, part 2 of 2 (`req-release-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -430,7 +433,7 @@ Folder: `features-5-build-release/`. 78 links to boards on other canvases are sw
 
 Folder: `features-6-repository/`. 52 links to boards on other canvases are switched off.
 
-#### Repository records 1 of 4 (`req-repo-1`)
+#### 1. Repository records, part 1 of 4 (`req-repo-1`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -439,7 +442,7 @@ Folder: `features-6-repository/`. 52 links to boards on other canvases are switc
 | `FeatSanitizedInstructionCopy.dc.html`: Sanitized instruction mirror | `sanitized-instruction-copy` | dramatic: scan line over the mirror, burst rings on a clean scan; on a simulated leak the mirror shakes with a red alarm glow | accent, theme, motion | Compares the private shared rules with the labelled public mirror kept in README.md and AGENTS.md: machines, accounts, hosts, paths, addresses and credentials become placeholders, and the private word list is left out. Try the file switch, the highlight switch, both searches, Run leak scan and Simulate a missed detail. All values and scan results are invented sample data. |
 | `FeatAgentsMdVocabularyBlock.dc.html`: Vocabulary discipline block in AGENTS.md | `agents-md-vocabulary-block` | dramatic: block drops in when added, glow on a byte-exact block, burst rings on a clean scan, amber glow and shake when the push is held | accent, theme, motion | Shows the canonical agent conversation vocabulary block, which names no term, across five sample repositories: byte-exact, differing or missing. Pick a repository, add or refresh the block, switch Rendered and Raw, and run the leak scan before the push. Repository states and scan results are sample data; nothing was read or written. |
 
-#### Repository records 2 of 4 (`req-repo-2`)
+#### 2. Repository records, part 2 of 4 (`req-repo-2`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -448,7 +451,7 @@ Folder: `features-6-repository/`. 52 links to boards on other canvases are switc
 | `FeatFeatureDocs.dc.html`: One Markdown file per feature | `feature-docs` | dramatic: staged entrance, section swaps, health bars grow; creating the missing file brings a popping check with burst rings and a toast | accent, theme, motion | Shows the documentation browser: categories under docs/ indexed by their README.md, and one article per feature with Behaviour, Configuration, Problem modes, Security and Verification. Try the tree search, the section tabs, the index health check with Create the missing file, and the same-task dropdown. Articles, categories and task links are sample data; no file exists or was created. |
 | `FeatPostmanCollections.dc.html`: API collections and the master collection | `postman-collections` | dramatic: request rows slide in, the coverage ring draws, and sending lights a sweep, a zooming check with rings and the response lines rising | accent, theme, motion | Shows how the repository's Postman collections would read in a collection browser: one collection per HTTP area, a master collection that covers them all, and the printer LAN area marked not applicable because it is not HTTP. Try the search, open a category, switch Params, Body and Docs, change the environment, and press Send sample request. All requests, hosts and responses are sample data; no collection exists yet. |
 
-#### Repository records 3 of 4 (`req-repo-3`)
+#### 3. Repository records, part 3 of 4 (`req-repo-3`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -457,14 +460,14 @@ Folder: `features-6-repository/`. 52 links to boards on other canvases are switc
 | `FeatCloseoutPrompt.dc.html`: Closeout prompt, pushed and proven | `closeout-prompt` | dramatic: running fills a flowing track, ticks each step in turn, scans the prompt for leaks and lands a zooming check with rings on the remote proof | accent, theme, motion | Shows the closing panel for CLOSEOUT_PROMPT.md: the copy-ready fenced prompt, and the steps that write it, scan it when the repository is public, commit it, push the branch and prove the remote ref with git ls-remote. Try Run the closeout, the visibility switch, the unchanged-prompt and usage-limit switches, Copy the prompt, and the history search. The prompt, commits and output are sample data; nothing runs. |
 | `FeatDiscussionRecords.dc.html`: Discussions as the running record | `discussion-records` | dramatic: a new build announcement zooms into the list, the list flashes and the detail sweeps in with comments rising; coverage check sweeps its card | accent, theme, motion | Shows the repository Discussions as the project's running record: one announcement per build with its pushes, workflow verdicts and artifacts as comments, one rolling progress discussion per task, and one record per catalogue feature without reposts. Try the categories, search, sort, pick a discussion, Check coverage, and Simulate a new build to see the pin move while the owner's pin stays. All discussions and numbers are sample data, and listing a feature never means it is built. |
 
-#### Repository records 4 of 4 (`req-repo-4`)
+#### 4. Repository records, part 4 of 4 (`req-repo-4`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FeatProjectBoard.dc.html`: Project board linked to the repository | `project-board` | dramatic: a card moved to Done lands with confetti, a zooming check and a flash on the Done column; a refused move shakes in red | accent, theme, motion | Shows the repository's linked Project as a board: one card per task, In Progress when the work starts, and Done only once completion and remote proof both hold. Try Start on a Todo card, toggle the two proofs, move a card with its arrow (it refuses and shakes without both proofs), search, filter by label, and simulate a Projects limitation. Every card and status is sample data; no Project exists yet. |
 | `FeatOperationalSkill.dc.html`: Repository operations skill card | `operational-skill` | dramatic: route tiles and steps rise in, the skill icon floats, and validating ticks each check in a cascade, flashes the card and lands a zooming check with rings | accent, theme, motion | Shows the skill card a review pass would refresh for this repository: eight routes (build, packaging, full interface drive, per-click capture, evidence, verification, release, recovery) with their steps, the private copy beside the sanitized project mirror, and its validation. Try the route search, pick routes, switch the copy to the sanitized mirror, and Validate the skill. Routes, commands and results are sample data; no skill exists yet and nothing runs. |
 
-#### Canonical deliverables (`req-canon`)
+#### 5. Canonical deliverables (`req-canon`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
@@ -472,7 +475,7 @@ Folder: `features-6-repository/`. 52 links to boards on other canvases are switc
 | `FeatSingleFileEditions.dc.html`: Single-file editions of the shared rules | `single-file-editions` | dramatic: gauges sweep in, a rule change turns them amber, a simulated rebuild ticks each check in sequence with burst rings, confetti and a toast; the cap bar shakes when over | accent, theme, motion | Out of scope for Bambu Studio Glass: the three single-file editions (prompt edition capped at 5,000 characters, full edition under 500,000 bytes, complete uncapped edition with its manifest) are built in the shared rules repository. Try Simulate a rule change, then Rebuild editions, the check search, and the length slider past the cap. Sizes are samples; nothing is built or checked. |
 | `FeatProjectProfile.dc.html`: Project memory folders (shared rules) | `project-profile` | dramatic: in mirror view the private snapshot card shakes and strikes out, and the layout check ticks its four items in sequence with burst rings | accent, theme, motion | Out of scope for Bambu Studio Glass: project folders live in the shared rules repository, each with a required scoped profile README, optional verified lessons and an optional private snapshot that is never mirrored. The slicer has no folder; its row is a labelled sketch. Try the folder search and rows, the Show files dropdown, Repository versus Public mirror, and Run layout check. Sample folders only; nothing is read or checked. |
 
-#### Video games (`req-games`)
+#### 6. Video games (`req-games`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |

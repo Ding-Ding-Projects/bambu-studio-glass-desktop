@@ -12,51 +12,51 @@
  "pages": [
   {
    "id": "map",
-   "name": "Move map"
+   "name": "1. Move map"
   },
   {
    "id": "home",
-   "name": "Home"
+   "name": "2. Home"
   },
   {
    "id": "prepare",
-   "name": "Prepare"
+   "name": "3. Prepare and Parameters"
   },
   {
    "id": "preview",
-   "name": "Preview"
+   "name": "4. Preview"
   },
   {
    "id": "device",
-   "name": "Device and sending"
+   "name": "5. Device and Send print"
   },
   {
    "id": "melodies",
-   "name": "Print melodies"
+   "name": "6. Melodies and Melody creator"
   },
   {
    "id": "multi",
-   "name": "Multi-device"
+   "name": "7. Multi-device"
   },
   {
    "id": "project",
-   "name": "Project"
+   "name": "8. Project"
   },
   {
    "id": "calibration",
-   "name": "Calibration"
+   "name": "9. Calibration"
   },
   {
    "id": "preferences",
-   "name": "Preferences"
+   "name": "10. Preferences"
   },
   {
    "id": "firststart",
-   "name": "First start"
+   "name": "11. First start"
   },
   {
    "id": "problems",
-   "name": "Problem states"
+   "name": "12. Problem states"
   }
  ],
  "boards": {
@@ -222,6 +222,25 @@
    "page": "map",
    "fill": "green"
   },
+  "l_map": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Move map\nPage 1 of 12 on this canvas\nApp screens.\nOn this page, 1 board: The move in eight stages.",
+   "page": "map",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass desktop: full screen map\nPages on this canvas:\n1. Move map\n2. Home\n3. Prepare and Parameters\n4. Preview\n5. Device and Send print\n6. Melodies and Melody creator\n7. Multi-device\n8. Project\n9. Calibration\n10. Preferences\n11. First start\n12. Problem states",
+   "page": "map",
+   "fill": "gray",
+   "size": "m"
+  },
   "s_Home": {
    "x": 1520,
    "y": 0,
@@ -229,6 +248,16 @@
    "text": "The first screen with no project open: recent projects as rich tiles with their printer, time, weight and ink, quick starts, the printers on the network and an update notice with its build stages. Try the project search, the All, Pinned and This week views, the update tabs and Show the published state. All data is sample data; nothing here is built yet.\nMotion, dramatic: tiles rise in a stagger, project models float, the print and build bars flow, and publishing the update zooms in a check with burst rings, a glow and a toast.\nTweaks: accent colour, theme, motion on or off.",
    "page": "home",
    "fill": "green"
+  },
+  "l_home": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Home\nPage 2 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Home.",
+   "page": "home",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_Prepare": {
    "x": 1520,
@@ -249,10 +278,20 @@
   "t_prepare": {
    "x": 0,
    "y": -300,
-   "text": "Screens: Prepare",
+   "text": "3. Prepare and Parameters",
    "kind": "title1",
    "maxW": 4080,
    "page": "prepare"
+  },
+  "l_prepare": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Prepare and Parameters\nPage 3 of 12 on this canvas\nApp screens.\nOn this page, 2 boards: Prepare workspace; Process parameter editor.",
+   "page": "prepare",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_Preview": {
    "x": 1520,
@@ -261,6 +300,16 @@
    "text": "The sliced result of plate 1 as a layer view that builds up as you drag the vertical layer slider; the move slider walks the nozzle along the current layer. Try Colour by, the line type switches and their search, Only the current layer, and Play print. Design only: the drawing and the numbers are sample data, and none of this is built yet.\nMotion, dramatic: Play print stacks every layer in order with a rising scan plane and a filling slider, then a completion chip zooms in; legend rows rise in turn, chart bars grow, nozzle glow pulses, travel moves march.\nTweaks: accent colour, theme, motion on or off.",
    "page": "preview",
    "fill": "purple"
+  },
+  "l_preview": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Preview\nPage 4 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Preview: sliced layer view.",
+   "page": "preview",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_Device": {
    "x": 1520,
@@ -281,16 +330,26 @@
   "t_device": {
    "x": 0,
    "y": -300,
-   "text": "Screens: Device and sending",
+   "text": "5. Device and Send print",
    "kind": "title1",
    "maxW": 4080,
    "page": "device"
+  },
+  "l_device": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Device and Send print\nPage 5 of 12 on this canvas\nApp screens.\nOn this page, 2 boards: Device: live printer control; Send print job.",
+   "page": "device",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_Melodies": {
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. Try the play button, Use for, the Silent button on a stage, a seasonal theme and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, and nothing is sliced.\nMotion, normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "The tune list from the source fork's Send print job: search, filter by print stage and collection, preview a tune on the computer, and choose it for its own stage. Changes wait on the right until Slice again applies them together. The picks are kept on the computer, so a new project starts with them, and Import and Export move the picks through a file; the owner asked for both, and they are not taken from the fork. Try the play button, Use for, the Silent button on a stage, a seasonal theme, Import with Undo import, Export and Slice again. Design only: the 38 tunes and nine stages are a sample of the fork's catalogue, no sound plays, no file is read or written, and nothing is sliced.\nMotion, normal: the previewing tune shows moving level bars, a changed stage gets a pulsing dot, Slice again brings a zooming check and a toast; cards rise in and the main button carries the sheen.\nTweaks: accent colour, theme, motion on or off.",
    "page": "melodies",
    "fill": "teal"
   },
@@ -305,10 +364,20 @@
   "t_melodies": {
    "x": 0,
    "y": -300,
-   "text": "Screens: Print melodies",
+   "text": "6. Melodies and Melody creator",
    "kind": "title1",
    "maxW": 4080,
    "page": "melodies"
+  },
+  "l_melodies": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Melodies and Melody creator\nPage 6 of 12 on this canvas\nApp screens.\nOn this page, 2 boards: Print melodies in Send print job; Melody creator.",
+   "page": "melodies",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_MultiDevice": {
    "x": 1520,
@@ -318,6 +387,16 @@
    "page": "multi",
    "fill": "teal"
   },
+  "l_multi": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "7. Multi-device\nPage 7 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Multi-device: printer farm.",
+   "page": "multi",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
   "s_Project": {
    "x": 1520,
    "y": 0,
@@ -325,6 +404,16 @@
    "text": "The project page for Hinge bracket set.3mf: a live cover, description and provenance line, the print profile with its time and ink, and sub-tabs for plates, the bill of materials, attached files and pictures, and versions, each with its own search. Try the cover switch, the profile dropdown, the sets stepper in the bill of materials, a file's more button and Save as new version. Design only: nothing is read from or written to a real 3MF.\nMotion, normal: cover scene floats in, plates float with parts rising onto the plate, staggered rows and cards, a drawing version line, toast on save.\nTweaks: accent colour, theme, motion on or off.",
    "page": "project",
    "fill": "blue"
+  },
+  "l_project": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "8. Project\nPage 8 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Project page.",
+   "page": "project",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_Calibration": {
    "x": 1520,
@@ -334,6 +423,16 @@
    "page": "calibration",
    "fill": "orange"
   },
+  "l_calibration": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "9. Calibration\nPage 9 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Guided calibration.",
+   "page": "calibration",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
   "s_Preferences": {
    "x": 1520,
    "y": 0,
@@ -341,6 +440,16 @@
    "text": "Settings as a glass workspace: nine categories on the left with a search across every setting, and rows with real switches, house dropdowns, sliders and segmented choices. Each row explains itself and says where its value came from; once you change it, the row shows the old default instead. Try the Language dropdown, the Motion choice and the Glass blur slider and watch the live preview. Design only: nothing here is built or saved.\nMotion, normal: rail and cards rise in, rows re-stagger on every category change, the header icon floats, the saved dot pulses, the preview blur and scale ease, toast slides in.\nTweaks: accent colour, theme, motion on or off.",
    "page": "preferences",
    "fill": "gray"
+  },
+  "l_preferences": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "10. Preferences\nPage 10 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Preferences.",
+   "page": "preferences",
+   "fill": "blue",
+   "size": "l",
+   "bold": true
   },
   "s_FirstStart": {
    "x": 1520,
@@ -350,6 +459,16 @@
    "page": "firststart",
    "fill": "blue"
   },
+  "l_firststart": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "11. First start\nPage 11 of 12 on this canvas\nApp screens.\nOn this page, 1 board: First start.",
+   "page": "firststart",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
   "s_Problems": {
    "x": 1520,
    "y": 0,
@@ -357,6 +476,16 @@
    "text": "Four problem states in one place: a slicing error, a lost printer connection, a failed upload and an update that failed and rolled back. Each row opens to say what happened, what was kept and how to recover, and the focus panel shows the problem with its own event log. Mild cases answer with toasts; Show full-screen alarm plays the full-window failure with a two-key confirmation (type RESET, then Unlock) before Discard and reset. Design only: the errors, files and recovery actions are sample data, nothing is built.\nMotion, dramatic: rows stagger in, status dots and open-edge markers pulse, connection dashes march, the rollback arc draws; the alarm washes the window red, shakes the dialog, pulses an alarm glow and bursts rings.\nTweaks: accent colour, theme, motion on or off.",
    "page": "problems",
    "fill": "red"
+  },
+  "l_problems": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "12. Problem states\nPage 12 of 12 on this canvas\nApp screens.\nOn this page, 1 board: Problem states.",
+   "page": "problems",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []

@@ -12,35 +12,35 @@
  "pages": [
   {
    "id": "req-records-1",
-   "name": "Records and history 1 of 3"
+   "name": "1. Records and history, part 1 of 3"
   },
   {
    "id": "req-records-2",
-   "name": "Records and history 2 of 3"
+   "name": "2. Records and history, part 2 of 3"
   },
   {
    "id": "req-records-3",
-   "name": "Records and history 3 of 3"
+   "name": "3. Records and history, part 3 of 3"
   },
   {
    "id": "req-tools-1",
-   "name": "Built-in tools 1 of 5"
+   "name": "4. Built-in tools, part 1 of 5"
   },
   {
    "id": "req-tools-2",
-   "name": "Built-in tools 2 of 5"
+   "name": "5. Built-in tools, part 2 of 5"
   },
   {
    "id": "req-tools-3",
-   "name": "Built-in tools 3 of 5"
+   "name": "6. Built-in tools, part 3 of 5"
   },
   {
    "id": "req-tools-4",
-   "name": "Built-in tools 4 of 5"
+   "name": "7. Built-in tools, part 4 of 5"
   },
   {
    "id": "req-tools-5",
-   "name": "Built-in tools 5 of 5"
+   "name": "8. Built-in tools, part 5 of 5"
   }
  ],
  "boards": {
@@ -353,10 +353,29 @@
   "t_req-records-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Records, history, and messages, part 1 of 3 (9 boards in this category)",
+   "text": "1. Records and history, part 1 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-records-1"
+  },
+  "l_req-records-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "1. Records and history, part 1 of 3\nPage 1 of 8 on this canvas\nRequired features: Records, history, and messages. Boards 1 to 4 of the 9 in this category.\nOn this page, 4 boards: Local version history of a project; Export print history in every format; Bulk actions on print jobs; Changelog viewer with dates and commit references.",
+   "page": "req-records-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
+  },
+  "l_index": {
+   "x": -560,
+   "y": 720,
+   "w": 480,
+   "text": "Bambu Studio Glass required features 3: records and tools\nPages on this canvas:\n1. Records and history, part 1 of 3\n2. Records and history, part 2 of 3\n3. Records and history, part 3 of 3\n4. Built-in tools, part 1 of 5\n5. Built-in tools, part 2 of 5\n6. Built-in tools, part 3 of 5\n7. Built-in tools, part 4 of 5\n8. Built-in tools, part 5 of 5",
+   "page": "req-records-1",
+   "fill": "gray",
+   "size": "m"
   },
   "s_FeatOfflineDocs": {
    "x": 1520,
@@ -393,10 +412,20 @@
   "t_req-records-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Records, history, and messages, part 2 of 3 (9 boards in this category)",
+   "text": "2. Records and history, part 2 of 3",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-records-2"
+  },
+  "l_req-records-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "2. Records and history, part 2 of 3\nPage 2 of 8 on this canvas\nRequired features: Records, history, and messages. Boards 5 to 8 of the 9 in this category.\nOn this page, 4 boards: Offline help browser; Release notes and reports drawn as Markdown; Non-blocking toasts and the notification centre; Dockable panels around the 3D stage.",
+   "page": "req-records-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatRichTextEditor": {
    "x": 1520,
@@ -405,6 +434,16 @@
    "text": "Shows project notes in the planned bundled rich text editor, themed like the rest of the app: block format dropdown, bold, italic, underline, lists, links, undo and redo acting on the selected words, autosave and a spelling language. The plate label beside it stays a plain text box. Paste from a web page shows the cleaning step that strips scripts and foreign styles. Design only: the editor is drawn, not running, and the cleaning report is sample text.\nMotion, dramatic: notes rise in order, the caret blinks, toolbar toggles ease, and a paste sends a scan line over the note with the cleaning report rising in.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-records-3",
    "fill": "teal"
+  },
+  "l_req-records-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "3. Records and history, part 3 of 3\nPage 3 of 8 on this canvas\nRequired features: Records, history, and messages. Boards 9 to 9 of the 9 in this category.\nOn this page, 1 board: Rich text editor for project notes.",
+   "page": "req-records-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatFileConverter": {
    "x": 1520,
@@ -441,10 +480,20 @@
   "t_req-tools-1": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Built-in tools and hand-off, part 1 of 5 (18 boards in this category)",
+   "text": "4. Built-in tools, part 1 of 5",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-tools-1"
+  },
+  "l_req-tools-1": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "4. Built-in tools, part 1 of 5\nPage 4 of 8 on this canvas\nRequired features: Built-in tools and hand-off. Boards 1 to 4 of the 18 in this category.\nOn this page, 4 boards: Universal file converter; Base64 toolkit; Type generator and JSON editor; Virtual disk manager and Quick pack.",
+   "page": "req-tools-1",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatRemoteQuickPack": {
    "x": 1520,
@@ -481,10 +530,20 @@
   "t_req-tools-2": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Built-in tools and hand-off, part 2 of 5 (18 boards in this category)",
+   "text": "5. Built-in tools, part 2 of 5",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-tools-2"
+  },
+  "l_req-tools-2": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "5. Built-in tools, part 2 of 5\nPage 5 of 8 on this canvas\nRequired features: Built-in tools and hand-off. Boards 5 to 8 of the 18 in this category.\nOn this page, 4 boards: Quick pack on a hosted runner; Throwaway test machine manager; Visual installer studio; Docker-hosted web app builder.",
+   "page": "req-tools-2",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatMinecraftServerManager": {
    "x": 1520,
@@ -521,10 +580,20 @@
   "t_req-tools-3": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Built-in tools and hand-off, part 3 of 5 (18 boards in this category)",
+   "text": "6. Built-in tools, part 3 of 5",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-tools-3"
+  },
+  "l_req-tools-3": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "6. Built-in tools, part 3 of 5\nPage 6 of 8 on this canvas\nRequired features: Built-in tools and hand-off. Boards 9 to 12 of the 18 in this category.\nOn this page, 4 boards: Minecraft server creator and manager; Minecraft whitelist approval (out of scope); Minecraft world generator (out of scope); Local model manager (Ollama).",
+   "page": "req-tools-3",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatApiRunningMachine": {
    "x": 1520,
@@ -561,10 +630,20 @@
   "t_req-tools-4": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Built-in tools and hand-off, part 4 of 5 (18 boards in this category)",
+   "text": "7. Built-in tools, part 4 of 5",
    "kind": "title1",
    "maxW": 8240,
    "page": "req-tools-4"
+  },
+  "l_req-tools-4": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "7. Built-in tools, part 4 of 5\nPage 7 of 8 on this canvas\nRequired features: Built-in tools and hand-off. Boards 13 to 16 of the 18 in this category.\nOn this page, 4 boards: API runner; External editor and VS Code hand-off; Browser download hand-off; Publishing to a forge.",
+   "page": "req-tools-4",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   },
   "s_FeatProgressRecovery": {
    "x": 1520,
@@ -585,10 +664,20 @@
   "t_req-tools-5": {
    "x": 0,
    "y": -300,
-   "text": "Required features: Built-in tools and hand-off, part 5 of 5 (18 boards in this category)",
+   "text": "8. Built-in tools, part 5 of 5",
    "kind": "title1",
    "maxW": 4080,
    "page": "req-tools-5"
+  },
+  "l_req-tools-5": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "text": "8. Built-in tools, part 5 of 5\nPage 8 of 8 on this canvas\nRequired features: Built-in tools and hand-off. Boards 17 to 18 of the 18 in this category.\nOn this page, 2 boards: Progress where it started, recovery where it broke; Drawing and annotation.",
+   "page": "req-tools-5",
+   "fill": "gray",
+   "size": "l",
+   "bold": true
   }
  },
  "designSystems": []
