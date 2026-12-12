@@ -18,7 +18,7 @@
   let alarmOpen = false;
 
   const clockSec = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
 
   // ---------- What each action does ----------
   // The icon each action's button carries.
@@ -177,9 +177,9 @@
       acts.append(b);
     });
     if (p.severity === 'blocking') {
-      acts.append(el('button', { type: 'button', class: 'g-btn is-text', onclick: (e) => { e.stopPropagation(); showAlarm(p); } }, Kit.icon('warn', 18), 'Show as alarm'));
+      acts.append(el('button', { type: 'button', class: 'g-btn is-tonal g-prob-iconbtn', 'aria-label': 'Show as alarm', title: 'Show as alarm', onclick: (e) => { e.stopPropagation(); showAlarm(p); } }, Kit.icon('warn', 18)));
     } else {
-      acts.append(el('button', { type: 'button', class: 'g-btn is-text', onclick: (e) => { e.stopPropagation(); list.resolve(p.id, 'Dismissed'); } }, Kit.icon('x', 18), 'Dismiss'));
+      acts.append(el('button', { type: 'button', class: 'g-btn is-tonal g-prob-iconbtn', 'aria-label': 'Dismiss', title: 'Dismiss', onclick: (e) => { e.stopPropagation(); list.resolve(p.id, 'Dismissed'); } }, Kit.icon('x', 18)));
     }
     art.append(el('div', { class: 'g-prob-body' },
       el('div', { class: 'g-prob-parts' }, part('What happened', p.happened), part('What was kept', p.kept), part('How to recover', p.recover)),
@@ -261,7 +261,7 @@
 
   root.append(el('div', { class: 'g-prob-page' },
     el('header', { class: 'g-card g-prob-top', dataset: { g: 'card' } },
-      el('div', { class: 'g-prob-heading' }, el('h1', { text: 'Problems' }), el('p', { class: 'g-cap', text: 'Each one says what happened, what was kept, and how to recover.' })),
+      el('div', { class: 'g-prob-heading' }, el('h1', { text: 'Problem states' }), el('p', { class: 'g-cap', text: 'Each one says what happened, what was kept, and how to recover.' })),
       seg, el('div', { class: 'g-prob-find' }, search.el), alarmBtn),
     el('section', { class: 'g-card g-prob-main', 'aria-label': 'Problems', dataset: { g: 'card' } }, count, cards),
     el('aside', { class: 'g-card g-prob-side', 'aria-label': 'In focus and event log', dataset: { g: 'card' } },

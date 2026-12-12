@@ -149,7 +149,7 @@
   // ---------- Notices: every toast is kept in a list behind the bell ----------
   const notices = [];
   let unseen = 0;
-  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
   Kit.onToast((n) => {
     notices.unshift(n);
     if (notices.length > 200) notices.pop();

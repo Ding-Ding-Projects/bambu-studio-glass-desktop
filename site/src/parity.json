@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T11:36:22.565Z",
+ "checked": "2026-12-12T12:05:40.159Z",
  "items": [
   {
    "board": "Home",
@@ -9,7 +9,7 @@
    "capture": "home.png",
    "theme": "dark",
    "colour": 94,
-   "layout": 39
+   "layout": 37
   },
   {
    "board": "Prepare",
@@ -28,8 +28,8 @@
    "picture": "parameters.png",
    "capture": "process-settings-strength.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 30
+   "colour": 94,
+   "layout": 32
   },
   {
    "board": "Preview",
@@ -49,7 +49,7 @@
    "capture": "device.png",
    "theme": "dark",
    "colour": 93,
-   "layout": 55
+   "layout": 56
   },
   {
    "board": "SendPrint",
@@ -58,8 +58,8 @@
    "picture": "send-print.png",
    "capture": "send-print.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 14
+   "colour": 94,
+   "layout": 21
   },
   {
    "board": "Melodies",
@@ -69,7 +69,7 @@
    "capture": "melodies.png",
    "theme": "dark",
    "colour": 91,
-   "layout": 44
+   "layout": 43
   },
   {
    "board": "MelodyCreator",
@@ -78,8 +78,8 @@
    "picture": "melody-creator.png",
    "capture": "melody-creator.png",
    "theme": "dark",
-   "colour": 90,
-   "layout": 14
+   "colour": 89,
+   "layout": 16
   },
   {
    "board": "MultiDevice",
@@ -98,8 +98,8 @@
    "picture": "project.png",
    "capture": "project.png",
    "theme": "dark",
-   "colour": 92,
-   "layout": 30
+   "colour": 93,
+   "layout": 33
   },
   {
    "board": "Calibration",
@@ -116,8 +116,8 @@
    "picture": "preferences.png",
    "capture": "preferences.png",
    "theme": "dark",
-   "colour": 94,
-   "layout": 23
+   "colour": 93,
+   "layout": 20
   },
   {
    "board": "FirstStart",
@@ -127,7 +127,7 @@
    "capture": "first-start.png",
    "theme": "dark",
    "colour": 95,
-   "layout": 54
+   "layout": 55
   },
   {
    "board": "Problems",
@@ -137,7 +137,7 @@
    "capture": "problems.png",
    "theme": "light",
    "colour": 90,
-   "layout": 17
+   "layout": 22
   }
  ]
 }

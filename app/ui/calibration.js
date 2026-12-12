@@ -282,7 +282,7 @@
       histList.append(el('div', { class: `g-card g-cal-hrow${h.when === st.fresh ? ' is-fresh' : ''}`, role: 'listitem', 'data-g': 'card' },
         el('div', { class: 'g-cal-hrowhead' }, el('b', { text: h.ink }), el('span', { class: `g-chip${inUse ? ' is-ok' : ''}`, text: h.valueText })),
         el('span', { class: 'g-cap', text: `${h.kindName}, ${h.printer}` }),
-        el('span', { class: 'g-cap', text: `${new Date(h.when).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${inUse ? ', in use' : ''}` }),
+        el('span', { class: 'g-cap', text: `${new Date(h.when).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}${inUse ? ', in use' : ''}` }),
         h.when === st.fresh ? el('span', { class: 'g-cal-freshbar' }) : null));
     }
     if (!rows.length) histList.append(el('p', { class: 'g-cap', text: st.history.length ? 'No saved value matches this search.' : 'Values you save show here, newest first.' }));

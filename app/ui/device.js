@@ -87,7 +87,7 @@
   }
 
   const SPEEDS = { 1: 'Silent, 50 %', 2: '100 %, as sliced', 3: 'Sport, 124 %', 4: 'Ludicrous, 166 %' };
-  const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   let uploading = false;
 
   function renderDetail() {

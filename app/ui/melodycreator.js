@@ -40,7 +40,7 @@
   const table = el('table', { class: 'g-mc-table', 'aria-label': 'Melody steps' },
     el('thead', {}, el('tr', {},
       el('th', { scope: 'col', text: 'Step' }),
-      ...[1, 2, 3].flatMap((n) => [el('th', { scope: 'col', class: `g-mc-v${n}`, text: `Voice ${n}` }), el('th', { scope: 'col', text: 'Ticks' }), el('th', { scope: 'col', text: 'Volume' })]))),
+      ...[1, 2, 3].flatMap((n) => [el('th', { scope: 'col', class: `g-mc-v${n}`, text: `Voice ${n}` }), el('th', { scope: 'col', text: 'Ticks' }), el('th', { scope: 'col', text: 'Vol', title: 'Volume', 'aria-label': 'Volume' })]))),
     rows);
   const none = el('p', { class: 'g-cap g-mc-none', id: 'mc-none', text: 'No step matches this search.', hidden: true });
   const lenText = el('span', { class: 'g-cap g-mc-len', id: 'mc-length' });

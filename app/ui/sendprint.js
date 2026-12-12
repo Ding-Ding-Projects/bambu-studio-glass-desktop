@@ -18,7 +18,7 @@
     const input = el('input', { type: 'checkbox', id, role: 'switch' });
     input.checked = checked;
     const row = el('label', { class: 'g-sp-opt' },
-      el('span', { class: 'g-sp-opt-txt' }, el('b', { text: title }), el('span', { class: 'g-cap', text: note }), el('span', { class: 'g-sp-from', text: 'Default from the printer profile' })),
+      el('span', { class: 'g-sp-opt-txt' }, el('b', { text: title }), el('span', { class: 'g-cap', text: note, title: note }), el('span', { class: 'g-sp-from', text: 'Default from the printer profile' })),
       el('span', { class: 'g-switch' }, input, el('span')));
     return { row, input };
   };
@@ -130,11 +130,11 @@
           mapList, mapNote);
         const DEFAULTS = { ...st };
         const sw = {
-          levelling: swRow('sp-level', 'Bed levelling', 'Probes the plate before printing.', st.levelling),
-          flowCali: swRow('sp-flow', 'Flow calibration', 'Tunes the flow for this Ink first.', st.flowCali),
+          levelling: swRow('sp-level', 'Bed levelling', 'Probes the plate first.', st.levelling),
+          flowCali: swRow('sp-flow', 'Flow calibration', 'Tunes flow for this Ink first.', st.flowCali),
           timelapse: swRow('sp-lapse', 'Timelapse', 'Records the chamber camera.', st.timelapse),
           useAms: swRow('sp-ams', 'Use the Ink Dispenser', 'Feeds from the Ink Dispenser slots.', st.useAms),
-          start: swRow('sp-start', 'Start printing after upload', 'Off uploads the file and leaves it on the printer.', st.start),
+          start: swRow('sp-start', 'Start printing after upload', 'Off leaves the file on the printer.', st.start),
         };
         const swNote = el('p', { class: 'g-cap', id: 'sp-sw-note' });
         // The melodies are in the G-code already; changing them means slicing again.
@@ -145,7 +145,7 @@
           return el('div', { class: 'g-sp-opt g-sp-mel', title: why },
             el('span', { class: 'g-sp-opt-txt' }, el('b', {}, Kit.icon('music', 16), 'Melodies'),
               el('span', { class: 'g-cap', text: n ? `${n} ${n === 1 ? 'stage tune' : 'stage tunes'} picked` : 'Usual tunes' }),
-              el('span', { class: 'g-sp-from', text: 'Set when the plate is sliced' })),
+              el('span', { class: 'g-sp-from', text: 'Set when sliced' })),
             el('button', { type: 'button', class: 'g-btn is-tonal', id: 'sp-melodies', 'aria-label': 'Change melodies', title: why, onclick: () => { done(null); ui.melodies.open(); } }, Kit.icon('edit', 18), 'Change'));
         };
         for (const [k, s] of Object.entries(sw)) s.input.addEventListener('change', () => { st[k] = s.input.checked; render(); });
