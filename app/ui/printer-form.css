@@ -16,3 +16,11 @@
   .g-sp-dialog .g-sp-blockhead { flex-wrap: wrap; }
   #printer-form .g-field, #printer-form .g-btn, #printer-form .g-combo-btn, #sp-add-cancel { min-height: 48px; }
 }
+
+/* Print preparation appears in both Prepare and the exported job review. */
+.g-preparation { display: grid; gap: 6px; padding: 12px; margin-block: 6px; border-radius: 16px; background: var(--field); }
+.g-preparation > label { font-size: 14px; font-weight: 650; }
+.g-preparation .g-cap { margin: 0; overflow-wrap: anywhere; white-space: normal; }
+.g-preparation .g-combo { min-width: 0; width: 100%; }
+.g-preparation .g-combo-btn { min-height: 48px; }
+#sp-preparation { border: 1px solid var(--edge); }

@@ -385,7 +385,7 @@
   });
 
   // Both send buttons open the Send print window with this printer chosen.
-  const openSend = (path, from) => ui.sendPrint && ui.sendPrint.open({ path, from, printerId: selected });
+  const openSend = (path, from) => ui.sendPrint && ui.sendPrint.open({ path, from, startupMode: ui.gcodeMode?.(path), printerId: selected });
   $('d-send-plate').addEventListener('click', () => openSend(ui.gcodePath(), ui.gcodeFrom ? ui.gcodeFrom() : 'file'));
   $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) openSend(p, 'file'); });
 

@@ -97,8 +97,8 @@
     let shown = 0; let n = 0;
     const groups = C().groups();
     for (const g of groups) {
-      const defs = P.SETTINGS.filter((d) => d.group === g)
-        .filter((d) => !searching() || m.test(`${g} ${d.label} ${P.display(d, shownValue(d, inf))} ${P.HELP[d.key] || ''}`));
+      const defs = P.PROCESS_ROWS.filter((d) => d.group === g)
+        .filter((d) => !searching() || m.test(`${g} ${d.label} ${P.display(d, shownValue(d, inf))} ${d.help || P.HELP[d.key] || ''}`));
       if (!inf.full || !defs.length) continue;
       const ch = C().changedIn(g);
       const sec = el('div', { class: 'g-pd-sec' }, Kit.icon('layers', 16), el('span', { text: g }), ch ? el('span', { class: 'g-ps-badge is-changed', title: `${ch} changed`, text: String(ch) }) : null);
@@ -107,7 +107,7 @@
       for (const d of defs) list.append(...row(d, inf, n++));
       shown += defs.length;
     }
-    const total = P.SETTINGS.length;
+    const total = P.PROCESS_ROWS.length;
     count.textContent = !inf.full ? 'Needs the full slicing engine'
       : shown === total ? `${total} settings in ${groups.length} sections` : `${shown} of ${total} settings match`;
     none.hidden = !!shown;

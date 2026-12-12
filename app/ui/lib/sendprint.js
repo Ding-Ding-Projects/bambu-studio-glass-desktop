@@ -97,6 +97,21 @@
     return t.empty ? `${t.label}, empty` : `${t.label}: ${what || 'unknown Ink'}`;
   }
 
+  // Provenance belongs to the exported job. Opening a file never inherits the current Prepare choice.
+  function preparation(from, mode) {
+    const startupMode = from === 'full' && ['normal', 'express', 'super-express'].includes(mode) ? mode : null;
+    const fast = startupMode === 'express' || startupMode === 'super-express';
+    return { startupMode, fast };
+  }
+
+  function setupOptions(preparation, three, values) {
+    return {
+      ...(preparation.startupMode ? { startupMode: preparation.startupMode } : {}),
+      levelling: !preparation.fast && (!three || values.levelling),
+      flowCali: !preparation.fast && three && values.flowCali,
+    };
+  }
+
   // What happens before the print, in one sentence.
   function plan({ kind, start = true, levelling = true, flowCali = false, timelapse = false } = {}) {
     if (!start) return 'The file is uploaded and waits on the printer. Nothing starts.';
@@ -169,5 +184,5 @@
     return { rows, units, loaded, slots: slots.length, humidity: hum, damp: hum !== null && hum > 40, air, chip, note };
   }
 
-  return { BUSY, colourName, dispenser, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
+  return { preparation, setupOptions, BUSY, colourName, dispenser, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
 });

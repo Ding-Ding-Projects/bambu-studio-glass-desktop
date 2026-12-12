@@ -19,7 +19,7 @@
   const ws = $('ws-prepare');
 
   const state = {
-    mode: 'walls-only', vendor: 'BBL',
+    mode: 'walls-only', vendor: 'BBL', plateProtocol: 0, startupModes: ['normal'],
     printers: [], processes: [], inks: [],
     printer: '', process: '', choice: '', slots: [''], colours: [], picked: 0, plate: 'Textured PEI Plate',
     printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
@@ -63,10 +63,59 @@
   // The settings a list entry stands for: a printer preset, or your own on top of its base.
   async function choiceSettings(choice) {
     const u = findMine(choice);
-    if (!u) return presetSettings('process', choice);
-    return { ...(await presetSettings('process', u.base)), ...u.values };
+    return { ...(await presetSettings('process', u ? u.base : choice)), ...u?.values,
+      startupMode: P.startupMode(u?.startupMode, state.startupModes) };
   }
   const listeners = [];   // told after every change to the process or the Ink heat
+
+  // The selected process owns its preparation mode. Changes stay in memory until Save as.
+  const startupSelect = el('select', { id: 'opt-startup-mode', 'aria-label': P.STARTUP.label, 'aria-describedby': 'startup-help' });
+  const startupHelp = el('p', { id: 'startup-help', class: 'g-cap', 'aria-live': 'polite' });
+  const startupCaution = el('p', { class: 'g-cap', text: 'Use Normal with Lubricate mode or custom start G-code.' });
+  const startupRow = el('div', { class: 'g-preparation' },
+    el('label', { for: startupSelect.id, text: P.STARTUP.label }), startupSelect, startupHelp, startupCaution);
+  $('opt-process').closest('label').after(startupRow);
+  Kit.dropdown(startupSelect);
+  startupSelect.addEventListener('change', () => change(P.STARTUP.key, startupSelect.value));
+  function checkStartupSupport() {
+    const edits = ui.machineGcode?.overrides(state.printer) || {};
+    state.customStart = Object.hasOwn(edits, 'machine_start_gcode');
+    state.startupModes = P.startupModes(state.plateProtocol, state.customStart ? [] : state.offeredModes);
+  }
+  document.addEventListener('bsg:machinegcode', () => {
+    const before = currentStartup();
+    checkStartupSupport();
+    if (currentStartup() !== before) {
+      state.values.startupMode = 'normal';
+      invalidateStartup();
+      Kit.toast('Custom start G-code needs Normal preparation. Slice again before sending.', { tone: 'warn' });
+    }
+    renderProcess();
+  });
+  function currentStartup() {
+    return isFull() ? P.startupMode(state.values.startupMode, state.startupModes) : 'normal';
+  }
+  function renderStartup() {
+    const mode = currentStartup();
+    const modes = isFull() ? state.startupModes : ['normal'];
+    if (startupSelect.dataset.modes !== modes.join(',')) {
+      startupSelect.dataset.modes = modes.join(',');
+      startupSelect.replaceChildren(...P.STARTUP.choices.map(({ label, value }) =>
+        el('option', { value, text: label, disabled: !modes.includes(value) })));
+    }
+    startupSelect.value = mode;
+    startupCaution.hidden = mode === 'normal';
+    startupSelect.disabled = state.slicing || modes.length === 1;
+    startupHelp.textContent = state.customStart ? 'Custom start G-code needs Normal preparation. Slice again before sending.' : P.startupHelp(mode, modes);
+  }
+  function invalidateStartup() {
+    state.lastResult = null;
+    $('btn-prep-print').disabled = true;
+    $('btn-res-print').disabled = true;
+    if (!state.slicing) $('slice-card').hidden = true;
+    ui.invalidateSlice?.();
+    renderPlateLine();
+  }
 
   // ---------- Plate type ----------
   fill($('opt-plate'), P.PLATES.map((p) => ({ value: p.value, label: p.label })), state.plate);
@@ -84,6 +133,8 @@
   // ---------- Engine mode ----------
   function setMode(mode, info = {}) {
     state.mode = mode;
+    state.plateProtocol = info.plateProtocol || 0;
+    renderStartup();
     ws.classList.toggle('is-full', isFull());
     ws.classList.toggle('is-walls', !isFull());
     const chip = $('engine-chip');
@@ -106,7 +157,11 @@
   async function choosePrinter(name, { keep = {}, persist = true } = {}) {
     const r = await api.slicer.profiles({ vendor: state.vendor, printer: name });
     if (!r || !r.ok) { Kit.toast(r && r.error ? r.error : 'The printer presets could not be read.', { error: true }); return; }
+    const previousMode = currentStartup();
     state.printer = r.printer || name;
+    state.offeredModes = r.startup_modes;
+    checkStartupSupport();
+    if (currentStartup() !== previousMode) invalidateStartup();
     state.processes = r.processes || [];
     state.inks = r.filaments || [];
     $('opt-printer').value = state.printer;
@@ -152,12 +207,18 @@
       const p = state.processes.find((x) => x.name === state.process);
       if (p) state.baseSet.layer_height = String(p.layer_height);
     }
-    state.processSet = u ? { ...state.baseSet, ...u.values } : state.baseSet;
+    const previousMode = currentStartup();
+    const startupMode = P.startupMode(u?.startupMode, state.startupModes);
+    if (u?.startupMode && startupMode !== u.startupMode) {
+      Kit.toast('This preset needs a different engine or printer. Preparation has returned to Normal.', { tone: 'warn' });
+    }
+    state.processSet = { ...state.baseSet, ...u?.values, startupMode };
     if (api.presets && api.presets.selectMine && state.printer && (u || state.mine.selected[state.printer])) {
       if (u) state.mine.selected[state.printer] = u.name; else delete state.mine.selected[state.printer];
       api.presets.selectMine({ printer: state.printer, name: u ? u.name : null }).catch(() => {});
     }
-    state.values = {};
+    state.values = { startupMode };
+    if (previousMode !== startupMode) invalidateStartup();
     for (const def of P.SETTINGS) {
       const v = P.normal(def, state.processSet[def.key]);
       if (v !== '') state.values[def.key] = v;
@@ -257,11 +318,20 @@
     $('opt-walls').textContent = v.wall_loops || '2';
     $('opt-support').checked = v.enable_support === '1';
     for (const key of P.ON_CARD) prov(key, P.setting(key), v[key], set[key]);
-    const changed = Object.keys(P.overrides(v, set)).length;
+    renderStartup();
+    const changed = Object.keys(P.overrides(v, set)).length + Number(currentStartup() !== set.startupMode);
     $('all-settings-label').textContent = changed ? `All process settings, ${changed} changed` : 'All process settings';
     for (const fn of listeners) fn();
   }
   function change(key, value) {
+    if (key === P.STARTUP.key) {
+      if (!isFull() || state.slicing || !state.startupModes.includes(value)) { renderStartup(); return; }
+      if (currentStartup() === value) return;
+      state.values.startupMode = value;
+      invalidateStartup();
+      renderProcess();
+      return;
+    }
     const def = P.setting(key);
     const v = P.clampValue(def, value);
     if (v === null) return;
@@ -339,10 +409,14 @@
 
   // ---------- All process settings: they open on the Process settings page ----------
   $('btn-all-settings').addEventListener('click', () => (ui.processDock ? ui.processDock.open() : ui.showWorkspace('process')));
-  function resetSetting(key) { state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
+  function resetSetting(key) {
+    if (key === P.STARTUP.key) return change(key, P.startupMode(state.processSet.startupMode, state.startupModes));
+    state.values[key] = P.normal(P.setting(key), state.processSet[key]);
+    renderProcess();
+  }
   // What processpage.js reads and changes; it never keeps its own copy of the values.
   ui.prepareSettings = {
-    info: () => ({ full: isFull(), process: state.choice || state.process, processLabel: findMine(state.choice) ? `${findMine(state.choice).name} (yours)` : state.process, base: state.process, mine: !!findMine(state.choice), values: state.values, preset: state.processSet,
+    info: () => ({ full: isFull(), startupModes: state.startupModes.slice(), slicing: state.slicing, process: state.choice || state.process, processLabel: findMine(state.choice) ? `${findMine(state.choice).name} (yours)` : state.process, base: state.process, mine: !!findMine(state.choice), values: state.values, preset: state.processSet,
       printer: state.printer, printerSet: state.printerSet, plate: state.plate, bed: state.bed, slots: state.slots.slice(), picked: state.picked }),
     processOptions: () => [...$('opt-process').options].map((o) => ({ value: o.value, label: o.textContent })),
     change, reset: resetSetting,
@@ -353,7 +427,7 @@
       if (!api.presets || !api.presets.saveMine) return { ok: false, error: 'Presets of your own cannot be saved here.' };
       const base = state.process;
       const values = P.overrides(state.values, state.baseSet || state.processSet);
-      const r = await api.presets.saveMine({ name, printer: state.printer, base, values });
+      const r = await api.presets.saveMine({ name, printer: state.printer, base, values, startupMode: currentStartup() });
       if (!r || !r.ok) return r || { ok: false, error: 'The preset was not saved.' };
       await loadMine();
       fill($('opt-process'), processChoices(), MINE + r.preset.name);
@@ -431,6 +505,7 @@
   }
   function sliceStart(where) {
     state.slicing = true;
+    renderStartup();
     state.remote = where && where.kind !== 'local' ? where : null;
     $('slice-card').hidden = false;
     $('slice-card').classList.remove('is-done', 'is-failed');
@@ -453,6 +528,12 @@
   });
   function sliceDone(data, info = {}) {
     state.slicing = false;
+    renderStartup();
+    if ((info.startupMode || 'normal') !== currentStartup()) {
+      invalidateStartup();
+      Kit.toast('Print preparation changed. Slice again before sending.', { tone: 'warn' });
+      return;
+    }
     // Random melody stages roll a new tune for the next slice.
     if (ui.melodies && ui.melodies.afterSlice) ui.melodies.afterSlice().catch(() => {});
     const r = P.result(View.summary(data), data && data.layers ? data.layers.length : 0);
@@ -479,11 +560,13 @@
     }
     $('slice-actions').hidden = false;
     $('btn-prep-print').disabled = false;
+    $('btn-res-print').disabled = false;
     $('btn-res-preview').focus();
     renderPlateLine();
   }
   function sliceFailed() {
     state.slicing = false;
+    renderStartup();
     state.remote = null;
     $('slice-cancel-row').hidden = true;
     $('slice-card').hidden = true;
@@ -512,10 +595,12 @@
       } else if (name) save();
     },
     mode: () => state.mode,
+    startupMode: currentStartup,
     // The options for one slice: the walls-only engine's own, plus the full engine's presets and changes.
     sliceOptions(base) {
       const opts = P.wallsOnlyOptions(base);
       if (!isFull()) return opts;
+      opts.startupMode = currentStartup();
       opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) };
       opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), ...extraOverrides() };
       return opts;
@@ -526,6 +611,7 @@
       const opts = this.sliceOptions(base);
       if (!isFull() || choice == null) return opts;
       const u = findMine(choice);
+      opts.startupMode = P.startupMode(u?.startupMode, state.startupModes);
       opts.presets = { ...opts.presets, process: u ? u.base : choice };
       opts.overrides = { ...(u ? u.values : {}), ...extraOverrides() };
       return opts;
@@ -552,7 +638,7 @@
       document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
       return true;
     },
-    state: () => ({ mode: state.mode, error: state.error || '', vendor: state.vendor, printers: state.printers.map((x) => x.name), printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
+    state: () => ({ mode: state.mode, startupMode: currentStartup(), startupModes: state.startupModes.slice(), error: state.error || '', vendor: state.vendor, printers: state.printers.map((x) => x.name), printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
   };
 
   // ---------- Start ----------

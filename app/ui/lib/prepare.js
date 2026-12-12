@@ -20,6 +20,22 @@
 
   // Every process setting Prepare can change. key is the slicing library's own name.
   const choice = (...pairs) => pairs.map(([value, label]) => ({ value, label }));
+  // Preparation is a separate slice option. Never pass it to the engine as a process override.
+  const STARTUP = {
+    key: 'startupMode', label: 'Print preparation', group: 'Speed', kind: 'choice',
+    choices: choice(['normal', 'Normal'], ['express', 'Express'], ['super-express', 'Super Express']),
+    help: 'Normal, Express or Super Express. Save as a process preset to keep this choice.',
+  };
+  const startupModes = (protocol, offered) => STARTUP.choices.map((c) => c.value)
+    .filter((v) => v === 'normal' || (protocol === 1 && Array.isArray(offered) && offered.includes(v)));
+  const startupMode = (value, allowed) => allowed.includes(value) ? value : 'normal';
+  function startupHelp(mode, allowed) {
+    if (mode === 'super-express') return 'Keeps heating and waits, homing, Ink loading and required routines. Skips the separate prime line, optional levelling and flow calibration.';
+    if (mode === 'express') return 'Uses the express start sequence and keeps the prime line. Skips optional levelling and flow calibration.';
+    if (allowed.length === 1) return 'Use Normal. This engine or printer preset does not offer faster preparation.';
+    return 'Uses the standard start sequence. Choose Normal when the printer needs calibration.';
+  }
+
   const SETTINGS = [
     { key: 'layer_height', label: 'Layer height', group: 'Quality', kind: 'number', unit: 'mm', min: 0.04, max: 0.6, step: 0.02 },
     { key: 'initial_layer_print_height', label: 'First layer height', group: 'Quality', kind: 'number', unit: 'mm', min: 0.04, max: 1, step: 0.02 },
@@ -278,6 +294,7 @@
   }
 
   return {
+    STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
     plateLabel, printerOptions, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
