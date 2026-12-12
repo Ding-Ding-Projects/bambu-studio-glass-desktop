@@ -22,6 +22,7 @@ import { PHOTO, REPO, spell } from './release.mjs';
 import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeatureDocs } from './feature-docs.mjs';
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
+import { grouped, linesAt } from './lines.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
@@ -1070,6 +1071,39 @@ ${a.html}
       <p class="cap">Read from the GitHub Actions run that built this release.${t.left ? ` ${t.left} step${t.left === 1 ? '' : 's'} without a start and end time ${t.left === 1 ? 'is' : 'are'} left out.` : ''} Steps GitHub adds around the build are drawn quieter.${t.url ? ` <a href="${esc(t.url)}" rel="noopener">Open the run on GitHub</a>.` : ''}</p>
     </details>`;
   };
+  // Lines of code at each release's commit, counted with git when this page is built
+  // (site/lines.mjs). A commit never changes, so counts are kept in .cache/lines.json.
+  const LINES_RELEASES = 12;
+  const lineFile = join(here, '.cache', 'lines.json');
+  const ownRepo = repo === join(here, '..');
+  let lineMemo = {};
+  if (!opts.lines && ownRepo) { try { lineMemo = JSON.parse(readFileSync(lineFile, 'utf8')) || {}; } catch { lineMemo = {}; } }
+  const lineStart = Object.keys(lineMemo).length;
+  const linesFor = (c) => {
+    if (!c || typeof c !== 'string') return null;
+    if (opts.lines) return opts.lines[c] || null;
+    if (!(c in lineMemo)) lineMemo[c] = linesAt(repo, c);
+    return lineMemo[c];
+  };
+  const counted = new Map();
+  history.slice(0, LINES_RELEASES).forEach((r) => { const c = linesFor(r.commit); if (c) counted.set(r.tag, c); });
+  if (!opts.lines && ownRepo && Object.keys(lineMemo).length !== lineStart) {
+    try { await mkdir(join(here, '.cache'), { recursive: true }); await writeFile(lineFile, JSON.stringify(lineMemo)); } catch { /* the counts are only kept for the next build */ }
+  }
+  const relLines = (r, prev) => {
+    const c = counted.get(r.tag);
+    if (!c) return '';
+    const p = prev && counted.get(prev.tag);
+    const diff = p ? c.code - p.code : null;
+    const most = Math.max(1, ...c.langs.map((l) => l[1]));
+    const change = diff === null ? '' : diff === 0 ? `the same as ${esc(prev.tag)}` : `${diff > 0 ? 'up' : 'down'} ${esc(grouped(Math.abs(diff)))} from ${esc(prev.tag)}`;
+    const g = c.groups;
+    return `<details class="reltime" data-lines data-code="${c.code}">
+      <summary>${icon('code', 's')}<span>Lines of code: ${esc(grouped(c.code))}</span>${change ? `<span class="cap">${change}</span>` : ''}</summary>
+      <ol class="tbars">${c.langs.map(([lang, n]) => `<li><span class="tname">${esc(lang)}</span><span class="tbar" aria-hidden="true"><i style="width:${Math.max(1, Math.round((n / most) * 100))}%"></i></span><span class="tsec">${esc(grouped(n))}</span></li>`).join('')}</ol>
+      <p class="cap">Counted with git at commit <code>${esc(String(r.commit).slice(0, 7))}</code> when this page was built: ${esc(grouped(c.files))} files, code only. Counted apart and left out: design boards ${esc(grouped(g.design))} lines, docs ${esc(grouped(g.docs))}, data and settings ${esc(grouped(g.data))}${g.other ? `, other text ${esc(grouped(g.other))}` : ''}.</p>
+    </details>`;
+  };
   const relNotes = (r, open = false) => {
     if (!r.notes) return '';
     const html = render(r.notes, (href) => ({ href, external: true })).html
@@ -1149,7 +1183,7 @@ ${drum}<div class="dl">
   <div class="side">
     ${comingCard(release.building)}
     ${buildIt}
-    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relTiming(history[0])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
+    ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relTiming(history[0])}${relLines(history[0], history[1])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
     <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>
       <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
     </section>
@@ -1175,6 +1209,7 @@ ${drum}<div class="dl">
       ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}${relDish(r)}</header>
     ${changeList(r)}
     ${relTiming(r)}
+    ${relLines(r, history[n + 1])}
     ${relNotes(r)}
     <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>
   </article>`;

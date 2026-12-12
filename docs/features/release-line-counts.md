@@ -2,7 +2,7 @@
 
 # Line counts in releases
 
-Releases · **Article only**. This website describes it and builds nothing for it.
+Releases · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Release notes carry the number of lines of code.
 
 ## On this website
 
-This is about how releases are made. The website builds nothing for it.
+Each of the twelve newest releases on the Changes page, and the newest on Download, has a Lines of code panel: the total of code at the commit it was built from, each language as a bar, and how much it went up or down from the release before. Design boards, docs and data are counted apart and left out of the total. The release notes on GitHub do not carry the count yet; that part is the release workflow's.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: A feature of the website, not of the app. The website counts lines of code at each release commit with git and shows them on Changes and Download; the release notes on GitHub do not carry the count yet.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Nothing to set: the panel is closed until it is opened, like the build times beside it.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The count is made with git when this website is built. If a release's commit is missing from the copy of the repository the build reads, that release shows no panel rather than a guess. Older releases than the twelve newest show none.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+On 12 December 2026 the counts were made for the twelve newest releases (62,233 lines of code at v0.1.134-ci.134, up 665 from v0.1.130-ci.130), six tests ran on the counting and the pages, and the panel was looked at open at 1440 and 320 pixels in dark and at 390 pixels in light.
 
 ## Related
 

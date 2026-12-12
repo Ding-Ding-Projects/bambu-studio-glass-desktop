@@ -173,7 +173,7 @@ Counts: Built 32, Part 36, Not yet 53, Website 9, Not for this app 8, 138 in all
 | --- | --- | --- |
 | A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. |
 | Build times in release notes (`release-timing`) | Not yet |  |
-| Line counts in releases (`release-line-counts`) | Not yet |  |
+| Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; the release notes on GitHub do not carry the count yet. |
 | A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
 | Dim sum code names (`dim-sum-code-names`) | Not yet |  |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. |

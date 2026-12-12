@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 80 work on the website, 8 work there in part, 50 are described only.
+Every feature this project has to account for, one article each: 138 in all. 80 work on the website, 9 work there in part, 49 are described only.
 
 ## Language and voice
 
@@ -170,7 +170,7 @@ Every feature this project has to account for, one article each: 138 in all. 80 
 | --- | --- | --- |
 | [A release on every push](release-workflow.md) | Article only | Every push builds and publishes a new release. |
 | [Build times in release notes](release-timing.md) | Works here | Release notes say how long each part of the build took. |
-| [Line counts in releases](release-line-counts.md) | Article only | Release notes carry the number of lines of code. |
+| [Line counts in releases](release-line-counts.md) | Partly here | Release notes carry the number of lines of code. |
 | [A dim sum photo in each release](release-dim-sum-photo.md) | Works here | Each release shows one dim sum photo. |
 | [Dim sum code names](dim-sum-code-names.md) | Works here | Each version carries the name of a dim sum dish. |
 | [Build machines that set themselves up](ci-bootstrap.md) | Article only | The build machines install what they need first and publish only checked outputs. |
