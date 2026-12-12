@@ -16,6 +16,7 @@ const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
 const { registerProjectIpc } = require('./project.cjs');
+const { registerProjectHistoryIpc } = require('./project-history.cjs');
 const { registerMelodyIpc } = require('./melodies.cjs');
 const { readGcodeFile } = require('./gcode-reader.cjs');
 const { watchStart } = require('./start-check.cjs');
@@ -152,7 +153,8 @@ function registerIpc() {
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
-  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT });
+  const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
+  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT, history: projectHistory });
   registerMelodyIpc({ ipcMain, app, dialog, getWin: () => win });
 
   // Preview reads G-code in the app itself, so it can show speed, fan, heat and Ink for every move.

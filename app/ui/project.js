@@ -14,7 +14,7 @@
   let project = null;
   let cover = null;       // { label, url } of the picture shown large
   let sets = 1;
-  let tab = 'plates';   // which panel shows on the right: plates, parts or files
+  let tab = 'plates';   // which panel shows on the right: plates, parts, files or versions
   const pictures = new Map();   // entry name -> data address, loaded when first shown
 
   const baseName = (p) => String(p).split(/[\\/]/).pop();
@@ -199,6 +199,64 @@
     return { card, search };
   }
 
+  // ---------- Versions ----------
+  // Copies kept in the app's own data folder each time the file is opened with new bytes.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const whenText = (ms) => { const d = new Date(ms); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} at ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  function versionsCard() {
+    const count = el('span', { class: 'g-cap', 'aria-live': 'polite' });
+    const list = el('div', { class: 'g-ver-list' });
+    const search = Kit.search({ label: 'versions', placeholder: 'Search versions', onChange: draw });
+    const all = () => project.versions || [];
+    async function saveCopy(v, btn) {
+      btn.disabled = true;
+      try {
+        const r = await api.project.saveVersion(project.path, v.n);
+        if (r.ok) Kit.toast(`Saved version ${v.n} as ${baseName(r.path)}. The project file stays as it is.`);
+        else if (!r.canceled) Kit.toast(r.error || 'That version could not be saved.', { error: true });
+      } finally { btn.disabled = false; }
+    }
+    async function lookAgain(btn) {
+      btn.disabled = true;
+      try {
+        const before = all().length;
+        const r = await api.project.read(project.path);
+        if (!r.ok) { Kit.toast(r.error || 'The project could not be read again.', { error: true }); return; }
+        project = r;
+        if (all().length > before) { Kit.toast(`The file has changed, so it is kept as version ${all()[0].n}.`); render(); }
+        else Kit.toast(all().length ? `The file is the same as version ${all()[0].n}, so no new version was needed.` : 'No versions are kept for this file.');
+      } finally { btn.disabled = false; }
+    }
+    function draw() {
+      const m = search.matcher();
+      const shown = all().filter((v) => m.test(`v${v.n} ${v.changes.join(' ')} ${whenText(v.at)} ${v.summary ? v.summary.process : ''}`));
+      count.textContent = Match.countText(shown.length, all().length);
+      list.textContent = '';
+      if (project.versions === null) { list.append(el('div', { class: 'g-none', text: `Versions could not be kept for this file: ${project.versionsError || 'unknown reason'}.` })); return; }
+      if (!shown.length) { list.append(el('div', { class: 'g-none', text: all().length ? 'No version matches this search.' : 'No versions kept yet.' })); return; }
+      shown.forEach((v, i) => {
+        const more = v.changes.length > 1 ? `, ${P.plural(v.changes.length - 1, 'more change')}` : '';
+        const row = el('div', { class: `g-ver-row${v.current ? ' is-current' : ''}`, dataset: { g: 'card' }, title: v.changes.join('\n') },
+          el('span', { class: 'g-ver-dot', 'aria-hidden': 'true' }),
+          el('strong', { class: 'g-ver-tag', text: `v${v.n}` }),
+          el('div', { class: 'g-ver-text' }, el('div', { class: 'g-ver-what', text: v.changes[0] + more }), el('div', { class: 'g-cap', text: `${whenText(v.at)}, ${P.fileSize(v.size)}` })),
+          v.current ? el('span', { class: 'g-chip g-ver-cur', text: 'Current' }) : null,
+          !v.current && v.kept ? el('button', { type: 'button', class: 'g-btn is-tonal is-small g-ver-save', onclick: (e) => saveCopy(v, e.currentTarget) }, Kit.icon('download', 16), 'Save a copy') : null,
+          !v.current && !v.kept ? el('span', { class: 'g-cap', text: 'Summary only' }) : null);
+        row.style.setProperty('--i', String(i));
+        list.append(row);
+      });
+    }
+    draw();
+    const card = el('div', { class: 'g-card g-project-panel', id: 'card-project-versions', dataset: { g: 'card', lockable: 'Versions card' } },
+      el('div', { class: 'g-panel-head g-ver-head' },
+        el('div', { class: 'g-ver-title' }, el('h2', { text: 'Versions' }), el('span', { class: 'g-cap', text: 'A copy is kept on this computer each time the file opens with changes. The file itself is never changed.' })),
+        count,
+        el('button', { type: 'button', class: 'g-btn is-filled', id: 'btn-project-lookagain', 'data-g': 'cta', onclick: (e) => lookAgain(e.currentTarget) }, Kit.icon('refresh', 18), 'Look for a new version')),
+      el('div', { class: 'g-ver-track' }, list));
+    return { card, search };
+  }
+
   // ---------- Profile ----------
   function profileCard() {
     const t = P.totals(project, 1);
@@ -226,7 +284,7 @@
         el('button', { type: 'button', class: 'g-btn is-filled', id: 'btn-open-project', 'data-g': 'cta', onclick: pick }, Kit.icon('folder', 20), 'Open a project')));
   }
 
-  const TABS = [['plates', 'Plates', 'layers'], ['parts', 'Bill of materials', 'box'], ['files', 'Files and pictures', 'file']];
+  const TABS = [['plates', 'Plates', 'layers'], ['parts', 'Bill of materials', 'box'], ['files', 'Files and pictures', 'file'], ['versions', 'Versions', 'history']];
   function render() {
     root.textContent = '';
     if (!project) { root.append(emptyState()); return; }
@@ -237,7 +295,7 @@
       p.designer ? chip(`By ${p.designer}`) : null,
       ...[...new Set(p.inks.map((i) => i.type).filter(Boolean))].map((t) => chip(t)),
     ];
-    const panels = { plates: platesCard(), parts: partsCard(), files: filesCard() };
+    const panels = { plates: platesCard(), parts: partsCard(), files: filesCard(), versions: versionsCard() };
     const slot = el('div', { class: 'g-project-find' });
     const seg = el('div', { class: 'g-seg g-project-tabs', role: 'tablist', 'aria-label': 'What to show' });
     const stage = el('div', { class: 'g-project-stage' });
@@ -249,7 +307,7 @@
       stage.classList.remove('is-in'); void stage.offsetWidth; stage.classList.add('is-in');
     }
     for (const [id, label, icon] of TABS) {
-      const count = id === 'plates' ? p.plates.length : id === 'files' ? p.files.length : null;
+      const count = id === 'plates' ? p.plates.length : id === 'files' ? p.files.length : id === 'versions' && p.versions ? p.versions.length : null;
       seg.append(el('button', { type: 'button', role: 'tab', dataset: { tab: id }, onclick: () => showTab(id) },
         Kit.icon(icon, 16), label, count !== null ? el('small', { class: 'g-tabcount', text: String(count) }) : null));
     }

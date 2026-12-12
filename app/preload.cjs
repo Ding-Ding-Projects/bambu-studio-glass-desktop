@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('bsg', {
     read: (p) => ipcRenderer.invoke('project:read', p),
     picture: (p, entry) => ipcRenderer.invoke('project:picture', p, entry),
     saveFile: (p, entry) => ipcRenderer.invoke('project:save-file', p, entry),
+    versions: (p) => ipcRenderer.invoke('projectHistory:list', p),
+    saveVersion: (p, n) => ipcRenderer.invoke('projectHistory:save', p, n),
   },
   slicer: {
     state: () => ipcRenderer.invoke('slicer:state'),

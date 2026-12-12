@@ -197,13 +197,19 @@ function readAttachment(file, entry) {
   try { return zip.read(name, { maxBytes: MAX_ATTACHMENT }); } finally { zip.close(); }
 }
 
-function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext }) {
+function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, history = null }) {
   const guarded = (fn) => async (...args) => { try { return await fn(...args); } catch (e) { return { ok: false, error: e.message }; } };
   ipcMain.handle('project:pick', async () => {
     const r = await dialog.showOpenDialog(getWin(), { title: 'Open a project', properties: ['openFile'], filters: [{ name: '3MF projects', extensions: ['3mf'] }] });
     return r.canceled ? null : allow(r.filePaths[0], ext);
   });
-  ipcMain.handle('project:read', guarded((_e, p) => readProject(checked(p))));
+  ipcMain.handle('project:read', guarded(async (_e, p) => {
+    const file = checked(p);
+    const project = readProject(file);
+    // The versions kept on this computer; a failure here never stops the project from opening.
+    if (history) { try { project.versions = await history.record(file, project); } catch (e) { project.versions = null; project.versionsError = e.message; } }
+    return project;
+  }));
   ipcMain.handle('project:picture', guarded((_e, p, entry) => ({ ok: true, url: readPicture(checked(p), entry) })));
   ipcMain.handle('project:save-file', guarded(async (_e, p, entry) => {
     const data = readAttachment(checked(p), entry);

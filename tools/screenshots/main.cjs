@@ -131,6 +131,8 @@ app.on('browser-window-created', (_e, win) => {
         if (step.printer) process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: { ...printerReport, ...step.printer } });
         // A step can change the window size, to show how a screen copes with a small window.
         if (step.github) gh.setMode(step.github);
+        // A later save of the project file, so the Versions tab has something new to keep.
+        if (step.project) { const m = require(path.join(appDir, 'tests', 'make-3mf.cjs')); m.makeProject(files.project, { ...m.SAMPLE, ...step.project(m.SAMPLE) }); }
         if (step.size) { win.setContentSize(step.size.width, step.size.height); await sleep(500); }
         if (step.run) await run(step.run);
         await sleep(step.wait ?? 1100);

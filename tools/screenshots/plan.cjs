@@ -68,7 +68,10 @@ module.exports = {
     { run: click('#btn-open-project'), pick: 'project', wait: 1500 },
     { name: 'project' },
     { name: 'project-parts', run: click('.g-project-tabs [data-tab="parts"]'), wait: 700 },
-    { name: 'project-files', run: click('.g-project-tabs [data-tab="files"]'), wait: 700, after: click('.g-project-tabs [data-tab="plates"]') },
+    { name: 'project-files', run: click('.g-project-tabs [data-tab="files"]'), wait: 700 },
+    // Versions: the file is saved again with one more plate and a finer process, then looked at again.
+    { project: (S) => ({ process: '0.16mm Optimal @BBL X1C', plates: [...S.plates, { ...S.plates[2], name: 'Spare pins' }] }), run: click('.g-project-tabs [data-tab="versions"]'), wait: 400 },
+    { name: 'project-versions', run: click('#btn-project-lookagain'), wait: 1500, after: click('.g-project-tabs [data-tab="plates"]') },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
