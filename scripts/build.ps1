@@ -26,7 +26,11 @@ if ($LASTEXITCODE -ne 0) { Stop-Build 'Fetching dependencies failed' "download-d
 Update-ProcessPath $m
 
 Write-Phase 'Building the C++ engine'
-Invoke-Checked 'CMake configure failed' 'cmake' @($m.engine.configure)
+$configure = @($m.engine.configure)
+if ($opts.Rest -contains '--with-tests') {
+  $configure = @($configure | Where-Object { $_ -notlike '-DBUILD_TESTING=*' }) + '-DBUILD_TESTING=ON'
+}
+Invoke-Checked 'CMake configure failed' 'cmake' $configure
 Invoke-Checked 'Engine build failed' 'cmake' @($m.engine.build)
 $stage = Join-Path $script:RepoRoot $m.engine.stageTo
 New-Item -ItemType Directory -Force -Path $stage | Out-Null

@@ -73,7 +73,8 @@ function Install-Tool([string]$Name, $Tool) {
     Stop-Build "$Name download did not match its pinned SHA-256" "expected $($Tool.sha256), got $got, from $($Tool.url)"
   }
   $tree = Join-Path $stage 'tree'
-  Expand-Archive -LiteralPath $zip -DestinationPath $tree
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tree)
   Remove-Item $zip
   $exeDir = $tree; if ($Tool.root) { $exeDir = Join-Path $tree $Tool.root }
   $exe = Join-Path $exeDir $Tool.check

@@ -15,6 +15,8 @@ How to work in this repository, on one page. [AGENTS.md](../AGENTS.md) has the f
 
 ## Building
 
+For local engine checks, run `build.bat /s --with-tests`, then `ctest --test-dir build -C Release --output-on-failure` using the pinned CMake tools. The default release build omits the test executable and fake network plug-in.
+
 - `build.bat` builds, `build-installer.bat` makes the installer. Both fetch missing tools at pinned versions first.
 - `build.bat --run` builds and opens the app.
 

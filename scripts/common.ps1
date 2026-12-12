@@ -122,7 +122,17 @@ function Copy-Slicer($Manifest) {
 }
 
 function Get-FileSha256([string]$Path) {
-  return (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant()
+  # Nested Windows PowerShell processes can inherit an incompatible module path.
+  # Stream the exact file through .NET even when Get-FileHash cannot be imported.
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $stream = $null
+  try {
+    $stream = [IO.File]::OpenRead((Get-Item -LiteralPath $Path).FullName)
+    return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+  } finally {
+    if ($stream) { $stream.Dispose() }
+    $sha.Dispose()
+  }
 }
 
 function Invoke-Checked([string]$What, [string]$File, [string[]]$ArgList, [string]$WorkDir = $script:RepoRoot) {
