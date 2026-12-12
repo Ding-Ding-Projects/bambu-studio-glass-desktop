@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 68 work on the website, 13 work there in part, 57 are described only.
+Every feature this project has to account for, one article each: 138 in all. 70 work on the website, 14 work there in part, 54 are described only.
 
 ## Language and voice
 
@@ -169,10 +169,10 @@ Every feature this project has to account for, one article each: 138 in all. 68 
 | Feature | On the website | What it is |
 | --- | --- | --- |
 | [A release on every push](release-workflow.md) | Article only | Every push builds and publishes a new release. |
-| [Build times in release notes](release-timing.md) | Article only | Release notes say how long each part of the build took. |
+| [Build times in release notes](release-timing.md) | Partly here | Release notes say how long each part of the build took. |
 | [Line counts in releases](release-line-counts.md) | Article only | Release notes carry the number of lines of code. |
-| [A dim sum photo in each release](release-dim-sum-photo.md) | Article only | Each release shows one dim sum photo. |
-| [Dim sum code names](dim-sum-code-names.md) | Article only | Each version carries the name of a dim sum dish. |
+| [A dim sum photo in each release](release-dim-sum-photo.md) | Works here | Each release shows one dim sum photo. |
+| [Dim sum code names](dim-sum-code-names.md) | Works here | Each version carries the name of a dim sum dish. |
 | [Build machines that set themselves up](ci-bootstrap.md) | Article only | The build machines install what they need first and publish only checked outputs. |
 | [Choosing a build machine](runner-selection.md) | Article only | The build picks a machine that is available at that moment. |
 | [Encrypted builds on public machines](encrypted-public-builder.md) | Article only | A build can run on public machines with its inputs encrypted. |

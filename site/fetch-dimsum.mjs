@@ -22,7 +22,7 @@ const cache = join(here, '.cache');
 const dir = join(cache, 'dimsum');
 const SOURCE = 'https://github.com/Ding-Ding-Projects/dim-sum-photos';
 const CATALOG = 'https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/main/catalog/index.json';
-const MAX = 8;
+const MAX = 30; // one for every release on the Changes page
 const headers = { 'User-Agent': 'bambu-studio-glass-site-build' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 

@@ -2,7 +2,7 @@
 
 # Dim sum code names
 
-Releases · **Article only**. This website describes it and builds nothing for it.
+Releases · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,13 @@ Each version carries the name of a dim sum dish.
 
 ## On this website
 
-This is about how releases are made. The website builds nothing for it.
+The Changes page names every release by its dish, in English and Cantonese, with the version tag under it, and the dim sum surprise draws from the same dishes. School mode shows the plain version name instead.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
+
+## How it was checked
+
+12 December 2026: the 30 releases on the Changes page, read from GitHub at build time, each showed its dish name.
 
 ## Related
 

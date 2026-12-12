@@ -2297,3 +2297,10 @@ html:not([data-js]) .wipe{display:none}
 .pair figcaption{margin-top:.4rem;display:flex;gap:.3rem;align-items:flex-start;flex-wrap:wrap}
 .pair figcaption svg{width:1rem;height:1rem;flex:none;margin-top:.15rem}
 @media (max-width:30rem){.wipe .wtag{top:.35rem;padding:.1rem .45rem;font-size:.68rem}.wipe .wtag.l{left:.35rem}.wipe .wtag.r{right:.35rem}.wipe .wtag svg{width:.8rem;height:.8rem}}
+
+/* ---------- the dish a release is named after */
+.relhead .reldish{flex:none;display:block;width:4.5rem;height:4.5rem;border-radius:1rem;overflow:hidden;border:1px solid var(--edge);box-shadow:0 10px 24px -14px rgba(0,0,0,.6);order:3}
+.relhead .reldish img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.relhead .reldish:hover img,.relhead .reldish:focus-visible img{transform:scale(1.08)}
+@media (max-width:520px){.relhead .reldish{width:3.5rem;height:3.5rem;border-radius:.8rem}}
+@media (prefers-reduced-motion:reduce){.relhead .reldish img{transition:none}}

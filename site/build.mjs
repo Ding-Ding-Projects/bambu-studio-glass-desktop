@@ -1075,10 +1075,20 @@ ${drum}<div class="dl">
 
   // ---------------------------------------------------------------- Changes
   // Every release of the app the release check read, newest first, with the commits each one added.
+  // The dish each release is named after, from the dim sum cache that fetch-dimsum.mjs keeps.
+  const dishByUrl = new Map();
+  try {
+    const dc = JSON.parse(await readFile(join(here, '.cache', 'dimsum.json'), 'utf8'));
+    for (const d of dc.dishes || []) if (/^[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/.test(d.file || '') && existsSync(join(here, '.cache', 'dimsum', d.file))) dishByUrl.set(d.url, d);
+  } catch { /* no cache: the cards show the code name only */ }
+  const relDish = (r) => {
+    const d = r.photo && dishByUrl.get(r.photo);
+    return d ? `<a class="reldish" data-school-hide href="img/dimsum/${esc(d.file)}" title="${esc(d.en)}: open the photo">${'<'}img src="img/dimsum/${esc(d.file)}" width="480" height="480" alt="${esc(d.alt)}" loading="lazy" decoding="async"></a>` : '';
+  };
   const relCard = (r, n) => `<article class="card rel reveal" data-id="${esc(r.tag)}"${xdata({ name: r.name, published: r.publishedAt, commit: r.commit || null, changes: r.changes ? r.changes.map((c) => c.subject) : null, url: r.htmlUrl })} data-item data-group="${r.changes === null ? 'unlisted' : 'listed'}" data-text="${esc(`${r.tag} ${r.name} ${(r.changes || []).map((c) => c.subject).join(' ')}`)}">
     <header class="relhead"><span class="ic">${icon(n === 0 ? 'news' : 'tag', 's')}</span><div><h2>${r.codeName ? `<span data-school-hide>${esc(r.codeName)}</span><span data-school-only hidden>${esc(r.name)}</span>` : esc(r.name)}</h2>
       <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
-      ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}</header>
+      ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}${relDish(r)}</header>
     ${changeList(r)}
     ${relNotes(r)}
     <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>

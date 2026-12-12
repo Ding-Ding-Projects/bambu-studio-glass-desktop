@@ -2,7 +2,7 @@
 
 # Build times in release notes
 
-Releases · **Article only**. This website describes it and builds nothing for it.
+Releases · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,7 +10,9 @@ Release notes say how long each part of the build took.
 
 ## On this website
 
-This is about how releases are made. The website builds nothing for it.
+Each release on the Changes page says how long its whole build took, read from its release notes. The notes do not split the time by part of the build yet, so neither does the page.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
 ## Related
 
