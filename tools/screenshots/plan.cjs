@@ -63,6 +63,13 @@ module.exports = {
     { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },
     { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 700, after: escape },
     { name: 'prepare-ink', run: click('#ink-slots .is-add') + `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 1200 },
+    // Print melodies: the card, the window for one stage, a pick with its preview playing, a seasonal theme.
+    { name: 'prepare-melodies', run: `document.querySelector('#card-melodies').scrollIntoView({ block: 'center' });`, wait: 500 },
+    { name: 'melodies', run: click('#btn-melodies') + choose('#mel-stage', 'bed_heating'), wait: 1600 },
+    { name: 'melodies-picked', run: `[...document.querySelectorAll('#mel-list .g-mel-use')].find((b) => !b.disabled)?.click(); document.querySelectorAll('#mel-list .g-mel-play')[1]?.click();`, wait: 900 },
+    { name: 'melodies-theme', run: click('#mel-list .g-mel-play.is-x') + choose('#mel-theme', 'winter') + click('#mel-theme-apply'), wait: 900 },
+    { run: click('#mel-reset') + `[...document.querySelectorAll('#mel-list .g-mel-use')].find((b) => !b.disabled)?.click();` + click('#mel-save'), wait: 700, after: escape },
+    { run: `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 300 },
     // The slice card, half way and then with the result.
     { run: pref('previewAfterSlice', false), wait: 300 },
     { name: 'prepare-slicing', run: click('#btn-slice'), wait: 700 },

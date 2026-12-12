@@ -94,6 +94,17 @@
           start: swRow('sp-start', 'Start printing after upload', 'Off uploads the file and leaves it on the printer.', st.start),
         };
         const swNote = el('p', { class: 'g-cap', id: 'sp-sw-note' });
+        // The melodies are in the G-code already; changing them means slicing again.
+        // Sits at the left of the action row so it adds no height to the dialog.
+        const melodyRow = () => {
+          if (!ui.melodies) return null;
+          const n = Object.keys(ui.melodies.picks()).length;
+          const why = 'The tunes go into the G-code when the plate is sliced, so changing them means slicing again.';
+          return el('div', { class: 'g-sp-mel', title: why }, Kit.icon('music', 18),
+            el('span', { class: 'g-sp-mel-txt' }, el('b', { text: 'Melodies' }),
+              el('span', { class: 'g-cap', text: n ? `${n} ${n === 1 ? 'stage tune' : 'stage tunes'} picked` : 'Usual tunes' })),
+            el('button', { type: 'button', class: 'g-btn is-text', id: 'sp-melodies', 'aria-label': 'Change melodies', title: why, onclick: () => { done(null); ui.melodies.open(); } }, Kit.icon('edit', 18), 'Change'));
+        };
         for (const [k, s] of Object.entries(sw)) s.input.addEventListener('change', () => { st[k] = s.input.checked; render(); });
         const optsCard = el('section', { class: 'g-sp-card', 'aria-label': 'Before the print starts' },
           el('div', { class: 'g-sp-cardhead' }, Kit.icon('gear', 20), el('h3', { text: 'Before the print starts' })),
@@ -110,7 +121,7 @@
         const queueBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'sp-queue', hidden: true,
           title: 'Hands the plate to the door monitor, which prints it when the printer is free' }, Kit.icon('clock', 18), 'Queue');
         const sendBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'sp-send', 'data-g': 'cta' }, Kit.icon('upload', 18), 'Send');
-        const actions = el('div', { class: 'g-dialog-actions g-sp-actions' }, cancelBtn, queueBtn, sendBtn);
+        const actions = el('div', { class: 'g-dialog-actions g-sp-actions' }, melodyRow(), cancelBtn, queueBtn, sendBtn);
 
         const form = el('div', { class: 'g-sp-form' },
           el('div', { class: 'g-sp-split' },

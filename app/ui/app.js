@@ -201,6 +201,8 @@
   }
 
   // ---------- Shared with the other scripts ----------
+  ui.slicePlate = () => slice();
+  ui.canSlice = () => !!state.modelPath && !state.busy;
   ui.gcodePath = () => state.gcodePath;
   ui.gcodeFrom = () => state.gcodeFrom;
   // The 3D view for the objects list: hide or show the model, look from the top.

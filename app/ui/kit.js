@@ -28,6 +28,8 @@
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>',
     spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path>',
     play: '<path d="M8 5l11 7-11 7z"></path>',
+    music: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>',
+    mute: '<path d="M4 9h4l5-4v14l-5-4H4z"></path><path d="M16 9l5 6M21 9l-5 6"></path>',
     info: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path>',
     history: '<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"></path><path d="M4 4v4.5h4.5M12 8v4l3 2"></path>',
     download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path>',

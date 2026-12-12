@@ -174,6 +174,11 @@
             <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button" aria-haspopup="listbox"><span data-icon="tune" data-size="18"></span><span id="all-settings-label">All process settings</span></button>
             <p class="g-cap only-walls" id="walls-note">This engine prints walls only. Infill, supports and more walls come with the full slicing engine.</p>
           </div>
+          <div class="g-card g-mel-card" id="card-melodies" data-g="card" data-lockable="Melodies card">
+            <div class="g-card-head"><h2>Melodies</h2><span class="g-spacer"></span><span class="g-chip" id="mel-chip">Usual tunes</span></div>
+            <p class="g-cap" id="mel-line">The tune the printer plays at each print stage.</p>
+            <button class="g-btn is-tonal g-mel-open" id="btn-melodies" type="button" aria-haspopup="dialog"><span data-icon="music" data-size="18"></span>Choose melodies</button>
+          </div>
         </aside>
       </section>
 
@@ -495,8 +500,11 @@
   <script src="lib/sendprint.js"></script>
   <script src="sendprint.js"></script>
   <script src="camera.js"></script>
+  <script src="lib/melody-catalog.js"></script>
+  <script src="lib/melodies.js"></script>
   <script src="lib/farm.js"></script>
   <script src="farm.js"></script>
+  <script src="melodies.js"></script>
   <script src="cloud.js"></script>
   <script src="preferences.js"></script>
   <script src="project.js"></script>

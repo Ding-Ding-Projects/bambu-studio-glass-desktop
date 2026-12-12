@@ -454,6 +454,8 @@
       if (!isFull()) return opts;
       opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) };
       opts.overrides = { ...P.overrides(state.values, state.processSet), curr_bed_type: state.plate, ...tempOverrides() };
+      // The kept melody picks; stages without a pick keep their usual tune.
+      if (ui.melodies) { const m = ui.melodies.serialized(); if (m) opts.overrides.phase_melodies = m; }
       return opts;
     },
     modelLoaded(info) {

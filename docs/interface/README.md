@@ -11,6 +11,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Multi-device:** every printer you added, side by side, described below.
+- **Melodies:** the tune the printer plays at each print stage, picked from the source fork's tunes and kept for the next project, described below.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -132,6 +133,7 @@ Send print opens from Print plate in Prepare and Preview, from the two send butt
 - **Before the print starts:** bed levelling, flow calibration, timelapse, use the Ink Dispenser (for a `.3mf`), and start printing after upload.
 - **Banner:** stops a send to a printer that is printing, or one with an Ink that has no slot; warns about a nozzle that differs from the one the plate was sliced for and about G-code from the walls-only engine.
 - **Queue:** beside Send when the door monitor is set up, for G-code files.
+- **Melodies:** at the left of the buttons, how many stage tunes are picked, and Change, which closes Send print and opens the Melodies window. The tunes are already in the sliced file, so a change needs a new slice.
 
 ![Choosing a slot](../screenshots/send-print-slot.png)
 
@@ -174,6 +176,24 @@ Tick printers, or use Select all shown, to act on several at once. Pause selecte
 ![Multi-device as a list](../screenshots/farm-list.png)
 
 The rules are in `app/ui/lib/farm.js` and the page in `app/ui/farm.js`. The pictures use the stand-in printer with two more printers added that cannot be reached.
+
+## Melodies
+
+A Bambu printer can play a short tune at each stage of a print: print start, homing, bed heating, Ink loading and the rest, 19 stages in all. The Melodies card at the end of Prepare's settings says what is picked and opens the Melodies window; Send print and the command search open it too.
+
+![The Melodies card on Prepare](../screenshots/prepare-melodies.png)
+
+Pick a stage with the Stage list, or with a row under Stage tunes, and the list on the left shows the tunes for it. The Collection list narrows them to Year-round or one season, Children's songs only keeps the 30 children's songs, and the search finds tunes by name, other titles and stage. The play button previews a tune on this computer as a square wave, one at a time; the printer's buzzer sounds different. Use for picks the tune. Under Stage tunes each stage shows the tune it will play, with a preview, a button that makes it silent and one that puts back its usual tune. Picks that are not kept yet carry a dot and are counted in the Waiting chip.
+
+![Choosing a tune for Bed heating](../screenshots/melodies.png)
+
+![A tune picked and one playing](../screenshots/melodies-picked.png)
+
+A seasonal theme picks that season's tune for every stage at once, and Usual tunes everywhere clears every pick. Keep picks saves the picks with the app's settings, so new projects start with them. Export writes them to a small JSON file and Import reads one back, leaving out any pick it does not know; Undo import puts back what was there before the import. Keep and slice again keeps the picks and slices the plate, because the tunes go into the G-code when it is sliced.
+
+![The winter theme applied, not kept yet](../screenshots/melodies-theme.png)
+
+The tunes are read from the source fork by `tools/melodies/build-catalog.mjs` into `app/ui/lib/melody-catalog.js`; the rules are in `app/ui/lib/melodies.js`, the window in `app/ui/melodies.js` and the saved file in `app/melodies.cjs`. The picks go to the full engine as the `phase_melodies` setting. The walls-only engine writes no tunes, and the card says so. The pictures use the stand-in slicer; no printer has played the picks yet.
 
 ## Project
 

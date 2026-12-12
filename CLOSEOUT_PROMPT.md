@@ -28,9 +28,9 @@ Done in this round:
   Claude Design boards (15 screens, 136 required features), designs only, look unchecked.
 - Wording rule: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 - docs/move-map.md also covers how slicing works (today and planned) and the source fork's
-  print melodies, which are drawn (Melodies, MelodyCreator boards) but not built here.
-  The Melodies board also draws keeping the picks for the next project, with Import and
-  Export of the picks (asked by the owner, not built). Canvas pages are numbered and
+  print melodies, drawn as the Melodies and MelodyCreator boards. The melody list and
+  keeping the picks for the next project, with Import and Export, are now built; the
+  Melody creator is not. Canvas pages are numbered and
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
 
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
@@ -108,7 +108,7 @@ Done in this round:
 - Send print (app/ui/sendprint.js): printer, job name, plate, bed levelling, flow calibration,
   timelapse, Ink Dispenser on or off with Ink to slot picks, start after upload, Queue, upload
   progress and a sent view. Tried against the stand-in printer only. Not built: Bambu Cloud
-  route, melody list.
+  route.
 - Ink Dispenser card on Device (app/ui/device.js, dispenser() in app/ui/lib/sendprint.js): slots,
   outside spool, amount left, humidity, slot search. Stand-in printer only.
 - Camera card on Device (app/ui/camera.js, app/printer/camera.cjs): P1/A1 pictures on port 6000,
@@ -116,6 +116,11 @@ Done in this round:
 - Multi-device tab (app/ui/farm.js, rules in app/ui/lib/farm.js): every printer as tiles or a list,
   state and model filters, search, pause, resume and send the plate to several, door monitor
   queue. Pause selected and Send plate not run end to end; stand-in printer only.
+- Melodies (app/ui/melodies.js, rules in app/ui/lib/melodies.js, catalogue from the source fork
+  by tools/melodies/build-catalog.mjs): 312 tunes over 19 stages, previews on this computer,
+  seasonal themes, picks kept for the next project (app/melodies.cjs), Import, Export and Undo
+  import, sent to the full engine as phase_melodies. Stand-in slicer only; the real engine was
+  not run with picks and no printer has played them. Melody creator not built.
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

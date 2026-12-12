@@ -1,0 +1,292 @@
+// Print melodies: pick the tune the printer plays at each print stage. The picks are kept
+// with the app's settings, so every new project starts with them; they can be saved to a
+// file and read back. The full slicing engine writes them into the G-code when the plate
+// is sliced, so a change needs a new slice. Rules: ui/lib/melodies.js. Tunes: the source fork.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const ui = window.bsgUi;
+  const Kit = window.Kit;
+  const M = window.BsgMelody;
+  const api = window.bsg.melodies;
+  const el = Kit.el;
+  const C = M.catalog;
+
+  let kept = {};
+  let slicedWith = null;   // the picks in the newest slice, to tell when a new slice is needed
+
+  // ---------- Preview on this computer ----------
+  let actx = null;
+  let playing = null;      // { id, stop }
+  function stopPreview() { if (playing) { const p = playing; playing = null; p.stop(); } }
+  function preview(id, onChange) {
+    const tune = C.tunes.find((t) => t.id === id);
+    if (!tune) return;
+    const again = playing && playing.id === id;
+    stopPreview();
+    if (again) { onChange(); return; }
+    try { actx = actx || new AudioContext(); } catch { ui.toast('This computer cannot play sound here.', { error: true }); return; }
+    const master = actx.createGain();
+    master.gain.value = 0.06;
+    master.connect(actx.destination);
+    let at = actx.currentTime + 0.05;
+    const oscs = [];
+    for (const [pitch, cs] of tune.notes) {
+      const d = cs / 100;
+      if (pitch) {
+        const o = actx.createOscillator();
+        const env = actx.createGain();
+        o.type = 'square';
+        o.frequency.value = M.hz(pitch);
+        env.gain.setValueAtTime(0, at);
+        env.gain.linearRampToValueAtTime(1, at + 0.006);
+        env.gain.setValueAtTime(1, at + d * 0.85);
+        env.gain.linearRampToValueAtTime(0, at + d * 0.97);
+        o.connect(env).connect(master);
+        o.start(at); o.stop(at + d);
+        oscs.push(o);
+      }
+      at += d;
+    }
+    const timer = setTimeout(() => { if (playing && playing.id === id) { playing = null; onChange(); } }, (at - actx.currentTime) * 1000 + 80);
+    playing = { id, stop: () => { clearTimeout(timer); for (const o of oscs) { try { o.stop(); } catch { /* already stopped */ } } master.disconnect(); onChange(); } };
+    onChange();
+  }
+
+  // ---------- Prepare's Melodies card ----------
+  const full = () => !!(ui.preparePanel && ui.preparePanel.mode() === 'full');
+  function ctx() {
+    const v = (ui.preparePanel && ui.preparePanel.state().values) || {};
+    const on = (x) => x === true || x === 1 || x === '1' || x === 'true';
+    return { lubricateMode: 'lubricate_mode' in v ? on(v.lubricate_mode) : undefined, lubricateMelody: typeof v.lubricate_melody === 'string' ? v.lubricate_melody : undefined };
+  }
+  function summary(picks) {
+    const ids = C.stages.map((s) => s.id).filter((id) => picks[id]);
+    if (!ids.length) return 'Every stage plays its usual tune.';
+    const parts = ids.slice(0, 2).map((id) => `${M.stageName(id)}: ${M.tuneName(picks[id])}`);
+    return parts.join('; ') + (ids.length > 2 ? `; and ${ids.length - 2} more.` : '.');
+  }
+  function renderCard() {
+    const n = Object.keys(kept).length;
+    const stale = slicedWith !== null && slicedWith !== M.serialize(kept) && !!ui.gcodePath();
+    $('mel-chip').textContent = stale ? 'Slice again' : n ? `${n} ${n === 1 ? 'stage' : 'stages'} picked` : 'Usual tunes';
+    $('mel-chip').className = 'g-chip' + (stale ? ' is-warn' : n ? ' is-ok' : '');
+    $('mel-line').textContent = full()
+      ? `${summary(kept)} Kept for your next project.`
+      : 'The walls-only engine leaves melodies out. Picks are kept for when the full slicing engine is installed.';
+  }
+
+  // ---------- The Melodies window ----------
+  async function open({ stage = '' } = {}) {
+    let draft = { ...kept };
+    let undo = null;          // the picks before an import
+    const f = { stage, season: '', children: false };
+    let status = '';
+
+    return Kit.dialog({
+      title: 'Melodies',
+      wide: true,
+      dismissValue: null,
+      body: (done, box) => {
+        box.classList.add('g-mel-dialog');
+        const close = (v) => { stopPreview(); done(v); };
+
+        // Find a tune
+        const stageSel = el('select', { id: 'mel-stage', 'aria-label': 'Stage' }, el('option', { value: '', text: 'All stages' }),
+          ...C.stages.map((s) => el('option', { value: s.id, text: M.stageName(s.id) })));
+        const seasonSel = el('select', { id: 'mel-season', 'aria-label': 'Collection' }, el('option', { value: '', text: 'All collections' }),
+          ...C.seasons.map((s) => el('option', { value: s.id, text: s.name })));
+        stageSel.value = f.stage;
+        const kids = el('input', { type: 'checkbox', id: 'mel-kids', role: 'switch' });
+        const search = Kit.search({ label: 'melodies', placeholder: 'Search tunes, other titles and stages', onChange: () => renderList() });
+        const count = el('span', { class: 'g-cap', id: 'mel-count' });
+        const list = el('div', { class: 'g-mel-list', id: 'mel-list', role: 'list' });
+        const none = el('p', { class: 'g-cap g-mel-none', id: 'mel-none', hidden: true, text: 'No melody matches. Clear the search, or pick All stages and All collections.' });
+        const listNote = el('p', { class: 'g-cap g-mel-note', id: 'mel-list-note', 'aria-live': 'polite' });
+        stageSel.addEventListener('change', () => { f.stage = stageSel.value; renderList(); renderStages(); });
+        seasonSel.addEventListener('change', () => { f.season = seasonSel.value; renderList(); });
+        kids.addEventListener('change', () => { f.children = kids.checked; renderList(); });
+        const finder = el('section', { class: 'g-mel-pane g-mel-find', 'aria-label': 'Find a tune' },
+          el('div', { class: 'g-mel-filters' },
+            el('label', { class: 'g-mel-filter' }, el('span', { class: 'g-cap', text: 'Stage' }), stageSel),
+            el('label', { class: 'g-mel-filter' }, el('span', { class: 'g-cap', text: 'Collection' }), seasonSel),
+            el('label', { class: 'g-mel-kids' }, el('span', { class: 'g-switch' }, kids, el('span')), el('span', { text: "Children's songs only" }))),
+          search.el,
+          el('div', { class: 'g-mel-counts' }, count, el('span', { class: 'g-spacer' }), el('span', { class: 'g-cap', text: 'Previews play on this computer.' })),
+          list, none, listNote);
+
+        // Stage tunes
+        const pend = el('span', { class: 'g-chip', id: 'mel-pending' });
+        const stageSearch = Kit.search({ label: 'stages', placeholder: 'Search stages and tunes', onChange: () => renderStages() });
+        const stageList = el('div', { class: 'g-mel-stages', id: 'mel-stages', role: 'list' });
+        const stageNone = el('p', { class: 'g-cap', hidden: true, text: 'No stage matches this search.' });
+
+        // Kept picks, files and themes
+        const importBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-import' }, Kit.icon('download', 18), 'Import');
+        const exportBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-export' }, Kit.icon('upload', 18), 'Export');
+        const undoBtn = el('button', { type: 'button', class: 'g-btn is-text', id: 'mel-undo', hidden: true }, Kit.icon('undo', 18), 'Undo import');
+        const themeSel = el('select', { id: 'mel-theme', 'aria-label': 'Seasonal theme' }, ...C.seasons.filter((s) => s.id !== 'classic').map((s) => el('option', { value: s.id, text: s.name })));
+        const themeLabel = el('span', { id: 'mel-theme-label' });
+        const themeBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-theme-apply' }, Kit.icon('palette', 18), themeLabel);
+        const resetBtn = el('button', { type: 'button', class: 'g-btn is-text', id: 'mel-reset' }, Kit.icon('refresh', 18), 'Usual tunes everywhere');
+        const keptBox = el('div', { class: 'g-mel-kept' },
+          el('div', { class: 'g-mel-kept-head' }, Kit.icon('pin', 18), el('div', {}, el('b', { text: 'Kept for your next project' }), el('span', { class: 'g-cap', text: 'New projects start with these picks.' }))),
+          el('div', { class: 'g-mel-row-btns' }, importBtn, exportBtn, undoBtn),
+          el('div', { class: 'g-mel-theme' }, el('label', { class: 'g-mel-filter' }, el('span', { class: 'g-cap', text: 'Seasonal theme' }), themeSel), themeBtn),
+          resetBtn);
+        const stagesPane = el('section', { class: 'g-mel-pane g-mel-side', 'aria-label': 'Stage tunes' },
+          el('div', { class: 'g-mel-side-head' }, el('h3', { text: 'Stage tunes' }), el('span', { class: 'g-spacer' }), pend),
+          stageSearch.el, stageList, stageNone, keptBox);
+
+        // Footer
+        const statusEl = el('p', { class: 'g-cap g-mel-status', id: 'mel-status', role: 'status', 'aria-live': 'polite' });
+        const engineNote = el('p', { class: 'g-cap g-mel-engine', id: 'mel-engine' });
+        const cancelBtn = el('button', { type: 'button', class: 'g-btn is-text', id: 'mel-cancel', onclick: () => close(null) }, Kit.icon('x', 18), 'Cancel');
+        const saveBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-save' }, Kit.icon('check', 18), 'Keep picks');
+        const sliceLabel = el('span', { id: 'mel-slice-label' });
+        const sliceBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'mel-slice', 'data-g': 'cta' }, Kit.icon('layers', 18), sliceLabel);
+        const foot = el('div', { class: 'g-mel-foot' }, el('div', { class: 'g-mel-foot-txt' }, statusEl, engineNote), cancelBtn, saveBtn, sliceBtn);
+
+        const setStatus = (t) => { status = t; statusEl.textContent = t; };
+        const changeCount = () => M.diff(kept, draft, ctx());
+
+        const usual = (stageId) => M.effective({}, stageId, ctx());
+        const defaultOf = (stageId) => C.stages.find((s) => s.id === stageId).defaultTune;
+        // A pick that matches what the stage plays anyway is not stored.
+        function use(stageId, id) {
+          if (id === usual(stageId)) delete draft[stageId]; else draft[stageId] = id;
+          setStatus(`${M.stageName(stageId)} will play ${M.tuneName(id)}.`);
+          renderAll();
+        }
+
+        function renderList() {
+          const m = search.matcher();
+          const hits = M.filter({ stage: f.stage, season: f.season, children: f.children, test: (s) => m.test(s) });
+          count.textContent = `${hits.length} of ${C.tunes.length} shown`;
+          none.hidden = hits.length > 0;
+          list.textContent = '';
+          hits.forEach((t, i) => {
+            const on = M.effective(draft, t.stage, ctx()) === t.id;
+            const isPlaying = playing && playing.id === t.id;
+            const row = el('div', { class: 'g-mel-tune' + (on ? ' is-on' : '') + (isPlaying ? ' is-playing' : ''), role: 'listitem' },
+              el('button', { type: 'button', class: 'g-ibtn g-mel-play', 'aria-label': `${isPlaying ? 'Stop' : 'Preview'} ${M.tuneName(t.id)}`, 'aria-pressed': String(!!isPlaying),
+                onclick: () => preview(t.id, () => { renderList(); renderStages(); listNote.textContent = playing ? `Previewing ${M.tuneName(playing.id)} on this computer. The printer will sound different.` : ''; }) },
+              Kit.icon(isPlaying ? 'stop' : 'play', 18)),
+              el('div', { class: 'g-mel-tune-txt' },
+                el('b', { text: M.tuneName(t.id) }),
+                el('span', { class: 'g-cap', text: [M.stageName(t.stage), M.seasonName(t.season), M.lengthText(t.id)].join(', ') + (t.aliases.length ? `. Also known as ${t.aliases.join(', ')}` : '') })),
+              t.children ? el('span', { class: 'g-chip g-mel-kid', text: "Children's song" }) : null,
+              t.recommended ? el('span', { class: 'g-chip g-mel-pick', text: `${M.seasonName(t.season)} pick` }) : null,
+              el('button', { type: 'button', class: 'g-btn ' + (on ? 'is-filled' : 'is-tonal') + ' g-mel-use', 'aria-pressed': String(on), disabled: on,
+                onclick: () => use(t.stage, t.id) }, Kit.icon(on ? 'check' : 'plus', 18), `${on ? 'In use for' : 'Use for'} ${M.stageName(t.stage)}`));
+            if (i < 24) row.style.setProperty('--i', String(i));
+            list.append(row);
+          });
+        }
+
+        function renderStages() {
+          const m = stageSearch.matcher();
+          const rows = M.stages(kept, draft, ctx()).map((r) => ({ ...r, next: M.effective(draft, r.id, ctx()) }))
+            .map((r) => ({ ...r, tune: M.tuneName(r.next), changed: r.next !== r.now }));
+          const shown = rows.filter((r) => m.test(`${r.name} ${r.tune}`));
+          stageNone.hidden = shown.length > 0;
+          stageList.textContent = '';
+          for (const r of shown) {
+            const picked = !!draft[r.id];
+            const silent = r.next === 'silent';
+            const row = el('div', { class: 'g-mel-stage' + (f.stage === r.id ? ' is-focus' : '') + (r.changed ? ' is-changed' : ''), role: 'listitem' },
+              el('button', { type: 'button', class: 'g-mel-stage-main', 'aria-label': `Show the tunes for ${r.name}`, onclick: () => { f.stage = r.id; stageSel.value = r.id; renderList(); renderStages(); } },
+                Kit.icon(silent ? 'mute' : 'music', 18),
+                el('span', { class: 'g-mel-stage-txt' }, el('b', { text: r.name }),
+                  el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', not kept yet' : ''}` }))),
+              el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Preview the tune for ${r.name}`, disabled: silent, onclick: () => preview(r.next, () => { renderList(); renderStages(); }) }, Kit.icon(playing && playing.id === r.next ? 'stop' : 'play', 18)),
+              el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Make ${r.name} silent`, 'aria-pressed': String(silent), onclick: () => use(r.id, !silent ? 'silent' : usual(r.id) !== 'silent' ? usual(r.id) : defaultOf(r.id)) }, Kit.icon('mute', 18)),
+              el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Use the usual tune for ${r.name}`, disabled: !picked, onclick: () => { delete draft[r.id]; setStatus(`${r.name} goes back to its usual tune.`); renderAll(); } }, Kit.icon('undo', 18)));
+            stageList.append(row);
+          }
+          const n = changeCount();
+          pend.textContent = n ? `${n} waiting` : 'Nothing waiting';
+          pend.className = 'g-chip' + (n ? ' is-warn' : '');
+        }
+
+        function renderFoot() {
+          const n = changeCount();
+          const canSlice = ui.canSlice ? ui.canSlice() : false;
+          sliceLabel.textContent = n ? 'Keep and slice again' : 'Slice again';
+          sliceBtn.disabled = !canSlice || !full();
+          sliceBtn.title = !full() ? 'The walls-only engine leaves melodies out.' : canSlice ? '' : 'Open a model in Prepare to slice it.';
+          saveBtn.disabled = n === 0 && M.serialize(draft) === M.serialize(kept);
+          engineNote.textContent = full()
+            ? (ui.gcodePath() ? 'The tunes go into the G-code when the plate is sliced, so the plate already sliced keeps its old tunes until it is sliced again.' : 'The tunes go into the G-code when the plate is sliced.')
+            : 'The walls-only engine leaves melodies out. The picks are kept for when the full slicing engine is installed.';
+          themeLabel.textContent = `Apply ${M.seasonName(themeSel.value)} theme`;
+          undoBtn.hidden = !undo;
+          statusEl.textContent = status;
+        }
+        const renderAll = () => { renderList(); renderStages(); renderFoot(); };
+
+        themeSel.addEventListener('change', renderFoot);
+        themeBtn.addEventListener('click', () => {
+          const t = M.theme(themeSel.value);
+          Object.assign(draft, t);
+          setStatus(`${M.seasonName(themeSel.value)} theme: ${Object.keys(t).length} stages changed. Change any of them before you keep them.`);
+          renderAll();
+        });
+        resetBtn.addEventListener('click', () => { draft = {}; setStatus('Every stage goes back to its usual tune.'); renderAll(); });
+        exportBtn.addEventListener('click', async () => {
+          const r = await api.exportFile(draft);
+          if (r.ok) setStatus(`Saved the picks to ${r.name}.`);
+          else if (!r.canceled) setStatus(r.error || 'The picks could not be saved.');
+        });
+        importBtn.addEventListener('click', async () => {
+          const r = await api.importFile();
+          if (r.canceled) return;
+          if (!r.ok) { setStatus(r.error); ui.toast(r.error, { error: true }); return; }
+          undo = { ...draft };
+          draft = { ...r.picks };
+          setStatus(`Read ${r.count} ${r.count === 1 ? 'pick' : 'picks'} from ${r.name}.` + (r.dropped ? ` ${r.dropped} unknown ${r.dropped === 1 ? 'pick was' : 'picks were'} left out.` : ''));
+          renderAll();
+        });
+        undoBtn.addEventListener('click', () => { if (!undo) return; draft = undo; undo = null; setStatus('The import was undone.'); renderAll(); });
+
+        async function keep() {
+          kept = await api.set(draft);
+          draft = { ...kept };
+          renderCard();
+        }
+        saveBtn.addEventListener('click', async () => { await keep(); undo = null; setStatus('Kept. New projects start with these picks.'); ui.toast('Melody picks kept for your next project.'); renderAll(); });
+        sliceBtn.addEventListener('click', async () => {
+          const n = changeCount();
+          await keep();
+          close(true);
+          ui.toast(n ? `Slicing again with ${n} ${n === 1 ? 'stage tune' : 'stage tunes'} changed.` : 'Slicing again.');
+          ui.showWorkspace('prepare');
+          ui.slicePlate();
+        });
+
+        renderAll();
+        // The dialog appends this content after body() returns, so dress the selects once it is in place.
+        queueMicrotask(() => Kit.enhance(box));
+        return [el('p', { class: 'g-cap g-mel-lede', text: 'The tune the printer plays at each print stage. Pick a stage, then a tune for it.' }),
+          el('div', { class: 'g-mel-split' }, finder, stagesPane), foot];
+      },
+    }).finally(stopPreview);
+  }
+
+  // ---------- Start ----------
+  ui.melodies = {
+    open,
+    picks: () => ({ ...kept }),
+    serialized: () => { const s = M.serialize(kept); slicedWith = s; queueMicrotask(renderCard); return s; },
+  };
+  $('btn-melodies').addEventListener('click', () => open());
+  ui.addCommand({ label: 'Choose print melodies', run: () => open() });
+  ui.ready.then(async () => {
+    try { kept = await api.get(); } catch { kept = {}; }
+    renderCard();
+  });
+  document.addEventListener('bsg:engine', renderCard);
+  document.addEventListener('bsg:presets', renderCard);
+  setTimeout(renderCard, 1500);
+})();

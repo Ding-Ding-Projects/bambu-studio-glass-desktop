@@ -13,6 +13,12 @@ contextBridge.exposeInMainWorld('bsg', {
   slice: (p, opts) => ipcRenderer.invoke('model:slice', p, opts),
   readGcode: (p) => ipcRenderer.invoke('gcode:read', p),
   exportGcode: (p) => ipcRenderer.invoke('gcode:export', p),
+  melodies: {
+    get: () => ipcRenderer.invoke('melodies:get'),
+    set: (picks) => ipcRenderer.invoke('melodies:set', picks),
+    exportFile: (picks) => ipcRenderer.invoke('melodies:export', picks),
+    importFile: () => ipcRenderer.invoke('melodies:import'),
+  },
   project: {
     pick: () => ipcRenderer.invoke('project:pick'),
     read: (p) => ipcRenderer.invoke('project:read', p),
