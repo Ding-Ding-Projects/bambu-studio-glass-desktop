@@ -14,6 +14,10 @@ A first visit to this website offers a setup guide in a small panel: Start or No
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#setup)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. First start in six steps, run again from Preferences (app/ui/firststart.js).
+
 ## Settings
 
 On a first visit press Start in the setup panel, or open Settings and press Run setup.

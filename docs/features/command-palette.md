@@ -14,6 +14,10 @@ Ctrl+Shift+F or the / key opens a search over every page, capture, article, feat
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Ctrl+Shift+F finds screens, settings and commands (ui.addCommand).
+
 ## Settings
 
 Nothing to set. The shortcut is shown on the search button and on the Settings page.

@@ -14,6 +14,22 @@ Every release on the Changes page shows the photo of the dish it is named after,
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 12 December 2026: all 30 releases on the Changes page showed their photo, at 1440 and 390 pixels wide, in Electron's Chromium; the photos come from the catalogue's own release files.

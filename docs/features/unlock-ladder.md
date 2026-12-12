@@ -14,6 +14,10 @@ After five wrong tries on a lock there is a 30-second wait, counted down on the 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#parts)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Lock any part from its menu, then give a wrong PIN five times to see the wait and the games.

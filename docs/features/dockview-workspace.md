@@ -14,6 +14,10 @@ The Workspace page has seven panels in four dock groups: left, centre, right and
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/workspace.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated.
+
 ## Settings
 
 Layout: pick, save, delete or reset. Window: wide or narrow. Dock targets: on or off.

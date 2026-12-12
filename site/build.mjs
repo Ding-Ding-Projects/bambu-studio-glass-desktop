@@ -19,7 +19,7 @@ import { esc, inline, plain, render } from './markdown.mjs';
 import { thumbnail } from './thumbs.mjs';
 import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
 import { PHOTO, REPO, spell } from './release.mjs';
-import { DIR as FEATURE_DOCS, staleFeatureDocs } from './feature-docs.mjs';
+import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeatureDocs } from './feature-docs.mjs';
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
 
@@ -245,6 +245,9 @@ export async function build(opts = {}) {
     const wikiStale = staleWiki(repo);
     if (wikiStale.length) throw new Error(`${WIKI_DIR} is behind the files it is made from (${wikiStale.slice(0, 5).join(', ')}). Run: node site/wiki.mjs`);
   }
+  const appRows = repoAppRecord(repo);
+  const missingApp = featureList.features.filter((f) => !appRows.has(f.id)).map((f) => f.id);
+  if (missingApp.length) throw new Error(`${APP_RECORD} has no row for ${missingApp.slice(0, 5).join(', ')}${missingApp.length > 5 ? ` and ${missingApp.length - 5} more` : ''}`);
   const groups = featureList.groups.map((g) => ({ ...g, items: featureList.features.filter((f) => f.group === g.id) })).filter((g) => g.items.length);
   // What School mode leaves out of the website: Cantonese, both languages, the playful levels,
   // the words file and every dim sum part, with their pages, list rows, links and search results.
@@ -364,7 +367,7 @@ export async function build(opts = {}) {
           { t: 'p', runs: [{ text: f.sum, font: 'B' }] },
           { t: 'h2', runs: [{ text: 'On this website' }] },
           { t: 'p', runs: [{ text: f.site || STATES[f.state].long }] },
-          ...(f.checked ? [{ t: 'h2', runs: [{ text: 'How it was checked' }] }, { t: 'p', runs: [{ text: f.checked }] }] : []),
+          ...((p) => [['app', 'In the desktop app'], ['set', 'Settings'], ['wrong', 'When it goes wrong'], ['privacy', 'Privacy'], ['checked', 'How it was checked']].flatMap(([k, t]) => [{ t: 'h2', runs: [{ text: t }] }, { t: 'p', runs: [{ text: p[k] }] }]))(featureParts(f, appRows.get(f.id))),
           ...((f.rel || []).filter((r) => featById.has(r)).length ? [{ t: 'h2', runs: [{ text: 'Related' }] }, ...f.rel.filter((r) => featById.has(r)).map((r) => ({ t: 'li', mark: '\u2022', runs: [{ text: featById.get(r).title, font: 'H', link: { dest: `feat.${r}` } }] }))] : []),
           { t: 'p', runs: [{ text: 'On the website: ', font: 'H' }, { text: `${f.title}`, font: 'H', link: { uri: `${SITE_URL}features/${f.id}.html` } }] },
         ],
@@ -827,7 +830,8 @@ ${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m
   feats.forEach((f, n) => {
     const next = feats[(n + 1) % feats.length];
     const group = groups.find((g) => g.id === f.group);
-    const parts = PARTS.filter(([k]) => f[k]);
+    const parts = PARTS;
+    const filled = featureParts(f, appRows.get(f.id));
     const matrix = f.id === 'clipping-matrix' && clipping ? clipMatrix(clipping) : '';
     const secs = [['what', 'What it is'], ['here', 'On this website'], ...(matrix ? [['matrix', 'The latest check']] : []), ...parts.map(([, id, t]) => [id, t]), ['board', 'Its design board']];
     const sugg = (f.rel || []).map((id) => featById.get(id));
@@ -849,12 +853,12 @@ ${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m
       ${f.link ? `<p><a class="btn tone" href="../${esc(f.link)}">${icon('open', 's')}<span>See it on this website</span></a></p>` : ''}
       ${f.state === 'todo' ? '<p>This article is short because the feature is not built here. It will grow when the feature lands.</p>' : ''}
 ${matrix}
-${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>${k === 'app' && appBoard(f) ? `\n      <p><a class="btn tone" href="../${appBoard(f).page}">${icon('swap', 's')}<span>Compare its board with the app</span></a></p>` : ''}`).join('\n')}
+${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(filled[k])}</p>${k === 'app' && appBoard(f) ? `\n      <p><a class="btn tone" href="../${appBoard(f).page}">${icon('swap', 's')}<span>Compare its board with the app</span></a></p>` : ''}`).join('\n')}
       <h2 id="board">Its design board</h2>
       <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
     </div>
     <p class="cap">This article is also a Markdown file in the repository: <a href="${GH}/blob/main/${FEATURE_DOCS}/${f.id}.md" rel="noopener"><code>${FEATURE_DOCS}/${f.id}.md</code></a>.</p>
-    <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a>.</span></p>
+    <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a> and, feature by feature, in <a href="${GH}/blob/main/${APP_RECORD}" rel="noopener"><code>${APP_RECORD}</code></a>.</span></p>
     ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"${schoolAttr(s.id)}><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
     <div class="next"><span class="lbl">Read next</span><a class="btn fill" href="${next.id}.html">${esc(next.title)}${icon('arrow', 's')}</a><a class="btn text" href="../features.html">${icon('list', 's')}All features</a></div>
   </article>

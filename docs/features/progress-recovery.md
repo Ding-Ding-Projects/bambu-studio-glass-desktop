@@ -14,6 +14,10 @@ On the Tools page, a long Base64 or conversion job shows its real progress in th
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#converter)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Slicing shows its progress where it started and a failure goes to Problems with its fix; not every long job.
+
 ## Settings
 
 Nothing to set. Progress and fixes appear in the card you are working in.

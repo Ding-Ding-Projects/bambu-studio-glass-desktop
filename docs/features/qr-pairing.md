@@ -14,6 +14,10 @@ When a lock uses a one-time code, step 2 of the lock wizard makes the secret in 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#parts)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Choose a mix with a one-time code in the lock wizard and press Next.

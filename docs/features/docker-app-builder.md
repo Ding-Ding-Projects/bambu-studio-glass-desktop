@@ -14,6 +14,10 @@ The Tools page has a Web app tab: eight elements (section, heading, text, image,
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#webapp)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet. The door monitor has a deployment assistant (door-monitor/), not a builder.
+
 ## Settings
 
 Open Tools and press Web app. Click an element to add it after the one selected, or drag it onto the preview or the layers. Pick where it runs, then press Make version and run docker compose up -d --build in the unzipped folder.

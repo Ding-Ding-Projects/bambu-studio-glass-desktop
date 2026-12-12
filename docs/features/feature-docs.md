@@ -14,6 +14,10 @@ The repository holds one Markdown article for each of the 138 features in docs/f
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. docs/features, one article per feature.
+
 ## Settings
 
 Nothing to set. To change an article, change the feature in site/src/features.json and run node site/feature-docs.mjs.

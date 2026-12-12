@@ -14,6 +14,26 @@ The Building article is where setup is described.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/building.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The build assistant is a guided window, not a terminal setup.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [One command to build and run](fresh-build-run-command.md): One command on a fresh Windows machine installs what is missing, builds the app and starts it.

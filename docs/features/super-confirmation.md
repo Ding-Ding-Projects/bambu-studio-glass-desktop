@@ -14,6 +14,10 @@ Reset on the Settings page opens a two-key lock: turn key 1 and key 2, then slid
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Two keys and a full slide, nothing typed (Kit.confirmTwoKey), on every reset and remove.
+
 ## Settings
 
 Open Settings and press Reset every setting. Keep them closes the lock without changing anything.

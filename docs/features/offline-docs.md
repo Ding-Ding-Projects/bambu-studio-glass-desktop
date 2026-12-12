@@ -18,6 +18,18 @@ Settings has Read offline. Turn it on and this website's own keeper (sw.js) keep
 
 The desktop app carries 147 articles inside it, so Help opens with no connection. They can be searched, read at three text sizes, and their links open inside Help.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tried in Electron's Chromium on a phone-size window: turned on, the 188 files were kept, then the website's server was stopped and Docs and a feature page still opened with their fonts; turned off, the store and the keeper were gone. Safari was not tried.

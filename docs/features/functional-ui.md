@@ -14,9 +14,21 @@ Every button does something, lists say when nothing matches, and the Download pa
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Tools that are not built are listed as switched off with the reason; empty and failed states say so. Not checked control by control.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 Controls that need JavaScript are hidden when it is off, so no dead button is shown.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

@@ -14,6 +14,10 @@ The Tools page has a Draw tab: seven pens (ballpoint, fountain, marker, highligh
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#draw)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Open Tools and press Draw. Draw on the blank board, or open, paste or drop a picture to draw on it. Keys 1 to 7 pick a pen, L, A, B and O a shape and E the eraser; Ctrl+Z and Ctrl+Y undo and redo.

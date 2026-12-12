@@ -14,6 +14,10 @@ When the website is built, it asks GitHub about the repository's Actions runs. I
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
 ## Settings
 
 Nothing to set: it shows by itself only while GitHub says Actions is turned off for the account.

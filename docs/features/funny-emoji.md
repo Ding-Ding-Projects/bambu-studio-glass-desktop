@@ -18,9 +18,17 @@ Two playful levels from 1 to 5, one for English and one for Cantonese, each with
 
 The desktop app has both playful levels from 1 to 5 and the emoji switch, in Preferences under Comfort and focus.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 The levels change the wording of the website's messages and notices; page text is not written in five voices.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

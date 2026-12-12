@@ -14,6 +14,10 @@ Entrance, hover and progress animations run on every page. Settings offers Devic
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Preferences, Motion, and the system reduced-motion setting; every animation in app/ui/app.css has a still path.
+
 ## Settings
 
 Motion, on the Settings page. Device follows the reduced-motion setting of this device.

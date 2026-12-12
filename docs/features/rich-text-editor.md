@@ -14,6 +14,10 @@ The Workspace page has a notes panel with one bundled editor. It formats paragra
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/workspace.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Note settings: save as you type on or off, spelling check (your browser language, or off), and a full or minimal toolbar.

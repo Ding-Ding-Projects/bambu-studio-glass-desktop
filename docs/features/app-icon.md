@@ -12,6 +12,26 @@ The app has an original logo of its own, packaged as its icon.
 
 The website draws a small mark of its own as its tab icon.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The installer icon is a placeholder.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Changing the logo](logo-customization.md): A few logo choices plus your own picture, kept on your device.

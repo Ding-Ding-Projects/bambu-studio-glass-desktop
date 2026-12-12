@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 79 work on the website, 9 work there in part, 50 are described only.
+Every feature this project has to account for, one article each: 138 in all. 80 work on the website, 8 work there in part, 50 are described only.
 
 ## Language and voice
 
@@ -131,7 +131,7 @@ Every feature this project has to account for, one article each: 138 in all. 79 
 | [This website](landing-site.md) | Partly here | A public repository gets a website that presents the app and carries each feature in a form that works in the browser. |
 | [Works on a phone](mobile-site.md) | Works here | The website works from about 320 pixels wide, with no sideways scroll and controls big enough to touch. |
 | [Download button for a checked installer](installer-download-button.md) | Works here | When a checked installer exists, the website offers it with one clear button. |
-| [An article for every feature](feature-articles.md) | Partly here | Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked. |
+| [An article for every feature](feature-articles.md) | Works here | Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked. |
 | [Fonts that ship with the website](vendored-fonts.md) | Works here | Fonts are stored with the project and never loaded from a font service. |
 | [A real picture when a link is shared](shared-link-embed.md) | Works here | A shared link shows a large picture of the real product, not a generic card. |
 | [Website linked from the repository](homepage-link.md) | Works here | The About box of the repository links to the live website. |

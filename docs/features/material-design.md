@@ -14,6 +14,10 @@ Every page is built from Material Design 3 parts on glass panels, with Material 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The glass kit (app/ui/kit.css) has colour roles, a type scale, shapes and motion; not checked against Material Design 3 token by token.
+
 ## Settings
 
 Theme, accent colour, glass strength and text size are on the Settings page. They apply at once.

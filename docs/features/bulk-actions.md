@@ -14,6 +14,22 @@ Every list on this website can pick many rows. On the Activity page you tick row
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/activity.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Multi-device selects all shown printers and pauses, resumes or sends to them; other lists do not.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 A click run on all four lists in Electron's Chromium picked a row, a Shift range, the opposite and none, narrowed the pick with the search, opened the export, used Space and Shift with an arrow key and stopped with Escape, with no page error and no page left; tests check every row carries an id and its export data, captures show the bar on a desktop and above the phone tab bar, and the clipping check found no fault in 288 mixes.

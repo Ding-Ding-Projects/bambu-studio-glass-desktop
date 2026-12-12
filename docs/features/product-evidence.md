@@ -14,9 +14,21 @@ The Screens page shows every capture in the repository with alt text. A new capt
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/screens.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Real captures of every built screen in docs/screenshots, mostly in the dark theme.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A capture file that is not a real picture stops the build.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

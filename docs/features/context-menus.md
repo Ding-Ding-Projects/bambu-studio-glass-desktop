@@ -14,9 +14,21 @@ Every part of every page has its own menu: right-click it, long-press it on a to
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Right-click menus on the plate, objects and lists; not on every element.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 Shift and right-click, and right-click in a text field, keep the menu of this browser. Without JavaScript the browser menu is the only one.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

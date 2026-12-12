@@ -14,6 +14,10 @@ Settings has a live chart of how smoothly the page draws, in frames per second: 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#live)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Charts in Preview (time per layer), Calibration (history) and Multi-device; none updates while you watch with a pulsing newest dot.
+
 ## Settings
 
 Open Settings and scroll to How smoothly this page draws. Pause stops measuring, Resume starts again, Clear empties the chart.

@@ -12,6 +12,26 @@ A private repository ships its website as a desktop app instead of hosting it.
 
 This repository is public, so its website is hosted.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Nothing to build in the app. The repository is public, so its website is hosted.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [This website](landing-site.md): A public repository gets a website that presents the app and carries each feature in a form that works in the browser.

@@ -14,6 +14,10 @@ Locked out? Open the help desk on the unlock dialog. Its form asks what happened
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#parts)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Pick what happened, add a note if you like, and press Get help.

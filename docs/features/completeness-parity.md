@@ -14,6 +14,10 @@ The Features page is that list. The website build stops if the list misses a fea
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/features.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. This list; app/tests/app-features.test.cjs fails when a feature board is missing from it.
+
 ## Settings
 
 Nothing to set.
@@ -21,6 +25,10 @@ Nothing to set.
 ## When it goes wrong
 
 A missing or unknown feature stops the build and names it, so the website cannot go out with a gap in the list.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

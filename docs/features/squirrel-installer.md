@@ -14,6 +14,26 @@ The Download page offers the installer when its release passes the checks.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. The release packages a Squirrel.Windows setup (.github/workflows/release.yml).
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Automatic updates](auto-updates.md): The app updates itself and shows a banner when an update is ready.

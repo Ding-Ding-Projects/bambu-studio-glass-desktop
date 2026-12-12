@@ -12,6 +12,26 @@ Finds the code editors you have and opens a project or a file in the one you cho
 
 A website cannot start programs on your PC.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Export in every format](exports.md): Every list and record can be saved to a file, in each format that can carry it.

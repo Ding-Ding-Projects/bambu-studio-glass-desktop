@@ -14,9 +14,21 @@ The search window, the More sheet, the list of screens beside each capture and e
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/screens.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Kit popups, menus and dialogs are placed by their size and stay inside the window (app/ui/kit.js).
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 On a short screen a long list scrolls inside itself, and the page behind it does not move.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

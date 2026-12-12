@@ -14,6 +14,10 @@ Every row on the Settings page says what the setting does, and the page says the
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Every Preferences row says what it does and where its value comes from (app/ui/lib/prefs.js).
+
 ## Settings
 
 The Settings page itself.

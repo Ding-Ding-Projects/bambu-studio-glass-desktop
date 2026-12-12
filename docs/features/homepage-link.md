@@ -12,6 +12,22 @@ The About box of the repository links to the live website.
 
 The website field of the repository points at this website.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Read from the settings of the repository on 12 December 2026.

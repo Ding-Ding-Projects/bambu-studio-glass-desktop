@@ -12,6 +12,26 @@ The app updates itself and shows a banner when an update is ready.
 
 A website is the newest build as soon as the page is loaded again.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The app checks for a newer build and shows it on Home; it does not install it by itself.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Windows installer](squirrel-installer.md): The app is packaged as a Squirrel.Windows installer with its release files.

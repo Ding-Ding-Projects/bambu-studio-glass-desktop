@@ -14,9 +14,21 @@ While the Release workflow is building a commit newer than the newest release, t
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. The Home update card while a release builds and once it is ready (app/ui/home.js).
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 The website is a static page, so the card shows the build as it stood when the page was built and says that time; it does not move on its own. The page is built again on every push and when each Release run ends. An estimate is only given when every step left had a time in the last release.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

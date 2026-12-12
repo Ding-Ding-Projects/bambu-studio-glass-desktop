@@ -12,6 +12,26 @@ A manager for add-ons that checks what each one asks for and gets your consent f
 
 A static website loads no add-ons, so there is nothing to manage here.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [First-run setup](onboarding-wizard.md): A first-run guide that really sets things up, step by step, and can be skipped or picked up again.

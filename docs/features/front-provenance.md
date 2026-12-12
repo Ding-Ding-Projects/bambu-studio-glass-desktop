@@ -18,9 +18,17 @@ Every page shows the version, the build time in UTC with seconds, and the commit
 
 The desktop app's Home shows the version, when it was updated with seconds, and the build commit under its title, with a link to What is new.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 If the commit is not known when the website is built, the page says unknown instead of guessing.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

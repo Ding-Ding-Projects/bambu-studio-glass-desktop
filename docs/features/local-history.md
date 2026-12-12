@@ -14,6 +14,22 @@ Every change to what this website saves (look, language and modes, School mode, 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/activity.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Settings keep a backup of the last saved state, and projects show their versions; no history of every change.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tests record changes, restore one as a new entry, refuse to restore the value in use, prune and keep the School mode check value out; a capture shows the before and after table.

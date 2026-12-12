@@ -14,6 +14,10 @@ The Web app tab has a Data folder on the host field for the Compose file, with a
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#webapp)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Open Tools, press Web app, and drop a folder on the spot beside Data folder on the host, or type a path. Make version writes it into compose.yaml and the README.

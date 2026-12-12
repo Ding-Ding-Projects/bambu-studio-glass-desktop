@@ -14,6 +14,10 @@ Every search field on the website has a pattern button. It opens a builder with 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/roadmap.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Search fields made by Kit.search take regular expressions and have a pattern builder.
+
 ## Settings
 
 Press the pattern button inside a search field to switch between plain words and a pattern.

@@ -12,6 +12,14 @@ A shared link shows a large picture of the real product, not a generic card.
 
 Every page names a real capture of the app as its sharing picture, with the picture's size, type and description, and asks for the large-picture card. Each page carries its own title and summary for the card, and the browser bar takes the theme's ground colour on phones.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A chat app that has kept an older card for an address keeps showing it until it reads the page again.

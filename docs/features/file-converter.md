@@ -14,6 +14,10 @@ The Converter tab on the Tools page tells a file's type from its first bytes, no
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#converter)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The tab menu's File converter (or the palette). Drop or pick a file: its type is read from its bytes (the first 4 KB and a ZIP directory), never its name, and the source is never changed. Converters by kind, each marked Ready or with the library it is missing. Working now: a 3MF project to STL (one file or one per object), OBJ, PLY or AMF; STL and OBJ repair (repeated and flat triangles dropped); Markdown and web pages to PDF with scripts and web requests off; PNG and JPEG, full or half size; ZIP pack and unpack; gzip; JSON and CSV both ways; the first sheet of an XLSX to CSV; text encodings with lost characters counted; line ends; Base64 and hex. What each result loses is shown before it runs, the output gets a new name instead of overwriting, every result is written to a temporary file, reopened and checked, then swapped in. A queue of two at a time with pause, cancel, search, filters and Show in folder, and a free space check first. Not here yet, shown as missing: STEP (OpenCascade), PDF split and merge, Word and OpenDocument (LibreOffice), WebP, HEIC and AVIF (libvips), audio and video (FFmpeg), RAR and 7z (7-Zip).
+
 ## Settings
 
 Drop a file on the left card or press Choose a file, pick a target under Convert to, then press Convert. A result can be saved, copied or converted further.

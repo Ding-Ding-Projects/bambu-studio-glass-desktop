@@ -14,6 +14,10 @@ The Download page names the installer, its size and its SHA-256 before you press
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The Home update card names the release and its file before anything downloads.
+
 ## Settings
 
 Nothing to set. Where the file is saved is up to this browser.

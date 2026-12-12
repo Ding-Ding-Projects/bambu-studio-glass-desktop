@@ -14,9 +14,21 @@ The Roadmap page reads ROADMAP.md when the website is built, counts the ticks, a
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/roadmap.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. ROADMAP.md is ticked only for checked work.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A roadmap with no items stops the build.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

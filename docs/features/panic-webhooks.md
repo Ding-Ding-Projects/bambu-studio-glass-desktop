@@ -12,6 +12,26 @@ Verified alarm conditions are sent out through destinations that are set in the 
 
 That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Status Hub](status-hub.md): A shared place where each project reports its repository, its release channel and the result of its release checks.

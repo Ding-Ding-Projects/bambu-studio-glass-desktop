@@ -12,6 +12,22 @@ Pages that anyone can open use ordinary wording. Personal wording appears only a
 
 Every page here uses ordinary wording. There is no sign-in on the website.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 A test checks the wording rule in the text of the website.

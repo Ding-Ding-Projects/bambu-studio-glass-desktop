@@ -14,6 +14,10 @@ The Tools page has a Types tab: a JSON editor with Tree, Code, Split and Table v
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#types)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. The tab menu's Type generator and JSON editor (or the palette): a JSON document edited as a tree (expand, collapse, edit in place, add a key, duplicate, delete, keyboard arrows), as text with the line and column of any error, split, or as a table of a list of objects with cells edited in place. A JSONPath filter, a shape lock that flags and can undo any change of type, a type picker for the selected value, and unlimited undo and redo with a history to jump back to. Types are generated as you type in TypeScript, Python, Rust, C#, Go, Kotlin, Swift, Java, JSON Schema and GraphQL, from the whole document or the selected node, with or without serializers, and every option has its own control with its default. JSON Schema, TypeScript or GraphQL can be the source instead. Copy or save the code. Nothing leaves the computer.
+
 ## Settings
 
 Open Tools and press Types. Paste or type a sample, open a .json, .ts or .graphql file, or drop one on the Source card, then pick a language. Copy code or Save as file takes the result.

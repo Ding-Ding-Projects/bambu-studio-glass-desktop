@@ -14,9 +14,17 @@ HANDOFF.md is read on the Docs page as its own article, rebuilt from the reposit
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/handoff.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. HANDOFF.md.
+
 ## Settings
 
 Open Docs and choose Hand-off record. Copy on a code block copies just that block.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
 
 ## Privacy
 

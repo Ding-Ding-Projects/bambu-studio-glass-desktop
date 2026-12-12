@@ -14,6 +14,22 @@ The Activity page exports notifications, history and this website's settings, an
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/features.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. G-code export, the melody picks file and the Melody creator file; lists do not export.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tests read every importable format back to the same rows and types, and the zip tool finds no fault in the ZIP.

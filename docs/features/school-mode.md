@@ -18,9 +18,17 @@ One switch, renamable, shared by every tab of this website and live. While on, C
 
 The desktop app has School mode with a name of its own and a PIN or password to turn it off. Its dialog says it is a comfort lock, not a security boundary.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

@@ -18,6 +18,18 @@ Five separate switches, all off at first: Focus, Low stimulation, Time awareness
 
 The desktop app has the five focus modes. One thing at a time shows a card with one step of Prepare at a time.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Captures show them on and off.

@@ -14,9 +14,21 @@ A side rail on wide screens, a bottom bar with a More sheet on phones, and a sea
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. The window opens on Home or the screen picked in Preferences, Open on.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A link to a page that is not in the build stops the build, so the navigation cannot lead to a missing page. A mistyped address gets a page that offers every destination.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

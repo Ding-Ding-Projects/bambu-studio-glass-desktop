@@ -12,6 +12,14 @@ Fonts are stored with the project and never loaded from a font service.
 
 The text fonts and the icons are files of this website. Nothing is loaded from a font service.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. The fonts are in app/ui/fonts; nothing loads from a font service.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 If a font file fails to load, the text falls back to a font of this device and stays readable.

@@ -14,6 +14,10 @@ The figure in the top bar of every page (or Alt+Shift+U) opens the accessibility
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Interface size, visible focus, the reduced-motion path and the Accessibility menu in the top bar; text cut-off checked at two window sizes only.
+
 ## Settings
 
 The accessibility menu in the top bar, or Text size, Glass, Motion, Links and Focus ring on the Settings page.
@@ -21,6 +25,10 @@ The accessibility menu in the top bar, or Text size, Glass, Motion, Links and Fo
 ## When it goes wrong
 
 Nothing here depends on a mouse. If a label were cut off at a narrow width, the capture script would report it.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

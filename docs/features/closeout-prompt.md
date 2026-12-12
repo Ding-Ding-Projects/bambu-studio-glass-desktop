@@ -14,6 +14,10 @@ CLOSEOUT\_PROMPT.md is read on the Docs page as its own article, with a Copy but
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/closeout.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. CLOSEOUT\_PROMPT.md.
+
 ## Settings
 
 Open Docs and choose Closeout prompt, then press Copy on the prompt and paste it into a new session.
@@ -21,6 +25,10 @@ Open Docs and choose Closeout prompt, then press Copy on the prompt and paste it
 ## When it goes wrong
 
 If this browser blocks the clipboard, Copy says so, and the prompt can be selected and copied by hand.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

@@ -12,6 +12,26 @@ The app can publish a repository under an account you choose, with tokens kept i
 
 A static website cannot sign in or publish.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Progress where it started, recovery where it broke](progress-recovery.md): A long job shows its real progress in the window that started it, and a failure offers the fix right there.

@@ -10,9 +10,29 @@ A public repository gets a website that presents the app and carries each featur
 
 ## On this website
 
-The website is live with the screens, the roadmap, the move map, the articles and the download. Most features in this list are not built on it yet.
+The website is live with the screens, the roadmap, the move map, the articles, the wiki pages and the download, and more than half of the features in this list work on it in the browser. The rest are described or work in part; the Features page keeps the count.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
+
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
+## How it was checked
+
+On 12 December 2026 every main page was checked at 1440, 390 and 320 pixels wide in dark and light with three text sizes by the clip check, and the full test suite ran on the built website. Features that still only have an article are why this stays in part.
 
 ## Related
 

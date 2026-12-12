@@ -14,6 +14,22 @@ The restyle panel and the own accent colour use a picker with a colour square, h
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet. The accent colour is a list of choices.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tests check that a colour written in each notation reads back as the same colour, and that the rainbow walks the wheel each way, never jumps on a part of the wheel, holds eight steps when stepped and stays readable in both themes; the rainbow was seen moving in Chromium at 1440 and 390 pixels wide. Captures of the menu, the restyle panel, the lock dialogs, the folded filters and the Settings card were looked at in dark and light at 1440, 390 and 320 pixels wide. Firefox and Safari were not checked.

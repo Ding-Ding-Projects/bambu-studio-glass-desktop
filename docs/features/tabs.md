@@ -14,6 +14,10 @@ Every page opened on this website gets a tab in a glass strip, like a browser, o
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#tabs)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The plus on the rail opens pages as tabs; no tab strip that pins, groups or docks.
+
 ## Settings
 
 Open two pages and the strip appears. Settings, Page tabs, turns it on or off and picks the edge it docks to.

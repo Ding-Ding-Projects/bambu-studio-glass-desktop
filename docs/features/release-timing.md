@@ -14,9 +14,21 @@ Each release on the Changes page says how long its whole build took, read from i
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A release whose build run cannot be read when the website is built shows only its total. A step with no start or end time is left out and counted under the bars. The release notes themselves still give the total only.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

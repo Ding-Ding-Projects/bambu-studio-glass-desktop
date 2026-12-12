@@ -14,6 +14,14 @@ The website has no ads, no payments, no sign-up and no pop-up that asks for anyt
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Free, with nothing for sale and no nags.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 There is nothing to buy, so nothing can be locked behind a payment.

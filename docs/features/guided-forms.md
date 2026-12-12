@@ -14,6 +14,10 @@ Forms on the Settings and Tools pages check what you type while you type it, wit
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#name)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Number fields with limits and steps, presets as choices; not every form checks as you type.
+
 ## Settings
 
 Open Settings or the Web app tab on the Tools page and start typing in a field.

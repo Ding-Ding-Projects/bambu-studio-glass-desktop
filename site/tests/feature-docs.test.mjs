@@ -20,7 +20,8 @@ test('the repository holds one Markdown article per feature, in step with the li
     assert.ok(md.includes(`# ${mdText(f.title)}`), f.id);
     assert.ok(md.includes('## What it is') && md.includes('## On this website'), f.id);
     for (const [k, t] of [['set', 'Settings'], ['wrong', 'When it goes wrong'], ['privacy', 'Privacy'], ['checked', 'How it was checked']]) {
-      assert.equal(md.includes(`## ${t}`), Boolean(f[k]), `${f.id} ${k}`);
+      assert.ok(md.includes(`## ${t}`), `${f.id} ${k}: every article has every part`);
+      if (f[k]) assert.ok(md.includes(mdText(f[k])), `${f.id} ${k}: its own text is used`);
     }
     for (const r of f.rel || []) assert.ok(md.includes(`](${r}.md)`), `${f.id} links ${r}`);
   }

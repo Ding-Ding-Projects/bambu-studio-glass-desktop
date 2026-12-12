@@ -14,6 +14,22 @@ Board and build sets each of the 14 screen boards beside the same screen of the 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/boards.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 12 December 2026: redone on the captures retaken at commit 6c490eb, with the Calibration capture taken from the app's Calibration tab; the 14 boards drawn and measured by site/board-shots.cjs, the pages and the slider tried in Electron's Chromium at 1440 and 390 pixels. The numbers are rough: the boards are drawn without their web fonts and hold invented sample data.

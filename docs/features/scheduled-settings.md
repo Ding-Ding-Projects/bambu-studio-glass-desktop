@@ -18,9 +18,17 @@ Rules switch theme, accent colour, motion, glass, text size or language between 
 
 The desktop app runs rules on a schedule too, with a week chart, and Preferences says which rule set the look that is in force now.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 Rules from a web service or Home Assistant need the app; the website has only rules you add here.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

@@ -14,6 +14,10 @@ Every filled button on this website, such as Download and the main action on eac
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Built in the app. Every important button carries data-g="cta" and its moving shine.
+
 ## Settings
 
 The shine follows the motion setting on the Settings page.

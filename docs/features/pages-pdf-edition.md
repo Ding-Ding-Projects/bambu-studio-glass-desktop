@@ -14,6 +14,10 @@ The Docs page has a phone-size PDF of every article and every feature article: 3
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html#pdf)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
 ## Settings
 
 Nothing to set: Download the PDF on the Docs page.

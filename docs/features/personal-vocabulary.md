@@ -18,6 +18,18 @@ Choose a words file in Settings. It is checked in full first (256 KiB, 8 levels 
 
 The desktop app loads a words file too, lists the words in it, and uses them on Prepare, such as Tray in place of Plate and Cook in place of Slice.
 
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tests refuse every bad shape: wrong version, a word listed twice, too long, too deep, too large, broken JSON.

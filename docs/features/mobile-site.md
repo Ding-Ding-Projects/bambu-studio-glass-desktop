@@ -14,6 +14,22 @@ Every page reflows for a phone, with a bottom bar and a More sheet.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: A feature of the website, not of the app.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Captured at 390 and 320 pixels wide. The capture script reports any sideways scroll, and its last run reported none.

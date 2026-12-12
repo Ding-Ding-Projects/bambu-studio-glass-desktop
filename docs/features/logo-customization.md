@@ -14,6 +14,14 @@ Settings offers five logos, or your own picture, which is cut to a small square 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 A saved picture that is not a PNG, JPEG or WebP, or is too big, is dropped and the first logo comes back.

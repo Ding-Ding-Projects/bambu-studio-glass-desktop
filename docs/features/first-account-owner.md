@@ -12,6 +12,26 @@ On a fresh install that has accounts, the first person to register becomes the o
 
 The website has no accounts.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Nothing to build in the app. The desktop app has no accounts of its own; the door monitor web app is checked in its own folder.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [First-run setup](onboarding-wizard.md): A first-run guide that really sets things up, step by step, and can be skipped or picked up again.

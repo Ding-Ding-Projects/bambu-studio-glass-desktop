@@ -14,6 +14,14 @@ Lock in the menu of any part opens a two-step wizard. Step 1 picks one of six mi
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 These locks keep a part out of sight, but they are not security: clearing the site data of this browser removes them.

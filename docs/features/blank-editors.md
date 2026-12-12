@@ -14,6 +14,10 @@ On the Workspace page, the G-code editors read the real printer presets of the A
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/workspace.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Pick the printer preset and the editor. Edits stay in this browser until Reset to defaults or Clear editor.

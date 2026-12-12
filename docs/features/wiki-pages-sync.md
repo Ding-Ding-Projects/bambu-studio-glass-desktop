@@ -14,9 +14,21 @@ The website and the wiki are both made from the repository's files on every push
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html#wiki)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. The website is rebuilt from the repository on every push, and the wiki pages in docs/wiki are made from the same files by site/wiki.mjs; GitHub's own Wiki tab is turned off for this repository.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 GitHub's own Wiki tab is turned off for this repository, so the pages are not on github.com's wiki; they live in docs/wiki and on this website, and copying them into a GitHub wiki publishes them as they are. A doc that changes without running node site/wiki.mjs stops the website build until it is run.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

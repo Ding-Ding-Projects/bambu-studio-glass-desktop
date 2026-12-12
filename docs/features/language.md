@@ -14,9 +14,21 @@ Settings has English, Cantonese and both. Both keeps the English first with the 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#language)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in app/ui/i18n/yue-HK.json, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 About 250 menu names, buttons, titles and messages have Cantonese wording; longer paragraphs and articles stay in English until they are translated.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

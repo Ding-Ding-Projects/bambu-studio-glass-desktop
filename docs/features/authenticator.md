@@ -14,6 +14,10 @@ The Tools page makes time-based one-time codes from a setup address or a base32 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#authenticator)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Type a secret or paste an otpauth:// address, or press Read a QR picture or Use the camera to read the code a service shows. Then press Add and check one code, and type the code your phone or the service shows. To keep the accounts, press Keep them and choose a passphrase.

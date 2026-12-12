@@ -12,6 +12,26 @@ A rule about where the notes of a project are kept.
 
 This belongs to the shared rule book, not to this project. It is listed so that the list is complete.
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Nothing to build in the app. A rule for where a project keeps notes, not a feature of this app.
+
+## Settings
+
+Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+
+## When it goes wrong
+
+Nothing of it runs on this website, so nothing of it can go wrong here.
+
+## Privacy
+
+Nothing of it runs on this website, so it keeps and sends nothing here.
+
+## How it was checked
+
+Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+
 ## Related
 
 - [Single-file editions](single-file-editions.md): The shared rules also come as single files.

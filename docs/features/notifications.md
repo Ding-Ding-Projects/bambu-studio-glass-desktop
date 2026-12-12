@@ -14,6 +14,22 @@ Every message slides into a stack in the corner: done and info messages go away 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/activity.html)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
+## When it goes wrong
+
+Nothing is recorded as going wrong with it on this website.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+
 ## How it was checked
 
 Tests build the bell on every page and keep, mark read, clear and put back notices in a browser stand-in; captures show the centre, a selection and clearing behind the keys.

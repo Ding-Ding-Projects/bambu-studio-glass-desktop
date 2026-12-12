@@ -14,9 +14,21 @@ A narrator, off until turned on, reads messages in English, Cantonese or both, o
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#narrator)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, Sound and voice: on or off, speed, pitch and a test line; reads every notice, one at a time, problems first (app/ui/voice.js). No voice picker, no Cantonese voice and no queue list yet.
+
+## Settings
+
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+
 ## When it goes wrong
 
 With no speech on the device it says so and stays quiet.
+
+## Privacy
+
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 

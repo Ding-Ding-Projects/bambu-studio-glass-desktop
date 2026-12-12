@@ -14,6 +14,10 @@ Settings has A name of your own: type a name and every page, the side menu and t
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#name)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, General, Display name: the title bar, the taskbar title and the Preferences preview follow it; crash reports and the door monitor keep the shipped name. No rename history yet, and the app sends no system notifications to rename.
+
 ## Settings
 
 Open Settings, find A name of your own, type a name of up to 40 characters and press Use this name.

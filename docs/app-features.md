@@ -134,7 +134,7 @@ Counts: Built 31, Part 36, Not yet 54, Website 9, Not for this app 8, 138 in all
 | This website (`landing-site`) | Website |  |
 | Works on a phone (`mobile-site`) | Website |  |
 | Download button for a checked installer (`installer-download-button`) | Website |  |
-| An article for every feature (`feature-articles`) | Website | Each feature has an article in `docs/features`, made from the website list. |
+| An article for every feature (`feature-articles`) | Website | Each feature has an article in `docs/features`, made from the website list and this file, with all five parts. |
 | Fonts that ship with the website (`vendored-fonts`) | Built | The fonts are in `app/ui/fonts`; nothing loads from a font service. |
 | A real picture when a link is shared (`shared-link-embed`) | Website |  |
 | Website linked from the repository (`homepage-link`) | Website |  |
@@ -193,7 +193,7 @@ Counts: Built 31, Part 36, Not yet 54, Website 9, Not for this app 8, 138 in all
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |
 | One Markdown file per feature (`feature-docs`) | Built | `docs/features`, one article per feature. |
 | Request collections (`postman-collections`) | Not yet |  |
-| Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push; there is no wiki. |
+| Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push, and the wiki pages in `docs/wiki` are made from the same files by `site/wiki.mjs`; GitHub's own Wiki tab is turned off for this repository. |
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
 | Discussions as a running record (`discussion-records`) | Not yet |  |

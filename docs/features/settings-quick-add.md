@@ -14,6 +14,10 @@ A message that names a setting carries that setting's own control and a Save but
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#surprises)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Not built in the app yet.
+
 ## Settings
 
 Turn the clean-up reminder off from its notice, or pick Light theme or Dark theme from the right-click menu. Change the control in the notice and press Save.

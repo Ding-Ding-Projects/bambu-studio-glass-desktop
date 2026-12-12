@@ -14,6 +14,10 @@ Settings has Action sounds: a short sound when something is saved, when somethin
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#sounds)
 
+## In the desktop app
+
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, Sound and voice: on or off, volume, quiet hours and a cue check; six cues played by the app, each with a visible signal (app/ui/lib/voice.js). The cues are made in the app, not recordings, and there is no cue map screen yet.
+
 ## Settings
 
 Open Settings and find Action sounds. Turn the switch off to silence every sound, or set the volume.
