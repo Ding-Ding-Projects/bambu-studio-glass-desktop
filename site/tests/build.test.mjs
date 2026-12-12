@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { build, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
-import { parseSums, verifyRelease } from '../release.mjs';
+import { newest, parseSums, verifyRelease } from '../release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
@@ -28,6 +28,17 @@ test('a release passes only when every check passes', () => {
   assert.equal(ok.setup.url, `https://github.com/${REPO}/releases/download/v2/BambuStudio-Glass-Setup-0.1.0.exe`);
   assert.equal(ok.setup.sha256, HASH);
   assert.equal(ok.checks.length, 5);
+});
+
+test('a release that is not the app, such as an engine package, never hides the app download', () => {
+  const engine = { tag_name: 'bsg-slicer-0a1b2c3d-r7', name: 'Engine package', draft: false, prerelease: true, published_at: '2026-01-03T00:00:00Z',
+    html_url: `https://github.com/${REPO}/releases/tag/bsg-slicer-0a1b2c3d-r7`, assets: [asset('bsg-slicer-0a1b2c3d-r7', 'bsg-slicer-windows-x64.zip')] };
+  const ok = verifyRelease([engine, release('v0.1.0-ci.15', '2026-01-02T00:00:00Z'), release('v0.1.0-local.abc1234', '2026-01-01T00:00:00Z')], () => sums);
+  assert.equal(ok.state, 'checked');
+  assert.equal(ok.tag, 'v0.1.0-ci.15', 'the newer engine package is passed over');
+  assert.equal(newest([engine, release('v0.1.0-local.abc1234', '2026-01-01T00:00:00Z')]).tag_name, 'v0.1.0-local.abc1234');
+  assert.equal(newest([engine]), null);
+  assert.equal(verifyRelease([engine], () => sums).state, 'none', 'an engine package alone is not an app release');
 });
 
 test('no release, an unreadable list and each broken release give no download', () => {

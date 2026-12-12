@@ -26,7 +26,7 @@ Rules the build holds itself to:
 
 - No package is installed. The build is plain Node.js.
 - Nothing loads from another site: no hosted fonts, scripts, styles or statistics. The build fails if a page tries to. Inter and Manrope ship in `site/fonts` with their licences.
-- The download button appears only when the newest release passes every check in `release.mjs`: it is published, the installer is fully uploaded, `SHA256SUMS.txt` lists it, the link points at that exact release, and GitHub's own hash of the file matches. Otherwise the page says "no release" or "check failed" and gives the reason.
+- The download button appears only when the newest release passes every check in `release.mjs`: it is published, the installer is fully uploaded, `SHA256SUMS.txt` lists it, the link points at that exact release, and GitHub's own hash of the file matches. Otherwise the page says "no release" or "check failed" and gives the reason. Only app releases count (tags that start with `v` and a digit, such as `v0.1.0-ci.15`), so another release in the repository, such as an engine package, never hides the button.
 - Every page shows the app version, when the page was built (UTC, with seconds) and the commit.
 - Every picture in `docs/screenshots` is shown. One that `site/src/screens.json` does not list still appears, after the listed ones, with a title made from its file name, so a new capture never breaks the build. Add it to `screens.json` to give it a proper title and alt text. A listed picture that is gone is skipped.
 - Every search field has a pattern builder for regular expressions, and every drop-down list is the house list with its own filter field.

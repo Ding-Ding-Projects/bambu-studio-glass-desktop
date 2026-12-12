@@ -17,10 +17,15 @@ export function parseSums(text) {
   return out;
 }
 
-/** Newest published release that is not a draft. */
+// App releases are tagged v<version>-..., for example v0.1.0-ci.15 from GitHub Actions or
+// v0.1.0-local.<commit> from build-installer.bat. Other releases in the same repository,
+// such as an engine package, never count as the app's newest release.
+const APP_TAG = /^v[0-9]/;
+
+/** Newest published release of the app that is not a draft. */
 export function newest(releases) {
   return [...(Array.isArray(releases) ? releases : [])]
-    .filter((r) => r && !r.draft && r.published_at)
+    .filter((r) => r && !r.draft && r.published_at && APP_TAG.test(String(r.tag_name || '')))
     .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0] || null;
 }
 
@@ -32,7 +37,7 @@ export function newest(releases) {
 export function verifyRelease(releases, sumsFor, repo = REPO) {
   if (!Array.isArray(releases)) return { state: 'failed', reason: 'The list of releases could not be read from GitHub when this page was built.' };
   const rel = newest(releases);
-  if (!rel) return { state: 'none', reason: 'No release has been published yet.' };
+  if (!rel) return { state: 'none', reason: 'No release of the app has been published yet.' };
   const fail = (reason) => ({ state: 'failed', reason, tag: rel.tag_name, name: rel.name, htmlUrl: rel.html_url });
   const assets = Array.isArray(rel.assets) ? rel.assets : [];
   const setup = assets.find((a) => SETUP.test(a.name));
