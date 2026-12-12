@@ -46,6 +46,7 @@
     chip.classList.toggle('is-remote', d.kind !== 'local');
     const label = $('btn-slice-label');
     if (label && !document.body.classList.contains('g-busy')) label.textContent = D.sliceLabel(d);
+    ui.sliceQueue?.updateButton();
   }
 
   // ---------- The picker ----------
@@ -291,7 +292,8 @@
     const run = api.signIn('github-actions');
     const outcome = await Promise.race([dlg.then((v) => ({ closed: v })), run.then((r) => ({ result: r }))]);
     if (outcome.closed !== undefined) {
-      await api.cancel();
+      if (ui.sliceQueue) ui.sliceQueue.cancelActive();
+      else await api.cancel();
       status.className = 'g-dest-status is-bad';
       status.textContent = 'The sign-in was stopped.';
       return;

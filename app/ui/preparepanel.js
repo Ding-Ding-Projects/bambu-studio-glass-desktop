@@ -338,6 +338,7 @@
     if (key === P.STARTUP.key) {
       if (!isFull() || state.slicing || !state.startupModes.includes(value)) { renderStartup(); return; }
       if (currentStartup() === value) return;
+      ui.sessions?.changed();
       state.values.startupMode = value;
       invalidateStartup();
       renderProcess();
@@ -574,7 +575,7 @@
     $('slice-actions').hidden = false;
     $('btn-prep-print').disabled = false;
     $('btn-res-print').disabled = false;
-    $('btn-res-preview').focus();
+    if (!info.background) $('btn-res-preview').focus();
     renderPlateLine();
   }
   function sliceFailed() {
@@ -617,6 +618,8 @@
       return { data, note: $('printer-note').textContent };
     },
     restoreProject(saved) {
+      state.slicing = false;
+      state.remote = null;
       Object.assign(state, structuredClone(saved.data));
       $('printer-note').textContent = saved.note;
       $('opt-plate').value = state.plate;
@@ -667,6 +670,7 @@
       renderPlateLine();
     },
     sliceStart, sliceDone, sliceFailed,
+    clearResult() { state.lastResult = null; $('btn-prep-print').disabled = true; $('btn-res-print').disabled = true; renderPlateLine(); },
     // The Ink slots set up now, for colour painting: [{ slot, name, short, colour }].
     inks: () => P.slots(state.slots, state.colours),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.

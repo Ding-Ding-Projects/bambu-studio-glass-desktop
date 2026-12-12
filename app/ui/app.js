@@ -10,7 +10,7 @@
   const toast = ui.toast;
   // gcodeFrom: which engine made the G-code on show ('full', 'walls-only'), or 'file' for a file that was opened.
   // The objects on the plate, with their places, turns and scales, are kept by plate.js.
-  const state = { gcodePath: null, gcodeFrom: null, busy: false };
+  const state = { gcodePath: null, gcodeFrom: null, provenance: null, busy: false };
   const hasModel = () => !!(ui.plate && ui.plate.count());
   // Anything on any plate: a new model then joins the plate shown now instead of starting over.
   const anyModel = () => !!(ui.plate && (ui.plate.total ? ui.plate.total() : ui.plate.count()));
@@ -73,8 +73,9 @@
   function setBusy(on, label) {
     state.busy = on;
     document.body.classList.toggle('g-busy', on);
-    $('btn-slice').disabled = on || !hasModel();
-    $('btn-slice-label').textContent = on && label ? label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
+    $('btn-slice').disabled = !on && !hasModel();
+    $('btn-slice-label').textContent = on ? 'Queue after ' + label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
+    if (!on) ui.sliceQueue?.updateButton();
   }
 
   const baseName = (p) => String(p).split(/[\\/]/).pop();
@@ -104,6 +105,7 @@
     ui.problems.resolve('file-unreadable', 'gcode');
     state.gcodePath = p;
     state.gcodeFrom = from;
+    state.provenance = null;
     preview.bed = Number($('opt-bed').value);
     ui.previewPage.show(res, { name: baseName(p) });
     if (res.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
@@ -134,74 +136,72 @@
     const r = await api.exportGcode(state.gcodePath);
     if (r.ok) toast(`Saved ${baseName(r.path)}.`);
   }
-  // override: 'local' slices this one plate on this computer; otherwise the chosen place is used.
-  async function slice(override) {
-    if (!hasModel() || ui.sessions.busy()) return;
-    const where = ui.destinations ? ui.destinations.target(typeof override === 'string' ? override : undefined) : null;
-    const remote = Boolean(where && where.kind !== 'local');
-    setBusy(true, remote ? 'Slicing there' : 'Slicing');
-    ui.preparePanel.sliceStart(where);
-    let data = null;
-    let next = null;
-    try {
-      const opts = options();
-      if (override === 'local') opts.destination = 'local';
-      // Several objects, or one that was moved, turned or scaled, go to the engine as one STL file
-      // of the plate that the main process writes; plate.js says which.
-      const layout = ui.plate.layout();
-      if (layout.baked) opts.plate = layout.items;
-      const res = await api.slice(layout.path, opts);
-      if (!res.ok) {
-        if (res.destination && res.destination.kind && res.destination.kind !== 'local') {
-          // A place somewhere else failed: the slice card says where and at which step, and offers the way on.
-          next = await ui.destinations.showFailure(res);
-          return;
-        }
-        ui.problems.report('slice-failed', { error: res.error });
-        return;
-      }
-      ui.problems.resolve('slice-failed');
-      if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
-      else ui.problems.resolve('open-contours');
-      const mode = res.mode === 'full' || remote ? 'full' : 'walls-only';
-      data = await loadGcode(res.gcode, { switchTo: false, from: mode });
-      if (data) {
-        ui.preparePanel.sliceDone(data, { mode, where: res.fellBackFrom ? null : where, fellBackFrom: res.fellBackFrom || null, seconds: res.elapsedSeconds });
-        Kit.celebrate();
-        // With Show Preview after slicing on, the result card stays a moment, then Preview opens.
-        const owner = ui.sessions.current();
-        if (ui.prefs().previewAfterSlice) setTimeout(() => {
-          if (ui.sessions.current() !== owner || state.busy || state.gcodePath !== res.gcode || $('slice-card').hidden) return;
-          $('slice-card').hidden = true;
-          ui.showWorkspace('preview');
-        }, 1400);
-      }
-    } finally {
-      if (!data) ui.preparePanel.sliceFailed();
-      setBusy(false);
-    }
-    if (next === 'retry') slice(override);
-    else if (next === 'local') slice('local');
-    else if (next === 'places') ui.destinations.openPicker();
-  }
-  // One estimate slice for Compare to preset: on this computer, into a file of its own, read for its
-  // print time and Ink weight only. choice null: your values; otherwise that process preset.
-  // Nothing on Prepare or Preview changes.
-  const estimate = async (choice) => {
-    if (!hasModel()) return { ok: false, error: 'Open a model first.' };
-    if (state.busy) return { ok: false, error: 'Wait for the slice that is running.' };
-    const base = options();
-    const opts = await ui.preparePanel.estimateOptions(base, choice);
-    opts.estimate = choice == null ? 'yours' : 'preset';
+  // A deferred slice must use the layout, settings and destination selected at queue time.
+  function sliceInput(where, estimate) {
+    if (!hasModel()) throw Error('Open a model first.');
     const layout = ui.plate.layout();
-    if (layout.baked) opts.plate = layout.items;
-    const res = await api.slice(layout.path, opts);
-    if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'The slice did not finish.' };
-    const g = await api.readGcode(res.gcode);
-    if (!g || !g.ok) return { ok: false, error: (g && g.error) || 'The sliced file could not be read.' };
-    return { ok: true, seconds: Number(g.estimated_seconds) || 0, grams: Number(g.grams) || 0 };
-  };
-  ui.sliceEstimate = (choice) => ui.sessions.runExclusive(() => estimate(choice));
+    if (layout.invalid?.length) throw Error('Move these objects inside the printable area or choose a larger plate before slicing: ' + layout.invalid.join(', '));
+    const full = ui.preparePanel.mode() === 'full';
+    function request(opts) {
+      if (where?.id && where.kind !== 'local') opts.destination = where.id;
+      else opts.destination = 'local';
+      if (full) {
+        opts.plate = layout.items;
+        opts.plateSettings = layout.plateSettings;
+      } else if (layout.baked) opts.plate = layout.items;
+      if (estimate) opts.estimate = estimate.choice == null ? 'yours' : 'preset';
+      return structuredClone({ path: layout.path, opts, where: where ? { id: where.id, kind: where.kind, label: where.label } : null });
+    }
+    const opts = options();
+    return estimate ? ui.preparePanel.estimateOptions(opts, estimate.choice).then(request) : request(opts);
+  }
+  function invalidate() {
+    if (state.gcodeFrom === 'file') return;
+    const hasOutput = !!state.gcodePath;
+    state.gcodePath = state.gcodeFrom = state.provenance = null;
+    ui.preparePanel.clearResult();
+    ui.preparePanel.sliceFailed();
+    if (hasOutput) ui.previewPage.restoreProject(null);
+  }
+  function applySlice({ source, data, result: res, info }, background) {
+    state.provenance = source;
+    state.gcodePath = source.path;
+    state.gcodeFrom = source.from;
+    preview.bed = Number($('opt-bed').value);
+    ui.previewPage.show(data, { name: baseName(source.path) });
+    ui.problems.resolve('slice-failed');
+    if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
+    else ui.problems.resolve('open-contours');
+    ui.preparePanel.sliceDone(data, { ...info, background });
+    if (data.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
+    if (background || !state.gcodePath) return;
+    Kit.celebrate();
+    const owner = ui.sessions.owner();
+    if (ui.prefs().previewAfterSlice) setTimeout(() => {
+      if (!ui.sessions.valid(owner) || owner.id !== ui.sessions.current() || ui.current() !== 'prepare' || state.busy || state.gcodePath !== source.path || $('slice-card').hidden) return;
+      $('slice-card').hidden = true;
+      ui.showWorkspace('preview');
+    }, 1400);
+  }
+  function sliceFailed(outcome, job) {
+    const res = outcome.result;
+    if (!res?.destination || res.destination.kind === 'local') {
+      ui.problems.report('slice-failed', { error: outcome.error });
+      return;
+    }
+    const queue = ui.sliceQueue.queue;
+    if (job.background || queue.failed !== job) return;
+    ui.destinations.showFailure(res).then((next) => {
+      if (queue.failed !== job || ui.sessions.current() !== job.owner.id || !ui.sessions.valid(job.owner)) return;
+      ui.preparePanel.sliceFailed();
+      if (next === 'retry') queue.retry(job);
+      else if (next === 'local') { queue.cancel(job); slice('local'); }
+      else if (next === 'places') ui.destinations.openPicker();
+    });
+  }
+  const slice = (override) => ui.sliceQueue.slice(override);
+  ui.sliceEstimate = (choice) => ui.sliceQueue.estimate([choice]);
+  ui.compareEstimates = (choice, onStep) => ui.sliceQueue.estimate([null, choice], onStep);
   $('btn-open-model').addEventListener('click', pickModel);
   $('btn-open-gcode').addEventListener('click', pickGcode);
   $('btn-export').addEventListener('click', exportGcode);
@@ -243,6 +243,11 @@
   ui.slicePlateReady = () => { if (!state.busy) setBusy(false); };
   ui.gcodePath = () => state.gcodePath;
   ui.gcodeFrom = () => state.gcodeFrom;
+  const sourceFor = (path) => path && path === state.gcodePath && path === state.provenance?.path ? state.provenance : null;
+  ui.gcodeMode = (path) => sourceFor(path)?.mode ?? null;
+  ui.gcodePrinter = (path) => sourceFor(path)?.printer ?? null;
+  ui.gcodeProtocol = (path) => sourceFor(path)?.protocol ?? null;
+  ui.invalidateSlice = invalidate;
   // The 3D view for the objects list: look from the top.
   ui.prepareView = {
     topView: () => viewer && viewer.topView(),
@@ -298,7 +303,7 @@
       plate: ui.plate.snapshotProject(),
       project: ui.projectPage.snapshotProject(),
       preview: ui.previewPage.snapshotProject(),
-      gcodePath: state.gcodePath, gcodeFrom: state.gcodeFrom,
+      gcodePath: state.gcodePath, gcodeFrom: state.gcodeFrom, provenance: state.provenance,
       settings: {
         fields: Object.fromEntries(modelFields.map((id) => [id, $(id).value])),
         layer: Number($('opt-layer').querySelector('[aria-pressed=true]')?.dataset.v || layerHeight),
@@ -320,11 +325,14 @@
     ui.projectPage.restoreProject(saved?.project);
     state.gcodePath = saved?.gcodePath || null;
     state.gcodeFrom = saved?.gcodeFrom || null;
+    state.provenance = saved?.provenance || null;
     ui.previewPage.restoreProject(saved?.preview);
     $('project-name').textContent = saved?.title || 'No model open';
     setBusy(false);
   }
   ui.sessions = window.BsgProjectTabs({ ui, snapshot, restore, isBusy: () => state.busy });
+  ui.jobs = window.BsgJobCenter(ui);
+  ui.sliceQueue = window.BsgSliceQueue({ ui, api, input: sliceInput, apply: applySlice, failed: sliceFailed, invalidate });
   prepareWs.addEventListener('input', (e) => {
     if (e.target.id.startsWith('opt-') && e.isTrusted) ui.sessions.changed();
   });
