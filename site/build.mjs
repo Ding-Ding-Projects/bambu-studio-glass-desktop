@@ -185,7 +185,9 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = ['webapp', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+  const JS_ICONS = ['webapp', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book',
+    // the setup guide draws each step's icon by name
+    'translate', 'palette', 'calm', 'label', 'okcircle', 'english', 'both', 'focusmode', 'wand', 'arrow', 'back', 'zoom', 'plus', 'device', 'sun', 'moon', 'motion', 'off', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
     'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
     // and the export dialog's format cards name theirs in exports-core.js
@@ -1113,6 +1115,11 @@ ${history.map(relCard).join('\n')}
   </section>
 </div>
 <div class="prefs needs-js" data-prefs>
+  <section class="card rows" id="setup" aria-labelledby="h-setup">
+    <h2 class="ttl2" id="h-setup">${icon('wand', 's')}Setup guide</h2>
+    ${srow('Language, look, comfort and a name', 'A few short steps that set the language, the look, comfort and a name of your own. Every choice applies at once and can be changed here later. It can be paused at any step and picked up again.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn fill shine" data-setup-run>${icon('wand', 's')}<span>Run setup</span></button><button type="button" class="btn text" data-setup-fresh hidden>${icon('reset', 's')}<span>Start from step 1</span></button></div>`)}
+    <p class="cap wstat" role="status" data-setup-state>Not run yet in this browser.</p>
+  </section>
   <section class="card rows" id="language" aria-labelledby="h-language" data-school-hide>
     <h2 class="ttl2" id="h-language">${icon('translate', 's')}Language and voice</h2>
     ${srow('Language', 'Which language this website speaks. Both shows the Cantonese under the English.', pseg('lang', 'Language', [['en', 'English', 'english'], ['yue', 'Cantonese', 'translate'], ['both', 'Both', 'both']]))}

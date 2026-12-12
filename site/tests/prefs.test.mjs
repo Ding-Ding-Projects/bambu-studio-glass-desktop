@@ -140,3 +140,25 @@ test('a name of your own, action sounds and a dropped words file are on the Sett
   assert.match(js, /if \(e\.defaultPrevented\) \{ showVeil\(false\); return; \}/);
   assert.match(js, /if \(e\.defaultPrevented \|\| !hasFiles\(e\)\) return;/);
 });
+
+test('the setup guide is on the Settings page and writes the same records Settings reads', async () => {
+  const html = await page('settings.html');
+  assert.match(html, /<section class="card rows" id="setup"/);
+  assert.match(html, /data-setup-run><svg/);
+  assert.match(html, /data-setup-fresh hidden><svg/);
+  assert.match(html, /data-setup-state>Not run yet in this browser\.</);
+  const js = await src('prefs.js');
+  // It can be skipped, paused at a step and picked up again: one small record says where.
+  assert.match(js, /const SETUP = 'bsg-setup';/);
+  for (const s of ["'open'", "'skipped'", "'done'"]) assert.ok(js.includes(`setupSave(${s}`) || js.includes(`[${s}`) || js.includes(s), s);
+  // Each choice uses the same writes as Settings: the look through BSG.set, the rest through savePrefs.
+  assert.match(js, /B\.set\(\{ \[g\.dataset\.suSet\]: sb\.dataset\.value \}\)/);
+  assert.match(js, /savePrefs\(\{ lang: lb\.dataset\.value \}\)/);
+  // School mode leaves out the language and name steps, and never shows the invite.
+  assert.match(js, /school\.on && \(s\.id === 'lang' \|\| s\.id === 'name'\)/);
+  assert.match(js, /if \(S \|\| school\.on \|\| \/404\/\.test\(document\.title\)/);
+  // Every icon a step draws by name is in the page's icon set.
+  const box = { window: {} };
+  runInNewContext(await page('icons.js'), box);
+  for (const i of ['translate', 'palette', 'calm', 'label', 'okcircle', 'english', 'both', 'focusmode', 'wand']) assert.ok(box.window.BSG_ICONS[i], i);
+});

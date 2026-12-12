@@ -2,7 +2,7 @@
 // a playful level for English and one for Cantonese, emoji beside dialog titles, your own
 // words file, School mode, the spoken narrator, settings on a schedule, five focus modes,
 // the dim sum surprise, the clean-up reminder, a name of your own for the website, short
-// action sounds, and a words file dropped anywhere on the window. No dependencies; nothing is sent anywhere.
+// action sounds, a words file dropped anywhere on the window, and a first-run setup guide. No dependencies; nothing is sent anywhere.
 // Everything is kept in this browser (localStorage and sessionStorage) and works per visitor.
 // Loads after site.js and uses window.BSG.
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -1078,13 +1078,263 @@
   // lists re-count after School mode takes parts away or puts them back
   // (site.js listens for bsg:lists)
 
+  // ---------------------------------------------------------------- the first-run setup guide
+  // A few steps that really set this website up: language, look, comfort and a name. Each
+  // choice applies the moment it is made and writes the same records Settings reads, so
+  // there is nothing to undo when the guide is closed halfway. It can be skipped, paused at
+  // any step and picked up again from that step, from the invite or from Settings.
+  const SETUP = 'bsg-setup';
+  const SETUP_ASKED = 'bsg-setup-asked';
+  const SETUP_STEPS = [
+    { id: 'lang', title: 'Pick a language', ic: 'translate', lead: 'Which language should this website speak? You can change it any time in Settings.' },
+    { id: 'look', title: 'Choose a look', ic: 'palette', lead: 'Light or dark, an accent colour and a text size. The page behind this window changes as you pick.' },
+    { id: 'comfort', title: 'Make it comfortable', ic: 'calm', lead: 'How much moves, how busy the screen is and whether actions make a short sound.' },
+    { id: 'name', title: 'Give it a name', ic: 'label', lead: 'A name of your own for this website, shown in the side menu and the browser tab. Leave it empty to keep the shipped name.' },
+    { id: 'done', title: 'All set', ic: 'okcircle', lead: 'These choices are saved in this browser and are never sent anywhere.' },
+  ];
+  const setupRec = () => {
+    const r = get(SETUP);
+    if (!r || typeof r !== 'object' || !['open', 'skipped', 'done'].includes(r.state)) return null;
+    return { state: r.state, step: Math.round(clamp(r.step, 0, SETUP_STEPS.length - 1, 0)), at: Number(r.at) || 0 };
+  };
+  const setupSave = (state, step = 0) => { put(SETUP, { state, step, at: Date.now() }); syncSetup(); };
+  const setupSteps = () => SETUP_STEPS.filter((s) => !(school.on && (s.id === 'lang' || s.id === 'name')));
+  const lookAll = () => Object.assign({ theme: 'device', accent: 'green', motion: 'device', glass: 'regular', text: 'regular' }, get('bsg-site-settings') || {});
+  const segHTML = (key, label, opts, cur, attr = 'data-su-set') => `<div class="seg su-seg" role="group" aria-label="${esc(label)}" ${attr}="${key}">${opts.map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === cur}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
+  const swHTML = (key, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${Boolean(on)}" aria-label="${esc(label)}" data-su-sw="${key}"><span class="thumb">${icon('check', 's')}</span></button>`;
+  const suRow = (title, text, ctl) => `<div class="su-row"><div><strong>${esc(title)}</strong>${text ? `<p class="cap">${esc(text)}</p>` : ''}</div>${ctl}</div>`;
+  const LANG_L = { en: 'English', yue: 'Cantonese', both: 'English and Cantonese' };
+  const THEME_L = { device: 'follows this device', light: 'light', dark: 'dark' };
+  const MOTION_L = { device: 'follows this device', full: 'full', reduced: 'reduced', off: 'off' };
+  const TEXT_L = { regular: 'regular', large: 'large', larger: 'larger' };
+
+  let setupDlg = null;
+  let setupAt = 0;
+  let setupMax = 0;
+  let setupNameDraft = null;
+  function setupBody(step) {
+    const L = lookAll();
+    if (step.id === 'lang') {
+      return `<div class="su-langs" role="group" aria-label="Language" data-su-lang>${[['en', 'English', 'english', 'Everything in English.'], ['yue', 'Cantonese', 'translate', 'Everything in Cantonese.'], ['both', 'Both', 'both', 'The Cantonese under the English.']].map(([v, l, i, t]) => `<button type="button" class="su-pick" data-value="${v}" aria-pressed="${prefs.lang === v}"><span class="su-pic">${icon(i)}</span><strong>${l}</strong><span class="cap">${t}</span>${icon('okcircle', 's su-tick')}</button>`).join('')}</div>`;
+    }
+    if (step.id === 'look') {
+      return `${suRow('Theme', '', segHTML('theme', 'Theme', [['device', 'Device', 'device'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], L.theme))}
+        ${suRow('Accent colour', '', `<div class="swatches su-swatches" role="group" aria-label="Accent colour" data-su-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l]) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${L.accent === v}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}</div>`)}
+        ${suRow('Text size', '', segHTML('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']], L.text))}
+        <div class="su-sample" aria-hidden="true"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="btn fill shine">${icon('spark', 's')}A main button</span></div>`;
+    }
+    if (step.id === 'comfort') {
+      return `${suRow('Motion', 'Reduced keeps short fades. Off stops every animation.', segHTML('motion', 'Motion', [['device', 'Device', 'device'], ['full', 'Full', 'motion'], ['reduced', 'Reduced', 'calm'], ['off', 'Off', 'off']], L.motion))}
+        ${suRow('Low stimulation', 'Softer colours, no surprises and no sounds.', swHTML('low', 'Low stimulation', prefs.focus.low))}
+        ${suRow('Action sounds', 'A short sound when something is saved or goes wrong.', `<span class="su-swrow">${swHTML('sound', 'Action sounds', prefs.sound.on)}<button type="button" class="btn text" data-su-hear>${icon('play', 's')}<span>Hear one</span></button></span>`)}`;
+    }
+    if (step.id === 'name') {
+      const v = setupNameDraft ?? prefs.name;
+      return `<div class="su-name"><label class="tf">${icon('label', 's')}<span class="vh">Name for this website</span><input type="text" maxlength="40" autocomplete="off" spellcheck="false" data-su-name placeholder="${esc(SHIPPED_NAME)}" value="${esc(v)}"></label></div>
+        <div class="namerecent nameideas"><span class="cap">Ideas:</span>${['Print Room', 'Ink Lab', 'My Printers', 'Layer by Layer'].map((x) => `<button type="button" class="chip btnchip" data-su-idea="${x}">${icon('spark', 's')}${x}</button>`).join('')}</div>`;
+    }
+    const L2 = lookAll();
+    const rows = [
+      ...(school.on ? [] : [['translate', 'Language', LANG_L[prefs.lang]]]),
+      ['palette', 'Look', `${THEME_L[L2.theme] || L2.theme}, ${L2.accent} accent, ${TEXT_L[L2.text] || L2.text} text`],
+      ['calm', 'Motion', MOTION_L[L2.motion] || L2.motion],
+      ['focusmode', 'Low stimulation', prefs.focus.low ? 'on' : 'off'],
+      ['sound', 'Action sounds', prefs.sound.on ? 'on' : 'off'],
+      ...(school.on ? [] : [['label', 'Name', prefs.name || `${SHIPPED_NAME} (the shipped name)`]]),
+    ];
+    return `<div class="su-burst" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="--n:${n}"></i>`).join('')}</div>
+      <ul class="su-sum">${rows.map(([i, k, v], n) => `<li style="--d:${n}">${icon(i, 's')}<span class="cap">${esc(k)}</span><strong data-no-words>${esc(v)}</strong></li>`).join('')}</ul>`;
+  }
+  function setupDraw(dir = 1) {
+    const steps = setupSteps();
+    setupAt = Math.min(Math.max(0, setupAt), steps.length - 1);
+    setupMax = Math.max(setupMax, setupAt);
+    const step = steps[setupAt];
+    const last = setupAt === steps.length - 1;
+    const d = setupDlg;
+    $('[data-su-n]', d).textContent = last ? 'Setup finished' : `Step ${setupAt + 1} of ${steps.length - 1}`;
+    $('[data-su-h]', d).textContent = step.title;
+    $('[data-su-lead]', d).textContent = step.lead;
+    $('[data-su-ic]', d).innerHTML = icon(step.ic);
+    $('[data-su-bar]', d).style.setProperty('--p', String(setupAt / (steps.length - 1)));
+    $('[data-su-dots]', d).innerHTML = steps.map((s, n) => `<li><button type="button" data-su-go="${n}" aria-label="${esc(s.title)}${n === setupAt ? ', this step' : ''}"${n === setupAt ? ' aria-current="step"' : ''}${n > setupMax || last ? ' disabled' : ''} class="${n !== setupAt && n <= setupMax ? 'did' : ''}">${n !== setupAt && n <= setupMax ? icon('check', 's') : icon(s.ic, 's')}</button></li>`).join('');
+    const body = $('[data-su-body]', d);
+    body.innerHTML = setupBody(step);
+    body.dataset.step = step.id;
+    body.classList.remove('su-in-l', 'su-in-r');
+    void body.offsetWidth;
+    body.classList.add(dir < 0 ? 'su-in-l' : 'su-in-r');
+    $('[data-su=back]', d).hidden = setupAt === 0 || last;
+    $('[data-su=skip]', d).hidden = last;
+    $('[data-su=later]', d).hidden = last;
+    $('[data-su=settings]', d).hidden = !last || S;
+    const next = $('[data-su=next]', d);
+    next.innerHTML = last ? `${icon('check', 's')}<span>Close</span>` : setupAt === steps.length - 2 ? `${icon('check', 's')}<span>Finish</span>` : `<span>Next</span>${icon('arrow', 's')}`;
+    d.classList.toggle('is-done', last);
+    if (step.id === 'name') {
+      const inp = $('[data-su-name]', d);
+      guide(inp, (v) => {
+        const n = cleanName(v);
+        if (!v.trim()) return { s: 'note', t: `Empty keeps the shipped name, ${SHIPPED_NAME}.` };
+        if (n !== v.trim()) return { s: 'warn', t: `Some characters are left out: it will read ${n}.` };
+        return { s: 'ok', t: `Pages and the browser tab will read ${n}.` };
+      });
+      inp.addEventListener('input', () => { setupNameDraft = inp.value; });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setupNext(); } });
+    }
+    if (last) { setupSave('done', 0); sound('celebrate'); }
+    else setupSave('open', setupAt);
+    paint(d);
+    emojiIn(d);
+  }
+  function setupNext() {
+    const steps = setupSteps();
+    if (setupAt === steps.length - 1) { setupClose(); return; }
+    if (steps[setupAt].id === 'name' && setupNameDraft !== null) {
+      const n = cleanName(setupNameDraft);
+      if (n !== prefs.name) {
+        const names = [prefs.name, ...prefs.names].map(cleanName).filter((x) => x && x !== n);
+        savePrefs({ name: n, names: [...new Set(names)].slice(0, 5) });
+      }
+      setupNameDraft = null;
+    }
+    setupAt += 1;
+    setupDraw(1);
+  }
+  function setupClose() {
+    if (!setupDlg) return;
+    const d = setupDlg;
+    setupDlg = null;
+    if (d.open) d.close();
+    d.remove();
+  }
+  function setupLater() {
+    const at = setupAt;
+    const total = setupSteps().length - 1;
+    setupSave('open', at);
+    setupClose();
+    toast(`Setup paused at step ${at + 1} of ${total}. Pick it up any time${S ? ' below' : ' from Settings'}.`, { kind: 'info', actions: [{ label: 'Pick it up now', icon: 'wand', run: () => openSetup(at) }] });
+  }
+  function setupSkip() {
+    setupSave('skipped', setupAt);
+    setupClose();
+    toast('Setup skipped. The website keeps its defaults and anything you already picked.', { kind: 'info', actions: [{ label: 'Run it now', icon: 'wand', run: () => openSetup(0) }] });
+  }
+  function openSetup(from) {
+    document.querySelector('.notice.setupask')?.remove();
+    if (setupDlg) setupClose();
+    const rec = setupRec();
+    setupAt = Number.isFinite(from) ? from : rec?.state === 'open' ? rec.step : 0;
+    setupNameDraft = null;
+    setupMax = setupAt;
+    const d = document.createElement('dialog');
+    d.className = 'setup glass';
+    d.setAttribute('aria-labelledby', 'su-h');
+    d.setAttribute('aria-describedby', 'su-lead');
+    d.innerHTML = `<div class="su-top"><span class="su-ic" data-su-ic aria-hidden="true"></span><div class="su-t"><span class="lbl" data-su-n></span><h2 id="su-h" data-su-h></h2></div><button type="button" class="ibtn su-x" data-su="later" aria-label="Finish later" title="Finish later">${icon('x')}</button></div>
+      <div class="su-bar" data-su-bar aria-hidden="true"><i></i></div>
+      <ol class="su-dots" data-su-dots aria-label="Steps"></ol>
+      <p class="su-lead" id="su-lead" data-su-lead></p>
+      <div class="su-body" data-su-body aria-live="polite"></div>
+      <div class="su-foot"><button type="button" class="btn text" data-su="skip">${icon('off', 's')}<span>Skip setup</span></button><span class="su-sp"></span><a class="btn text" data-su="settings" href="${esc(root.dataset.root || '')}settings.html">${icon('gear', 's')}<span>All settings</span></a><button type="button" class="btn tone" data-su="back">${icon('back', 's')}<span>Back</span></button><button type="button" class="btn fill shine" data-su="next"></button></div>`;
+    document.body.append(d);
+    setupDlg = d;
+    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d.classList.contains('is-done')) setupClose(); else setupLater(); });
+    d.addEventListener('click', (e) => {
+      const t = e.target;
+      const act = t.closest('[data-su]');
+      if (act) {
+        const a = act.dataset.su;
+        if (a === 'next') setupNext();
+        else if (a === 'back') { setupAt -= 1; setupDraw(-1); }
+        else if (a === 'later') { if (d.classList.contains('is-done')) setupClose(); else setupLater(); }
+        else if (a === 'skip') setupSkip();
+        return;
+      }
+      const go = t.closest('[data-su-go]');
+      if (go && !go.disabled) { const n = Number(go.dataset.suGo); const dir = n < setupAt ? -1 : 1; setupAt = n; setupDraw(dir); return; }
+      const lb = t.closest('[data-su-lang] [data-value]');
+      if (lb) { savePrefs({ lang: lb.dataset.value }); for (const b of $$('[data-su-lang] [data-value]', d)) b.setAttribute('aria-pressed', String(b === lb)); lb.classList.remove('su-pop'); void lb.offsetWidth; lb.classList.add('su-pop'); return; }
+      const sb = t.closest('[data-su-set] [data-value]');
+      if (sb) {
+        const g = sb.closest('[data-su-set]');
+        B.set({ [g.dataset.suSet]: sb.dataset.value });
+        for (const b of $$('[data-value]', g)) b.setAttribute('aria-pressed', String(b === sb));
+        const s = $('.su-sample', d); if (s) { s.classList.remove('su-flash'); void s.offsetWidth; s.classList.add('su-flash'); }
+        return;
+      }
+      const swb = t.closest('[data-su-sw]');
+      if (swb) {
+        const k = swb.dataset.suSw;
+        if (k === 'low') savePrefs({ focus: Object.assign({}, prefs.focus, { low: !prefs.focus.low }) });
+        if (k === 'sound') { savePrefs({ sound: Object.assign({}, prefs.sound, { on: !prefs.sound.on }) }); sound('saved'); }
+        swb.setAttribute('aria-checked', String(k === 'low' ? prefs.focus.low : prefs.sound.on));
+        return;
+      }
+      if (t.closest('[data-su-hear]')) { sound('saved', true); return; }
+      const idea = t.closest('[data-su-idea]');
+      if (idea) { const inp = $('[data-su-name]', d); inp.value = idea.dataset.suIdea; setupNameDraft = inp.value; inp.dispatchEvent(new Event('input')); inp.focus(); }
+    });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    setupDraw(1);
+    $('[data-su=next]', d).focus();
+    return d;
+  }
+  function setupInvite() {
+    if (S || school.on || /404/.test(document.title) || $('dialog[open]')) return; // Settings has its own Setup guide row
+    const rec = setupRec();
+    const again = rec?.state === 'open';
+    if (rec && !again) return;
+    if (again && get(SETUP_ASKED, sessionStorage)) return;
+    put(SETUP_ASKED, true, sessionStorage);
+    const total = setupSteps().length - 1;
+    const n = notice({
+      cls: 'setupask', emoji: '✨', title: again ? 'Pick up where you left off?' : 'Set up this website in a few steps',
+      body: `<p>${again ? `Setup is paused at step ${rec.step + 1} of ${total}.` : `${total} short steps: language, look, comfort and a name. Every choice applies at once.`}</p><div class="su-mini" aria-hidden="true">${setupSteps().slice(0, -1).map((s, i) => `<i class="${again && i < rec.step ? 'did' : ''}">${icon(s.ic, 's')}</i>`).join('')}</div>`,
+      buttons: `<button type="button" class="btn fill shine" data-sa="go">${icon('wand', 's')}<span>${again ? `Pick up at step ${rec.step + 1}` : 'Start'}</span></button><button type="button" class="btn text" data-sa="no">${icon('x', 's')}<span>Not now</span></button>`,
+    });
+    n.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sa]');
+      if (!b) return;
+      if (b.dataset.sa === 'go') { dismiss(n); openSetup(again ? rec.step : 0); }
+      else { if (!again) setupSave('skipped', 0); dismiss(n); toast('Setup can be run any time from Settings.', { kind: 'info', sound: false }); }
+    });
+  }
+  function syncSetup() {
+    if (!S) return;
+    const st = cap('[data-setup-state]');
+    const run = cap('[data-setup-run]');
+    if (!st || !run) return;
+    const rec = setupRec();
+    const total = setupSteps().length - 1;
+    const when = rec?.at ? new Date(rec.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    st.textContent = !rec ? 'Not run yet in this browser.'
+      : rec.state === 'done' ? `Finished${when ? ` on ${when}` : ''}. Running it again starts from step 1 and shows your current choices.`
+      : rec.state === 'open' ? `Paused at step ${rec.step + 1} of ${total}.`
+      : 'Skipped. Nothing was changed by skipping it.';
+    st.dataset.s = rec?.state || '';
+    const label = rec?.state === 'open' ? `Pick up at step ${rec.step + 1}` : rec?.state === 'done' ? 'Run it again' : 'Run setup';
+    const sp = $('span', run);
+    if (sp && sp.textContent !== label) sp.textContent = label;
+    const fresh = cap('[data-setup-fresh]');
+    if (fresh) fresh.hidden = rec?.state !== 'open';
+    paint(st);
+  }
+  if (S) {
+    cap('[data-setup-run]')?.addEventListener('click', () => { const r = setupRec(); openSetup(r?.state === 'open' ? r.step : 0); });
+    cap('[data-setup-fresh]')?.addEventListener('click', () => openSetup(0));
+  }
+  addEventListener('storage', (e) => { if (e.key === SETUP) syncSetup(); });
+  syncSetup();
+  setTimeout(setupInvite, 1200);
+
   // ---------------------------------------------------------------- start
   refresh();
   mo.observe(document.body, { childList: true, subtree: true });
   messCheck();
   dimSumDraw();
   window.BSG_PREFS = Object.freeze({
-    say, sayBoth, word, checkWords, ruleOn, narrate, sound, setName, useWordsFile, fixRow, guide, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
-    state: () => ({ name: prefs.name, sound: Object.assign({}, prefs.sound), lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
+    say, sayBoth, word, checkWords, ruleOn, narrate, sound, setName, useWordsFile, fixRow, guide, setup: (step) => openSetup(Number.isFinite(step) ? step : undefined), showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
+    state: () => ({ setup: setupRec(), name: prefs.name, sound: Object.assign({}, prefs.sound), lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
   });
 })();

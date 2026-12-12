@@ -107,7 +107,9 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Settings: a name of your own, with earlier names, and Action sounds with a volume and a button for each sound, in the dark theme](docs/screenshots/website/settings-name-sounds-dark.png) | ![A words file held over the Home page: the glass panel that takes it](docs/screenshots/website/words-drop-light.png) |
 | ![A name of your own on a phone in the light theme](docs/screenshots/website/phone-settings-name-light.png) | ![A notice that names a setting, with its switch and Save right in it](docs/screenshots/website/quick-fix-toast-light.png) |
 | ![A schedule rule that checks itself while typing: how long it runs, and dates the wrong way round](docs/screenshots/website/settings-guided-rule-dark.png) | ![School mode's PIN and its repeat checked while typing, on a phone](docs/screenshots/website/phone-guided-pin-light.png) |
-| ![The web app's data folder field with the drop spot beside it](docs/screenshots/website/tools-webapp-path-light.png) | |
+| ![The web app's data folder field with the drop spot beside it](docs/screenshots/website/tools-webapp-path-light.png) | ![The setup guide offered on a first visit, in the dark theme](docs/screenshots/website/setup-invite-dark.png) |
+| ![Setup step 2, Choose a look: theme, accent colour and text size, with a sample panel](docs/screenshots/website/setup-look-light.png) | ![Setup finished: every choice listed, with All settings and Close](docs/screenshots/website/setup-done-dark.png) |
+| ![Setup step 1, Pick a language, on a phone](docs/screenshots/website/phone-setup-language-light.png) | ![The Setup guide on Settings, paused at step 3 with Pick up at step 3](docs/screenshots/website/settings-setup-guide-light.png) |
 
 </details>
 

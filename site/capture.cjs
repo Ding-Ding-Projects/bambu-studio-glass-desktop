@@ -168,6 +168,11 @@ const SHOTS = [
   ['settings-guided-rule-dark', 'settings.html#schedule', DESK, 'dark', [jump('#schedule'), "(() => { const s = (q, v) => { const i = document.querySelector(q); i.value = v; i.dispatchEvent(new Event('input')); }; s('[data-rule-from]', '21:30'); s('[data-rule-to]', '06:45'); s('[data-rule-start]', '2027-03-10'); s('[data-rule-end]', '2027-03-01'); })(); 0"]],
   ['phone-guided-pin-light', 'settings.html#school', PHONE, 'light', [click('[data-school-switch]'), "(() => { const s = (q, v) => { const i = document.querySelector(q); i.value = v; i.dispatchEvent(new Event('input')); }; s('[data-sf-secret]', '4817'); s('[data-sf-secret2]', '4812'); document.querySelector('[data-school-form]').scrollIntoView({ block: 'center' }); })(); 0"]],
   ['phone-settings-name-light', 'settings.html#name', PHONE, 'light', [jump('#name')], { 'bsg-site-prefs': { name: 'Print Room', names: ['Coco Lab'] } }],
+  ['setup-invite-dark', 'index.html', DESK, 'dark', [], { 'bsg-setup': null }],
+  ['setup-look-light', 'index.html', DESK, 'light', ["window.BSG_PREFS.setup(1); 0", click('dialog.setup [data-su-set=accent] [data-value=violet]')]],
+  ['setup-done-dark', 'index.html', DESK, 'dark', ["window.BSG_PREFS.setup(3); 0", "(() => { const i = document.querySelector('dialog.setup [data-su-name]'); i.value = 'Print Room'; i.dispatchEvent(new Event('input')); })()", click('dialog.setup [data-su=next]')]],
+  ['phone-setup-language-light', 'index.html', PHONE, 'light', ["window.BSG_PREFS.setup(0); 0"]],
+  ['settings-setup-guide-light', 'settings.html#setup', DESK, 'light', [jump('#setup')], { 'bsg-setup': { state: 'open', step: 2, at: 1797066721219 } }],
   ['home-dim-sum-dark', 'index.html', DESK, 'dark', ["document.querySelector('[data-dimsum-now]') ? document.querySelector('[data-dimsum-now]').click() : window.BSG_PREFS.showDimSum()"]],
   ['features-school-mode-light', 'features.html', DESK, 'light', [], { 'bsg-school': { on: true, name: 'Class time' } }],
   ['feature-dim-sum-school-mode-dark', 'features/dim-sum.html', DESK, 'dark', [], { 'bsg-school': { on: true, name: '' } }],
@@ -229,8 +234,8 @@ app.whenReady().then(async () => {
     win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) errors.push(String(message).slice(0, 200)); });
     await win.loadURL(origin + BASE + 'build.json');
     await win.webContents.executeJavaScript(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bsg-site-settings', ${JSON.stringify(JSON.stringify({ theme, motion: 'full' }))})`);
-    // No surprise or reminder pops up by chance in a capture; the captures that show one ask for it.
-    await win.webContents.executeJavaScript(`sessionStorage.setItem('bsg-dimsum-drawn', 'true'); localStorage.setItem('bsg-mess', JSON.stringify({ last: Date.now() }));`);
+    // No surprise, reminder or setup invite pops up by chance in a capture; the captures that show one ask for it.
+    await win.webContents.executeJavaScript(`sessionStorage.setItem('bsg-dimsum-drawn', 'true'); localStorage.setItem('bsg-mess', JSON.stringify({ last: Date.now() })); localStorage.setItem('bsg-setup', JSON.stringify({ state: 'done', step: 0, at: Date.now() }));`);
     for (const [k, v] of Object.entries(stored)) await win.webContents.executeJavaScript(`localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))})`);
     await win.loadURL(origin + BASE + page).catch(() => {});
     await wait(2600); // entrance animations finish
