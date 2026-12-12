@@ -70,6 +70,22 @@ contextBridge.exposeInMainWorld('bsg', {
     textSave: (text, name) => ipcRenderer.invoke('tools:b64-save', { text: String(text) }, name),
     onB64Progress: (fn) => ipcRenderer.on('tools:b64-progress', (_e, p) => fn(p)),
   },
+  // The file converter: what a file is, the converters for it and the queue.
+  convert: {
+    catalog: () => ipcRenderer.invoke('convert:catalog'),
+    pick: () => ipcRenderer.invoke('convert:pick'),
+    dropped: (file) => ipcRenderer.invoke('convert:detect', webUtils.getPathForFile(file)),
+    plan: (p, cid, tid, dir) => ipcRenderer.invoke('convert:plan', p, cid, tid, dir),
+    folder: () => ipcRenderer.invoke('convert:folder'),
+    add: (p, cid, tid, dir) => ipcRenderer.invoke('convert:add', p, cid, tid, dir),
+    cancel: (id) => ipcRenderer.invoke('convert:cancel', id),
+    pause: (on) => ipcRenderer.invoke('convert:pause', on),
+    clear: () => ipcRenderer.invoke('convert:clear'),
+    list: () => ipcRenderer.invoke('convert:list'),
+    storage: (dir) => ipcRenderer.invoke('convert:storage', dir),
+    show: (id) => ipcRenderer.invoke('convert:show', id),
+    onQueue: (fn) => ipcRenderer.on('convert:queue', (_e, s) => fn(s)),
+  },
   help: {
     list: () => ipcRenderer.invoke('help:list'),
     get: (id) => ipcRenderer.invoke('help:get', id),

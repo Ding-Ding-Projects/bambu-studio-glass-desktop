@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
-const { app, BrowserWindow, clipboard, dialog, ipcMain, net, safeStorage, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, net, safeStorage, session, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -13,6 +13,7 @@ const { registerUserPresetIpc } = require('./userpresets.cjs');
 const { registerCalibrationIpc } = require('./calibration.cjs');
 const { registerHelpIpc } = require('./help.cjs');
 const { registerToolsIpc } = require('./tools.cjs');
+const { registerConvertIpc } = require('./convert.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
@@ -166,6 +167,7 @@ function registerIpc() {
   registerCalibrationIpc({ ipcMain, app });
   registerHelpIpc({ ipcMain, app, net, pkg: require('./package.json') });
   registerToolsIpc({ ipcMain, dialog, shell, getWin: () => win });
+  registerConvertIpc({ ipcMain, dialog, shell, getWin: () => win, BrowserWindow, nativeImage, session, workDir });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
