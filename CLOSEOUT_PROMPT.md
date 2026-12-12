@@ -76,12 +76,23 @@ Done in this round:
   such a zip once build.manifest.json pins one under "slicer" (none pinned yet).
   Not built: preset pickers in the window; Prepare, Home and Device still say walls only.
 
+- Door monitor (door-monitor/): the source project's printer door monitor as a web app in
+  Docker, page on the glass kit. Dockerfile and compose.yaml build and start it (checked on
+  Linux with a stand-in base image); host.bat and scripts/host.ps1 host it from Windows or over
+  SSH (not run). door-monitor/assistant is the deployment assistant window (this computer or
+  SSH, Docker check, build or pull, start, health, hand over the printer, open signed in,
+  password, logs, update, stop, remove); run on Linux against a local Docker engine and a
+  stand-in printer only. Captures in docs/screenshots/door-monitor(/assistant). Not built:
+  Door chime card and Door monitor section on the Device page, Queue button in Send print.
+
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
-on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
+on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer, the door monitor's
+host script, assistant on Windows, SSH deployment and portable .exe.
 
 Next: check the first release run and download it; run build.bat --run on fresh Windows;
 try a real printer and a real Bambu Lab account; get slicer.yml green and pin its zip in
 build.manifest.json (see HANDOFF.md, Next 5); then continue ROADMAP.md.
-Local checks: ctest in build/, npm test in app/ and tools/build-assistant/,
+Local checks: ctest in build/, npm test in app/, tools/build-assistant/,
+door-monitor/server/ and door-monitor/assistant/,
 node --test site/tests/*.test.mjs.
 ```

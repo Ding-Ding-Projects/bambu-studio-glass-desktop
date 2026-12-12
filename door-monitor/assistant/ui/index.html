@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>Door monitor deployment assistant</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="bsg-anim" data-theme="dark">
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
+
+  <header class="g-glass da-titlebar" data-g="bar">
+    <span class="g-logo" aria-hidden="true"></span>
+    <strong class="da-appname">Bambu Studio Glass</strong>
+    <span class="g-chip">Door monitor deployment assistant</span>
+    <span class="g-spacer"></span>
+    <button class="g-ibtn" id="theme" type="button" aria-label="Theme: same as the system" title="Theme: same as the system"><span data-icon="auto"></span></button>
+    <button class="da-win" id="win-min" type="button" aria-label="Minimize" title="Minimize"><span data-icon="min" data-size="16"></span></button>
+    <button class="da-win da-win-close" id="win-close" type="button" aria-label="Close" title="Close"><span data-icon="x" data-size="16"></span></button>
+  </header>
+
+  <main class="da-main">
+    <aside class="g-glass da-side" data-g="panel-l">
+      <div class="da-cards" id="cards">
+        <section class="da-hero">
+          <h1>Put the door monitor on your network</h1>
+          <p>It runs in Docker, on this computer or on another one you reach over SSH. Nothing leaves your network.</p>
+        </section>
+
+        <section class="g-card" data-g="card">
+          <div class="g-card-head">
+            <span class="da-ic" data-icon="globe" data-size="18"></span>
+            <h2>Where it runs</h2>
+            <span class="g-spacer"></span>
+            <span class="g-chip" id="check-chip" hidden></span>
+          </div>
+          <div class="g-seg" role="group" aria-label="Where it runs">
+            <button type="button" id="target-local" aria-pressed="true"><span data-icon="home" data-size="16"></span>This computer</button>
+            <button type="button" id="target-ssh" aria-pressed="false"><span data-icon="plug" data-size="16"></span>Over SSH</button>
+          </div>
+          <div class="da-field" id="ssh-row" hidden>
+            <label class="g-lbl" for="ssh">SSH target</label>
+            <input class="g-field" id="ssh" placeholder="user@host" spellcheck="false" autocomplete="off">
+            <p class="g-cap da-note">Uses your own SSH keys. The assistant never asks for an SSH password.</p>
+          </div>
+          <button class="g-btn is-tonal is-small da-start" id="check" type="button"><span data-icon="shield" data-size="18"></span>Check Docker</button>
+          <ul class="da-checks" id="check-out" aria-live="polite"></ul>
+        </section>
+
+        <section class="g-card" data-g="card">
+          <div class="g-card-head">
+            <span class="da-ic" data-icon="gear" data-size="18"></span>
+            <h2>Options</h2>
+          </div>
+          <div class="da-field">
+            <label class="g-lbl" for="port">Port</label>
+            <input class="g-field" id="port" type="number" min="1024" max="65535" value="8790" inputmode="numeric">
+            <p class="g-cap da-note" id="port-note">The page will be at http://&lt;host&gt;:&lt;port&gt;/. 8790 is the default.</p>
+          </div>
+          <div class="da-field">
+            <label class="g-lbl" for="source">Where the image comes from</label>
+            <select id="source" aria-label="Where the image comes from">
+              <option value="build">Build it from the carried source</option>
+              <option value="pull">Pull a published image</option>
+              <option value="present">Use an image already there</option>
+            </select>
+          </div>
+          <div class="da-pair" id="image-row" hidden>
+            <div class="da-field da-grow">
+              <label class="g-lbl" for="image">Image</label>
+              <input class="g-field" id="image" placeholder="ghcr.io/owner/door-monitor" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="da-field da-tag">
+              <label class="g-lbl" for="tag">Version</label>
+              <input class="g-field" id="tag" placeholder="latest" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+          <p class="g-cap da-note" id="source-note"></p>
+        </section>
+
+        <section class="g-card" data-g="card">
+          <div class="g-card-head">
+            <span class="da-ic" data-icon="printer" data-size="18"></span>
+            <h2>After it starts</h2>
+          </div>
+          <label class="da-switch">
+            <span class="g-switch"><input type="checkbox" id="hand-over"><span></span></span>
+            <span><strong>Hand over the printer</strong><em>The IP address, serial number and access code go straight into the container. They are never written to a log.</em></span>
+          </label>
+          <div class="da-printer" id="printer-row" hidden>
+            <div class="da-field">
+              <label class="g-lbl" for="host">Printer IP address</label>
+              <input class="g-field" id="host" placeholder="192.168.1.50" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="da-pair">
+              <div class="da-field da-grow">
+                <label class="g-lbl" for="serial">Serial number</label>
+                <input class="g-field" id="serial" spellcheck="false" autocomplete="off">
+              </div>
+              <div class="da-field da-grow">
+                <label class="g-lbl" for="code">Access code</label>
+                <input class="g-field" id="code" type="password" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+            <p class="g-cap da-note" id="printer-note">All three are on the printer's screen, under the network settings.</p>
+          </div>
+          <label class="da-switch">
+            <span class="g-switch"><input type="checkbox" id="signed-in" checked><span></span></span>
+            <span><strong>Open the page signed in</strong><em>With a link that works once, for 5 minutes.</em></span>
+          </label>
+        </section>
+
+        <p class="g-cap da-note da-volume"><span data-icon="disk" data-size="16"></span><span>Data volume <b id="volume">bsg-door-monitor-data</b>. Updating or removing the container keeps it.</span></p>
+      </div>
+      <div class="da-actions">
+        <button class="g-btn is-filled da-go" id="deploy" type="button"><span data-icon="upload"></span><span id="deploy-label">Deploy</span></button>
+      </div>
+    </aside>
+
+    <section class="g-stage da-stage" aria-label="Deployment" data-g="panel-r">
+      <div class="da-head">
+        <span class="da-ic" data-icon="terminal" data-size="18"></span>
+        <h2 id="run-title">Ready</h2>
+        <span class="g-cap" id="elapsed"></span>
+        <span class="g-spacer"></span>
+        <span class="g-chip da-status" id="status-chip"><i class="g-dot" id="status-dot"></i><span id="status">Idle</span></span>
+      </div>
+      <div class="g-progress da-bar" id="bar"><div></div></div>
+
+      <div class="da-scroll" id="scroll">
+        <div class="da-empty" id="empty">
+          <span class="da-empty-ic g-float" data-icon="cube" data-size="34"></span>
+          <h3>Ready to deploy</h3>
+          <p>Choose where the door monitor runs, then press Deploy.<br>Every step runs the docker command, and the log shows what it prints.</p>
+        </div>
+
+        <section class="g-card da-running" id="running" data-g="card" hidden>
+          <div class="da-running-head">
+            <span class="da-live" aria-hidden="true"><i></i></span>
+            <div class="da-running-text">
+              <h3 id="running-title">Running</h3>
+              <p class="g-cap" id="running-sub"></p>
+            </div>
+          </div>
+          <div class="da-url"><span class="g-mono" id="url"></span></div>
+          <div class="da-buttons">
+            <button class="g-btn is-tonal" id="open" type="button"><span data-icon="globe" data-size="18"></span>Open the door monitor</button>
+            <button class="g-btn is-tonal" id="copy-url" type="button"><span data-icon="copy" data-size="18"></span>Copy the address</button>
+          </div>
+          <div class="da-manage">
+            <button class="g-btn is-text" id="set-password" type="button"><span data-icon="lock" data-size="18"></span>Set a new password</button>
+            <button class="g-btn is-text" id="send-printer" type="button"><span data-icon="printer" data-size="18"></span>Hand over the printer</button>
+            <button class="g-btn is-text" id="show-logs" type="button"><span data-icon="terminal" data-size="18"></span><span id="logs-label">Show the logs</span></button>
+            <button class="g-btn is-text" id="update" type="button"><span data-icon="download" data-size="18"></span>Update</button>
+            <button class="g-btn is-text" id="stop-monitor" type="button"><span data-icon="stop" data-size="18"></span>Stop</button>
+            <button class="g-btn is-text is-danger" id="remove" type="button"><span data-icon="trash" data-size="18"></span>Remove</button>
+          </div>
+        </section>
+
+        <section class="g-card da-problem" id="problem" data-g="card" role="alert" hidden>
+          <div class="da-problem-head">
+            <span class="da-problem-ic" data-icon="warn" data-size="22"></span>
+            <div>
+              <h3 id="problem-title"></h3>
+              <p id="problem-why"></p>
+            </div>
+          </div>
+          <h4>What to do</h4>
+          <ol id="problem-fixes"></ol>
+          <pre class="da-detail" id="problem-detail" hidden></pre>
+          <p class="g-cap da-note">Nothing was changed on the printer. Steps that already passed are quick the second time.</p>
+          <div class="da-buttons">
+            <button class="g-btn is-text" id="change" type="button"><span data-icon="edit" data-size="18"></span>Change the settings</button>
+            <button class="g-btn is-text" id="copy-problem" type="button"><span data-icon="copy" data-size="18"></span>Copy the log</button>
+            <span class="g-spacer"></span>
+            <button class="g-btn is-tonal" id="retry" type="button"><span data-icon="undo" data-size="18"></span>Try again</button>
+          </div>
+        </section>
+
+        <ol class="da-steps" id="steps" aria-label="Deployment steps" hidden></ol>
+        <pre id="log" tabindex="0" aria-live="polite" aria-label="Log" hidden></pre>
+      </div>
+
+      <div class="da-foot">
+        <button class="g-btn is-text is-small" id="copy" type="button"><span data-icon="copy" data-size="18"></span>Copy log</button>
+        <button class="g-btn is-text is-small" id="clear" type="button"><span data-icon="trash" data-size="18"></span>Clear log</button>
+        <span class="g-spacer"></span>
+        <button class="g-btn is-tonal is-danger is-small" id="cancel" type="button" disabled><span data-icon="stop" data-size="18"></span>Stop the deployment</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="kit/lib/match.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

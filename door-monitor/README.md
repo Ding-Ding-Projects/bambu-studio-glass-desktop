@@ -55,11 +55,74 @@ npm start
 
 Then open `http://127.0.0.1:8790`. The data is kept in `server/data` (set `DATA_DIR` to change it, `PORT` to change the port).
 
+## Run it with Docker
+
+From the repository root, so the build can copy the interface kit from `app/ui`:
+
+```
+docker compose -f door-monitor/compose.yaml up -d --build
+```
+
+The page answers on `http://<this computer's address>:8790/` and the container reports its health from `/healthz`. Settings, the door log, the queue and the history are kept in the `bsg-door-monitor-data` volume, so updating or removing the container keeps them; `docker compose -f door-monitor/compose.yaml down -v` deletes them too.
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `DOOR_MONITOR_PORT` | `8790` | The port on this computer |
+| `DOOR_MONITOR_IMAGE` | `bsg-door-monitor` | The image name, to pull a published image instead of building |
+| `DOOR_MONITOR_TAG` | `local` | The image version |
+| `DOOR_MONITOR_VERSION` | `1.4.0-glass` | The version the page shows |
+| `DOOR_MONITOR_BASE_IMAGE` | `node:22-alpine` | The Node base image the build starts from |
+
+Hand the printer over and set the password without typing them into a shell history:
+
+```
+docker exec -i bsg-door-monitor node src/provision-cli.mjs < settings.json
+```
+
+`settings.json` holds `{"password": "...", "printer": {"host": "...", "serial": "...", "accessCode": "..."}}`. An empty object `{}` asks for a fresh sign-in link, which works once, for five minutes. The reply is one line of JSON.
+
+## Host it from Windows
+
+`host.bat` builds and starts the monitor in Docker on this computer, or on another Docker host over SSH, from a menu or from the command line:
+
+```
+host.bat                                  menu: pick the target and what to do
+host.bat --detached                       build and start in the background
+host.bat --logs                           build and start, then watch status and logs
+host.bat --stop                           stop the monitor (its data is kept)
+host.bat --set-password                   set a new page password (typed, never shown)
+host.bat --remote user@host               any of the above on a Docker host over SSH
+host.bat --port 8790                      host port
+host.bat --image name --tag 1.0.0         pull this image and version instead of building
+host.bat --skip-pull                      use an image already on the host
+```
+
+It runs `scripts/host.ps1` with Windows PowerShell.
+
+## The deployment assistant
+
+`assistant` is a window in the same glass look that does the same job without a terminal. It is the source project's setup wizard, with every one of its steps kept, plus what was only in the host script:
+
+- Where it runs: this computer, or a Docker host over SSH (`user@host`).
+- A Docker check that says what is wrong and how to fix it.
+- Where the image comes from: built from the source the assistant carries, a published image pulled by name and version, or one already on the host.
+- Port, start, health check, the page's address on your network, and opening it signed in with a link that works once.
+- Handing the printer over: the IP address, serial number and access code go straight into the container and are never written to a log or saved.
+- Once it runs: set a new password, hand over the printer again, show the logs, update, stop, and remove (two keys; deleting the data volume is a separate switch, off by default).
+
+```
+cd door-monitor/assistant
+npm ci
+npm start
+```
+
+`npm run dist` builds one portable `.exe` for Windows. The package carries the interface kit from `app/ui` and the door monitor's source, so it can build the image anywhere Docker runs. `npm test` runs its tests. `dev/capture.cjs` drives the real window against the Docker engine on the computer it runs on, deploys for real, takes a capture of every state and reports anything cut off or without an icon; the captures in [`docs/screenshots/door-monitor/assistant`](../docs/screenshots/door-monitor/assistant) were taken with it.
+
 ## Tests
 
 ```
-cd door-monitor/server
-npm test
+cd door-monitor/server && npm ci && npm test
+cd door-monitor/assistant && npm ci && npm test
 ```
 
 ## Try it without a printer
@@ -87,7 +150,9 @@ curl 'http://127.0.0.1:8884/temp?bed=58&chamber=44'
 ## What was and was not checked
 
 - Checked: the server's tests, the page's tests, and every screen opened in a real browser engine with the stand-in printer.
-- Not checked: a real printer. The door sensor reading, the chime, the cool down fans and sending a queued job have only run against the stand-in, which does not play sound or print.
+- Checked: the image built from `Dockerfile` and started with `compose.yaml`, healthy, with the page answering on the network address. The build machine could not reach the Alpine package host, so the image there was built from a stand-in base that already had Git (`DOOR_MONITOR_BASE_IMAGE`); with the default `node:22-alpine` the build adds Git itself.
+- Checked: the deployment assistant on Linux against a local Docker engine: Docker check, refused inputs, the port problem, building, starting, the health check, handing over a stand-in printer, opening signed in (the link worked once), a new password, logs, stop, and deploying again from the image already there. Its package was built for Linux and carried the kit and the source.
+- Not checked: `host.bat` and `scripts/host.ps1` (no PowerShell was available), the assistant on Windows, the portable `.exe`, a Docker host over SSH, pulling a published image, and a real printer. The door sensor reading, the chime, the cool down fans and sending a queued job have only run against the stand-in, which does not play sound or print.
 
 ## Licence
 

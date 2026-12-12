@@ -1,0 +1,48 @@
+{
+  "name": "bambu-studio-glass-door-monitor-assistant",
+  "productName": "Door Monitor Deployment Assistant",
+  "version": "0.1.0",
+  "description": "A window that puts the Bambu Studio Glass door monitor into Docker, on this computer or over SSH, and looks after it there.",
+  "license": "AGPL-3.0-only",
+  "author": "Ding Ding Projects",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "postinstall": "node ../../scripts/ensure-deps.cjs . --runtime-only",
+    "prestart": "node ../../scripts/ensure-deps.cjs .",
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "predist": "node ../../scripts/ensure-deps.cjs .",
+    "dist": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.dingdingprojects.bambustudioglass.doormonitorassistant",
+    "files": ["*.cjs", "ui/**", "package.json"],
+    "extraResources": [
+      { "from": "../../app/ui", "to": "kit", "filter": ["kit.css", "kit.js", "lib/match.js", "fonts/**"] },
+      { "from": "../..", "to": "source", "filter": [
+        "door-monitor/Dockerfile",
+        "door-monitor/Dockerfile.dockerignore",
+        "door-monitor/compose.yaml",
+        "door-monitor/server/package.json",
+        "door-monitor/server/package-lock.json",
+        "door-monitor/server/src/**",
+        "door-monitor/server/public/**",
+        "!door-monitor/server/public/kit/**",
+        "app/ui/kit.css",
+        "app/ui/kit.js",
+        "app/ui/lib/match.js",
+        "app/ui/fonts/**",
+        "LICENSE",
+        "NOTICE.md"
+      ] }
+    ],
+    "directories": { "output": "dist" },
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "BambuStudio-Glass-Door-Monitor-Assistant-${version}.${ext}" }
+  }
+}
