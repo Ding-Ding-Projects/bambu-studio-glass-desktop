@@ -57,11 +57,27 @@
   api.onDiscoverImport?.(prepare);
   async function pick(project) {
     try {
-      const path = project ? await api.project.pick() : await api.pickModel();
-      if (!path) return;
-      if (await Kit.confirm({ title: t('Import into Prepare?', '匯入準備工作區？'),
-        body: String(path).split(/[\\/]/).pop() + '\n' + t('Review the model before slicing. Nothing will print automatically.', '切片前請檢查模型，唔會自動打印。'),
-        confirmLabel: t('Import', '匯入'), cancelLabel: t('Cancel', '取消') })) await prepare({ path, project });
+      // Review the original name before transferring a browser file to the host.
+      let file, path;
+      if (api.hosted) {
+        file = await new Promise(resolve => {
+          const input = el('input', { type: 'file', accept: project ? '.3mf' : '.stl,.obj' });
+          input.onchange = () => resolve(input.files[0]);
+          input.oncancel = () => resolve(null);
+          input.click();
+        });
+        if (!file) return;
+        if (!(project ? /\.3mf$/i : /\.(stl|obj)$/i).test(file.name) || !file.size || file.size > 128 * 1024 * 1024) return importError();
+      } else {
+        path = project ? await api.project.pick() : await api.pickModel();
+        if (!path) return;
+      }
+      const name = file ? file.name + ' · ' + file.size.toLocaleString() + ' bytes' : String(path).split(/[\\/]/).pop();
+      if (!await Kit.confirm({ title: file ? t('Upload to this host and import into Prepare?', '上載到呢部主機並匯入準備工作區？') : t('Import into Prepare?', '匯入準備工作區？'),
+        body: [el('strong', { dataset: { noWords: '' }, text: name }), t('Review the model before slicing. Nothing will print automatically.', '切片前請檢查模型，唔會自動打印。')],
+        confirmLabel: t('Import', '匯入'), cancelLabel: t('Cancel', '取消') })) return;
+      if (file) path = (await api.dropped(file))?.path;
+      await prepare({ path, project });
     } catch { importError(); }
   }
   async function open(url) {
@@ -177,7 +193,8 @@
     try {
       const data = await api.discoverList({ region: opts.region, refresh });
       if (id !== request) return;
-      result = data ? { ...data, staff: opts.staff ? data.staff : [], labs: opts.labs ? data.labs : [] } : null;
+      result = Array.isArray(data?.staff) && Array.isArray(data?.labs)
+        ? { ...data, staff: opts.staff ? data.staff : [], labs: opts.labs ? data.labs : [] } : null;
     } catch { if (id === request) result = null; }
     if (id === request) { loading = false; render(); }
   }

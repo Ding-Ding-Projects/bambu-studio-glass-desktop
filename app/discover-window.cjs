@@ -62,10 +62,11 @@ function registerDiscover({ app, BrowserWindow, session, dialog, ipcMain, getWin
     win.removeMenu();
     const page = win.webContents;
     const valid = () => !win.isDestroyed() && !parent.isDestroyed() && allowed(page.getURL() || url);
-    const timer = setInterval(() => { if (!valid()) win.destroy(); }, 1000);
+    const timer = setInterval(() => { if (!allowed(url)) win.destroy(); }, 1000);
     win.once('closed', () => {
       clearInterval(timer);
       if (panel === win) panel = null;
+      isolated.webRequest.onBeforeRequest(null);
       isolated.removeAllListeners('will-download');
       isolated.clearStorageData().catch(() => {});
     });
