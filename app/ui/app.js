@@ -12,6 +12,8 @@
   // The objects on the plate, with their places, turns and scales, are kept by plate.js.
   const state = { gcodePath: null, gcodeFrom: null, busy: false };
   const hasModel = () => !!(ui.plate && ui.plate.count());
+  // Anything on any plate: a new model then joins the plate shown now instead of starting over.
+  const anyModel = () => !!(ui.plate && (ui.plate.total ? ui.plate.total() : ui.plate.count()));
 
   // ---------- Process options ----------
   let layerHeight = 0.2;
@@ -114,7 +116,7 @@
     const p = await api.pickModel();
     if (!p) return;
     ui.showWorkspace('prepare');
-    await loadModel(p, { recent: true, add: hasModel() });
+    await loadModel(p, { recent: true, add: anyModel() });
   }
   async function pickGcode() {
     const p = await api.pickGcode();
@@ -195,7 +197,7 @@
       if (!file) return;
       const r = await api.dropped(file);
       // A model dropped on Prepare joins the plate; dropped anywhere else it opens on its own.
-      if (r.kind === 'model') { const add = ws === prepareWs && hasModel(); ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true, add }); }
+      if (r.kind === 'model') { const add = ws === prepareWs && anyModel(); ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true, add }); }
       else if (r.kind === 'gcode') await loadGcode(r.path, { recent: true });
       else if (r.kind === 'project') await ui.openProject(r.path);
       else toast('Drop an STL, OBJ, G-code or 3MF project file.', { error: true });

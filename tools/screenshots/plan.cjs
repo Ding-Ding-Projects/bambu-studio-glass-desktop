@@ -172,6 +172,9 @@ module.exports = {
     { run: click('#tool-rotate') + commit('#rt-x', '90'), wait: 600 },
     { name: 'prepare-lay-flat', run: click('#tool-face') + click('#lf-auto'), wait: 1000 },
     { name: 'prepare-measure', run: click('#tool-measure') + tap(0, 0.5) + tap(1, 0.5), wait: 1000 },
+    // More than one plate: the picked object goes to a new plate, which is then shown; Undo brings it back.
+    { name: 'prepare-plates', run: click('#tp-close') + 'window.bsgUi.plate.moveTo(\'new\');' + click('.g-plates [data-plate]:nth-of-type(2)'), wait: 1200 },
+    { run: click('#btn-undo') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
     { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
     { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },
     { run: go('device'), wait: 500 },

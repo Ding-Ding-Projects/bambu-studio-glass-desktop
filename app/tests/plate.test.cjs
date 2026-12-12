@@ -202,7 +202,16 @@ test('the page: the scripts load in order, the slice goes through the plate, and
   for (const id of ['tool-move', 'tool-rotate', 'tool-scale', 'tool-face', 'tool-measure', 'lf-auto', 'ms-clear', 'btn-add-model', 'btn-arrange', 'btn-undo', 'btn-redo', 'tool-panel', 'sc-lock']) assert.ok(page.includes(`id: '${id}'`), id);
   const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
   for (const name of ['move', 'rotate', 'scale', 'grid', 'layflat', 'ruler']) assert.match(kit, new RegExp(`\\n    ${name}: '`), `${name} icon`);
+  // More than one plate: each object keeps its plate, Undo covers the plates, and a new model joins
+  // the plate shown now while anything is on any plate.
+  assert.ok(page.includes("id: 'btn-add-plate'"));
+  assert.match(page, /get objects\(\) \{ return this\.all\.filter\(\(o\) => o\.plate === this\.plate\); \}/);
+  assert.match(page, /plates: \[\.\.\.state\.plates\], plate: state\.plate/);
+  assert.match(page, /const MAX_PLATES = 36;/);
+  assert.match(app, /add: anyModel\(\)/);
   const panel = fs.readFileSync(path.join(UI, 'preparepanel.js'), 'utf8');
+  assert.doesNotMatch(panel, /Plate 1|plate 1/);
+  assert.match(panel, /label: 'Move to a new plate'/);
   assert.match(panel, /label: 'Duplicate', key: 'Ctrl\+D', disabled: !o, run:/);
   assert.match(panel, /label: 'Delete', key: 'Delete', disabled: !o, run:/);
 });

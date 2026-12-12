@@ -873,6 +873,18 @@ td.g-mc-v3:not(.is-rest), .g-mc-dot.g-mc-v3 { color: #f0b66b; }
 .g-tp-axes:empty { display: none; }
 .g-tp-ax { display: inline-flex; gap: 5px; align-items: baseline; }
 .g-tp-ax.is-x b { color: #ff7b7b; } .g-tp-ax.is-y b { color: #62d98b; } .g-tp-ax.is-z b { color: #7aa8ff; }
+/* The plate strip: one button for each plate, then Add plate. */
+.g-plates { max-width: 260px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.g-plates::-webkit-scrollbar { display: none; }
+button.g-plate { position: relative; flex: none; cursor: pointer; color: var(--text); font: inherit; font-weight: 800; transition: transform .2s, border-color .2s, background .2s, box-shadow .2s; }
+button.g-plate:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--acc); }
+button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); animation: g-tool-pop .35s cubic-bezier(.2, .9, .3, 1.4); }
+.g-plate-dot { position: absolute; right: 6px; bottom: 6px; width: 6px; height: 6px; border-radius: 3px; background: var(--acc); }
+.g-plate-add { color: var(--muted); border-style: dashed; background: transparent; }
+.g-plate-add:disabled { opacity: .38; cursor: default; }
+.g-actions.has-plates .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.g-actions.has-plates #btn-prep-print { width: 48px; padding: 0; justify-content: center; }
+@media (max-width: 1180px) { .g-plates { max-width: 150px; } }
 @keyframes g-tools-in { from { opacity: 0; transform: translateX(-18px) scale(.92); filter: blur(6px); } }
 @keyframes g-tp-in { from { opacity: 0; transform: translateX(-24px) scale(.94); filter: blur(10px); } }
 @keyframes g-tool-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
@@ -883,4 +895,4 @@ td.g-mc-v3:not(.is-rest), .g-mc-dot.g-mc-v3 { color: #f0b66b; }
 }
 @media (max-width: 1180px) { .g-plate-tools { gap: 2px; max-width: calc(100% - 24px); }
   .g-plate-tools .g-ibtn { width: 36px; } }
-@media (prefers-reduced-motion: reduce) { .g-tools3d, .g-toolpanel, .g-tool3d[aria-pressed=true], .g-tp-big { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .g-tools3d, .g-toolpanel, .g-tool3d[aria-pressed=true], .g-tp-big, button.g-plate[aria-current=true] { animation: none; } }

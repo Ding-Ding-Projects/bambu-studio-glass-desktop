@@ -8,6 +8,8 @@
 
 (function () {
   const $ = (id) => document.getElementById(id);
+  // The number of the plate shown now; plate.js keeps the plates.
+  const plateNo = () => (ui.plate && ui.plate.number ? ui.plate.number() : 1);
   const api = window.bsg;
   const ui = window.bsgUi;
   const Kit = window.Kit;
@@ -54,7 +56,7 @@
     const bed = state.bed || { x: Number($('opt-bed').value), y: Number($('opt-bed').value) };
     $('plate-type-label').textContent = P.plateLabel(state.plate, bed);
     const sel = state.selected;
-    $('sel-plate').textContent = sel ? `Plate 1, ${P.plate(state.plate).label}` : 'Plate 1';
+    $('sel-plate').textContent = sel ? `Plate ${plateNo()}, ${P.plate(state.plate).label}` : `Plate ${plateNo()}`;
   }
   $('opt-bed').addEventListener('change', () => { if (!isFull()) state.bed = null; renderPlateLabel(); });
 
@@ -355,6 +357,8 @@
       { label: 'Centre on plate', key: 'Ctrl+Shift+C', disabled: !o, run: () => ui.plate && ui.plate.centre() },
       { label: 'Duplicate', key: 'Ctrl+D', disabled: !o, run: () => ui.plate && ui.plate.duplicate() },
       { label: 'Delete', key: 'Delete', disabled: !o, run: () => ui.plate && ui.plate.remove() },
+      ...(ui.plate ? ui.plate.others().map((p) => ({ label: `Move to plate ${p.number}`, disabled: !o, run: () => ui.plate.moveTo(p.id) })) : []),
+      { label: 'Move to a new plate', disabled: !o || !ui.plate, run: () => ui.plate && ui.plate.moveTo('new') },
       { label: 'Split to parts', disabled: true },
       { label: 'Add modifier', disabled: true },
       { label: 'Export as STL', disabled: true },
@@ -379,7 +383,7 @@
     $('slice-card').hidden = false;
     $('slice-card').classList.remove('is-done', 'is-failed');
     $('slice-card').classList.toggle('is-remote', Boolean(state.remote));
-    $('slice-title').textContent = state.remote ? `Slicing plate 1 on ${state.remote.label}` : 'Slicing plate 1';
+    $('slice-title').textContent = state.remote ? `Slicing plate ${plateNo()} on ${state.remote.label}` : `Slicing plate ${plateNo()}`;
     $('slice-sub').textContent = sliceSteps()[0].label;
     $('slice-cancel-row').hidden = !state.remote;
     $('btn-slice-cancel').disabled = false;
@@ -400,10 +404,10 @@
     const r = P.result(View.summary(data), data && data.layers ? data.layers.length : 0);
     state.lastResult = r;
     $('slice-card').classList.add('is-done');
-    $('slice-title').textContent = 'Plate 1 is sliced';
+    $('slice-title').textContent = `Plate ${plateNo()} is sliced`;
     $('slice-sub').textContent = info.mode === 'full' ? 'Sliced with the full slicing engine.' : 'Sliced with the walls-only engine: walls only, no infill or supports.';
     if (info.where && info.where.kind !== 'local') {
-      $('slice-title').textContent = `Plate 1 was sliced on ${info.where.label}`;
+      $('slice-title').textContent = `Plate ${plateNo()} was sliced on ${info.where.label}`;
       $('slice-sub').textContent = `Sliced there with the full engine and fetched back${info.seconds ? ` in ${info.seconds} s` : ''}. The file's checksum matched.`;
     } else if (info.fellBackFrom) {
       state.remote = null;
@@ -438,7 +442,7 @@
 
   function renderPlateLine() {
     const n = state.objects.length;
-    $('plate-line').textContent = n ? `Plate 1, ${P.countLine(n)}` : 'Plate 1, nothing on it yet';
+    $('plate-line').textContent = n ? `Plate ${plateNo()}, ${P.countLine(n)}` : `Plate ${plateNo()}, nothing on it yet`;
     $('plate-sub').textContent = state.lastResult ? `Sliced: ${state.lastResult.time}, ${state.lastResult.grams}` : state.plateNote || (n ? 'Ready to slice' : 'Open a model to start');
   }
 

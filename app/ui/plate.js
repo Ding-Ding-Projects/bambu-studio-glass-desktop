@@ -16,15 +16,22 @@
   const P = window.BsgPlate;
   const el = Kit.el;
 
-  const state = { objects: [], selected: null, tool: null, bed: 256, past: [], future: [], nextId: 1 };
+  // all: every object on every plate; objects: the ones on the plate shown now. Plates are kept by
+  // id in the order they show; a plate's number is its place in that order, as in Bambu Studio.
+  const state = {
+    all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: 256, past: [], future: [], nextId: 1,
+    get objects() { return this.all.filter((o) => o.plate === this.plate); },
+  };
+  const MAX_PLATES = 36;
+  const plateNo = (id = state.plate) => state.plates.indexOf(id) + 1;
   const HISTORY = 100;
   let drag = null; // an object being dragged on the plate
   const COLOUR = [0.0, 0.68, 0.26];
   const COLOUR_PICKED = [0.2, 0.86, 0.5];
   const COLOUR_OFF = [0.88, 0.3, 0.3];
 
-  const find = (id) => state.objects.find((o) => o.id === id) || null;
-  const picked = () => find(state.selected);
+  const find = (id) => state.all.find((o) => o.id === id) || null;
+  const picked = () => { const o = find(state.selected); return o && o.plate === state.plate ? o : null; };
   const round = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
   const fmt = (n, d = 1) => Number(n).toLocaleString(undefined, { maximumFractionDigits: d });
 
@@ -40,14 +47,16 @@
   }
 
   // ---------- Undo and redo ----------
-  const snapshot = () => ({ objects: state.objects.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] })), selected: state.selected });
+  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] })), plates: [...state.plates], plate: state.plate, selected: state.selected });
   function commit(before = snapshot()) {
     state.past.push(before);
     if (state.past.length > HISTORY) state.past.shift();
     state.future = [];
   }
   function restore(s) {
-    state.objects = s.objects.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] }));
+    state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] }));
+    state.plates = [...s.plates];
+    state.plate = s.plate;
     state.selected = find(s.selected) ? s.selected : (state.objects[0] || {}).id || null;
   }
   function undo() {
@@ -103,6 +112,7 @@
     ui.preparePanel.setObjects(state.objects.map((o, i) => ({ id: o.id, name: o.name, size: boxes[i].size, shown: o.shown })), state.selected, { changed, note });
     renderSelected();
     renderTools();
+    renderPlates();
     $('ws-prepare').classList.toggle('is-empty', state.objects.length === 0);
     $('project-name').textContent = title();
     if (ui.slicePlateReady) ui.slicePlateReady();
@@ -121,9 +131,9 @@
   }
 
   function title() {
-    if (!state.objects.length) return 'No model open';
-    const first = state.objects[0].name;
-    return state.objects.length === 1 ? first : `${first} and ${state.objects.length - 1} more`;
+    if (!state.all.length) return 'No model open';
+    const first = state.all[0].name;
+    return state.all.length === 1 ? first : `${first} and ${state.all.length - 1} more`;
   }
 
   // ---------- Changes ----------
@@ -149,8 +159,9 @@
       volume: Number(model.volume) || 0, triangles: Number(model.triangles) || model.indices.length / 3,
       x: state.bed / 2, y: state.bed / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true,
     };
-    if (!add) state.objects = [];
-    state.objects.push(o);
+    if (!add) { state.all = []; state.plates = [1]; state.plate = 1; state.nextPlate = 2; }
+    o.plate = state.plate;
+    state.all.push(o);
     if (add) {
       const b = bounds(o);
       const spot = freeSpot(b.size[0], b.size[1], o);
@@ -202,7 +213,7 @@
     if (state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     commit();
     const copy = { ...o, id: state.nextId++, rot: [...o.rot], scale: [...o.scale], shown: true };
-    state.objects.push(copy);
+    state.all.push(copy);
     const b = bounds(copy);
     const spot = freeSpot(b.size[0], b.size[1], copy);
     if (spot) { copy.x += spot[0] - (b.min[0] + b.max[0]) / 2; copy.y += spot[1] - (b.min[1] + b.max[1]) / 2; }
@@ -216,11 +227,103 @@
     if (!o) return;
     commit();
     const i = state.objects.indexOf(o);
-    state.objects.splice(i, 1);
-    state.selected = (state.objects[Math.min(i, state.objects.length - 1)] || {}).id || null;
+    state.all.splice(state.all.indexOf(o), 1);
+    const left = state.objects;
+    state.selected = (left[Math.min(i, left.length - 1)] || {}).id || null;
     if (!state.objects.length) setTool(null);
     render();
     Kit.toast(`Took ${o.name} off the plate.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+  }
+
+  // ---------- Plates ----------
+  // Add plate starts an empty plate and shows it; Delete plate takes a plate and its objects off,
+  // with Undo. An object moves to another plate into a free spot there.
+  function addPlate({ show = true, record = true } = {}) {
+    if (state.plates.length >= MAX_PLATES) { Kit.toast(`A project holds up to ${MAX_PLATES} plates.`, { error: true }); return null; }
+    if (record) commit();
+    const id = state.nextPlate++;
+    state.plates.push(id);
+    if (show) { state.plate = id; state.selected = null; render(); }
+    return id;
+  }
+  function showPlate(id) {
+    if (!state.plates.includes(id) || id === state.plate) return;
+    state.plate = id;
+    const first = state.objects[0];
+    state.selected = first ? first.id : null;
+    if (state.tool === 'measure') clearMeasure();
+    if (!first) setTool(null);
+    render();
+  }
+  function deletePlate(id) {
+    if (state.plates.length < 2 || !state.plates.includes(id)) return;
+    commit();
+    const n = plateNo(id);
+    const gone = state.all.filter((o) => o.plate === id).length;
+    const i = state.plates.indexOf(id);
+    state.plates.splice(i, 1);
+    state.all = state.all.filter((o) => o.plate !== id);
+    if (state.plate === id) { state.plate = state.plates[Math.min(i, state.plates.length - 1)]; state.selected = (state.objects[0] || {}).id || null; }
+    render();
+    Kit.toast(`Deleted plate ${n}${gone ? ` and its ${gone === 1 ? 'object' : `${gone} objects`}` : ''}.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+  }
+  function moveToPlate(target) {
+    const o = picked();
+    if (!o) return;
+    if (target !== 'new' && (!state.plates.includes(target) || target === state.plate)) return;
+    commit();
+    const to = target === 'new' ? addPlate({ show: false, record: false }) : target;
+    if (!to) { state.past.pop(); return; }
+    if (state.all.filter((x) => x.plate === to).length >= P.MAX_OBJECTS) { state.past.pop(); Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
+    const i = state.objects.indexOf(o);
+    const from = state.plate;
+    o.plate = to;
+    // A free spot on the new plate, worked out while that plate is the one looked at.
+    state.plate = to;
+    const b = bounds(o);
+    const spot = freeSpot(b.size[0], b.size[1], o);
+    if (spot) { o.x += spot[0] - (b.min[0] + b.max[0]) / 2; o.y += spot[1] - (b.min[1] + b.max[1]) / 2; }
+    state.plate = from;
+    const left = state.objects;
+    state.selected = (left[Math.min(i, left.length - 1)] || {}).id || null;
+    if (!left.length) setTool(null);
+    render();
+    Kit.toast(`Moved ${o.name} to plate ${plateNo(to)}.`, { action: { label: `Show plate ${plateNo(to)}`, icon: 'arrow', run: () => { showPlate(to); state.selected = o.id; render({ changed: false }); } } });
+  }
+
+  // The plate strip under the view: one button for each plate, then Add plate.
+  const strip = document.querySelector('#prepare-stage .g-plates');
+  const addPlateBtn = el('button', { type: 'button', class: 'g-plate g-plate-add', id: 'btn-add-plate', 'aria-label': 'Add plate', title: 'Add plate' }, Kit.icon('plus', 18));
+  addPlateBtn.addEventListener('click', () => addPlate());
+  function plateMenu(id, x, y) {
+    const n = plateNo(id);
+    Kit.menu(x, y, [
+      { label: `Show plate ${n}`, run: () => showPlate(id) },
+      { label: 'Add plate', run: () => addPlate() },
+      { sep: true },
+      { label: `Delete plate ${n}`, danger: true, disabled: state.plates.length < 2, run: () => deletePlate(id) },
+    ], { label: `Plate ${n}` });
+  }
+  function renderPlates() {
+    if (!strip) return;
+    const chips = state.plates.map((id, i) => {
+      const n = state.all.filter((o) => o.plate === id).length;
+      const b = el('button', {
+        type: 'button', class: 'g-plate', dataset: { plate: String(id) }, 'aria-current': String(id === state.plate),
+        'aria-label': `Plate ${i + 1}, ${n === 1 ? '1 object' : `${n} objects`}`, title: `Plate ${i + 1}, ${n === 1 ? '1 object' : `${n} objects`}. Right-click for more.`,
+      }, el('span', { text: String(i + 1) }), n ? el('i', { class: 'g-plate-dot', 'aria-hidden': 'true' }) : null);
+      b.addEventListener('click', () => showPlate(id));
+      b.addEventListener('contextmenu', (e) => { e.preventDefault(); plateMenu(id, e.clientX, e.clientY); });
+      return b;
+    });
+    strip.replaceChildren(...chips, addPlateBtn);
+    strip.classList.toggle('is-many', state.plates.length > 1);
+    // With several plates the strip needs the room, so Print plate shows as its icon.
+    const bar = strip.closest('.g-actions');
+    if (bar) bar.classList.toggle('has-plates', state.plates.length > 1);
+    addPlateBtn.disabled = state.plates.length >= MAX_PLATES || !state.all.length;
+    const cur = strip.querySelector('[aria-current=true]');
+    if (cur && cur.scrollIntoView && state.plates.length > 4) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   // ---------- The plate toolbar ----------
@@ -525,6 +628,10 @@
   ui.addCommand({ label: 'Lay the picked object on a face', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
   ui.addCommand({ label: 'Auto orient the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); autoBtn.click(); } });
   ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
+  ui.addCommand({ label: 'Add a plate', when: () => state.all.length > 0 && state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
+  ui.addCommand({ label: 'Move the picked object to a new plate', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); moveToPlate('new'); } });
+  ui.addCommand({ label: 'Delete the plate shown now', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); deletePlate(state.plate); } });
+  ui.addCommand({ label: 'Show the next plate', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); showPlate(state.plates[(state.plates.indexOf(state.plate) + 1) % state.plates.length]); } });
   ui.addCommand({ label: 'Undo the last change on the plate', when: () => state.past.length > 0, run: undo });
   ui.addCommand({ label: 'Redo on the plate', when: () => state.future.length > 0, run: redo });
 
@@ -534,6 +641,15 @@
     load, undo, redo, centre, duplicate, remove, setTool,
     arrange: () => arrangeAll(),
     count: () => state.objects.length,
+    total: () => state.all.length,
+    // The number of the plate shown now (1 for the first), for the plate line and the slice card.
+    number: () => plateNo(),
+    plateCount: () => state.plates.length,
+    // The other plates an object can move to: [{ id, number }].
+    others: () => state.plates.filter((id) => id !== state.plate).map((id) => ({ id, number: plateNo(id) })),
+    moveTo: (id) => moveToPlate(id),
+    addPlate: () => addPlate(),
+    showPlate: (id) => showPlate(id),
     // Where each object is on the plate, for the pictures and the tests.
     boxes: () => state.objects.map(bounds),
     full: () => state.objects.length >= P.MAX_OBJECTS,
@@ -545,7 +661,7 @@
       if (s === state.bed) return;
       // The objects keep their places relative to the middle of the plate.
       const shift = (s - state.bed) / 2;
-      for (const o of state.objects) { o.x += shift; o.y += shift; }
+      for (const o of state.all) { o.x += shift; o.y += shift; }
       state.bed = s;
       render();
     },
