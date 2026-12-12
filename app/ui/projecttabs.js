@@ -14,10 +14,14 @@
     main.prepend(host);
     const documents = new Map();
     let current, dock, serial = 0, running = false, switching = false, closing = false, leaving = false, initial;
-    const busy = () => running || switching || closing || isBusy() || !!ui.preparePanel.pending?.();
+    const busy = () => running || switching || closing || !!current?.loading || isBusy() || !!ui.preparePanel.pending?.();
     const wait = () => { ui.toast(t('Wait for the current project operation to finish.', '請等目前專案完成操作。'), { tone: 'warn' }); return false; };
-    const title = (doc) => (doc.dirty ? '● ' : '') + doc.label;
+    const title = (doc) => {
+      const duplicate = [...documents.values()].some((other) => other !== doc && other.label === doc.label);
+      return (doc.dirty ? '● ' : '') + doc.label + (duplicate ? ' · ' + doc.id.slice(9) : '');
+    };
     const update = (doc) => dock.api.getPanel(doc.id)?.api.setTitle(title(doc));
+    const refreshTitles = () => documents.forEach(update);
     function changed() {
       if (!current || switching || current.loading) return;
       if (!current.dirty) { current.dirty = true; update(current); }
@@ -79,8 +83,8 @@
           loaded = !!(await read());
           if (!loaded) return false;
           doc.label = ui.project?.()?.title || doc.label;
-          update(doc);
           if (replaceBlank) forget(previous);
+          else refreshTitles();
           ui.showWorkspace(destination[kind]);
           return true;
         } finally {
@@ -92,6 +96,7 @@
     function forget(doc) {
       documents.delete(doc.id);
       dock.api.getPanel(doc.id)?.api.close();
+      refreshTitles();
     }
     async function close(id) {
       const doc = documents.get(id);
@@ -100,10 +105,10 @@
       closing = true;
       try {
         if (doc.dirty && !await Kit.confirm({ title: t('Discard changes?', '放棄修改？'),
-          body: [doc.label, t('Closing this project discards its unsaved plates, settings and undo history.', '關閉專案會放棄未儲存嘅打印板、設定同復原記錄。')],
+          body: [title(doc), t('Closing this project discards its unsaved plates, settings and undo history.', '關閉專案會放棄未儲存嘅打印板、設定同復原記錄。')],
           confirmLabel: t('Discard and close', '放棄並關閉'), cancelLabel: t('Keep open', '保持開啟'), danger: true })) return;
         if (current === doc) {
-          const order = dock.api.panels.map((p) => documents.get(p.id));
+          const order = dock.api.getPanel(id).group.panels.map((p) => documents.get(p.id));
           const index = order.indexOf(doc);
           select(order[index + 1] || order[index - 1] || create());
         }
@@ -137,6 +142,20 @@
       };
     }
     function language() { return ({ both: 'en-yue', yue: 'yue' })[ui.look().language] || 'en'; }
+    function moveCommand(direction) {
+      const index = ({ panel }) => panel.group.panels.indexOf(panel) + direction;
+      const left = direction < 0;
+      return {
+        id: left ? 'earlier' : 'later',
+        label: () => left ? t('Move earlier', '向前移') : t('Move later', '向後移'),
+        shortcut: { key: left ? 'ArrowLeft' : 'ArrowRight', alt: true, shift: true, display: left ? 'Alt+Shift+Left' : 'Alt+Shift+Right' },
+        enabled(ctx) {
+          const next = ctx.panel.group.panels[index(ctx)];
+          return !!next && !busy() && !ctx.locks.isLocked(ctx.panel.id) && ctx.pins.isPinned(next.id) === ctx.pins.isPinned(ctx.panel.id);
+        },
+        run(ctx) { ctx.panel.api.moveTo({ group: ctx.panel.group, index: index(ctx) }); },
+      };
+    }
     dock = dv.createMaterialDockview(host, {
       compactBreakpoint: false, locale: language(),
       dockview: {
@@ -144,11 +163,16 @@
         createComponent: () => ({ element: el('div'), init() {} }), defaultTabComponent: 'project-file', createTabComponent: fileTab,
       },
       commands: (commands) => commands.filter((c) => ['pin', 'lock', 'nextTab', 'previousTab', 'close'].includes(c.id))
-        .map((c) => c.id !== 'close' ? c : { ...c, run: ({ panel }) => close(panel.id) }),
+        .map((c) => c.id !== 'close' ? c : { ...c, run: ({ panel }) => close(panel.id) })
+        .concat(moveCommand(-1), moveCommand(1)),
       createDefaultLayout() {},
     });
     const api = dock.api;
     current = create();
+    // Initial bed and preset hydration is not a user edit.
+    const first = current;
+    first.loading = !!ui.preparePanel.ready;
+    if (first.loading) ui.preparePanel.ready.finally(() => { first.loading = false; });
     api.getPanel(current.id).api.setActive();
     api.onDidActivePanelChange(({ panel }) => {
       if (!panel || switching || current.id === panel.id) return;
@@ -169,7 +193,7 @@
       if (key === 'tab') {
         e.preventDefault();
         if (busy()) return wait();
-        const ids = api.panels.map((p) => p.id);
+        const ids = api.getPanel(current.id).group.panels.map((p) => p.id);
         select(documents.get(ids[(ids.indexOf(current.id) + (e.shiftKey ? -1 : 1) + ids.length) % ids.length]));
       }
     });
@@ -177,11 +201,11 @@
       if (leaving || (!busy() && ![...documents.values()].some((d) => d.dirty))) return;
       event.preventDefault();
       event.returnValue = '';
-      if (closing) return;
+      if (window.bsg?.hosted || closing) return;
       if (busy()) return wait();
       closing = true;
       Kit.confirm({ title: t('Quit and discard changes?', '放棄修改並離開？'),
-        body: [...documents.values()].filter((d) => d.dirty).map((d) => d.label),
+        body: [...documents.values()].filter((d) => d.dirty).map(title),
         confirmLabel: t('Discard and quit', '放棄並離開'), cancelLabel: t('Keep open', '保持開啟'), danger: true }).then((ok) => {
         closing = false;
         if (ok) { leaving = true; window.bsg.close(); }

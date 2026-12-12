@@ -35,7 +35,7 @@ function session() {
     getPanel: (id) => elements.get(id),
     onDidActivePanelChange: (listener) => { notify = listener; },
     addPanel({ id }) {
-      const panel = { id, api: {
+      const panel = { id, group: api, api: {
         get isActive() { return active === id; },
         setActive() { active = id; notify?.({ panel }); },
         setTitle() {}, close() { elements.delete(id); },
@@ -79,6 +79,15 @@ test('projects restore drafts, reject duplicate opens, and roll back unsuccessfu
   await c.close(first);
   assert.equal(c.current(), second);
   assert.equal(s.value(), 'preview settings');
+});
+
+test('equal model names have distinct tab labels without exposing their directory names', async () => {
+  const s = session();
+  await s.controller.open('model', 'C:/first/part.stl', async () => true);
+  await s.controller.open('model', 'C:/second/part.stl', async () => true);
+  const labels = s.controller.items().map((it) => it.label);
+  assert.equal(new Set(labels).size, 2);
+  for (const label of labels) assert.match(label, /^part\.stl · \d+$/);
 });
 
 test('a job holds its document through asynchronous work and releases it even after rejection', async () => {

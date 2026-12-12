@@ -23,6 +23,7 @@
   const locale = () => ({ yue: 'yue', both: 'en-yue' }[window.bsgUi.look().language] || 'en');
 
   async function choose(title, items) {
+    let observer;
     const picked = await dialog({ title, body: (done, box) => {
       box.classList.add('g-tab-catalogue');
       const list = Kit.choiceList({ label: title, role: 'menu', items, onPick: done });
@@ -35,10 +36,11 @@
         rows.forEach((row, i) => { if (!row.querySelector('svg')) row.prepend(icon(shown[i]?.icon || 'chev', 17)); });
       };
       decorate();
-      const observer = new MutationObserver(decorate);
+      observer = new MutationObserver(decorate);
       observer.observe(list.el.querySelector('.g-opts'), { childList: true });
       return list.el;
     }, actions: [{ label: t('Cancel', '取消'), value: null }] });
+    observer?.disconnect();
     if (picked?.run) await picked.run();
   }
 
@@ -160,6 +162,7 @@
     function searchAll() {
       return choose(t('Search all tabs', '搜尋所有分頁'), [...openItems(dock.api.panels), ...(ui.sessions?.items() || [])]);
     }
+    let restored;
     function setup() {
       dock = dv.createMaterialDockview(host, {
         locale: locale(), personId: 'glass-workspace-v1', commands: tabCommands,
@@ -169,6 +172,7 @@
       const api = dock.api;
       let known;
       try { known = JSON.parse(localStorage.getItem(knownKey)); } catch { /* Storage is optional. */ }
+      restored = Array.isArray(known);
       const fresh = BsgTabState.additions(ids, known, api.panels.map((p) => p.id));
       for (const id of fresh) add(api, id);
       for (const p of api.panels) p.api.setTitle(title(p.id));
@@ -205,7 +209,7 @@
     });
     return {
       activate, catalogue, openEvery, searchAll,
-      start: (id) => BsgTabState.startup(id, dock.api.panels.map((p) => p.id), dock.api.activePanel?.id) || 'home',
+      start: (id) => BsgTabState.startup(id, dock.api.panels.map((p) => p.id), restored ? dock.api.activePanel?.id : ui.prefs().lastWorkspace) || 'home',
       get dock() { return dock; },
     };
   };

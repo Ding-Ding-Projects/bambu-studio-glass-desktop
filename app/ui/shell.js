@@ -66,9 +66,14 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
-  if (document.getElementById('tab-' + 'discover')) RAIL.splice(1, 0, 'discover');
+  if (document.getElementById('ws-' + 'discover')) {
+    RAIL.splice(1, 0, 'discover');
+    if (!document.getElementById('tab-' + 'discover')) {
+      $('tab-home').after(Kit.el('button', { type: 'button', class: 'g-tab', id: 'tab-discover', role: 'tab',
+        'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
+    }
+  }
   const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints'];
-  if (!ALL.includes('discover') && document.getElementById('ws-' + 'discover')) ALL.splice(1, 0, 'discover');
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -240,7 +245,7 @@
 
   ui.ready = api.prefs.get().then((r) => {
     take(r);
-    const start = prefs.startOn === 'last' || prefs.focusMomentum ? prefs.lastWorkspace : prefs.startOn;
+    const start = prefs.focusMomentum ? 'last' : prefs.startOn;
     tabs = ui.workspaceTabs = window.BsgWorkspaceTabs({ ui, ids: ALL, pages, commands, showWorkspace });
     showWorkspace(tabs.start(start));
     document.body.classList.add('is-ready');
