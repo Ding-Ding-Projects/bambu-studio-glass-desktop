@@ -175,6 +175,10 @@ module.exports = {
     // More than one plate: the picked object goes to a new plate, which is then shown; Undo brings it back.
     { name: 'prepare-plates', run: click('#tp-close') + 'window.bsgUi.plate.moveTo(\'new\');' + click('.g-plates [data-plate]:nth-of-type(2)'), wait: 1200 },
     { run: click('#btn-undo') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // Cut: the first object with the cut height at 40%, then cut into two closed parts.
+    { name: 'prepare-cut', run: 'window.bsgUi.plate.select(window.bsgUi.plate.boxes()[0].id);' + click('#tool-cut') + "{ const r = document.querySelector('#ct-range'); r.value = String(Number(r.max) * 0.4); r.dispatchEvent(new Event('input', { bubbles: true })); }", wait: 1000 },
+    { name: 'prepare-cut-done', run: click('#ct-go'), wait: 1200 },
+    { run: click('#btn-undo') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
     { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
     { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },
     { run: go('device'), wait: 500 },

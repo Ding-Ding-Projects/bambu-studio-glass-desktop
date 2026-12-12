@@ -3,7 +3,7 @@
 // model and a dropped file put another object beside the others. Move, Rotate and Scale work on
 // the picked object, by dragging it on the plate or by typing values; Lay on face puts a clicked
 // face down and Auto orient the biggest flat side; Measure gives the distance between two
-// clicked points; Arrange all spaces every
+// clicked points; Cut splits an object flat at a height into two closed parts; Arrange all spaces every
 // object out in the middle of the plate. Undo and Redo cover every change. The rules (turns,
 // bounds, arranging, picking) are in lib/plate.js; the main process writes the plate as one STL
 // file for the engines when it holds more than one object, or one that was moved, turned or scaled.
@@ -14,6 +14,7 @@
   const ui = window.bsgUi;
   const Kit = window.Kit;
   const P = window.BsgPlate;
+  const C = window.BsgCut;
   const el = Kit.el;
 
   // all: every object on every plate; objects: the ones on the plate shown now. Plates are kept by
@@ -171,7 +172,7 @@
     state.selected = o.id;
     render();
     // Undo of the first model on an empty plate is not offered: there is nothing to go back to.
-    if (!add && state.past.length && !state.past[state.past.length - 1].objects.length) state.past.pop();
+    if (!add && state.past.length && !state.past[state.past.length - 1].all.length) state.past.pop();
   }
 
   function change(fn, { record = true } = {}) {
@@ -346,6 +347,7 @@
     { id: 'scale', icon: 'scale', label: 'Scale', key: 'S', help: 'Type a percentage or a size. Lock keeps the proportions.' },
     { id: 'face', icon: 'layflat', label: 'Lay on face', key: 'F', help: 'Click a face of an object and that face goes flat on the plate.' },
     { id: 'measure', icon: 'ruler', label: 'Measure', key: 'U', help: 'Click two points on the objects or the plate to see how far apart they are.' },
+    { id: 'cut', icon: 'cut', label: 'Cut', key: 'C', help: 'Pick a height, then Cut. Each part is closed with a flat face where the cut went.' },
   ];
   const KEYS = Object.fromEntries(TOOLS.map((t) => [t.key.toLowerCase(), t.id]));
   const toolButtons = {
@@ -354,9 +356,10 @@
     scale: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-scale', 'aria-pressed': 'false', 'aria-label': 'Scale', title: 'Scale (S)' }, Kit.icon('scale', 22)),
     face: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-face', 'aria-pressed': 'false', 'aria-label': 'Lay on face', title: 'Lay on face (F)' }, Kit.icon('layflat', 22)),
     measure: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-measure', 'aria-pressed': 'false', 'aria-label': 'Measure', title: 'Measure (U)' }, Kit.icon('ruler', 22)),
+    cut: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-cut', 'aria-pressed': 'false', 'aria-label': 'Cut', title: 'Cut (C)' }, Kit.icon('cut', 22)),
   };
   const rail = el('div', { class: 'g-hud g-tools3d', id: 'tools-3d', role: 'toolbar', 'aria-label': '3D tools', 'aria-orientation': 'vertical', dataset: { g: 'hud' } },
-    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure);
+    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure, toolButtons.cut);
   for (const t of TOOLS) toolButtons[t.id].addEventListener('click', () => setTool(state.tool === t.id ? null : t.id));
 
   const num = (id, label, unit, attrs = {}) => {
@@ -385,6 +388,14 @@
   const msLength = el('strong', { class: 'g-tp-big', id: 'ms-length', text: 'Pick the first point' });
   const msAxes = el('div', { class: 'g-tp-axes', id: 'ms-axes' });
   const msClear = el('button', { type: 'button', class: 'g-btn is-text', id: 'ms-clear' }, Kit.icon('refresh', 18), 'Start again');
+  const cutH = num('ct-h', 'Height above the plate', 'mm', { step: '0.5', min: '0' });
+  const cutRange = el('input', { type: 'range', class: 'g-range', id: 'ct-range', min: '0', max: '100', step: '0.1', 'aria-label': 'Cut height' });
+  const keepTop = el('input', { type: 'checkbox', id: 'ct-keep-top', checked: true });
+  const keepBottom = el('input', { type: 'checkbox', id: 'ct-keep-bottom', checked: true });
+  const flipTop = el('input', { type: 'checkbox', id: 'ct-flip', checked: true });
+  const cutBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'ct-go', dataset: { g: 'cta' } }, Kit.icon('cut', 18), 'Cut');
+  const cutNote = el('p', { class: 'g-cap', id: 'ct-note', 'aria-live': 'polite' });
+  const check = (input, text) => el('label', { class: 'g-tp-lock' }, input, el('span', { text }));
 
   const panels = {
     move: el('div', { class: 'g-tp-body', id: 'tp-move' }, el('div', { class: 'g-tp-grid' }, moveX.row, moveY.row), el('div', { class: 'g-tp-acts' }, centreBtn)),
@@ -395,6 +406,14 @@
       el('div', { class: 'g-tp-acts' }, scaleReset)),
     face: el('div', { class: 'g-tp-body', id: 'tp-face' }, faceNote, el('div', { class: 'g-tp-acts' }, autoBtn)),
     measure: el('div', { class: 'g-tp-body', id: 'tp-measure' }, el('div', { class: 'g-tp-readout', 'aria-live': 'polite' }, msLength, msAxes), el('div', { class: 'g-tp-acts' }, msClear)),
+    cut: el('div', { class: 'g-tp-body', id: 'tp-cut' },
+      el('label', { class: 'g-tp-field g-tp-wide' }, el('span', { class: 'g-tp-axis', text: 'Z' }), cutH.input, el('span', { class: 'g-tp-unit', text: 'mm' })),
+      cutRange,
+      check(keepTop, 'Keep the top part'),
+      check(keepBottom, 'Keep the bottom part'),
+      check(flipTop, 'Turn the top part over onto its cut face'),
+      cutNote,
+      el('div', { class: 'g-tp-acts' }, cutBtn)),
   };
   const panelTitle = el('h3', { id: 'tp-title', text: 'Move' });
   const panelIcon = el('span', { class: 'g-tp-ic', id: 'tp-icon' });
@@ -403,12 +422,13 @@
   const panelNone = el('p', { class: 'g-cap', id: 'tp-none', text: 'Pick an object on the plate or in the list first.', hidden: true });
   const panel = el('section', { class: 'g-hud g-toolpanel', id: 'tool-panel', 'aria-labelledby': 'tp-title', hidden: true, dataset: { g: 'hud' } },
     el('div', { class: 'g-tp-head' }, panelIcon, panelTitle, el('span', { class: 'g-spacer' }), panelClose),
-    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure);
+    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure, panels.cut);
   panelClose.addEventListener('click', () => setTool(null));
   $('prepare-stage').append(rail, panel);
 
   function setTool(id) {
     if (state.tool === 'measure' && id !== 'measure') clearMeasure();
+    if (state.tool === 'cut' && id !== 'cut' && ui.plateViewer && ui.plateViewer.setMarks) ui.plateViewer.setMarks([]);
     state.tool = id;
     renderTools();
     if (id) {
@@ -438,6 +458,7 @@
     panelNone.hidden = !!o || free;
     for (const [id, body] of Object.entries(panels)) body.hidden = id !== state.tool || (!o && !free);
     renderMeasure();
+    renderCut();
     if (!o) return;
     const b = bounds(o);
     show(moveX.input, round((b.min[0] + b.max[0]) / 2));
@@ -520,13 +541,98 @@
       msAxes.replaceChildren(...[['X', m.dx], ['Y', m.dy], ['Z', m.dz]].map(([k, v]) =>
         el('span', { class: `g-tp-ax is-${k.toLowerCase()}` }, el('b', { text: k }), el('span', { text: `${fmt(v, 2)} mm` }))));
     }
-    if (ui.plateViewer && ui.plateViewer.setMarks) {
+    if (state.tool === 'measure' && ui.plateViewer && ui.plateViewer.setMarks) {
       const segs = [];
       if (a) segs.push(...cross3(a));
       if (b) segs.push(...cross3(b), [a, b]);
       ui.plateViewer.setMarks(segs);
     }
   }
+  // ---------- Cut ----------
+  // The cut goes flat across the picked object at a height above the plate. The parts become new
+  // objects with their turn and scale baked in; the bottom part stays where it was, the top part
+  // goes into a free spot, turned over onto its cut face unless that is switched off.
+  const cutState = { key: '', h: 0 };
+  function renderCut() {
+    const o = picked();
+    const marks = ui.plateViewer && ui.plateViewer.setMarks;
+    if (state.tool !== 'cut' || !o) { if (state.tool === 'cut' && marks) ui.plateViewer.setMarks([]); return; }
+    const b = bounds(o);
+    const top = b.size[2];
+    const key = `${o.id}|${o.lbKey}`;
+    if (cutState.key !== key) { cutState.key = key; cutState.h = round(top / 2, 1); }
+    cutState.h = Math.min(Math.max(cutState.h, 0), top);
+    cutRange.max = String(round(top, 1));
+    cutH.input.max = String(round(top, 1));
+    show(cutH.input, round(cutState.h, 2));
+    if (document.activeElement !== cutRange) cutRange.value = String(cutState.h);
+    const inside = cutState.h > 0 && cutState.h < top;
+    cutBtn.disabled = !inside || (!keepTop.checked && !keepBottom.checked);
+    cutNote.textContent = !inside ? `Pick a height between 0 and ${fmt(top)} mm.`
+      : !keepTop.checked && !keepBottom.checked ? 'Keep at least one of the two parts.'
+        : `Cuts ${o.name} ${fmt(cutState.h)} mm above the plate.`;
+    if (marks) {
+      const m = 6, z = cutState.h;
+      const x0 = b.min[0] - m, x1 = b.max[0] + m, y0 = b.min[1] - m, y1 = b.max[1] + m;
+      ui.plateViewer.setMarks([
+        [[x0, y0, z], [x1, y0, z]], [[x1, y0, z], [x1, y1, z]], [[x1, y1, z], [x0, y1, z]], [[x0, y1, z], [x0, y0, z]],
+        [[x0, y0, z], [x1, y1, z]], [[x1, y0, z], [x0, y1, z]],
+      ]);
+    }
+  }
+  function setCutHeight(v) {
+    if (v === null || !Number.isFinite(v)) return;
+    cutState.h = v;
+    renderCut();
+  }
+  cutH.input.addEventListener('change', () => setCutHeight(val(cutH.input)));
+  cutRange.addEventListener('input', () => setCutHeight(Number(cutRange.value)));
+  for (const c of [keepTop, keepBottom, flipTop]) c.addEventListener('change', renderCut);
+
+  // One part of a cut as a new object, placed where that part was in the old object.
+  function partOf(o, part, label) {
+    const local = P.localize(part.positions);
+    return {
+      id: state.nextId++, path: o.path, name: `${o.name} (${label})`, made: true,
+      mesh: { positions: local.positions, indices: part.indices },
+      volume: C.volume(part.positions, part.indices), triangles: part.indices.length / 3,
+      x: o.x + local.centre[0], y: o.y + local.centre[1], rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: o.plate,
+    };
+  }
+  function cutPicked() {
+    const o = picked();
+    if (!o || cutBtn.disabled) return;
+    const b = bounds(o);
+    const room = (keepTop.checked ? 1 : 0) + (keepBottom.checked ? 1 : 0) - 1;
+    if (state.objects.length + room > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
+    const baked = C.bake(o.mesh.positions, P.linear(o));
+    const r = C.cut(baked, o.mesh.indices, o.lb.min[2] + cutState.h);
+    if (!r.lower || !r.upper) { Kit.toast('The cut misses the object. Pick a height inside it.', { error: true }); return; }
+    commit();
+    const i = state.all.indexOf(o);
+    const made = [];
+    if (keepBottom.checked) made.push(partOf(o, r.lower, 'bottom'));
+    const top = keepTop.checked ? partOf(o, r.upper, 'top') : null;
+    if (top) {
+      if (flipTop.checked) top.rot = [180, 0, 0];
+      made.push(top);
+    }
+    state.all.splice(i, 1, ...made);
+    if (top && keepBottom.checked) {
+      const tb = bounds(top);
+      const spot = freeSpot(tb.size[0], tb.size[1], top);
+      if (spot) { top.x += spot[0] - (tb.min[0] + tb.max[0]) / 2; top.y += spot[1] - (tb.min[1] + tb.max[1]) / 2; }
+      else { top.x = b.max[0] + P.GAP + tb.size[0] / 2 - (tb.min[0] + tb.max[0]) / 2 + top.x; }
+    }
+    state.selected = made[0].id;
+    cutState.key = '';
+    render();
+    const what = made.length === 2 ? `Cut ${o.name} into two parts.` : `Cut ${o.name} and kept the ${top ? 'top' : 'bottom'} part.`;
+    if (r.open) Kit.toast(`${what} The model has gaps, so the cut faces may have holes.`, { tone: 'warn', action: { label: 'Undo', icon: 'undo', run: undo } });
+    else Kit.toast(what, { action: { label: 'Undo', icon: 'undo', run: undo } });
+  }
+  cutBtn.addEventListener('click', cutPicked);
+
   // The nearest face of a shown object under the pointer: { o, hit }, or null.
   function faceUnder(ray) {
     let best = null;
@@ -627,6 +733,7 @@
   ui.addCommand({ label: 'Scale the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('scale'); } });
   ui.addCommand({ label: 'Lay the picked object on a face', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
   ui.addCommand({ label: 'Auto orient the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); autoBtn.click(); } });
+  ui.addCommand({ label: 'Cut the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('cut'); } });
   ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
   ui.addCommand({ label: 'Add a plate', when: () => state.all.length > 0 && state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
   ui.addCommand({ label: 'Move the picked object to a new plate', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); moveToPlate('new'); } });
@@ -669,8 +776,9 @@
     // to write the plate as one file (more than one object, or one that was moved off the middle,
     // turned or scaled). The engines centre what they are given on the bed.
     layout() {
-      const items = state.objects.map((o) => ({ path: o.path, ...P.cleanItem(o) }));
-      const baked = items.length > 1 || (items.length === 1 && !P.isPlain(items[0]));
+      // A cut part has no file of its own, so its points go along with it.
+      const items = state.objects.map((o) => ({ path: o.path, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}) }));
+      const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh));
       return { path: items.length ? items[0].path : null, baked, items };
     },
   };

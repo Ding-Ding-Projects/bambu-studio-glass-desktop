@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The Cut tool's rules: an object cut flat at a height into a top part and a bottom part, each
+// closed again with a flat face where the cut went, as Bambu Studio's planar cut does. Shared by
+// the window (window.BsgCut) and the tests (require). Meshes are flat x, y, z lists with a
+// triangle index list, in the object's own coordinates (lowest point at z = 0).
+'use strict';
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BsgCut = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  // Turn and scale baked into the points, so a cut part starts plain (no turn, scale 100%).
+  // m: the 3 x 3 matrix rows first, as BsgPlate.linear gives it.
+  function bake(positions, m) {
+    const out = new Float32Array(positions.length);
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+      out[i] = m[0] * x + m[1] * y + m[2] * z;
+      out[i + 1] = m[3] * x + m[4] * y + m[5] * z;
+      out[i + 2] = m[6] * x + m[7] * y + m[8] * z;
+    }
+    return out;
+  }
+
+  // The volume a closed mesh holds, in cubic millimetres.
+  function volume(positions, indices) {
+    let v = 0;
+    const p = positions;
+    for (let t = 0; t < indices.length; t += 3) {
+      const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
+      v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]);
+    }
+    return Math.abs(v) / 6;
+  }
+
+  // ---------- Flat polygons with holes, made into triangles ----------
+  const area2 = (pts) => { let a = 0; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] - pts[i][0]) * (pts[j][1] + pts[i][1]); return a; };
+  // Positive when the points go round anticlockwise seen from above.
+  const signedArea = (pts) => area2(pts) / 2;
+  function inside(pt, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+  const orient2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  // Whether segments ab and cd cross at a point inside both (touching at an end does not count).
+  function crosses(a, b, c, d) {
+    const d1 = orient2(c, d, a), d2 = orient2(c, d, b), d3 = orient2(a, b, c), d4 = orient2(a, b, d);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  }
+  const inTri = (p, a, b, c) => orient2(a, b, p) >= 0 && orient2(b, c, p) >= 0 && orient2(c, a, p) >= 0;
+
+  // outer: [{ id, p: [x, y] }] anticlockwise; holes: the same, clockwise. Returns triangles as
+  // [id, id, id], anticlockwise seen from above.
+  function triangulate(outer, holes) {
+    let poly = outer.slice();
+    const sorted = holes.slice().sort((h1, h2) => Math.max(...h2.map((v) => v.p[0])) - Math.max(...h1.map((v) => v.p[0])));
+    for (let h = 0; h < sorted.length; h++) {
+      const hole = sorted[h];
+      let mi = 0;
+      for (let i = 1; i < hole.length; i++) if (hole[i].p[0] > hole[mi].p[0]) mi = i;
+      const M = hole[mi];
+      // Every edge a bridge must not cross: the polygon so far and the holes not joined yet.
+      const edges = [];
+      for (let i = 0; i < poly.length; i++) edges.push([poly[i], poly[(i + 1) % poly.length]]);
+      for (let k = h; k < sorted.length; k++) for (let i = 0; i < sorted[k].length; i++) edges.push([sorted[k][i], sorted[k][(i + 1) % sorted[k].length]]);
+      const order = poly.map((v, i) => i).sort((a, b) => Math.hypot(poly[a].p[0] - M.p[0], poly[a].p[1] - M.p[1]) - Math.hypot(poly[b].p[0] - M.p[0], poly[b].p[1] - M.p[1]));
+      let pi = -1;
+      for (const i of order) {
+        const P = poly[i];
+        if (edges.some(([a, b]) => a !== P && b !== P && a !== M && b !== M && crosses(M.p, P.p, a.p, b.p))) continue;
+        pi = i; break;
+      }
+      if (pi < 0) continue; // a hole that cannot be joined is left open rather than drawn wrong
+      const loop = [];
+      for (let i = 0; i <= hole.length; i++) loop.push(hole[(mi + i) % hole.length]);
+      poly = [...poly.slice(0, pi + 1), ...loop, poly[pi], ...poly.slice(pi + 1)];
+    }
+    // Ear clipping.
+    const tris = [];
+    const idx = poly.map((v, i) => i);
+    let guard = 0;
+    while (idx.length > 3 && guard < poly.length * poly.length + 100) {
+      guard++;
+      let clipped = false;
+      for (let k = 0; k < idx.length; k++) {
+        const ia = idx[(k + idx.length - 1) % idx.length], ib = idx[k], ic = idx[(k + 1) % idx.length];
+        const a = poly[ia].p, b = poly[ib].p, c = poly[ic].p;
+        if (orient2(a, b, c) <= 1e-12) continue;
+        let ear = true;
+        for (const j of idx) {
+          if (j === ia || j === ib || j === ic) continue;
+          const q = poly[j].p;
+          if ((q[0] === a[0] && q[1] === a[1]) || (q[0] === b[0] && q[1] === b[1]) || (q[0] === c[0] && q[1] === c[1])) continue;
+          if (inTri(q, a, b, c)) { ear = false; break; }
+        }
+        if (!ear) continue;
+        tris.push([poly[ia].id, poly[ib].id, poly[ic].id]);
+        idx.splice(k, 1);
+        clipped = true;
+        break;
+      }
+      if (!clipped) {
+        // Left with a sliver the clipper cannot judge: close it as a fan so no hole is left.
+        for (let k = 1; k + 1 < idx.length; k++) tris.push([poly[idx[0]].id, poly[idx[k]].id, poly[idx[k + 1]].id]);
+        idx.length = 0;
+      }
+    }
+    if (idx.length === 3) tris.push([poly[idx[0]].id, poly[idx[1]].id, poly[idx[2]].id]);
+    return tris.filter(([a, b, c]) => a !== b && b !== c && a !== c);
+  }
+
+  // ---------- The cut ----------
+  // Cuts at height h (own coordinates). Returns { lower, upper, open }: each part { positions,
+  // indices } or null when nothing is on that side; open counts cut edges that did not close into
+  // a loop (a mesh with holes), whose faces are left open.
+  function cut(positions, indices, h) {
+    const n = positions.length / 3;
+    let z0 = Number(h);
+    // A cut at or past the lowest or highest point leaves the object whole.
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { const z = positions[i * 3 + 2]; if (z < lo) lo = z; if (z > hi) hi = z; }
+    if (!(z0 > lo + 1e-4 && z0 < hi - 1e-4)) {
+      const whole = n ? { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) } : null;
+      return z0 >= hi - 1e-4 ? { lower: whole, upper: null, open: 0, loops: 0 } : { lower: null, upper: whole, open: 0, loops: 0 };
+    }
+    // No point may sit exactly on the cut, so every edge is clearly above or below it.
+    for (let tries = 0; tries < 20; tries++) {
+      let touching = false;
+      for (let i = 0; i < n; i++) if (Math.abs(positions[i * 3 + 2] - z0) < 1e-6) { touching = true; break; }
+      if (!touching) break;
+      z0 += 1e-5;
+    }
+    const above = (i) => positions[i * 3 + 2] > z0;
+    const parts = [0, 1].map(() => ({ pos: [], idx: [], map: new Map() }));
+    const vert = (part, key, xyz) => {
+      let v = part.map.get(key);
+      if (v === undefined) { v = part.pos.length / 3; part.pos.push(xyz[0], xyz[1], xyz[2]); part.map.set(key, v); }
+      return v;
+    };
+    const P = (i) => [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+    const cutPoint = new Map();
+    const inter = (i, j) => {
+      const key = i < j ? `${i},${j}` : `${j},${i}`;
+      let c = cutPoint.get(key);
+      if (!c) {
+        const a = P(i), b = P(j), t = (z0 - a[2]) / (b[2] - a[2]);
+        c = { key: `e${key}`, xyz: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z0] };
+        cutPoint.set(key, c);
+      }
+      return c;
+    };
+    const segs = [];
+    const add = (side, tri) => {
+      const part = parts[side];
+      for (const v of tri) part.idx.push(typeof v === 'number' ? vert(part, `v${v}`, P(v)) : vert(part, v.key, v.xyz));
+    };
+    for (let t = 0; t < indices.length; t += 3) {
+      const tri = [indices[t], indices[t + 1], indices[t + 2]];
+      const up = tri.map(above);
+      const ups = up.filter(Boolean).length;
+      if (ups === 3) { add(1, tri); continue; }
+      if (ups === 0) { add(0, tri); continue; }
+      // The vertex alone on its side comes first, keeping the triangle's turn.
+      const lone = ups === 1 ? up.indexOf(true) : up.indexOf(false);
+      const p = tri[lone], q = tri[(lone + 1) % 3], r = tri[(lone + 2) % 3];
+      const pq = inter(p, q), pr = inter(p, r);
+      const loneSide = ups === 1 ? 1 : 0;
+      add(loneSide, [p, pq, pr]);
+      add(1 - loneSide, [pq, q, r]);
+      add(1 - loneSide, [pq, r, pr]);
+      segs.push([pq, pr]);
+    }
+    // Chain the cut edges into loops.
+    const next = new Map();
+    for (const [a, b] of segs) {
+      if (a.key === b.key) continue;
+      if (!next.has(a.key)) next.set(a.key, []);
+      if (!next.has(b.key)) next.set(b.key, []);
+      next.get(a.key).push(b); next.get(b.key).push(a);
+    }
+    const point = new Map();
+    for (const [a, b] of segs) { point.set(a.key, a); point.set(b.key, b); }
+    const used = new Set();
+    const ek = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+    const loops = [];
+    let open = 0;
+    for (const [a, b] of segs) {
+      if (a.key === b.key || used.has(ek(a.key, b.key))) continue;
+      const loop = [a];
+      used.add(ek(a.key, b.key));
+      let prev = a, cur = b, closed = false;
+      for (let steps = 0; steps < segs.length + 2; steps++) {
+        if (cur.key === a.key) { closed = true; break; }
+        loop.push(cur);
+        const nb = (next.get(cur.key) || []).find((x) => !used.has(ek(cur.key, x.key)) && x.key !== prev.key) || (next.get(cur.key) || []).find((x) => !used.has(ek(cur.key, x.key)));
+        if (!nb) break;
+        used.add(ek(cur.key, nb.key));
+        prev = cur; cur = nb;
+      }
+      if (closed && loop.length >= 3) loops.push(loop);
+      else open += 1;
+    }
+    // Outer loops and holes by how deep each sits inside the others, then the flat faces.
+    const flat = loops.map((l) => l.map((c) => ({ id: c.key, p: [c.xyz[0], c.xyz[1]] })));
+    const depth = flat.map((l, i) => flat.reduce((d, o, j) => d + (j !== i && inside(l[0].p, o.map((v) => v.p)) ? 1 : 0), 0));
+    const caps = [];
+    flat.forEach((l, i) => {
+      if (depth[i] % 2) return;
+      const outer = signedArea(l.map((v) => v.p)) >= 0 ? l : l.slice().reverse();
+      const holes = flat.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0].p, l.map((v) => v.p)))
+        .map((h) => (signedArea(h.map((v) => v.p)) <= 0 ? h : h.slice().reverse()));
+      caps.push(...triangulate(outer, holes));
+    });
+    for (const [a, b, c] of caps) {
+      // Bottom part: the new face looks up. Top part: it looks down.
+      parts[0].idx.push(vert(parts[0], a, point.get(a).xyz), vert(parts[0], b, point.get(b).xyz), vert(parts[0], c, point.get(c).xyz));
+      parts[1].idx.push(vert(parts[1], a, point.get(a).xyz), vert(parts[1], c, point.get(c).xyz), vert(parts[1], b, point.get(b).xyz));
+    }
+    const done = (part) => (part.idx.length ? { positions: Float32Array.from(part.pos), indices: Uint32Array.from(part.idx) } : null);
+    return { lower: done(parts[0]), upper: done(parts[1]), open, loops: loops.length };
+  }
+
+  return { bake, volume, cut, triangulate, signedArea };
+});

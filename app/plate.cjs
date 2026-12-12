@@ -9,8 +9,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plate = require('./ui/lib/plate.js');
 
-// items: [{ path, x, y, rot, scale }] from the window. checked() throws for a file the person
-// did not open; readMesh(path) gives the engine's { ok, positions, indices } for a model file.
+// items: [{ path, x, y, rot, scale, mesh? }] from the window. checked() throws for a file the
+// person did not open; readMesh(path) gives the engine's { ok, positions, indices } for a model
+// file. A part made by the Cut tool has no file of its own, so it brings its points as mesh.
+const MAX_POINTS = 3000000;
+
+function listOf(v) {
+  if (Array.isArray(v)) return v;
+  if (ArrayBuffer.isView(v) && !(v instanceof DataView)) return Array.from(v);
+  return null;
+}
+
+// A mesh sent from the window, checked: whole triangles, finite points, indices in range.
+function meshOf(raw, name) {
+  const positions = listOf(raw && raw.positions), indices = listOf(raw && raw.indices);
+  const bad = new Error(`A cut part of ${name} could not be read for the plate.`);
+  if (!positions || !indices || !positions.length || !indices.length) throw bad;
+  if (positions.length % 3 || indices.length % 3 || positions.length > MAX_POINTS * 3 || indices.length > MAX_POINTS * 6) throw bad;
+  if (!positions.every(Number.isFinite)) throw bad;
+  const n = positions.length / 3;
+  if (!indices.every((i) => Number.isInteger(i) && i >= 0 && i < n)) throw bad;
+  return { positions: Plate.localize(positions).positions, indices };
+}
+
 async function writePlate(items, { checked, readMesh, dir }) {
   if (!Array.isArray(items) || !items.length) throw new Error('There is nothing on the plate.');
   if (items.length > Plate.MAX_OBJECTS) throw new Error(`A plate holds up to ${Plate.MAX_OBJECTS} objects here.`);
@@ -18,6 +39,10 @@ async function writePlate(items, { checked, readMesh, dir }) {
   const objects = [];
   for (const raw of items) {
     const file = checked(raw && raw.path);
+    if (raw.mesh) {
+      objects.push({ ...meshOf(raw.mesh, path.basename(file)), item: Plate.cleanItem(raw) });
+      continue;
+    }
     if (!meshes.has(file)) {
       const res = await readMesh(file);
       if (!res || !res.ok || !Array.isArray(res.positions) || !Array.isArray(res.indices)) {
@@ -34,4 +59,4 @@ async function writePlate(items, { checked, readMesh, dir }) {
   return out;
 }
 
-module.exports = { writePlate };
+module.exports = { writePlate, meshOf };
