@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <stdexcept>
+
+#include <boost/nowide/fstream.hpp>
+#include "nlohmann/json.hpp"
+#include "libslic3r/BuildVolume.hpp"
+#include "libslic3r/Model.hpp"
+#include "libslic3r/PrintConfig.hpp"
+
+namespace bsg_plate {
+
+using nlohmann::json;
+using namespace Slic3r;
+
+inline std::vector<int> integer_list(const json &row, unsigned limit, bool permutation)
+{
+    if (!row.is_array() || row.size() > 32 || (permutation && row.size() != limit))
+        throw std::runtime_error("list must name each configured Ink slot exactly once");
+    std::vector<int> result;
+    for (const auto &entry : row) {
+        if (!entry.is_number_integer() || entry < 1 || entry > limit)
+            throw std::runtime_error("list contains an unconfigured Ink slot or physical tool");
+        int value = entry.get<int>();
+        if (permutation && std::find(result.begin(), result.end(), value) != result.end())
+            throw std::runtime_error("Ink sequence repeats a slot");
+        result.push_back(value);
+    }
+    return result;
+}
+
+inline void apply_settings(DynamicPrintConfig &config, const json &settings, unsigned inks, unsigned tools)
+{
+    if (!settings.is_object())
+        throw std::runtime_error("plate settings must be an object");
+    ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
+    std::vector<int> first, other;
+    unsigned count = 0;
+    for (const auto &[key, value] : settings.items()) {
+        if (key == "bedType") {
+            const auto bed = value.get<std::string>();
+            if (bed.empty() || bed == "Default")
+                throw std::runtime_error("select a build plate or leave it unset to inherit");
+            config.set_deserialize("curr_bed_type", bed, substitutions);
+        } else if (key == "printSequence") {
+            const auto sequence = value.get<std::string>();
+            if (sequence != "by layer" && sequence != "by object")
+                throw std::runtime_error("invalid print sequence");
+            config.set_deserialize("print_sequence", sequence, substitutions);
+        } else if (key == "spiralMode") {
+            config.set_key_value("spiral_mode", new ConfigOptionBool(value.get<bool>()));
+        } else if (key == "firstLayerSequence") {
+            first = integer_list(value, inks, true);
+        } else if (key == "otherLayersSequence") {
+            if (!value.is_array() || value.size() > 64)
+                throw std::runtime_error("too many other-layer sequences");
+            int last = 1;
+            for (const auto &row : value) {
+                if (!row.is_array() || row.size() != 2 + inks || !row[0].is_number_integer() ||
+                    !row[1].is_number_integer() || row[0] <= last || row[1] < row[0] || row[1] > 2147483646)
+                    throw std::runtime_error("layer ranges must be in order, without overlaps, and start at layer 2 or later");
+                other.push_back(row[0].get<int>());
+                other.push_back(row[1].get<int>());
+                last = other.back();
+                const json slots = json::array_t(row.begin() + 2, row.end());
+                const auto sequence = integer_list(slots, inks, true);
+                other.insert(other.end(), sequence.begin(), sequence.end());
+                ++count;
+            }
+        } else if (key == "inkGrouping") {
+            const auto group = integer_list(value, tools, false);
+            if (group.size() != inks)
+                throw std::runtime_error("Ink grouping needs one physical tool per configured Ink slot");
+            config.set_key_value("filament_map", new ConfigOptionInts(group));
+            config.set_key_value("filament_map_mode", new ConfigOptionEnum<FilamentMapMode>(fmmManual));
+        } else {
+            throw std::runtime_error("unknown plate setting: " + key);
+        }
+    }
+
+    if (count && config.has("print_sequence") && config.opt_enum<PrintSequence>("print_sequence") == PrintSequence::ByObject)
+        throw std::runtime_error("other-layer Ink sequences require By layer printing");
+
+    if (!first.empty())
+        config.set_key_value("first_layer_print_sequence", new ConfigOptionInts(first));
+    if (count) {
+        config.set_key_value("other_layers_print_sequence", new ConfigOptionInts(other));
+        config.set_key_value("other_layers_print_sequence_nums", new ConfigOptionInt(count));
+    }
+}
+
+inline uint32_t read_u32(std::istream &in)
+{
+    uint8_t bytes[4];
+    if (!in.read(reinterpret_cast<char *>(bytes), sizeof(bytes)))
+        throw std::runtime_error("incomplete positioned plate");
+    return uint32_t(bytes[0]) | uint32_t(bytes[1]) << 8 | uint32_t(bytes[2]) << 16 | uint32_t(bytes[3]) << 24;
+}
+
+inline float read_coord(std::istream &in)
+{
+    const auto bits = read_u32(in);
+    static_assert(sizeof(float) == sizeof(bits));
+    float position;
+    std::memcpy(&position, &bits, sizeof(position));
+    if (!std::isfinite(position))
+        throw std::runtime_error("a positioned object contains a non-finite coordinate");
+    return position;
+}
+
+// The desktop writer already applies every placement, orientation and scale.
+// Keep the geometry in those bed coordinates and create one instance per object.
+inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks)
+{
+    boost::nowide::ifstream in(path, std::ios::binary | std::ios::ate);
+    const auto size = in.tellg();
+    if (size < 12 || size > 256 * 1024 * 1024)
+        throw std::runtime_error("invalid positioned plate size");
+    in.seekg(0);
+    char magic[8];
+    if (!in.read(magic, sizeof(magic)) || std::string(magic, sizeof(magic)) != "BSGPLT01")
+        throw std::runtime_error("unsupported positioned plate version");
+    const uint32_t count = read_u32(in);
+    if (count == 0 || count > 64)
+        throw std::runtime_error("a positioned plate must hold from 1 to 64 objects");
+
+    const auto area = config.option<ConfigOptionPoints>("printable_area");
+    const auto height = config.option<ConfigOptionFloat>("printable_height");
+    if (!area || !height)
+        throw std::runtime_error("the printer preset has no build volume");
+    const BuildVolume volume(area->values, height->value, {}, {});
+    if (!volume.valid())
+        throw std::runtime_error("the printer preset has an invalid build volume");
+
+    Model model;
+    for (uint32_t i = 0; i < count; ++i) {
+        const auto name_length = read_u32(in);
+        const auto vertices_count = read_u32(in);
+        const auto triangles_count = read_u32(in);
+        const auto slot = read_u32(in);
+        if (name_length > 800 || !(vertices_count && vertices_count <= 3000000) ||
+            !(triangles_count && triangles_count <= 6000000) || slot == 0 || slot > inks)
+            throw std::runtime_error("invalid object geometry or Ink slot in positioned plate");
+        const auto bytes = uint64_t(name_length) + 12 * (uint64_t(vertices_count) + triangles_count);
+        if (size - in.tellg() < std::streamoff(bytes))
+            throw std::runtime_error("incomplete positioned plate");
+        std::string name(name_length, '\0');
+        if (!in.read(name.data(), name.size()) || name.find_first_of("\r\n") != std::string::npos ||
+            name.find('\0') != std::string::npos)
+            throw std::runtime_error("invalid name in positioned plate");
+
+        indexed_triangle_set mesh;
+        mesh.vertices.reserve(vertices_count);
+        mesh.indices.reserve(triangles_count);
+        for (uint32_t v = 0; v < vertices_count; ++v) {
+            const float x = read_coord(in);
+            const float y = read_coord(in);
+            const float z = read_coord(in);
+            mesh.vertices.emplace_back(x, y, z);
+        }
+        for (uint32_t t = 0; t < triangles_count; ++t) {
+            const auto a = read_u32(in);
+            const auto b = read_u32(in);
+            const auto c = read_u32(in);
+            if (a >= vertices_count || b >= vertices_count || c >= vertices_count)
+                throw std::runtime_error("a positioned object has an out-of-range triangle index");
+            mesh.indices.emplace_back(int(a), int(b), int(c));
+        }
+        if (volume.object_state(mesh, Transform3f::Identity(), false) != BuildVolume::ObjectState::Inside)
+            throw std::runtime_error(name + " is outside the selected printer's build volume");
+        auto *object = model.add_object();
+        object->name = name;
+        object->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
+        auto *part = object->add_volume(TriangleMesh(std::move(mesh)), ModelVolumeType::MODEL_PART, false);
+        part->name = name;
+        part->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
+        object->add_instance();
+    }
+    if (in.peek() != std::char_traits<char>::eof())
+        throw std::runtime_error("unexpected data after positioned plate geometry");
+    return model;
+}
+
+} // namespace bsg_plate

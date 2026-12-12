@@ -9,7 +9,7 @@ const http = require('node:http');
 const https = require('node:https');
 const path = require('node:path');
 const {
-  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, saneResult,
+  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, saneResult, sliceProtocolMatches,
 } = require('./job.cjs');
 
 const IDLE_MS = 60000;
@@ -121,8 +121,12 @@ async function slice(dest, modelPath, outPath, settings, onProgress, { waitMs, p
   // 1. Send.
   progress(onProgress, 'send', 0, 'Sending the model');
   const job = { name: path.basename(modelPath), ...settings };
+  const jobHeader = Buffer.from(JSON.stringify(job), 'utf8').toString('base64url');
+  if (jobHeader.length > 12000) {
+    return failure(dest, 'send', 'job-too-large', 'The job settings are too large for the slice service.', { canRetry: false });
+  }
   const sent = await call(base, s.key, 'POST', 'v1/jobs', {
-    headers: { 'X-Bsg-Job': Buffer.from(JSON.stringify(job), 'utf8').toString('base64url') },
+    headers: { 'X-Bsg-Job': jobHeader },
     bodyFile: modelPath, signal,
     onBytes: (n, total) => progress(onProgress, 'send', total ? (n / total) * 100 : 0, 'Sending the model'),
   });
@@ -160,6 +164,7 @@ async function slice(dest, modelPath, outPath, settings, onProgress, { waitMs, p
   }
   if (view.state === 'failed') return giveUp('slice', view.code || 'slice-failed', view.error || 'The model could not be sliced.');
   if (!saneResult(view.result)) return giveUp('slice', 'bad-result', 'The slicing engine gave a result that cannot be right.');
+  if (!sliceProtocolMatches(view.result, settings)) return giveUp('slice', 'plate-protocol', 'Update this destination’s slicing engine so it can confirm the plate settings.');
 
   // 3. Download, check, then tidy up on the service.
   progress(onProgress, 'download', 0, 'Downloading the sliced file');

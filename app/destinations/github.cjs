@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const crypt = require('./github-template/crypt.cjs');
 const {
-  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult,
+  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult, sliceProtocolMatches,
 } = require('./job.cjs');
 
 const HOST = 'github.com';
@@ -304,6 +304,7 @@ async function slice(dest, modelPath, outPath, sliceSettings, onProgress, { wait
     const res = opened.header || {};
     if (!res.ok) return end(give('slice', res.code || 'slice-failed', res.error || 'The model could not be sliced.', { canRetry: res.code !== 'bad-model' }));
     if (!saneResult(res)) return end(give('slice', 'bad-result', 'The slicing engine gave a result that cannot be right. Try again.'));
+    if (!sliceProtocolMatches(res, sliceSettings)) return end(give('slice', 'plate-protocol', 'Update this destination’s slicing engine so it can confirm the plate settings.'));
     discard(outPath);
     fs.writeFileSync(partOf(outPath), opened.body);
     const fin = await finishDownload(outPath, res.gcode_sha256);

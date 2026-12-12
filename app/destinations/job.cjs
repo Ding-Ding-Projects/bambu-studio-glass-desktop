@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const { plateSliceArgs, sliceProtocolMatches } = require('../plate-slice.cjs');
 
 // A slice can run on this computer or be sent away, sliced there and fetched back.
 const KINDS = Object.freeze({
@@ -95,6 +96,14 @@ function jobSettings(sel = {}, opts = {}) {
     if (text.length > 2000 || /[\0\r\n]/.test(text)) continue;
     out.overrides[key] = text;
   }
+  const plate = plateSliceArgs(opts);
+  const value = (name) => plate.includes(name) ? plate[plate.indexOf(name) + 1] : null;
+  if (opts.positionedPlate) out.positionedPlate = true;
+  const mode = value('--startup-mode');
+  if (mode) out.startupMode = mode;
+  const name = value('--plate-name');
+  const config = value('--plate-settings');
+  if (name || config) out.plateSettings = { ...(config ? JSON.parse(config) : {}), ...(name ? { name } : {}) };
   return out;
 }
 
@@ -108,7 +117,7 @@ function argsFileText({ model, out, resources, dataDir, settings }) {
   for (const ink of s.inks || []) if (cleanName(ink)) args.push('--filament', ink);
   if (dataDir) args.push('--data-dir', dataDir);
   for (const [key, value] of Object.entries(s.overrides || {})) args.push('--set', `${key}=${value}`);
-  return `${args.join('\n')}\n`;
+  return `${args.concat(plateSliceArgs(s)).join('\n')}\n`;
 }
 
 // A slice is not handed over when its numbers cannot be right.
@@ -124,5 +133,5 @@ function saneResult(res) {
 
 module.exports = {
   KINDS, STEPS, DEFAULT_WAIT_MS, sleep, brief, failure, sha256File, partOf, finishDownload, discard,
-  progress, cleanName, jobSettings, argsFileText, saneResult,
+  progress, cleanName, jobSettings, argsFileText, saneResult, sliceProtocolMatches,
 };

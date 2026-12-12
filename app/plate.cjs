@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Writes Prepare's plate as one STL file for the slicing engines, when it holds more than one
-// object or one that was moved, turned or scaled. The engines take one model file and centre it
-// on the bed, so the objects keep their places relative to each other. The rules are shared with
-// the window in ui/lib/plate.js; the tests are in tests/plate.test.cjs.
+// Writes the placed objects for the full engine or a combined STL for the walls-only engine.
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const Plate = require('./ui/lib/plate.js');
+const { cleanPlateName, plateMeshBuffer } = require('./plate-slice.cjs');
 
 // items: [{ path, x, y, rot, scale, mesh? }] from the window. checked() throws for a file the
 // person did not open; readMesh(path) gives the engine's { ok, positions, indices } for a model
@@ -32,16 +30,19 @@ function meshOf(raw, name) {
   return { positions: Plate.localize(positions).positions, indices };
 }
 
-async function writePlate(items, { checked, readMesh, dir }) {
+async function writePlate(items, { checked, readMesh, dir, format, plateName }) {
   if (!Array.isArray(items) || !items.length) throw new Error('There is nothing on the plate.');
   if (items.length > Plate.MAX_OBJECTS) throw new Error(`A plate holds up to ${Plate.MAX_OBJECTS} objects here.`);
   const meshes = new Map();
   const objects = [];
   for (const raw of items) {
+    const item = Plate.cleanItem(raw);
+    const inkSlot = raw?.inkSlot ?? 1;
+    const name = cleanPlateName(raw?.name);
     // Text made in the app has no file; any other object must come from a file the person opened.
     if (raw && raw.mesh) {
       const file = raw.path == null ? null : checked(raw.path);
-      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item: Plate.cleanItem(raw) });
+      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item, name: name || (file ? path.basename(file) : 'Text'), inkSlot });
       continue;
     }
     const file = checked(raw && raw.path);
@@ -52,13 +53,18 @@ async function writePlate(items, { checked, readMesh, dir }) {
       }
       meshes.set(file, { positions: Plate.localize(res.positions).positions, indices: res.indices });
     }
-    objects.push({ ...meshes.get(file), item: Plate.cleanItem(raw) });
+    objects.push({ ...meshes.get(file), item, name: name || path.basename(file), inkSlot });
   }
   const named = items.find((i) => i && i.path != null);
   const first = named ? checked(named.path) : null;
-  const out = path.join(dir, 'plate', `${first ? path.basename(first, path.extname(first)) : 'Text plate'}.stl`);
+  const full = format === 'full';
+  const name = cleanPlateName(plateName) || (first ? path.basename(first, path.extname(first)) : 'Text plate');
+  const stem = name.replace(/[<>:"/\\|?*]/g, '_').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100) || 'Plate';
+  if (full) await fs.promises.mkdir(dir, { recursive: true });
+  const parent = full ? await fs.promises.mkdtemp(path.join(dir, 'plate-')) : path.join(dir, 'plate');
+  const out = path.join(parent, `${stem}.${full ? 'bsgp' : 'stl'}`);
   await fs.promises.mkdir(path.dirname(out), { recursive: true });
-  await fs.promises.writeFile(out, Plate.toStl(objects));
+  await fs.promises.writeFile(out, full ? plateMeshBuffer(objects, Plate) : Plate.toStl(objects));
   return out;
 }
 
