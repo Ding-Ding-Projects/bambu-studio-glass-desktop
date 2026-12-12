@@ -271,34 +271,36 @@ function createDevices(options) {
   let sending = null;
   let capturing = false;
   let connecting = false;
+  let modifyingPrinter = false;
   let monitorConnecting = null;
   return {
     actions: {
       'targets:list': targets.list,
       'targets:save': (input) => targets.change(input, false),
       'targets:remove': (input) => targets.change(input, true, (kind, target) => kind === 'printer'
-        ? sending?.host === target || connecting || method('printer:list')().some((item) => item.host === target && item.status?.state !== 'OFFLINE')
+        ? sending?.host === target || connecting || modifyingPrinter || method('printer:list')().some((item) => item.host === target && item.status?.state !== 'OFFLINE')
         : monitorConnecting === target || monitor.info().url === target),
       'history:list': () => ({ ok: true, entries: history.list().map(({ file, ...entry }) => ({ ...entry, file: path.basename(file || '') })) }),
       'history:remove': (id) => ({ ok: history.remove(String(id || '')) }),
       'history:clear': () => { history.clear(); return { ok: true }; },
-      'printer:list': method('printer:list'),
-      'printer:add': (input) => {
-        if (sending || connecting) throw fail(409, 'Wait for the current printer operation before changing the target.');
+      'printer:list': () => method('printer:list')().filter((item) => targets.approved('printer', item.host)),
+      'printer:add': async (input) => {
+        if (sending || connecting || modifyingPrinter) throw fail(409, 'Wait for the current printer operation before changing the target.');
         const list = method('printer:list')();
         if (!targets.approved('printer', input?.host)) return { ok: false, errors: [targets.canManage ? 'Approve the exact printer IP in Approved devices on Device.' : 'The deployment operator must approve this printer address.'] };
         if (list.length >= 32 && !list.some((item) => item.id === String(input?.serial || '').toUpperCase())) return { ok: false, errors: ['The printer list is full.'] };
         if (list.some((item) => item.id === String(input?.serial || '').trim().toUpperCase())) {
           return { ok: false, errors: ['Remove the existing printer entry before replacing its network address or code.'] };
         }
-        return method('printer:add')(input);
+        modifyingPrinter = true;
+        try { return await method('printer:add')(input); } finally { modifyingPrinter = false; }
       },
       'printer:remove': (id) => {
-        if (sending || connecting) throw fail(409, 'Wait for the current printer operation before removing a target.');
+        if (sending || connecting || modifyingPrinter) throw fail(409, 'Wait for the current printer operation before removing a target.');
         return method('printer:remove')(id);
       },
       'printer:connect': async (id) => {
-        if (connecting || sending) throw fail(429, 'Wait for the current printer connection or upload.');
+        if (connecting || sending || modifyingPrinter) throw fail(429, 'Wait for the current printer connection or upload.');
         connecting = true;
         try { return await byPrinter('printer:connect')(id); } finally { connecting = false; }
       },
@@ -311,7 +313,7 @@ function createDevices(options) {
       'printer:send': async (id, ref, options) => {
         if (typeof options?.start !== 'boolean') throw fail(422, 'Choose upload only or explicitly choose to start the print.');
         if (options.startupMode != null) throw fail(422, 'Startup mode is set when slicing. G-code and 3MF print with their embedded preparation.');
-        if (sending || connecting) throw fail(429, 'Wait for the current printer connection or upload.');
+        if (sending || connecting || modifyingPrinter) throw fail(429, 'Wait for the current printer connection or upload.');
         const selected = assertPrintTarget(printer(id), id);
         sending = { id, host: selected.host, verified: null };
         try {
@@ -342,7 +344,10 @@ function createDevices(options) {
       'door:chime-get': method('door:chime-get'),
       'door:chime-set': method('door:chime-set'),
       'door:chime-preview': byPrinter('door:chime-preview'),
-      'monitor:info': monitor.info,
+      'monitor:info': () => {
+        const info = monitor.info();
+        return targets.approved('monitor', info.url) ? info : { ...info, configured: false, url: null };
+      },
       'monitor:connect': async (input) => {
         if (!targets.approved('monitor', input?.url)) {
           return { ok: false, error: targets.canManage

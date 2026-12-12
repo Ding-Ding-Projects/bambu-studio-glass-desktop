@@ -23,7 +23,10 @@ test('owner approvals save exact private device targets without connecting', asy
     printerHosts: '192.168.10.21', monitorUrls: 'https://192.168.10.22:8790/',
     monitorFetch: async () => assert.fail('Adding an address contacted a device.'),
   };
-  const disabled = createDevices({ ...config, allowOwnerTargets: false }).actions;
+  const disabled = createDevices({
+    ...config, allowOwnerTargets: false,
+    bindPrinters({ ipcMain }) { ipcMain.handle('printer:list', () => [{ host: '192.168.10.42' }]); },
+  }).actions;
   const enabled = createDevices(config).actions;
   const save = (kind, target, confirmed = true) => enabled['targets:save']({ kind, target, confirmed });
   assert.equal(disabled['targets:save']({ kind: 'printer', target: '192.168.10.42', confirmed: true }).code, 'management-off');
@@ -42,6 +45,7 @@ test('owner approvals save exact private device targets without connecting', asy
   assert.equal(enabled['targets:remove']({ kind: 'printer', target: '192.168.10.21', confirmed: true }).code, 'managed-target');
   assert.deepEqual(createDevices(config).actions['targets:list'](), enabled['targets:list']());
   assert.equal(disabled['targets:list']().printers.length, 1);
+  assert.deepEqual(disabled['printer:list'](), []);
 });
 
 test('monitor management sends a password only to an explicitly approved HTTPS origin', async (t) => {
@@ -68,6 +72,9 @@ test('monitor management sends a password only to an explicitly approved HTTPS o
   assert.equal((await actions['monitor:connect']({ url, password: fixturePassword })).ok, true);
   assert.equal(requests, 1);
   assert.doesNotMatch(await fs.readFile(path.join(dataDir, 'door-monitor.json'), 'utf8'), /fixture-password-only/);
+  const withoutApproval = createDevices({ dataDir, emit: () => {}, allowOwnerTargets: false }).actions;
+  assert.equal(withoutApproval['monitor:info']().configured, false);
+  assert.equal(withoutApproval['monitor:info']().url, null);
   assert.equal(actions['targets:remove']({ kind: 'monitor', target: url, confirmed: true }).code, 'target-busy');
   actions['monitor:forget']();
   assert.equal(actions['targets:remove']({ kind: 'monitor', target: url, confirmed: true }).ok, true);
