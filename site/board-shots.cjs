@@ -34,7 +34,7 @@ const PAIRS = [
   ['MelodyCreator', 'melody-creator.png'],
   ['MultiDevice', 'farm.png'],
   ['Project', 'project.png'],
-  ['Calibration', null],
+  ['Calibration', 'calibration-result.png'],
   ['Preferences', 'preferences.png'],
   ['FirstStart', 'first-start.png'],
   ['Problems', 'problems.png'],

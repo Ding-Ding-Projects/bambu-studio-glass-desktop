@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T12:05:40.159Z",
+ "checked": "2026-12-12T12:14:39.457Z",
  "items": [
   {
    "board": "Home",
@@ -106,8 +106,10 @@
    "title": "Calibration",
    "boardFile": "design/screen-map/screens/Calibration.dc.html",
    "picture": "calibration.png",
-   "capture": null,
-   "theme": "dark"
+   "capture": "calibration-result.png",
+   "theme": "dark",
+   "colour": 91,
+   "layout": 26
   },
   {
    "board": "Preferences",
