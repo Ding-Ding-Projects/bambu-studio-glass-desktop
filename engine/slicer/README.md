@@ -16,6 +16,7 @@ are not changed.
 | `fork.json` | The fork repository and the exact commit the driver is built against |
 | `src/main.cpp` | The driver |
 | `inject.cmake` | Passed to the fork's CMake as `CMAKE_PROJECT_BambuStudio_INCLUDE`; it adds the driver once the fork's targets exist |
+| `pkg-config-stub.cmd` | Windows only: answers the fork's pkg-config version check when the machine has no real pkg-config; nothing in this build looks a package up with it |
 | `driver.cmake` | The `bsg-slicer` target |
 | `package.ps1` | Gathers the Windows program, its libraries and the profiles into one folder |
 | `fixtures/cube-20mm.stl` | A small model for tests |

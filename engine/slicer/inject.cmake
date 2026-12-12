@@ -22,5 +22,21 @@ if (NOT _bsg_slicer_injected)
         target_link_libraries(opencv_world INTERFACE opencv_core opencv_imgproc opencv_imgcodecs)
     endif ()
 
+    # On Windows the fork asks for pkg-config before anything else, though only
+    # its interface, which is not built here, looks anything up with it. A plain
+    # Windows machine has no pkg-config program (Strawberry Perl ships a script
+    # of that name that CMake cannot start), so when no real one is found a
+    # small stand-in that only answers --version is used. Nothing in this build
+    # asks it for a package.
+    if (WIN32 AND NOT PKG_CONFIG_EXECUTABLE AND NOT DEFINED ENV{PKG_CONFIG_EXECUTABLE})
+        find_program(BSG_PKG_CONFIG_PROGRAM NAMES pkg-config.exe pkgconf.exe)
+        if (BSG_PKG_CONFIG_PROGRAM)
+            set(PKG_CONFIG_EXECUTABLE "${BSG_PKG_CONFIG_PROGRAM}" CACHE FILEPATH "pkg-config executable")
+        else ()
+            set(PKG_CONFIG_EXECUTABLE "${BSG_SLICER_DIR}/pkg-config-stub.cmd" CACHE FILEPATH "pkg-config executable")
+        endif ()
+        message(STATUS "bsg-slicer: pkg-config is ${PKG_CONFIG_EXECUTABLE}")
+    endif ()
+
     cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL include "${BSG_SLICER_DIR}/driver.cmake")
 endif ()
