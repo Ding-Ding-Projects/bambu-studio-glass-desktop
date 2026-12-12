@@ -136,18 +136,20 @@ function registerIpc() {
     if (tag) opts.destination = 'local';
     // A plate of text alone has no model file; writePlate checks every file the plate names.
     let model = Array.isArray(plate) && plate.length && p == null ? null : checked(p);
+    // Identical basenames and repeated slices must never replace another tab’s printable file.
+    const dir = fs.mkdtempSync(path.join(workDir(), 'slice-'));
     // Several objects, or one moved, turned or scaled, are written as one STL file of the plate.
     if (Array.isArray(plate) && plate.length) {
       try {
         model = await writePlate(plate, {
-          checked, dir: workDir(),
+          checked, dir,
           readMesh: (f) => runEngine(enginePath, ['info', f, '--mesh', '--bed', String(Number(opts.bed) || 256)]),
         });
       } catch (err) {
         return { ok: false, error: String(err && err.message || err) };
       }
     }
-    const out = path.join(workDir(), `${path.basename(model, path.extname(model))}${tag ? `.estimate-${tag}` : ''}.gcode`);
+    const out = path.join(dir, `${path.basename(model, path.extname(model))}${tag ? `.estimate-${tag}` : ''}.gcode`);
     // The full slicing engine when it is installed, the small walls-only engine otherwise.
     const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send(tag ? 'slicer:estimate' : 'slicer:progress', tag ? { ...m, estimate: tag } : m))
       || await runEngine(enginePath, sliceArgs(model, out, opts));
@@ -179,7 +181,7 @@ function registerIpc() {
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
-  registerProjectMeshIpc({ ipcMain, checked, allow, workDir });
+  registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
   // A folder chosen in Preferences, Projects and files, used only while it is still there and writable.
   const folderPref = (key) => { const r = checkPath(shellParts.store.get()[key] || '', { kind: 'folder' }); return r.ok && r.path ? r.path : ''; };

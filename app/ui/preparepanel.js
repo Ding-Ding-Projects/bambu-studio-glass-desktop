@@ -26,6 +26,14 @@
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
   };
 
+  // Keep the editor attached to the owner until asynchronous preset reads have settled.
+  let writes = 0;
+  async function editing(action) {
+    writes++;
+    ui.sessions?.changed();
+    try { return await action(); } finally { writes--; }
+  }
+
   // ---------- Small helpers ----------
   // An empty list says so and is switched off, rather than showing a blank box.
   function fill(select, options, value, empty = 'Nothing to pick for this printer') {
@@ -146,7 +154,10 @@
     const u = findMine(name);
     state.choice = name;
     state.process = u ? u.base : name;
-    state.baseSet = await presetSettings('process', state.process);
+    const owner = state.slots;
+    const base = await presetSettings('process', state.process);
+    if (owner !== state.slots || state.choice !== name) return;
+    state.baseSet = base;
     if (!state.baseSet.layer_height) {
       const p = state.processes.find((x) => x.name === state.process);
       if (p) state.baseSet.layer_height = String(p.layer_height);
@@ -174,9 +185,9 @@
     if (!isFull()) return;
     api.slicer.select({ vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) }).catch(() => {});
   }
-  $('opt-printer').addEventListener('change', (e) => { if (e.target.value && e.target.value !== state.printer) choosePrinter(e.target.value); });
-  $('opt-process').addEventListener('change', (e) => chooseProcess(e.target.value));
-  $('opt-ink').addEventListener('change', async (e) => {
+  $('opt-printer').addEventListener('change', (e) => { if (e.target.value && e.target.value !== state.printer) editing(() => choosePrinter(e.target.value)); });
+  $('opt-process').addEventListener('change', (e) => editing(() => chooseProcess(e.target.value)));
+  $('opt-ink').addEventListener('change', (e) => editing(async () => {
     state.slots[state.picked] = e.target.value;
     state.inkSets[state.picked] = await presetSettings('ink', e.target.value);
     state.temps[state.picked] = {};
@@ -184,7 +195,7 @@
     renderTemps();
     renderSelected();
     save();
-  });
+  }));
 
   // ---------- Ink slots ----------
   function renderSlots() {
@@ -201,13 +212,13 @@
     });
     if (isFull() && list.length < 4) {
       box.append(el('button', { type: 'button', class: 'g-prep-slot is-add', 'aria-label': 'Add an Ink slot', title: 'Add an Ink slot',
-        onclick: async () => {
+        onclick: () => editing(async () => {
           state.slots.push(state.slots[state.slots.length - 1]);
           state.picked = state.slots.length - 1;
           await loadInkSets();
           $('opt-ink').value = state.slots[state.picked];
           save();
-        } }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
+        }) }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
     }
     renderSelected();
   }
@@ -264,6 +275,7 @@
     const def = P.setting(key);
     const v = P.clampValue(def, value);
     if (v === null) return;
+    ui.sessions?.changed();
     state.values[key] = def && def.kind === 'switch' ? P.normal(def, value) : v;
     renderProcess();
   }
@@ -338,17 +350,17 @@
 
   // ---------- All process settings: they open on the Process settings page ----------
   $('btn-all-settings').addEventListener('click', () => (ui.processDock ? ui.processDock.open() : ui.showWorkspace('process')));
-  function resetSetting(key) { state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
+  function resetSetting(key) { ui.sessions?.changed(); state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
   // What processpage.js reads and changes; it never keeps its own copy of the values.
   ui.prepareSettings = {
     info: () => ({ full: isFull(), process: state.choice || state.process, processLabel: findMine(state.choice) ? `${findMine(state.choice).name} (yours)` : state.process, base: state.process, mine: !!findMine(state.choice), values: state.values, preset: state.processSet,
       printer: state.printer, printerSet: state.printerSet, plate: state.plate, bed: state.bed, slots: state.slots.slice(), picked: state.picked }),
     processOptions: () => [...$('opt-process').options].map((o) => ({ value: o.value, label: o.textContent })),
     change, reset: resetSetting,
-    chooseProcess: (name) => { $('opt-process').value = name; return chooseProcess(name); },
+    chooseProcess: (name) => { $('opt-process').value = name; return editing(() => chooseProcess(name)); },
     presetSettings: (name) => choiceSettings(name),
     // Save as: your values become a preset of your own for this printer, picked at once.
-    async saveAs(name) {
+    saveAs: (name) => editing(async () => {
       if (!api.presets || !api.presets.saveMine) return { ok: false, error: 'Presets of your own cannot be saved here.' };
       const base = state.process;
       const values = P.overrides(state.values, state.baseSet || state.processSet);
@@ -358,7 +370,7 @@
       fill($('opt-process'), processChoices(), MINE + r.preset.name);
       await chooseProcess(MINE + r.preset.name);
       return r;
-    },
+    }),
     suggestName() {
       const first = state.objects[0] ? String(state.objects[0].name).replace(/\.[^.]+$/, '') : 'My';
       const printer = state.printer.replace(/^Bambu Lab /, '').replace(/ \d+(\.\d+)? nozzle$/, '');
@@ -501,6 +513,31 @@
 
   // ---------- What app.js asks ----------
   ui.preparePanel = {
+    pending: () => writes > 0,
+    // Preset definitions and saved user presets are shared. A tab owns its selections and edits.
+    snapshotProject() {
+      const fields = ['processes', 'inks', 'printer', 'process', 'choice', 'slots', 'colours', 'picked', 'plate',
+        'printerSet', 'processSet', 'baseSet', 'inkSets', 'values', 'temps', 'lastResult', 'bed'];
+      const data = structuredClone(Object.fromEntries(fields.map((key) => [key, state[key]])));
+      return { data, note: $('printer-note').textContent };
+    },
+    restoreProject(saved) {
+      Object.assign(state, structuredClone(saved.data));
+      $('printer-note').textContent = saved.note;
+      $('opt-plate').value = state.plate;
+      if (isFull()) {
+        $('opt-printer').value = state.printer;
+        fill($('opt-process'), processChoices(), state.choice);
+        fill($('opt-ink'), state.inks.map(({ name }) => ({ value: name, label: name })), state.slots[state.picked]);
+        renderLayerChoices();
+        renderProcess();
+      }
+      renderSlots();
+      renderTemps();
+      renderPlateLabel();
+      $('slice-card').hidden = true;
+      $('btn-prep-print').disabled = !state.lastResult;
+    },
     mode: () => state.mode,
     // The options for one slice: the walls-only engine's own, plus the full engine's presets and changes.
     sliceOptions(base) {
@@ -537,6 +574,7 @@
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.
     setColour(i, hex) {
       if (!(i >= 0 && i < state.slots.length)) return false;
+      ui.sessions?.changed();
       state.colours[i] = hex || undefined;
       renderSlots();
       document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
