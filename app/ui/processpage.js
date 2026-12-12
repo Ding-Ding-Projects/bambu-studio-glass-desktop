@@ -33,7 +33,8 @@
     el('span', { class: 'g-ps-headic' }, Kit.icon('gear', 26)),
     el('div', { class: 'g-ps-title' }, el('h1', { text: 'Process settings' }), subLine),
     el('div', { class: 'g-ps-presetf' }, presetSel),
-    el('div', { class: 'g-ps-find' }, find.el));
+    el('div', { class: 'g-ps-find' }, find.el),
+    btn({ id: 'ps-saveas', onclick: () => saveAs() }, 'download', 'Save as'));
 
   const tabs = el('div', { class: 'g-seg g-ps-tabs', role: 'tablist', 'aria-label': 'Settings for' },
     ...[['process', 'Process'], ['ink', 'Ink'], ['printer', 'Printer']].map(([v, label]) =>
@@ -74,7 +75,7 @@
   const info = () => (S() ? S().info() : { full: false, values: {}, preset: {} });
   const changedIn = (g, inf = info()) => P.SETTINGS.filter((d) => d.group === g && P.provenance(d, inf.values[d.key], inf.preset[d.key]).changed).length;
   const changedAll = (inf = info()) => Object.keys(P.overrides(inf.values, inf.preset)).length;
-  const presetName = (inf) => inf.process || 'the process preset';
+  const presetName = (inf) => inf.processLabel || inf.process || 'the process preset';
 
   // ---------- Sections on the left ----------
   function sectionList() {
@@ -220,6 +221,7 @@
       compareSel.value = compareName;
     }
     presetSel.disabled = compareSel.disabled = !inf.full;
+    $('ps-saveas').disabled = !inf.full;
     for (const b of tabs.querySelectorAll('button')) { const on = b.dataset.tab === tab; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); }
     if (!sectionList().some((s) => s.id === group)) group = sectionList()[0].id;
     renderSections();
@@ -244,6 +246,33 @@
     renderCompare(inf);
   }
 
+  // ---------- Save as: your values become a preset of your own ----------
+  async function saveAs() {
+    const inf = info();
+    if (!inf.full || !S() || !S().saveAs) return;
+    const input = el('input', { type: 'text', class: 'g-field g-ps-namein', id: 'ps-saveas-name', maxlength: '80', value: S().suggestName(), 'aria-label': 'Name of the new preset', 'data-autofocus': true });
+    const err = el('p', { class: 'g-cap g-ps-nameerr', role: 'alert' });
+    const n = changedAll(inf);
+    const name = await Kit.dialog({
+      title: 'Save as a new preset',
+      dismissValue: null,
+      body: (done) => {
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done('__save'); } });
+        return [
+          el('p', { text: `Keeps ${n === 1 ? 'the 1 value' : `the ${n} values`} you changed on top of ${inf.base || 'this preset'}, for this printer. It shows in the process list as yours.` }),
+          el('label', { class: 'g-ps-namef' }, el('span', { class: 'g-ps-eyebrow', text: 'Preset name' }), input),
+          err];
+      },
+      actions: [{ label: 'Cancel', value: null }, { label: 'Save preset', value: '__save', kind: 'filled', cta: true, icon: 'download', id: 'ps-saveas-go' }],
+    });
+    if (name == null) return;
+    const r = await S().saveAs(input.value);
+    if (!r || !r.ok) { Kit.toast((r && r.error) || 'The preset was not saved.', { error: true }); return; }
+    compareName = '';
+    render(); readCompare();
+    Kit.toast(`${r.replaced ? 'Saved over your preset' : 'Saved as a new preset'}: ${r.preset.name}`);
+  }
+
   // ---------- Compare to preset ----------
   async function readCompare() {
     const inf = info();
@@ -251,6 +280,7 @@
     compareSet = compareName === inf.process ? inf.preset : await S().presetSettings(compareName);
     renderCompare(info());
   }
+  const compareLabel = () => { const o = [...compareSel.options].find((x) => x.value === compareName); return o ? o.textContent : compareName; };
   function renderCompare(inf) {
     chips.textContent = '';
     if (!inf.full) { differ.textContent = '0 differ'; return; }
@@ -262,7 +292,7 @@
     });
     differ.textContent = `${diffs.length} differ`;
     differ.classList.toggle('is-same', !diffs.length);
-    if (!diffs.length) chips.append(el('p', { class: 'g-cap', text: `Your values match ${compareName || 'the preset'}.` }));
+    if (!diffs.length) chips.append(el('p', { class: 'g-cap', text: `Your values match ${compareLabel() || 'the preset'}.` }));
     diffs.forEach((d, i) => {
       const chip = el('button', { type: 'button', class: 'g-ps-diff', title: `Open ${d.label}`, onclick: () => { tab = 'process'; group = d.group; find.clear(); render(); flash(d.key); } },
         el('span', { class: 'g-ps-difflabel', text: d.label }),

@@ -38,6 +38,10 @@ contextBridge.exposeInMainWorld('bsg', {
   // What a printer, process or Ink preset holds, for Prepare's defaults and its changed marks.
   presets: {
     settings: (query) => ipcRenderer.invoke('presets:settings', query),
+    mine: () => ipcRenderer.invoke('userPresets:list'),
+    saveMine: (q) => ipcRenderer.invoke('userPresets:save', q),
+    removeMine: (q) => ipcRenderer.invoke('userPresets:remove', q),
+    selectMine: (q) => ipcRenderer.invoke('userPresets:select', q),
   },
   // Places a slice can run besides this computer. Slicing itself stays on
   // slice(path, { destination }); progress keeps coming through slicer.onProgress.

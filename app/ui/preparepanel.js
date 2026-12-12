@@ -21,8 +21,8 @@
   const state = {
     mode: 'walls-only', vendor: 'BBL',
     printers: [], processes: [], inks: [],
-    printer: '', process: '', slots: [''], picked: 0, plate: 'Textured PEI Plate',
-    printerSet: {}, processSet: {}, inkSets: [], values: {}, temps: [],
+    printer: '', process: '', choice: '', slots: [''], picked: 0, plate: 'Textured PEI Plate',
+    printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
   };
 
@@ -48,6 +48,24 @@
     } catch { return {}; }
   }
   const isFull = () => state.mode === 'full';
+
+  // ---------- Process presets of your own (Save as on the Process settings page) ----------
+  // In the lists they are "mine:<name>"; the engine still gets their base preset and the changed values.
+  const MINE = 'mine:';
+  const minePresets = () => state.mine.presets.filter((u) => u.printer === state.printer);
+  const findMine = (choice) => String(choice || '').startsWith(MINE) ? minePresets().find((u) => u.name === choice.slice(MINE.length)) : null;
+  function processChoices() {
+    return [...P.processOptions(state.processes), ...minePresets().map((u) => ({ value: MINE + u.name, label: `${u.name} (yours)` }))];
+  }
+  async function loadMine() {
+    try { const r = api.presets && api.presets.mine ? await api.presets.mine() : null; if (r && r.ok) state.mine = { presets: r.presets, selected: r.selected || {} }; } catch { /* none of your own then */ }
+  }
+  // The settings a list entry stands for: a printer preset, or your own on top of its base.
+  async function choiceSettings(choice) {
+    const u = findMine(choice);
+    if (!u) return presetSettings('process', choice);
+    return { ...(await presetSettings('process', u.base)), ...u.values };
+  }
   const listeners = [];   // told after every change to the process or the Ink heat
 
   // ---------- Plate type ----------
@@ -91,7 +109,9 @@
     state.processes = r.processes || [];
     state.inks = r.filaments || [];
     $('opt-printer').value = state.printer;
-    fill($('opt-process'), P.processOptions(state.processes), keep.process || r.default_process, 'No process presets for this printer');
+    const own = state.mine.selected[state.printer];
+    const ownOk = own && minePresets().some((u) => u.name === own);
+    fill($('opt-process'), processChoices(), ownOk ? MINE + own : keep.process || r.default_process, 'No process presets for this printer');
     const inkOpts = state.inks.map((f) => ({ value: f.name, label: f.name }));
     const wanted = (keep.inks && keep.inks.length ? keep.inks : [r.default_filament]).filter((n) => state.inks.some((f) => f.name === n));
     state.slots = wanted.length ? wanted : [inkOpts.length ? inkOpts[0].value : ''];
@@ -123,11 +143,18 @@
     renderPlateLabel();
   }
   async function chooseProcess(name, { save: keep = true } = {}) {
-    state.process = name;
-    state.processSet = await presetSettings('process', name);
-    if (!state.processSet.layer_height) {
-      const p = state.processes.find((x) => x.name === name);
-      if (p) state.processSet.layer_height = String(p.layer_height);
+    const u = findMine(name);
+    state.choice = name;
+    state.process = u ? u.base : name;
+    state.baseSet = await presetSettings('process', state.process);
+    if (!state.baseSet.layer_height) {
+      const p = state.processes.find((x) => x.name === state.process);
+      if (p) state.baseSet.layer_height = String(p.layer_height);
+    }
+    state.processSet = u ? { ...state.baseSet, ...u.values } : state.baseSet;
+    if (api.presets && api.presets.selectMine && state.printer && (u || state.mine.selected[state.printer])) {
+      if (u) state.mine.selected[state.printer] = u.name; else delete state.mine.selected[state.printer];
+      api.presets.selectMine({ printer: state.printer, name: u ? u.name : null }).catch(() => {});
     }
     state.values = {};
     for (const def of P.SETTINGS) {
@@ -291,12 +318,29 @@
   function resetSetting(key) { state.values[key] = P.normal(P.setting(key), state.processSet[key]); renderProcess(); }
   // What processpage.js reads and changes; it never keeps its own copy of the values.
   ui.prepareSettings = {
-    info: () => ({ full: isFull(), process: state.process, values: state.values, preset: state.processSet,
+    info: () => ({ full: isFull(), process: state.choice || state.process, processLabel: findMine(state.choice) ? `${findMine(state.choice).name} (yours)` : state.process, base: state.process, mine: !!findMine(state.choice), values: state.values, preset: state.processSet,
       printer: state.printer, printerSet: state.printerSet, plate: state.plate, bed: state.bed, slots: state.slots.slice(), picked: state.picked }),
     processOptions: () => [...$('opt-process').options].map((o) => ({ value: o.value, label: o.textContent })),
     change, reset: resetSetting,
     chooseProcess: (name) => { $('opt-process').value = name; return chooseProcess(name); },
-    presetSettings: (name) => presetSettings('process', name),
+    presetSettings: (name) => choiceSettings(name),
+    // Save as: your values become a preset of your own for this printer, picked at once.
+    async saveAs(name) {
+      if (!api.presets || !api.presets.saveMine) return { ok: false, error: 'Presets of your own cannot be saved here.' };
+      const base = state.process;
+      const values = P.overrides(state.values, state.baseSet || state.processSet);
+      const r = await api.presets.saveMine({ name, printer: state.printer, base, values });
+      if (!r || !r.ok) return r || { ok: false, error: 'The preset was not saved.' };
+      await loadMine();
+      fill($('opt-process'), processChoices(), MINE + r.preset.name);
+      await chooseProcess(MINE + r.preset.name);
+      return r;
+    },
+    suggestName() {
+      const first = state.objects[0] ? String(state.objects[0].name).replace(/\.[^.]+$/, '') : 'My';
+      const printer = state.printer.replace(/^Bambu Lab /, '').replace(/ \d+(\.\d+)? nozzle$/, '');
+      return `${first} process @${printer || 'printer'}`.slice(0, 80);
+    },
     inkTemps: () => ({ nozzle: $('opt-ntemp').value, bed: $('opt-btemp').value, preset: inkPreset(state.picked), changed: { ...(state.temps[state.picked] || {}) } }),
     setInkTemp: (field, v) => { const box = field === 'nozzle' ? $('opt-ntemp') : $('opt-btemp'); box.value = v; box.dispatchEvent(new Event('change', { bubbles: true })); },
     onChange: (fn) => listeners.push(fn),
@@ -438,7 +482,7 @@
       const opts = P.wallsOnlyOptions(base);
       if (!isFull()) return opts;
       opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) };
-      opts.overrides = { ...P.overrides(state.values, state.processSet), curr_bed_type: state.plate, ...tempOverrides() };
+      opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), curr_bed_type: state.plate, ...tempOverrides() };
       // The kept melody picks; stages without a pick keep their usual tune.
       if (ui.melodies) { const m = ui.melodies.serialized(); if (m) opts.overrides.phase_melodies = m; }
       return opts;
@@ -472,6 +516,7 @@
     if (!s || !s.available) { setMode('walls-only'); return; }
     setMode('full', s);
     renderLayerChoices();
+    await loadMine();
     if (!(await loadPrinters())) return;
     const sel = s.selection || {};
     const start = state.printers.some((p) => p.name === sel.printer) ? sel.printer : s.defaultPrinter;
