@@ -110,11 +110,63 @@
     return new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
   }
 
+  function bedGeometry(value) {
+    const width = clamp(num(value?.width ?? value, 256) || 256, 1, 4000);
+    const depth = clamp(num(value?.depth, width === 330 ? 320 : width) || width, 1, 4000);
+    const rects = (rows) => (Array.isArray(rows) ? rows : []).filter((r) =>
+      r && [r.x, r.y, r.width, r.height].every(Number.isFinite) && r.width > 0 && r.height > 0);
+    return { width, depth, maxHeight: num(value?.maxHeight) || (width === 330 ? 325 : 0),
+      exclusions: rects(value?.exclusions), toolAreas: rects(value?.toolAreas), wrappingAreas: rects(value?.wrappingAreas),
+      model: String(value?.model || '') };
+  }
+
+  // Bambu projects place successive rows down the negative Y axis, separated by 20%.
+  function plateOrigin(index, count, bed) {
+    const cols = Math.ceil(Math.sqrt(Math.max(1, count)));
+    return [index % cols * bed.width * 1.2, -Math.floor(index / cols) * bed.depth * 1.2 || 0];
+  }
+
+  function overlapsRect(a, b, gap = -0.01) {
+    return a.min[0] < b.max[0] + gap && b.min[0] < a.max[0] + gap &&
+      a.min[1] < b.max[1] + gap && b.min[1] < a.max[1] + gap;
+  }
+  const exclusionBoxes = (bed) => bed.exclusions.map(({ x, y, width, height }) => ({ min: [x, y], max: [x + width, y + height] }));
+  const footprint = (x, y, w, d) => ({ min: [x - w / 2, y - d / 2], max: [x + w / 2, y + d / 2] });
+
+  // A valid placement can abut the bed edge, a keep-out zone or another padded footprint.
+  // Test their boundaries instead of sampling the plate at arbitrary intervals.
+  function freeSpot(w, d, bed, others = [], gap = GAP, corner = false) {
+    const { width, depth } = bed = bedGeometry(bed);
+    if (w > width || d > depth) return null;
+    const zones = exclusionBoxes(bed);
+    const candidates = (axis, length, size) => {
+      const half = size / 2;
+      const values = new Set([half, length - half, length / 2]);
+      for (const [list, padding] of [[zones, 0], [others, gap]]) for (const b of list) {
+        values.add(b.min[axis] - half - padding);
+        values.add(b.max[axis] + half + padding);
+      }
+      return [...values].filter((v) => v >= half && v <= length - half).sort((a, b) => a - b);
+    };
+    const xs = candidates(0, width, w), ys = candidates(1, depth, d);
+    let best = null, score = Infinity;
+    for (const y of ys) for (const x of xs) {
+      const distance = (x - width / 2) ** 2 + (y - depth / 2) ** 2;
+      if (distance >= score) continue;
+      const box = footprint(x, y, w, d);
+      if (zones.some((z) => overlapsRect(box, z)) || others.some((b) => overlapsRect(box, b, gap - 1e-6))) continue;
+      if (corner || !distance) return [x, y];
+      best = [x, y];
+      score = distance;
+    }
+    return best;
+  }
+
   // Puts the objects in rows with a gap between them, the whole group in the middle of the bed.
   // entries: [{ id, w, d }] footprint sizes. Returns { places: { id: { x, y } }, fits }.
   function arrange(entries, bed, gap = GAP) {
     const list = [...entries].sort((a, b) => b.d - a.d || b.w - a.w);
-    const width = Math.max(1, num(bed, 256));
+    const { width, depth } = bed = bedGeometry(bed);
     const rows = [];
     let row = null;
     for (const e of list) {
@@ -126,7 +178,7 @@
     const total = rows.reduce((s, r, i) => s + r.d + (i ? gap : 0), 0);
     const wide = rows.reduce((s, r) => Math.max(s, r.w), 0);
     const places = {};
-    let y = width / 2 + total / 2;
+    let y = depth / 2 + total / 2;
     for (const r of rows) {
       let x = width / 2 - r.w / 2;
       for (const e of r.items) {
@@ -135,18 +187,32 @@
       }
       y -= r.d + gap;
     }
-    return { places, fits: wide <= width && total <= width };
+    const zones = exclusionBoxes(bed);
+    if (wide <= width && total <= depth && !list.some(({ id, w, d }) =>
+      zones.some((z) => overlapsRect(footprint(places[id].x, places[id].y, w, d), z)))) return { places, fits: true };
+    const packed = {}, used = [];
+    for (const { id, w, d } of list) {
+      const spot = freeSpot(w, d, bed, used, gap, true);
+      if (!spot) return { places, fits: false };
+      const [x, y] = spot;
+      packed[id] = { x, y };
+      used.push(footprint(x, y, w, d));
+    }
+    return { places: packed, fits: true };
   }
 
   // Objects past the edge of the bed, and pairs whose footprints overlap.
   // boxes: [{ id, min, max }] as placed() gives them.
   function checks(boxes, bed) {
-    const size = num(bed, 256), eps = 0.01;
-    const outside = boxes.filter((b) => b.min[0] < -eps || b.min[1] < -eps || b.max[0] > size + eps || b.max[1] > size + eps).map((b) => b.id);
+    const { width, depth, maxHeight } = bed = bedGeometry(bed);
+    const zones = exclusionBoxes(bed), eps = 0.01;
+    const outside = boxes.filter((b) => b.min[0] < -eps || b.min[1] < -eps || b.max[0] > width + eps ||
+      b.max[1] > depth + eps || (maxHeight > 0 && b.max[2] > maxHeight + eps) ||
+      zones.some((z) => overlapsRect(b, z))).map((b) => b.id);
     const overlaps = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
-      if (a.min[0] < b.max[0] - eps && b.min[0] < a.max[0] - eps && a.min[1] < b.max[1] - eps && b.min[1] < a.max[1] - eps) overlaps.push([a.id, b.id]);
+      if (overlapsRect(a, b)) overlaps.push([a.id, b.id]);
     }
     return { outside, overlaps };
   }
@@ -372,7 +438,7 @@
   return {
     MAX_OBJECTS, MIN_SCALE, MAX_SCALE, GAP,
     angle, cleanItem, isPlain, localize, linear, localBounds, placed, matrix, normalMatrix,
-    arrange, checks, invert, ray, hitBox, hitPlane, pick, toStl, sizeText,
+    bedGeometry, plateOrigin, freeSpot, arrange, checks, invert, ray, hitBox, hitPlane, pick, toStl, sizeText,
     anglesOf, turnBetween, layDown, hitFace, flatSides, orient, measure,
   };
 });

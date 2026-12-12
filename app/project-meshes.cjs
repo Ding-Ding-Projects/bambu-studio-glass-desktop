@@ -1,13 +1,14 @@
 'use strict';
 // The shapes inside a 3MF project, for opening it in Prepare: each object instance on each plate is
 // written out as its own STL, turned and scaled the way the project file has it. Where it sits on the
-// plate is left to Prepare, which puts each one in a free spot. The project file is only read.
+// plate travels separately from the STL because the engine centres imported meshes. The project is only read.
 // SPDX-License-Identifier: AGPL-3.0-only
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { openZip } = require('./cloud/unzip.cjs');
 const { parseXml } = require('./project.cjs');
+const { bedGeometry, plateOrigin } = require('./ui/lib/plate.js');
 
 const MAX_PART = 512 * 1024 * 1024;      // one model part inside the 3MF
 const MAX_TRIANGLES = 8 * 1000 * 1000;   // over every object written out
@@ -91,7 +92,40 @@ function stl(points) {
 }
 
 // The plates of the project with the STL of each object on them, written into dir.
-function projectToStl(file, dir) {
+function projectBed(zip, fallback) {
+  if (zip.has('Metadata/project_settings.config')) {
+    try {
+      const raw = JSON.parse(zip.read('Metadata/project_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'));
+      const vertices = raw.printable_area.map((s) => s.split('x').map(Number));
+      const span = (axis) => {
+        const values = vertices.map((v) => v[axis]);
+        return Math.max(...values) - Math.min(...values);
+      };
+      const width = span(0), depth = span(1);
+      if ([width, depth].every((v) => Number.isFinite(v) && v > 0 && v <= 4000)) return { width, depth };
+    } catch { /* A generic 3MF need not include valid machine settings. */ }
+  }
+  return bedGeometry(fallback);
+}
+
+function plateSettings(m) {
+  const sequence = (s) => s?.trim() ? s.trim().split(/\s+/).map(Number) : [];
+  const other = sequence(m.other_layers_print_sequence), rows = Number(m.other_layers_print_sequence_nums);
+  const stride = other.length / rows;
+  const otherLayersSequence = [];
+  if (rows > 0 && rows <= 1000 && Number.isInteger(stride) && stride >= 3) {
+    for (let i = 0; i < rows; i++) otherLayersSequence.push(other.slice(i * stride, (i + 1) * stride));
+  }
+  return {
+    locked: ['true', '1'].includes(m.locked), bedType: m.bed_type || '',
+    printSequence: ['by layer', 'by object'].includes(m.print_sequence) ? m.print_sequence : '',
+    spiralMode: m.spiral_mode == null ? null : ['true', '1'].includes(m.spiral_mode),
+    firstLayerSequence: sequence(m.first_layer_print_sequence), otherLayersSequence,
+    inkGrouping: ['Manual', 'Nozzle Manual'].includes(m.filament_map_mode) ? sequence(m.filament_maps) : [],
+  };
+}
+
+function projectToStl(file, dir, fallbackBed) {
   const zip = openZip(file);
   try {
     const main = '3D/3dmodel.model';
@@ -106,33 +140,43 @@ function projectToStl(file, dir) {
     // Build items: one per instance, in the order the file lists them.
     const items = [];
     const build = mainXml.match(/<build\b[^>]*>([\s\S]*?)<\/build>/);
-    if (build) for (const x of build[1].matchAll(/<item\b([^>]*?)\/?>/g)) { const a = attrsOf(x[1]); items.push({ id: a.objectid, m: matrix(a.transform) }); }
+    if (build) for (const x of build[1].matchAll(/<item\b([^>]*?)\/?>/g)) { const a = attrsOf(x[1]); items.push({ id: a.objectid, m: matrix(a.transform), positioned: Boolean(a.transform) }); }
 
     // Names and plates from the settings Bambu Studio keeps beside the model.
-    const names = new Map();
+    const names = new Map(), slots = new Map();
     let plates = [];
     if (zip.has('Metadata/model_settings.config')) {
       const cfg = parseXml(zip.read('Metadata/model_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'));
       const kids = (n, tag) => (n.children || []).filter((c) => c.tag === tag);
       const meta = (n) => Object.fromEntries(kids(n, 'metadata').map((c) => [c.attrs.key, c.attrs.value]));
       const root = kids(cfg, 'config')[0] || cfg;
-      for (const o of kids(root, 'object')) names.set(String(o.attrs.id), meta(o).name || `Object ${o.attrs.id}`);
+      for (const o of kids(root, 'object')) {
+        const data = meta(o), id = String(o.attrs.id);
+        names.set(id, data.name || `Object ${id}`);
+        if (Number.isInteger(+data.extruder) && +data.extruder > 0) slots.set(id, +data.extruder);
+      }
       plates = kids(root, 'plate').map((p, i) => {
         const m = meta(p);
-        return { index: Number(m.plater_id) || i + 1, name: (m.plater_name || '').trim(),
+        return { index: Number(m.plater_id) || i + 1, name: (m.plater_name || '').trim(), settings: plateSettings(m),
           instances: kids(p, 'model_instance').map((x) => { const mm = meta(x); return { id: String(mm.object_id), n: Number(mm.instance_id) || 0 }; }) };
       });
     }
-    if (!plates.length) plates = [{ index: 1, name: '', instances: items.map((it) => ({ id: String(it.id), n: 0 })) }];
-
-    const itemFor = (id, n) => { const all = items.filter((it) => String(it.id) === id); return all[n] || all[0] || null; };
+    const instances = new Map();
+    const fallback = items.map((it) => {
+      if (!instances.has(it.id)) instances.set(it.id, []);
+      return { id: it.id, n: instances.get(it.id).push(it) - 1 };
+    });
+    if (!plates.length) plates = [{ index: 1, name: '', instances: fallback }];
+    const bed = projectBed(zip, fallbackBed);
+    if (plates.length > 36 || plates.some((p) => p.instances.length > 64)) throw new Error('Prepare supports 36 plates and 64 objects per plate.');
     fs.mkdirSync(dir, { recursive: true });
     let triangles = 0;
     const out = [];
     for (const p of plates) {
       const objs = [];
+      const [ox, oy] = plateOrigin(p.index - 1, plates.length, bed);
       p.instances.forEach((inst, k) => {
-        const it = itemFor(inst.id, inst.n);
+        const it = instances.get(inst.id)?.[inst.n] || instances.get(inst.id)?.[0];
         if (!it) return;
         const pts = [];
         flatten(objects, `${main}#${inst.id}`, it.m, pts);
@@ -145,9 +189,15 @@ function projectToStl(file, dir) {
         const where = path.join(dir, `plate-${p.index}`, String(k + 1), `${safe}.stl`);
         fs.mkdirSync(path.dirname(where), { recursive: true });
         fs.writeFileSync(where, stl(pts));
-        objs.push({ name, path: where });
+        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+        for (let j = 0; j < pts.length; j += 3) {
+          left = Math.min(left, pts[j]); right = Math.max(right, pts[j]);
+          bottom = Math.min(bottom, pts[j + 1]); top = Math.max(top, pts[j + 1]);
+        }
+        objs.push({ name, path: where, objectId: inst.id, instanceId: inst.n, inkSlot: slots.get(inst.id),
+          ...(it.positioned ? { x: (left + right) / 2 - ox, y: (bottom + top) / 2 - oy } : {}) });
       });
-      out.push({ index: p.index, name: p.name, objects: objs });
+      out.push({ index: p.index, name: p.name, settings: p.settings, objects: objs });
     }
     return out.sort((a, b) => a.index - b.index);
   } finally { zip.close(); }
@@ -155,12 +205,12 @@ function projectToStl(file, dir) {
 
 function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
   const STL = new Set(['.stl']);
-  ipcMain.handle('project:to-prepare', async (_e, p) => {
+  ipcMain.handle('project:to-prepare', async (_e, p, bed) => {
     try {
       const file = checked(p);
-      const dir = path.join(workDir(), 'from-project', crypto.createHash('sha256').update(path.resolve(file)).digest('hex').slice(0, 16));
-      fs.rmSync(dir, { recursive: true, force: true });
-      const plates = projectToStl(file, dir);
+      // A second open of the same path must leave the first tab's source files intact.
+      const dir = path.join(workDir(), 'from-project', crypto.randomUUID());
+      const plates = projectToStl(file, dir, bed);
       for (const pl of plates) for (const o of pl.objects) o.path = allow(o.path, STL);
       return { ok: true, plates };
     } catch (e) { return { ok: false, error: e.message }; }

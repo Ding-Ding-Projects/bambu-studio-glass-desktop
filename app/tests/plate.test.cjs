@@ -233,3 +233,26 @@ test('the walls-only engine reads the plate file', { skip: engine ? false : 'set
   assert.ok(info.size[0] > 85 && info.size[0] < 100, `both objects across: ${info.size[0]}`);
   near(info.size[2], 10, 1e-3);
 });
+
+test('rectangular grids keep model coordinates local across all 36 plates', () => {
+  const bed = P.bedGeometry(330);
+  assert.deepEqual([bed.width, bed.depth, bed.maxHeight], [330, 320, 325]);
+  assert.deepEqual(P.plateOrigin(0, 1, bed), [0, 0]);
+  assert.deepEqual(P.plateOrigin(3, 4, bed), [396, -384]);
+  assert.deepEqual(P.plateOrigin(35, 36, bed), [1980, -1920]);
+  assert.equal(P.arrange([{ id: 1, w: 330, d: 321 }], bed).fits, false);
+  assert.deepEqual(P.freeSpot(330, 320, bed), [165, 160]);
+  assert.deepEqual(P.checks([{ id: 1, min: [0, 0, 0], max: [330, 320, 326] }], bed).outside, [1]);
+});
+
+test('excluded strips are obstacles for adding, arranging and checking parts', () => {
+  const bed = { width: 100, depth: 60, exclusions: [{ x: 43, y: 0, width: 14, height: 60 }] };
+  assert.equal(P.freeSpot(44, 40, bed), null);
+  assert.deepEqual(P.freeSpot(43, 60, bed), [21.5, 30]);
+  const list = [1, 2].map((id) => ({ id, w: 41, d: 60 }));
+  const { places, fits } = P.arrange(list, bed);
+  assert.ok(fits);
+  const boxes = list.map(({ id }) => ({ id, min: [places[id].x - 20.5, 0], max: [places[id].x + 20.5, 60] }));
+  assert.deepEqual(P.checks(boxes, bed), { outside: [], overlaps: [] });
+  assert.deepEqual(P.checks([{ id: 5, min: [40, 5], max: [45, 30] }], bed).outside, [5]);
+});
