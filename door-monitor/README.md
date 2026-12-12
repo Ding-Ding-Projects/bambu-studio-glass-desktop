@@ -19,7 +19,7 @@ It comes from [`Ding-Ding-Projects/printer-door-monitor`](https://github.com/Din
 
 ## The glass look
 
-The page uses the same interface kit as the desktop app (`app/ui/kit.css`, `app/ui/kit.js`, `app/ui/lib/match.js` and the fonts), copied unchanged into `server/public/kit`. A test fails if the copies differ.
+The page uses the same interface kit as the desktop app (`app/ui/kit.css`, `app/ui/kit.js`, `app/ui/lib/match.js` and the fonts). There is one kit, not two: run from this repository, the server reads those files straight from `app/ui`; the container image gets a copy when it is built. No copy is committed.
 
 - Glass cards over a drifting colour glow, a tab rail on the left that becomes a bottom bar on a phone.
 - The main button of a view has a glow and a moving sheen.

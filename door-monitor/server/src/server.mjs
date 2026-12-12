@@ -3,7 +3,7 @@
 // printer's buzzer when a door moves.
 
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -343,6 +343,17 @@ const STATIC = {
   '/kit/fonts/manrope-latin-ext-wght-normal.woff2': ['kit/fonts/manrope-latin-ext-wght-normal.woff2', 'font/woff2'],
 };
 
+// The interface kit is the desktop app's own. The container image carries a copy in
+// public/kit (see the Dockerfile and dev/sync-kit.mjs); run from this repository without a
+// copy, the files are read straight from app/ui, so there is one kit and no second version.
+const KIT_COPY = existsSync(path.join(PUBLIC, 'kit', 'kit.css'));
+const APP_UI = path.join(here, '..', '..', '..', 'app', 'ui');
+function staticFile(file) {
+  if (!file.startsWith('kit/') || KIT_COPY) return path.join(PUBLIC, file);
+  const rest = file.slice('kit/'.length);
+  return path.join(APP_UI, rest === 'match.js' ? 'lib/match.js' : rest);
+}
+
 function chimeLists() {
   const shape = (list) => list.map(({ id, name, yue, notes }) => ({ id, name, yue, silent: notes.length === 0 }));
   return { open: shape(OPEN_CHIMES), close: shape(CLOSE_CHIMES) };
@@ -354,12 +365,13 @@ async function route(req, res) {
 
   if (req.method === 'GET' && STATIC[p]) {
     const [file, type] = STATIC[p];
+    const full = staticFile(file);
     // Fonts are binary and never change, so they go out as bytes and may be cached.
     if (type === 'font/woff2') {
       res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff' });
-      return res.end(await readFile(path.join(PUBLIC, file)));
+      return res.end(await readFile(full));
     }
-    return send(res, 200, await readFile(path.join(PUBLIC, file), 'utf8'), { 'content-type': type, 'cache-control': 'no-cache' });
+    return send(res, 200, await readFile(full, 'utf8'), { 'content-type': type, 'cache-control': 'no-cache' });
   }
   if (req.method === 'GET' && p === '/healthz') return send(res, 200, { ok: true, version: VERSION, features: ['queue', 'history'] });
 

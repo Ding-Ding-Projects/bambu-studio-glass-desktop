@@ -14,7 +14,7 @@ The door monitor in `door-monitor/` derives from the Printer Door Monitor, https
 
 ## Fonts
 
-The app bundles two typefaces in `app/ui/fonts/` (the door monitor carries the same files in `door-monitor/server/public/kit/fonts/`), each under the SIL Open Font License, version 1.1, with its licence text beside it:
+The app bundles two typefaces in `app/ui/fonts/` (the door monitor serves the same files, and its container image carries a copy of them), each under the SIL Open Font License, version 1.1, with its licence text beside it:
 
 - Inter, copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - Manrope, copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)

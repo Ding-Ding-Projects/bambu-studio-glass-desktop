@@ -3,7 +3,7 @@
 // source page could do has been dropped.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -17,26 +17,34 @@ const app = read('app.js');
 const i18n = read('i18n.js');
 const glass = read('glass.js');
 
+// Where the server finds a page file: the kit comes from the desktop app unless a copy is here.
+const ui = path.join(here, '..', '..', '..', 'app', 'ui');
+const kitCopy = existsSync(path.join(pub, 'kit', 'kit.css'));
+function fileFor(p) {
+  const file = p.replace(/^\//, '');
+  if (!file.startsWith('kit/') || kitCopy) return path.join(pub, file);
+  const rest = file.slice('kit/'.length);
+  return path.join(ui, rest === 'match.js' ? 'lib/match.js' : rest);
+}
+
 test('the server serves every file the page loads', () => {
   const html = read('index.html');
   const wanted = [...html.matchAll(/(?:src|href)="(\/[^"#]+)"/g)].map((m) => m[1]).filter((p) => p !== '/');
-  const css = read('kit/kit.css');
+  const css = readFileSync(fileFor('/kit/kit.css'), 'utf8');
   for (const m of css.matchAll(/url\(["']?(fonts\/[^"')]+)/g)) wanted.push('/kit/' + m[1]);
   assert.ok(wanted.length >= 8, 'the page loads its styles, the kit and its scripts');
   for (const p of wanted) {
     assert.ok(server.includes(`'${p}'`), `${p} is in the server's list of files`);
-    assert.ok(existsSync(path.join(pub, p)), `${p} exists`);
+    assert.ok(existsSync(fileFor(p)), `${p} exists`);
   }
 });
 
-test('the interface kit is the desktop app\'s own, unchanged', (t) => {
-  const ui = path.join(here, '..', '..', '..', 'app', 'ui');
-  if (!existsSync(ui)) { t.skip('the desktop app is not beside this folder'); return; }
-  const pairs = [['kit/kit.css', 'kit.css'], ['kit/kit.js', 'kit.js'], ['kit/match.js', 'lib/match.js']];
-  for (const f of readdirSync(path.join(pub, 'kit', 'fonts'))) pairs.push([`kit/fonts/${f}`, `fonts/${f}`]);
-  for (const [ours, theirs] of pairs) {
-    assert.ok(readFileSync(path.join(pub, ours)).equals(readFileSync(path.join(ui, theirs))), `${ours} matches app/ui/${theirs}`);
-  }
+test('there is one interface kit: the desktop app\'s own', () => {
+  assert.ok(existsSync(path.join(ui, 'kit.css')), 'the desktop app is beside this folder');
+  assert.ok(!kitCopy || readFileSync(path.join(pub, 'kit', 'kit.css')).equals(readFileSync(path.join(ui, 'kit.css'))), 'a local copy, if there is one, is not stale (run node dev/sync-kit.mjs)');
+  assert.ok(/staticFile\(/.test(server) && server.includes("'app', 'ui'"), 'the server reads the kit from app/ui when it has no copy');
+  const ignore = readFileSync(path.join(here, '..', '..', '..', '.gitignore'), 'utf8');
+  assert.ok(ignore.includes('door-monitor/server/public/kit/'), 'a copy of the kit is never committed');
 });
 
 test('the wording says Ink and Ink Dispenser', () => {
@@ -74,5 +82,5 @@ test('dropdowns, search and motion follow the house rules', () => {
   assert.ok(/Shift/.test(glass) && /KeyF|'f'|"f"/i.test(glass), 'command search opens with Ctrl+Shift+F');
   assert.ok(app.includes("prefs.motion"), 'animations can be switched off');
   const css = read('glass.css');
-  assert.ok(css.includes('prefers-reduced-motion') || read('kit/kit.css').includes('prefers-reduced-motion'), 'motion stops when the system asks for less');
+  assert.ok(css.includes('prefers-reduced-motion') || readFileSync(fileFor('/kit/kit.css'), 'utf8').includes('prefers-reduced-motion'), 'motion stops when the system asks for less');
 });
