@@ -1,6 +1,6 @@
 # Website boards
 
-Claude Design boards for the project website (GitHub Pages). The website in `site/` is built from these boards. Ten boards on five pages, one category per page; `canvas.json` is the canvas index with the frames and the sticky notes.
+Claude Design boards for the project website (GitHub Pages). The website in `site/` is built from these boards. Seventeen boards on nine pages, one category per page and at most four boards on a page; `canvas.json` is the canvas index with the frames and the sticky notes.
 
 ## Rules the boards follow
 
@@ -10,6 +10,7 @@ Claude Design boards for the project website (GitHub Pages). The website in `sit
 - Every dropdown opens with a filter field and its own regex builder button. Every search field has a regex builder beside it. Every page that lists things has its own search.
 - Wording: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 - The download button appears only when the newest release passes its checks. Otherwise the page has no button and no link to a file.
+- The seven boards on the last four pages draw the required features as the website carries them: the features list and a feature article, the tools, the right-click menu with the appearance editor, locks and the two-key confirmation, notifications with history, and language, modes and the tab strip. Rows, accounts, codes and the QR pattern on those boards are samples.
 - Numbers and text come from the repository: the roadmap tally from `ROADMAP.md`, the stages from `docs/move-map.md`, the articles from `docs/`, the pictures from `docs/screenshots/`.
 
 ## What was and was not checked
@@ -55,3 +56,30 @@ Claude Design boards for the project website (GitHub Pages). The website in `sit
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteNotFound.dc.html`: Page not found | `problem-states` | dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows | accent, theme, motion | What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded. |
+
+### Required features (`features`)
+
+| Board | Feature | Motion | Tweaks | Sticky note |
+| --- | --- | --- | --- | --- |
+| `SiteFeatures.dc.html`: Features | `landing-site` | normal: the heading and the two cards rise in one after another, the tally bars grow from the left and the large count carries a slow shimmer | accent, theme, motion | The list of every required feature and what the website does about it: works here, partly here, article only, or not built yet. Search and the state dropdown filter the rows; each row opens its own article. The tally on the right counts the states. The rows on the board are a sample of the list; the states on the built website come from a hand-written list in the repository that the build checks. |
+| `SiteFeatureArticle.dc.html`: Feature article | `feature-articles` | dramatic: the section text swaps with a rise, the keys light up as they are held, and the slider button gains the glow and the moving sheen only when both keys are held | accent, theme, motion | One article per feature, in five sections picked from the list on the left: what it does here, settings, when it goes wrong, privacy, and how it was checked. Every article ends with suggested articles so no reader reaches a dead end. Where a feature can be tried, a practice card sits on the right: here the two keys and the slider of the two-key confirmation, erasing only a sample note. |
+
+### Tools (`tools`)
+
+| Board | Feature | Motion | Tweaks | Sticky note |
+| --- | --- | --- | --- | --- |
+| `SiteTools.dc.html`: Tools | `base64-tools` | normal: cards rise in, the drop zone floats gently, countdown rings turn, and the Copy button carries the glow and the moving sheen | accent, theme, motion | Three tools behind one segmented switch, all running in the visitor's browser. Base64: text or a file on the left, options in the middle, the result on the right; type in the left box and the result follows. Converter: a drop zone and the list of what can be converted, with the formats that cannot be converted here greyed and naming what is missing. Authenticator: one-time codes with a countdown, and a card to add an account by QR or by typing the secret. The accounts and the QR pattern are samples. |
+
+### Menus, appearance and locks (`controls`)
+
+| Board | Feature | Motion | Tweaks | Sticky note |
+| --- | --- | --- | --- | --- |
+| `SiteContextMenu.dc.html`: Right-click menu and appearance editor | `context-menus` | normal: the menu and the panel pop in from their corner; the edited heading changes colour and size with a short transition | accent, theme, motion | Right-click any part of a page (or press the menu key, or press and hold on a phone) to get its menu: a filter field with its regex builder, the actions with the shortcuts that work, then Edit appearance and Lock this element. Edit appearance opens a panel beside the element, not a blocking dialog: a colour field with hue buttons and the same colour in several formats, the contrast it gives, text size, undo and a reset for this element. Pick a hue or change the size and the dashed heading behind the panel changes. |
+| `SiteLocks.dc.html`: Locks and confirmation | `element-locks` | dramatic: the wrong-PIN notice shakes once, the keys light as they are held, the bar fills, and the cards rise in one after another | accent, theme, motion | Three cards. Left: the lock wizard opened from Lock this element, with the six ways to open a lock in the house dropdown and the line that says how to remove every lock. Middle: a locked part, its unlock prompt, the wait after a wrong PIN with the three small games that clear the wait (never the lock), and the way to the help desk. Right: the two-key confirmation before the website erases what it saved: press Key A and Key B and the bar fills; only then does the slider wake up. Emergency exit always cancels. |
+
+### Notifications, history and tabs (`activity`)
+
+| Board | Feature | Motion | Tweaks | Sticky note |
+| --- | --- | --- | --- | --- |
+| `SiteActivity.dc.html`: Activity | `notifications` | normal: cards rise in, the selection bar swaps in, and the notification slides in from the right | accent, theme, motion | Left: every notification the website showed, newest first, with a checkbox on each row. Tick rows, or use Select all, and the bar above offers Export and Clear selected with the exact count. Right: the history of the visitor's own changes; Restore puts an old value back as a new entry, and the dropdown picks the export format. The search in the heading filters both lists. A new notification slides in at the bottom right and never blocks the page. All rows are samples. |
+| `SitePersonal.dc.html`: Language, modes and tabs | `language` | normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner | accent, theme, motion | Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is from 1 to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker. |

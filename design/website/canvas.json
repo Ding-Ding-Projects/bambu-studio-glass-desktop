@@ -29,6 +29,22 @@
   {
    "id": "problems",
    "name": "Problem states"
+  },
+  {
+   "id": "features",
+   "name": "Required features"
+  },
+  {
+   "id": "tools",
+   "name": "Tools"
+  },
+  {
+   "id": "controls",
+   "name": "Menus, appearance and locks"
+  },
+  {
+   "id": "activity",
+   "name": "Notifications, history and tabs"
   }
  ],
  "boards": {
@@ -121,6 +137,69 @@
    "title": "Website: Page not found",
    "page": "problems",
    "is_interactive": true
+  },
+  "SiteFeatures.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Features",
+   "page": "features",
+   "is_interactive": true
+  },
+  "SiteFeatureArticle.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Feature article",
+   "page": "features",
+   "is_interactive": true
+  },
+  "SiteTools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Tools",
+   "page": "tools",
+   "is_interactive": true
+  },
+  "SiteContextMenu.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Right-click menu and appearance editor",
+   "page": "controls",
+   "is_interactive": true
+  },
+  "SiteLocks.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Locks and confirmation",
+   "page": "controls",
+   "is_interactive": true
+  },
+  "SiteActivity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Activity",
+   "page": "activity",
+   "is_interactive": true
+  },
+  "SitePersonal.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Website: Language, modes and tabs",
+   "page": "activity",
+   "is_interactive": true
   }
  },
  "order": [
@@ -133,7 +212,14 @@
   "SiteDownload.dc.html",
   "SiteSettings.dc.html",
   "SitePalette.dc.html",
-  "SiteNotFound.dc.html"
+  "SiteNotFound.dc.html",
+  "SiteFeatures.dc.html",
+  "SiteFeatureArticle.dc.html",
+  "SiteTools.dc.html",
+  "SiteContextMenu.dc.html",
+  "SiteLocks.dc.html",
+  "SiteActivity.dc.html",
+  "SitePersonal.dc.html"
  ],
  "notes": {
   "t_home": {
@@ -247,6 +333,86 @@
    "page": "problems",
    "fill": "green",
    "text": "What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded.\nMotion, dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_features": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Required features",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "features"
+  },
+  "s_SiteFeatures": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "features",
+   "fill": "green",
+   "text": "The list of every required feature and what the website does about it: works here, partly here, article only, or not built yet. Search and the state dropdown filter the rows; each row opens its own article. The tally on the right counts the states. The rows on the board are a sample of the list; the states on the built website come from a hand-written list in the repository that the build checks.\nMotion, normal: the heading and the two cards rise in one after another, the tally bars grow from the left and the large count carries a slow shimmer.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteFeatureArticle": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "features",
+   "fill": "green",
+   "text": "One article per feature, in five sections picked from the list on the left: what it does here, settings, when it goes wrong, privacy, and how it was checked. Every article ends with suggested articles so no reader reaches a dead end. Where a feature can be tried, a practice card sits on the right: here the two keys and the slider of the two-key confirmation, erasing only a sample note.\nMotion, dramatic: the section text swaps with a rise, the keys light up as they are held, and the slider button gains the glow and the moving sheen only when both keys are held.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteTools": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "tools",
+   "fill": "green",
+   "text": "Three tools behind one segmented switch, all running in the visitor's browser. Base64: text or a file on the left, options in the middle, the result on the right; type in the left box and the result follows. Converter: a drop zone and the list of what can be converted, with the formats that cannot be converted here greyed and naming what is missing. Authenticator: one-time codes with a countdown, and a card to add an account by QR or by typing the secret. The accounts and the QR pattern are samples.\nMotion, normal: cards rise in, the drop zone floats gently, countdown rings turn, and the Copy button carries the glow and the moving sheen.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_controls": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Menus, appearance and locks",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "controls"
+  },
+  "s_SiteContextMenu": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "controls",
+   "fill": "green",
+   "text": "Right-click any part of a page (or press the menu key, or press and hold on a phone) to get its menu: a filter field with its regex builder, the actions with the shortcuts that work, then Edit appearance and Lock this element. Edit appearance opens a panel beside the element, not a blocking dialog: a colour field with hue buttons and the same colour in several formats, the contrast it gives, text size, undo and a reset for this element. Pick a hue or change the size and the dashed heading behind the panel changes.\nMotion, normal: the menu and the panel pop in from their corner; the edited heading changes colour and size with a short transition.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteLocks": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "controls",
+   "fill": "green",
+   "text": "Three cards. Left: the lock wizard opened from Lock this element, with the six ways to open a lock in the house dropdown and the line that says how to remove every lock. Middle: a locked part, its unlock prompt, the wait after a wrong PIN with the three small games that clear the wait (never the lock), and the way to the help desk. Right: the two-key confirmation before the website erases what it saved: press Key A and Key B and the bar fills; only then does the slider wake up. Emergency exit always cancels.\nMotion, dramatic: the wrong-PIN notice shakes once, the keys light as they are held, the bar fills, and the cards rise in one after another.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_activity": {
+   "x": 0,
+   "y": -300,
+   "text": "Website: Notifications, history and tabs",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "activity"
+  },
+  "s_SiteActivity": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "activity",
+   "fill": "green",
+   "text": "Left: every notification the website showed, newest first, with a checkbox on each row. Tick rows, or use Select all, and the bar above offers Export and Clear selected with the exact count. Right: the history of the visitor's own changes; Restore puts an old value back as a new entry, and the dropdown picks the export format. The search in the heading filters both lists. A new notification slides in at the bottom right and never blocks the page. All rows are samples.\nMotion, normal: cards rise in, the selection bar swaps in, and the notification slides in from the right.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SitePersonal": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "activity",
+   "fill": "green",
+   "text": "Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is from 1 to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker.\nMotion, normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner.\nTweaks: accent colour, theme, motion on or off."
   }
  },
  "designSystems": []

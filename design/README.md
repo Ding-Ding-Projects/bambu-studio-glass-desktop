@@ -17,4 +17,4 @@ These are the Claude Design boards for the desktop app and the build assistant. 
 
 ## Website boards
 
-[`website/`](website/README.md) holds the ten boards for the project website: Home (desktop and phone), Screens, Roadmap, Move map, Docs, Download, Settings, Search and Page not found. The website in `site/` is built from them.
+[`website/`](website/README.md) holds the boards for the project website: Home (desktop and phone), Screens, Roadmap, Move map, Docs, Download, Settings, Search, Page not found, and seven boards for the required features as the website carries them. The website in `site/` is built from them.
