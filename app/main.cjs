@@ -117,7 +117,8 @@ function registerIpc() {
 
   ipcMain.handle('model:slice', async (_e, p, options = {}) => {
     const { plate, ...opts } = options && typeof options === 'object' ? options : {};
-    let model = checked(p);
+    // A plate of text alone has no model file; writePlate checks every file the plate names.
+    let model = Array.isArray(plate) && plate.length && p == null ? null : checked(p);
     // Several objects, or one moved, turned or scaled, are written as one STL file of the plate.
     if (Array.isArray(plate) && plate.length) {
       try {

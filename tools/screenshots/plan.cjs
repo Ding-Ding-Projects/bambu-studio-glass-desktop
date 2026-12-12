@@ -15,6 +15,12 @@ const tap = (which, part) => `{ const v = window.bsgUi.plateViewer, b = window.b
   const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
   const r = v.canvas.getBoundingClientRect(), ray = v.rayAt(r.left + ((cx / cw + 1) / 2) * r.width, r.top + ((1 - cy / cw) / 2) * r.height);
   if (v.hooks.down(ray)) v.hooks.up(ray); else v.hooks.click(ray); }`;
+// Drags across an object in the 3D view, from the left of its box to the right, at a height.
+const stroke = (which, part) => `{ const v = window.bsgUi.plateViewer, b = window.bsgUi.plate.boxes()[${which}], m = v.viewProj, r = v.canvas.getBoundingClientRect();
+  const at = (u) => { const p = [b.min[0] + (b.max[0] - b.min[0]) * u, (b.min[1] + b.max[1]) / 2, b.max[2] * ${part}];
+    const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+    return v.rayAt(r.left + ((cx / cw + 1) / 2) * r.width, r.top + ((1 - cy / cw) / 2) * r.height); };
+  if (v.hooks.down(at(0.2), {})) { for (let k = 1; k <= 24; k++) v.hooks.move(at(0.2 + 0.6 * k / 24)); v.hooks.up(at(0.8)); } }`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
 const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify(sel)}); const r = n.getBoundingClientRect(); n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 120, clientY: r.top + 40 })); }`;
 
@@ -179,6 +185,12 @@ module.exports = {
     { name: 'prepare-cut', run: 'window.bsgUi.plate.select(window.bsgUi.plate.boxes()[0].id);' + click('#tool-cut') + "{ const r = document.querySelector('#ct-range'); r.value = String(Number(r.max) * 0.4); r.dispatchEvent(new Event('input', { bubbles: true })); }", wait: 1000 },
     { name: 'prepare-cut-done', run: click('#ct-go'), wait: 1200 },
     { run: click('#btn-undo') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // Painting: supports wanted along the middle and none lower down, then a band in Ink 2.
+    { name: 'prepare-paint', run: click('#tool-paint') + commit('#pt-r', '7') + stroke(1, 0.6) + click('#pt-values [data-value="2"]') + stroke(1, 0.3), wait: 1000 },
+    { name: 'prepare-paint-colour', run: click('#pt-kind-colour') + click('#pt-values [data-value="2"]') + stroke(1, 0.85), wait: 1000 },
+    // Text: raised letters added beside the others.
+    { name: 'prepare-text', run: click('#tool-text') + type('#tx-text', 'Ding Ding') + click('#tx-go'), wait: 2500 },
+    { run: click('#btn-undo') + click('#btn-undo') + click('#btn-undo') + click('#btn-undo') + click('#tp-close') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 600 },
     { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
     { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },
     { run: go('device'), wait: 500 },

@@ -3,7 +3,8 @@
 // model and a dropped file put another object beside the others. Move, Rotate and Scale work on
 // the picked object, by dragging it on the plate or by typing values; Lay on face puts a clicked
 // face down and Auto orient the biggest flat side; Measure gives the distance between two
-// clicked points; Cut splits an object flat at a height into two closed parts; Arrange all spaces every
+// clicked points; Paint marks faces for supports, the seam or an Ink slot; Text adds raised
+// letters as an object; Cut splits an object flat at a height into two closed parts; Arrange all spaces every
 // object out in the middle of the plate. Undo and Redo cover every change. The rules (turns,
 // bounds, arranging, picking) are in lib/plate.js; the main process writes the plate as one STL
 // file for the engines when it holds more than one object, or one that was moved, turned or scaled.
@@ -15,6 +16,8 @@
   const Kit = window.Kit;
   const P = window.BsgPlate;
   const C = window.BsgCut;
+  const Pt = window.BsgPaint;
+  const Tx = window.BsgText;
   const el = Kit.el;
 
   // all: every object on every plate; objects: the ones on the plate shown now. Plates are kept by
@@ -23,6 +26,8 @@
     all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: 256, past: [], future: [], nextId: 1,
     get objects() { return this.all.filter((o) => o.plate === this.plate); },
   };
+  // The painting tool: what is painted (supports, seam or colour), with which value, how wide.
+  const paintState = { kind: 'supports', value: 1, radius: 4, stroke: null };
   const MAX_PLATES = 36;
   const plateNo = (id = state.plate) => state.plates.indexOf(id) + 1;
   const HISTORY = 100;
@@ -48,14 +53,14 @@
   }
 
   // ---------- Undo and redo ----------
-  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] })), plates: [...state.plates], plate: state.plate, selected: state.selected });
+  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) })), plates: [...state.plates], plate: state.plate, selected: state.selected });
   function commit(before = snapshot()) {
     state.past.push(before);
     if (state.past.length > HISTORY) state.past.shift();
     state.future = [];
   }
   function restore(s) {
-    state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale] }));
+    state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) }));
     state.plates = [...s.plates];
     state.plate = s.plate;
     state.selected = find(s.selected) ? s.selected : (state.objects[0] || {}).id || null;
@@ -87,8 +92,24 @@
         matrix: P.matrix(o, b.lift), normal: P.normalMatrix(o),
         color: off.has(o.id) ? COLOUR_OFF : on && state.objects.length > 1 ? COLOUR_PICKED : COLOUR,
         box: on ? { min: [b.min[0], b.min[1], 0.05], max: b.max } : null,
+        layers: layersOf(o),
       };
     }));
+  }
+
+  // Painting drawn over an object: colour painting always, support and seam painting while that
+  // kind is being painted.
+  function layersOf(o) {
+    if (!o.paint) return [];
+    const out = [];
+    const inks = ui.preparePanel && ui.preparePanel.inks ? ui.preparePanel.inks() : [];
+    for (const v of Object.keys(Pt.counts(o.paint.colour)).map(Number)) {
+      out.push({ indices: Pt.indicesOf(o.mesh.indices, o.paint.colour, v), color: inks[v - 1] ? Pt.rgb(inks[v - 1].colour) : [0.5, 0.5, 0.5] });
+    }
+    if (state.tool === 'paint' && paintState.kind !== 'colour') {
+      for (const x of Pt.KINDS[paintState.kind].values) out.push({ indices: Pt.indicesOf(o.mesh.indices, o.paint[paintState.kind], x.value), color: x.color });
+    }
+    return out;
   }
 
   // The plate line, the problems for objects off the plate, the objects list and the Selected card.
@@ -213,7 +234,7 @@
     if (!o) return;
     if (state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     commit();
-    const copy = { ...o, id: state.nextId++, rot: [...o.rot], scale: [...o.scale], shown: true };
+    const copy = { ...o, id: state.nextId++, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint), shown: true };
     state.all.push(copy);
     const b = bounds(copy);
     const spot = freeSpot(b.size[0], b.size[1], copy);
@@ -348,6 +369,8 @@
     { id: 'face', icon: 'layflat', label: 'Lay on face', key: 'F', help: 'Click a face of an object and that face goes flat on the plate.' },
     { id: 'measure', icon: 'ruler', label: 'Measure', key: 'U', help: 'Click two points on the objects or the plate to see how far apart they are.' },
     { id: 'cut', icon: 'cut', label: 'Cut', key: 'C', help: 'Pick a height, then Cut. Each part is closed with a flat face where the cut went.' },
+    { id: 'paint', icon: 'brush', label: 'Paint', key: 'P', help: 'Pick what to paint, then drag over an object. Hold Shift to rub out.' },
+    { id: 'text', icon: 'text', label: 'Text', key: 'T', help: 'Type the text and pick a font. It stands on the plate as its own object.' },
   ];
   const KEYS = Object.fromEntries(TOOLS.map((t) => [t.key.toLowerCase(), t.id]));
   const toolButtons = {
@@ -357,9 +380,11 @@
     face: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-face', 'aria-pressed': 'false', 'aria-label': 'Lay on face', title: 'Lay on face (F)' }, Kit.icon('layflat', 22)),
     measure: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-measure', 'aria-pressed': 'false', 'aria-label': 'Measure', title: 'Measure (U)' }, Kit.icon('ruler', 22)),
     cut: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-cut', 'aria-pressed': 'false', 'aria-label': 'Cut', title: 'Cut (C)' }, Kit.icon('cut', 22)),
+    paint: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-paint', 'aria-pressed': 'false', 'aria-label': 'Paint', title: 'Paint (P)' }, Kit.icon('brush', 22)),
+    text: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-text', 'aria-pressed': 'false', 'aria-label': 'Text', title: 'Text (T)' }, Kit.icon('text', 22)),
   };
   const rail = el('div', { class: 'g-hud g-tools3d', id: 'tools-3d', role: 'toolbar', 'aria-label': '3D tools', 'aria-orientation': 'vertical', dataset: { g: 'hud' } },
-    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure, toolButtons.cut);
+    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure, toolButtons.cut, toolButtons.paint, toolButtons.text);
   for (const t of TOOLS) toolButtons[t.id].addEventListener('click', () => setTool(state.tool === t.id ? null : t.id));
 
   const num = (id, label, unit, attrs = {}) => {
@@ -396,6 +421,24 @@
   const cutBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'ct-go', dataset: { g: 'cta' } }, Kit.icon('cut', 18), 'Cut');
   const cutNote = el('p', { class: 'g-cap', id: 'ct-note', 'aria-live': 'polite' });
   const check = (input, text) => el('label', { class: 'g-tp-lock' }, input, el('span', { text }));
+  // Paint
+  const kindSeg = el('div', { class: 'g-seg', id: 'pt-kind', role: 'group', 'aria-label': 'What to paint' },
+    ...Object.entries(Pt.KINDS).map(([k, d]) => el('button', { type: 'button', id: `pt-kind-${k}`, 'aria-pressed': String(k === paintState.kind), dataset: { kind: k }, text: d.label })));
+  const paintValues = el('div', { class: 'g-pt-values', id: 'pt-values', role: 'group', 'aria-label': 'Paint with' });
+  const paintR = num('pt-r', 'Brush size', 'mm', { step: '0.5', min: String(Pt.MIN_RADIUS), max: String(Pt.MAX_RADIUS) });
+  const paintRange = el('input', { type: 'range', class: 'g-range', id: 'pt-range', min: String(Pt.MIN_RADIUS), max: '20', step: '0.5', 'aria-label': 'Brush size' });
+  const paintCount = el('p', { class: 'g-cap', id: 'pt-count', 'aria-live': 'polite' });
+  const paintNote = el('p', { class: 'g-cap g-tp-warn', id: 'pt-note' });
+  const paintClear = el('button', { type: 'button', class: 'g-btn is-text', id: 'pt-clear' }, Kit.icon('trash', 18), 'Clear this painting');
+  // Text
+  const textIn = el('input', { class: 'g-field', id: 'tx-text', type: 'text', maxlength: String(Tx.MAX_CHARS), 'aria-label': 'Text', placeholder: 'Type the text', spellcheck: 'false' });
+  const fontSel = el('select', { id: 'tx-font', 'aria-label': 'Font' }, ...Tx.FONTS.map((f) => el('option', { value: f, text: f === 'sans-serif' ? 'Sans serif (the system\'s)' : f === 'serif' ? 'Serif (the system\'s)' : f === 'monospace' ? 'Monospace (the system\'s)' : f })));
+  const txSize = num('tx-size', 'Letter height', 'mm', { step: '1', min: String(Tx.LIMITS.size[0]), max: String(Tx.LIMITS.size[1]) });
+  const txDepth = num('tx-depth', 'Depth', 'mm', { step: '0.5', min: String(Tx.LIMITS.depth[0]), max: String(Tx.LIMITS.depth[1]) });
+  const txBold = el('input', { type: 'checkbox', id: 'tx-bold' });
+  const txItalic = el('input', { type: 'checkbox', id: 'tx-italic' });
+  const txGo = el('button', { type: 'button', class: 'g-btn is-filled', id: 'tx-go', dataset: { g: 'cta' } }, Kit.icon('plus', 18), 'Add text');
+  const txNote = el('p', { class: 'g-cap', id: 'tx-note', 'aria-live': 'polite' });
 
   const panels = {
     move: el('div', { class: 'g-tp-body', id: 'tp-move' }, el('div', { class: 'g-tp-grid' }, moveX.row, moveY.row), el('div', { class: 'g-tp-acts' }, centreBtn)),
@@ -414,6 +457,19 @@
       check(flipTop, 'Turn the top part over onto its cut face'),
       cutNote,
       el('div', { class: 'g-tp-acts' }, cutBtn)),
+    paint: el('div', { class: 'g-tp-body', id: 'tp-paint' },
+      kindSeg, paintValues,
+      el('label', { class: 'g-tp-field g-tp-wide' }, el('span', { class: 'g-tp-axis' }, Kit.icon('brush', 16)), paintR.input, el('span', { class: 'g-tp-unit', text: 'mm' })),
+      paintRange, paintCount, paintNote,
+      el('div', { class: 'g-tp-acts' }, paintClear)),
+    text: el('div', { class: 'g-tp-body', id: 'tp-text' },
+      textIn, fontSel,
+      el('div', { class: 'g-tp-grid g-tp-two' },
+        el('label', { class: 'g-tp-field' }, el('span', { class: 'g-tp-axis' }, Kit.icon('text', 16)), txSize.input, el('span', { class: 'g-tp-unit', text: 'mm' })),
+        el('label', { class: 'g-tp-field' }, el('span', { class: 'g-tp-axis' }, Kit.icon('layers', 16)), txDepth.input, el('span', { class: 'g-tp-unit', text: 'mm' }))),
+      check(txBold, 'Bold'), check(txItalic, 'Italic'),
+      txNote,
+      el('div', { class: 'g-tp-acts' }, txGo)),
   };
   const panelTitle = el('h3', { id: 'tp-title', text: 'Move' });
   const panelIcon = el('span', { class: 'g-tp-ic', id: 'tp-icon' });
@@ -422,14 +478,18 @@
   const panelNone = el('p', { class: 'g-cap', id: 'tp-none', text: 'Pick an object on the plate or in the list first.', hidden: true });
   const panel = el('section', { class: 'g-hud g-toolpanel', id: 'tool-panel', 'aria-labelledby': 'tp-title', hidden: true, dataset: { g: 'hud' } },
     el('div', { class: 'g-tp-head' }, panelIcon, panelTitle, el('span', { class: 'g-spacer' }), panelClose),
-    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure, panels.cut);
+    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure, panels.cut, panels.paint, panels.text);
   panelClose.addEventListener('click', () => setTool(null));
   $('prepare-stage').append(rail, panel);
+  Kit.dropdown(fontSel);
 
   function setTool(id) {
     if (state.tool === 'measure' && id !== 'measure') clearMeasure();
     if (state.tool === 'cut' && id !== 'cut' && ui.plateViewer && ui.plateViewer.setMarks) ui.plateViewer.setMarks([]);
+    const wasPaint = state.tool === 'paint';
     state.tool = id;
+    if (wasPaint !== (id === 'paint')) drawView();
+    if (id === 'text') textFor();
     renderTools();
     if (id) {
       const t = TOOLS.find((x) => x.id === id);
@@ -446,7 +506,7 @@
     for (const t of TOOLS) {
       const on = state.tool === t.id;
       toolButtons[t.id].setAttribute('aria-pressed', String(on));
-      toolButtons[t.id].disabled = !state.objects.length;
+      toolButtons[t.id].disabled = !state.objects.length && t.id !== 'text';
     }
     undoBtn.disabled = !state.past.length;
     redoBtn.disabled = !state.future.length;
@@ -454,11 +514,13 @@
     panel.hidden = !state.tool;
     if (!state.tool) return;
     // Measure works without a picked object; the other tools work on the picked one.
-    const free = state.tool === 'measure';
+    const free = state.tool === 'measure' || state.tool === 'text';
     panelNone.hidden = !!o || free;
     for (const [id, body] of Object.entries(panels)) body.hidden = id !== state.tool || (!o && !free);
     renderMeasure();
     renderCut();
+    renderPaint();
+    renderText();
     if (!o) return;
     const b = bounds(o);
     show(moveX.input, round((b.min[0] + b.max[0]) / 2));
@@ -597,6 +659,7 @@
       mesh: { positions: local.positions, indices: part.indices },
       volume: C.volume(part.positions, part.indices), triangles: part.indices.length / 3,
       x: o.x + local.centre[0], y: o.y + local.centre[1], rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: o.plate,
+      paint: Pt.follow(o.paint, part.source),
     };
   }
   function cutPicked() {
@@ -633,6 +696,169 @@
   }
   cutBtn.addEventListener('click', cutPicked);
 
+  // ---------- Painting ----------
+  // A round brush paints the triangles of an object whose middle it reaches, with the value
+  // picked: supports here or none, the seam here or not, or an Ink slot. Shift rubs out.
+  const inksNow = () => (ui.preparePanel && ui.preparePanel.inks ? ui.preparePanel.inks() : []);
+  function renderPaint() {
+    if (state.tool !== 'paint') return;
+    for (const b of kindSeg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.kind === paintState.kind));
+    const inks = inksNow();
+    const choices = paintState.kind === 'colour'
+      ? inks.map((ink) => ({ value: ink.slot, label: `${ink.slot} ${ink.short}`, swatch: ink.colour }))
+      : Pt.KINDS[paintState.kind].values.map((x) => ({ value: x.value, label: x.label, icon: x.icon, dot: x.color }));
+    if (!choices.some((c) => c.value === paintState.value) && paintState.value !== 0) paintState.value = choices.length ? choices[0].value : 0;
+    const key = `${paintState.kind}|${choices.map((c) => `${c.value}${c.label}${c.swatch || ''}`).join(',')}|${paintState.value}`;
+    if (paintValues.dataset.key !== key) {
+      paintValues.dataset.key = key;
+      paintValues.replaceChildren(...choices.map((c) => el('button', { type: 'button', class: 'g-pt-value', 'aria-pressed': String(c.value === paintState.value), dataset: { value: String(c.value) }, title: c.label },
+        c.swatch ? el('i', { class: 'g-pt-swatch', style: { background: c.swatch } }) : el('i', { class: 'g-pt-swatch', style: { background: `rgb(${c.dot.map((v) => Math.round(v * 255)).join(',')})` } }),
+        el('span', { text: c.label }))),
+      el('button', { type: 'button', class: 'g-pt-value', id: 'pt-erase', 'aria-pressed': String(paintState.value === 0), dataset: { value: '0' }, title: 'Rub out' }, Kit.icon('eraser', 16), el('span', { text: 'Rub out' })));
+    }
+    show(paintR.input, paintState.radius);
+    if (document.activeElement !== paintRange) paintRange.value = String(Math.min(paintState.radius, 20));
+    const o = picked();
+    const shown = state.objects.filter((x) => x.paint && Pt.painted(x.paint, paintState.kind));
+    paintClear.disabled = !(o && o.paint && Pt.painted(o.paint, paintState.kind));
+    if (!o) { paintCount.textContent = 'Drag over an object to paint it.'; }
+    else if (!o.paint || !Pt.painted(o.paint, paintState.kind)) paintCount.textContent = `Nothing on ${o.name} is painted for ${Pt.KINDS[paintState.kind].label.toLowerCase()} yet.`;
+    else {
+      const c = Pt.counts(o.paint[paintState.kind]);
+      const names = paintState.kind === 'colour' ? Object.fromEntries(inks.map((i) => [i.slot, `Ink ${i.slot}`]))
+        : Object.fromEntries(Pt.KINDS[paintState.kind].values.map((x) => [x.value, x.label.toLowerCase()]));
+      paintCount.textContent = `${o.name}: ${Object.entries(c).map(([v, n]) => `${fmt(n, 0)} faces ${names[v] || `Ink ${v}`}`).join(', ')}.`;
+    }
+    const missing = [...new Set(state.objects.flatMap((x) => Pt.missingInks(x.paint, inks.length)))];
+    paintNote.textContent = missing.length
+      ? `Ink ${missing.join(', ')} is painted but not set up in Prepare's Ink card. Add the slot there.`
+      : shown.length ? 'The painting stays with the plate. The slicing engines do not use it yet.' : '';
+    paintNote.hidden = !paintNote.textContent;
+  }
+  kindSeg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-kind]');
+    if (!b) return;
+    paintState.kind = b.dataset.kind;
+    paintState.value = paintState.kind === 'colour' ? 1 : 1;
+    drawView();
+    renderPaint();
+  });
+  paintValues.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-value]');
+    if (!b) return;
+    paintState.value = Number(b.dataset.value);
+    renderPaint();
+  });
+  const setRadius = (v) => { if (v !== null && Number.isFinite(v)) { paintState.radius = Pt.clampRadius(v); renderPaint(); } };
+  paintR.input.addEventListener('change', () => setRadius(val(paintR.input)));
+  paintRange.addEventListener('input', () => setRadius(Number(paintRange.value)));
+  paintClear.addEventListener('click', () => {
+    const o = picked();
+    if (!o || !o.paint) return;
+    commit();
+    o.paint[paintState.kind].fill(0);
+    if (!Pt.anyPainted(o.paint)) o.paint = null;
+    render();
+    Kit.toast(`Cleared the ${Pt.KINDS[paintState.kind].label.toLowerCase()} painting on ${o.name}.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+  });
+  // The middles of an object's triangles once turned and scaled, kept until those change.
+  function mids(o) {
+    bounds(o);
+    if (o.midsKey !== o.lbKey) { o.mids = Pt.centroids(o.mesh.positions, o.mesh.indices, P.linear(o)); o.midsKey = o.lbKey; }
+    return o.mids;
+  }
+  function paintAt(o, hit, rubOut) {
+    const b = bounds(o);
+    if (!o.paint) o.paint = Pt.empty(o.mesh.indices.length / 3);
+    const p = [hit.point[0] - o.x, hit.point[1] - o.y, hit.point[2] - b.lift];
+    const tris = Pt.reach(mids(o), p, paintState.radius);
+    tris.push(hit.tri);
+    return Pt.apply(o.paint[paintState.kind], tris, rubOut ? 0 : paintState.value);
+  }
+
+  // ---------- Text ----------
+  // Text is drawn in the font on a hidden canvas, traced and raised into a solid object. A picked
+  // text object shows its own settings, and Update text makes it again in place.
+  const PX = 128; // the height the letters are drawn at, in pixels
+  function textFor() {
+    const o = picked();
+    const t = Tx.clean(o && o.text ? o.text : { text: textIn.value || 'Bambu', font: fontSel.value, size: val(txSize.input) || 10, depth: val(txDepth.input) || 2, bold: txBold.checked, italic: txItalic.checked });
+    textIn.value = t.text;
+    fontSel.value = t.font;
+    txSize.input.value = String(t.size); txDepth.input.value = String(t.depth);
+    txBold.checked = t.bold; txItalic.checked = t.italic;
+  }
+  function renderText() {
+    if (state.tool !== 'text') return;
+    const o = picked();
+    const editing = !!(o && o.text);
+    txGo.replaceChildren(Kit.icon(editing ? 'refresh' : 'plus', 18), el('span', { text: editing ? 'Update text' : 'Add text' }));
+    txGo.disabled = !textIn.value.trim();
+    if (!txNote.dataset.busy) txNote.textContent = editing ? `Changes ${o.name} in place.` : 'Adds the text as a new object on this plate.';
+  }
+  textIn.addEventListener('input', renderText);
+  async function draw(t) {
+    const font = `${t.italic ? 'italic ' : ''}${t.bold ? '700' : '500'} ${PX}px ${/^(sans-serif|serif|monospace)$/.test(t.font) ? t.font : `"${t.font}"`}`;
+    if (document.fonts && document.fonts.load) await document.fonts.load(font, t.text).catch(() => {});
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.font = font;
+    const pad = Math.ceil(PX * 0.3);
+    const w = Math.min(16000, Math.ceil(g.measureText(t.text).width) + pad * 2);
+    const h = Math.ceil(PX * 1.5) + pad;
+    c.width = w; c.height = h;
+    g.font = font;
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#fff';
+    g.fillText(t.text, pad, pad + PX);
+    const data = g.getImageData(0, 0, w, h).data;
+    const alpha = new Uint8Array(w * h);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
+    // Letter height: the font's size, as the em the text was drawn at.
+    return Tx.solid(alpha, w, h, t.size / PX, t.depth);
+  }
+  async function placeText() {
+    const t = Tx.clean({ text: textIn.value, font: fontSel.value, size: val(txSize.input), depth: val(txDepth.input), bold: txBold.checked, italic: txItalic.checked });
+    if (!t.text.trim()) return;
+    const o = picked();
+    const editing = !!(o && o.text);
+    if (!editing && state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
+    txGo.disabled = true;
+    txNote.dataset.busy = '1';
+    txNote.textContent = 'Making the letters';
+    let mesh = null;
+    try { mesh = await draw(t); } finally { delete txNote.dataset.busy; txGo.disabled = false; }
+    if (!mesh || !mesh.indices.length) { txNote.textContent = 'That text has no letters to raise. Try other characters or another font.'; return; }
+    const local = P.localize(mesh.positions);
+    const name = `Text "${t.text.trim().length > 24 ? `${t.text.trim().slice(0, 24)}…` : t.text.trim()}"`;
+    commit();
+    const made = {
+      id: editing ? o.id : state.nextId++, path: null, name, made: true, text: t,
+      mesh: { positions: local.positions, indices: mesh.indices },
+      volume: C.volume(local.positions, mesh.indices), triangles: mesh.indices.length / 3,
+      x: state.bed / 2, y: state.bed / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: state.plate,
+    };
+    if (editing) {
+      const b = bounds(o);
+      Object.assign(made, { x: o.x, y: o.y, rot: [...o.rot], scale: [...o.scale], shown: o.shown });
+      state.all.splice(state.all.indexOf(o), 1, made);
+      const n = bounds(made);
+      made.x += (b.min[0] + b.max[0]) / 2 - (n.min[0] + n.max[0]) / 2;
+      made.y += (b.min[1] + b.max[1]) / 2 - (n.min[1] + n.max[1]) / 2;
+    } else {
+      state.all.push(made);
+      const b = bounds(made);
+      const spot = freeSpot(b.size[0], b.size[1], made);
+      if (spot) { made.x += spot[0] - (b.min[0] + b.max[0]) / 2; made.y += spot[1] - (b.min[1] + b.max[1]) / 2; }
+    }
+    state.selected = made.id;
+    render();
+    txNote.textContent = editing ? `Updated ${name}.` : `Added ${name} to the plate.`;
+    if (!editing) Kit.toast(`Added ${name} to the plate.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+  }
+  txGo.addEventListener('click', () => { placeText().catch((err) => Kit.toast(`The text could not be made: ${err.message || err}`, { error: true })); });
+  textIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); txGo.click(); } });
+
   // The nearest face of a shown object under the pointer: { o, hit }, or null.
   function faceUnder(ray) {
     let best = null;
@@ -649,8 +875,17 @@
   // ---------- Pointer on the 3D view ----------
   function hooks() {
     return {
-      down(ray) {
+      down(ray, e) {
         if (!ray) return false;
+        if (state.tool === 'paint') {
+          const f = faceUnder(ray);
+          if (!f) return false;
+          if (state.selected !== f.o.id) state.selected = f.o.id;
+          paintState.stroke = { before: snapshot(), o: f.o, changed: 0, rubOut: !!(e && e.shiftKey) };
+          paintState.stroke.changed += paintAt(f.o, f.hit, paintState.stroke.rubOut);
+          drawView();
+          return true;
+        }
         if (state.tool === 'face') {
           const f = faceUnder(ray);
           if (!f) return false;
@@ -678,6 +913,13 @@
         return true;
       },
       move(ray) {
+        const st = paintState.stroke;
+        if (st) {
+          const b = ray && bounds(st.o);
+          const hit = b && P.hitBox(ray, b.min, b.max) !== null ? P.hitFace(ray, st.o, b.lift, st.o.mesh.positions, st.o.mesh.indices) : null;
+          if (hit) { const n = paintAt(st.o, hit, st.rubOut); if (n) { st.changed += n; drawView(); } }
+          return;
+        }
         const o = picked();
         const at = ray && P.hitPlane(ray, 0);
         if (!drag || !o || !at) return;
@@ -688,12 +930,20 @@
         renderTools();
       },
       up() {
+        const st = paintState.stroke;
+        paintState.stroke = null;
+        if (st) {
+          if (st.changed) commit(st.before);
+          if (st.o.paint && !Pt.anyPainted(st.o.paint)) st.o.paint = null;
+          render({ changed: !!st.changed });
+          return;
+        }
         const d = drag;
         drag = null;
         if (d && d.moved) { commit(d.before); render(); }
       },
       click(ray) {
-        if (state.tool === 'face' || state.tool === 'measure') return;
+        if (state.tool === 'face' || state.tool === 'measure' || state.tool === 'paint') return;
         const id = ray ? P.pick(ray, state.objects.filter((o) => o.shown).map(bounds)) : null;
         if (id !== state.selected) { state.selected = id; render({ changed: false }); }
       },
@@ -716,7 +966,7 @@
     else if (ctrl && e.shiftKey && k === 'c') centre();
     else if (ctrl || e.altKey) done = false;
     else if (k === 'delete' || k === 'backspace') remove();
-    else if (KEYS[k]) { if (state.objects.length) setTool(state.tool === KEYS[k] ? null : KEYS[k]); }
+    else if (KEYS[k]) { if (state.objects.length || KEYS[k] === 'text') setTool(state.tool === KEYS[k] ? null : KEYS[k]); }
     else if (k === 'a') arrangeAll();
     else if (k === 'escape' && state.tool) setTool(null);
     else if (state.tool === 'move' && picked() && e.key.startsWith('Arrow')) {
@@ -734,6 +984,10 @@
   ui.addCommand({ label: 'Lay the picked object on a face', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
   ui.addCommand({ label: 'Auto orient the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); autoBtn.click(); } });
   ui.addCommand({ label: 'Cut the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('cut'); } });
+  ui.addCommand({ label: 'Paint supports on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'supports'; setTool('paint'); } });
+  ui.addCommand({ label: 'Paint the seam on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'seam'; setTool('paint'); } });
+  ui.addCommand({ label: 'Paint colours with the Ink slots', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'colour'; setTool('paint'); } });
+  ui.addCommand({ label: 'Add text to the plate', run: () => { ui.showWorkspace('prepare'); setTool('text'); } });
   ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
   ui.addCommand({ label: 'Add a plate', when: () => state.all.length > 0 && state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
   ui.addCommand({ label: 'Move the picked object to a new plate', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); moveToPlate('new'); } });
@@ -755,6 +1009,8 @@
     // The other plates an object can move to: [{ id, number }].
     others: () => state.plates.filter((id) => id !== state.plate).map((id) => ({ id, number: plateNo(id) })),
     moveTo: (id) => moveToPlate(id),
+    // Prepare's Ink slots changed: colour painting is drawn in the slots' colours.
+    inksChanged: () => { drawView(); renderPaint(); },
     addPlate: () => addPlate(),
     showPlate: (id) => showPlate(id),
     // Where each object is on the plate, for the pictures and the tests.
@@ -778,8 +1034,9 @@
     layout() {
       // A cut part has no file of its own, so its points go along with it.
       const items = state.objects.map((o) => ({ path: o.path, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}) }));
+      // The painting stays with the plate for now: the engines are given an STL file, which holds none.
       const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh));
-      return { path: items.length ? items[0].path : null, baked, items };
+      return { path: (items.find((i) => i.path) || {}).path || null, baked, items };
     },
   };
   render({ changed: false });

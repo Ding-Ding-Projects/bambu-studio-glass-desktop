@@ -159,6 +159,7 @@
 
   // ---------- Ink slots ----------
   function renderSlots() {
+    if (ui.plate && ui.plate.inksChanged) ui.plate.inksChanged();
     const box = $('ink-slots');
     box.textContent = '';
     const list = P.slots(state.slots);
@@ -471,6 +472,8 @@
       renderPlateLine();
     },
     sliceStart, sliceDone, sliceFailed,
+    // The Ink slots set up now, for colour painting: [{ slot, name, short, colour }].
+    inks: () => P.slots(state.slots),
     state: () => ({ mode: state.mode, error: state.error || '', printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
   };
 

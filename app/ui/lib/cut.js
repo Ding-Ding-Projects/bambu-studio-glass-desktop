@@ -124,7 +124,7 @@
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < n; i++) { const z = positions[i * 3 + 2]; if (z < lo) lo = z; if (z > hi) hi = z; }
     if (!(z0 > lo + 1e-4 && z0 < hi - 1e-4)) {
-      const whole = n ? { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) } : null;
+      const whole = n ? { positions: Float32Array.from(positions), indices: Uint32Array.from(indices), source: Int32Array.from({ length: indices.length / 3 }, (_, i) => i) } : null;
       return z0 >= hi - 1e-4 ? { lower: whole, upper: null, open: 0, loops: 0 } : { lower: null, upper: whole, open: 0, loops: 0 };
     }
     // No point may sit exactly on the cut, so every edge is clearly above or below it.
@@ -135,7 +135,9 @@
       z0 += 1e-5;
     }
     const above = (i) => positions[i * 3 + 2] > z0;
-    const parts = [0, 1].map(() => ({ pos: [], idx: [], map: new Map() }));
+    // source: for each triangle of a part, the triangle of the object it came from (-1 for the
+    // new flat face), so painting can follow the parts.
+    const parts = [0, 1].map(() => ({ pos: [], idx: [], src: [], map: new Map() }));
     const vert = (part, key, xyz) => {
       let v = part.map.get(key);
       if (v === undefined) { v = part.pos.length / 3; part.pos.push(xyz[0], xyz[1], xyz[2]); part.map.set(key, v); }
@@ -154,24 +156,26 @@
       return c;
     };
     const segs = [];
-    const add = (side, tri) => {
+    const add = (side, tri, from) => {
       const part = parts[side];
+      part.src.push(from);
       for (const v of tri) part.idx.push(typeof v === 'number' ? vert(part, `v${v}`, P(v)) : vert(part, v.key, v.xyz));
     };
     for (let t = 0; t < indices.length; t += 3) {
       const tri = [indices[t], indices[t + 1], indices[t + 2]];
       const up = tri.map(above);
       const ups = up.filter(Boolean).length;
-      if (ups === 3) { add(1, tri); continue; }
-      if (ups === 0) { add(0, tri); continue; }
+      const from = t / 3;
+      if (ups === 3) { add(1, tri, from); continue; }
+      if (ups === 0) { add(0, tri, from); continue; }
       // The vertex alone on its side comes first, keeping the triangle's turn.
       const lone = ups === 1 ? up.indexOf(true) : up.indexOf(false);
       const p = tri[lone], q = tri[(lone + 1) % 3], r = tri[(lone + 2) % 3];
       const pq = inter(p, q), pr = inter(p, r);
       const loneSide = ups === 1 ? 1 : 0;
-      add(loneSide, [p, pq, pr]);
-      add(1 - loneSide, [pq, q, r]);
-      add(1 - loneSide, [pq, r, pr]);
+      add(loneSide, [p, pq, pr], from);
+      add(1 - loneSide, [pq, q, r], from);
+      add(1 - loneSide, [pq, r, pr], from);
       segs.push([pq, pr]);
     }
     // Chain the cut edges into loops.
@@ -217,10 +221,11 @@
     });
     for (const [a, b, c] of caps) {
       // Bottom part: the new face looks up. Top part: it looks down.
+      parts[0].src.push(-1); parts[1].src.push(-1);
       parts[0].idx.push(vert(parts[0], a, point.get(a).xyz), vert(parts[0], b, point.get(b).xyz), vert(parts[0], c, point.get(c).xyz));
       parts[1].idx.push(vert(parts[1], a, point.get(a).xyz), vert(parts[1], c, point.get(c).xyz), vert(parts[1], b, point.get(b).xyz));
     }
-    const done = (part) => (part.idx.length ? { positions: Float32Array.from(part.pos), indices: Uint32Array.from(part.idx) } : null);
+    const done = (part) => (part.idx.length ? { positions: Float32Array.from(part.pos), indices: Uint32Array.from(part.idx), source: Int32Array.from(part.src) } : null);
     return { lower: done(parts[0]), upper: done(parts[1]), open, loops: loops.length };
   }
 

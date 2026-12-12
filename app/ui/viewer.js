@@ -108,15 +108,18 @@
       return this.upload(pos, nor, tri * 3);
     }
 
-    // The objects to draw: [{ positions, indices, matrix, normal, color, box }]. A mesh is sent to
-    // the graphics card once and kept while the same positions list is drawn. box (min and max)
-    // draws an outline round an object, for the one that is picked.
+    // The objects to draw: [{ positions, indices, matrix, normal, color, box, layers }]. A mesh is
+    // sent to the graphics card once and kept while the same positions list is drawn. box (min and
+    // max) draws an outline round an object, for the one that is picked. layers ([{ indices, color }],
+    // some of the object's triangles) are drawn over it in another colour, for painting.
     setObjects(list) {
-      for (const o of this.objects) if (o.box) { this.gl.deleteBuffer(o.box.pb); this.gl.deleteBuffer(o.box.nb); }
+      const gone = (b) => { this.gl.deleteBuffer(b.pb); this.gl.deleteBuffer(b.nb); };
+      for (const o of this.objects) { if (o.box) gone(o.box); for (const l of o.layers || []) gone(l.gpu); }
       this.objects = (list || []).map((o) => {
         let gpu = this.meshes.get(o.positions);
         if (!gpu) { gpu = this.flat(o.positions, o.indices); this.meshes.set(o.positions, gpu); }
-        return { gpu, matrix: o.matrix || IDENTITY, normal: o.normal || IDENTITY3, color: o.color || this.modelColor, box: o.box ? this.boxLines(o.box) : null };
+        const layers = (o.layers || []).filter((l) => l.indices && l.indices.length).map((l) => ({ gpu: this.flat(o.positions, l.indices), color: l.color }));
+        return { gpu, layers, matrix: o.matrix || IDENTITY, normal: o.normal || IDENTITY3, color: o.color || this.modelColor, box: o.box ? this.boxLines(o.box) : null };
       });
       this.draw();
     }
@@ -226,6 +229,13 @@
         gl.uniformMatrix4fv(this.loc.model, false, o.matrix);
         gl.uniformMatrix3fv(this.loc.nrm, false, o.normal);
         this.drawItem(o.gpu, gl.TRIANGLES, o.color, 1);
+        if (o.layers.length) {
+          // Painted triangles sit exactly on the object's own, so they are pulled a little forward.
+          gl.enable(gl.POLYGON_OFFSET_FILL);
+          gl.polygonOffset(-1, -2);
+          for (const l of o.layers) this.drawItem(l.gpu, gl.TRIANGLES, l.color, 1);
+          gl.disable(gl.POLYGON_OFFSET_FILL);
+        }
       }
       gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
       gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);

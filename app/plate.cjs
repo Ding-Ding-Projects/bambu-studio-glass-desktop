@@ -23,7 +23,7 @@ function listOf(v) {
 // A mesh sent from the window, checked: whole triangles, finite points, indices in range.
 function meshOf(raw, name) {
   const positions = listOf(raw && raw.positions), indices = listOf(raw && raw.indices);
-  const bad = new Error(`A cut part of ${name} could not be read for the plate.`);
+  const bad = new Error(`A made part of ${name} could not be read for the plate.`);
   if (!positions || !indices || !positions.length || !indices.length) throw bad;
   if (positions.length % 3 || indices.length % 3 || positions.length > MAX_POINTS * 3 || indices.length > MAX_POINTS * 6) throw bad;
   if (!positions.every(Number.isFinite)) throw bad;
@@ -38,11 +38,13 @@ async function writePlate(items, { checked, readMesh, dir }) {
   const meshes = new Map();
   const objects = [];
   for (const raw of items) {
-    const file = checked(raw && raw.path);
-    if (raw.mesh) {
-      objects.push({ ...meshOf(raw.mesh, path.basename(file)), item: Plate.cleanItem(raw) });
+    // Text made in the app has no file; any other object must come from a file the person opened.
+    if (raw && raw.mesh) {
+      const file = raw.path == null ? null : checked(raw.path);
+      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item: Plate.cleanItem(raw) });
       continue;
     }
+    const file = checked(raw && raw.path);
     if (!meshes.has(file)) {
       const res = await readMesh(file);
       if (!res || !res.ok || !Array.isArray(res.positions) || !Array.isArray(res.indices)) {
@@ -52,8 +54,9 @@ async function writePlate(items, { checked, readMesh, dir }) {
     }
     objects.push({ ...meshes.get(file), item: Plate.cleanItem(raw) });
   }
-  const first = checked(items[0].path);
-  const out = path.join(dir, 'plate', `${path.basename(first, path.extname(first))}.stl`);
+  const named = items.find((i) => i && i.path != null);
+  const first = named ? checked(named.path) : null;
+  const out = path.join(dir, 'plate', `${first ? path.basename(first, path.extname(first)) : 'Text plate'}.stl`);
   await fs.promises.mkdir(path.dirname(out), { recursive: true });
   await fs.promises.writeFile(out, Plate.toStl(objects));
   return out;
