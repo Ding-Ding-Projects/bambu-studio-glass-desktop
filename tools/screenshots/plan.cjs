@@ -175,6 +175,9 @@ module.exports = {
     { name: 'farm', run: go('farm'), wait: 1600 },
     { name: 'farm-selected', run: `document.querySelectorAll('#farm-grid .g-farm-check').forEach((b) => b.click());`, wait: 900 },
     { name: 'farm-list', run: click('#farm-list'), wait: 900, after: click('#farm-tiles') + click('#farm-all') },
+    // Preview the moments: the finish burst and the jam alarm on the first printer's tile. Nothing goes to a printer.
+    { name: 'farm-moment-finish', run: click('#farm-m-finish'), wait: 700 },
+    { name: 'farm-moment-jam', run: click('#farm-m-jam'), wait: 900, after: click('#farm-m-reset') },
     // The Melody creator: the C major scale it starts with, its preview playing, and a tune typed in quick notation.
     { name: 'melody-creator', run: go('melody') + `document.querySelector('#mc-rows tr[data-i="2"]')?.click();`, wait: 1200 },
     { name: 'melody-creator-playing', run: click('#mc-voice-1') + click('#mc-preview'), wait: 350, after: click('#mc-preview') },

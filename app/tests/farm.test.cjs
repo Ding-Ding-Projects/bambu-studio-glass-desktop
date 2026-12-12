@@ -69,3 +69,14 @@ test('the Multi-device page is a workspace on the rail and its buttons have icon
   assert.match(js, /ui\.problems\.report\('send-failed'/);
   assert.match(js, /Kit\.confirm\(\{ title: `Pause/);
 });
+
+test('Preview the moments plays on a tile only and sends nothing to a printer', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../ui/index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../ui/farm.js'), 'utf8');
+  const card = html.slice(html.indexOf('id="farm-moments"'), html.indexOf('</aside>', html.indexOf('id="farm-moments"')));
+  for (const id of ['farm-m-finish', 'farm-m-jam', 'farm-m-reset']) assert.match(card, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(card, /data-g="cta"/, 'the jam button is a danger action and never shines');
+  const preview = js.slice(js.indexOf('// ---------- Preview the moments'), js.indexOf("document.addEventListener('bsg:printers'"));
+  assert.doesNotMatch(preview, /printers\.command|bsg\.printers|device\.connect/);
+  assert.match(js, /preview\.kind === 'finish'\s*\? \{ \.\.\.r, state: 'Finished'/);
+});

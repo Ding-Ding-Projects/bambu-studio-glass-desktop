@@ -14,6 +14,13 @@
   let shownRows = [];
   let busy = false;
   const seen = new Set();   // tiles already shown, so only new ones play the entrance
+  // Moments: a print that just finished plays a burst once; a printer that needs attention pulses red
+  // and shakes once when it stops. preview holds a moment played by hand from Preview the moments.
+  const lastState = new Map();
+  const finishedAt = new Map();
+  const shook = new Set();
+  let preview = null;   // { id, kind: 'finish' | 'jam' }
+  const FINISH_MS = 6000;
 
   const search = Kit.search({ label: 'printers', placeholder: 'Search printers and jobs', onChange: render });
   $('farm-search').append(search.el);
@@ -54,26 +61,60 @@
       const h = Math.max(6, Math.round((r.state === 'Finished' ? 100 : r.pct) * 0.8));
       const part = el('i', { class: 'g-farm-block' }); part.style.setProperty('--h', `${h}%`);
       const head = el('i', { class: 'g-farm-head-nozzle' }); head.style.setProperty('--h', `${h}%`);
-      box.append(part, r.state === 'Printing' || r.state === 'Preparing' ? head : null);
+      box.append(part);
+      if (r.state === 'Printing' || r.state === 'Preparing') box.append(head);
     }
     box.append(el('i', { class: 'g-farm-plate' }));
     return box;
   }
 
-  function tile(r, i) {
+  function momentOf(r) {
+    if (preview && preview.id === r.id) return preview.kind;
+    const before = lastState.get(r.id);
+    lastState.set(r.id, r.state);
+    if (r.state === 'Finished' && before && before !== 'Finished') finishedAt.set(r.id, Date.now());
+    if (r.state !== 'Finished') finishedAt.delete(r.id);
+    if (r.state === 'Needs attention') return 'jam';
+    shook.delete(r.id);
+    return finishedAt.has(r.id) && Date.now() - finishedAt.get(r.id) < FINISH_MS ? 'finish' : null;
+  }
+  function momentLayer(kind) {
+    if (kind === 'finish') return el('span', { class: 'g-farm-win', 'aria-hidden': 'true' },
+      el('i', { class: 'g-farm-ring' }), el('i', { class: 'g-farm-ring is-b' }), el('i', { class: 'g-farm-ring is-c' }),
+      el('span', { class: 'g-farm-winbadge' }, Kit.icon('check', 28)));
+    return el('span', { class: 'g-farm-alarm', 'aria-hidden': 'true' }, el('span', { class: 'g-farm-alarmbadge' }, Kit.icon('warn', 18)));
+  }
+
+  // While a moment is previewed, its tile shows the state the moment belongs to.
+  function asPreviewed(r) {
+    if (!preview || preview.id !== r.id) return r;
+    return preview.kind === 'finish'
+      ? { ...r, state: 'Finished', tone: 'ok', pct: 100, leftText: 'Done' }
+      : { ...r, state: 'Needs attention', tone: 'danger', pct: r.pct === null ? 40 : r.pct, leftText: 'Stopped' };
+  }
+
+  function tile(row, i) {
+    const moment = momentOf(row);
+    const r = asPreviewed(row);
+    const shake = moment === 'jam' && !shook.has(r.id);
+    if (shake) shook.add(r.id);
     const on = sel.has(r.id);
     const fresh = !seen.has(r.id); seen.add(r.id);
     const big = r.pct === null ? 0 : (r.state === 'Finished' ? 100 : r.pct);
     const after = r.leftText ? r.leftText.replace(' left', '') : !r.connected ? 'No contact' : r.state === 'Needs attention' ? 'Stopped' : r.state === 'Finished' ? 'Done' : r.state === 'Paused' ? 'Paused' : 'Free';
     const jobLine = r.pct !== null ? r.job : !r.connected ? 'Not reachable' : r.state === 'Needs attention' ? 'Needs a look before the next plate' : 'Ready for the next plate';
-    const t = el('article', { class: `g-card g-farm-tile is-${r.tone || 'plain'}${on ? ' is-sel' : ''}${r.connected ? '' : ' is-off'}${fresh ? ' is-new' : ''}`, role: 'listitem', 'data-g': 'card', 'aria-label': `${r.name}, ${r.state}` },
+    const tone = moment === 'jam' ? 'danger' : moment === 'finish' ? 'ok' : r.tone || 'plain';
+    const momentCls = moment ? ` is-m-${moment}${shake ? ' is-shake' : ''}` : '';
+    const stage = scene(r);
+    if (moment) stage.append(momentLayer(moment));
+    const t = el('article', { class: `g-card g-farm-tile is-${tone}${on ? ' is-sel' : ''}${r.connected ? '' : ' is-off'}${fresh ? ' is-new' : ''}${momentCls}`, role: 'listitem', 'data-g': 'card', 'aria-label': `${r.name}, ${moment === 'jam' && preview ? 'jam preview' : moment === 'finish' && preview ? 'finish preview' : r.state}` },
       el('div', { class: 'g-farm-tile-head' },
         el('button', { class: 'g-farm-check', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': `Select ${r.name}`, onclick: () => flip(r.id) }, on ? Kit.icon('check', 20) : null),
         el('div', { class: 'g-farm-name', title: `${r.name}, ${r.model}${r.host ? `, ${r.host}` : ''}` }, el('b', { text: r.name }), el('small', { text: r.model }))),
       el('div', { class: 'g-farm-state' },
         el('span', { class: 'g-farm-statelabel' }, el('i', { class: 'g-farm-sdot' }), r.state),
         el('span', { class: 'g-farm-temps', title: r.temps || 'No reading', text: r.tempsShort })),
-      scene(r),
+      stage,
       el('b', { class: 'g-farm-jobname', title: jobLine, text: jobLine }),
       el('div', { class: 'g-farm-pctrow' },
         el('span', { class: 'g-farm-pct', text: `${big}%` }),
@@ -131,6 +172,7 @@
     $('farm-send').disabled = busy || !plate || !b.send.length;
     $('farm-send-label').textContent = b.send.length ? `Send plate to ${b.send.length}` : 'Send plate';
     $('farm-send').title = plate ? '' : 'Slice a plate in Prepare first.';
+    renderMoments();
   }
 
   $('farm-all').addEventListener('click', () => {
@@ -248,6 +290,33 @@
     $('farm-q-line').textContent = parts.join(' ') || 'Nothing is waiting. Plates you queue from Send print show here.';
     drawQueue();
   }
+
+  // ---------- Preview the moments ----------
+  // Plays the finish or the jam on the first selected printer's tile, or the first one shown.
+  function previewTarget() { return picked()[0] || shownRows[0] || null; }
+  function play(kind) {
+    const r = previewTarget();
+    if (!r) return;
+    preview = { id: r.id, kind };
+    shook.delete(r.id);
+    render();
+  }
+  function stopPreview() { if (!preview) return; preview = null; render(); }
+  function renderMoments() {
+    const r = previewTarget();
+    $('farm-m-finish').disabled = !r;
+    $('farm-m-jam').disabled = !r;
+    $('farm-m-reset').disabled = !preview;
+    const on = preview && all().find((x) => x.id === preview.id);
+    $('farm-m-line').textContent = on
+      ? `Showing ${preview.kind === 'finish' ? 'the finish' : 'a jam'} on ${on.name}'s tile. Nothing is sent to the printer.`
+      : r
+      ? `Plays the finish and the jam on ${r.name}'s tile here. Nothing is sent to the printer.`
+      : 'Add a printer on Device to preview how a finish and a jam look here.';
+  }
+  $('farm-m-finish').addEventListener('click', () => play('finish'));
+  $('farm-m-jam').addEventListener('click', () => play('jam'));
+  $('farm-m-reset').addEventListener('click', stopPreview);
 
   document.addEventListener('bsg:printers', () => { if (!$('ws-farm').hidden) render(); });
   ui.onShow('farm', () => { render(); renderQueue(); });

@@ -1007,6 +1007,35 @@ body.bsg-anim .g-farm-qrow { animation: g-farm-in .45s cubic-bezier(.2,.9,.25,1.
 @media (max-width: 1000px) { .g-ws.g-farm { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .g-farm-main { overflow: visible; } }
 @keyframes g-farm-in { from { opacity: 0; transform: translateY(16px) scale(.97) } }
 @keyframes g-farm-tick { 0% { transform: scale(.7) } 60% { transform: scale(1.15) } }
+/* Moments on a farm tile: a finish burst and a jam alarm, played by the printer or by Preview the moments */
+.g-farm-scene { position: relative; }
+.g-farm-win, .g-farm-alarm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; border-radius: inherit; }
+.g-farm-ring { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--ok, #34c77b); opacity: 0; }
+body.bsg-anim .g-farm-ring { animation: g-farm-burst 1.6s cubic-bezier(.2,.7,.2,1) infinite; }
+body.bsg-anim .g-farm-ring.is-b { animation-delay: .35s; }
+body.bsg-anim .g-farm-ring.is-c { animation-delay: .7s; }
+@keyframes g-farm-burst { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+.g-farm-winbadge, .g-farm-alarmbadge { position: relative; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+.g-farm-winbadge { width: 54px; height: 54px; background: radial-gradient(circle at 35% 30%, #6ff0a8, var(--ok, #34c77b) 60%, #1d8f55); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok, #34c77b) 25%, transparent), 0 10px 30px color-mix(in srgb, var(--ok, #34c77b) 55%, transparent); }
+.g-farm-alarm { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent), inset 0 0 40px color-mix(in srgb, var(--danger) 40%, transparent); }
+body.bsg-anim .g-farm-alarm { animation: g-farm-alarm 1.1s ease-in-out infinite; }
+@keyframes g-farm-alarm { 50% { box-shadow: inset 0 0 0 3px var(--danger), inset 0 0 70px color-mix(in srgb, var(--danger) 65%, transparent); } }
+.g-farm-alarmbadge { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; background: var(--danger); box-shadow: 0 6px 18px color-mix(in srgb, var(--danger) 60%, transparent); }
+body.bsg-anim .g-farm-winbadge, body.bsg-anim .g-farm-alarmbadge { animation: g-farm-zoom .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes g-farm-zoom { 0% { transform: scale(0) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
+.g-farm-tile.is-m-finish { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok, #34c77b) 70%, transparent), 0 18px 46px color-mix(in srgb, var(--ok, #34c77b) 30%, transparent); }
+body.bsg-anim .g-farm-tile.is-m-finish { animation: g-farm-win .6s cubic-bezier(.3,1.5,.5,1); }
+@keyframes g-farm-win { 40% { transform: scale(1.04); } }
+.g-farm-tile.is-m-jam { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 75%, transparent), 0 16px 44px color-mix(in srgb, var(--danger) 32%, transparent); }
+body.bsg-anim .g-farm-tile.is-shake { animation: g-farm-shake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes g-farm-shake { 15%, 85% { transform: translateX(-2px); } 30%, 70% { transform: translateX(4px); } 45%, 55% { transform: translateX(-6px); } }
+.g-farm-moments { margin-top: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+.g-farm-moments .g-cap { margin: 0; font-size: 12px; line-height: 16px; }
+.g-farm-m-acts { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+.g-farm-m-acts .g-btn { flex: 1; min-width: 0; padding: 0 6px 0 5px; gap: 5px; white-space: nowrap; justify-content: center; }
+.g-farm-m-jam { color: var(--danger); }
+.g-farm-m-reset { flex: none; }
+@media (prefers-reduced-motion: reduce) { .g-farm-ring, .g-farm-alarm, .g-farm-winbadge, .g-farm-alarmbadge, .g-farm-tile.is-m-finish, .g-farm-tile.is-shake { animation: none !important; } .g-farm-ring { opacity: 0 !important; } }
 @media (prefers-reduced-motion: reduce) { .g-farm-tile.is-new, .g-farm-check[aria-checked=true], .g-farm-qrow, .g-farm-head-nozzle, .g-farm-dot, .g-farm-sdot { animation: none !important; } }
 
 /* ---------- Print melodies ---------- */
