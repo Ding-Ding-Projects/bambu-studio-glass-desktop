@@ -23,6 +23,7 @@ import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeat
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
 import { grouped, linesAt } from './lines.mjs';
+import { STATUS_FILE, statusReport } from './status.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
@@ -494,7 +495,7 @@ ${body}
     <footer class="foot cap">
       <span>A website about the app. The app itself runs on Windows; nothing here is the app.</span>
       <span>${provLine()}</span>
-      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${root}activity.html">Activity</a> · <a href="${root}workspace.html">Workspace</a> · <a href="${GH}" rel="noopener">GitHub</a></span>
+      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${root}activity.html">Activity</a> · <a href="${root}workspace.html">Workspace</a> · <a href="${root}status.html">Status</a> · <a href="${GH}" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </div>
@@ -503,6 +504,7 @@ ${body}
   <div class="dhead"><strong tabindex="-1" autofocus>More</strong><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
   ${NAV.map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('\n  ')}
   <a href="${root}activity.html"${active === 'activity' ? ' aria-current="page"' : ''}>${icon('bell')}<span>Activity</span></a>
+  <a href="${root}status.html"${active === 'status' ? ' aria-current="page"' : ''}>${icon('verified')}<span>Status</span></a>
   <a href="${GH}" rel="noopener">${icon('code')}<span>The repository on GitHub</span></a>
 </dialog>
 <dialog id="palette" aria-label="Search this website">
@@ -1188,6 +1190,71 @@ ${drum}<div class="dl">
       <div class="prose" style="font-size:.875rem"><ul><li>Every push builds a new release on GitHub Actions.</li><li>The installer adds a <code>bambu-studio-glass</code> command to your user PATH and removes it when uninstalled.</li><li>The app sends no usage statistics.</li><li>The <a href="roadmap.html">roadmap</a> says what works and what does not yet.</li></ul></div>
     </section>
   </div>
+</div>`,
+  });
+
+  // ---------------------------------------------------------------- Status
+  // What a shared status hub reads for this project, as on the FeatStatusHub board: the
+  // registration, the release gates with their evidence and the completeness inventory. The
+  // same report is published as status.json (site/status.mjs); nothing is sent anywhere.
+  const status = statusReport({ repo: REPO, release, commit, builtAt, version, tally, roadmap: { done: roadmap.done, total: roadmap.total }, site: SITE_URL });
+  const statusText = JSON.stringify(status, null, 2) + '\n';
+  const gates = [];
+  if (status.release) {
+    for (const c of status.release.checks.passed) gates.push({ name: c, verdict: 'pass', ev: `GitHub release ${status.release.tag}, read when this page was built` });
+    if (status.release.checks.result === 'failed') gates.push({ name: 'Newest release passes the download check', verdict: 'fail', ev: status.release.checks.reason });
+  } else gates.push({ name: 'A release is published', verdict: 'wait', ev: 'No release of the app has been published yet.' });
+  if (status.building) gates.push({ name: `Release build of ${status.building.commit ? status.building.commit.slice(0, 7) : 'a newer commit'}`, verdict: 'wait', ev: `${status.building.queued ? 'Queued' : `${status.building.stepsDone} of ${status.building.steps} steps done`} on GitHub Actions when this page was built` });
+  const VERDICT = { pass: ['Passing', 'ok', 'okcircle'], wait: ['Waiting', 'acc', 'hourglass'], fail: ['Failing', 'warn', 'error'] };
+  const gateN = (v) => gates.filter((g) => g.verdict === v).length;
+  const STATUS_URL = SITE_URL + STATUS_FILE;
+  const regRow = (label, value, copy) => `<div class="streg"><span class="lbl">${label}</span><span class="stval">${value}</span>${copy ? `<button type="button" class="btn text needs-js" data-copy="${esc(copy)}" data-done="${esc(label)} is copied">${icon('copy', 's')}<span>Copy</span></button>` : ''}</div>`;
+  const inv = [
+    ['Features that work on the website', tally.here, status.website.features.total, 'okcircle'],
+    ['Features that work in part', tally.part, status.website.features.total, 'pending'],
+    ['Roadmap items done', roadmap.done, roadmap.total, 'checklist'],
+  ];
+  const overallWord = { ok: ['Release checks pass', 'Every check on the newest release passed.'], failing: ['A release check fails', status.release && status.release.checks.reason], none: ['No release yet', 'Nothing is published, so no check has a verdict.'] }[status.overall];
+  page({
+    file: 'status.html', title: 'Status', active: 'status',
+    desc: 'What a shared status hub sees for Bambu Studio Glass: its repository, its release channel, the result of each release check and how complete the project is. Also published as status.json.',
+    body: `<div data-scope data-noun="gates">
+${head('Status', 'What a shared status hub sees for this project. Every row is evidence read when this page was built, never intent.',
+      searchBox('Search gates and evidence', 'Search gates and evidence') + combo('Show', [{ value: '', label: 'Every gate', icon: 'layers' }, { value: 'pass', label: 'Passing', icon: 'okcircle' }, { value: 'wait', label: 'Waiting', icon: 'hourglass' }, { value: 'fail', label: 'Failing', icon: 'error' }]))}
+<div class="stgrid">
+  <section class="card stover ${status.overall}" aria-labelledby="st-over">
+    <span class="okmark" aria-hidden="true"><span class="ring"></span><span class="ring" style="animation-delay:.7s"></span><b class="zoom">${icon(status.overall === 'ok' ? 'check' : status.overall === 'none' ? 'info' : 'warn', 'l')}</b></span>
+    <div><span class="lbl">Overall</span><h2 id="st-over">${esc(overallWord[0])}</h2><p class="cap">${esc(overallWord[1] || '')}</p></div>
+    <div class="stcounts">${['pass', 'wait', 'fail'].map((v) => `<span class="chip ${VERDICT[v][1]}">${icon(VERDICT[v][2], 's')}${gateN(v)} ${VERDICT[v][0].toLowerCase()}</span>`).join('')}</div>
+  </section>
+  <section class="card stcard" aria-labelledby="st-reg">
+    <h2 class="ttl2" id="st-reg">${icon('verified', 's')}Registration</h2>
+    <p class="cap">What this project reports to a hub about itself.</p>
+    ${regRow('Repository', `<a href="${GH}" rel="noopener"><code>${esc(REPO)}</code></a>`, GH)}
+    ${regRow('Default branch', '<code>main</code>')}
+    ${regRow('Release channel', status.channel ? `<span class="chip acc">${icon('tag', 's')}${esc(status.channel)}</span>` : '<span class="chip mute">None yet</span>')}
+    ${regRow('Stable link', `<a href="${STATUS_FILE}"><code>${esc(STATUS_URL.replace(/^https:\/\//, ''))}</code></a>`, STATUS_URL)}
+  </section>
+  <section class="card stcard stgates" aria-labelledby="st-gates">
+    <h2 class="ttl2" id="st-gates">${icon('shield', 's')}Release gates</h2>
+    <p class="cap">Real verdicts only. A gate without one waits.</p>
+    <p class="count" data-count role="status">${gates.length} gates</p>
+    <ol class="stlist">${gates.map((g) => `<li data-item data-group="${g.verdict}" data-text="${esc(`${g.name} ${VERDICT[g.verdict][0]} ${g.ev}`)}"><span class="stdot ${g.verdict}" aria-hidden="true">${icon(VERDICT[g.verdict][2], 's')}</span><span class="stname">${esc(g.name)}<span class="cap">Evidence: ${esc(g.ev)}</span></span><span class="chip ${VERDICT[g.verdict][1]}">${VERDICT[g.verdict][0]}</span></li>`).join('')}</ol>
+    <div class="empty" data-empty hidden>${icon('search', 'l')}<p>No gate matches this search.</p></div>
+    ${status.release && status.release.url ? `<a class="btn text" href="${esc(status.release.url)}" rel="noopener">${icon('open', 's')}<span>Open ${esc(status.release.tag)} on GitHub</span></a>` : ''}
+  </section>
+  <section class="card stcard" aria-labelledby="st-inv">
+    <h2 class="ttl2" id="st-inv">${icon('checklist', 's')}Completeness inventory</h2>
+    <ol class="tbars stinv">${inv.map(([name, n, of, ic]) => `<li><span class="tname">${icon(ic, 's')} ${esc(name)}</span><span class="tbar" aria-hidden="true"><i style="width:${of ? Math.max(1, Math.round((n / of) * 100)) : 0}%"></i></span><span class="tsec">${n} of ${of}</span></li>`).join('')}</ol>
+    <p class="cap">Website ${esc(version)} built <time datetime="${esc(builtAt)}" data-local>${esc(stamp(builtAt))}</time>${status.website.commit ? ` from <a href="${GH}/commit/${esc(status.website.commit)}" rel="noopener"><code>${esc(status.website.commit.slice(0, 7))}</code></a>` : ''}. <a href="features.html">Every feature</a> · <a href="roadmap.html">the roadmap</a>.</p>
+  </section>
+  <section class="card stcard stjson" aria-labelledby="st-json">
+    <h2 class="ttl2" id="st-json">${icon('json', 's')}The report a hub reads</h2>
+    <p class="cap">The hub fetches this file from the stable link on its own schedule. This website sends it nowhere and calls no hub. Schema <code>${esc(status.schema)}</code>.</p>
+    <pre class="stpre" tabindex="0" aria-label="status.json"><code>${esc(statusText)}</code></pre>
+    <div class="row"><button type="button" class="btn tone needs-js" data-copy="${esc(statusText)}" data-done="The status report is copied">${icon('copy', 's')}<span>Copy the report</span></button><a class="btn text" href="${STATUS_FILE}" download>${icon('download', 's')}<span>Download status.json</span></a></div>
+  </section>
+</div>
 </div>`,
   });
 
@@ -2008,6 +2075,7 @@ ${history.map(relCard).join('\n')}
     ['.nojekyll', '', 'txt'],
     ['robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`, 'txt'],
     ['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.file !== '404.html').map((p) => `  <url><loc>${SITE_URL}${p.file === 'index.html' ? '' : p.file}</loc></url>`).join('\n')}\n</urlset>\n`, 'txt'],
+    [STATUS_FILE, statusText, 'txt'],
     ['build.json', JSON.stringify({ version, builtAt, commit, release: { state: release.state, tag: release.tag || null }, pages: pages.map((p) => p.file) }, null, 2) + '\n', 'txt'],
     ...pages.map((p) => [p.file, p.html, 'html']),
   ];

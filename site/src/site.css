@@ -2407,3 +2407,33 @@ html[data-motion=full] .live.is-live .livepip{animation:livepip 1.6s ease-in-out
 html[data-motion=full] .live .lstat b{transition:color .3s}
 @keyframes livepulse{0%{transform:scale(.6);opacity:.55}70%{transform:scale(2.4);opacity:0}100%{transform:scale(2.4);opacity:0}}
 @keyframes livepip{0%,100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.6)}50%{box-shadow:0 0 0 .35rem rgba(var(--acc-rgb),0)}}
+/* ---------- Status: what a status hub reads (status.html, FeatStatusHub board) */
+.stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:.75rem}
+.stgrid>.card{min-width:0}
+.stover{grid-column:1/-1;display:flex;align-items:center;gap:1.125rem;flex-wrap:wrap;padding:1.25rem 1.5rem;position:relative;overflow:hidden}
+.stover>div:nth-child(2){flex:1;min-width:12rem}
+.stover h2{font-size:1.625rem;line-height:1.15;font-weight:800}
+.stover.failing .okmark b{background:linear-gradient(135deg,var(--warn),var(--danger))}
+.stover.none .okmark b{background:linear-gradient(135deg,var(--muted),var(--edge))}
+.stcounts{display:flex;flex-wrap:wrap;gap:.375rem}
+.stcard{container-type:inline-size;padding:1.125rem 1.25rem;display:flex;flex-direction:column;gap:.5rem}
+.stcard>.cap:first-of-type{margin-top:-.25rem}
+.streg{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto;align-items:center;gap:.25rem .75rem;padding:.5rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge)}
+.streg .stval{min-width:0;overflow-wrap:anywhere}
+.streg .btn{padding-inline:.625rem}
+.stlist{list-style:none;padding:0;margin:0;display:grid;gap:.375rem}
+.stlist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25rem .75rem;padding:.5rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge)}
+.stlist li[hidden]{display:none}
+.stname{min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:.9375rem}
+.stname .cap{display:block;font-weight:400}
+.stdot{display:inline-flex;width:1.75rem;height:1.75rem;border-radius:50%;align-items:center;justify-content:center;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.stdot.fail{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.stdot.wait{background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.stinv{padding-inline:0}
+.stinv .tname{display:inline-flex;align-items:center;gap:.375rem}
+.stjson{grid-column:1/-1}
+.stgates{grid-row:span 2}
+.stpre{max-height:22rem;overflow:auto;padding:.875rem 1rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);font-size:.8125rem;line-height:1.5;white-space:pre}
+@media (max-width:900px){.stgrid{grid-template-columns:minmax(0,1fr)}.stgates{grid-row:auto}}
+@container (max-width:26rem){.streg{grid-template-columns:minmax(0,1fr) auto}.streg .lbl{grid-column:1/-1}}
+@media (max-width:559.98px){.streg{grid-template-columns:minmax(0,1fr) auto}.streg .lbl{grid-column:1/-1}.stlist li{grid-template-columns:auto minmax(0,1fr)}.stlist li .chip{grid-column:2;justify-self:start}.stover{padding:1rem}}

@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-12T19:03:29.881Z",
+ "checkedAt": "2026-12-12T19:10:54.212Z",
  "widths": [
   1440,
   390,
@@ -27,6 +27,7 @@
   "settings.html",
   "activity.html",
   "workspace.html",
+  "status.html",
   "404.html",
   "features/exports.html",
   "docs/building.html",
@@ -156,6 +157,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -336,6 +347,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -516,6 +537,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "dark",
@@ -696,6 +727,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -876,6 +917,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -1056,6 +1107,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 1440,
    "theme": "light",
@@ -1236,6 +1297,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1416,6 +1487,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1596,6 +1677,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "dark",
@@ -1776,6 +1867,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -1956,6 +2057,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -2136,6 +2247,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 390,
    "theme": "light",
@@ -2316,6 +2437,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -2496,6 +2627,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -2676,6 +2817,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "dark",
@@ -2856,6 +3007,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "light",
@@ -3036,6 +3197,16 @@
    "spill": []
   },
   {
+   "page": "status.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "404.html",
    "width": 320,
    "theme": "light",
@@ -3207,6 +3378,16 @@
   },
   {
    "page": "workspace.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "status.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

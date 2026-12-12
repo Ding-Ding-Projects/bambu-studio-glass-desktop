@@ -2,7 +2,7 @@
 
 # Status Hub
 
-Status reporting · **Article only**. This website describes it and builds nothing for it.
+Status reporting · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A shared place where each project reports its repository, its release channel an
 
 ## On this website
 
-That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.
+This project's side of it works: the Status page shows what a Status Hub would see, as on the Status Hub board. It has the registration (repository, default branch, release channel, stable link), each release gate with its verdict and evidence, and how complete the project is. The same report is published as status.json at the stable link for a hub to read. The shared Status Hub itself is a separate project and is not built here.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/status.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: A feature of the website, not of the app. The website publishes the project's status report as status.json with a Status page; the shared Status Hub is a separate project.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Nothing to set. The release gates can be searched and filtered by verdict.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+When the release check fails, the Status page and status.json both say failing with the reason, and nothing is reported as passing. A release build running when the page was built shows as a waiting gate. The website never sends the report anywhere, so a hub that does not read the file sees nothing.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+On 12 December 2026 five tests ran on the report and the page, and the Status page was looked at in dark at 1440 and 320 pixels and in light at 390 pixels, with 5 gates passing and 1 waiting for the build running then.
 
 ## Related
 

@@ -146,7 +146,7 @@ Counts: Built 32, Part 36, Not yet 53, Website 9, Not for this app 8, 138 in all
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| Status Hub (`status-hub`) | Not yet |  |
+| Status Hub (`status-hub`) | Website | The website publishes the project's status report as status.json with a Status page; the shared Status Hub is a separate project. |
 | Status in Discord (`discord-status-bridge`) | Not yet |  |
 | Alarm messages (`panic-webhooks`) | Not yet |  |
 | Status on a Tidbyt display (`tidbyt-displays`) | Not yet |  |
