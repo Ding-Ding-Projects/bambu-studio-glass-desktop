@@ -82,6 +82,11 @@ Done in this round:
   publishes the zip as a prerelease bsg-slicer-<fork commit>-r<run>; the build scripts fetch
   such a zip once build.manifest.json pins one under "slicer" (none pinned yet).
   Not built: preset pickers in the window; Prepare, Home and Device still say walls only.
+  A slice can also be sent elsewhere and fetched back (app/destinations/, window.bsg.destinations):
+  a slice service in Docker (engine/slice-service, with its own drag-and-drop page), a Docker
+  host or a Windows machine over SSH, a Windows server on AWS, and GitHub Actions in a public
+  repository the app makes, with files sealed on this computer. Tested against stand-ins only;
+  see docs/slicing/destinations.md. Not built: the screens for it in app/ui.
 
 - Door monitor (door-monitor/): the source project's printer door monitor as a web app in
   Docker, page on the glass kit. Dockerfile and compose.yaml build and start it (checked on

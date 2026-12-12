@@ -26,6 +26,8 @@ The items above are for the small built-in engine. The full engine is the source
 - [ ] Windows build in GitHub Actions (`slicer.yml`): written, first run not finished at the time of writing
 - [ ] Shipped inside the Windows releases: the build scripts fetch a pinned package once `build.manifest.json` names one (written, not run on Windows; no package is pinned yet)
 - [ ] Printer, process and Ink pickers in the window (the calls exist as `window.bsg.slicer`; the screen is not built)
+- [x] Slice somewhere else and fetch the result back: a slice service in Docker with its own drag-and-drop page, a Docker host or a Windows machine over SSH, a Windows server on AWS, and GitHub Actions with files sealed on this computer (`app/destinations/`, `docs/slicing/destinations.md`; every route tested end to end against stand-ins, none against the real service)
+- [ ] Screens for those places: the list and its settings, the guided GitHub sign-in and set up, sending, slicing and downloading in Prepare, failures with Try again and Slice on this computer, and the drumroll when GitHub Actions is turned off for an account (calls exist as `window.bsg.destinations`; the screens are not built)
 - [ ] Supports switched on from the window (the engine slices with `enable_support=1`; no control in the window yet)
 - [ ] Other vendors' profiles (only Bambu Lab's were tried)
 - [ ] `.gcode.3mf` output with thumbnails, and multi-plate projects
