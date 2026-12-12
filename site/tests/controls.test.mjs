@@ -167,3 +167,41 @@ test('the menu, the restyle panel and the unlock dialog carry what their boards 
   for (const want of ['Filter this menu', 'Read this part aloud', 'Light theme', 'Copy style', 'Ten easy sums', 'Whack-a-mole', 'The clock', 'Open the help desk', 'Quick hues', 'Step 1 of 2', 'Step 2 of 2', 'Password, PIN and one-time code', 'What happened?', 'Get help', 'I forgot the PIN', 'BSG_QR']) assert.ok(js.includes(want), `controls carry ${want}`);
   assert.match(js, /never the lock/);
 });
+
+test('page tabs keep pinned tabs first, groups together and the newest pages open', async () => {
+  const C = await core();
+  let r = C.cleanTabs({});
+  same([r.on, r.dock, r.tabs.length], [true, 'top', 0]);
+  for (const [i, u] of ['index.html', 'features.html', 'tools.html', 'docs.html'].entries()) r = C.visitTab(r, u, { t: u, nav: u }, i + 1, i ? r.tabs[r.tabs.length - 1].u : '');
+  same(r.tabs.map((t) => t.u), ['index.html', 'features.html', 'tools.html', 'docs.html']);
+  r = C.pinTab(r, 'docs.html', true);
+  assert.equal(r.tabs[0].u, 'docs.html', 'a pinned tab moves to the front');
+  const made = C.groupTab(r, 'tools.html', '', 'Make things');
+  r = C.groupTab(made.rec, 'index.html', made.id).rec;
+  same(r.groups.map((g) => g.name), ['Make things']);
+  const ids = r.tabs.map((t) => t.g || '-');
+  assert.equal(ids.lastIndexOf(made.id) - ids.indexOf(made.id), 1, 'a group stays together');
+  const loose = r.tabs.find((t) => !t.pin && !t.g).u;
+  assert.equal(C.moveTab(r, r.tabs[0].u, -1), r, 'the first tab cannot move further left');
+  r = C.pinTab(r, 'tools.html', true);
+  assert.ok(!r.tabs.find((t) => t.u === 'tools.html').g, 'a pinned tab leaves its group');
+  r = C.ungroupAll(r, made.id);
+  same(r.groups, []);
+  const closed = C.closeTabs(r, [loose], loose);
+  assert.ok(!closed.rec.tabs.some((t) => t.u === loose) && closed.next && closed.next !== loose, 'closing the open page goes to a neighbour');
+  let many = C.cleanTabs({});
+  for (let i = 0; i < 20; i += 1) many = C.visitTab(many, `p${i}.html`, { t: 'P', nav: 'index.html' }, i + 1, '');
+  assert.equal(many.tabs.length, C.TAB_MAX, 'old tabs go once the strip is full');
+  const bad = C.cleanTabs({ on: 'yes', dock: 'middle', tabs: [{ u: 'javascript:alert(1)', t: 'x' }, { u: 'tools.html', t: 'T'.repeat(500), g: 'nope' }], groups: [{ id: 'bad id', name: 'x', c: 'pink' }] });
+  same([bad.dock, bad.tabs.length, bad.groups.length], ['top', 1, 0]);
+  assert.ok(bad.tabs[0].t.length <= 80 && !bad.tabs[0].g);
+});
+
+test('Settings carries the page tab switches and the strip is built with icons', async () => {
+  const settings = await page('settings.html');
+  for (const want of ['id="tabs"', 'data-ptabs-on', 'data-ptabs-dock', 'data-ptabs-close', 'data-ptabs-state']) assert.ok(settings.includes(want), `Settings has ${want}`);
+  const icons = await page('icons.js');
+  for (const name of ['tabgroup', 'unpin', 'dockleft', 'dockright', 'docktop', 'dockbottom']) assert.ok(icons.includes(`"${name}"`) || icons.includes(`${name}:`), `icon ${name} is built`);
+  const js = await src('controls.js');
+  for (const want of ['Open pages', 'Add to a new group', 'Close every tab that is not pinned', 'Turn page tabs off', 'Dock to the ${d}']) assert.ok(js.includes(want), `tabs carry ${want}`);
+});

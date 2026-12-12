@@ -1,6 +1,6 @@
 // Controls on every page: a right-click menu for every part of the page, restyling any part, folding
 // panels and filter rows, locks on any part, an info button for every settings control, the logo
-// choice, an accent colour of your own and the colour picker with its translator.
+// choice, an accent colour of your own, the colour picker with its translator, and page tabs.
 // Everything is kept in this browser only. Nothing here is sent anywhere.
 // SPDX-License-Identifier: AGPL-3.0-only
 (() => {
@@ -23,7 +23,7 @@
     p = p.toLowerCase();
     return /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*\.html$/.test(p) ? p : 'index.html';
   })();
-  const OFF = '.ctxmenu,.toasts,.lockcover,.infopop,dialog,.skip,.aurora';
+  const OFF = '.ctxmenu,.toasts,.lockcover,.infopop,dialog,.skip,.aurora,.ptabs,.ptmenu';
   function selOf(el) {
     const steps = [];
     for (let n = el; n && n !== root && n.nodeType === 1; n = n.parentElement) {
@@ -944,9 +944,290 @@
     draw(C.parse(current));
   }
 
+  // ---------------------------------------------------------------- page tabs
+  // Every page opened on this website gets a tab, like a browser: pin it, drag it or move it
+  // with Alt+Shift and an arrow key, put tabs in coloured groups that fold away, and dock the
+  // strip to the top, bottom, left or right. The strip shows once two pages are open.
+  const TKEY = 'bsg-tabs';
+  const TPREV = 'bsg-tab-prev';
+  const base = root.dataset.root || '';
+  const GC = { green: '#1fa84f', violet: '#8b5cf6', teal: '#0aa6a6', red: '#e5484d', amber: '#e8a317', blue: '#3b82f6' };
+  let T = C.cleanTabs(read(TKEY));
+  const here = {
+    t: PAGE === 'index.html' ? 'Home' : (document.title.split(' · ')[0] || PAGE).trim(),
+    nav: (($('.rail .tab[aria-current]')?.getAttribute('href')) || '').replace(/^(\.\.\/)+/, ''),
+  };
+  let prevPage = '';
+  try { prevPage = sessionStorage.getItem(TPREV) || ''; sessionStorage.setItem(TPREV, PAGE); } catch { /* private window */ }
+  if (!/404/.test(document.title)) { T = C.visitTab(T, PAGE, here, Date.now(), prevPage); try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch { /* full */ } }
+  const saveTabs = (next, quiet = false) => { T = next; if (write(TKEY, T)) drawTabs(); if (!quiet) syncTabsSettings(); };
+  const narrow = matchMedia('(max-width: 760px)');
+  let strip = null;
+  let tmenu = null;
+  const groupOf = (id) => T.groups.find((g) => g.id === id);
+  const navIcon = (nav) => { const a = nav && $$('.rail a.tab').find((x) => (x.getAttribute('href') || '').replace(/^(\.\.\/)+/, '') === nav); return a ? $('svg', a)?.outerHTML || icon('article') : icon('article'); };
+  function placeStrip() {
+    const dock = narrow.matches && (T.dock === 'left' || T.dock === 'right') ? 'top' : T.dock;
+    strip.dataset.dock = dock;
+    strip.setAttribute('aria-orientation', dock === 'left' || dock === 'right' ? 'vertical' : 'horizontal');
+    const app = $('.app'); const col = $('.col'); const top = $('.top');
+    if (!app || !col) return;
+    if (dock === 'top') (top ? top.after(strip) : col.prepend(strip));
+    else if (dock === 'bottom') col.append(strip);
+    else if (dock === 'left') col.before(strip);
+    else col.after(strip);
+  }
+  function drawTabs() {
+    const show = T.on && T.tabs.length > 1 && !/404/.test(document.title);
+    if (!show) { strip?.remove(); strip = null; return; }
+    const fresh = !strip;
+    if (fresh) {
+      strip = document.createElement('nav');
+      strip.className = 'ptabs glass';
+      strip.setAttribute('aria-label', 'Open pages');
+      wireStrip(strip);
+    }
+    const old = strip.dataset.dock;
+    let seenGroup = new Set();
+    const items = [];
+    for (const t of T.tabs) {
+      const g = t.g ? groupOf(t.g) : null;
+      if (g && !seenGroup.has(g.id)) {
+        seenGroup.add(g.id);
+        const n = T.tabs.filter((x) => x.g === g.id).length;
+        items.push(`<li class="pt-gh" data-gid="${g.id}" style="--gc:${GC[g.c]}"><button type="button" class="pt-gb" aria-expanded="${!g.shut}" aria-label="${esc(g.name)}, a group of ${n} ${n === 1 ? 'tab' : 'tabs'}${g.shut ? ', folded' : ''}. Press to ${g.shut ? 'open' : 'fold'} it" title="${esc(g.name)}"><i class="pt-dot"></i><span data-no-words>${esc(g.name)}</span><b>${n}</b></button><button type="button" class="pt-more pt-gmore" aria-haspopup="menu" aria-label="Options for the group ${esc(g.name)}" title="Group options">${icon('dots', 's')}</button></li>`);
+      }
+      const cur = t.u === PAGE;
+      const hide = g && g.shut && !cur;
+      items.push(`<li class="pt${cur ? ' is-here' : ''}${t.pin ? ' is-pin' : ''}${g ? ' in-g' : ''}" data-u="${esc(t.u)}" draggable="true"${g ? ` data-g="${g.id}" style="--gc:${GC[g.c]}"` : ''}${hide ? ' hidden' : ''}>
+        <a class="pt-a" href="${esc(base + t.u)}"${cur ? ' aria-current="page"' : ''} title="${esc(t.t)}${t.pin ? ' (pinned)' : ''}" aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Shift+F10">${navIcon(t.nav)}<span class="pt-t" data-no-words>${esc(t.t)}</span>${t.pin ? icon('pinned', 's pt-pinmark') : ''}</a>
+        <button type="button" class="pt-more" aria-haspopup="menu" aria-label="Options for ${esc(t.t)}" title="Tab options">${icon('dots', 's')}</button>
+        ${t.pin ? '' : `<button type="button" class="pt-x" aria-label="Close ${esc(t.t)}" title="Close">${icon('x', 's')}</button>`}</li>`);
+    }
+    strip.innerHTML = `<ol class="pt-list">${items.join('')}</ol><span class="pt-tools"><button type="button" class="pt-new" aria-label="Open another page in a tab" title="Open another page">${icon('plus', 's')}</button><button type="button" class="pt-more pt-smore" aria-haspopup="menu" aria-label="Page tab options: dock, close and turn off" title="Page tab options">${icon('tabs', 's')}</button></span>`;
+    placeStrip();
+    if (fresh || old !== strip.dataset.dock) { strip.classList.remove('pt-arrive'); void strip.offsetWidth; strip.classList.add('pt-arrive'); }
+    $('.pt.is-here', strip)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
+  function shout(text, kind = 'ok', actions) { toast(text, { kind, actions, sound: false }); }
+  function go(u) { location.href = base + u; }
+  function closeList(list, label) {
+    const before = T;
+    const r = C.closeTabs(T, list, PAGE);
+    saveTabs(r.rec);
+    if (r.next) { go(r.next); return; }
+    shout(label, 'info', [{ label: 'Undo', icon: 'undo', run: () => saveTabs(Object.assign({}, before)) }]);
+  }
+  function menuItems(kind, key) {
+    if (kind === 'strip') {
+      return [
+        ...C.DOCKS.map((d) => ({ act: 'dock', v: d, ic: 'dock' + d, label: `Dock to the ${d}`, radio: T.dock === d })),
+        { sep: true },
+        { act: 'close-free', ic: 'closeall', label: 'Close every tab that is not pinned' },
+        { act: 'off', ic: 'off', label: 'Turn page tabs off' },
+        { act: 'settings', ic: 'gear', label: 'Page tab settings' },
+      ];
+    }
+    if (kind === 'group') {
+      const g = groupOf(key);
+      return [
+        { act: 'gfold', ic: g.shut ? 'max' : 'min', label: g.shut ? 'Open the group' : 'Fold the group' },
+        { act: 'grename', ic: 'edit', label: 'Rename the group' },
+        { swatches: true, gid: g.id, cur: g.c },
+        { act: 'gungroup', ic: 'tabgroup', label: 'Ungroup its tabs' },
+        { act: 'gclose', ic: 'closeall', label: 'Close the group and its tabs' },
+      ];
+    }
+    const t = T.tabs.find((x) => x.u === key);
+    const v = strip?.getAttribute('aria-orientation') === 'vertical';
+    const i = T.tabs.indexOf(t);
+    return [
+      { act: t.pin ? 'unpin' : 'pin', ic: t.pin ? 'unpin' : 'pinned', label: t.pin ? 'Unpin the tab' : 'Pin the tab' },
+      { act: 'left', ic: v ? 'up' : 'left', label: v ? 'Move up' : 'Move left', keys: 'Alt+Shift+' + (v ? '↑' : '←'), off: C.moveTab(T, t.u, -1) === T },
+      { act: 'right', ic: v ? 'down' : 'right', label: v ? 'Move down' : 'Move right', keys: 'Alt+Shift+' + (v ? '↓' : '→'), off: C.moveTab(T, t.u, 1) === T },
+      { sep: true },
+      ...(t.pin ? [] : [{ act: 'gnew', ic: 'tabgroup', label: 'Add to a new group' }]),
+      ...(t.pin ? [] : T.groups.filter((g) => g.id !== t.g).map((g) => ({ act: 'gadd', v: g.id, ic: 'tabgroup', label: `Add to ${g.name}`, dot: GC[g.c] }))),
+      ...(t.g ? [{ act: 'gleave', ic: 'tab', label: 'Remove from the group' }] : []),
+      { sep: true },
+      ...(t.pin ? [] : [{ act: 'close', ic: 'x', label: 'Close the tab' }]),
+      { act: 'close-others', ic: 'closeall', label: 'Close the other tabs', off: T.tabs.length < 2 || i < 0 },
+    ];
+  }
+  function closeTabMenu(back = true) { if (!tmenu) return; const { m, from } = tmenu; tmenu = null; m.classList.add('out'); setTimeout(() => m.remove(), moving() ? 180 : 0); if (back && from?.isConnected) from.focus({ preventScroll: true }); }
+  function openTabMenu(kind, key, from) {
+    closeTabMenu(false);
+    const m = document.createElement('div');
+    m.className = 'ptmenu glass';
+    m.setAttribute('role', 'menu');
+    m.setAttribute('aria-label', kind === 'strip' ? 'Page tab options' : kind === 'group' ? 'Group options' : 'Tab options');
+    m.innerHTML = menuItems(kind, key).map((it) => {
+      if (it.sep) return '<hr>';
+      if (it.swatches) return `<div class="pt-sw" role="group" aria-label="Group colour">${C.GROUP_COLORS.map((c) => `<button type="button" role="menuitemradio" aria-checked="${c === it.cur}" data-act="gcolor" data-v="${c}" style="--gc:${GC[c]}" aria-label="${c}" title="${c}">${icon('check', 's')}</button>`).join('')}</div>`;
+      return `<button type="button" role="${it.radio !== undefined ? 'menuitemradio' : 'menuitem'}"${it.radio !== undefined ? ` aria-checked="${it.radio}"` : ''} data-act="${it.act}"${it.v ? ` data-v="${esc(it.v)}"` : ''}${it.off ? ' disabled' : ''}>${icon(it.ic, 's')}<span>${esc(it.label)}</span>${it.dot ? `<i class="pt-dot" style="--gc:${it.dot}"></i>` : ''}${it.keys ? `<kbd>${esc(it.keys)}</kbd>` : ''}</button>`;
+    }).join('');
+    document.body.append(m);
+    const r = from.getBoundingClientRect();
+    const w = m.offsetWidth; const h = m.offsetHeight;
+    let x = Math.min(innerWidth - w - 8, Math.max(8, r.left));
+    let y = r.bottom + 6;
+    if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    m.style.left = `${x}px`; m.style.top = `${y}px`;
+    tmenu = { m, from, kind, key };
+    m.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b || b.disabled) return;
+      runTabAct(b.dataset.act, b.dataset.v, kind, key);
+    });
+    m.addEventListener('keydown', (e) => {
+      const btns = $$('button:not([disabled])', m);
+      const at = btns.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); closeTabMenu(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1; btns[(at + d + btns.length) % btns.length].focus(); }
+      else if (e.key === 'Tab') { e.preventDefault(); closeTabMenu(); }
+    });
+    $('button:not([disabled])', m)?.focus({ preventScroll: true });
+  }
+  function focusTab(u, sel = '.pt-a') { requestAnimationFrame(() => strip && $(`[data-u="${CSS.escape(u)}"] ${sel}`, strip)?.focus({ preventScroll: true })); }
+  function flash(u, cls) { requestAnimationFrame(() => { const li = strip && $(`[data-u="${CSS.escape(u)}"]`, strip); if (li) { li.classList.remove(cls); void li.offsetWidth; li.classList.add(cls); } }); }
+  function runTabAct(act, v, kind, key) {
+    closeTabMenu(false);
+    if (act === 'dock') { saveTabs(Object.assign({}, T, { dock: v })); shout(`Page tabs are docked to the ${v} now.`); return; }
+    if (act === 'close-free') { closeList(T.tabs.filter((t) => !t.pin && t.u !== PAGE).map((t) => t.u), 'Every tab that is not pinned is closed, except this page.'); return; }
+    if (act === 'off') { const before = T; saveTabs(Object.assign({}, T, { on: false })); shout('Page tabs are off. Settings turns them back on.', 'info', [{ label: 'Undo', icon: 'undo', run: () => saveTabs(Object.assign({}, before, { on: true })) }]); return; }
+    if (act === 'settings') { go('settings.html#tabs'); return; }
+    if (kind === 'group') {
+      const g = groupOf(key);
+      if (!g) return;
+      if (act === 'gfold') saveTabs(C.setGroup(T, g.id, { shut: !g.shut }));
+      if (act === 'gcolor') { saveTabs(C.setGroup(T, g.id, { c: v })); }
+      if (act === 'gungroup') { saveTabs(C.ungroupAll(T, g.id)); shout(`The group ${g.name} is gone; its tabs stay open.`); }
+      if (act === 'gclose') closeList(T.tabs.filter((t) => t.g === g.id).map((t) => t.u), `The group ${g.name} and its tabs are closed.`);
+      if (act === 'grename') renameGroup(g.id);
+      return;
+    }
+    const t = T.tabs.find((x) => x.u === key);
+    if (!t) return;
+    if (act === 'pin' || act === 'unpin') { saveTabs(C.pinTab(T, t.u, act === 'pin')); flash(t.u, 'pt-pinned'); focusTab(t.u); }
+    if (act === 'left' || act === 'right') { saveTabs(C.moveTab(T, t.u, act === 'left' ? -1 : 1)); flash(t.u, 'pt-moved'); focusTab(t.u); }
+    if (act === 'gnew') { const r = C.groupTab(T, t.u, ''); saveTabs(r.rec); flash(t.u, 'pt-joined'); renameGroup(r.id, true); }
+    if (act === 'gadd') { const r = C.groupTab(T, t.u, v); saveTabs(r.rec); flash(t.u, 'pt-joined'); focusTab(t.u); }
+    if (act === 'gleave') { saveTabs(C.ungroupTab(T, t.u)); focusTab(t.u); }
+    if (act === 'close') closeList([t.u], `${t.t} is closed.`);
+    if (act === 'close-others') closeList(T.tabs.filter((x) => x.u !== t.u && !x.pin).map((x) => x.u), `The other tabs are closed. Pinned tabs stay.`);
+  }
+  // Renaming happens right on the group's label, in a small field: Enter keeps it, Escape keeps the old name.
+  function renameGroup(id, fresh = false) {
+    const li = strip && $(`[data-gid="${id}"]`, strip);
+    const g = groupOf(id);
+    if (!li || !g) return;
+    const btn = $('.pt-gb', li);
+    const f = document.createElement('input');
+    f.className = 'pt-gname';
+    f.maxLength = 24;
+    f.value = g.name;
+    f.setAttribute('aria-label', 'Group name');
+    f.style.setProperty('--gc', GC[g.c]);
+    btn.hidden = true;
+    li.prepend(f);
+    f.focus(); f.select();
+    let done = false;
+    const end = (keep) => { if (done) return; done = true; const name = f.value; if (keep && name.trim()) saveTabs(C.setGroup(T, id, { name })); else drawTabs(); if (fresh && keep) shout(`New group ${groupOf(id)?.name || name}. Drag tabs onto it, or use a tab's options.`); focusTab(T.tabs.find((t) => t.g === id)?.u || PAGE); };
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') { e.preventDefault(); end(false); } });
+    f.addEventListener('blur', () => end(true));
+  }
+  let dragU = '';
+  function wireStrip(s) {
+    s.addEventListener('click', (e) => {
+      const x = e.target.closest('.pt-x');
+      if (x) { const li = x.closest('.pt'); const t = T.tabs.find((y) => y.u === li.dataset.u); li.classList.add('pt-leaving'); setTimeout(() => closeList([li.dataset.u], `${t?.t || 'The tab'} is closed.`), moving() ? 220 : 0); return; }
+      const more = e.target.closest('.pt-more');
+      if (more) { if (tmenu && tmenu.from === more) { closeTabMenu(); return; } const gh = more.closest('.pt-gh'); openTabMenu(more.classList.contains('pt-smore') ? 'strip' : gh ? 'group' : 'tab', gh ? gh.dataset.gid : more.closest('.pt')?.dataset.u, more); return; }
+      const gb = e.target.closest('.pt-gb');
+      if (gb) { const id = gb.closest('.pt-gh').dataset.gid; const g = groupOf(id); saveTabs(C.setGroup(T, id, { shut: !g.shut })); requestAnimationFrame(() => strip && $(`[data-gid="${id}"] .pt-gb`, strip)?.focus()); return; }
+      if (e.target.closest('.pt-new')) { $('[data-open-palette]')?.click(); }
+    });
+    // right-click or Shift+F10 on a tab opens its options, not the page part menu
+    s.addEventListener('contextmenu', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const li = e.target.closest('.pt, .pt-gh');
+      const btn = li ? $('.pt-more', li) : $('.pt-smore', s);
+      if (btn) openTabMenu(btn.classList.contains('pt-smore') ? 'strip' : li.classList.contains('pt-gh') ? 'group' : 'tab', li?.dataset.gid || li?.dataset.u, btn);
+    });
+    s.addEventListener('keydown', (e) => {
+      const li = e.target.closest('.pt');
+      if (!li) return;
+      if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') { e.preventDefault(); openTabMenu('tab', li.dataset.u, $('.pt-more', li)); return; }
+      if (e.altKey && e.shiftKey && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+        e.preventDefault();
+        const d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+        const next = C.moveTab(T, li.dataset.u, d);
+        if (next === T) { li.classList.remove('pt-bump'); void li.offsetWidth; li.classList.add('pt-bump'); return; }
+        saveTabs(next); flash(li.dataset.u, 'pt-moved'); focusTab(li.dataset.u);
+      }
+    });
+    s.addEventListener('dragstart', (e) => {
+      const li = e.target.closest?.('.pt');
+      if (!li) return;
+      dragU = li.dataset.u;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', base + dragU);
+      requestAnimationFrame(() => li.classList.add('pt-drag'));
+      s.classList.add('pt-dragging');
+    });
+    const clearMarks = () => $$('.pt-before, .pt-after, .pt-into', s).forEach((x) => x.classList.remove('pt-before', 'pt-after', 'pt-into'));
+    s.addEventListener('dragover', (e) => {
+      if (!dragU) return;
+      const li = e.target.closest('.pt, .pt-gh');
+      if (!li) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      clearMarks();
+      if (li.classList.contains('pt-gh')) { li.classList.add('pt-into'); return; }
+      const r = li.getBoundingClientRect();
+      const vert = s.getAttribute('aria-orientation') === 'vertical';
+      const after = vert ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+      li.classList.add(after ? 'pt-after' : 'pt-before');
+    });
+    s.addEventListener('dragleave', (e) => { if (!s.contains(e.relatedTarget)) clearMarks(); });
+    s.addEventListener('drop', (e) => {
+      if (!dragU) return;
+      e.preventDefault();
+      const li = e.target.closest('.pt, .pt-gh');
+      const u = dragU;
+      let next = T;
+      if (li?.classList.contains('pt-gh')) next = C.groupTab(T, u, li.dataset.gid).rec;
+      else if (li && li.dataset.u !== u) next = C.dropTab(T, u, li.dataset.u, li.classList.contains('pt-after'));
+      clearMarks();
+      if (next !== T) { saveTabs(next); flash(u, 'pt-moved'); }
+    });
+    s.addEventListener('dragend', () => { dragU = ''; s.classList.remove('pt-dragging'); $$('.pt-drag', s).forEach((x) => x.classList.remove('pt-drag')); clearMarks(); });
+  }
+  document.addEventListener('pointerdown', (e) => { if (tmenu && !tmenu.m.contains(e.target) && !tmenu.from.contains(e.target)) closeTabMenu(false); });
+  addEventListener('resize', () => closeTabMenu(false));
+  narrow.addEventListener?.('change', () => strip && placeStrip());
+  addEventListener('storage', (e) => { if (e.key === TKEY) { T = C.cleanTabs(read(TKEY)); drawTabs(); syncTabsSettings(); } });
+  // The Settings page: on or off, where it docks, and closing what is not pinned.
+  function syncTabsSettings() {
+    const sw = $('[data-ptabs-on]');
+    if (!sw) return;
+    sw.setAttribute('aria-checked', String(T.on));
+    for (const b of $$('[data-ptabs-dock] button')) b.setAttribute('aria-pressed', String(b.dataset.value === T.dock));
+    const pins = T.tabs.filter((t) => t.pin).length;
+    const st = $('[data-ptabs-state]');
+    if (st) st.textContent = !T.on ? 'Off. Pages open one at a time.' : `${T.tabs.length} ${T.tabs.length === 1 ? 'tab' : 'tabs'} open${pins ? `, ${pins} pinned` : ''}${T.groups.length ? `, ${T.groups.length} ${T.groups.length === 1 ? 'group' : 'groups'}` : ''}, docked to the ${T.dock}.${T.tabs.length < 2 ? ' The strip shows once a second page is open.' : ''}`;
+    const free = $('[data-ptabs-close]');
+    if (free) free.disabled = !T.tabs.some((t) => !t.pin && t.u !== PAGE);
+  }
+  $('[data-ptabs-on]')?.addEventListener('click', () => { saveTabs(Object.assign({}, T, { on: !T.on })); shout(T.on ? 'Page tabs are on.' : 'Page tabs are off. Pages open one at a time.'); });
+  $('[data-ptabs-dock]')?.addEventListener('click', (e) => { const b = e.target.closest('[data-value]'); if (b) runTabAct('dock', b.dataset.value, 'strip', ''); });
+  $('[data-ptabs-close]')?.addEventListener('click', () => runTabAct('close-free', '', 'strip', ''));
+  drawTabs();
+  syncTabsSettings();
+
   // The top bar gets its own glass once the page scrolls under it, so rows never show through the search pill.
   const top = $('.top');
   if (top) { const stuck = () => top.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', stuck, { passive: true }); stuck(); }
 
-  window.BSG_CONTROLS = Object.freeze({ openMenu, editLook, newLock, picker, explain, keyOf, page: PAGE });
+  window.BSG_CONTROLS = Object.freeze({ openMenu, editLook, newLock, picker, explain, keyOf, page: PAGE, tabs: () => JSON.parse(JSON.stringify(T)) });
 })();

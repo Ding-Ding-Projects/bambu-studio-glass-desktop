@@ -32,6 +32,11 @@ const ctx = (sel) => `(() => { const el = document.querySelector(${JSON.stringif
 const range = (sel, v) => `(() => { const r = document.querySelector(${JSON.stringify(sel)}); r.value = ${JSON.stringify(String(v))}; r.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 // Parts changed on other pages, as the Settings card lists them. The lock's check values here are
 // placeholders for the list only: no PIN opens them.
+// Open page tabs for the tab captures: one pinned, a group of two and two loose ones.
+const TABS = (dock) => ({ on: true, dock, groups: [{ id: 'g1', name: 'Make things', c: 'violet', shut: false }], tabs: [
+  { u: 'index.html', t: 'Home', nav: 'index.html', pin: true, at: 1 }, { u: 'features.html', t: 'Features', nav: 'features.html', at: 2 },
+  { u: 'tools.html', t: 'Tools', nav: 'tools.html', g: 'g1', at: 3 }, { u: 'docs.html', t: 'Docs', nav: 'docs.html', g: 'g1', at: 4 },
+  { u: 'changes.html', t: 'Changes', nav: 'changes.html', at: 5 }] });
 const PARTS = {
   'bsg-looks': { parts: { 'index.html|#main>section:nth-of-type(1)': { name: 'Panel: Download for your computer', look: { fill: '#3b1f5c', edge: '#d946ef', radius: 36, shadow: 'glow', motion: 'dramatic' } }, 'features.html|#main>div:nth-of-type(1)>h1:nth-of-type(1)': { name: 'Heading: Features', look: { color: '#ffb86b', size: 140, weight: '800' } } } },
   'bsg-locks': { parts: { 'tools.html|#main>div:nth-of-type(2)': { name: 'Panel: One-time codes', at: Date.now(), methods: [{ kind: 'pin', salt: 'AAAAAAAAAAAAAAAAAAAAAA==', hash: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }, { kind: 'otp', secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', digits: 6, period: 30 }] } } },
@@ -173,6 +178,11 @@ const SHOTS = [
   ['setup-done-dark', 'index.html', DESK, 'dark', ["window.BSG_PREFS.setup(3); 0", "(() => { const i = document.querySelector('dialog.setup [data-su-name]'); i.value = 'Print Room'; i.dispatchEvent(new Event('input')); })()", click('dialog.setup [data-su=next]')]],
   ['phone-setup-language-light', 'index.html', PHONE, 'light', ["window.BSG_PREFS.setup(0); 0"]],
   ['settings-setup-guide-light', 'settings.html#setup', DESK, 'light', [jump('#setup')], { 'bsg-setup': { state: 'open', step: 2, at: 1797066721219 } }],
+  ['tabs-group-dark', 'tools.html', DESK, 'dark', [], { 'bsg-tabs': TABS('top') }],
+  ['tabs-menu-light', 'tools.html', DESK, 'light', [click('.pt[data-u="tools.html"] .pt-more')], { 'bsg-tabs': TABS('top') }],
+  ['tabs-left-light', 'docs.html', DESK, 'light', [], { 'bsg-tabs': TABS('left') }],
+  ['phone-tabs-dark', 'features.html', PHONE, 'dark', [], { 'bsg-tabs': TABS('right') }],
+  ['settings-tabs-light', 'settings.html#tabs', DESK, 'light', [jump('#tabs')], { 'bsg-tabs': TABS('bottom') }],
   ['home-dim-sum-dark', 'index.html', DESK, 'dark', ["document.querySelector('[data-dimsum-now]') ? document.querySelector('[data-dimsum-now]').click() : window.BSG_PREFS.showDimSum()"]],
   ['features-school-mode-light', 'features.html', DESK, 'light', [], { 'bsg-school': { on: true, name: 'Class time' } }],
   ['feature-dim-sum-school-mode-dark', 'features/dim-sum.html', DESK, 'dark', [], { 'bsg-school': { on: true, name: '' } }],

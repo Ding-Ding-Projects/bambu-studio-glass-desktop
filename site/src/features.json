@@ -514,14 +514,19 @@
       "id": "tabs",
       "group": "nav",
       "title": "Browser-style tabs",
-      "state": "todo",
+      "state": "here",
       "sum": "Content opens in tabs that can be pinned, reordered, grouped and docked to any edge.",
-      "site": "Not built on this website yet. Pages open one at a time.",
+      "site": "Every page opened on this website gets a tab in a glass strip, like a browser, once two or more are open. A tab can be pinned to the front, moved by dragging or with Alt+Shift and an arrow key, and put in a coloured group that can be named, recoloured, folded away and closed at once. Right-click a tab, or press Shift+F10 on it, for its menu; the strip's own menu docks it to the top, bottom, left or right edge, closes every tab that is not pinned or turns tabs off with Undo. Closing the page's own tab opens its neighbour. On a phone the strip always sits on top. Settings has the switch, the dock and Close every tab that is not pinned.",
       "rel": [
         "workflow-navigation",
         "regex-search",
         "element-locks"
-      ]
+      ],
+      "link": "settings.html#tabs",
+      "set": "Open two pages and the strip appears. Settings, Page tabs, turns it on or off and picks the edge it docks to.",
+      "wrong": "Turning tabs off has Undo, and Settings turns them back on with the same tabs. A closed tab is only a link: the page is still in the menu on the left. A strip full of old tabs drops the one used longest ago, never a pinned one.",
+      "privacy": "The list of open tabs, groups and the dock are kept in this browser only. Nothing is sent anywhere.",
+      "checked": "In a browser, five pages were opened and the strip read them back in order; a tab was pinned, a group was made and renamed, a tab was added to it, moved with Alt+Shift and an arrow, dragged onto the group, folded and recoloured; the strip was docked left and bottom; the open page's tab was closed and its neighbour opened; right-click opened the tab menu and not the part menu; Settings showed the count, closed every unpinned tab and turned tabs off and on. Pictures were taken at desk and phone sizes."
     },
     {
       "id": "regex-search",

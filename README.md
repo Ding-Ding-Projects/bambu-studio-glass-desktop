@@ -110,6 +110,9 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The web app's data folder field with the drop spot beside it](docs/screenshots/website/tools-webapp-path-light.png) | ![The setup guide offered on a first visit, in the dark theme](docs/screenshots/website/setup-invite-dark.png) |
 | ![Setup step 2, Choose a look: theme, accent colour and text size, with a sample panel](docs/screenshots/website/setup-look-light.png) | ![Setup finished: every choice listed, with All settings and Close](docs/screenshots/website/setup-done-dark.png) |
 | ![Setup step 1, Pick a language, on a phone](docs/screenshots/website/phone-setup-language-light.png) | ![The Setup guide on Settings, paused at step 3 with Pick up at step 3](docs/screenshots/website/settings-setup-guide-light.png) |
+| ![Page tabs on top: a pinned Home tab, a violet group named Make things with two tabs, and two loose tabs](docs/screenshots/website/tabs-group-dark.png) | ![A tab's own menu: pin, move, groups and close](docs/screenshots/website/tabs-menu-light.png) |
+| ![Page tabs docked to the left edge as a column](docs/screenshots/website/tabs-left-light.png) | ![The Page tabs section on Settings, with the strip docked to the bottom](docs/screenshots/website/settings-tabs-light.png) |
+| ![Page tabs on a phone, always on top](docs/screenshots/website/phone-tabs-dark.png) | |
 
 </details>
 

@@ -186,6 +186,8 @@ export async function build(opts = {}) {
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
   const JS_ICONS = ['webapp', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book',
+    // page tab menus name their icons in lists
+    'dots', 'pinned', 'closeall', 'max', 'min', 'edit', 'tabgroup', 'unpin', 'dockleft', 'dockright', 'docktop', 'dockbottom', 'tab', 'tabs', 'up', 'down', 'left', 'right', 'x', 'gear',
     // the setup guide draws each step's icon by name
     'translate', 'palette', 'calm', 'label', 'okcircle', 'english', 'both', 'focusmode', 'wand', 'arrow', 'back', 'zoom', 'plus', 'device', 'sun', 'moon', 'motion', 'off', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
@@ -1119,6 +1121,13 @@ ${history.map(relCard).join('\n')}
     <h2 class="ttl2" id="h-setup">${icon('wand', 's')}Setup guide</h2>
     ${srow('Language, look, comfort and a name', 'A few short steps that set the language, the look, comfort and a name of your own. Every choice applies at once and can be changed here later. It can be paused at any step and picked up again.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn fill shine" data-setup-run>${icon('wand', 's')}<span>Run setup</span></button><button type="button" class="btn text" data-setup-fresh hidden>${icon('reset', 's')}<span>Start from step 1</span></button></div>`)}
     <p class="cap wstat" role="status" data-setup-state>Not run yet in this browser.</p>
+  </section>
+  <section class="card rows" id="tabs" aria-labelledby="h-tabs">
+    <h2 class="ttl2" id="h-tabs">${icon('tabs', 's')}Page tabs</h2>
+    ${srow('Page tabs', 'Every page you open on this website gets a tab, like a browser. Pin a tab, drag it or move it with Alt+Shift and an arrow key, and put tabs in coloured groups that fold away. Right-click a tab, or press Shift+F10 on it, for its options.', psw('data-ptabs-on', 'Page tabs', true))}
+    ${srow('Dock', 'Which edge of the window the tabs sit on. On a phone they always sit on top.', pseg('ptabs-dock', 'Dock page tabs', [['top', 'Top', 'docktop'], ['bottom', 'Bottom', 'dockbottom'], ['left', 'Left', 'dockleft'], ['right', 'Right', 'dockright']], 'data-ptabs-dock'))}
+    <div class="row"><button type="button" class="btn tone" data-ptabs-close>${icon('closeall', 's')}<span>Close every tab that is not pinned</span></button></div>
+    <p class="cap wstat" role="status" data-ptabs-state>One tab open.</p>
   </section>
   <section class="card rows" id="language" aria-labelledby="h-language" data-school-hide>
     <h2 class="ttl2" id="h-language">${icon('translate', 's')}Language and voice</h2>

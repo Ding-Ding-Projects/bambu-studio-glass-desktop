@@ -1,6 +1,6 @@
 // The parts of the website's right-click menus, restyling, colour picker and locks that need no
 // page: colour reading, writing and translating, the shortcut list, the strict reader for saved
-// looks, and the lock checks. controls.js uses them in the browser, and the tests load this same
+// looks, the lock checks and the page tabs record. controls.js uses them in the browser, and the tests load this same
 // file in Node, so what is tested is what visitors run.
 // SPDX-License-Identifier: AGPL-3.0-only
 (() => {
@@ -328,10 +328,153 @@
   const publicLock = (l) => ({ name: l.name, at: l.at, kinds: l.methods.map((m) => m.kind) });
   const otpAddress = (secret, label) => `otpauth://totp/${encodeURIComponent('Bambu Studio Glass website:' + label)}?secret=${secret}&issuer=${encodeURIComponent('Bambu Studio Glass website')}&digits=6&period=30`;
 
+
+  // ---------------------------------------------------------------- page tabs
+  // A strip of the pages opened on this website, like tabs in a browser: pinned tabs first,
+  // then the rest, with each group's tabs kept side by side. The record is
+  // { on, dock, tabs: [{ u, t, nav, pin, g, at }], groups: [{ id, name, c, shut }] }.
+  const DOCKS = ['top', 'bottom', 'left', 'right'];
+  const GROUP_COLORS = ['green', 'violet', 'teal', 'red', 'amber', 'blue'];
+  const TAB_PAGE = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*\.html$/;
+  const TAB_MAX = 12;
+  const cleanText = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '');
+  /** Puts pinned tabs first and each group's tabs side by side, keeping every other order. Drops empty groups. */
+  function normTabs(rec) {
+    const tabs = rec.tabs.map((t) => (t.pin ? Object.assign({}, t, { g: null }) : t));
+    const pinned = tabs.filter((t) => t.pin);
+    const rest = tabs.filter((t) => !t.pin);
+    const out = [];
+    const done = new Set();
+    for (const t of rest) {
+      if (!t.g) { out.push(t); continue; }
+      if (done.has(t.g)) continue;
+      done.add(t.g);
+      for (const m of rest) if (m.g === t.g) out.push(m);
+    }
+    const used = new Set(out.map((t) => t.g).filter(Boolean));
+    return Object.assign({}, rec, { tabs: [...pinned, ...out], groups: rec.groups.filter((g) => used.has(g.id)) });
+  }
+  /** The strict reader for a stored tabs record: anything it cannot use is left out. */
+  function cleanTabs(raw) {
+    const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const groups = [];
+    for (const g of Array.isArray(r.groups) ? r.groups.slice(0, 12) : []) {
+      if (!g || typeof g.id !== 'string' || !/^g[0-9a-z]{1,10}$/.test(g.id) || groups.some((x) => x.id === g.id)) continue;
+      groups.push({ id: g.id, name: cleanText(g.name, 24) || 'Group', c: GROUP_COLORS.includes(g.c) ? g.c : GROUP_COLORS[groups.length % GROUP_COLORS.length], shut: g.shut === true });
+    }
+    const ids = new Set(groups.map((g) => g.id));
+    const tabs = [];
+    for (const t of Array.isArray(r.tabs) ? r.tabs.slice(0, 40) : []) {
+      if (!t || typeof t.u !== 'string' || !TAB_PAGE.test(t.u) || tabs.some((x) => x.u === t.u)) continue;
+      const nav = typeof t.nav === 'string' && TAB_PAGE.test(t.nav) ? t.nav : '';
+      tabs.push({ u: t.u, t: cleanText(t.t, 80) || t.u, nav, pin: t.pin === true, g: typeof t.g === 'string' && ids.has(t.g) ? t.g : null, at: Number.isFinite(t.at) ? t.at : 0 });
+    }
+    return normTabs({ on: r.on !== false, dock: DOCKS.includes(r.dock) ? r.dock : 'top', tabs: tabs.slice(0, 24), groups });
+  }
+  /** Opens a page in a tab: an open tab is brought forward, a new one goes right after the tab it was opened from. */
+  function visitTab(rec, u, info = {}, now = Date.now(), from = '', max = TAB_MAX) {
+    if (!TAB_PAGE.test(u)) return rec;
+    let tabs = rec.tabs.map((t) => Object.assign({}, t));
+    const have = tabs.find((t) => t.u === u);
+    if (have) { have.at = now; if (info.t) have.t = cleanText(info.t, 80); if (info.nav && TAB_PAGE.test(info.nav)) have.nav = info.nav; }
+    else {
+      const tab = { u, t: cleanText(info.t, 80) || u, nav: info.nav && TAB_PAGE.test(info.nav) ? info.nav : '', pin: false, g: null, at: now };
+      const at = tabs.findIndex((t) => t.u === from);
+      if (at < 0) tabs.push(tab); else tabs.splice(at + 1, 0, tab);
+    }
+    // The tabs opened longest ago close first; pinned tabs and this page stay.
+    while (tabs.filter((t) => !t.pin).length > max) {
+      const old = tabs.filter((t) => !t.pin && t.u !== u).sort((a, b) => a.at - b.at)[0];
+      if (!old) break;
+      tabs = tabs.filter((t) => t !== old);
+    }
+    return normTabs(Object.assign({}, rec, { tabs }));
+  }
+  const findTab = (rec, u) => rec.tabs.findIndex((t) => t.u === u);
+  /** Moves a tab one place. A grouped tab at its group's edge leaves the group; a tab next to a group moves past all of it. */
+  function moveTab(rec, u, dir) {
+    const tabs = rec.tabs.map((t) => Object.assign({}, t));
+    const i = findTab({ tabs }, u);
+    if (i < 0) return rec;
+    const t = tabs[i];
+    const n = tabs[i + dir];
+    if (!n || n.pin !== t.pin) return rec;
+    if (t.g) {
+      if (n.g === t.g) { tabs[i] = n; tabs[i + dir] = t; } else t.g = null;
+    } else if (!n.g) { tabs[i] = n; tabs[i + dir] = t; }
+    else {
+      tabs.splice(i, 1);
+      const idx = tabs.map((x, k) => (x.g === n.g ? k : -1)).filter((k) => k >= 0);
+      tabs.splice(dir < 0 ? idx[0] : idx[idx.length - 1] + 1, 0, t);
+    }
+    return normTabs(Object.assign({}, rec, { tabs }));
+  }
+  /** Drops a dragged tab before (or after) another one, taking that tab's pin and group. */
+  function dropTab(rec, u, onto, after = false) {
+    if (u === onto) return rec;
+    const tabs = rec.tabs.map((t) => Object.assign({}, t));
+    const i = findTab({ tabs }, u);
+    if (i < 0 || findTab({ tabs }, onto) < 0) return rec;
+    const [t] = tabs.splice(i, 1);
+    const j = findTab({ tabs }, onto);
+    const target = tabs[j];
+    t.pin = target.pin;
+    t.g = target.pin ? null : target.g;
+    tabs.splice(after ? j + 1 : j, 0, t);
+    return normTabs(Object.assign({}, rec, { tabs }));
+  }
+  function pinTab(rec, u, on) {
+    const tabs = rec.tabs.map((t) => (t.u === u ? Object.assign({}, t, { pin: Boolean(on), g: on ? null : t.g }) : t));
+    // a tab that is pinned goes to the end of the pinned ones; one unpinned goes to the start of the rest
+    const t = tabs.find((x) => x.u === u);
+    if (!t) return rec;
+    const others = tabs.filter((x) => x !== t);
+    const cut = others.filter((x) => x.pin).length;
+    others.splice(cut, 0, t);
+    return normTabs(Object.assign({}, rec, { tabs: others }));
+  }
+  /** Puts a tab in a group: an existing one (by id) or a new one when id is empty. Returns the record and the group's id. */
+  function groupTab(rec, u, id = '', name = '') {
+    const tabs = rec.tabs.map((t) => Object.assign({}, t));
+    const t = tabs.find((x) => x.u === u);
+    if (!t) return { rec, id: '' };
+    let groups = rec.groups.slice();
+    if (!id || !groups.some((g) => g.id === id)) {
+      let n = groups.length + 1;
+      while (groups.some((g) => g.id === 'g' + n.toString(36))) n += 1;
+      id = 'g' + n.toString(36);
+      const used = new Set(groups.map((g) => g.c));
+      groups = [...groups, { id, name: cleanText(name, 24) || `Group ${n}`, c: GROUP_COLORS.find((c) => !used.has(c)) || GROUP_COLORS[n % GROUP_COLORS.length], shut: false }];
+    }
+    t.pin = false;
+    t.g = id;
+    // join at the end of the group
+    const pos = tabs.indexOf(t);
+    const rest = tabs.filter((x) => x !== t);
+    const last = rest.map((x, k) => (x.g === id ? k : -1)).filter((k) => k >= 0).pop();
+    rest.splice(last === undefined ? Math.min(pos, rest.length) : last + 1, 0, t);
+    return { rec: normTabs(Object.assign({}, rec, { tabs: rest, groups })), id };
+  }
+  const ungroupTab = (rec, u) => normTabs(Object.assign({}, rec, { tabs: rec.tabs.map((t) => (t.u === u ? Object.assign({}, t, { g: null }) : t)) }));
+  const setGroup = (rec, id, patch) => normTabs(Object.assign({}, rec, { groups: rec.groups.map((g) => (g.id === id ? Object.assign({}, g, { name: patch.name !== undefined ? (cleanText(patch.name, 24) || g.name) : g.name, c: GROUP_COLORS.includes(patch.c) ? patch.c : g.c, shut: patch.shut !== undefined ? Boolean(patch.shut) : g.shut }) : g)) }));
+  const ungroupAll = (rec, id) => normTabs(Object.assign({}, rec, { tabs: rec.tabs.map((t) => (t.g === id ? Object.assign({}, t, { g: null }) : t)) }));
+  /** Closes tabs. When the page being looked at closes, next names the page to open instead: the tab to its right, else to its left. */
+  function closeTabs(rec, list, here) {
+    const gone = new Set(list);
+    const i = findTab(rec, here);
+    let next = '';
+    if (gone.has(here)) {
+      for (let k = i + 1; k < rec.tabs.length && !next; k += 1) if (!gone.has(rec.tabs[k].u)) next = rec.tabs[k].u;
+      for (let k = i - 1; k >= 0 && !next; k -= 1) if (!gone.has(rec.tabs[k].u)) next = rec.tabs[k].u;
+    }
+    return { rec: normTabs(Object.assign({}, rec, { tabs: rec.tabs.filter((t) => !gone.has(t.u)) })), next };
+  }
+
   (typeof window !== 'undefined' ? window : globalThis).BSG_CTRL_CORE = Object.freeze({
     NAMES, FORMATS, parse, format, hex, contrast, toOklch, fromOklch, rgbToHsv, hsvToRgb, rgbToHsl, accentVars,
     SHORTCUTS, matches, keysOf,
     LOOK, SEL, validKey, cleanLook, cleanLooks, cssFor, cleanFolds, cleanName, LOGOS, cleanLogo,
     KINDS, base32, unbase32, randomBytes, totp, checkNew, makeLock, openLock, cleanLocks, publicLock, otpAddress,
+    DOCKS, GROUP_COLORS, TAB_MAX, normTabs, cleanTabs, visitTab, moveTab, dropTab, pinTab, groupTab, ungroupTab, setGroup, ungroupAll, closeTabs,
   });
 })();
