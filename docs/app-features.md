@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 32, Part 39, Not yet 45, Website 14, Not for this app 8, 138 in all.
+Counts: Built 33, Part 39, Not yet 44, Website 14, Not for this app 8, 138 in all.
 
 ## Language and voice
 
