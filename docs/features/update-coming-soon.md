@@ -2,7 +2,7 @@
 
 # Update coming soon
 
-Look and layout · **Article only**. This website describes it and builds nothing for it.
+Look and layout · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,9 +10,17 @@ While a newer build is being made, the app says so and shows each stage of that 
 
 ## On this website
 
-A website is replaced whole on every push, so it has nothing to announce. The Download page shows the newest checked release.
+While the Release workflow is building a commit newer than the newest release, the Download page opens with an Update coming soon card: which commit, a segmented bar of its stages, when it started, how long it has run and about how long is left (estimated from how long each step took in the last release), then two tabs. Stages lists every step with its state, a bar and its time; What it brings lists the commits it adds since the newest release. Home shows a chip that links to the card. With no newer build running, neither appears.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/download.html)
+
+## When it goes wrong
+
+The website is a static page, so the card shows the build as it stood when the page was built and says that time; it does not move on its own. The page is built again on every push and when each Release run ends. An estimate is only given when every step left had a time in the last release.
+
+## How it was checked
+
+On 12 December 2026 a real Release run in progress was read with the GitHub API into the build's release record, and the Download and Home pages were looked at in Electron's Chromium at 1440, 390 and 320 pixels in dark and light, including the larger text size and both tabs. The reader is tested with made-up runs: a finished run, the released commit, another branch, another workflow, a queued run, an odd address and a step the last build never had.
 
 ## Related
 

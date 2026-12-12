@@ -177,6 +177,65 @@ export function buildTiming(run, jobs) {
   return { total: secs(run.run_started_at, run.updated_at), url: RUN_URL.test(String(run.html_url || '')) ? run.html_url : null, left, parts };
 }
 
+/**
+ * A newer build of the app that is being made right now: the Release run on main that is not
+ * finished and was started from a newer commit than the newest release. Each of the build's own
+ * steps is done, running, waiting, failed or skipped; the times left are estimates from the newest
+ * release's build, said as estimates.
+ * @param run  the newest item of GET /repos/{repo}/actions/workflows/release.yml/runs?branch=main
+ * @param jobs the jobs list of that run
+ * @param o    { newest: {commit, timing}|null, commits: GitHub commits on main, newest first, now: ISO time }
+ */
+export function buildingNow(run, jobs, o = {}) {
+  if (!run || typeof run !== 'object' || !Array.isArray(jobs)) return null;
+  if (run.path !== '.github/workflows/release.yml' || run.head_branch !== 'main') return null;
+  if (!['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(run.status)) return null;
+  const sha = String(run.head_sha || '');
+  if (!/^[0-9a-f]{40}$/.test(sha) || (o.newest && o.newest.commit === sha)) return null;
+  const now = Date.parse(o.now || new Date().toISOString());
+  const at = (v) => { const t = Date.parse(v); return Number.isFinite(t) ? t : null; };
+  const text = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120);
+  const usual = new Map(((o.newest && o.newest.timing && o.newest.timing.parts) || []).map((p) => [p.name, p.seconds]));
+  const steps = [];
+  for (const j of jobs) {
+    for (const s of Array.isArray(j?.steps) ? j.steps : []) {
+      const name = text(s.name);
+      if (RUNNER_STEP.test(name)) continue;
+      const a = at(s.started_at); const b = at(s.completed_at);
+      const state = s.status === 'completed'
+        ? (s.conclusion === 'success' ? 'done' : s.conclusion === 'skipped' ? 'skipped' : 'failed')
+        : s.status === 'in_progress' ? 'running' : 'waiting';
+      const seconds = state === 'running' ? (a !== null && now >= a ? Math.round((now - a) / 1000) : null) : (a !== null && b !== null && b >= a ? Math.round((b - a) / 1000) : null);
+      const step = { name, state, seconds, usual: usual.has(name) ? usual.get(name) : null };
+      if (state === 'running' && step.usual) step.percent = Math.max(1, Math.min(95, Math.round(((seconds || 0) / step.usual) * 100)));
+      steps.push(step);
+    }
+  }
+  const started = at(run.run_started_at) ?? at(run.created_at);
+  const known = steps.every((s) => s.state === 'done' || s.state === 'skipped' || s.usual !== null);
+  const left = known ? steps.reduce((sum, s) => sum + (s.state === 'waiting' ? s.usual : s.state === 'running' ? Math.max(0, s.usual - (s.seconds || 0)) : 0), 0) : null;
+  // What the build brings: the commits on main after the newest release, up to the commit being built.
+  let brings = null;
+  const list = Array.isArray(o.commits) ? o.commits : null;
+  if (list) {
+    const from = list.findIndex((c) => c && c.sha === sha);
+    const to = o.newest && o.newest.commit ? list.findIndex((c) => c && c.sha === o.newest.commit) : -1;
+    if (from >= 0 && to > from) brings = list.slice(from, Math.min(to, from + 30)).map((c) => ({ sha: c.sha, subject: text(String(c.commit?.message || '').split('\n')[0]).slice(0, 200) }));
+  }
+  return {
+    commit: sha,
+    read: Number.isFinite(now) ? new Date(now).toISOString() : null,
+    url: RUN_URL.test(String(run.html_url || '')) ? run.html_url : null,
+    started: started !== null ? new Date(started).toISOString() : null,
+    soFar: started !== null && now >= started ? Math.round((now - started) / 1000) : null,
+    left,
+    queued: run.status !== 'in_progress',
+    steps,
+    brings,
+    more: brings && list ? Math.max(0, list.findIndex((c) => c && c.sha === o.newest.commit) - list.findIndex((c) => c && c.sha === sha) - brings.length) : 0,
+  };
+}
+
 /** Seconds as 4 s, 2 min 5 s or 1 h 3 min. */
 export function spell(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));

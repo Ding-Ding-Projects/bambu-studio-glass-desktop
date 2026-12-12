@@ -513,6 +513,7 @@ ${after}
     ? `<span class="chip ok">${icon('check', 's')}Release ${esc(release.tag)} checked</span>`
     : release.state === 'none' ? `<span class="chip mute">${icon('info', 's')}No release to download yet</span>`
     : `<span class="chip warn">${icon('warn', 's')}The release check failed, so no download is offered</span>`;
+  const comingChip = release.building ? ` <a class="chip acc coming-chip" href="download.html#coming">${icon('download', 's')}A newer build is being made<span class="cap">${release.building.left !== null ? `, about ${esc(spell(release.building.left))} left` : ''}</span></a>` : '';
   const tile = (href, ic, title, text, chip) => `<a class="card tile" href="${href}"><span class="ico">${icon(ic)}</span><strong>${title}</strong><span class="t">${text}</span><span class="chip acc">${chip}</span></a>`;
   // The Home page sells the app, but every claim beside a picture says how far it is proved.
   const byFile = (f) => shots.find((s) => s.file === f);
@@ -544,7 +545,7 @@ ${after}
     <p class="lead">Bambu Studio Glass is Bambu Studio rebuilt as a Windows desktop app: a modern glass interface, the real slicing engine, and your printers on your own network.</p>
     <div class="ctas">${release.state === 'checked' ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a>` : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a>`}${CTA2}</div>
     <ul class="trust">${trust('No usage statistics')}${trust('Your printers, your network')}${trust('Every picture is a real capture')}</ul>
-    <div>${relChip}</div>
+    <div>${relChip}${comingChip}</div>
     <p class="cap">${provLine()}</p>
   </div>
   <div class="stack" aria-label="Real captures of the app">
@@ -1007,6 +1008,28 @@ ${a.html}
       : `<p class="cap">No new commits since the release before it.</p>`);
   // Release notes from GitHub, drawn by the same safe renderer as the articles: raw HTML stays text,
   // only https links stay links, and headings are made small and id-free so they cannot clash.
+  const comingCard = (b) => {
+    if (!b) return '';
+    const own = b.steps.filter((s) => s.state !== 'skipped');
+    const done = own.filter((s) => s.state === 'done').length;
+    const word = { done: 'Done', running: 'Running', waiting: 'Waiting', failed: 'Failed' };
+    const ic = { done: 'check', running: 'refresh', waiting: 'clock', failed: 'warn' };
+    const time = (s) => s.state === 'done' ? spell(s.seconds ?? 0) : s.state === 'running' ? (s.percent ? `${s.percent}%` : spell(s.seconds ?? 0)) : s.state === 'failed' ? 'Failed' : s.usual ? `about ${spell(s.usual)}` : 'Waiting';
+    const fill = (s) => s.state === 'done' ? 100 : s.state === 'running' ? (s.percent || 10) : 0;
+    const brings = b.brings ? `<ul class="clist">${b.brings.map((c) => `<li><a href="${GH}/commit/${esc(c.sha)}" rel="noopener"><code>${esc(c.sha.slice(0, 7))}</code></a> <span>${esc(c.subject)}</span></li>`).join('')}</ul>${b.more ? `<p class="cap">And ${b.more} more on GitHub.</p>` : ''}` : `<p class="cap">The changes could not be listed when this page was built. <a href="${GH}/commits/main" rel="noopener">They are on GitHub</a>.</p>`;
+    return `<section class="card coming" id="coming" aria-labelledby="coming-h" data-coming>
+      <div class="cmhead"><span class="cmic" aria-hidden="true">${icon('download')}</span><div><h2 id="coming-h">Update coming soon</h2><span class="cap">From commit <a href="${GH}/commit/${esc(b.commit)}" rel="noopener"><code>${esc(b.commit.slice(0, 7))}</code></a></span></div><span class="chip ok cmchip">${b.queued ? 'Waiting for a machine' : 'Building'}</span></div>
+      <div class="cmsegs" role="img" aria-label="${done} of ${own.length} stages done">${own.map((s) => `<i class="${s.state}"${s.state === 'running' ? ` style="--p:${fill(s)}%"` : ''}></i>`).join('')}</div>
+      <p class="cap">${b.started ? `Started <time datetime="${esc(b.started)}" data-local>${esc(stamp(b.started, 'hm'))}</time>` : 'Waiting to start'}${b.soFar !== null ? `, ${esc(spell(b.soFar))} so far` : ''}${b.left !== null ? `, about ${esc(spell(b.left))} left (an estimate from the last build)` : ''}. As of <time datetime="${esc(b.read || release.checkedAt || builtAt)}" data-local>${esc(stamp(b.read || release.checkedAt || builtAt, 'hm'))}</time>, when this page was built; the page is built again when this build ends.</p>
+      <div class="seg cmtabs" role="tablist" aria-label="Update coming soon">
+        <button type="button" role="tab" aria-selected="true" aria-controls="cm-stages" id="cm-t1" data-cm="stages">${icon('check', 's')}Stages</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="cm-brings" id="cm-t2" data-cm="brings">${icon('list', 's')}What it brings</button>
+      </div>
+      <ol class="cmsteps" id="cm-stages" role="tabpanel" aria-labelledby="cm-t1">${own.map((s) => `<li class="${s.state}"><span class="cmdot" aria-hidden="true">${icon(ic[s.state] || 'clock', 's')}</span><span class="cmname">${esc(s.name)}<span class="vh">: ${word[s.state] || s.state}</span></span><span class="tbar" aria-hidden="true"><i style="width:${fill(s)}%"></i></span><span class="tsec">${esc(time(s))}</span></li>`).join('')}</ol>
+      <div class="cmbrings" id="cm-brings" role="tabpanel" aria-labelledby="cm-t2" hidden>${brings}</div>
+      ${b.url ? `<a class="btn tone wide" href="${esc(b.url)}" rel="noopener">${icon('open', 's')}<span>Watch it on GitHub</span></a>` : ''}
+    </section>`;
+  };
   const relTiming = (r) => {
     const t = r.timing;
     if (!t || !Array.isArray(t.parts) || !t.parts.length) return '';
@@ -1097,6 +1120,7 @@ ${a.html}
 ${drum}<div class="dl">
     ${dlMain}
   <div class="side">
+    ${comingCard(release.building)}
     ${buildIt}
     ${history[0] ? `<section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">What changed in ${esc(history[0].tag)}</h2>${changeList(history[0])}${relTiming(history[0])}${relNotes(history[0])}<div class="row"><a class="btn text" href="changes.html">${icon('history', 's')}Every release and its changes</a></div></section>` : ''}
     <section class="card"><h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.5rem">Good to know</h2>

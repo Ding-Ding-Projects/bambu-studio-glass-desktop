@@ -696,3 +696,14 @@
     // Scheduled settings lay an override over the saved choice without saving it.
     openA11y, set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();
+
+// Download: the Update coming soon card's two tabs, Stages and What it brings.
+for (const card of document.querySelectorAll('[data-coming]')) {
+  const tabs = [...card.querySelectorAll('[data-cm]')];
+  const show = (t) => { for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; card.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on; } };
+  for (const t of tabs) {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); const n = tabs[(tabs.indexOf(t) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; show(n); n.focus(); });
+  }
+  show(tabs[0]);
+}

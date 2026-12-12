@@ -877,6 +877,34 @@ html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
 .rule>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}
 .rule.is-on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .rbtns{display:flex;gap:.25rem}
+.coming{container-type:inline-size;display:flex;flex-direction:column;gap:.75rem;border-color:color-mix(in srgb,var(--acc) 45%,var(--edge))}
+.cmhead{display:flex;align-items:center;gap:.75rem}
+.cmhead>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.cmhead h2{font-size:1.125rem;font-weight:800}
+.cmic{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.875rem;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);flex:none}
+.cmchip{flex:none}
+.cmsegs{display:flex;gap:.25rem;height:.375rem}
+.cmsegs i{flex:1;border-radius:1rem;background:color-mix(in srgb,var(--acc) 14%,transparent);overflow:hidden;position:relative}
+.cmsegs i.done{background:var(--acc)}
+.cmsegs i.failed{background:var(--danger)}
+.cmsegs i.running{background:linear-gradient(90deg,var(--acc) var(--p,10%),color-mix(in srgb,var(--acc) 14%,transparent) var(--p,10%))}
+.cmtabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.cmsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem}
+.cmsteps li{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;grid-template-areas:"dot name tsec" ". bar bar";gap:.25rem .625rem;align-items:center;padding:.5rem .625rem;border-radius:.875rem;background:color-mix(in srgb,var(--field) 70%,transparent)}
+.cmsteps li.running{background:color-mix(in srgb,var(--acc) 10%,var(--field));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+.cmdot{grid-area:dot;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.cmsteps .waiting .cmdot{background:transparent;color:var(--muted)}
+.cmsteps .failed .cmdot{color:var(--danger)}
+.cmname{grid-area:name;font-size:.875rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cmsteps .tbar{grid-area:bar;height:.3125rem;border-radius:1rem;background:color-mix(in srgb,var(--acc) 14%,transparent);overflow:hidden}
+.cmsteps .tbar i{display:block;height:100%;background:var(--acc);border-radius:inherit}
+.cmsteps .tsec{grid-area:tsec;font-size:.8125rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.cmsteps .running .tsec{color:var(--acc)}
+.cmsteps .waiting .tsec{color:var(--muted);font-weight:500}
+.cmbrings .clist{max-height:16rem;overflow:auto}
+.btn.wide{justify-content:center;width:100%}
+@container (max-width:24rem){.cmsteps li{grid-template-columns:1.5rem minmax(0,1fr);grid-template-areas:"dot name" ". tsec" ". bar"}.cmsteps .tsec{text-align:left}}
+.coming-chip .cap{color:inherit;opacity:.8}
 .reltime{margin:.5rem 0;border:1px solid var(--edge);border-radius:1rem;background:var(--field)}
 .reltime>summary{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;padding:.625rem .875rem;cursor:pointer;font-weight:700;list-style:none}
 .reltime>summary::-webkit-details-marker{display:none}

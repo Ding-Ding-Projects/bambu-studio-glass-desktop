@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO, actionsState, buildTiming, changelog, newest, verifyRelease } from './release.mjs';
+import { REPO, actionsState, buildTiming, buildingNow, changelog, newest, verifyRelease } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '.cache', 'release.json');
@@ -67,6 +67,17 @@ try {
       if (t) h.timing = t;
     } catch { /* the total from the release notes still shows */ }
   }
+  // A newer build that is being made while this page is built: the Download and Home pages say so.
+  try {
+    let run; let jobs;
+    if (process.env.SITE_BUILDING_FILE) ({ run, jobs } = JSON.parse(await readFile(process.env.SITE_BUILDING_FILE, 'utf8')));
+    else if (!process.env.SITE_RELEASES_FILE) {
+      run = (await (await get(`https://api.github.com/repos/${REPO}/actions/workflows/release.yml/runs?branch=main&per_page=1`, 'application/vnd.github+json')).json()).workflow_runs?.[0];
+      if (run && run.status !== 'completed') jobs = (await (await get(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=50`, 'application/vnd.github+json')).json()).jobs;
+    }
+    const b = buildingNow(run, jobs, { newest: result.history[0] || null, commits, now: new Date().toISOString() });
+    if (b) result.building = b;
+  } catch { /* no card: the page shows the newest checked release only */ }
 } catch (err) {
   result = { state: 'failed', reason: 'GitHub could not be read when this page was built (' + String(err.message || err).slice(0, 120) + ').' };
 }
@@ -87,4 +98,4 @@ result.checkedAt = new Date().toISOString();
 await mkdir(dirname(out), { recursive: true });
 await writeFile(out, JSON.stringify(result, null, 2) + '\n');
 console.log(`release check: ${result.state}${result.tag ? ' ' + result.tag : ''}${result.reason ? ' (' + result.reason + ')' : ''}`);
-console.log(`build times read for ${(result.history || []).filter((h) => h.timing).length} of the newest releases`);
+console.log(`build times read for ${(result.history || []).filter((h) => h.timing).length} of the newest releases${result.building ? `; a newer build is being made from ${result.building.commit.slice(0, 7)}` : ''}`);

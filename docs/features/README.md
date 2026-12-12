@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 77 work on the website, 10 work there in part, 51 are described only.
+Every feature this project has to account for, one article each: 138 in all. 78 work on the website, 10 work there in part, 50 are described only.
 
 ## Language and voice
 
@@ -31,7 +31,7 @@ Every feature this project has to account for, one article each: 138 in all. 77 
 | [Motion and the reduced-motion path](motion.md) | Works here | Animation follows Material motion, and anyone who asks for less motion gets less. |
 | [Live print charts](live-charts.md) | Works here | Charts that update while you watch move smoothly, with a pulsing dot on the newest value. |
 | [Clean-up reminder](clean-mess-reminder.md) | Works here | A friendly reminder to tidy up, shown at most once every three hours. |
-| [Update coming soon](update-coming-soon.md) | Article only | While a newer build is being made, the app says so and shows each stage of that build. |
+| [Update coming soon](update-coming-soon.md) | Works here | While a newer build is being made, the app says so and shows each stage of that build. |
 | [Appearance editor for any element](appearance-editor.md) | Works here | Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset. |
 | [Colour picker and translator](color-picker.md) | Works here | A picker with a continuous colour field and number entry, which also translates between colour notations. |
 | [Changing the logo](logo-customization.md) | Works here | A few logo choices plus your own picture, kept on your device. |
