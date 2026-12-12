@@ -78,11 +78,13 @@ class CameraStream extends EventEmitter {
     this.sock = sock;
     const fail = (e) => { if (this.stopped) return; this.stopped = true; sock.destroy(); this.emit('error', e); };
     sock.on('secureConnect', () => {
+      if (this.stopped || sock.destroyed) return;
       try { if (o.verifyPeer) o.verifyPeer(sock.getPeerCertificate()); } catch (e) { return fail(e); }
       sock.write(signIn(o.accessCode));
     });
     sock.on('timeout', () => fail(new Error(got ? 'The camera stopped sending pictures.' : 'The camera did not answer. Check that the printer is on and on this network.')));
     sock.on('data', (chunk) => {
+      if (this.stopped) return;
       let pics;
       try { pics = reader.push(chunk); } catch (e) { return fail(e); }
       for (const p of pics) { got = true; this.emit('frame', p); }

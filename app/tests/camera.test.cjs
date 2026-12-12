@@ -5,8 +5,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const tls = require('node:tls');
+const { X509Certificate } = require('node:crypto');
 const { CameraStream, PictureReader, cameraKind, rtspAddress, jpegSize, signIn } = require('../printer/camera.cjs');
-const { makePeerCheck } = require('../printer/bambu-lan.cjs');
+const { LanPrinter, makePeerCheck } = require('../printer/bambu-lan.cjs');
+const { registerPrinterIpc } = require('../printer/ipc.cjs');
 const fake = require('./fake-printer.cjs');
 
 const pics = ['stand-in-camera-1.jpg', 'stand-in-camera-2.jpg'].map((f) => fs.readFileSync(path.join(__dirname, 'fixtures', f)));
@@ -90,6 +94,80 @@ test('a device whose certificate names another serial is refused', async () => {
   } finally { cam.server.close(); }
 });
 
+async function setupCameraIpc(t, fingerprint) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-camera-ipc-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'printers.json');
+  const rec = { id: 'camera-fixture', name: 'Fixture', host: '127.0.0.1', serial: fake.SERIAL, code: 'Y29kZQ==', fingerprint };
+  const save = (patch) => fs.writeFileSync(file, JSON.stringify([{ ...rec, ...patch }]));
+  save();
+  const handlers = {};
+  const emitted = [];
+  const frame = Promise.withResolvers();
+  const safeStorage = { isAsyncEncryptionAvailable: async () => true, decryptStringAsync: async () => fake.CODE };
+  t.mock.method(LanPrinter.prototype, 'connect', async () => {});
+  registerPrinterIpc({
+    ipcMain: { handle: (name, fn) => { handlers[name] = fn; } },
+    app: { getPath: () => dir, on: () => {} }, safeStorage,
+    getWin: () => ({ isDestroyed: () => false, webContents: { send: (name, payload) => {
+      emitted.push({ name, payload });
+      if (name === 'printer:camera-frame') frame.resolve(payload);
+    } } }),
+  });
+  const call = (name) => handlers['printer:' + name](null, rec.id);
+  assert.deepEqual(await call('connect'), { ok: true });
+  t.after(() => call('disconnect'));
+  return { call, safeStorage, save, emitted, frame: frame.promise };
+}
+
+for (const mode of ['valid pin', 'different pin', 'saved identity changed before TLS login']) {
+  test('camera IPC before access-code write: ' + mode, { timeout: 3000 }, async (t) => {
+    const peer = new X509Certificate(fs.readFileSync(path.join(__dirname, 'fixtures', 'test-printer.crt')));
+    const pin = mode === 'different pin' ? 'AA:BB' : peer.fingerprint256;
+    const ipc = await setupCameraIpc(t, pin);
+    const fakeCam = fake.fakeCamera(pics, 50);
+    const port = await fake.listen(fakeCam.server);
+    t.after(() => fakeCam.server.close());
+    const realConnect = tls.connect;
+    const closed = Promise.withResolvers();
+    t.mock.method(tls, 'connect', (opts) => {
+      assert.equal(opts.host, '127.0.0.1');
+      const sock = realConnect({ ...opts, port });
+      sock.once('close', closed.resolve);
+      if (mode === 'saved identity changed before TLS login') sock.prependOnceListener('secureConnect', () => ipc.save({ code: 'Y2hhbmdlZA==' }));
+      return sock;
+    });
+    assert.deepEqual(await ipc.call('camera-start'), { ok: true, kind: 'jpeg' });
+    if (mode === 'valid pin') {
+      assert.ok((await ipc.frame).jpeg.equals(pics[0]));
+      ipc.call('camera-stop');
+      await closed.promise;
+      assert.equal(fakeCam.state.signIns, 1);
+    } else {
+      await closed.promise;
+      assert.match(ipc.emitted.find(({ name }) => name === 'printer:camera-state').payload.error, mode === 'different pin' ? /certificate changed/ : /cancelled/);
+      assert.equal(fakeCam.state.signIns, 0);
+      assert.equal(fakeCam.state.refused, 0);
+    }
+  });
+}
+
+for (const action of ['disconnect', 'camera-stop', 'remove']) {
+  test('camera IPC cancels pending access-code lookup on ' + action, async (t) => {
+    const ipc = await setupCameraIpc(t, 'AA:BB');
+    const entered = Promise.withResolvers();
+    const finish = Promise.withResolvers();
+    ipc.safeStorage.decryptStringAsync = () => { entered.resolve(); return finish.promise; };
+    const dial = t.mock.method(tls, 'connect', () => assert.fail('obsolete camera attempt must never dial'));
+    const start = ipc.call('camera-start');
+    await entered.promise;
+    ipc.call(action);
+    finish.resolve(fake.CODE);
+    assert.deepEqual(await start, { ok: false, error: 'The camera connection was cancelled.' });
+    assert.equal(dial.mock.callCount(), 0);
+  });
+}
+
 test('the Device page has the camera card and the main process stops cameras', () => {
   const html = fs.readFileSync(path.join(__dirname, '../ui/index.html'), 'utf8');
   const js = fs.readFileSync(path.join(__dirname, '../ui/camera.js'), 'utf8');
@@ -98,7 +176,7 @@ test('the Device page has the camera card and the main process stops cameras', (
   for (const id of ['card-camera', 'cam-chip', 'cam-toggle', 'cam-view', 'cam-img', 'cam-empty', 'cam-note', 'cam-save', 'cam-full', 'cam-copy']) assert.equal(html.split(`id="${id}"`).length, 2, id);
   assert.ok(html.indexOf('src="camera.js"') > html.indexOf('src="device.js"'));
   for (const ch of ['printer:camera-start', 'printer:camera-stop', 'printer:camera-save']) { assert.match(ipc, new RegExp(`'${ch}'`)); assert.match(preload, new RegExp(`'${ch}'`)); }
-  assert.match(ipc, /printer:disconnect', \(_e, id\) => \{ stopCamera\(id\)/);
+  assert.match(ipc, /function disconnect\(id\)[\s\S]*?stopCamera\(id\)/);
   assert.match(js, /Camera offline\./);
   assert.match(js, /URL\.revokeObjectURL/);
   // Every text button on the card has an icon.
