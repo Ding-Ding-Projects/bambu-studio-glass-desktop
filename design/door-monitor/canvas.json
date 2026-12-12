@@ -1,0 +1,289 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-12T01:30:00Z"
+ },
+ "title": "Bambu Studio Glass door monitor",
+ "launch": {
+  "view": "canvas",
+  "page": "monitor"
+ },
+ "pages": [
+  {
+   "id": "monitor",
+   "name": "Monitor"
+  },
+  {
+   "id": "records",
+   "name": "Log, queue and history"
+  },
+  {
+   "id": "setup",
+   "name": "Sign in, setup and settings"
+  },
+  {
+   "id": "assistant",
+   "name": "Deployment assistant"
+  },
+  {
+   "id": "desktop",
+   "name": "In the desktop app"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Monitor",
+   "page": "monitor",
+   "is_interactive": true
+  },
+  "DoorPhone.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Door monitor: Monitor on a phone",
+   "page": "monitor",
+   "is_interactive": true
+  },
+  "DoorLog.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Door log",
+   "page": "records",
+   "is_interactive": true
+  },
+  "DoorQueue.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Print queue",
+   "page": "records",
+   "is_interactive": true
+  },
+  "DoorHistory.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: History",
+   "page": "records",
+   "is_interactive": true
+  },
+  "DoorSignIn.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Sign in",
+   "page": "setup",
+   "is_interactive": true
+  },
+  "DoorSetup.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: First-run setup",
+   "page": "setup",
+   "is_interactive": true
+  },
+  "DoorSettings.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Settings",
+   "page": "setup",
+   "is_interactive": true
+  },
+  "DeployAssistant.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Deployment assistant",
+   "page": "assistant",
+   "is_interactive": true
+  },
+  "DeployDone.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Deployment done",
+   "page": "assistant",
+   "is_interactive": true
+  },
+  "DeployProblem.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Deployment problem",
+   "page": "assistant",
+   "is_interactive": true
+  },
+  "DeviceDoor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Door monitor: Device page: door chime and door monitor",
+   "page": "desktop",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "DoorPhone.dc.html",
+  "DoorLog.dc.html",
+  "DoorQueue.dc.html",
+  "DoorHistory.dc.html",
+  "DoorSignIn.dc.html",
+  "DoorSetup.dc.html",
+  "DoorSettings.dc.html",
+  "DeployAssistant.dc.html",
+  "DeployDone.dc.html",
+  "DeployProblem.dc.html",
+  "DeviceDoor.dc.html"
+ ],
+ "notes": {
+  "t_monitor": {
+   "x": 0,
+   "y": -300,
+   "text": "Door monitor: Monitor",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "monitor"
+  },
+  "s_Main": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "monitor",
+   "fill": "green",
+   "text": "The main page of the door monitor: the four doors live, the door chime with a chime per door and movement, the cool down after a print, and the last five events. Use the Design preview switch to see a door opening, a print running (the chime waits and the log says so), and the cool down counting. Try a chime dropdown, Preview, and the doors that ring. Design only.\nMotion, dramatic: an open door swings and throws alarm rings, notes float up when a chime plays, the cool down ring sweeps and the fan spins, cards rise in a stagger, the newest event slides in.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DoorPhone": {
+   "x": 2550,
+   "y": 0,
+   "w": 480,
+   "page": "monitor",
+   "fill": "green",
+   "text": "The Monitor page at phone width: the side rail becomes a bottom bar with the five sections, the doors sit two by two, and every target is at least 44 pixels. Press the preview button on the Doors card to open and close the front door.\nMotion, normal: the bar drops in, cards rise, an open door throws rings, the fan spins while cooling.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_records": {
+   "x": 0,
+   "y": -300,
+   "text": "Door monitor: Log, queue and history",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "records"
+  },
+  "s_DoorLog": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "records",
+   "fill": "green",
+   "text": "The door log: time, door, event, how long the door stayed open, what the chime did and what the printer was doing. The search is plain text by default with its own regex builder beside it; type in it to filter the rows and see the count change. Design only.\nMotion, normal: the card rises, the newest row is tinted, the regex strip slides in.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DoorQueue": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "records",
+   "fill": "green",
+   "text": "The print queue: the job on the printer with its progress, the jobs waiting, a job that is being retried with its reason, the rules, the clear plate question and the finished jobs. Try Pause, The plate is clear, the Wait for a clear plate switch and Cancel, which asks twice before it removes a job. Design only.\nMotion, dramatic: the progress bar grows and flows, a dot travels along the retry track, the plate banner slides in, the cancel dialog springs up over a dimmed page.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DoorHistory": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "records",
+   "fill": "green",
+   "text": "Everything the monitor saw, day by day: printer state, errors, doors, the queue, cool down, connection, temperatures and system events. Pick a day, switch kinds on and off, search with plain text or a regex, export a range of days, or download the whole Git repository as one bundle. Design only.\nMotion, normal: cards rise in a stagger, the main button glows with a moving sheen, the export toast slides in.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_setup": {
+   "x": 0,
+   "y": -300,
+   "text": "Door monitor: Sign in, setup and settings",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "setup"
+  },
+  "s_DoorSignIn": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "setup",
+   "fill": "green",
+   "text": "The page is closed until you type the page password. The board shows the form, a wrong password (the card shakes and says nothing was unlocked), the help for a forgotten password, and arriving through the one-time link that the deployment assistant makes. Use the Design preview switch. Design only.\nMotion, dramatic: the door swings and throws rings, the card springs in, a wrong password shakes the card, the one-time link ends in a zooming check.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DoorSetup": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "setup",
+   "fill": "green",
+   "text": "The four steps a new door monitor asks for: a page password, the printer (IP address, serial number, access code), the chimes, and a finish. Use Back and Next to walk through them; Connect shows the live connection line, and the last step celebrates. When the deployment assistant hands the printer over, these steps arrive filled in. Design only.\nMotion, dramatic: the dialog springs in, each step slides in, the progress bars fill, and the last step ends in a zooming check with rings and confetti.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DoorSettings": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "setup",
+   "fill": "green",
+   "text": "The settings page: language (English, Cantonese or both side by side), theme, animations, the printer, the page password, and what is running where. The page has its own search, which hides the cards that do not match. Try the language switch and watch the sample line. Design only.\nMotion, normal: cards rise in a stagger, switches and segments slide, the main button glows, a toast confirms a changed password.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_assistant": {
+   "x": 0,
+   "y": -300,
+   "text": "Door monitor: Deployment assistant",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "assistant"
+  },
+  "s_DeployAssistant": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "assistant",
+   "fill": "green",
+   "text": "A small desktop app that puts the door monitor into Docker for you: on this computer or on another one over SSH, on the port you choose, from an image it builds from the source it carries or from a published one. It hands the printer over, checks that your network can reach the page and opens it signed in. Use the Design preview switch for ready, deploying and running; Remove asks twice. Design only.\nMotion, dramatic: the two panels slide in, a package travels to Docker while it deploys, the working step pulses, the running banner slides in, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DeployDone": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "assistant",
+   "fill": "green",
+   "text": "The moment the last step passes: the address to open on any device on your network, a button that opens the page signed in with a one-time link, and what was set up. Copy the address changes its label. Design only: the numbers are examples.\nMotion, dramatic: a full-window celebration, the check zooms in, three rings burst outward, confetti falls, the headline shimmers, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DeployProblem": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "assistant",
+   "fill": "green",
+   "text": "What the assistant shows when a step fails: what went wrong in plain words, what to do about it, which of the seven steps failed, and the exact output. Use the Design preview switch for four problems: Docker not running, the port taken, SSH refused, and no answer from the container. Design only.\nMotion, dramatic: the whole panel shakes and pulses with a red alarm glow, the warning mark blinks, Try again glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DeviceDoor": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "desktop",
+   "fill": "green",
+   "text": "What the Device workspace of the desktop app gains: a Door chime card (on or off, a chime for opening and one for closing, Preview) and a Door monitor card that sets the web app up through the deployment assistant, opens it, copies or replaces its password and switches the cool down. The strip at the bottom shows the Queue button that sits beside Send in the Send print dialog. Design only.\nMotion, normal: the two cards rise, the dropdowns pop in, the running banner slides in, the main buttons glow with a moving sheen, a toast confirms each action.\nTweaks: accent colour, theme, motion on or off."
+  }
+ },
+ "designSystems": []
+}

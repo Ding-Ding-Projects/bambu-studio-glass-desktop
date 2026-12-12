@@ -18,3 +18,7 @@ These are the Claude Design boards for the desktop app and the build assistant. 
 ## Website boards
 
 [`website/`](website/README.md) holds the boards for the project website: Home (desktop and phone), Screens, Roadmap, Move map, Docs, Download, Settings, Search, Page not found, and seven boards for the required features as the website carries them. The website in `site/` is built from them.
+
+## Door monitor boards
+
+[`door-monitor/`](door-monitor/README.md) holds the twelve boards for the door monitor web app, its deployment assistant and the door cards on the Device page: Monitor (desktop and phone), Door log, Print queue, History, Sign in, First-run setup, Settings, Deployment assistant, Deployment done, Deployment problem and the Device page. They are designs only until `door-monitor/` is built.
