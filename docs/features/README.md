@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 12 work there in part, 38 are described only.
+Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 13 work there in part, 37 are described only.
 
 ## Language and voice
 
@@ -103,7 +103,7 @@ Every feature this project has to account for, one article each: 138 in all. 88 
 | [Minecraft server manager](minecraft-server-manager.md) | Article only | Creates and runs Minecraft servers on this PC, in Docker or over SSH. |
 | [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Article only | Lets server operators approve players for the whitelist. |
 | [Minecraft world generator](minecraft-world-generator.md) | Article only | Generates Minecraft worlds with typed settings and a chosen size. |
-| [Local model manager](ollama-suite.md) | Article only | Manages AI models that run on your own PC through Ollama. |
+| [Local model manager](ollama-suite.md) | Partly here | Manages AI models that run on your own PC through Ollama. |
 | [API runner](api-running-machine.md) | Partly here | Sends web requests and keeps them in collections, like a request workbench. |
 | [Open in your editor](external-editor.md) | Partly here | Finds the code editors you have and opens a project or a file in the one you choose. |
 | [Downloads handed to the browser](download-handoff.md) | Works here | A download starts only after you can see what the file is, where it comes from and how big it is. |

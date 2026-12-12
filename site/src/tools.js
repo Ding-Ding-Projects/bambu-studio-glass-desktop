@@ -548,6 +548,243 @@
     wireWebapp($('[data-tool=webapp]', page));
     wireRequests($('[data-tool=requests]', page));
     wireInstaller($('[data-tool=installer]', page));
+    wireModels($('[data-tool=models]', page));
+
+    // ================================================================ Model file studio
+    // An Ollama Modelfile planned as fields and written out as text. The page never talks to a model
+    // server; the commands it lists are for the person to run where Ollama is installed.
+    function wireModels(panel) {
+      const M = window.BSG_MODELFILE;
+      if (!panel || !M) return;
+      const el = (k) => $(`[data-mf="${k}"]`, panel);
+      const st = { m: M.example(), hist: [], typing: 0, last: null };
+      const ROLE = { user: ['user', 'Question'], assistant: ['spark', 'Answer'], system: ['tune', 'Instruction'] };
+
+      const hideOut = () => { el('done').hidden = true; };
+      const keep = (label) => {
+        st.hist.push({ label, s: M.save(st.m) });
+        if (st.hist.length > 40) st.hist.shift();
+        el('undo').disabled = false;
+        hideOut();
+      };
+      const typed = (label) => {
+        if (!st.typing) keep(label);
+        clearTimeout(st.typing);
+        st.typing = setTimeout(() => { st.typing = 0; }, 900);
+      };
+      el('undo').addEventListener('click', () => {
+        const h = st.hist.pop();
+        if (!h) return;
+        st.m = M.open(h.s);
+        el('undo').disabled = !st.hist.length;
+        drawAll();
+        toast('Undone: ' + h.label);
+      });
+
+      // ---------- name, base model, adapter, long texts
+      const TEXTS = ['name', 'from', 'adapter', 'system', 'template', 'licence'];
+      const WORDS = { name: 'the model name', from: 'the base model', adapter: 'the adapter', system: 'the system message', template: 'the template', licence: 'the licence' };
+      for (const k of TEXTS) el(k).addEventListener('input', () => {
+        typed('Change ' + WORDS[k]);
+        st.m[k] = el(k).value;
+        drawCmds(); drawProblems();
+      });
+
+      // ---------- settings
+      const rows = $$('[data-mf-param]', el('params'));
+      const drawParam = (row) => {
+        const key = row.dataset.mfParam;
+        const p = M.PARAMS.find((x) => x.key === key);
+        const v = st.m.params[key];
+        $('[data-mf-on]', row).setAttribute('aria-checked', String(v.on));
+        row.classList.toggle('on', v.on);
+        const box = $('[data-mf-val]', row);
+        (p.many ? box.closest('label') : box.parentElement).hidden = !v.on;
+        const text = p.many ? v.value.join('\n') : String(v.value);
+        if (document.activeElement !== box) box.value = text;
+        const range = $('[data-mf-range]', row);
+        if (range && document.activeElement !== range && Number.isFinite(Number(v.value))) range.value = String(v.value);
+      };
+      const drawParams = () => {
+        for (const r of rows) drawParam(r);
+        const on = M.PARAMS.filter((p) => st.m.params[p.key].on).length;
+        el('oncount').textContent = `${on} on`;
+      };
+      for (const row of rows) {
+        const key = row.dataset.mfParam;
+        const p = M.PARAMS.find((x) => x.key === key);
+        wireSwitch($('[data-mf-on]', row), (on) => {
+          keep(`${on ? 'Turn on' : 'Turn off'} ${p.label.toLowerCase()}`);
+          st.m.params[key].on = on;
+          drawParam(row); drawParams(); drawProblems();
+          if (on) {
+            const box = $('[data-mf-val]', row);
+            if (B.moving()) { row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop'); }
+            box.focus();
+          }
+        });
+        $('[data-mf-val]', row).addEventListener('input', (e) => {
+          typed(`Change ${p.label.toLowerCase()}`);
+          st.m.params[key].value = p.many ? e.target.value.split(/\r?\n/) : e.target.value.trim();
+          const range = $('[data-mf-range]', row);
+          if (range && Number.isFinite(Number(e.target.value))) range.value = e.target.value;
+          drawProblems();
+        });
+        $('[data-mf-val]', row).addEventListener('blur', () => { if (p.many) { st.m.params[key].value = st.m.params[key].value.filter((s) => s !== ''); drawParam(row); } });
+        $('[data-mf-range]', row)?.addEventListener('input', (e) => {
+          typed(`Change ${p.label.toLowerCase()}`);
+          st.m.params[key].value = Number(e.target.value);
+          $('[data-mf-val]', row).value = e.target.value;
+          drawProblems();
+        });
+      }
+      B.wireSearch($('.search', el('find')), (s) => {
+        let shown = 0;
+        for (const r of rows) { r.hidden = !!(s.query && s.test && !s.test(r.dataset.x)); if (!r.hidden) shown++; }
+        for (const h of $$('h3', el('params'))) {
+          let n = h.nextElementSibling; let any = false;
+          while (n && n.tagName !== 'H3') { if (!n.hidden) any = true; n = n.nextElementSibling; }
+          h.hidden = !any;
+        }
+        el('pnone').hidden = shown > 0;
+      });
+
+      // ---------- example conversation
+      const drawMsgs = () => {
+        const list = el('msgs');
+        const n = st.m.messages.length;
+        el('msgcount').textContent = `${n} ${n === 1 ? 'message' : 'messages'}`;
+        list.innerHTML = n ? st.m.messages.map((x, i) => `<div class="tmfmsg ${esc(x.role)}" role="listitem" data-i="${i}">
+  <div class="tmfmsghead"><div class="seg" role="group" aria-label="Who says message ${i + 1}">${M.ROLES.map((r) => `<button type="button" aria-pressed="${r === x.role}" data-role="${r}">${icon(ROLE[r][0], 's')}<span>${ROLE[r][1]}</span></button>`).join('')}</div>
+  <span class="grow"></span><button type="button" class="btn icon text" data-mv="-1" aria-label="Move message ${i + 1} up" title="Move up"${i ? '' : ' disabled'}>${icon('chev', 's up')}</button><button type="button" class="btn icon text" data-mv="1" aria-label="Move message ${i + 1} down" title="Move down"${i < n - 1 ? '' : ' disabled'}>${icon('chev', 's')}</button><button type="button" class="btn icon text" data-del aria-label="Remove message ${i + 1}" title="Remove">${icon('trash', 's')}</button></div>
+  <textarea rows="2" maxlength="100000" aria-label="Message ${i + 1}" data-text>${esc(x.content)}</textarea></div>`).join('') : `<p class="cap tmfnone">${icon('info', 's')} No example yet. Add a question and the answer you would like.</p>`;
+      };
+      el('msgs').addEventListener('click', (e) => {
+        const item = e.target.closest('[data-i]');
+        if (!item) return;
+        const i = Number(item.dataset.i);
+        const role = e.target.closest('[data-role]');
+        const mv = e.target.closest('[data-mv]');
+        if (role && st.m.messages[i].role !== role.dataset.role) {
+          keep(`Change who says message ${i + 1}`);
+          st.m.messages[i].role = role.dataset.role;
+        } else if (mv && !mv.disabled) {
+          const j = i + Number(mv.dataset.mv);
+          keep(`Move message ${i + 1}`);
+          [st.m.messages[i], st.m.messages[j]] = [st.m.messages[j], st.m.messages[i]];
+          drawMsgs(); drawProblems();
+          $(`[data-i="${j}"] [data-mv="${mv.dataset.mv}"]`, el('msgs'))?.focus();
+          return;
+        } else if (e.target.closest('[data-del]')) {
+          keep(`Remove message ${i + 1}`);
+          st.m.messages.splice(i, 1);
+          toast(`Removed message ${i + 1}. Undo puts it back.`);
+        } else return;
+        drawMsgs(); drawProblems();
+      });
+      el('msgs').addEventListener('input', (e) => {
+        const item = e.target.closest('[data-i]');
+        if (!item || !e.target.matches('[data-text]')) return;
+        typed('Change a message');
+        st.m.messages[Number(item.dataset.i)].content = e.target.value;
+        drawProblems();
+      });
+      const addMsg = (role) => {
+        keep(role === 'user' ? 'Add a question' : 'Add an answer');
+        st.m.messages.push({ role, content: '' });
+        drawMsgs(); drawProblems();
+        const last = $(`[data-i="${st.m.messages.length - 1}"]`, el('msgs'));
+        if (last && B.moving()) last.classList.add('fresh');
+        $('textarea', last)?.focus();
+      };
+      el('adduser').addEventListener('click', () => addMsg('user'));
+      el('addbot').addEventListener('click', () => addMsg('assistant'));
+
+      // ---------- checks, the Modelfile and the commands
+      const FIELD_EL = { name: 'name', from: 'from', adapter: 'adapter', system: 'system', template: 'template', licence: 'licence' };
+      const drawProblems = () => {
+        const all = M.check(st.m);
+        for (const k of TEXTS) el(k).removeAttribute('aria-invalid');
+        for (const r of rows) r.classList.remove('bad');
+        for (const t of $$('[data-text]', el('msgs'))) t.removeAttribute('aria-invalid');
+        for (const p of all.filter((x) => x.level === 'error')) {
+          if (FIELD_EL[p.field]) el(FIELD_EL[p.field]).setAttribute('aria-invalid', 'true');
+          else if (p.field.startsWith('param-')) $(`[data-mf-param="${p.field.slice(6)}"]`, el('params'))?.classList.add('bad');
+          else if (p.field.startsWith('message-')) $(`[data-i="${p.field.slice(8)}"] [data-text]`, el('msgs'))?.setAttribute('aria-invalid', 'true');
+        }
+        el('probs').innerHTML = all.length ? all.slice(0, 8).map((p) => `<button type="button" class="tinsp ${p.level === 'error' ? 'bad' : 'warn'}" data-field="${esc(p.field)}">${icon(p.level === 'error' ? 'warn' : 'info', 's')}<span>${esc(p.text)}</span></button>`).join('') + (all.length > 8 ? `<p class="cap">${all.length - 8} more.</p>` : '') : `<p class="tinsp ok">${icon('check', 's')}<span>Ready to write.</span></p>`;
+        el('write').disabled = all.some((p) => p.level === 'error');
+      };
+      el('probs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-field]');
+        if (!b) return;
+        const f = b.dataset.field;
+        let target = FIELD_EL[f] ? el(FIELD_EL[f]) : null;
+        if (f.startsWith('param-')) target = $(`[data-mf-param="${f.slice(6)}"] [data-mf-val]`, el('params')) || $(`[data-mf-param="${f.slice(6)}"] [data-mf-on]`, el('params'));
+        if (f.startsWith('message-')) target = $(`[data-i="${f.slice(8)}"] [data-text]`, el('msgs'));
+        if (f === 'template' || f === 'licence') $('.tmfmore', panel).open = true;
+        if (target) { target.scrollIntoView({ block: 'center', behavior: B.moving() ? 'smooth' : 'auto' }); target.focus(); }
+      });
+      const drawCmds = () => {
+        el('cmds').innerHTML = M.commands(st.m).map((c) => `<div class="tmfcmd"><span class="cap">${esc(c.label)}</span><code>${esc(c.text)}</code><button type="button" class="btn icon text" data-cmd="${esc(c.text)}" aria-label="Copy: ${esc(c.text)}" title="Copy">${icon('copy', 's')}</button></div>`).join('');
+      };
+      el('cmds').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-cmd]');
+        if (b) copyText(b.dataset.cmd, 'The command is copied. Run it where Ollama is installed.');
+      });
+      el('write').addEventListener('click', () => {
+        const r = M.write(st.m);
+        if (!r.ok) { drawProblems(); toast(r.problems[0].text, { kind: 'warn' }); return; }
+        st.last = r;
+        el('out').textContent = r.text;
+        el('done').hidden = false;
+        if (B.moving()) { const w = el('write'); w.classList.remove('launch'); void w.offsetWidth; w.classList.add('launch'); }
+        el('done').scrollIntoView({ block: 'nearest', behavior: B.moving() ? 'smooth' : 'auto' });
+        toast(`Modelfile written: ${r.text.split('\n').length - 1} lines.`);
+      });
+      el('copy').addEventListener('click', () => st.last && copyText(st.last.text, 'The Modelfile is copied.'));
+      el('dl').addEventListener('click', () => st.last && saveBlob(new Blob([st.last.text], { type: 'text/plain' }), 'Modelfile'));
+
+      // ---------- projects and Modelfiles
+      el('example').addEventListener('click', () => { keep('Start from an example'); st.m = M.example(); drawAll(); el('note').textContent = 'The example: a helper for slicing questions, built on llama3.2.'; });
+      el('new').addEventListener('click', () => { keep('Start a new model'); st.m = M.defaults({ name: '' }); drawAll(); el('note').textContent = 'A new, empty model.'; });
+      el('save').addEventListener('click', () => { saveBlob(new Blob([M.save(st.m)], { type: 'application/json' }), `${(st.m.name.trim() || 'model').replace(/[^A-Za-z0-9._-]+/g, '-')}.modelfile.json`); toast('The project is saved. Open it here again to carry on.'); });
+      const readFile = async (f) => {
+        if (f.size > 4 * 1048576) { toast('That file is over 4 MB, too big for a Modelfile.', { kind: 'warn' }); return; }
+        const text = await f.text();
+        if (/^\s*\{/.test(text)) {
+          try { const m = M.open(text); keep('Open a project'); st.m = m; drawAll(); el('note').textContent = `Opened ${f.name}.`; } catch (err) { toast(err.message, { kind: 'warn' }); }
+          return;
+        }
+        const r = M.read(text);
+        keep('Open a Modelfile');
+        r.model.name = st.m.name || f.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-') || 'my-model';
+        st.m = r.model;
+        drawAll();
+        el('note').textContent = r.problems.length ? `Read ${f.name}. ${r.problems.length === 1 ? 'One line' : `${r.problems.length} lines`} could not be used: ${r.problems[0].text}` : `Read ${f.name}: every line was used.`;
+      };
+      el('open').addEventListener('click', () => el('openfile').click());
+      el('openfile').addEventListener('change', async () => {
+        const f = el('openfile').files[0];
+        el('openfile').value = '';
+        if (f) await readFile(f);
+      });
+      panel.addEventListener('dragover', (e) => { if (!panel.hidden && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); panel.classList.add('dropping'); } });
+      panel.addEventListener('dragleave', (e) => { if (!panel.contains(e.relatedTarget)) panel.classList.remove('dropping'); });
+      panel.addEventListener('drop', async (e) => {
+        const f = e.dataTransfer?.files?.[0];
+        if (!f) return;
+        e.preventDefault(); e.stopPropagation();
+        panel.classList.remove('dropping');
+        await readFile(f);
+      });
+
+      const drawAll = () => {
+        for (const k of TEXTS) if (document.activeElement !== el(k)) el(k).value = st.m[k];
+        drawParams(); drawMsgs(); drawCmds(); drawProblems(); hideOut();
+      };
+      drawAll();
+    }
 
     // ================================================================ Installer studio
     // An installer project written out as an Inno Setup, NSIS or WiX script. Files are listed by

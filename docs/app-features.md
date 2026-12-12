@@ -106,7 +106,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
-| Local model manager (`ollama-suite`) | Not yet |  |
+| Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |
 | API runner (`api-running-machine`) | Not yet | The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it. |
 | Open in your editor (`external-editor`) | Not yet | The app does not look for installed editors yet. The website's Docs pages have an Open in your editor menu with vscode.dev, github.dev, GitHub's editor, VS Code and the clone command. |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |

@@ -1481,10 +1481,12 @@ ${history.map(relCard).join('\n')}
   const wa = (k) => `data-wa="${k}"`;
   const rq = (k) => `data-rq="${k}"`;
   const ins = (k) => `data-ins="${k}"`;
+  const mf = (k) => `data-mf="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
   const INS = createRequire(import.meta.url)('./src/installer-core.js');
+  const MF = createRequire(import.meta.url)('./src/modelfile-core.js');
   // "Start from this app": the app's own name and version, and the portable exe of the newest checked
   // release as the one file to install (its name and size only; nothing is downloaded).
   const insPortable = release.state === 'checked' ? (release.others || []).find((o) => /-x64\.exe$/i.test(o.name)) : null;
@@ -1497,10 +1499,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -1920,6 +1922,64 @@ ${history.map(relCard).join('\n')}
   <div class="tinsburst" ${ins('burst')} aria-hidden="true" hidden><div class="tinsrocket">${icon('rocket', 'l')}</div><div class="tinsbars"><i></i><i></i><i></i><i></i></div></div>
   <script type="application/json" id="ins-app">${JSON.stringify(insApp).replace(/</g, '\\u003c')}</script>
 </div>
+<div class="tgrid tmf" data-tool="models" hidden>
+  <section class="card tcard tmfhead" aria-labelledby="mf-title">
+    <div class="trqtitle"><h2 id="mf-title">Model file studio</h2><p class="cap">Plan a model for Ollama on your own PC: the model it starts from, its settings, what it is told and an example conversation. The studio writes the Modelfile and the commands to make it. This website never talks to Ollama, so you run the commands yourself.</p></div>
+    <div class="trow">
+      ${tbtn(mf('example'), 'wand', 'Start from an example', 'btn fill shine')}
+      ${tbtn(mf('open'), 'upload', 'Open a Modelfile', 'btn tone')}<input type="file" ${mf('openfile')} hidden aria-label="Open a Modelfile or a project saved by this tab">
+      ${tbtn(mf('save'), 'download', 'Save the project')}
+      ${tbtn(mf('new'), 'plus', 'New model')}
+      ${tbtn(mf('undo') + ' disabled', 'undo', 'Undo')}
+    </div>
+    <div class="tinsgrid">
+      <label class="twafield"><span>Model name</span><input type="text" maxlength="200" ${mf('name')} spellcheck="false" autocapitalize="off" data-info="The name you give the new model in ollama create, such as slicing-helper. Small letters, numbers, dots, dashes and underscores, with an optional owner/ in front and :tag after."></label>
+      <label class="twafield"><span>Start from</span><input type="text" maxlength="2000" ${mf('from')} spellcheck="false" autocapitalize="off" list="mf-bases" placeholder="llama3.2" data-info="The model this one is built on: a name from the Ollama library, such as llama3.2 or mistral, or the path of a GGUF file or a model folder on your PC."></label>
+      <label class="twafield"><span>Adapter (optional)</span><input type="text" maxlength="2000" ${mf('adapter')} spellcheck="false" autocapitalize="off" placeholder="./adapter.safetensors" data-info="A LoRA adapter to lay over the base model, as a path on your PC. It must be made for the same base model."></label>
+      <datalist id="mf-bases">${['llama3.2', 'llama3.1', 'gemma3', 'qwen3', 'mistral', 'phi4', 'deepseek-r1'].map((b) => `<option value="${b}"></option>`).join('')}</datalist>
+    </div>
+    <p class="cap trqdrop" ${mf('note')} role="status">Drop a Modelfile anywhere on this panel to read it.</p>
+  </section>
+  <section class="card tcard tmfleft" aria-labelledby="mf-set">
+    <div class="thead"><h2 id="mf-set">Settings</h2><span class="chip mute" ${mf('oncount')}>0 on</span></div>
+    <p class="cap">Turn on only what you want to change. Everything left off keeps the base model's own setting.</p>
+    <div ${mf('find')}>${searchBox('Search the settings', 'Search the settings')}</div>
+    <div class="tmfparams" ${mf('params')} data-no-info>${(() => { let last = ''; return MF.PARAMS.map((p) => { const head = p.group !== last ? `<h3>${esc(p.group)}</h3>` : ''; last = p.group; return `${head}<div class="tmfp" data-mf-param="${p.key}" data-x="${esc(`${p.label} ${p.key} ${p.group} ${p.help}`)}">
+      <div class="orow"><span id="mf-p-${p.key}"><b>${esc(p.label)}</b> <code>${p.key}</code></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="mf-p-${p.key}" data-mf-on><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="cap">${esc(p.help)}${p.many ? '' : ` From ${p.min.toLocaleString('en-GB')} to ${p.max.toLocaleString('en-GB')}.`}</p>
+      ${p.many ? `<label class="twafield" hidden><span>One per line</span><textarea rows="2" spellcheck="false" data-mf-val></textarea></label>` : `<div class="tmfval" hidden>${p.type === 'float' && p.max <= 5 ? `<input type="range" min="${p.min}" max="${p.max}" step="${p.max <= 1 ? 0.01 : 0.05}" aria-label="${esc(p.label)}" data-mf-range>` : ''}<input type="text" inputmode="decimal" spellcheck="false" aria-label="${esc(p.label)} value" data-mf-val></div>`}
+    </div>`; }).join(''); })()}</div>
+    <p class="empty" ${mf('pnone')} hidden>No setting matches.</p>
+  </section>
+  <section class="card tcard tmfmid" aria-labelledby="mf-say">
+    <div class="thead"><h2 id="mf-say">What it is told</h2></div>
+    <label class="twafield"><span>System message</span><textarea rows="4" maxlength="100000" ${mf('system')} data-info="Standing instructions the model reads before every conversation, such as who it is for and how it should answer."></textarea></label>
+    <div class="thead"><h3>Example conversation</h3><span class="chip mute" ${mf('msgcount')}>0 messages</span></div>
+    <p class="cap">Turns the model sees as if they had already happened, to show it how to answer.</p>
+    <div class="tmfmsgs" ${mf('msgs')} role="list" aria-label="Example conversation" data-no-info></div>
+    <div class="trow">
+      ${tbtn(mf('adduser'), 'user', 'Add a question', 'btn tone')}
+      ${tbtn(mf('addbot'), 'spark', 'Add an answer')}
+    </div>
+    <details class="tmfmore">
+      <summary>${icon('code', 's')}<span>Template and licence</span>${icon('chev', 's')}</summary>
+      <label class="twafield"><span>Template (leave empty to keep the base model's)</span><textarea rows="5" maxlength="100000" spellcheck="false" ${mf('template')} placeholder="{{ .System }} {{ .Prompt }}" data-info="How the system message, the question and the answer are laid out for this model, in Go template words such as {{ .System }} and {{ .Prompt }}. Most models bring their own, so leave it empty unless you know the layout."></textarea></label>
+      <label class="twafield"><span>Licence (optional)</span><textarea rows="3" maxlength="200000" ${mf('licence')} data-info="The licence the model is shared under. Keep the base model's licence when you share a model built on it."></textarea></label>
+    </details>
+  </section>
+  <section class="card tcard tmfright" aria-labelledby="mf-out">
+    <div class="thead"><h2 id="mf-out">Modelfile</h2></div>
+    <div class="tinsprob" ${mf('probs')} role="status"></div>
+    ${tbtn(mf('write'), 'rocket', 'Write the Modelfile', 'btn fill shine big')}
+    <div class="tinsdone" ${mf('done')} hidden>
+      <div class="thead"><h3>Modelfile</h3><span class="grow"></span>${tbtn(mf('copy'), 'copy', 'Copy')}${tbtn(mf('dl'), 'download', 'Save', 'btn tone')}</div>
+      <pre class="apicurl tinsout" ${mf('out')} tabindex="0" aria-label="The Modelfile"></pre>
+    </div>
+    <div class="thead"><h3>Then run these</h3></div>
+    <p class="cap">In a terminal, in the folder where you saved the Modelfile, on a PC with Ollama installed.</p>
+    <div class="tmfcmds" ${mf('cmds')} data-no-info></div>
+  </section>
+</div>
 </div>`,
   });
 
@@ -2317,6 +2377,7 @@ ${history.map(relCard).join('\n')}
   const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
   const requestsJs = await readFile(join(here, 'src', 'requests-core.js'), 'utf8');
   const installerJs = await readFile(join(here, 'src', 'installer-core.js'), 'utf8');
+  const modelfileJs = await readFile(join(here, 'src', 'modelfile-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2350,7 +2411,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2375,6 +2436,7 @@ ${history.map(relCard).join('\n')}
     ['webapp-core.js', webappJs, 'js'],
     ['requests-core.js', requestsJs, 'js'],
     ['installer-core.js', installerJs, 'js'],
+    ['modelfile-core.js', modelfileJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],
