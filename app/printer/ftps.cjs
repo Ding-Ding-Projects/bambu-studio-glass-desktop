@@ -14,10 +14,19 @@ class FtpsUploader {
     while ((idx = this.partial.indexOf('\n')) >= 0) {
       const line = this.partial.slice(0, idx).replace(/\r$/, '');
       this.partial = this.partial.slice(idx + 1);
-      if (/^\d{3} /.test(line)) { const w = this.waiters.shift(); if (w) w.resolve({ code: Number(line.slice(0, 3)), text: line }); }
+      if (!/^\d{3} /.test(line)) continue;
+      const response = { code: Number(line.slice(0, 3)), text: line };
+      const waiter = this.waiters.shift();
+      if (waiter) waiter.resolve(response);
+      // The final reply can precede the data socket's close event. Keep exactly one reply.
+      else if (this.uploading && !this.lines.length) this.lines.push(response);
     }
   }
-  _reply() { return new Promise((resolve, reject) => this.waiters.push({ resolve, reject })); }
+  _reply() {
+    if (this.lines.length) return Promise.resolve(this.lines.shift());
+    if (this.closed) return Promise.reject(this.closed);
+    return new Promise((resolve, reject) => this.waiters.push({ resolve, reject }));
+  }
   async _cmd(c, ok) {
     this.ctrl.write(c + '\r\n');
     const r = await this._reply();
@@ -31,8 +40,18 @@ class FtpsUploader {
     this.ctrl.on('session', (s) => { this.session = s; });
     this.ctrl.on('data', (d) => this._onData(d));
     this.ctrl.on('timeout', () => this.ctrl.destroy(new Error('Printer storage did not answer in time')));
-    this.ctrl.on('error', (e) => { for (const w of this.waiters.splice(0)) w.reject(e); });
-    await new Promise((res, rej) => { this.ctrl.once('secureConnect', res); this.ctrl.once('error', rej); });
+    const abort = (err) => {
+      this.closed = this.closed || err;
+      this.data?.destroy(this.closed);
+      for (const w of this.waiters.splice(0)) w.reject(this.closed);
+    };
+    this.ctrl.on('error', abort);
+    this.ctrl.on('close', () => abort(new Error('Printer storage closed the connection')));
+    await new Promise((res, rej) => {
+      this.ctrl.once('secureConnect', res);
+      this.ctrl.once('error', rej);
+      this.ctrl.once('close', () => rej(this.closed));
+    });
     if (o.verifyPeer) o.verifyPeer(this.ctrl.getPeerCertificate());
     const hello = await this._reply();
     if (hello.code !== 220) throw new Error(`Unexpected greeting: ${hello.text}`);
@@ -51,27 +70,50 @@ class FtpsUploader {
     if (!m) throw new Error(`Could not read the data port: ${pasv.text}`);
     const port = Number(m[5]) * 256 + Number(m[6]);
     const data = tls.connect({ host: this.opts.host, port, servername: this.opts.servername, session: this.session, rejectUnauthorized: false, checkServerIdentity: () => undefined });
-    const opened = new Promise((res, rej) => { data.once('secureConnect', res); data.once('error', rej); });
-    this.ctrl.write(`STOR ${remoteName}\r\n`);
-    const start = await this._reply();
-    if (start.code !== 150 && start.code !== 125) { data.destroy(); throw new Error(`Printer storage refused the file: ${start.text}`); }
-    await opened;
-    const total = fs.statSync(localPath).size;
-    let sent = 0;
-    await new Promise((res, rej) => {
-      const rs = fs.createReadStream(localPath);
-      rs.on('data', (c) => { sent += c.length; if (onProgress) onProgress(sent, total); });
-      rs.on('error', rej);
-      data.on('error', rej);
-      data.on('close', res);
-      rs.pipe(data);
+    this.data = data;
+    data.setTimeout(15000, () => data.destroy(new Error('Printer data connection timed out')));
+    const opened = new Promise((res, rej) => {
+      data.once('secureConnect', res);
+      data.once('error', rej);
+      data.once('close', () => rej(new Error('Printer data connection closed')));
     });
-    const done = await this._reply();
-    if (done.code !== 226) throw new Error(`Upload did not finish: ${done.text}`);
-    return { bytes: sent };
+    this.uploading = true;
+    try {
+      // Both the transfer socket and the control channel must be ready before writing.
+      const accepted = this._cmd(`STOR ${remoteName}`).then((start) => {
+        if (start.code !== 150 && start.code !== 125) throw new Error(`Printer storage refused the file: ${start.text}`);
+      });
+      await Promise.all([opened, accepted]);
+      // Large uploads may take longer than the control timeout. Watch data activity instead.
+      this.ctrl.setTimeout(0);
+      const total = fs.statSync(localPath).size;
+      let sent = 0;
+      if (data.destroyed) throw new Error('Printer data connection closed');
+      await new Promise((res, rej) => {
+        const rs = fs.createReadStream(localPath);
+        rs.on('data', (c) => { sent += c.length; if (onProgress) onProgress(sent, total); });
+        rs.on('error', rej);
+        data.on('error', rej);
+        data.on('close', () => {
+          rs.destroy();
+          if (!data.writableFinished || sent !== total) rej(new Error('Printer data connection closed before upload finished'));
+          else res();
+        });
+        rs.pipe(data);
+      });
+      this.ctrl.setTimeout(15000);
+      const done = await this._reply();
+      if (done.code !== 226) throw new Error(`Upload did not finish: ${done.text}`);
+      return { bytes: sent };
+    } finally {
+      this.ctrl.setTimeout(15000);
+      this.uploading = false;
+      this.data = null;
+      data.destroy();
+    }
   }
 
-  async close() { try { await this._cmd('QUIT'); } catch { /* closing anyway */ } this.ctrl.end(); }
+  async close() { if (this.closed || !this.ctrl) return; try { await this._cmd('QUIT'); } catch { /* closing anyway */ } this.ctrl.end(); }
 }
 
 module.exports = { FtpsUploader };
