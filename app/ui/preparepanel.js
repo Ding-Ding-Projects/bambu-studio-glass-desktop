@@ -168,7 +168,7 @@
     list.forEach((s, i) => {
       const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: s.preset || s.name,
         onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
-      el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotno', text: String(s.slot) }), el('span', { class: 'g-prep-slotname', text: s.short }));
+      el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`));
       box.append(b);
     });
     if (isFull() && list.length < 4) {
@@ -179,7 +179,7 @@
           await loadInkSets();
           $('opt-ink').value = state.slots[state.picked];
           save();
-        } }, Kit.icon('plus', 18)));
+        } }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
     }
     renderSelected();
   }
@@ -196,9 +196,16 @@
     const list = isFull() ? P.layerChoices(state.processes) : [0.08, 0.12, 0.16, 0.2, 0.28];
     box.textContent = '';
     for (const v of list) box.append(el('button', { type: 'button', dataset: { v: String(v) }, 'aria-pressed': String(Math.abs(v - now) < 1e-6), text: v.toFixed(2) }));
+    layerText();
+  }
+  // The layer height also shows as a value at the right of its row, as on the board.
+  function layerText() {
+    const on = $('opt-layer').querySelector('[aria-pressed=true]');
+    $('layer-text').textContent = on ? `${Number(on.dataset.v).toFixed(2)} mm` : '';
   }
   function pressLayer(v) {
     for (const b of $('opt-layer').querySelectorAll('button')) b.setAttribute('aria-pressed', String(Math.abs(Number(b.dataset.v) - Number(v)) < 1e-6));
+    layerText();
   }
   function prov(key, def, value, preset, source) {
     const node = $(`prov-${key}`);
@@ -235,6 +242,7 @@
   $('opt-layer').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b && isFull()) { pressLayer(b.dataset.v); change('layer_height', b.dataset.v); }
+    else if (b) requestAnimationFrame(layerText);
   });
   $('opt-first').addEventListener('change', (e) => { if (isFull()) change('initial_layer_print_height', e.target.value); });
   $('opt-infill').addEventListener('input', (e) => { $('infill-text').textContent = `${e.target.value}%`; });

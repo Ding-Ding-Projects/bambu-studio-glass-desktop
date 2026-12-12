@@ -112,10 +112,10 @@
         <aside class="g-glass g-panel g-prep-settings" id="prep-settings" data-g="panel-r" aria-label="Print settings">
           <div class="g-card" id="card-printer" data-g="card" data-lockable="Printer card">
             <div class="g-card-head"><h2>Printer</h2><span class="g-chip g-prep-engine" id="engine-chip"><span class="g-dot"></span><span>Checking the engine</span></span></div>
-            <label class="g-row only-full">Printer preset
+            <label class="g-row only-full"><span class="g-sr">Printer preset</span>
               <select id="opt-printer" aria-label="Printer preset"><option value="">Loading printers</option></select>
             </label>
-            <label class="g-row">Plate type
+            <label class="g-row"><span class="g-sr">Plate type</span>
               <select id="opt-plate" aria-label="Plate type"></select>
             </label>
             <label class="g-row only-walls">Bed size
@@ -135,44 +135,40 @@
           <div class="g-card" id="card-ink" data-g="card" data-lockable="Ink card">
             <div class="g-card-head"><h2>Ink</h2><span class="g-spacer"></span><button class="g-btn is-text g-prep-sync" id="btn-sync-ink" type="button"><span data-icon="refresh" data-size="18"></span>Sync from Ink Dispenser</button></div>
             <div class="g-prep-slots" id="ink-slots" role="group" aria-label="Ink slots"></div>
-            <label class="g-row only-full">Ink in the picked slot
+            <label class="g-row only-full"><span class="g-sr">Ink in the picked slot</span>
               <select id="opt-ink" aria-label="Ink preset for the picked slot"><option value="">Loading Ink</option></select>
             </label>
             <p class="g-cap" id="ink-note">The walls-only engine prints with one Ink.</p>
           </div>
           <div class="g-card" id="card-process" data-g="card" data-lockable="Process card">
             <div class="g-card-head"><h2>Process</h2></div>
-            <label class="g-row only-full">Process preset
+            <label class="g-row only-full"><span class="g-sr">Process preset</span>
               <select id="opt-process" aria-label="Process preset"><option value="">Loading processes</option></select>
             </label>
-            <div class="g-lbl">Layer height</div>
-            <div class="g-seg" id="opt-layer" role="group" aria-label="Layer height">
+            <div class="g-row g-prep-set"><span class="g-prep-setname"><span>Layer height</span><span class="g-prov" id="prov-layer_height"></span></span><b class="g-num g-prep-setval" id="layer-text">0.20 mm</b></div>
+            <div class="g-seg g-prep-layers" id="opt-layer" role="group" aria-label="Layer height">
               <button type="button" data-v="0.08">0.08</button><button type="button" data-v="0.12">0.12</button><button type="button" data-v="0.16">0.16</button><button type="button" data-v="0.2" aria-pressed="true">0.20</button><button type="button" data-v="0.28">0.28</button>
             </div>
-            <p class="g-prov" id="prov-layer_height"></p>
-            <label class="g-row">First layer (mm)<input class="g-field" id="opt-first" type="number" min="0.04" max="1" step="0.01" value="0.2"></label>
-            <p class="g-prov" id="prov-initial_layer_print_height"></p>
             <div class="only-full">
-              <div class="g-row"><span>Sparse infill density</span><b class="g-num" id="infill-text">15%</b></div>
+              <div class="g-row g-prep-set"><span class="g-prep-setname"><span>Sparse infill density</span><span class="g-prov" id="prov-sparse_infill_density"></span></span><b class="g-num g-prep-setval" id="infill-text">15%</b></div>
               <input class="g-range" id="opt-infill" type="range" min="0" max="100" step="1" value="15" aria-label="Sparse infill density">
-              <p class="g-prov" id="prov-sparse_infill_density"></p>
-              <div class="g-row"><span>Wall loops</span>
+              <div class="g-row g-prep-set"><span class="g-prep-setname"><span>Wall loops</span><span class="g-prov" id="prov-wall_loops"></span></span>
                 <span class="g-prep-step" role="group" aria-label="Wall loops">
                   <button class="g-ibtn" id="walls-less" type="button" aria-label="One wall loop fewer"><span data-icon="minus" data-size="18"></span></button>
                   <b class="g-num" id="opt-walls" aria-live="polite">2</b>
                   <button class="g-ibtn" id="walls-more" type="button" aria-label="One wall loop more"><span data-icon="plus" data-size="18"></span></button>
                 </span>
               </div>
-              <p class="g-prov" id="prov-wall_loops"></p>
-              <label class="g-row"><span>Supports</span><span class="g-switch"><input type="checkbox" id="opt-support" role="switch"><span></span></span></label>
-              <p class="g-prov" id="prov-enable_support"></p>
+              <label class="g-row g-prep-set"><span class="g-prep-setname"><span>Supports</span><span class="g-prov" id="prov-enable_support"></span></span><span class="g-switch"><input type="checkbox" id="opt-support" role="switch" aria-label="Supports"><span></span></span></label>
             </div>
+            <label class="g-row">First layer (mm)<input class="g-field" id="opt-first" type="number" min="0.04" max="1" step="0.01" value="0.2"></label>
+            <p class="g-prov" id="prov-initial_layer_print_height"></p>
             <label class="g-row only-walls">Print speed (mm/s)<input class="g-field" id="opt-speed" type="number" min="5" max="1000" step="5" value="60"></label>
             <label class="g-row">Nozzle temperature (°C)<input class="g-field" id="opt-ntemp" type="number" min="0" max="350" step="5" value="220"></label>
             <p class="g-prov" id="prov-nozzle_temperature"></p>
             <label class="g-row">Bed temperature (°C)<input class="g-field" id="opt-btemp" type="number" min="0" max="130" step="5" value="55"></label>
             <p class="g-prov" id="prov-bed_temperature"></p>
-            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button"><span data-icon="tune" data-size="18"></span><span id="all-settings-label">All process settings</span></button>
+            <button class="g-btn is-tonal g-prep-all only-full" id="btn-all-settings" type="button"><span id="all-settings-label">All process settings</span><span data-icon="arrow" data-size="18"></span></button>
             <p class="g-cap only-walls" id="walls-note">This engine prints walls only. Infill, supports and more walls come with the full slicing engine.</p>
           </div>
           <div class="g-card g-mel-card" id="card-melodies" data-g="card" data-lockable="Melodies card">
