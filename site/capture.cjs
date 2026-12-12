@@ -38,9 +38,14 @@ const PARTS = {
   'bsg-folds': { parts: { 'changes.html|#main>div:nth-of-type(1)>div:nth-of-type(1)': { name: 'Filters' } } },
   'bsg-logo': { kind: 'ring' },
 };
-const jump = (sel) => `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'start' }); scrollBy(0, -90)`;
+const jump = (sel) => `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -90, behavior: 'instant' })`;
 const type = (sel, text) => `(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 
+// A file put in a file field, the way choosing one in the dialog does. body is text, or a script that makes a Blob.
+const give = (sel, name, body, isScript = false) => `(async () => { const b = ${isScript ? body : `new Blob([${JSON.stringify(body)}])`}; const dt = new DataTransfer(); dt.items.add(new File([await b], ${JSON.stringify(name)})); const i = document.querySelector(${JSON.stringify(sel)}); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((ok) => setTimeout(ok, 400)); })()`;
+const INKS = 'name,kind,price,note\nPLA Basic,Ink,19.99,"Easy to print, the usual pick"\nPETG HF,Ink,21.50,Strong and a little bendy\nTPU 95A,Ink,32,"Soft, prints slowly"\nPLA Silk,Ink,24.99,"Shiny, ""silk"" finish"\nSupport for PLA,Ink,34.99,Breaks away cleanly\n';
+const PIC = `new Promise((ok) => { const c = document.createElement('canvas'); c.width = 640; c.height = 400; const g = c.getContext('2d'); const f = g.createLinearGradient(0, 0, 640, 400); f.addColorStop(0, '#6c5ce7'); f.addColorStop(1, '#0aa6a6'); g.fillStyle = f; g.fillRect(0, 0, 640, 400); g.fillStyle = 'rgba(255,255,255,.92)'; g.font = '700 46px sans-serif'; g.fillText('Plate 1, ready', 40, 210); c.toBlob(ok, 'image/png'); })`;
+const ZIP3MF = `Promise.resolve(new Blob([window.BSG_EXPORT.zip([{ name: 'Metadata/model_settings.config', data: '<config/>' }, { name: '3D/3dmodel.model', data: '<model unit="millimeter">' + '<vertex x="0" y="0" z="0"/>'.repeat(400) + '</model>' }, { name: 'Metadata/plate_1.png', data: new Uint8Array(2048) }, { name: 'Metadata/project_settings.config', data: '{"layer_height":"0.2"}' }])]))`;
 // name, page, size, theme, then the steps a person would take before the capture
 // A few days of notices and changes, so the Activity page shows what it does with real entries.
 const H = 3600e3; const T0 = Date.now();
@@ -76,6 +81,12 @@ const SHOTS = [
   ['tools-base64-dark', 'tools.html', DESK, 'dark', [type('#b64-in', 'Bambu Studio Glass turns text into Base64 and back, in this browser.')]],
   ['tools-base64-error-light', 'tools.html', DESK, 'light', [click('[data-b64=dir] [data-value=decode]'), type('#b64-in', 'QmFtYnUgU3R1ZGlv\nIEdsYXNz*IQ==')]],
   ['tools-base64-picture-dark', 'tools.html', DESK, 'dark', [click('[data-b64=dir] [data-value=decode]'), picture]],
+  ['tools-converter-light', 'tools.html#converter', DESK, 'light'],
+  ['tools-converter-csv-dark', 'tools.html#converter', DESK, 'dark', [give('[data-cv=file]', 'ink-prices.csv', INKS), click('[data-cv=go]')]],
+  ['tools-converter-fix-dark', 'tools.html#converter', DESK, 'dark', [give('[data-cv=file]', 'broken.csv', 'name,note\nPLA,"never closed\nPETG,fine\n'), click('[data-cv=go]')]],
+  ['tools-converter-picture-light', 'tools.html#converter', DESK, 'light', [give('[data-cv=file]', 'plate.png', PIC, true), click('.cvto [role=option][data-value=webp]'), range('[data-quality]', 72), click('[data-cv=go]')]],
+  ['tools-converter-zip-dark', 'tools.html#converter', DESK, 'dark', [give('[data-cv=file]', 'benchy.3mf', ZIP3MF, true), click('[data-cv=go]')]],
+  ['tools-base64-history-light', 'tools.html', DESK, 'light', [type('#b64-in', 'Ink Dispenser, slot 2: PETG HF'), click('[data-b64=swap]'), click('[data-b64=clear]'), jump('.thist')]],
   ['tools-codes-dark', 'tools.html#authenticator', DESK, 'dark', [click('[data-otp=test]'), type('[data-otp=secret]', 'otpauth://totp/Example:demo@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA256&digits=8&period=60'), click('[data-otp=add]'), click('.otp [data-act=next]'), click('[data-otp=check]')]],
   ['move-map-dark', 'move-map.html', DESK, 'dark', [click('.stop:nth-child(3)')]],
   ['docs-article-dark', 'docs/building.html', DESK, 'dark'],
@@ -101,6 +112,7 @@ const SHOTS = [
   ['phone-feature-article-light', 'features/command-palette.html', PHONE, 'light'],
   ['phone-tools-dark', 'tools.html', PHONE, 'dark', [type('#b64-in', 'Hello from a phone')]],
   ['phone-codes-light', 'tools.html#authenticator', PHONE, 'light', [click('[data-otp=test]')]],
+  ['phone-converter-dark', 'tools.html#converter', PHONE, 'dark', [give('[data-cv=file]', 'ink-prices.csv', INKS), click('[data-cv=go]')]],
   ['phone-more-dark', 'index.html', PHONE, 'dark', [click('[data-open-more]')]],
   ['phone-changes-dark', 'changes.html', PHONE, 'dark'],
   ['phone-two-key-light', 'settings.html', PHONE, 'light', [click('[data-reset]'), click('[data-tk-key="1"]'), click('[data-tk-key="2"]'), "(() => { const r = document.querySelector('.tk-range'); r.value = 72; r.dispatchEvent(new Event('input', { bubbles: true })); })()", "document.querySelector('#twokey').scrollIntoView({ block: 'center' })"]],
@@ -111,6 +123,7 @@ const SHOTS = [
   ['narrow-changes-light', 'changes.html', NARROW, 'light'],
   ['narrow-two-key-dark', 'settings.html', NARROW, 'dark', [click('[data-reset]'), click('[data-tk-key="1"]'), "document.querySelector('#twokey').scrollIntoView({ block: 'center' })"]],
   ['narrow-tools-light', 'tools.html', NARROW, 'light', [type('#b64-in', 'Small screens work too')]],
+  ['narrow-converter-light', 'tools.html#converter', NARROW, 'light'],
   // language, voice and comfort settings; the sixth part is what this browser had stored before the visit
   ['settings-language-dark', 'settings.html#language', DESK, 'dark', [jump('#language')]],
   ['settings-both-languages-light', 'settings.html#language', DESK, 'light', [click('[data-pref=lang] [data-value=both]'), jump('#language')]],
@@ -129,7 +142,7 @@ const SHOTS = [
   ['activity-dark', 'activity.html', DESK, 'dark', [], ACT],
   ['activity-light', 'activity.html', DESK, 'light', [], ACT],
   ['activity-selected-dark', 'activity.html', DESK, 'dark', [click('[data-notes] .arow .cb'), "document.querySelectorAll('[data-notes] .arow .cb')[2].dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))"], ACT],
-  ['activity-history-diff-light', 'activity.html', DESK, 'light', [click('[data-hist] [data-h-act="diff"]'), "document.querySelector('[data-hist]').scrollIntoView({ block: 'start' }); scrollBy(0, -90)"], ACT],
+  ['activity-history-diff-light', 'activity.html', DESK, 'light', [click('[data-hist] [data-h-act="diff"]'), "document.querySelector('[data-hist]').scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -90, behavior: 'instant' })"], ACT],
   ['activity-export-dark', 'activity.html', DESK, 'dark', [click('[data-notes] [data-n-act="exportall"]')], ACT],
   ['activity-clear-two-key-light', 'activity.html', DESK, 'light', [click('[data-notes] .arow .cb'), click('[data-notes] [data-n-act="clear"]'), click('.tkdialog [data-tk-key="1"]'), click('.tkdialog [data-tk-key="2"]'), "(() => { const r = document.querySelector('.tkdialog .tk-range'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()"], ACT],
   ['phone-activity-dark', 'activity.html', PHONE, 'dark', [], ACT],
@@ -191,7 +204,7 @@ app.whenReady().then(async () => {
       width: innerWidth, height: innerHeight, theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion,
       fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).filter((v, i, a) => a.indexOf(v) === i),
       clipped: [...document.querySelectorAll('.chip, .tab, .tabbar a, h1, h2, .ttl')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 8),
-      offscreen: [...document.querySelectorAll('main *, dialog[open] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tablewrap, pre, .aurora'); }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 8),
+      offscreen: [...document.querySelectorAll('main *, dialog[open] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tablewrap, pre, .aurora, .pvbox .o'); }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 8),
     })`);
     const image = await win.webContents.capturePage();
     writeFileSync(join(out, name + '.png'), image.toPNG());

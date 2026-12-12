@@ -91,6 +91,9 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Settings, Parts you changed: the logo, restyled parts, locked parts, folded panels and every key](docs/screenshots/website/settings-parts-dark.png) | ![Settings in the light theme with the own accent colour picker open](docs/screenshots/website/settings-own-accent-light.png) |
 | ![The website with a pink accent of the visitor's own](docs/screenshots/website/settings-own-accent-on-dark.png) | ![The info button on a Settings row opened, with what it does and the steps](docs/screenshots/website/settings-info-dark.png) |
 | ![The Features page in the light theme with its filters folded](docs/screenshots/website/features-folded-light.png) | ![The colour translator in the light theme](docs/screenshots/website/tools-colour-light.png) |
+| ![The file converter on the Tools page: the drop card on the left and every conversion listed on the right, the ready ones with a green dot and the missing ones in grey with what they need](docs/screenshots/website/tools-converter-light.png) | ![A CSV of Inks converted to a JSON list of records, with the rows that fit this file marked](docs/screenshots/website/tools-converter-csv-dark.png) |
+| ![A broken CSV in the converter: the error names line 2, marks the character, and offers Read quotes as plain text, Try again and Choose another file](docs/screenshots/website/tools-converter-fix-dark.png) | ![A picture converted to WebP at quality 72 in the light theme, with its size before and after](docs/screenshots/website/tools-converter-picture-light.png) |
+| ![A 3MF project opened in the converter, listing the files inside with Save and Convert for each](docs/screenshots/website/tools-converter-zip-dark.png) | ![The Base64 history with two results, Undo clear ready, and Save as JSON or ZIP](docs/screenshots/website/tools-base64-history-light.png) |
 
 </details>
 
@@ -104,7 +107,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![A feature article on a phone in the light theme](docs/screenshots/website/phone-feature-article-light.png) | ![The Tools page on a phone with text typed for Base64](docs/screenshots/website/phone-tools-dark.png) | ![One-time codes on a phone in the light theme with the test account](docs/screenshots/website/phone-codes-light.png) |
 | ![The Changes page on a phone](docs/screenshots/website/phone-changes-dark.png) | ![The Reset slide on a phone in the light theme, both keys turned and the slide at 72 percent](docs/screenshots/website/phone-two-key-light.png) | |
 | ![The language settings on a phone with both languages on](docs/screenshots/website/phone-settings-language-dark.png) | ![Home on a phone in Cantonese, light theme](docs/screenshots/website/phone-home-cantonese-light.png) | ![The Activity page on a phone](docs/screenshots/website/phone-activity-dark.png) |
-| ![The menu of a part on a phone, opened as a sheet from the bottom](docs/screenshots/website/phone-controls-menu-dark.png) | | |
+| ![The menu of a part on a phone, opened as a sheet from the bottom](docs/screenshots/website/phone-controls-menu-dark.png)  | ![The file converter on a phone](docs/screenshots/website/phone-converter-dark.png) | |
 
 </details>
 
@@ -117,7 +120,7 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Features page at 320 pixels wide](docs/screenshots/website/narrow-features-dark.png) | ![The Tools page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-light.png) | ![The Changes page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-changes-light.png) |
 | ![The Reset keys at 320 pixels wide with one key turned](docs/screenshots/website/narrow-two-key-dark.png) | | |
 | ![Home at 320 pixels wide with both languages](docs/screenshots/website/narrow-home-both-languages-dark.png) | ![Schedules at 320 pixels wide in the light theme](docs/screenshots/website/narrow-settings-schedule-light.png) | ![The Activity page at 320 pixels wide in the light theme](docs/screenshots/website/narrow-activity-light.png) |
-| ![The colour translator at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-colour-light.png) | | |
+| ![The colour translator at 320 pixels wide in the light theme](docs/screenshots/website/narrow-tools-colour-light.png)  | ![The file converter at 320 pixels wide in the light theme](docs/screenshots/website/narrow-converter-light.png) | |
 
 </details>
 

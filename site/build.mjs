@@ -184,7 +184,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = ['blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+  const JS_ICONS = ['convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
     'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
     // and the export dialog's format cards name theirs in exports-core.js
@@ -300,7 +300,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|controls|controls-core|qr-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -769,11 +769,12 @@ ${history.map(relCard).join('\n')}
   const tbtn = (data, ic, label, cls = 'btn text', extra = '') => `<button type="button" class="${cls}" ${data}${extra}>${icon(ic, 's')}<span>${esc(label)}</span></button>`;
   const b64 = (k) => `data-b64="${k}"`;
   const otp = (k) => `data-otp="${k}"`;
+  const cv = (k) => `data-cv="${k}"`;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['tools.js'],
-    desc: 'Small tools that run in your browser: Base64 for text and files, one-time codes, and a colour picker that translates any colour. Nothing you type or drop here leaves this device.',
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'tools.js'],
+    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, and a colour picker that translates any colour. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['authenticator', 'One-time codes', 'key'], ['colour', 'Colours', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -800,12 +801,44 @@ ${history.map(relCard).join('\n')}
   <section class="card tcard tres" aria-labelledby="b64-res">
     <div class="thead"><h2 id="b64-res" ${b64('outtitle')}>Base64</h2><span class="chip mute" ${b64('status')} role="status">Waiting</span></div>
     <div class="job" ${b64('job')} hidden><div class="bar flow" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="cap" ${b64('jobtext')}></span>${tbtn(b64('pause'), 'pause', 'Pause')}${tbtn(b64('cancel'), 'cancel', 'Cancel', 'btn text danger')}</div>
-    <div class="terr" ${b64('error')} role="alert" hidden>${icon('error')}<span ${b64('errtext')}></span>${tbtn(b64('showerr'), 'target', 'Show me')}</div>
+    <div class="terr" ${b64('error')} role="alert" hidden>${icon('error')}<span ${b64('errtext')}></span>${tbtn(b64('showerr'), 'target', 'Show me')}${tbtn(b64('lenient') + ' hidden', 'tune', 'Skip what does not belong')}</div>
     <label class="vh" for="b64-out">Result</label>
     <textarea class="tin mono" id="b64-out" ${b64('out')} rows="7" readonly spellcheck="false"></textarea>
     <div class="tprev" ${b64('preview')} hidden></div>
     <p class="cap tmeta" ${b64('meta')}></p>
     <div class="trow">${tbtn(b64('copy') + ' disabled', 'copy', 'Copy', 'btn fill')}${tbtn(b64('save') + ' disabled', 'save', 'Save as a file', 'btn tone')}${tbtn(b64('dataurl') + ' disabled', 'link', 'Copy as a data: address', 'btn tone')}${tbtn(b64('swap') + ' disabled', 'swap', 'Swap sides')}</div>
+  </section>
+  <section class="card tcard thist" aria-labelledby="b64-hist">
+    <div class="thead"><h2 id="b64-hist">History</h2><span class="chip mute" ${b64('histcount')}>Nothing yet</span><span class="grow"></span>${tbtn(b64('undo') + ' disabled', 'undo', 'Undo')}${tbtn(b64('histjson') + ' disabled', 'download', 'Save as JSON')}${tbtn(b64('histzip') + ' disabled', 'folder', 'Save as ZIP')}${tbtn(b64('histclear') + ' disabled', 'trash', 'Clear the history', 'btn text danger')}</div>
+    <ul class="b64hist" ${b64('hist')} aria-label="Earlier results"></ul>
+    <p class="cap" ${b64('undoline')} aria-live="polite">Each finished result is listed here, newest first. The list stays in this tab and is forgotten when the tab closes. Undo puts back what Clear, Swap sides or a removal changed.</p>
+  </section>
+</div>
+<div class="tgrid tconv" data-tool="converter" hidden>
+  <section class="card tcard tdrop" data-cv-drop aria-label="Convert a file">
+    <div class="cvzone" ${cv('zone')}>
+      <span class="cvicon" aria-hidden="true">${icon('upload', 'l')}</span>
+      <strong>Drop a file to convert</strong>
+      <span class="cap">The type is worked out from the first bytes of the file, not from its name.</span>
+      ${tbtn(cv('pick'), 'upload', 'Choose a file', 'btn fill shine')}
+    </div>
+    <input type="file" ${cv('file')} hidden aria-label="Choose a file to convert">
+    <div class="cvfile" ${cv('box')} hidden>
+      <div class="filerow">${icon('file')}<div><strong ${cv('fname')}></strong><span class="cap" ${cv('ftype')}></span></div>${tbtn(cv('another'), 'swap', 'Another file')}</div>
+      <div class="cvto" ${cv('to')}></div>
+      <div class="cvextra" ${cv('extra')}></div>
+      <div class="trow">${tbtn(cv('go'), 'convert', 'Convert', 'btn fill shine')}</div>
+      <div class="job" ${cv('job')} hidden><div class="bar flow" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="cap" ${cv('jobtext')}></span>${tbtn(cv('cancel'), 'cancel', 'Cancel', 'btn text danger')}</div>
+      <div class="cvfix" ${cv('fix')} role="alert" hidden><div class="cvfixhead">${icon('error')}<strong ${cv('fixtitle')}>This did not work</strong></div><p ${cv('fixtext')}></p><div class="trow" ${cv('fixes')}></div></div>
+      <div class="cvout" ${cv('out')} hidden><div class="cvprev" ${cv('prev')}></div><p class="cap tmeta" ${cv('meta')}></p><div class="trow" ${cv('acts')}></div></div>
+    </div>
+    <div class="dropveil" aria-hidden="true">${icon('upload')}<span>Drop the file to convert it</span></div>
+  </section>
+  <section class="card tcard tlist" aria-labelledby="cv-list">
+    <div class="thead"><h2 id="cv-list">What can be converted here</h2><span class="grow"></span><div class="cvfind" ${cv('find')}>${searchBox('Search formats', 'Search formats')}</div></div>
+    <ul class="cvrows" ${cv('rows')} aria-label="Formats"></ul>
+    <p class="empty" ${cv('norow')} hidden>No format matches the search.</p>
+    <p class="cap">A greyed row stays listed with what it is missing. Nothing is sent to a server to be converted.</p>
   </section>
 </div>
 <div class="tgrid" data-tool="authenticator" hidden>
@@ -1043,6 +1076,8 @@ ${history.map(relCard).join('\n')}
     { t: 'Dim sum surprise', k: 'Setting', u: 'settings.html#surprises', i: 'spark', x: 'dim sum dish photo surprise', s: 1 },
     { t: 'Base64: encode and decode text and files', k: 'Tool', u: 'tools.html#base64', i: 'binary', x: 'base64 data url mime url-safe decode encode file' },
     { t: 'One-time codes (authenticator)', k: 'Tool', u: 'tools.html#authenticator', i: 'key', x: 'totp otp authenticator two-factor code otpauth' },
+    { t: 'File converter: pictures, tables, STL models, ZIP, GZIP, hex', k: 'Tool', u: 'tools.html#converter', i: 'convert', x: 'convert converter png jpeg webp svg csv tsv json markdown stl zip 3mf gzip hex binary utf-16 latin-1' },
+    { t: 'Base64 history: undo, save as JSON or ZIP', k: 'Tool', u: 'tools.html#base64', i: 'history', x: 'base64 history undo export json zip' },
     ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
     ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}`, ...(SCHOOL_OFF.has(f.id) ? { s: 1 } : {}) })),
@@ -1063,6 +1098,7 @@ ${history.map(relCard).join('\n')}
   const recordJs = await readFile(join(here, 'src', 'record.js'), 'utf8');
   const activityJs = await readFile(join(here, 'src', 'activity.js'), 'utf8');
   const exportsJs = await readFile(join(here, 'src', 'exports-core.js'), 'utf8');
+  const convertJs = await readFile(join(here, 'src', 'convert-core.js'), 'utf8');
   const controlsJs = await readFile(join(here, 'src', 'controls.js'), 'utf8');
   const controlsCoreJs = await readFile(join(here, 'src', 'controls-core.js'), 'utf8');
   const qrCoreJs = await readFile(join(here, 'src', 'qr-core.js'), 'utf8');
@@ -1099,6 +1135,7 @@ ${history.map(relCard).join('\n')}
     ['record.js', recordJs, 'js'],
     ['activity.js', activityJs, 'js'],
     ['exports-core.js', exportsJs, 'js'],
+    ['convert-core.js', convertJs, 'js'],
     ['controls-core.js', controlsCoreJs, 'js'],
     ['qr-core.js', qrCoreJs, 'js'],
     ['controls.js', controlsJs, 'js'],

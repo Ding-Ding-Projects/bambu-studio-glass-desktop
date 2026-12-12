@@ -953,27 +953,32 @@
       "id": "file-converter",
       "group": "tools",
       "title": "File converter",
-      "state": "todo",
+      "state": "here",
       "sum": "A converter that works on your device, tells the file type by looking inside the file, and names what each conversion needs.",
-      "site": "Not built on this website yet.",
+      "site": "The Converter tab on the Tools page tells a file's type from its first bytes, not its name, and lists every conversion with a green dot when it is ready in this browser or a grey one that names what is missing. It turns PNG, JPEG and WebP pictures into each other at a chosen size and quality, JSON, CSV and TSV tables into each other or a Markdown table, binary and text STL models into each other, text into hex, bits, UTF-16 or Latin-1 and back, and packs or unpacks GZIP. It opens ZIP and 3MF archives, lists the files inside and saves or converts each one. PDF, audio, video, 7z and fonts stay listed in grey because their libraries are not bundled.",
       "rel": [
         "ollama-suite",
         "bundled-dependencies",
         "bulk-actions"
-      ]
+      ],
+      "link": "tools.html#converter",
+      "set": "Drop a file on the left card or press Choose a file, pick a target under Convert to, then press Convert. A result can be saved, copied or converted further.",
+      "wrong": "A file that cannot be converted shows the reason, the line and the character where it went wrong, and the buttons that fix it there, such as reading quotes as plain text or treating the first row as values.",
+      "privacy": "Files are read and converted in this browser. Nothing is sent to a server.",
+      "checked": "Tests check type detection, that missing conversions stay listed in grey, table round trips and their errors, hex and bits, STL round trips, and ZIP reading with a damaged-file check. Captured with a CSV of Inks, a broken CSV, a picture and a 3MF project."
     },
     {
       "id": "base64-tools",
       "group": "tools",
       "title": "Base64 tools",
-      "state": "part",
+      "state": "here",
       "sum": "Encode and decode text and files as Base64, with the usual variants and the exact position of any error.",
-      "site": "The Tools page encodes and decodes text and files of any size in pieces, with progress, pause and cancel. It knows the standard, URL-safe and MIME forms, padding, lines of 76, strict or lenient reading, UTF-8, UTF-16 and Latin-1, and data: addresses. Each encoding is decoded again and compared by SHA-256. A history with undo and exports as JSON or ZIP are not built.",
+      "site": "The Tools page encodes and decodes text and files of any size in pieces, with progress, pause and cancel. It knows the standard, URL-safe and MIME forms, padding, lines of 76, strict or lenient reading, UTF-8, UTF-16 and Latin-1, and data: addresses. Each encoding is decoded again and compared by SHA-256. Every finished result goes into a History card, where it can be used again, saved or removed, and Undo puts back what Clear, Swap sides or a removal changed. The history saves as JSON or as a ZIP with each input and result as its own file.",
       "link": "tools.html#base64",
-      "set": "Type or drop on the left card, pick the form under Options, and copy or save the result.",
-      "wrong": "Strict reading stops at the first character that does not belong and names its position, line and column. Lenient reading skips it and says how many were skipped.",
-      "privacy": "Everything happens in this browser. Nothing you type or drop is sent anywhere.",
-      "checked": "Tests check the RFC 4648 values, every form in pieces of odd sizes, the error positions, and SHA-256 against a reference. Captured with text and with a decoded picture.",
+      "set": "Type or drop on the left card, pick the form under Options, and copy or save the result. Earlier results are in the History card below.",
+      "wrong": "Strict reading stops at the first character that does not belong and names its position, line and column, with a button that skips what does not belong. Lenient reading skips it and says how many were skipped.",
+      "privacy": "Everything happens in this browser. The history stays in the open tab and is forgotten when it closes.",
+      "checked": "Tests check the RFC 4648 values, every form in pieces of odd sizes, the error positions, and SHA-256 against a reference. Captured with text, a decoded picture and a history of two results with Undo ready.",
       "rel": [
         "file-converter",
         "exports",
@@ -1168,14 +1173,19 @@
       "id": "progress-recovery",
       "group": "tools",
       "title": "Progress where it started, recovery where it broke",
-      "state": "todo",
+      "state": "here",
       "sum": "A long job shows its real progress in the window that started it, and a failure offers the fix right there.",
-      "site": "Not built on this website yet. Nothing on the website runs long enough to need it.",
+      "site": "On the Tools page, a long Base64 or conversion job shows its real progress in the card that started it, with pause or cancel there. When it fails, the same card says what went wrong and where, and offers the fix as a button beside the error, with Try again and Choose another file.",
       "rel": [
         "download-handoff",
         "forge-publishing",
         "notifications"
-      ]
+      ],
+      "link": "tools.html#converter",
+      "set": "Nothing to set. Progress and fixes appear in the card you are working in.",
+      "wrong": "If a fix does not help, the card shows the new error in the same place, so the steps stay together.",
+      "privacy": "Jobs run in this browser and nothing about them is sent anywhere.",
+      "checked": "Captured with a broken CSV that shows its fix buttons in the converter card. Tests check that table errors carry their line, character and fix."
     },
     {
       "id": "drawesome-drawing",

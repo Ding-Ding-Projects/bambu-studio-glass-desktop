@@ -465,7 +465,8 @@
       onChange(on);
     });
 
-    wireBase64($('[data-tool=base64]', page));
+    const base64Api = wireBase64($('[data-tool=base64]', page));
+    wireConverter($('[data-tool=converter]', page), base64Api);
     wireCodes($('[data-tool=authenticator]', page));
 
     // ================================================================ Base64
@@ -513,6 +514,7 @@
         el('errtext').textContent = where + (err instanceof ToolError ? err.message : 'This could not be worked out: ' + err.message);
         st.errAt = typeof source === 'string' ? at : -1;
         el('showerr').hidden = st.errAt < 0;
+        el('lenient').hidden = !(err instanceof ToolError && st.dir === 'decode' && st.strict && at >= 0);
         errBox.hidden = false;
         setChip(status, 'bad', icon('error', 's'), 'Stopped at an error');
       };
@@ -657,6 +659,7 @@
         el('save').disabled = false;
         el('swap').disabled = false;
         $('span', el('save')).textContent = r.kind === 'base64' ? 'Save as a file' : `Save ${r.name}`;
+        remember(r);
       }
 
       const again = () => { clearTimeout(st.timer); st.timer = setTimeout(run, 140); };
@@ -688,7 +691,10 @@
       el('pick').addEventListener('click', () => el('file').click());
       el('file').addEventListener('change', () => { if (el('file').files[0]) setFile(el('file').files[0]); });
       el('unfile').addEventListener('click', () => { setFile(null); input.focus(); });
-      el('clear').addEventListener('click', () => { input.value = ''; setFile(null); input.focus(); });
+      el('clear').addEventListener('click', () => {
+        if (input.value || st.file) pushUndo({ what: 'Clear', text: input.value, file: st.file, dir: st.dir });
+        input.value = ''; setFile(null); input.focus();
+      });
       const drop = $('[data-drop]', panel);
       drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
       drop.addEventListener('dragleave', (e) => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
@@ -747,6 +753,7 @@
       el('swap').addEventListener('click', async () => {
         const r = st.result;
         if (!r) return;
+        pushUndo({ what: 'Swap sides', text: input.value, file: st.file, dir: st.dir });
         st.dir = r.kind === 'base64' ? 'decode' : 'encode';
         wording();
         if (r.text !== null && r.text !== undefined && r.text.length <= SHOW) { input.value = r.text; setFile(null); }
@@ -754,8 +761,456 @@
         toast(st.dir === 'decode' ? 'The Base64 is now the source' : 'The decoded result is now the source');
       });
 
+      // ---------- history, undo and saving the history
+      const KEEP = 262144; // characters of a source or result the history keeps; larger ones are named, not kept
+      const hist = [];
+      const undos = [];
+      let histId = 1;
+      const fmtTime = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const ALPHA = { std: 'Standard', url: 'URL-safe', mime: 'MIME' };
+      function remember(r) {
+        const typedText = st.file ? null : input.value;
+        const e = {
+          id: histId++, at: new Date(), dir: st.dir, variant: st.variant, enc: st.enc, pad: st.pad, wrap: st.wrap, strict: st.strict,
+          from: st.file ? st.file.name : 'typed text', file: st.file, text: typedText !== null && typedText.length <= KEEP ? typedText : null,
+          inSize: st.file ? st.file.size : typedText.length, kind: r.kind, length: r.length, sha: r.sha, name: r.name,
+          out: typeof r.text === 'string' && r.text.length <= KEEP ? r.text : null, blob: r.blob.size <= 4194304 ? r.blob : null,
+        };
+        const last = hist[0];
+        if (last && !last.file && !e.file && last.dir === e.dir && e.at - last.at < 4000) { e.id = last.id; hist[0] = e; }
+        else hist.unshift(e);
+        if (hist.length > 50) hist.length = 50;
+        drawHist();
+      }
+      function drawHist() {
+        const ul = el('hist');
+        ul.innerHTML = hist.map((e) => `<li class="hrow" data-id="${e.id}">
+  <span class="hico" aria-hidden="true">${icon(e.dir === 'encode' ? 'binary' : 'text', 's')}</span>
+  <div class="hmain"><strong>${e.dir === 'encode' ? 'Encoded' : 'Decoded'} ${esc(e.from)}</strong><span class="cap">${esc(fmtTime(e.at))} · ${esc(ALPHA[e.variant])} · ${e.file ? esc(sizeWord(e.inSize)) : `${num(e.inSize)} character${e.inSize === 1 ? '' : 's'}`} in, ${e.kind === 'base64' ? `${num(e.length)} characters` : esc(sizeWord(e.length))} out</span>${e.out !== null ? `<code class="hpeek">${esc(e.out.slice(0, 90))}${e.out.length > 90 ? '…' : ''}</code>` : ''}</div>
+  <div class="hacts"><button type="button" class="btn text" data-h="use">${icon('refresh', 's')}<span>Use again</span></button>${e.blob ? `<button type="button" class="ibtn" data-h="save" aria-label="Save the result of ${esc(e.from)}" title="Save the result">${icon('save')}</button>` : ''}<button type="button" class="ibtn" data-h="remove" aria-label="Remove ${esc(e.from)} from the history" title="Remove">${icon('trash')}</button></div>
+</li>`).join('');
+        el('histcount').textContent = hist.length ? `${hist.length} result${hist.length === 1 ? '' : 's'}` : 'Nothing yet';
+        for (const k of ['histjson', 'histzip', 'histclear']) el(k).disabled = !hist.length;
+        const top = undos[undos.length - 1];
+        el('undo').disabled = !top;
+        $('span', el('undo')).textContent = top ? `Undo ${top.what.toLowerCase()}` : 'Undo';
+      }
+      const pushUndo = (u) => { undos.push(u); if (undos.length > 30) undos.shift(); drawHist(); };
+      function setOption(key, value) {
+        if (key === 'variant' || key === 'enc') {
+          const box = el(key === 'variant' ? 'alphabet' : 'encoding');
+          const o = $(`[role=option][data-value="${value}"]`, box);
+          if (o && o.getAttribute('aria-selected') !== 'true') o.click();
+          return;
+        }
+        st[key] = value;
+        const b = $(`[data-opt=${key}]`, panel);
+        if (b && b.getAttribute('aria-disabled') !== 'true') b.setAttribute('aria-checked', String(value));
+      }
+      function useAgain(e) {
+        pushUndo({ what: 'Use again', text: input.value, file: st.file, dir: st.dir });
+        st.dir = e.dir;
+        wording();
+        setOption('variant', e.variant); setOption('enc', e.enc);
+        for (const k of ['pad', 'wrap', 'strict']) setOption(k, e[k]);
+        if (e.file) setFile(e.file);
+        else if (e.text !== null) { input.value = e.text; setFile(null); }
+        else toast('That source was over 256 KB, so the history did not keep it');
+        toast(`Back to ${e.from}`);
+      }
+      function undo() {
+        const u = undos.pop();
+        if (!u) return;
+        if (u.list) { hist.splice(0, hist.length, ...u.list); }
+        else if (u.entry) { hist.splice(Math.min(u.index, hist.length), 0, u.entry); }
+        else {
+          if (u.dir && u.dir !== st.dir) { st.dir = u.dir; wording(); }
+          input.value = u.text;
+          setFile(u.file);
+        }
+        drawHist();
+        el('undoline').textContent = `Undone: ${u.what}.`;
+        toast(`Undone: ${u.what}`);
+      }
+      el('hist').addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-h]');
+        if (!b) return;
+        const at = hist.findIndex((x) => String(x.id) === b.closest('[data-id]').dataset.id);
+        const e = hist[at];
+        if (!e) return;
+        if (b.dataset.h === 'use') useAgain(e);
+        if (b.dataset.h === 'save') { saveBlob(e.blob, e.name); toast(`Saved as ${e.name}`); }
+        if (b.dataset.h === 'remove') { hist.splice(at, 1); pushUndo({ what: `Remove ${e.from}`, entry: e, index: at }); el('undoline').textContent = `Removed ${e.from}. Undo puts it back.`; }
+      });
+      el('undo').addEventListener('click', undo);
+      panel.addEventListener('keydown', (ev) => {
+        if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !ev.target.closest('textarea, input') && undos.length) { ev.preventDefault(); undo(); }
+      });
+      el('histclear').addEventListener('click', () => {
+        if (!hist.length) return;
+        pushUndo({ what: 'Clear the history', list: hist.slice() });
+        hist.length = 0;
+        drawHist();
+        el('undoline').textContent = 'The history is cleared. Undo brings it back while this tab is open.';
+      });
+      const histRows = () => hist.map((e) => ({
+        at: e.at.toISOString(), direction: e.dir, alphabet: e.variant, textEncoding: e.enc, padding: e.pad, lineBreaks: e.wrap, strict: e.strict,
+        from: e.from, inputSize: e.inSize, resultKind: e.kind === 'base64' ? 'base64 text' : 'bytes', resultLength: e.length, sha256: e.sha, resultName: e.name, input: e.text, result: e.out,
+      }));
+      const histDoc = () => ({ schema: 'bsg-base64-history/1', encoding: 'UTF-8', lineEndings: 'LF', exportedAt: new Date().toISOString(), note: 'input and result are null when they were over 256 KB, when the source was a file, or when the result is not text.', entries: histRows() });
+      const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      el('histjson').addEventListener('click', () => {
+        const name = `base64-history-${stamp()}.json`;
+        saveBlob(new Blob([JSON.stringify(histDoc(), null, 2) + '\n'], { type: 'application/json' }), name);
+        toast(`Saved ${name}`);
+      });
+      el('histzip').addEventListener('click', async () => {
+        const X = window.BSG_EXPORT;
+        if (!X) { toast('The ZIP writer did not load. Save as JSON instead.'); return; }
+        const files = [];
+        let n = hist.length;
+        for (const e of hist) {
+          const dir = `base64-history/${String(n--).padStart(2, '0')}-${e.dir === 'encode' ? 'encoded' : 'decoded'}-${e.from.replace(/[^\w.-]+/g, '_').slice(0, 40)}`;
+          if (e.text !== null) files.push({ name: `${dir}/source.txt`, data: e.text });
+          else if (e.file && e.file.size <= 4194304) files.push({ name: `${dir}/source-${e.file.name.replace(/[^\w.-]+/g, '_')}`, data: new Uint8Array(await e.file.arrayBuffer()) });
+          if (e.blob) files.push({ name: `${dir}/${e.name.replace(/[^\w.-]+/g, '_')}`, data: new Uint8Array(await e.blob.arrayBuffer()) });
+        }
+        files.push({ name: 'base64-history/history.json', data: JSON.stringify(histDoc(), null, 2) + '\n' });
+        const name = `base64-history-${stamp()}.zip`;
+        saveBlob(new Blob([X.zip(files)], { type: 'application/zip' }), name);
+        toast(`Saved ${name} with ${files.length} files`);
+      });
+      el('lenient').addEventListener('click', () => { setOption('strict', false); el('undoline').textContent = 'Strict decoding is off, so characters that do not belong are skipped and counted.'; run(); });
+      drawHist();
+
       wording();
       run();
+      return {
+        useFile(file) {
+          showTool('base64', true);
+          if (st.dir !== 'encode') { st.dir = 'encode'; wording(); }
+          setFile(file);
+          toast('The file is in Base64 now');
+        },
+      };
+    }
+
+    // ================================================================ file converter
+    function wireConverter(panel, base64) {
+      const CV = window.BSG_CONVERT;
+      if (!panel || !CV) return;
+      const el = (k) => $(`[data-cv="${k}"]`, panel);
+      const LIMIT = 268435456;   // 256 MB: larger files belong to the app, not a browser tab
+      const SHOWN = 20000;       // characters of a text result the page shows
+      const canStream = (fmt) => { try { return typeof DecompressionStream === 'function' && Boolean(new DecompressionStream(fmt)); } catch { return false; } };
+      const caps = {
+        canvas: Boolean(document.createElement('canvas').getContext('2d')),
+        'deflate-raw': canStream('deflate-raw'),
+        gzip: canStream('gzip') && typeof CompressionStream === 'function',
+      };
+      const st = { file: null, bytes: null, info: null, target: null, quality: 90, scale: 1, opts: {}, job: null, url: '', shownText: '' };
+      let rowFilter = () => true;
+
+      // ---------- the list on the right
+      const drawRows = () => {
+        const fit = st.info ? new Set(CV.ADAPTERS.filter((a) => a.fits(st.info.kind)).map((a) => a.id)) : new Set();
+        let shown = 0;
+        el('rows').innerHTML = CV.rows(caps).map((r) => {
+          const on = rowFilter(`${r.name} ${r.state}`);
+          if (on) shown++;
+          const fits = fit.has(r.id);
+          return `<li class="cvrow${r.ready ? '' : ' off'}${fits ? ' fit' : ''}"${on ? '' : ' hidden'}><span class="dot" aria-hidden="true"></span><span class="cvric" aria-hidden="true">${icon(r.icon, 's')}</span><strong>${esc(r.name)}</strong>${fits ? `<span class="chip ok">${icon('check', 's')}<span>${r.ready ? 'Fits this file' : 'This file, but'}</span></span>` : ''}<span class="cvstate">${esc(r.state)}</span></li>`;
+        }).join('');
+        el('norow').hidden = shown > 0;
+      };
+      B.wireSearch($('.search', el('find')), ({ test }) => { rowFilter = test; drawRows(); });
+
+      // ---------- a house dropdown made here
+      const comboHtml = (label, options, at = 0) => `<div class="combo">
+  <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}">${icon(options[at].icon, 's')}<span>${esc(options[at].label)}</span>${icon('chev')}</button>
+  <div class="pop" hidden><div class="search" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter ${esc(label.toLowerCase())} options</span><input type="search" placeholder="Filter options" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>
+    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === at}" data-value="${esc(o.id)}" data-label="${esc(o.label)}" data-icon="${o.icon}">${icon(o.icon, 's')}<span>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+    <p class="empty" hidden>No option matches.</p></div></div>`;
+      const SIZES = [{ id: '1', label: 'Full size', icon: 'fit' }, { id: '0.75', label: 'Three quarters', icon: 'zoom' }, { id: '0.5', label: 'Half', icon: 'zoom' }, { id: '0.25', label: 'A quarter', icon: 'zoom' }];
+
+      const drawExtras = () => {
+        const t = st.target;
+        const box = el('extra');
+        if (!t || t.adapter !== 'picture') { box.innerHTML = ''; return; }
+        const lossy = t.id === 'jpeg' || t.id === 'webp';
+        box.innerHTML = `<div class="orow"><span>Size</span>${comboHtml('Size', SIZES, Math.max(0, SIZES.findIndex((s) => Number(s.id) === st.scale)))}</div>
+${lossy ? `<label class="orow cvq"><span>Quality <b data-q>${st.quality}</b></span><input type="range" min="10" max="100" step="1" value="${st.quality}" data-quality aria-label="Quality"></label>` : ''}
+${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they become white.</p>` : ''}`;
+        B.wireCombo($('.combo', box), (v) => { st.scale = Number(v); });
+        const q = $('[data-quality]', box);
+        if (q) q.addEventListener('input', () => { st.quality = Number(q.value); $('[data-q]', box).textContent = q.value; });
+      };
+      const drawTargets = () => {
+        const list = CV.targets(st.info.kind, caps);
+        const box = el('to');
+        el('go').disabled = !list.length;
+        if (!list.length) {
+          st.target = null;
+          const row = CV.rows(caps).find((r) => CV.ADAPTERS.find((a) => a.id === r.id).fits(st.info.kind) && !r.ready);
+          box.innerHTML = `<p class="note">${icon('info', 's')}<span>${st.info.kind === 'empty' ? 'This file is empty, so there is nothing to convert.' : esc(row ? `${row.name}: ${row.state.toLowerCase()}. Nothing else fits it here.` : 'Nothing here fits this file.')}</span></p>`;
+          drawExtras();
+          return;
+        }
+        st.target = list[0];
+        box.innerHTML = `<div class="orow"><span>Convert to</span>${comboHtml('Convert to', list)}</div>`;
+        B.wireCombo($('.combo', box), (v) => { st.target = list.find((t) => t.id === v); st.opts = {}; drawExtras(); hideOut(); });
+        drawExtras();
+      };
+
+      // ---------- progress where the job started
+      const setJob = (pct, text) => {
+        const box = el('job');
+        box.hidden = false;
+        const bar = $('.bar', box);
+        bar.classList.toggle('flow', pct === null);
+        bar.setAttribute('aria-valuenow', String(pct === null ? 0 : pct));
+        $('.bar span', box).style.width = (pct === null ? 100 : pct) + '%';
+        el('jobtext').textContent = text;
+      };
+      async function readAll(file, job) {
+        if (file.size > LIMIT) throw new CV.ConvertError(`This file is ${sizeWord(file.size)}. Files over 256 MB are not converted in a browser tab.`, 'another');
+        const out = new Uint8Array(file.size);
+        const STEP = 4194304;
+        for (let a = 0; a < file.size; a += STEP) {
+          if (job.cancelled) return null;
+          out.set(new Uint8Array(await file.slice(a, a + STEP).arrayBuffer()), a);
+          if (file.size > STEP) setJob(Math.round((Math.min(file.size, a + STEP) / file.size) * 100), `Reading ${sizeWord(Math.min(file.size, a + STEP))} of ${sizeWord(file.size)}`);
+        }
+        return out;
+      }
+      const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+      const inflateRaw = (p) => pipe(p, new DecompressionStream('deflate-raw'));
+
+      // ---------- the conversions that need the page
+      async function picture(bytes, info, t) {
+        const type = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' }[t.id];
+        const url = URL.createObjectURL(new Blob([bytes], { type: info.mime }));
+        try {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = url;
+          try { await img.decode(); } catch { throw new CV.ConvertError(`This ${info.label} cannot be drawn: it is damaged, or this browser does not read this kind of picture.`, 'base64'); }
+          const w0 = img.naturalWidth || 1024, h0 = img.naturalHeight || 1024;
+          const w = Math.max(1, Math.round(w0 * st.scale)), h = Math.max(1, Math.round(h0 * st.scale));
+          if (w * h > 100000000 || w > 16384 || h > 16384) throw new CV.ConvertError(`At ${num(w)} by ${num(h)} pixels this picture is too big to draw in a browser tab.`, 'half');
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(img, 0, 0, w, h);
+          const blob = await new Promise((ok) => c.toBlob(ok, type, st.quality / 100));
+          if (!blob) throw new CV.ConvertError('The browser could not write the picture, perhaps because it ran out of memory.', 'half');
+          if (blob.type !== type) throw new CV.ConvertError(`This browser cannot write ${t.label}s.`, 'png');
+          return { kind: 'picture', blob, name: CV.renamed(st.file.name, t.id === 'jpeg' ? 'jpg' : t.id), meta: `${num(w)} by ${num(h)} pixels · ${sizeWord(blob.size)} (the original is ${sizeWord(bytes.length)}, ${num(w0)} by ${num(h0)})` };
+        } finally { URL.revokeObjectURL(url); }
+      }
+      const textOf = (bytes) => new TextDecoder('utf-8').decode(bytes);
+      const textResult = (text, name, mime, meta) => ({ kind: 'text', text, blob: new Blob([text], { type: mime }), name, meta: meta || `${num(text.length)} characters · ${sizeWord(new Blob([text]).size)}` });
+      async function run(t, bytes, info, job) {
+        switch (t.id) {
+          case 'png': case 'jpeg': case 'webp': return picture(bytes, info, t);
+          case 'csv': case 'tsv': case 'md': case 'json': case 'jsontidy': {
+            const table = CV.readTable(textOf(bytes), info.kind, st.opts);
+            const fmt = t.id === 'jsontidy' ? 'json' : t.id;
+            const out = CV.writeTable(table, fmt);
+            const r = textResult(out, CV.renamed(st.file.name, fmt === 'md' ? 'md' : fmt), { csv: 'text/csv', tsv: 'text/tab-separated-values', md: 'text/markdown', json: 'application/json' }[fmt]);
+            r.meta = `${num(table.rows.length)} row${table.rows.length === 1 ? '' : 's'} and ${num(table.cols.length)} column${table.cols.length === 1 ? '' : 's'} · ${r.meta}`;
+            return r;
+          }
+          case 'stltext': case 'stlbin': {
+            const m = CV.readStl(bytes);
+            const size = CV.stlSize(m).map((x) => (Math.round(x * 100) / 100).toLocaleString('en-GB')).join(' by ');
+            if (t.id === 'stltext') { const r = textResult(CV.writeStlText(m), CV.renamed(st.file.name, 'stl', 'text'), 'model/stl'); r.meta = `${num(m.count)} triangles · ${size} · ${r.meta}`; return r; }
+            const out = CV.writeStlBinary(m);
+            return { kind: 'file', blob: new Blob([out], { type: 'model/stl' }), name: CV.renamed(st.file.name, 'stl', 'binary'), meta: `${num(m.count)} triangles · ${size} · ${sizeWord(out.length)}, was ${sizeWord(bytes.length)}` };
+          }
+          case 'unzip': return { kind: 'list', list: CV.zipList(bytes), bytes };
+          case 'gunzip': {
+            let out;
+            try { out = await pipe(bytes, new DecompressionStream('gzip')); } catch { throw new CV.ConvertError('This GZIP file is damaged or cut short, so it cannot be unpacked.', 'another'); }
+            const inner = CV.detect(out.subarray(0, 65536), out.length, sniff);
+            return { kind: 'file', blob: new Blob([out]), name: st.file.name.replace(/\.t?gz$/i, '') === st.file.name ? CV.renamed(st.file.name, inner.ext) : st.file.name.replace(/\.gz$/i, ''), meta: `${sizeWord(out.length)} · ${inner.label}` };
+          }
+          case 'gzip': {
+            setJob(null, 'Packing');
+            const out = await pipe(bytes, new CompressionStream('gzip'));
+            return { kind: 'file', blob: new Blob([out], { type: 'application/gzip' }), name: `${st.file.name}.gz`, meta: `${sizeWord(out.length)}, ${bytes.length ? Math.round((out.length / bytes.length) * 100) : 100}% of ${sizeWord(bytes.length)}` };
+          }
+          case 'fromhex': {
+            const out = CV.hexToBytes(textOf(bytes));
+            const inner = CV.detect(out.subarray(0, 65536), out.length, sniff);
+            return { kind: 'file', blob: new Blob([out]), name: CV.renamed(st.file.name, inner.ext, 'bytes'), meta: `${sizeWord(out.length)} · ${inner.label}` };
+          }
+          case 'utf16': case 'latin1': {
+            let out;
+            try { out = textToBytes(textOf(bytes), t.id === 'utf16' ? 'utf-16le' : 'latin1'); } catch (e) { throw new CV.ConvertError(e.message, 'utf16', e.offset); }
+            return { kind: 'file', blob: new Blob([out], { type: 'text/plain' }), name: CV.renamed(st.file.name, 'txt', t.id === 'utf16' ? 'utf-16' : 'latin-1'), meta: `${sizeWord(out.length)} in ${t.id === 'utf16' ? 'UTF-16 LE' : 'Latin-1'}` };
+          }
+          case 'hexdump': return textResult(CV.hexDump(bytes), CV.renamed(st.file.name, 'txt', 'hex'), 'text/plain', bytes.length > 65536 ? 'The first 64 KB as a hex dump. Save the file for the dump; Base64 or GZIP carry the whole file.' : '');
+          case 'bits': return textResult(CV.bitsText(bytes), CV.renamed(st.file.name, 'txt', 'bits'), 'text/plain', bytes.length > 65536 ? 'The first 64 KB as binary digits.' : '');
+          case 'base64': return { kind: 'handoff' };
+          default: throw new CV.ConvertError(`Unknown conversion: ${t.id}`);
+        }
+      }
+
+      // ---------- results and the ways out
+      const hideOut = () => { el('out').hidden = true; el('fix').hidden = true; if (st.url) { URL.revokeObjectURL(st.url); st.url = ''; } };
+      const actBtn = (act, ic, label, cls = 'btn tone', extra = '') => `<button type="button" class="${cls}" data-act="${act}"${extra}>${icon(ic, 's')}<span>${esc(label)}</span></button>`;
+      function show(r) {
+        hideOut();
+        const prev = el('prev');
+        st.result = r;
+        if (r.kind === 'picture') {
+          st.url = URL.createObjectURL(r.blob);
+          prev.innerHTML = `<img alt="The converted picture" src="${st.url}">`;
+        } else if (r.kind === 'text') {
+          prev.innerHTML = `<pre class="cvpre" tabindex="0">${esc(r.text.length > SHOWN ? r.text.slice(0, SHOWN) + '\n…' : r.text)}</pre>`;
+        } else if (r.kind === 'list') {
+          const files = r.list.filter((f) => !f.folder);
+          prev.innerHTML = `<ul class="cvzip" aria-label="Files inside">${files.map((f, i) => `<li><span aria-hidden="true">${icon(f.locked ? 'lock' : 'file', 's')}</span><span class="mono">${esc(f.name)}</span><span class="cap">${esc(sizeWord(f.size))}</span><button type="button" class="ibtn" data-zip="${i}" data-do="save" aria-label="Save ${esc(f.name)}" title="Save">${icon('save')}</button><button type="button" class="ibtn" data-zip="${i}" data-do="open" aria-label="Convert ${esc(f.name)}" title="Convert this file">${icon('convert')}</button></li>`).join('')}</ul>`;
+          r.files = files;
+          r.meta = `${num(files.length)} file${files.length === 1 ? '' : 's'} inside, ${sizeWord(files.reduce((a, f) => a + f.size, 0))} unpacked`;
+        } else prev.innerHTML = `<p class="cvfilecard">${icon('file')}<span><strong>${esc(r.name)}</strong><span class="cap">Ready to save.</span></span></p>`;
+        el('meta').textContent = r.meta || '';
+        el('acts').innerHTML = (r.kind === 'list' ? '' : actBtn('save', 'save', `Save ${r.name}`, 'btn fill shine'))
+          + (r.kind === 'text' ? actBtn('copy', 'copy', 'Copy') : '')
+          + (r.kind === 'picture' || r.kind === 'file' ? actBtn('again', 'convert', 'Convert the result further', 'btn text') : '');
+        el('out').hidden = false;
+      }
+      const FIXES = {
+        lenient: ['tune', 'Read quotes as plain text', () => { st.opts.lenient = true; go(); }],
+        onerow: ['grid', 'Use it as one row', () => { st.opts.oneRow = true; go(); }],
+        half: ['zoom', 'Make it half the size', () => { st.scale = Math.min(st.scale, 1) / 2; drawExtras(); go(); }],
+        png: ['image', 'Make a PNG instead', () => { pickTarget('png'); go(); }],
+        utf16: ['translate', 'Write UTF-16 instead', () => { pickTarget('utf16'); go(); }],
+        astext: ['text', 'Treat it as plain text', () => { st.info = Object.assign({}, st.info, { kind: 'text', label: 'Plain text' }); el('ftype').textContent = `${sizeWord(st.file.size)} · Plain text (your choice)`; drawTargets(); drawRows(); }],
+        base64: ['binary', 'Look at its bytes in Base64', () => base64 && base64.useFile(st.file)],
+        editor: ['code', 'Look at it as a hex dump', () => { pickTarget('hexdump'); go(); }],
+      };
+      function pickTarget(id) {
+        const o = $(`.cvto [role=option][data-value="${id}"]`, panel);
+        if (o) o.click();
+      }
+      function fail(err, source) {
+        hideOut();
+        const known = err instanceof CV.ConvertError || err instanceof ToolError;
+        el('fixtitle').textContent = known ? 'This did not convert' : 'Something broke while converting';
+        let text = known ? err.message : `The browser stopped with: ${err.message}`;
+        el('fixtext').textContent = text;
+        if (known && err.offset >= 0 && typeof source === 'string') {
+          const a = Math.max(0, err.offset - 40), b = Math.min(source.length, err.offset + 40);
+          const pre = document.createElement('pre');
+          pre.className = 'cvpre cvat';
+          pre.innerHTML = `${esc(source.slice(a, err.offset))}<mark>${esc(source.slice(err.offset, err.offset + 1) || ' ')}</mark>${esc(source.slice(err.offset + 1, b))}`;
+          el('fixtext').append(pre);
+        }
+        const ways = [];
+        if (known && err.fix && FIXES[err.fix] && !(err.fix === 'lenient' && st.opts.lenient) && !(err.fix === 'onerow' && st.opts.oneRow)) ways.push(err.fix);
+        el('fixes').innerHTML = ways.map((w, n) => actBtn('fix:' + w, FIXES[w][0], FIXES[w][1], n === 0 ? 'btn fill shine' : 'btn tone')).join('')
+          + actBtn('retry', 'refresh', 'Try again', ways.length ? 'btn tone' : 'btn fill shine') + actBtn('another', 'upload', 'Choose another file', 'btn text');
+        el('fix').hidden = false;
+      }
+
+      async function go() {
+        if (!st.file || !st.target) return;
+        if (st.job) st.job.cancelled = true;
+        const job = { cancelled: false };
+        st.job = job;
+        hideOut();
+        el('go').disabled = true;
+        let source = null;
+        try {
+          if (!st.bytes) st.bytes = await readAll(st.file, job);
+          if (job.cancelled || !st.bytes) return;
+          if (CV.TEXT_KINDS.includes(st.info.kind)) source = new TextDecoder('utf-8').decode(st.bytes.subarray(0, 4194304));
+          setJob(null, `Converting to ${st.target.label}`);
+          await new Promise((ok) => setTimeout(ok, 30));
+          const r = await run(st.target, st.bytes, st.info, job);
+          if (job.cancelled) return;
+          if (r.kind === 'handoff') { base64.useFile(st.file); return; }
+          show(r);
+        } catch (err) {
+          if (!job.cancelled) fail(err, source);
+        } finally {
+          if (st.job === job) { st.job = null; el('job').hidden = true; el('go').disabled = !st.target; }
+        }
+      }
+
+      async function setFile(file) {
+        if (st.job) st.job.cancelled = true;
+        hideOut();
+        st.file = file;
+        st.bytes = null;
+        st.opts = {};
+        st.scale = 1;
+        el('zone').hidden = Boolean(file);
+        el('box').hidden = !file;
+        el('file').value = '';
+        if (!file) { st.info = null; drawRows(); return; }
+        el('fname').textContent = file.name;
+        const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
+        st.info = CV.detect(head, file.size, sniff);
+        el('ftype').textContent = `${sizeWord(file.size)} · ${st.info.label}`;
+        drawTargets();
+        drawRows();
+      }
+
+      el('pick').addEventListener('click', () => el('file').click());
+      el('file').addEventListener('change', () => { if (el('file').files[0]) setFile(el('file').files[0]); });
+      el('another').addEventListener('click', () => el('file').click());
+      el('go').addEventListener('click', go);
+      el('cancel').addEventListener('click', () => {
+        if (st.job) st.job.cancelled = true;
+        st.job = null;
+        el('job').hidden = true;
+        el('go').disabled = false;
+        toast('Cancelled. Nothing was kept');
+      });
+      el('acts').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-act]');
+        const r = st.result;
+        if (!b || !r) return;
+        if (b.dataset.act === 'save') { saveBlob(r.blob, r.name); toast(`Saved as ${r.name}`); }
+        if (b.dataset.act === 'copy') copyText(r.text, 'The result is copied');
+        if (b.dataset.act === 'again') setFile(new File([r.blob], r.name, { type: r.blob.type }));
+      });
+      el('prev').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-zip]');
+        const r = st.result;
+        if (!b || !r || r.kind !== 'list') return;
+        const f = r.files[Number(b.dataset.zip)];
+        try {
+          const data = await CV.zipEntry(r.bytes, f, inflateRaw);
+          const name = f.name.split('/').pop();
+          if (b.dataset.do === 'save') { saveBlob(new Blob([data]), name); toast(`Saved ${name}`); }
+          else setFile(new File([data], name));
+        } catch (err) { fail(err); }
+      });
+      el('fixes').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        const act = b.dataset.act;
+        if (act === 'retry') go();
+        else if (act === 'another') el('file').click();
+        else if (act.startsWith('fix:')) FIXES[act.slice(4)][2]();
+      });
+      const drop = $('[data-cv-drop]', panel);
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', (e) => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('over');
+        const f = e.dataTransfer && e.dataTransfer.files[0];
+        if (f) setFile(f);
+      });
+      drawRows();
+      return { useFile: setFile };
     }
 
     // ================================================================ one-time codes

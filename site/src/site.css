@@ -1118,3 +1118,73 @@ html[data-motion=reduced] .lk-in{animation:fade .2s ease both}
 .lk-where dt{color:var(--muted);font-weight:700}
 .lk-where dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .lkdialog .combo .pop{position:static;margin-top:.375rem;width:100%;box-shadow:none}
+
+/* ---------- tools: file converter, as the board: a floating drop zone on the left, the list of formats on the right */
+.tgrid.tconv{grid-template-columns:minmax(0,23.75rem) minmax(0,1fr)}
+.tdrop{min-height:24rem}
+.tdrop.over .dropveil{opacity:1;transform:none}
+.cvzone{flex:1;min-height:20rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.625rem;text-align:center;padding:1.25rem;border:2px dashed var(--outline);border-radius:1.375rem;transition:border-color .25s,background .25s}
+.cvzone[hidden],.cvfile[hidden],.cvfix[hidden],.cvout[hidden]{display:none}
+.cvzone strong{font-size:1.125rem}
+.cvzone .cap{max-width:17rem}
+.cvicon{color:var(--acc)}
+.cvicon svg{width:2.75rem;height:2.75rem}
+.tdrop:hover .cvzone{border-color:var(--acc);background:rgba(var(--acc-rgb),.06)}
+html[data-motion=full] .cvzone{animation:cvfloat 4.5s ease-in-out infinite}
+html[data-motion=full] .cvicon{animation:cvbob 2.4s var(--ease) infinite}
+@keyframes cvfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-.375rem)}}
+@keyframes cvbob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-.25rem) scale(1.06)}}
+.cvfile{display:flex;flex-direction:column;gap:.75rem}
+.cvto .orow .combo,.cvextra .orow .combo{width:min(100%,15rem)}
+.cvq input{flex:1;max-width:12rem;accent-color:var(--acc)}
+.cvq b{font-variant-numeric:tabular-nums;color:var(--acc)}
+.cvfix{display:flex;flex-direction:column;gap:.5rem;padding:.875rem 1rem;border-radius:1.125rem;border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 11%,transparent)}
+.cvfixhead{display:flex;align-items:center;gap:.5rem;color:var(--danger)}
+.cvfix p{margin:0;font-size:.875rem;display:flex;flex-direction:column;gap:.5rem}
+html[data-motion=full] .cvfix:not([hidden]){animation:cvshake .5s var(--spring)}
+@keyframes cvshake{0%{transform:translateX(0)}20%{transform:translateX(-.375rem)}40%{transform:translateX(.3rem)}60%{transform:translateX(-.2rem)}80%{transform:translateX(.1rem)}100%{transform:none}}
+.cvout{display:flex;flex-direction:column;gap:.625rem}
+html[data-motion=full] .cvout:not([hidden]){animation:rise .55s var(--spring) both}
+.cvprev img{max-width:100%;max-height:18rem;border-radius:.875rem;display:block;background:repeating-conic-gradient(rgba(128,128,128,.22) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.cvpre{margin:0;max-height:18rem;overflow:auto;padding:.75rem .875rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.75rem;line-height:1.55;white-space:pre;tab-size:4}
+.cvat{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+.cvat mark{background:var(--danger);color:var(--ground);border-radius:.25rem;padding:0 .125rem}
+.cvfilecard{display:flex;gap:.625rem;align-items:center;margin:0;padding:.75rem .875rem;border-radius:1rem;background:var(--sel)}
+.cvfilecard>svg{color:var(--acc);flex:none}
+.cvfilecard>span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.cvzip{list-style:none;margin:0;padding:0;max-height:18rem;overflow:auto;display:flex;flex-direction:column;gap:.25rem}
+.cvzip li{display:flex;align-items:center;gap:.5rem;padding:.25rem .5rem;border-radius:.75rem;background:var(--field)}
+.cvzip li>span:first-child{color:var(--acc);display:inline-flex}
+.cvzip .mono{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.75rem}
+.cvzip .ibtn:hover{background:rgba(var(--acc-rgb),.12);color:var(--acc)}
+.tlist .search{width:min(100%,16.25rem)}
+.cvfind{flex:0 1 16.25rem;min-width:0}
+.tlist .cvfind .search{width:100%}
+.cvrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cvrow{min-height:3.25rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.375rem .625rem;border-bottom:1px solid var(--edge);transition:background .25s,opacity .25s}
+.cvrow[hidden]{display:none}
+.cvrow .dot{width:.625rem;height:.625rem;border-radius:50%;flex:none;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
+.cvric{display:inline-flex;color:var(--acc)}
+.cvrow strong{flex:1;min-width:10rem;font-size:.875rem}
+.cvstate{font-size:.8125rem;color:var(--ok);font-weight:600}
+.cvrow.off{opacity:.62}
+.cvrow.off .dot{background:var(--outline);box-shadow:none}
+.cvrow.off .cvstate,.cvrow.off .cvric{color:var(--muted)}
+.cvrow.fit{background:rgba(var(--acc-rgb),.1);border-radius:.875rem;border-bottom-color:transparent}
+html[data-motion=full] .cvrow.fit{animation:cvfit .7s var(--spring)}
+@keyframes cvfit{0%{transform:scale(.97);box-shadow:0 0 0 0 rgba(var(--acc-rgb),.5)}60%{box-shadow:0 0 0 .5rem rgba(var(--acc-rgb),0)}100%{transform:none}}
+.chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+/* ---------- tools: Base64 history */
+.thist{grid-column:1 / -1}
+.b64hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.375rem;max-height:22rem;overflow:auto}
+.b64hist:empty{display:none}
+.hrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.5rem .75rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field)}
+.hico{width:2.25rem;height:2.25rem;flex:none;border-radius:.75rem;display:grid;place-items:center;background:rgba(var(--acc-rgb),.16);color:var(--acc)}
+.hmain{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:.125rem}
+.hmain strong{font-size:.875rem;overflow-wrap:anywhere}
+.hpeek{font-size:.6875rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.hacts{display:flex;align-items:center;gap:.25rem}
+.hacts .ibtn:hover{background:rgba(var(--acc-rgb),.12);color:var(--acc)}
+html[data-motion=full] .hrow:first-child{animation:rise .5s var(--spring) both}
+@media (max-width:980px){.tgrid.tconv{grid-template-columns:minmax(0,1fr)}.tdrop{min-height:0}.cvzone{min-height:14rem}}
+@media (prefers-reduced-motion:reduce){.cvzone,.cvicon,.cvfix,.cvout,.cvrow.fit,.hrow{animation:none!important}}
