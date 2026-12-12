@@ -117,17 +117,17 @@
     const p = await api.pickModel();
     if (!p) return;
     ui.showWorkspace('prepare');
-    await loadModel(p, { recent: true });
+    await ui.openFile('model', p);
   }
   async function addModel() {
     const p = await api.pickModel();
     if (!p) return;
     ui.showWorkspace('prepare');
-    await loadModel(p, { recent: true, add: anyModel() });
+    await ui.sessions.runExclusive(() => loadModel(p, { recent: true, add: anyModel() }));
   }
   async function pickGcode() {
     const p = await api.pickGcode();
-    if (p) await loadGcode(p, { recent: true });
+    if (p) await ui.openFile('gcode', p);
   }
   async function exportGcode() {
     if (!state.gcodePath) return;
@@ -136,7 +136,7 @@
   }
   // override: 'local' slices this one plate on this computer; otherwise the chosen place is used.
   async function slice(override) {
-    if (!hasModel() || state.busy) return;
+    if (!hasModel() || ui.sessions.busy()) return;
     const where = ui.destinations ? ui.destinations.target(typeof override === 'string' ? override : undefined) : null;
     const remote = Boolean(where && where.kind !== 'local');
     setBusy(true, remote ? 'Slicing there' : 'Slicing');
@@ -169,7 +169,12 @@
         ui.preparePanel.sliceDone(data, { mode, where: res.fellBackFrom ? null : where, fellBackFrom: res.fellBackFrom || null, seconds: res.elapsedSeconds });
         Kit.celebrate();
         // With Show Preview after slicing on, the result card stays a moment, then Preview opens.
-        if (ui.prefs().previewAfterSlice) setTimeout(() => { $('slice-card').hidden = true; ui.showWorkspace('preview'); }, 1400);
+        const owner = ui.sessions.current();
+        if (ui.prefs().previewAfterSlice) setTimeout(() => {
+          if (ui.sessions.current() !== owner || state.busy || state.gcodePath !== res.gcode || $('slice-card').hidden) return;
+          $('slice-card').hidden = true;
+          ui.showWorkspace('preview');
+        }, 1400);
       }
     } finally {
       if (!data) ui.preparePanel.sliceFailed();
@@ -182,7 +187,7 @@
   // One estimate slice for Compare to preset: on this computer, into a file of its own, read for its
   // print time and Ink weight only. choice null: your values; otherwise that process preset.
   // Nothing on Prepare or Preview changes.
-  ui.sliceEstimate = async (choice) => {
+  const estimate = async (choice) => {
     if (!hasModel()) return { ok: false, error: 'Open a model first.' };
     if (state.busy) return { ok: false, error: 'Wait for the slice that is running.' };
     const base = options();
@@ -196,6 +201,7 @@
     if (!g || !g.ok) return { ok: false, error: (g && g.error) || 'The sliced file could not be read.' };
     return { ok: true, seconds: Number(g.estimated_seconds) || 0, grams: Number(g.grams) || 0 };
   };
+  ui.sliceEstimate = (choice) => ui.sessions.runExclusive(() => estimate(choice));
   $('btn-open-model').addEventListener('click', pickModel);
   $('btn-open-gcode').addEventListener('click', pickGcode);
   $('btn-export').addEventListener('click', exportGcode);
@@ -221,8 +227,10 @@
       if (!file) return;
       const r = await api.dropped(file);
       // A model dropped on Prepare joins the plate; dropped anywhere else it opens on its own.
-      if (r.kind === 'model') { const add = ws === prepareWs && anyModel(); ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true, add }); }
-      else if (r.kind === 'gcode') await loadGcode(r.path, { recent: true });
+      if (r.kind === 'model' && ws === prepareWs && anyModel()) {
+        ui.showWorkspace('prepare');
+        await ui.sessions.runExclusive(() => loadModel(r.path, { recent: true, add: true }));
+      } else if (r.kind === 'model' || r.kind === 'gcode') await ui.openFile(r.kind, r.path);
       else if (r.kind === 'project') await ui.openProject(r.path);
       else toast('Drop an STL, OBJ, G-code or 3MF project file.', { error: true });
     });
@@ -246,9 +254,9 @@
   ui.setBed = (v) => { $('opt-bed').value = String(v); bedChanged(); };
   // Opens a file the main process has already allowed (a recent file).
   ui.openFile = async (kind, p) => {
-    if (kind === 'model') { ui.showWorkspace('prepare'); return loadModel(p, { recent: true }); }
+    if (kind === 'model') return ui.sessions.open(kind, p, () => loadModel(p, { recent: true }));
     if (kind === 'project') return ui.openProject(p);
-    return loadGcode(p, { recent: true });
+    return ui.sessions.open('gcode', p, () => loadGcode(p, { switchTo: false, recent: true }));
   };
 
   // Stage all instances first so a read failure cannot replace part of the open project.
@@ -278,6 +286,59 @@
       return false;
     } finally { setBusy(false); }
   };
+
+  const importProject = ui.openProjectInPrepare;
+  ui.openProjectInPrepare = (...args) => ui.sessions.runExclusive(() => importProject(...args));
+
+  // Model buffers and parsed G-code stay in memory. A layout never serializes a file handle.
+  const modelFields = ['opt-first', 'opt-speed', 'opt-ntemp', 'opt-btemp', 'opt-nozzle', 'opt-bed', 'opt-plate'];
+  function snapshot() {
+    return {
+      title: $('project-name').textContent,
+      plate: ui.plate.snapshotProject(),
+      project: ui.projectPage.snapshotProject(),
+      preview: ui.previewPage.snapshotProject(),
+      gcodePath: state.gcodePath, gcodeFrom: state.gcodeFrom,
+      settings: {
+        fields: Object.fromEntries(modelFields.map((id) => [id, $(id).value])),
+        layer: Number($('opt-layer').querySelector('[aria-pressed=true]')?.dataset.v || layerHeight),
+        bed: { ...$('opt-bed').dataset }, panel: ui.preparePanel.snapshotProject(),
+      },
+    };
+  }
+  function restore(saved, initial) {
+    const settings = saved?.settings || initial;
+    if (settings) {
+      for (const [id, value] of Object.entries(settings.fields)) $(id).value = value;
+      for (const key of Object.keys($('opt-bed').dataset)) delete $('opt-bed').dataset[key];
+      Object.assign($('opt-bed').dataset, settings.bed);
+      ui.preparePanel.restoreProject(settings.panel);
+      setLayer(settings.layer);
+    }
+    ui.plate.restoreProject(saved?.plate || null);
+    if (!saved) bedChanged();
+    ui.projectPage.restoreProject(saved?.project);
+    state.gcodePath = saved?.gcodePath || null;
+    state.gcodeFrom = saved?.gcodeFrom || null;
+    ui.previewPage.restoreProject(saved?.preview);
+    $('project-name').textContent = saved?.title || 'No model open';
+    setBusy(false);
+  }
+  ui.sessions = window.BsgProjectTabs({ ui, snapshot, restore, isBusy: () => state.busy });
+  prepareWs.addEventListener('input', (e) => {
+    if (e.target.id.startsWith('opt-') && e.isTrusted) ui.sessions.changed();
+  });
+  prepareWs.addEventListener('click', (e) => {
+    if (e.target.closest('#opt-layer button, .g-prep-slot.is-add')) ui.sessions.changed();
+  });
+  prepareWs.addEventListener('change', (e) => {
+    if (['opt-plate', 'opt-nozzle', 'opt-bed'].includes(e.target.id) && !e.target.disabled) ui.sessions.changed();
+  });
+  document.addEventListener('DOMContentLoaded', async () => {
+    await ui.ready;
+    await ui.preparePanel.ready;
+    ui.sessions.defaults();
+  }, { once: true });
 
   // ---------- Start ----------
   prepareWs.classList.add('is-empty');

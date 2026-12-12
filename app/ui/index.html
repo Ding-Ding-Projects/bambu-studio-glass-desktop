@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="printer-form.css">
   <link rel="stylesheet" href="plate-controls.css">
+  <link rel="stylesheet" href="tabs.css">
 </head>
 <body class="g-root bsg-anim" data-theme="dark">
   <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
@@ -45,7 +46,7 @@
       <button class="g-tab" role="tab" id="tab-farm" type="button" aria-selected="false" aria-controls="ws-farm"><span data-icon="grid" data-size="22"></span><span>Multi-device</span></button>
       <button class="g-tab" role="tab" id="tab-project" type="button" aria-selected="false" aria-controls="ws-project"><span data-icon="folder" data-size="22"></span><span>Project</span></button>
       <button class="g-tab" role="tab" id="tab-calib" type="button" aria-selected="false" aria-controls="ws-calib"><span data-icon="target" data-size="22"></span><span>Calibration</span></button>
-      <button class="g-tab g-tab-plus" id="tab-plus" type="button" aria-haspopup="menu" aria-label="Open another page"><span data-icon="plus" data-size="22"></span><span>New tab</span></button>
+      <button class="g-tab g-tab-plus" id="tab-plus" type="button" aria-haspopup="dialog" aria-label="New tab" aria-keyshortcuts="Control+t"><span data-icon="plus" data-size="22"></span><span>New tab</span></button>
       <span class="g-spacer"></span>
       <span class="g-rail-foot" id="engine-version">Engine: checking</span>
     </nav>
@@ -555,6 +556,10 @@
   <script src="lib/text.js"></script>
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
+  <script src="vendor/dockview/dockview-core.min.js"></script>
+  <script src="lib/tabstate.js"></script>
+  <script src="workspacetabs.js"></script>
+  <script src="projecttabs.js"></script>
   <script src="shell.js"></script>
   <script src="problems.js"></script>
   <script src="previewpage.js"></script>

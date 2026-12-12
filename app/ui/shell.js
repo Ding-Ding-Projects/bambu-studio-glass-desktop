@@ -66,12 +66,21 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project', 'calib'];
+  if (document.getElementById('ws-' + 'discover')) {
+    RAIL.splice(1, 0, 'discover');
+    if (!document.getElementById('tab-' + 'discover')) {
+      $('tab-home').after(Kit.el('button', { type: 'button', class: 'g-tab', id: 'tab-discover', role: 'tab',
+        'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
+    }
+  }
   const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints'];
   const showHooks = {};
+  let tabs;
   let current = 'prepare';
   function showWorkspace(name, detail) {
     if (!ALL.includes(name)) name = 'prepare';
     Kit.closePop();
+    tabs?.activate(name);
     current = name;
     for (const key of ALL) {
       const on = key === name;
@@ -79,7 +88,7 @@
       // Process settings and Melodies belong to Prepare, so Prepare's tab stays lit there.
       const lit = on || (key === 'prepare' && (name === 'process' || name === 'melodies'));
       if (tab) { tab.setAttribute('aria-selected', String(lit)); tab.tabIndex = lit ? 0 : -1; if (lit) tab.dataset.g = 'tabon'; else delete tab.dataset.g; }
-      $(`ws-${key}`).hidden = !on;
+      if (!tabs) $(`ws-${key}`).hidden = !on;
     }
     $('btn-settings').setAttribute('aria-pressed', String(name === 'preferences'));
     $('btn-problems').setAttribute('aria-pressed', String(name === 'problems'));
@@ -138,7 +147,7 @@
   addCommand({ label: 'Maximize or restore the window', run: () => api.toggleMaximize() });
 
   // ---------- The rail's plus: the pages that have no tab of their own ----------
-  $('tab-plus').addEventListener('click', () => popAt($('tab-plus'), 'pages', [
+  const pages = [
     { label: 'Process settings', icon: 'tune', run: () => showWorkspace('process') },
     { label: 'Melodies', icon: 'music', run: () => showWorkspace('melodies') },
     { label: 'Melody creator', icon: 'edit', run: () => showWorkspace('melody') },
@@ -152,7 +161,8 @@
     { label: 'Colour picker and translator', icon: 'palette', run: () => showWorkspace('colour') },
     { label: 'Machine G-code', icon: 'code', run: () => showWorkspace('gcode') },
     { label: 'Print history', icon: 'history', run: () => showWorkspace('prints') },
-  ]));
+  ];
+  $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
   // ---------- Accessibility menu ----------
   const SCALES = Prefs.rowFor('scale').options.map((o) => o.value);
@@ -201,7 +211,7 @@
     Kit.toast(set.has(node.id) ? `${node.dataset.lockable} locked. Right-click it to unlock.` : `${node.dataset.lockable} unlocked.`);
   }
   document.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('canvas, .g-pop, .g-dialog')) return;   // the 3D view pans with the right button
+    if (e.defaultPrevented || e.target.closest('canvas, .g-pop, .g-dialog, .dv-tabs-and-actions-container, .dv-context-menu, .g-project-tabs')) return;   // the 3D view pans with the right button
     e.preventDefault();
     const lockable = e.target.closest('[data-lockable][id]');
     const items = [{ label: 'Search or run a command', key: 'Ctrl+Shift+F', run: openPalette }];
@@ -235,8 +245,9 @@
 
   ui.ready = api.prefs.get().then((r) => {
     take(r);
-    const start = prefs.startOn === 'last' || prefs.focusMomentum ? prefs.lastWorkspace : prefs.startOn;
-    showWorkspace(RAIL.includes(start) ? start : 'home');
+    const start = prefs.focusMomentum ? 'last' : prefs.startOn;
+    tabs = ui.workspaceTabs = window.BsgWorkspaceTabs({ ui, ids: ALL, pages, commands, showWorkspace });
+    showWorkspace(tabs.start(start));
     document.body.classList.add('is-ready');
     return prefs;
   });

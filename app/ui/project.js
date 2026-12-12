@@ -15,7 +15,7 @@
   let cover = null;       // { label, url } of the picture shown large
   let sets = 1;
   let tab = 'plates';   // which panel shows on the right: plates, parts, files or versions
-  const pictures = new Map();   // entry name -> data address, loaded when first shown
+  let pictures = new Map();   // entry name -> data address, loaded when first shown
 
   const baseName = (p) => String(p).split(/[\\/]/).pop();
   const chip = (text, cls = '') => el('span', { class: `g-chip ${cls}`.trim(), text });
@@ -23,14 +23,17 @@
   const fact = (label, ...value) => el('div', { class: 'g-row' }, el('span', { text: label }), el('span', { class: 'g-fact' }, ...value));
 
   // ---------- Opening ----------
-  async function load(path, { recent = true } = {}) {
+  function load(path) {
+    return ui.sessions.open('project', path, () => readProject(path));
+  }
+  async function readProject(path, { recent = true } = {}) {
     const r = await api.project.read(path);
     if (!r.ok) {
       ui.problems.report('file-unreadable', { key: 'project', name: baseName(path), error: r.error, fileKind: 'project' });
       return false;
     }
     ui.problems.resolve('file-unreadable', 'project', 'Fixed');
-    project = r; sets = 1; tab = 'plates'; pictures.clear();
+    project = r; sets = 1; tab = 'plates'; pictures = new Map();
     cover = firstCover();
     if (recent) { try { await api.recents.add(path); document.dispatchEvent(new CustomEvent('bsg:recents')); } catch { /* the list is a convenience */ } }
     render();
@@ -54,7 +57,9 @@
   async function urlOf(choice) {
     if (choice.url) return choice.url;
     if (pictures.has(choice.entry)) return pictures.get(choice.entry);
+    const cache = pictures;
     const r = await api.project.picture(project.path, choice.entry);
+    if (cache !== pictures) return null;
     if (!r.ok) return null;
     pictures.set(choice.entry, r.url);
     return r.url;
@@ -227,7 +232,9 @@
       btn.disabled = true;
       try {
         const before = all().length;
+        const original = project;
         const r = await api.project.read(project.path);
+        if (original !== project) return;
         if (!r.ok) { Kit.toast(r.error || 'The project could not be read again.', { error: true }); return; }
         project = r;
         if (all().length > before) { Kit.toast(`The file has changed, so it is kept as version ${all()[0].n}.`); render(); }
@@ -360,6 +367,17 @@
   ui.pickProject = pick;
   ui.openProject = async (p) => { ui.showWorkspace('project'); return load(p); };
   ui.project = () => project;
+  ui.projectPage = {
+    snapshotProject: () => ({ project, cover, sets, tab, pictures }),
+    restoreProject(saved) {
+      project = saved?.project || null;
+      cover = saved?.cover || null;
+      sets = saved?.sets || 1;
+      tab = saved?.tab || 'plates';
+      pictures = saved?.pictures || new Map();
+      render();
+    },
+  };
   ui.addCommand({ label: 'Open a project', context: true, run: pick });
   render();
 })();

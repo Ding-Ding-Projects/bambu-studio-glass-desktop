@@ -4,6 +4,8 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 
 ![Home](../screenshots/home.png)
 
+[Work with several projects and arrange workspace tabs](workspace-tabs.md)
+
 ## Screens
 
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.

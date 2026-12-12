@@ -245,12 +245,12 @@
     state.name = name;
     view.hidden.clear();
     view.set(data);
-    $('layer-slider').max = String(Math.max(1, data.layers.length));
+    $('layer-slider').max = String(Math.max(1, layers().length));
     renderTotals();
     renderLegend();
     renderChart();
     applyScheme(view.scheme);
-    setLayer(data.layers.length - 1);
+    setLayer(layers().length - 1);
   }
 
   // Print plate opens Send print for the plate on show.
@@ -265,7 +265,7 @@
   $('opt-travel').addEventListener('change', (e) => { view.showTravel = e.target.checked; view.draw(); });
 
   document.addEventListener('keydown', (e) => {
-    if (ws.hidden || !state.data || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (ws.hidden || ui.current() !== 'preview' || !state.data || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches('input, select, textarea, button, [contenteditable]') || document.querySelector('.g-scrim:not([hidden]), .g-pop')) return;
     const keys = {
       ArrowUp: () => stepLayer(1), ArrowDown: () => stepLayer(-1), ArrowRight: () => stepMove(1), ArrowLeft: () => stepMove(-1),
@@ -297,5 +297,21 @@
 
   // What Send print shows about the plate on show: time, Ink and the nozzle it was sliced for.
   const summary = () => (state.data ? { seconds: state.data.estimated_seconds, grams: state.data.grams, inks: state.data.inks || [], nozzle: (state.data.meta && state.data.meta.nozzle) || 0 } : null);
-  ui.previewPage = { view, show, setLayer, play, pause, setViewMode, summary, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
+  function snapshotProject() {
+    pause();
+    const fields = ['mode', 'showTravel', 'onlyCurrent', 'showNozzle', 'zoom', 'centre', 'yaw', 'elev', 'pan', 'hidden', 'bed'];
+    return { data: state.data, name: state.name, layer: view.layer, move: view.move,
+      camera: structuredClone(Object.fromEntries(fields.map((key) => [key, view[key]]))) };
+  }
+  function restoreProject(saved) {
+    show(saved?.data || null, { name: saved?.name || '' });
+    setViewMode(saved?.camera.mode || '3d');
+    Object.assign(view, saved?.camera || { onlyCurrent: false, showTravel: !!ui.prefs().travelDefault, showNozzle: true, bed: Number($('opt-bed').value) });
+    $('opt-only').checked = view.onlyCurrent;
+    $('opt-travel').checked = view.showTravel;
+    $('opt-show-nozzle').checked = view.showNozzle;
+    renderLegend();
+    setLayer(saved?.layer || 0, saved?.move);
+  }
+  ui.previewPage = { view, show, snapshotProject, restoreProject, setLayer, play, pause, setViewMode, summary, state: () => ({ layer: view.layer, move: view.move, scheme: view.scheme, playing: state.playing, layers: layers().length }) };
 })();

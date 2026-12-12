@@ -1,0 +1,55 @@
+/* Both strips use the same locally bundled dockview theme and Glass colour palette.
+   SPDX-License-Identifier: AGPL-3.0-only */
+.g-main:has(.g-workspace-tabs) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  --md-sys-color-surface: transparent;
+  --md-sys-color-surface-container: var(--glass);
+  --md-sys-color-surface-container-high: var(--solid);
+  --md-sys-color-on-surface: var(--text);
+  --md-sys-color-on-surface-variant: var(--muted);
+  --md-sys-color-secondary-container: var(--sel);
+  --md-sys-color-on-secondary-container: var(--acc);
+  --md-sys-color-outline-variant: var(--edge);
+  --md-sys-color-primary: var(--acc);
+  --md-ref-typeface-plain: Inter, sans-serif;
+}
+.g-workspace-tabs { position: relative; min-width: 0; min-height: 0; flex: 1; }
+.g-file-tabs { position: relative; height: 38px; flex: none; min-width: 0; }
+.g-workspace-panel { position: relative; width: 100%; height: 100%; overflow: auto; }
+.g-workspace-panel > .g-ws { top: 6px; min-width: min(100%, 360px); }
+.g-main :is(.g-workspace-tabs, .g-file-tabs) .dockview-theme-material,
+.g-main :is(.g-workspace-tabs, .g-file-tabs).dockview-theme-material {
+  --dv-tabs-and-actions-container-height: 42px;
+  --dv-tab-font-size: 13px;
+  --dv-tab-border-radius: 14px;
+  --dv-group-view-background-color: transparent;
+  --dv-tab-divider-color: transparent;
+  --dv-dropdown-background-color: var(--solid);
+  --dv-dropdown-foreground-color: var(--text);
+}
+.g-main .g-file-tabs .dockview-theme-material, .g-main .g-file-tabs.dockview-theme-material { --dv-tabs-and-actions-container-height: 38px; }
+.g-main .dv-tabs-and-actions-container { border-radius: 16px; backdrop-filter: var(--blur); }
+.g-main .dv-material-tab { font-weight: 650; padding-inline: 12px 6px; gap: 4px; }
+.g-main .dv-material-tab .dv-material-tab-close { min-height: 28px; margin: 0; padding-inline: 6px; }
+.g-main .dv-tab:not(.dv-active-tab, :hover, :focus-within) .dv-material-tab-close { visibility: hidden; width: 0; padding: 0; }
+.g-main .dv-material-tab-title { max-width: 240px; }
+.g-main .dv-floating-group { background: var(--solid); border-radius: 18px; }
+.g-main .dv-material-tab:focus-within, .g-main .dv-tab:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
+.g-tab-actions { display: flex; align-items: center; }
+.g-tab-actions .g-ibtn, .g-file-tabs .g-ibtn { width: 36px; height: 36px; }
+.g-tab-catalogue .g-pop { display: flex; flex-direction: column; min-height: 0; }
+.g-tab-catalogue .g-opts { max-height: min(50vh, 480px); overflow: auto; }
+.g-tab-catalogue .g-opt > svg { flex-shrink: 0; color: var(--acc); }
+.g-tab-catalogue .g-opt > span:first-of-type { flex: 1; overflow-wrap: anywhere; }
+.g-rail { overflow-y: auto; scrollbar-width: thin; }
+@media (max-width: 700px), (pointer: coarse) {
+  .g-main .dv-tabs-and-actions-container, .g-main .g-file-tabs { min-height: 48px; }
+  .g-tab-actions .g-ibtn, .g-file-tabs .g-ibtn { width: 48px; height: 48px; }
+  .g-main .dv-tab .dv-material-tab .dv-material-tab-close:not([hidden]) { min-width: 48px; min-height: 48px; }
+  .g-main .dv-material-tab-title { max-width: 36vw; }
+  .g-workspace-panel > .g-ws { min-width: 740px; min-height: 600px; }
+}
+body:not(.bsg-anim) .g-main .dockview-theme-material { --dv-material-motion-duration: 0ms; }
