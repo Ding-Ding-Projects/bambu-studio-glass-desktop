@@ -296,7 +296,7 @@
   presetSel.addEventListener('change', async () => { if (S() && presetSel.value) { await S().chooseProcess(presetSel.value); readCompare(); } });
   compareSel.addEventListener('change', () => { compareName = compareSel.value; readCompare(); });
   $('ps-back').addEventListener('click', () => ui.showWorkspace('prepare'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && !document.querySelector('.g-pop, dialog[open]')) ui.showWorkspace('prepare'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && ![...document.querySelectorAll('.g-pop, .g-scrim, .g-alarm, dialog[open]')].some((n) => n.checkVisibility())) ui.showWorkspace('prepare'); });
 
   ui.onShow('process', () => { render(); animateIn(); readCompare(); });
   ui.ready.then(() => { if (S()) S().onChange(() => { if (!root.hidden) render(); }); });

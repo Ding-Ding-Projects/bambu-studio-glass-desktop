@@ -79,10 +79,12 @@
 
   // ---------- The Melodies page ----------
   // A page of its own that belongs to Prepare: Cancel, Escape and slicing go back there.
+  // An open list closes first: the kit stops that Escape before it reaches this listener.
+  // A window that is open on screen keeps its own Escape; a hidden one, such as the terms, does not count.
   const root = $('ws-melodies');
   let back = 'prepare';
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && root && !root.hidden && !document.querySelector('.g-pop, .g-scrim, .g-alarm')) { stopPreview(); ui.showWorkspace(back); }
+    if (e.key === 'Escape' && root && !root.hidden && ![...document.querySelectorAll('.g-scrim, .g-alarm')].some((n) => n.checkVisibility())) { stopPreview(); ui.showWorkspace(back); }
   });
   function open({ stage = '' } = {}) {
     let draft = { ...kept };
