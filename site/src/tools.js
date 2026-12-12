@@ -546,6 +546,309 @@
     wireTypes($('[data-tool=types]', page));
     wireDraw($('[data-tool=draw]', page));
     wireWebapp($('[data-tool=webapp]', page));
+    wireRequests($('[data-tool=requests]', page));
+
+    // ================================================================ Requests
+    // Reads a request collection or a curl command and writes each request as a command to copy.
+    // Nothing is sent and nothing is kept: the collection lives in this tab only.
+    function wireRequests(panel) {
+      const R = window.BSG_REQUESTS;
+      if (!panel || !R) return;
+      const el = (k) => $(`[data-rq="${k}"]`, panel);
+      const st = { model: null, sel: null, fmt: 'curl', hide: true, hist: [], filter: null, reveal: new Set(), typing: 0 };
+      const all = () => (st.model ? st.model.folders.flatMap((f) => f.requests.map((r) => ({ r, f }))) : []);
+      const cur = () => (all().find((x) => x.r.id === st.sel) || {}).r || null;
+      const pathOf = (url) => String(url).replace(/^\{\{\s*[\w.-]+\s*\}\}/, '').replace(/^https?:\/\/[^/]+/, '') || '/';
+
+      // ---------- undo
+      const snap = () => JSON.stringify({ model: st.model, sel: st.sel });
+      const keep = (label) => {
+        st.hist.push({ label, s: snap() });
+        if (st.hist.length > 40) st.hist.shift();
+        el('undo').disabled = false;
+      };
+      const typed = (label) => {
+        if (!st.typing) keep(label);
+        clearTimeout(st.typing);
+        st.typing = setTimeout(() => { st.typing = 0; }, 900);
+      };
+      el('undo').addEventListener('click', () => {
+        const h = st.hist.pop();
+        if (!h) return;
+        const back = JSON.parse(h.s);
+        st.model = back.model; st.sel = back.sel;
+        el('undo').disabled = !st.hist.length;
+        drawAll();
+        toast('Undone: ' + h.label);
+      });
+
+      // ---------- the house combo, set from code
+      const setCombo = (box, value) => {
+        const comboEl = $('.combo', box);
+        let pick = null;
+        for (const o of $$('.opts button', comboEl)) { const on = o.dataset.value === value; o.setAttribute('aria-selected', String(on)); if (on) pick = o; }
+        if (!pick) return;
+        const btn = $('.combo-btn', comboEl);
+        $('span', btn).textContent = pick.dataset.label;
+        const svg = $('svg', btn);
+        if (svg) svg.outerHTML = icon(pick.dataset.icon, 's');
+      };
+
+      // ---------- the list
+      const drawList = () => {
+        const list = el('list');
+        const rows = all();
+        el('count').textContent = `${rows.length} request${rows.length === 1 ? '' : 's'}`;
+        let shown = 0;
+        list.innerHTML = st.model ? st.model.folders.map((f) => {
+          const items = f.requests.filter((r) => !st.filter || st.filter([r.method, r.name, r.url, f.name].join(' ')));
+          shown += items.length;
+          if (!items.length) return '';
+          return `<div class="trqgroup"><h3>${icon('folder', 's')}<span>${esc(f.name)}</span></h3>${items.map((r) => `<button type="button" role="option" class="trqitem" data-id="${esc(r.id)}" title="${esc(r.method + ' ' + r.name)}" aria-selected="${r.id === st.sel}"><span class="chip mute apimeth">${icon(r.method === 'GET' || r.method === 'HEAD' ? 'download' : r.method === 'DELETE' ? 'trash' : r.method === 'OPTIONS' ? 'info' : 'upload', 's')}<span>${esc(r.method)}</span></span><span class="trqname">${esc(r.name)}</span><span class="cap trqpath">${esc(pathOf(r.url))}</span></button>`).join('')}</div>`;
+        }).join('') : '';
+        el('none').hidden = !rows.length || shown > 0;
+      };
+      el('list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-id]');
+        if (!b) return;
+        st.sel = b.dataset.id;
+        drawList(); drawEditor(); drawOut();
+      });
+      B.wireSearch($('.search', el('find')), (s) => { st.filter = s.test; drawList(); });
+
+      // ---------- the request editor
+      const headRow = (h, i) => `<div class="trqh" data-i="${i}"><button type="button" class="switch" role="switch" aria-checked="${!h.disabled}" aria-label="Send the ${esc(h.key || 'new')} header" data-h="on"><span class="thumb">${icon('check', 's')}</span></button><input type="text" value="${esc(h.key)}" data-h="key" aria-label="Header name" placeholder="Name" spellcheck="false"><input type="text" value="${esc(h.value)}" data-h="value" aria-label="Header value" placeholder="Value" spellcheck="false"><button type="button" class="btn text icon" data-h="del" aria-label="Remove the ${esc(h.key || 'new')} header" title="Remove">${icon('trash', 's')}</button></div>`;
+      const drawHeads = (r) => {
+        el('heads').innerHTML = r.headers.map(headRow).join('') || '<p class="cap">No headers of its own.</p>';
+        el('hcount').textContent = String(r.headers.length);
+      };
+      const authField = (k, label, value, secret) => `<label class="twafield"><span>${esc(label)}</span><input type="${secret ? 'password' : 'text'}" value="${esc(value || '')}" data-af="${k}" spellcheck="false" autocomplete="off"></label>`;
+      const drawAuth = (r) => {
+        const a = r.auth;
+        setCombo(el('auth'), a ? a.type : 'inherit');
+        const f = el('authf');
+        if (!a) {
+          const c = st.model && st.model.auth;
+          f.innerHTML = `<p class="cap">${c && c.type === 'apikey' ? `The collection adds the ${esc(c.key)} header.` : c && c.type === 'bearer' ? 'The collection adds a bearer token.' : c && c.type === 'basic' ? 'The collection adds a user name and password.' : 'The collection has no sign-in.'}</p>`;
+        } else if (a.type === 'apikey') f.innerHTML = authField('key', 'Header name', a.key) + authField('value', 'Value', a.value, true);
+        else if (a.type === 'bearer') f.innerHTML = authField('token', 'Token', a.token, true);
+        else if (a.type === 'basic') f.innerHTML = authField('username', 'User name', a.username) + authField('password', 'Password', a.password, true);
+        else f.innerHTML = '<p class="cap">This request sends no sign-in.</p>';
+      };
+      const drawBody = (r) => {
+        for (const b of $$('button', el('bodymode'))) b.setAttribute('aria-pressed', String(b.dataset.value === r.body.mode));
+        el('rawwrap').hidden = r.body.mode !== 'raw';
+        el('filewrap').hidden = r.body.mode !== 'file';
+        if (r.body.mode === 'raw') el('raw').value = r.body.raw;
+        if (r.body.mode === 'file') el('filename').value = r.body.raw;
+      };
+      const drawEditor = () => {
+        const r = cur();
+        el('editor').hidden = !r;
+        el('noreq').hidden = Boolean(r);
+        el('dup').disabled = el('del').disabled = !r;
+        if (!r) return;
+        el('name').value = r.name;
+        el('url').value = r.url;
+        setCombo(el('method'), r.method);
+        drawHeads(r); drawBody(r); drawAuth(r);
+        el('doc').textContent = r.doc || '';
+        el('doc').hidden = !r.doc;
+      };
+      el('name').addEventListener('input', () => { const r = cur(); if (!r) return; typed('Rename'); r.name = el('name').value; drawList(); });
+      el('url').addEventListener('input', () => { const r = cur(); if (!r) return; typed('Change the address'); r.url = el('url').value; drawList(); drawOut(); });
+      B.wireCombo($('.combo', el('method')), (v) => { const r = cur(); if (!r || r.method === v) return; keep('Change the method'); r.method = v; drawList(); drawOut(); });
+      B.wireCombo($('.combo', el('auth')), (v) => {
+        const r = cur();
+        if (!r) return;
+        keep('Change the sign-in');
+        r.auth = v === 'inherit' ? null : v === 'none' ? { type: 'none' } : v === 'apikey' ? { type: 'apikey', key: 'x-api-key', value: '', in: 'header' } : v === 'bearer' ? { type: 'bearer', token: '' } : { type: 'basic', username: '', password: '' };
+        drawAuth(r); drawOut();
+      });
+      el('authf').addEventListener('input', (e) => { const r = cur(); const k = e.target.dataset.af; if (!r || !r.auth || !k) return; typed('Change the sign-in'); r.auth[k] = e.target.value; drawOut(); });
+      el('heads').addEventListener('input', (e) => {
+        const r = cur(); const row = e.target.closest('[data-i]'); const k = e.target.dataset.h;
+        if (!r || !row || (k !== 'key' && k !== 'value')) return;
+        typed('Change a header');
+        r.headers[Number(row.dataset.i)][k] = e.target.value;
+        drawOut();
+      });
+      el('heads').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-h]'); const r = cur(); const row = e.target.closest('[data-i]');
+        if (!b || !r || !row) return;
+        const i = Number(row.dataset.i);
+        if (b.dataset.h === 'on') { keep('Turn a header on or off'); r.headers[i].disabled = !r.headers[i].disabled; b.setAttribute('aria-checked', String(!r.headers[i].disabled)); }
+        if (b.dataset.h === 'del') { keep('Remove a header'); r.headers.splice(i, 1); drawHeads(r); }
+        drawOut();
+      });
+      el('addh').addEventListener('click', () => {
+        const r = cur(); if (!r) return;
+        keep('Add a header');
+        r.headers.push({ key: '', value: '', disabled: false });
+        drawHeads(r);
+        const inputs = $$('[data-h="key"]', el('heads'));
+        inputs[inputs.length - 1].focus();
+      });
+      for (const b of $$('button', el('bodymode'))) b.addEventListener('click', () => {
+        const r = cur(); if (!r || r.body.mode === b.dataset.value) return;
+        keep('Change the body');
+        r.body = { mode: b.dataset.value, raw: b.dataset.value === 'none' ? '' : r.body.mode === b.dataset.value ? r.body.raw : '' };
+        drawBody(r); drawOut();
+      });
+      el('raw').addEventListener('input', () => { const r = cur(); if (!r) return; typed('Change the body'); r.body.raw = el('raw').value; drawOut(); });
+      el('filename').addEventListener('input', () => { const r = cur(); if (!r) return; typed('Change the body'); r.body.raw = el('filename').value; drawOut(); });
+
+      // ---------- new, duplicate, delete
+      const ensureModel = () => { if (!st.model) st.model = { name: 'My requests', variables: [], auth: null, folders: [], notes: [] }; };
+      const addRequest = (r, label) => {
+        ensureModel();
+        keep(label);
+        const holder = st.model.folders.find((f) => f.requests.some((x) => x.id === st.sel)) || st.model.folders[0] || (st.model.folders.push({ name: st.model.name, requests: [] }), st.model.folders[0]);
+        const at = holder.requests.findIndex((x) => x.id === st.sel);
+        holder.requests.splice(at < 0 ? holder.requests.length : at + 1, 0, r);
+        st.sel = r.id;
+        drawAll();
+      };
+      el('new').addEventListener('click', () => { addRequest(R.blankRequest(), 'New request'); el('url').focus(); });
+      el('dup').addEventListener('click', () => { const r = cur(); if (r) addRequest(R.copyRequest(r), 'Duplicate'); });
+      el('del').addEventListener('click', () => {
+        const r = cur(); if (!r) return;
+        keep('Delete ' + r.name);
+        const f = st.model.folders.find((x) => x.requests.includes(r));
+        const i = f.requests.indexOf(r);
+        f.requests.splice(i, 1);
+        const next = f.requests[i] || f.requests[i - 1] || (all()[0] || {}).r;
+        st.sel = next ? next.id : null;
+        drawAll();
+        toast(`Deleted ${r.name}. Undo brings it back.`);
+      });
+
+      // ---------- variables
+      const drawVars = () => {
+        const vars = st.model ? st.model.variables : [];
+        el('vars').innerHTML = vars.map((v, i) => {
+          const secret = R.isSecret(v.key) && !st.reveal.has(v.key);
+          return `<div class="trqv" data-i="${i}"><input type="text" value="${esc(v.key)}" data-v="key" aria-label="Variable name" placeholder="name" spellcheck="false"><input type="${secret ? 'password' : 'text'}" value="${esc(v.value)}" data-v="value" aria-label="Value of ${esc(v.key || 'the new variable')}" placeholder="value" spellcheck="false" autocomplete="off">${R.isSecret(v.key) ? `<button type="button" class="btn text icon" data-v="show" aria-pressed="${!secret}" aria-label="${secret ? 'Show' : 'Hide'} the value of ${esc(v.key)}" title="${secret ? 'Show' : 'Hide'}">${icon(secret ? 'lock' : 'unlock', 's')}</button>` :'<span class="trqvpad" aria-hidden="true"></span>'}<button type="button" class="btn text icon" data-v="del" aria-label="Remove ${esc(v.key || 'the new variable')}" title="Remove">${icon('trash', 's')}</button></div>`;
+        }).join('') || '<p class="cap">No variables yet.</p>';
+      };
+      el('vars').addEventListener('input', (e) => {
+        const row = e.target.closest('[data-i]'); const k = e.target.dataset.v;
+        if (!st.model || !row || (k !== 'key' && k !== 'value')) return;
+        typed('Change a variable');
+        st.model.variables[Number(row.dataset.i)][k] = e.target.value;
+        drawOut();
+      });
+      el('vars').addEventListener('change', (e) => { if (e.target.dataset.v === 'key') drawVars(); });
+      el('vars').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-v]'); const row = e.target.closest('[data-i]');
+        if (!b || !row || !st.model) return;
+        const v = st.model.variables[Number(row.dataset.i)];
+        if (b.dataset.v === 'show') { if (st.reveal.has(v.key)) st.reveal.delete(v.key); else st.reveal.add(v.key); drawVars(); }
+        if (b.dataset.v === 'del') { keep('Remove ' + (v.key || 'a variable')); st.model.variables.splice(Number(row.dataset.i), 1); drawVars(); drawOut(); }
+      });
+      el('addv').addEventListener('click', () => {
+        ensureModel();
+        keep('Add a variable');
+        st.model.variables.push({ key: '', value: '' });
+        drawVars();
+        const inputs = $$('[data-v="key"]', el('vars'));
+        inputs[inputs.length - 1].focus();
+      });
+
+      // ---------- the command
+      let outText = '';
+      const drawOut = () => {
+        const r = cur();
+        const miss = el('miss'), prob = el('prob');
+        if (!r) { el('out').textContent = 'Pick a request to see it as a command.'; outText = ''; miss.hidden = prob.hidden = true; el('copy').disabled = true; return; }
+        const done = R.resolve(r, st.model);
+        const fmt = R.FORMATS.find((f) => f.id === st.fmt) || R.FORMATS[0];
+        outText = fmt.write(done, { hideSecrets: st.hide });
+        el('out').textContent = outText;
+        miss.hidden = !done.missing.length;
+        miss.innerHTML = done.missing.length ? `<span class="cap">No value yet for</span>${done.missing.map((k) => `<button type="button" class="chip warn" data-miss="${esc(k)}" title="Add ${esc(k)} to the variables">${icon('plus', 's')}<span>${esc(k)}</span></button>`).join('')}` : '';
+        prob.hidden = !done.problem;
+        prob.textContent = done.problem;
+        el('copy').disabled = Boolean(done.problem);
+      };
+      el('miss').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-miss]');
+        if (!b) return;
+        ensureModel();
+        keep('Add ' + b.dataset.miss);
+        st.model.variables.push({ key: b.dataset.miss, value: '' });
+        drawVars(); drawOut();
+        const inputs = $$('[data-v="value"]', el('vars'));
+        inputs[inputs.length - 1].focus();
+      });
+      for (const b of $$('button', el('fmt'))) b.addEventListener('click', () => {
+        st.fmt = b.dataset.value;
+        for (const x of $$('button', el('fmt'))) x.setAttribute('aria-pressed', String(x === b));
+        drawOut();
+      });
+      wireSwitch(el('hide'), (on) => { st.hide = on; drawOut(); });
+      el('copy').addEventListener('click', () => {
+        if (!outText) return;
+        const r = cur();
+        const done = r && R.resolve(r, st.model);
+        copyText(outText, done && done.missing.length ? `Copied. Fill in ${done.missing.join(', ')} before you run it.` : st.hide && done && done.secret.length ? 'Copied, with the secrets hidden. Turn the switch off to copy them too.' : 'The command is copied');
+      });
+
+      // ---------- opening and saving
+      const load = (text, from) => {
+        let m;
+        try { m = R.readCollection(text); } catch (err) { toast(err.message); el('note').textContent = `${from} could not be read: ${err.message}`; return; }
+        if (st.model) keep('Open ' + m.name);
+        st.model = m;
+        st.reveal.clear();
+        st.sel = (all()[0] || {}).r ? all()[0].r.id : null;
+        const n = all().length;
+        el('note').textContent = `${m.name}: ${n} request${n === 1 ? '' : 's'} in ${m.folders.length} folder${m.folders.length === 1 ? '' : 's'}, opened from ${from}.${m.notes.length ? ' ' + m.notes.slice(0, 3).join('. ') + '.' : ''}`;
+        drawAll();
+      };
+      const door = $('#rq-door', panel);
+      el('door').addEventListener('click', () => { if (door) load(door.textContent, 'the door monitor'); });
+      el('open').addEventListener('click', () => el('file').click());
+      const readFile = (file) => {
+        if (!file) return;
+        if (file.size > 8 * 1048576) { toast('That file is over 8 MB, too big for a collection.'); return; }
+        file.text().then((t) => load(t, file.name), () => toast('That file could not be read.'));
+      };
+      el('file').addEventListener('change', () => { readFile(el('file').files[0]); el('file').value = ''; });
+      panel.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); panel.classList.add('trqover'); } });
+      panel.addEventListener('dragleave', (e) => { if (e.target === panel) panel.classList.remove('trqover'); });
+      panel.addEventListener('drop', (e) => {
+        if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+        e.preventDefault();
+        panel.classList.remove('trqover');
+        readFile(e.dataTransfer.files[0]);
+      });
+      el('save').addEventListener('click', () => {
+        if (!st.model) { toast('Open or start a collection first.'); return; }
+        const name = (st.model.name.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'requests') + '.postman_collection.json';
+        saveBlob(new Blob([JSON.stringify(R.writeCollection(st.model), null, 2) + '\n'], { type: 'application/json' }), name);
+        toast(`Saved as ${name}, with passwords, keys and tokens left empty`);
+      });
+      el('curlbtn').addEventListener('click', () => {
+        const open = el('curlbox').hidden;
+        el('curlbox').hidden = !open;
+        el('curlbtn').setAttribute('aria-expanded', String(open));
+        if (open) el('curl').focus();
+      });
+      el('curlread').addEventListener('click', () => {
+        let got;
+        try { got = R.fromCurl(el('curl').value.trim()); } catch (err) { el('curlcap').textContent = err.message; return; }
+        addRequest(got.request, 'Add from curl');
+        el('curlcap').textContent = got.ignored.length ? `Added. Left out: ${got.ignored.join(' ')}.` : 'Added as a new request.';
+        el('curl').value = '';
+      });
+
+      const drawAll = () => { drawList(); drawEditor(); drawVars(); drawOut(); };
+      if (door) load(door.textContent, 'the door monitor');
+      else drawAll();
+      st.hist = [];
+      el('undo').disabled = true;
+    }
 
     // ================================================================ Base64
     function wireBase64(panel) {

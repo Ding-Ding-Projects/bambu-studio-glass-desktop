@@ -426,7 +426,7 @@ export async function build(opts = {}) {
   const xdata = (o) => ` data-x="${esc(JSON.stringify(o))}"`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|requests-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -1462,8 +1462,10 @@ ${history.map(relCard).join('\n')}
   const ty = (k) => `data-ty="${k}"`;
   const dr = (k) => `data-dr="${k}"`;
   const wa = (k) => `data-wa="${k}"`;
+  const rq = (k) => `data-rq="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
+  const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
   // The script that each generated project runs as app.js. The website never runs it: it sits in tools.html as inert text.
   const WEBAPP_APP = readFileSync(new URL('./src/webapp-app.js', import.meta.url), 'utf8');
   if (/<\/script|<!--/i.test(WEBAPP_APP)) throw new Error('webapp-app.js must not hold </script or <!--');
@@ -1472,10 +1474,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -1763,6 +1765,61 @@ ${history.map(relCard).join('\n')}
     <div class="trow">${tbtn(wa('again'), 'download', 'Save the ZIP again')}<span class="grow"></span>${tbtn(wa('back'), 'back', 'Back to the builder', 'btn fill')}</div>
   </dialog>
   <script type="text/plain" id="wa-appjs">${WEBAPP_APP}</script>
+</div>
+<div class="tgrid trq" data-tool="requests" hidden>
+  <section class="card tcard trqhead" aria-labelledby="rq-title">
+    <div class="trqtitle"><h2 id="rq-title">Request workbench</h2><p class="cap" ${rq('sub')}>Read a request collection or a curl command, fill in the variables, and copy the request as a command. This website never sends it.</p></div>
+    <div class="trow">
+      ${tbtn(rq('door'), 'server', 'Use the door monitor collection', 'btn fill shine')}
+      ${tbtn(rq('open'), 'upload', 'Open a collection', 'btn tone')}<input type="file" accept=".json,application/json" ${rq('file')} hidden aria-label="Open a request collection in the 2.0 or 2.1 format">
+      ${tbtn(rq('curlbtn') + ' aria-expanded="false"', 'code', 'Read a curl command')}
+      ${tbtn(rq('save'), 'download', 'Save the collection')}
+      ${tbtn(rq('undo') + ' disabled', 'undo', 'Undo')}
+    </div>
+    <div class="trqcurl" ${rq('curlbox')} hidden>
+      <label class="twafield"><span>curl command</span><textarea rows="4" spellcheck="false" ${rq('curl')} data-info="Paste a whole curl command, as copied from a browser's network panel or a guide. Its address, method, headers, body and user name are kept." placeholder="curl -X POST https://example.com/api -H 'Content-Type: application/json' --data-raw '{}'"></textarea></label>
+      <div class="trow">${tbtn(rq('curlread'), 'plus', 'Add it as a request', 'btn fill')}<p class="cap" ${rq('curlcap')} role="status">Shell variables such as $BASE become {{BASE}}.</p></div>
+    </div>
+    <p class="cap trqdrop" ${rq('note')} role="status">Nothing open yet. Drop a collection file anywhere on this panel too.</p>
+  </section>
+  <section class="card tcard trqleft" aria-labelledby="rq-list">
+    <div class="thead"><h2 id="rq-list">Requests</h2><span class="chip mute" ${rq('count')}>0 requests</span></div>
+    <div ${rq('find')}>${searchBox('Search requests', 'Search requests')}</div>
+    <div class="trqlist" ${rq('list')} role="listbox" aria-label="Requests"></div>
+    <p class="empty" ${rq('none')} hidden>No request matches.</p>
+    <div class="trow">${tbtn(rq('new'), 'plus', 'New request', 'btn tone')}</div>
+  </section>
+  <section class="card tcard trqmid" aria-labelledby="rq-edit">
+    <div class="thead"><h2 id="rq-edit">Request</h2>${tbtn(rq('dup'), 'copy', 'Duplicate')}${tbtn(rq('del'), 'trash', 'Delete', 'btn text danger')}</div>
+    <div class="trqedit" ${rq('editor')}>
+      <label class="twafield"><span>Name</span><input type="text" maxlength="120" ${rq('name')} data-info="The name shown in the list on the left. It is never part of the request."></label>
+      <div class="trqline"><div ${rq('method')} data-info="GET reads, POST sends something new, PUT and PATCH change it, DELETE removes it. HEAD and OPTIONS ask about it without the body.">${combo('Method', RQ_METHODS.map((m) => ({ value: m, label: m, icon: m === 'GET' ? 'download' : m === 'DELETE' ? 'trash' : m === 'HEAD' || m === 'OPTIONS' ? 'info' : 'upload' })))}</div><label class="twafield trqurl"><span>Address</span><input type="text" ${rq('url')} spellcheck="false" autocomplete="off" placeholder="{{baseUrl}}/api/state" data-info="The whole web address, starting with http:// or https://. A name in double braces, such as {{baseUrl}}, is filled in from the variables."></label></div>
+      <div class="thead"><h3>Headers</h3><span class="chip mute" ${rq('hcount')}>0</span><span class="grow"></span>${tbtn(rq('addh'), 'plus', 'Add a header')}</div>
+      <div class="trqheads" ${rq('heads')} data-no-info></div>
+      <div class="thead"><h3>Body</h3></div>
+      <div class="seg" role="group" aria-label="Body" ${rq('bodymode')} data-info="None sends no body. Text sends what you type below. File puts the name of a file in the command, which then reads that file from your disk.">${[['none', 'None', 'off'], ['raw', 'Text', 'text'], ['file', 'File', 'file']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>
+      <label class="twafield" ${rq('rawwrap')} hidden><span>Body text</span><textarea rows="5" spellcheck="false" ${rq('raw')}></textarea></label>
+      <label class="twafield" ${rq('filewrap')} hidden><span>File name to send</span><input type="text" ${rq('filename')} spellcheck="false" placeholder="model.3mf"></label>
+      <div class="thead"><h3>Sign-in</h3></div>
+      <div ${rq('auth')} data-info="Same as the collection uses the sign-in set for the whole collection, such as the door monitor password header. The other choices give this request its own.">${combo('Sign-in', [{ value: 'inherit', label: 'Same as the collection', icon: 'layers' }, { value: 'none', label: 'No sign-in', icon: 'unlock' }, { value: 'apikey', label: 'Key in a header', icon: 'key' }, { value: 'bearer', label: 'Bearer token', icon: 'shieldlock' }, { value: 'basic', label: 'User name and password', icon: 'user' }])}</div>
+      <div class="trqauth" ${rq('authf')}></div>
+      <p class="cap" ${rq('doc')}></p>
+    </div>
+    <p class="empty" ${rq('noreq')}>${icon('server', 's')}<span>Pick a request on the left, or start a new one.</span></p>
+  </section>
+  <section class="card tcard trqright" aria-labelledby="rq-vars">
+    <div class="thead"><h2 id="rq-vars">Variables</h2><span class="grow"></span>${tbtn(rq('addv'), 'plus', 'Add a variable')}</div>
+    <div class="trqvars" ${rq('vars')} data-no-info></div>
+    <p class="cap">Values that look like passwords, keys or tokens are hidden here and left empty when you save the collection. Everything stays in this tab: nothing is kept after you close it.</p>
+    <div class="thead"><h2>Command</h2></div>
+    <div class="seg trqfmt" role="group" aria-label="Command format" ${rq('fmt')} data-info="curl runs on Linux, macOS and Windows. PowerShell is built into Windows. HTTPie is a friendlier command line tool. HTTP message is the raw request, for reading or for other tools.">${RQ_FORMATS.map((f, n) => `<button type="button" data-value="${f.id}" aria-pressed="${n === 0}">${icon(f.id === 'curl' ? 'code' : f.id === 'powershell' ? 'json' : f.id === 'httpie' ? 'swap' : 'list', 's')}<span>${esc(f.name)}</span></button>`).join('')}</div>
+    <div class="orow"><span id="opt-rqhide">Hide secrets in the command</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="opt-rqhide" ${rq('hide')}><span class="thumb">${icon('check', 's')}</span></button></div>
+    <div class="trqmiss" ${rq('miss')} hidden></div>
+    <p class="note trqprob" ${rq('prob')} role="alert" hidden></p>
+    <pre class="apicurl trqout" ${rq('out')} tabindex="0" aria-label="The request as a command"></pre>
+    <div class="trow">${tbtn(rq('copy'), 'copy', 'Copy the command', 'btn fill shine')}<span class="cap">Run it in a terminal on a computer that can reach the server.</span></div>
+  </section>
+  <script type="application/json" id="rq-door">${collectionText().replace(/</g, '\\u003c')}</script>
 </div>
 </div>`,
   });
@@ -2159,6 +2216,7 @@ ${history.map(relCard).join('\n')}
   const typesJs = await readFile(join(here, 'src', 'types-core.js'), 'utf8');
   const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
   const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
+  const requestsJs = await readFile(join(here, 'src', 'requests-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2192,7 +2250,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2215,6 +2273,7 @@ ${history.map(relCard).join('\n')}
     ['types-core.js', typesJs, 'js'],
     ['draw-core.js', drawJs, 'js'],
     ['webapp-core.js', webappJs, 'js'],
+    ['requests-core.js', requestsJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

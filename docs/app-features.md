@@ -107,7 +107,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
 | Local model manager (`ollama-suite`) | Not yet |  |
-| API runner (`api-running-machine`) | Not yet |  |
+| API runner (`api-running-machine`) | Not yet | The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it. |
 | Open in your editor (`external-editor`) | Not yet |  |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
 | Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |

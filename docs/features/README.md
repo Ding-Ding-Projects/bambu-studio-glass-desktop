@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 86 work on the website, 11 work there in part, 41 are described only.
+Every feature this project has to account for, one article each: 138 in all. 86 work on the website, 12 work there in part, 40 are described only.
 
 ## Language and voice
 
@@ -104,7 +104,7 @@ Every feature this project has to account for, one article each: 138 in all. 86 
 | [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Article only | Lets server operators approve players for the whitelist. |
 | [Minecraft world generator](minecraft-world-generator.md) | Article only | Generates Minecraft worlds with typed settings and a chosen size. |
 | [Local model manager](ollama-suite.md) | Article only | Manages AI models that run on your own PC through Ollama. |
-| [API runner](api-running-machine.md) | Article only | Sends web requests and keeps them in collections, like a request workbench. |
+| [API runner](api-running-machine.md) | Partly here | Sends web requests and keeps them in collections, like a request workbench. |
 | [Open in your editor](external-editor.md) | Article only | Finds the code editors you have and opens a project or a file in the one you choose. |
 | [Downloads handed to the browser](download-handoff.md) | Works here | A download starts only after you can see what the file is, where it comes from and how big it is. |
 | [Publishing to GitHub from the app](forge-publishing.md) | Article only | The app can publish a repository under an account you choose, with tokens kept in the credential store of the system. |

@@ -2,7 +2,7 @@
 
 # API runner
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Sends web requests and keeps them in collections, like a request workbench.
 
 ## On this website
 
-The website makes no network calls at all, by its own build rule, so it cannot send requests.
+The Tools page has a Requests tab: a request workbench that opens the door monitor's collection, or any collection in the Postman 2.0 or 2.1 format (which Insomnia, Bruno and Hoppscotch export too), or reads a pasted curl command. Each request can be edited (name, method, address, headers that can be turned off, a text or file body, and its own sign-in or the collection's), searched, duplicated or deleted, with Undo. Variables fill in {{names}}, and secret-looking values are hidden on screen. The request is written as curl, PowerShell, HTTPie or a raw HTTP message to copy, with secrets hidden unless you turn that off, and the collection can be saved again. It never sends the request: the website makes no network calls by its own build rule, so running it stays in your terminal or in the app.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#requests)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools and press Requests. The door monitor's collection opens by itself. Pick a request, fill in the variables on the right, pick curl or PowerShell, and press Copy the command.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A file that is not a collection, or is in the old 1.0 format, is refused with the reason. A curl command with an unclosed quote or no address is refused the same way. Variables with no value are named above the command, and pressing one adds it. An address that is not http or https, or a body marked as JSON that does not read as JSON, is named and Copy waits until it is fixed. Form fields in a curl command, and form-data bodies in a collection, are left out and named.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+The collection and every value you type stay in this tab and are forgotten when it closes. Saving the collection leaves passwords, keys and tokens empty.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests in site/tests/requests.test.mjs read the door monitor's whole collection, fill in variables and every kind of sign-in, read curl commands with quotes and shell variables and write them back out the same, write PowerShell, HTTPie and HTTP messages, hide a password even inside a body, save the collection without secrets and read it back, flatten nested folders, refuse wrong files, and check that no script on the page makes a network call. The tab was looked at in screen captures at 1440 in both themes and at 390 and 320 pixels wide. The commands were not run against a live monitor from this tab.
 
 ## Related
 
