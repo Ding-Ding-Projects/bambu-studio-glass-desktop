@@ -110,6 +110,7 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     if (s.termsAccepted && s.autoPlugin) setTimeout(runPluginUpdate, 1500);
   });
   app.on('before-quit', () => { if (host) host.stop(); });
+  return () => ({ ...settings(), account: { restricted: account.restricted, modelsDisabled: account.modelsDisabled, makerlabDisabled: account.makerlabDisabled } });
 }
 
 module.exports = { registerCloudIpc, TERMS_VERSION };

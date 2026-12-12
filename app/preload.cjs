@@ -5,6 +5,9 @@
 const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('bsg', {
+  discoverList: options => ipcRenderer.invoke('discover:list', options),
+  discoverOpen: url => ipcRenderer.invoke('discover:open', url),
+  onDiscoverImport: fn => ipcRenderer.on('discover:import', (_event, data) => fn(data)),
   engineVersion: () => ipcRenderer.invoke('engine:version'),
   pickModel: () => ipcRenderer.invoke('model:pick'),
   pickGcode: () => ipcRenderer.invoke('gcode:pick'),

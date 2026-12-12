@@ -176,7 +176,10 @@ function registerIpc() {
   const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
-  registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
+  const cloudState = registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
+  require('./discover-window.cjs').registerDiscover({
+    app, BrowserWindow, session, dialog, ipcMain, getWin: () => win, state: cloudState, allow
+  });
   const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir });
