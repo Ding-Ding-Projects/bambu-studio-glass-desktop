@@ -121,7 +121,7 @@ Counts: Built 32, Part 37, Not yet 52, Website 9, Not for this app 8, 138 in all
 | A full list, checked by the build (`completeness-parity`) | Built | This list; `app/tests/app-features.test.cjs` fails when a feature board is missing from it. |
 | Version and date on the first screen (`front-provenance`) | Part | Home shows the version, the time this copy was updated (the release build's stamp, or the newest commit in a checkout) with seconds and a named time zone, and the build commit, with What is new beside them. It says unknown rather than guess. Not yet: a switch to hide the commit. |
 | Real captures, never mockups (`product-evidence`) | Part | Real captures of every built screen in `docs/screenshots`, mostly in the dark theme. |
-| A recording of the built app (`screen-recording`) | Not yet |  |
+| A recording of the built app (`screen-recording`) | Website | `tools/recording/record.mjs` films the app at a known commit on Linux; the film is in `docs/recording`, shown in the README and on the website's Recording page. |
 | Built to match the design (`design-reference-parity`) | Part | Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md. |
 | Design files in the repository (`design-folder`) | Built | Every board is in `design/`. |
 | Nothing cut off at any size (`clipping-matrix`) | Part | Every screen looked at in both themes at 1440 by 900 and 1040 by 700 (`tools/screenshots/review.cjs`); not at every text size. |

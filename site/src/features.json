@@ -1343,9 +1343,12 @@
       "id": "screen-recording",
       "group": "evidence",
       "title": "A recording of the built app",
-      "state": "article",
-      "sum": "A real recording of the built app at a known commit, shown in the README.",
-      "site": "The website shows no recording.",
+      "state": "here",
+      "sum": "A real recording of the built app at a known commit, shown in the README and on the website.",
+      "site": "The Recording page plays a 1 min 56 s film of the desktop app made at a named commit: first start, a project, Prepare, Ink, Melodies, slicing, Preview and Device. It says how the film was made, that the Windows installer was not used, and whether the app has changed since that commit. Screens links to it and the README shows its poster.",
+      "link": "recording.html",
+      "wrong": "A record that names no commit, points outside its folder or holds no real WebM film is left out, so the page is never built on a bad record.",
+      "checked": "12 December 2026: film made at commit 9f94849 by tools/recording/record.mjs, frames looked at by hand; the page tried in Electron's Chromium at 1440, 390 in the light theme and 320 pixels; tests check the record, the git comparison and the page.",
       "rel": [
         "product-evidence",
         "tabbed-readme"

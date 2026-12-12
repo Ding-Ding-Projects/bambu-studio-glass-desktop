@@ -10,6 +10,10 @@ A port of Bambu Studio to a Windows desktop app with a glass HTML interface and 
 
 More pictures, all taken from the running app by `npm run shots`, are in [docs/screenshots](docs/screenshots).
 
+[![A film of the app: first start, a project, Prepare, Melodies, slicing, Preview and Device. Select to play it](docs/recording/app-tour.png)](docs/recording/app-tour.webm)
+
+The film above (1 min 56 s, no sound) was made at commit `9f94849` by `node tools/recording/record.mjs`, which runs the app from its source on Linux in a virtual screen with stand-in printers and clicks through the same steps as the captures. [How it was made](docs/recording/README.md)
+
 - **Interface (`app/`):** HTML and CSS in an Electron window, styled with the Bambu Studio Glass design kit (Material Design 3 with glass surfaces). Home lists recent files and printers, Prepare shows the model on the plate, Preview shows the sliced G-code layer by layer, Device talks to your printers, and Preferences holds every setting with a search. [More](docs/interface/README.md)
 - **Engine (`engine/`):** a C++17 program with no outside dependencies. It reads STL and OBJ, slices into layers, writes G-code (walls only for now) and reads G-code back for the preview.
 - **Full slicing engine (`engine/slicer/`):** `bsg-slicer`, a small driver over the source fork's own slicing library and profiles: infill, top and bottom surfaces, supports and the printer's own start and end G-code. The app slices with it when it is present. It works on Linux; the Windows build and its place in the releases are not proved yet. [More](docs/slicing/README.md)

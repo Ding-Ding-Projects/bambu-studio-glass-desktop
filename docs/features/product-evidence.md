@@ -36,7 +36,7 @@ A test checks that every capture file is on the page with alt text.
 
 ## Related
 
-- [A recording of the built app](screen-recording.md): A real recording of the built app at a known commit, shown in the README.
+- [A recording of the built app](screen-recording.md): A real recording of the built app at a known commit, shown in the README and on the website.
 - [Public gallery of captures](public-screenshot-gallery.md): A public page that shows every real capture of the project.
 - [Nothing cut off at any size](clipping-matrix.md): Every screen is checked for cut-off text and overflow across sizes, themes and text scales.
 

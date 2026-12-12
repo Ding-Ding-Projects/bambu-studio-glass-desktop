@@ -22,6 +22,7 @@ import { PHOTO, REPO, spell } from './release.mjs';
 import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeatureDocs } from './feature-docs.mjs';
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
+import { appChangedSince, filmLength, readRecording } from './recording.mjs';
 import { grouped, linesAt } from './lines.mjs';
 import { STATUS_FILE, statusReport } from './status.mjs';
 
@@ -625,6 +626,49 @@ ${SHOWCASE.map(show).join('\n')}
 ${shots.filter((s) => s.surface === sf).map((s) => `      ${shotRow(s, root, s === cur)}`).join('\n')}
     </section>`).join('\n');
   const surfaceCombo = () => combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((sf) => ({ value: sf, label: sf, icon: 'image' }))]);
+  // ---------------------------------------------------------------- Recording
+  // A film of the built app at a known commit, made by tools/recording/record.mjs. The page says
+  // how it was made and whether the app has changed since, so the film never stands for more than it is.
+  const recording = opts.recording === undefined ? readRecording(repo) : opts.recording;
+  if (recording) {
+    const changed = recording.dirty ? true : (opts.recordingChanged !== undefined ? opts.recordingChanged : appChangedSince(repo, recording.commit));
+    const short = recording.commit.slice(0, 7);
+    const commitUrl = `https://github.com/${REPO}/commit/${recording.commit}`;
+    const fresh = changed === false ? 'The app has not changed since that commit, so the film shows it as it is now.'
+      : changed === true ? 'The app has changed since that commit, so parts of it may look different now. The captures on the Screens pages are newer.'
+        : 'This build could not tell whether the app has changed since that commit.';
+    const SHOWS = ['First start: region, terms, printers and network', 'Home and Preview before a project', 'A project with its plates, parts, files and versions', 'Prepare: settings, the full settings list and Process settings', 'Ink slots and Melodies', 'Slicing, the slice places and one place failing on purpose', 'Preview with line types and speeds', 'Device with a printer connected'];
+    page({
+      file: 'recording.html', title: 'Recording', active: 'screens',
+      desc: `A ${filmLength(recording.seconds)} film of the built desktop app at commit ${short}, with how it was made.`,
+      body: `${head('Recording', `A film of the built desktop app, made at commit <a href="${esc(commitUrl)}"><code>${short}</code></a> on ${esc(stamp(recording.recordedAt, 'hm'))}. Nothing in it is a mockup.`)}
+<section class="card recfilm reveal" data-recording data-commit="${esc(recording.commit)}" data-changed="${changed === null ? 'unknown' : changed}">
+  <video controls preload="none" playsinline width="${recording.width}" height="${recording.height}" poster="img/recording/${esc(recording.poster)}" src="img/recording/${esc(recording.file)}" aria-label="Film of the desktop app, ${esc(filmLength(recording.seconds))}, no sound"></video>
+  <div class="recmeta">
+    <span class="chip">${icon('timer', 's')}<span>${esc(filmLength(recording.seconds))}</span></span>
+    <span class="chip">${icon('image', 's')}<span>${recording.width} by ${recording.height}</span></span>
+    <span class="chip">${icon('download', 's')}<span>${esc(bytes(recording.bytes))}, WebM, no sound</span></span>
+    <span class="chip ${changed === false ? 'ok' : 'mute'}">${icon(changed === false ? 'check' : 'info', 's')}<span>${changed === false ? 'Matches the app now' : changed === true ? 'App changed since' : 'Not compared'}</span></span>
+  </div>
+  <p class="cap">${esc(fresh)}</p>
+  <div class="ctas"><a class="btn fill" href="img/recording/${esc(recording.file)}" download>${icon('download', 's')}<span>Download the film</span></a><a class="btn tone" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a></div>
+</section>
+<div class="recgrid">
+<section class="card reveal">
+  <h2>What it shows</h2>
+  <ol class="recshows">
+${SHOWS.map((x) => `    <li>${esc(x)}</li>`).join('\n')}
+  </ol>
+</section>
+<section class="card reveal">
+  <h2>How it was made</h2>
+  <p>The app was run from its source on Linux, inside a virtual screen with software drawing, by <code>tools/recording/record.mjs</code>. It clicks through the same steps that take the screen captures and films the screen at 15 frames a second.</p>
+  <p>The printer, the cloud and GitHub are stand-ins that answer like the real ones, and slicing uses the small engine built from this repository. The Windows installer was not used, so the window frame and fonts can differ a little from Windows.</p>
+  <p>Anyone can make it again with <code>node tools/recording/record.mjs</code> on Linux.</p>
+</section>
+</div>`,
+    });
+  }
   page({
     file: 'screens.html', title: 'Screens', active: 'screens', scripts: ['exports-core.js', 'activity.js', 'lists.js'],
     desc: `${shots.length} real screen captures of the desktop app, the build assistant, the door monitor and its deployment assistant, one per page. Nothing on these pages is a mockup.`,
@@ -637,7 +681,7 @@ ${pickBar()}
     <p class="count" data-count role="status">${shots.length} screens</p>
     <a class="btn fill" href="${lead.page}">${icon('eye', 's')}<span>Start with ${esc(lead.title)}</span></a>
     <a class="btn tone" href="boards.html">${icon('swap', 's')}<span>Compare with the design boards</span></a>
-${shotList('', null)}
+${recording ? `    <a class="btn tone" href="recording.html">${icon('play', 's')}<span>Watch the recording</span></a>\n` : ''}${shotList('', null)}
     <p class="empty" data-empty hidden>No screen matches. Clear the search or pick "Every surface".</p>
   </div>
 </div>
@@ -2095,6 +2139,10 @@ ${history.map(relCard).join('\n')}
     if (s.tpng) { await mkdir(posix.dirname(join(out, 'img', s.thumb)), { recursive: true }); await writeFile(join(out, 'img', s.thumb), s.tpng); }
   }
   for (const it of parity.items) await cp(join(repo, 'docs', 'boards', it.picture), join(out, 'img', 'boards', it.picture));
+  if (recording) {
+    await mkdir(join(out, 'img', 'recording'), { recursive: true });
+    for (const f of [recording.file, recording.poster]) await cp(join(recording.dir, f), join(out, 'img', 'recording', f));
+  }
   // every local link and picture must point at a file that exists
   const missing = [];
   for (const p of pages) {

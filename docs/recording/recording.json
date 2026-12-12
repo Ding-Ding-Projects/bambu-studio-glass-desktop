@@ -1,0 +1,12 @@
+{
+  "file": "app-tour.webm",
+  "poster": "app-tour.png",
+  "commit": "9f9484958f69bded740acefd304e07cd9009fd83",
+  "appChangedSinceCommit": false,
+  "recordedAt": "2026-12-12T19:34:26.459Z",
+  "seconds": 116,
+  "width": 960,
+  "height": 600,
+  "bytes": 3566371,
+  "plan": "tools/screenshots/plan-recording.cjs"
+}

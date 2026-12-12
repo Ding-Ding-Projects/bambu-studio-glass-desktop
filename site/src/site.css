@@ -2437,3 +2437,15 @@ html[data-motion=full] .live .lstat b{transition:color .3s}
 @media (max-width:900px){.stgrid{grid-template-columns:minmax(0,1fr)}.stgates{grid-row:auto}}
 @container (max-width:26rem){.streg{grid-template-columns:minmax(0,1fr) auto}.streg .lbl{grid-column:1/-1}}
 @media (max-width:559.98px){.streg{grid-template-columns:minmax(0,1fr) auto}.streg .lbl{grid-column:1/-1}.stlist li{grid-template-columns:auto minmax(0,1fr)}.stlist li .chip{grid-column:2;justify-self:start}.stover{padding:1rem}}
+
+/* ---------- Recording: the film of the built app */
+.recfilm { display: grid; gap: 14px; }
+.recfilm video { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 18px; background: var(--field); box-shadow: var(--shadow); border: 1px solid var(--edge); }
+.recmeta { display: flex; flex-wrap: wrap; gap: 8px; }
+.recmeta .chip { display: inline-flex; align-items: center; gap: 6px; }
+.recgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.recgrid h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.recgrid p { margin: 0 0 10px; }
+.recshows { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (max-width: 900px) { .recgrid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .recfilm video { border-radius: 12px; } .recfilm .ctas .btn { justify-content: center; } }
