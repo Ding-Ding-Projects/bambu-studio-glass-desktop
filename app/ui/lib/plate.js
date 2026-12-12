@@ -133,6 +133,21 @@
   const exclusionBoxes = (bed) => bed.exclusions.map(({ x, y, width, height }) => ({ min: [x, y], max: [x + width, y + height] }));
   const footprint = (x, y, w, d) => ({ min: [x - w / 2, y - d / 2], max: [x + w / 2, y + d / 2] });
 
+  // The reserved strips outside a nozzle's travel are specific to the assigned Ink.
+  function toolBed(value, nozzle) {
+    const bed = bedGeometry(value);
+    const area = bed.toolAreas[nozzle - 1];
+    if (!area) return bed;
+    const { width, depth } = bed;
+    const right = area.x + area.width, top = area.y + area.height;
+    if (area.maxHeight > 0) bed.maxHeight = Math.min(bed.maxHeight || Infinity, area.maxHeight);
+    if (area.x > 0) bed.exclusions.push({ x: 0, y: 0, width: area.x, height: depth });
+    if (area.y > 0) bed.exclusions.push({ x: 0, y: 0, width, height: area.y });
+    if (right < width) bed.exclusions.push({ x: right, y: 0, width: width - right, height: depth });
+    if (top < depth) bed.exclusions.push({ x: 0, y: top, width, height: depth - top });
+    return bed;
+  }
+
   // A valid placement can abut the bed edge, a keep-out zone or another padded footprint.
   // Test their boundaries instead of sampling the plate at arbitrary intervals.
   function freeSpot(w, d, bed, others = [], gap = GAP, corner = false) {
@@ -163,7 +178,7 @@
   }
 
   // Puts the objects in rows with a gap between them, the whole group in the middle of the bed.
-  // entries: [{ id, w, d }] footprint sizes. Returns { places: { id: { x, y } }, fits }.
+  // entries: [{ id, w, d, nozzle? }] footprint sizes. Returns { places: { id: { x, y } }, fits }.
   function arrange(entries, bed, gap = GAP) {
     const list = [...entries].sort((a, b) => b.d - a.d || b.w - a.w);
     const { width, depth } = bed = bedGeometry(bed);
@@ -187,12 +202,11 @@
       }
       y -= r.d + gap;
     }
-    const zones = exclusionBoxes(bed);
-    if (wide <= width && total <= depth && !list.some(({ id, w, d }) =>
-      zones.some((z) => overlapsRect(footprint(places[id].x, places[id].y, w, d), z)))) return { places, fits: true };
+    if (wide <= width && total <= depth && !list.some(({ id, w, d, nozzle }) =>
+      exclusionBoxes(toolBed(bed, nozzle)).some((z) => overlapsRect(footprint(places[id].x, places[id].y, w, d), z)))) return { places, fits: true };
     const packed = {}, used = [];
-    for (const { id, w, d } of list) {
-      const spot = freeSpot(w, d, bed, used, gap, true);
+    for (const { id, w, d, nozzle } of list) {
+      const spot = freeSpot(w, d, toolBed(bed, nozzle), used, gap, true);
       if (!spot) return { places, fits: false };
       const [x, y] = spot;
       packed[id] = { x, y };
@@ -438,7 +452,7 @@
   return {
     MAX_OBJECTS, MIN_SCALE, MAX_SCALE, GAP,
     angle, cleanItem, isPlain, localize, linear, localBounds, placed, matrix, normalMatrix,
-    bedGeometry, plateOrigin, freeSpot, arrange, checks, invert, ray, hitBox, hitPlane, pick, toStl, sizeText,
+    bedGeometry, toolBed, plateOrigin, freeSpot, arrange, checks, invert, ray, hitBox, hitPlane, pick, toStl, sizeText,
     anglesOf, turnBetween, layDown, hitFace, flatSides, orient, measure,
   };
 });

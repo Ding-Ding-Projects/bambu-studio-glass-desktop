@@ -256,3 +256,16 @@ test('excluded strips are obstacles for adding, arranging and checking parts', (
   assert.deepEqual(P.checks(boxes, bed), { outside: [], overlaps: [] });
   assert.deepEqual(P.checks([{ id: 5, min: [40, 5], max: [45, 30] }], bed).outside, [5]);
 });
+
+test('each nozzle has independent travel limits during placement and arrangement', () => {
+  const bed = P.bedGeometry({ width: 330, depth: 320, maxHeight: 325,
+    toolAreas: [{ x: 0, y: 0, width: 325, height: 320, maxHeight: 320 }, { x: 25, y: 0, width: 305, height: 320, maxHeight: 325 }] });
+  assert.deepEqual(P.freeSpot(305, 320, P.toolBed(bed, 2)), [177.5, 160]);
+  assert.equal(P.freeSpot(306, 320, P.toolBed(bed, 2)), null);
+  const { places, fits } = P.arrange([{ id: 1, w: 325, d: 320, nozzle: 1 }], bed);
+  assert.ok(fits);
+  assert.equal(places[1].x, 162.5);
+  assert.equal(P.toolBed(bed, 1).maxHeight, 320);
+  assert.equal(bed.maxHeight, 325);
+  assert.equal(bed.exclusions.length, 0);
+});

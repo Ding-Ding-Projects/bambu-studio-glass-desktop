@@ -127,13 +127,9 @@
     }));
   }
 
+  const nozzleFor = (o) => settings(o.plate).inkGrouping[(o.inkSlot || 1) - 1];
   function outside(o, box) {
-    if (P.checks([box], state.bed).outside.length) return true;
-    const nozzle = settings(o.plate).inkGrouping[(o.inkSlot || 1) - 1];
-    const area = state.bed.toolAreas[nozzle - 1];
-    return area && (box.min[0] < area.x - .01 || box.min[1] < area.y - .01 ||
-      box.max[0] > area.x + area.width + .01 || box.max[1] > area.y + area.height + .01 ||
-      (area.maxHeight && box.max[2] > area.maxHeight + .01));
+    return P.checks([box], P.toolBed(state.bed, nozzleFor(o))).outside.length > 0;
   }
 
   // Painting drawn over an object: colour painting always, support and seam painting while that
@@ -215,7 +211,7 @@
   // Where a footprint of w by d mm fits without touching the others, nearest the middle first.
   function freeSpot(w, d, skip) {
     const others = state.objects.filter((o) => o !== skip).map(bounds);
-    return P.freeSpot(w, d, state.bed, others);
+    return P.freeSpot(w, d, P.toolBed(state.bed, nozzleFor(skip)), others);
   }
 
   // model: { path, name, positions, indices, size, volume, triangles } from the engine.
@@ -284,7 +280,7 @@
   function arrangeAll({ record = true } = {}) {
     if (!state.objects.length || !editable()) return;
     const boxes = state.objects.map(bounds);
-    const { places, fits } = P.arrange(boxes.map((b) => ({ id: b.id, w: b.size[0], d: b.size[1] })), state.bed);
+    const { places, fits } = P.arrange(boxes.map((b) => ({ id: b.id, w: b.size[0], d: b.size[1], nozzle: nozzleFor(find(b.id)) })), state.bed);
     if (!fits) {
       if (record) Kit.toast('The objects do not all fit on this plate. Make some smaller or move them to another plate.', { error: true });
       return;

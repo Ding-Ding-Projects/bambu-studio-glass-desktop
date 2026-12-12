@@ -174,3 +174,54 @@ test('all six side controls, rename, focus and plate settings have Cantonese wor
     'Print sequence', 'Spiral vase', 'Other layers · one range per line', 'Actions for plate 3', 'Fit all plates (Home)');
   for (const label of labels) assert.ok(wording.yueOf(words, label), label);
 });
+
+test('WebGL camera projects the bed grid inside narrow and wide views and ray picking reverses it', () => {
+  const window = { BsgPlate: P, devicePixelRatio: 1.5 };
+  const gl = new Proxy({ getShaderParameter: () => true }, { get: (obj, key) => obj[key] || noop });
+  const canvas = { addEventListener: noop, getContext: () => gl, clientWidth: 900, clientHeight: 700,
+    getBoundingClientRect() { return { left: 0, top: 0, width: this.clientWidth, height: this.clientHeight }; } };
+  const document = { body: { dataset: { theme: 'light' } } };
+  vm.runInNewContext(source('viewer'), { window, document, ResizeObserver: class { observe() {} } });
+  const viewer = new window.PlateViewer(canvas);
+  const bed = P.bedGeometry(330);
+  viewer.setBed(bed);
+  for (const count of [1, 4, 10, 36]) for (const [w,h] of [[320, 500], [1440, 790]]) {
+    canvas.clientWidth = w;
+    canvas.clientHeight = h;
+    const plates = Array.from({ length: count }, (_, i) => ({ id: i + 1, active: !i, origin: P.plateOrigin(i, count, bed), height: i === 1 ? 260 : 10 }));
+    viewer.setPlates(plates);
+    viewer.resetView();
+    for (const { origin: [x,y], height } of plates) {
+      for (const [u,v,z] of [[x,y,0],[x + 330,y + 320,height]]) {
+        const [px,py] = viewer.project(u,v,z);
+        assert.ok(px > 0 && px < w && py > 0 && py < h);
+        const world = P.hitPlane(viewer.rayAt(px, py), z);
+        assert.ok(Math.hypot(world[0] - u, world[1] - v) < .01);
+      }
+    }
+    const distance = viewer.dist;
+    viewer.fit(count);
+    if (count > 1) assert.ok(viewer.dist < distance);
+    const camera = viewer.camera();
+    viewer.resetView();
+    viewer.restoreCamera(camera);
+    assert.equal(viewer.focused, count);
+  }
+});
+
+test('per-plate Ink grouping checks the selected nozzle and cannot change other plates', () => {
+  const { plate } = workspace();
+  plate.setBed({ model: 'H2C', width: 330, depth: 320, maxHeight: 325,
+    toolAreas: [{ x: 0, y: 0, width: 325, height: 320, maxHeight: 320 }, { x: 25, y: 0, width: 305, height: 320, maxHeight: 325 }] });
+  plate.importProject([1,2].map((nozzle) => ({
+    index: nozzle, name: 'Plate ' + nozzle, settings: { inkGrouping: [nozzle] }, objects: [{ ...triangle, x: 10, y: 100 }],
+  })), 1, false);
+  assert.equal(plate.layout().invalid.length, 0);
+  plate.showPlate(2);
+  assert.equal(plate.layout().invalid.length, 1);
+  plate.arrange();
+  assert.equal(plate.layout().invalid.length, 0);
+  plate.showPlate(1);
+  assert.equal(plate.layout().items[0].x, 10);
+  assert.equal(plate.layout().plateSettings.inkGrouping[0], 1);
+});
