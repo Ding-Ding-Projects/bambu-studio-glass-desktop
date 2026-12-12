@@ -28,8 +28,9 @@ Done in this round:
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
   files), Preferences (nine categories, search, defaults, backup), house dropdowns and search
   with a regex builder, right-click menu, two-key confirmation, dark and light themes.
-  npm run shots in app/ retakes docs/screenshots from the running app. Not built: first-start
-  steps after the terms, Problems screen, Project screen.
+  First start in six steps (region, terms the person ticks, printers owned, plug-in or own
+  network only); nothing is saved before the last step. npm run shots in app/ retakes
+  docs/screenshots from the running app. Not built: Problems screen, Project screen.
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
   Home, Screens, Roadmap, Move map, Docs, Download, Settings and a not-found page from the

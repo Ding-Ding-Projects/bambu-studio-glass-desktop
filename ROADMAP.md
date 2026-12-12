@@ -28,7 +28,7 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [x] Right-click menu with a filter, ending with "Edit appearance" and "Lock this element"
 - [x] Two-key confirmation for removing a printer, stopping a print and resetting settings
 - [x] Dark and light themes, four accent colours, glass strength, reduced motion, interface size, compact lists
-- [ ] First start beyond the terms: region, printers owned, plug-in or LAN only (drawn, not built)
+- [x] First start in six steps: welcome, region, the app's terms (the box is ticked only by the person), printers owned, plug-in or own network only, summary. Nothing is saved before the last step (`app/tests/firststart.test.cjs`)
 - [ ] Problems screen and the damaged-settings alarm (today a notice at start says the settings could not be read and offers the backup or the defaults; the screen and the alarm are drawn, not built)
 - [ ] Project screen for `.3mf` files (drawn, not built)
 - [x] First-start terms dialog

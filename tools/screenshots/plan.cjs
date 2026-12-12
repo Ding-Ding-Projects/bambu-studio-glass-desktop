@@ -13,8 +13,19 @@ module.exports = {
   size: { width: 1440, height: 900 },
   steps: [
     { run: pref('theme', 'dark'), wait: 500 },
-    { name: 'first-start-terms', after: click('#terms-decline') },
+    // First start, walked from a new profile. The terms box is ticked here only because this is
+    // a throwaway profile of the app under test; in real use only the person ticks it.
+    { name: 'first-start', wait: 600 },
+    { name: 'first-start-region', run: click('#fs-next') },
+    { name: 'first-start-terms', run: click('#fs-next') },
+    { run: click('#fs-accept') + click('#fs-next'), wait: 700 },
+    { name: 'first-start-printers', run: click('.g-fs-model[data-id=x1c]') + click('.g-fs-model[data-id=a1mini]') },
+    { run: click('#fs-next'), wait: 700 },
+    { name: 'first-start-network', run: click('.g-fs-choice[data-v=lan]') },
+    { name: 'first-start-ready', run: click('#fs-next') },
+    { run: click('#fs-next'), wait: 7000 },
     { name: 'home-empty', run: go('home') },
+    { name: 'plugin-terms', run: `window.bsgUi.cloud.showTerms();`, after: click('#terms-decline') },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },

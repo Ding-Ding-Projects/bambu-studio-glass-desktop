@@ -19,7 +19,7 @@ test('every script and stylesheet the page names is in the package', () => {
   for (const rel of scripts.concat(styles)) assert.ok(fs.existsSync(path.join(ui, rel)), `${rel} exists`);
   const order = (name) => scripts.indexOf(name);
   assert.ok(order('kit.js') < order('shell.js') && order('shell.js') < order('app.js'), 'the kit and the shell load before the screens');
-  for (const lib of ['lib/match.js', 'lib/prefs.js', 'lib/recents.js']) assert.ok(order(lib) >= 0 && order(lib) < order('kit.js'), `${lib} loads first`);
+  for (const lib of ['lib/match.js', 'lib/prefs.js', 'lib/recents.js', 'lib/firststart.js']) assert.ok(order(lib) >= 0 && order(lib) < order('kit.js'), `${lib} loads first`);
 });
 
 test('the page keeps its strict content rules and loads nothing from the network', () => {

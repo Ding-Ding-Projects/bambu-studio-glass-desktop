@@ -3,10 +3,10 @@
 ## Where it stands
 
 - Engine, Prepare and Preview work for walls-only slicing.
-- Interface: the window is rebuilt on the glass kit (`app/ui/kit.css`, `app/ui/kit.js`, `app/ui/shell.js`): title bar with command search, a left rail, Home, Prepare, Preview, Device and Preferences. Settings and recent files are saved by `app/store.cjs` and `app/shell-ipc.cjs`; the logic shared by the page and the main process is in `app/ui/lib/`. See `docs/interface/README.md`. Not built: the first-start steps after the terms, the Problems screen, the Project screen.
+- Interface: the window is rebuilt on the glass kit (`app/ui/kit.css`, `app/ui/kit.js`, `app/ui/shell.js`): title bar with command search, a left rail, Home, Prepare, Preview, Device and Preferences. Settings and recent files are saved by `app/store.cjs` and `app/shell-ipc.cjs`; the logic shared by the page and the main process is in `app/ui/lib/`. See `docs/interface/README.md`. First start (`app/ui/firststart.js`, logic in `app/ui/lib/firststart.js`) walks a new profile through six steps and saves nothing until the last one; Preferences, General can run it again. Not built: the Problems screen, the Project screen.
 - Pictures: `npm run shots` in `app/` retakes `docs/screenshots/` from the running app (`tools/screenshots/`). They were taken on Linux under a virtual display with software drawing; the look on Windows has not been checked.
 - LAN mode works end to end against the fake printer in `app/tests/fake-printer.cjs` (status, controls, FTPS upload, print start, certificate pinning).
-- Bambu account: first-start terms, background download of Bambu Lab's plugin with checks, sign-in through the C++ host `bsg-cloud`, tracking turned off. Tested with a fake plugin and a fake server; Bambu Lab's real server has not been reached from the development machine.
+- Bambu account: the plug-in's terms are shown after first start when the person picks the plug-in (or from Preferences), never accepted by the app; background download of Bambu Lab's plugin with checks, sign-in through the C++ host `bsg-cloud`, tracking turned off. Tested with a fake plugin and a fake server; Bambu Lab's real server has not been reached from the development machine.
 - `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant are written. The PowerShell scripts have not been run on Windows yet.
 - Installs: `scripts/ensure-deps.cjs` checks that every package in a lock file is installed and that the desktop runtime binary is downloaded. It runs after `npm ci`, before `npm start` and before every `npm run dist*` in `app/` and `tools/build-assistant/`, and the build scripts call it with `--check`. `download-dependencies.bat` now fetches every pinned tool on every run.
 - GitHub Actions: `release.yml` publishes a normal release on every push; `engine.yml` and `app.yml` build on Windows. No tests run in Actions by design.
@@ -20,7 +20,7 @@
 1. Check the first Release workflow run on GitHub, download the release and check its hashes and that it is a normal release.
 2. Run `build.bat --run` and `build-installer.bat --no-publish` on a fresh Windows machine; fix what breaks.
 3. Try the plugin download and sign-in with a real Bambu Lab account; try LAN mode on a real printer.
-4. Build the first-start steps, the Problems screen and the Project screen (stage 4 in `docs/move-map.md`), then Preview and Prepare parity.
+4. Build the Problems screen and the Project screen (the rest of stage 4 in `docs/move-map.md`), then Preview and Prepare parity.
 5. Continue down `ROADMAP.md`: infill and top/bottom surfaces, cloud printing, automatic updates.
 
 ## Local checks

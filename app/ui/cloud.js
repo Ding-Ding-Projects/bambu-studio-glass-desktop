@@ -47,7 +47,8 @@
   function showTerms(on) {
     if (on) before = document.activeElement;
     $('terms').hidden = !on;
-    if (on) $('terms-accept').focus(); else if (before && before.focus) before.focus();
+    // Focus starts on the choice that changes nothing, so a stray Enter never accepts.
+    if (on) $('terms-decline').focus(); else if (before && before.focus) before.focus();
   }
   const reload = async () => { st = await api.state(); render(); return st; };
 
@@ -88,9 +89,12 @@
     pluginText,
     showTerms: () => showTerms(true),
     onChange: (fn) => listeners.push(fn),
+    reload,
+    decline: async () => { await api.declineTerms(); await reload(); },
     setAuto: async (on) => { await api.setAuto(on); await reload(); },
-    setRegion: async (region) => { await api.setRegion(region); await reload(); ui.toast('The region applies the next time the plug-in starts.'); },
+    setRegion: async (region, { quiet = false } = {}) => { await api.setRegion(region); await reload(); if (!quiet) ui.toast('The region applies the next time the plug-in starts.'); },
   };
 
-  reload().then((s) => { if (!s.termsAccepted && !s.termsDeclined) showTerms(true); });
+  // First start decides when these terms are shown; see firststart.js.
+  ui.cloud.ready = reload();
 })();

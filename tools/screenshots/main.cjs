@@ -72,7 +72,8 @@ app.on('browser-window-created', (_e, win) => {
       broker.server.close();
       win.destroy();
       await sleep(300);
-      app.exit(0);
+      // A plain exit: the pictures are saved, and a full shutdown of the software 3D drawing can trap.
+      process.exit(0);
     } catch (e) {
       console.error(e);
       app.exit(1);

@@ -62,6 +62,7 @@
       ui.toast('The recent files list was cleared.');
     },
     reviewTerms() { ui.cloud.showTerms(); },
+    runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
       const n = ui.printers ? ui.printers().list.length : 0;
       if (!n) { ui.toast('There are no saved printers.', { tone: 'warn' }); return; }

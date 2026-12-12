@@ -11,8 +11,9 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Preview:** the sliced G-code layer by layer.
 - **Device:** printers on your network, with a search, and your Bambu account.
 - **Preferences:** every setting in nine categories, with a search across all of them.
+- **First start:** six steps for a new profile, described below.
 
-Not built yet: the first-start steps after the terms, the Problems screen and the Project screen. The stages are in [the move map](../move-map.md).
+Not built yet: the Problems screen and the Project screen. The stages are in [the move map](../move-map.md).
 
 ## The window
 
@@ -33,6 +34,20 @@ Not built yet: the first-start steps after the terms, the Problems screen and th
 - **Wording:** the AMS is shown as "Ink Dispenser" and filament as "Ink".
 
 ![The house dropdown](../screenshots/dropdown.png)
+
+## First start
+
+A new profile opens on six steps: a welcome, the region, the app's own terms, the printers you own, the network choice and a summary. Preferences, General has "Run first start again".
+
+![First start, the printers step](../screenshots/first-start-printers.png)
+
+- **Nothing is saved until the last step.** Quitting setup closes the app and setup opens again next time.
+- **Terms:** setup cannot go on until you tick "I have read these terms and I accept them". The app never ticks that box, and opening first start again never carries the tick over.
+- **Printers:** pick every model you own, or none. The first one with a known plate sets the bed size in Prepare, and Preferences shows that setting as "Chosen by you during first start".
+- **Network:** "Install the network plug-in" or "Your network only, no plug-in". Nothing is downloaded during setup. If you pick the plug-in, Bambu Lab's terms are shown when setup ends, with the focus on "Not now, local only", and the download starts only after you agree there.
+- A settings file that cannot be read is not treated as a new profile: the notice about it comes first.
+
+![First start, the network step](../screenshots/first-start-network.png)
 
 ## Settings on disk
 

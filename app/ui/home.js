@@ -94,8 +94,11 @@
   }
   function renderBuild() {
     const engine = ui.engine ? (ui.engine.ok ? `Engine ${ui.engine.version}.` : 'The engine was not found.') : '';
-    buildLine.textContent = `${info ? `Version ${info.version}. ` : ''}${engine} Slicing in this build prints walls only.`;
+    const slicing = !slicer ? '' : slicer.available ? ' The full slicing engine is installed.' : ' The full slicing engine is not installed, so slicing prints walls only.';
+    buildLine.textContent = `${info ? `Version ${info.version}. ` : ''}${engine}${slicing}`;
   }
+  let slicer = null;
+  if (api.slicer) api.slicer.state().then((s) => { slicer = s || { available: false }; renderBuild(); }, () => { slicer = { available: false }; renderBuild(); });
 
   // ---------- Layout ----------
   root.append(el('div', { class: 'g-home' },

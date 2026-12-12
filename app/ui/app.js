@@ -207,6 +207,8 @@
   ui.gcodePath = () => state.gcodePath;
   ui.pickModel = pickModel;
   ui.pickGcode = pickGcode;
+  // First start sets the plate from the printer the person picked.
+  ui.setBed = (v) => { $('opt-bed').value = String(v); bedChanged(); };
   // Opens a file the main process has already allowed (a recent file).
   ui.openFile = async (kind, p) => {
     if (kind === 'model') { ui.showWorkspace('prepare'); return loadModel(p, { recent: true }); }

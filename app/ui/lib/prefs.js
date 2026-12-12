@@ -16,6 +16,7 @@
     { id: 'general', label: 'General', icon: 'gear', rows: [
       { key: 'startOn', label: 'Open on', help: 'The screen shown when the app starts.', type: 'choice', default: 'home',
         options: [choice('home', 'Home'), choice('prepare', 'Prepare'), choice('last', 'The screen used last')] },
+      { key: 'runFirstStart', label: 'Run first start again', help: 'Walks through region, terms, printers and network again. Nothing changes until you finish.', type: 'action', action: 'runFirstStart', button: 'Start' },
       { key: 'restoreBackup', label: 'Restore settings from the backup', help: 'Puts back the settings as they were before the last change was saved.', type: 'action', action: 'restoreBackup', button: 'Restore' },
       { key: 'resetAll', label: 'Reset every setting', help: 'Puts every row on this screen back to its default. Printers and projects are not touched.', type: 'action', action: 'resetAll', button: 'Reset', danger: true },
     ] },
@@ -79,6 +80,7 @@
     firstStartDone: { default: false, check: (v) => typeof v === 'boolean' },
     lastWorkspace: { default: 'home', check: (v) => typeof v === 'string' && /^[a-z]{2,20}$/.test(v) },
     locked: { default: [], check: (v) => Array.isArray(v) && v.length <= 200 && v.every((s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(s)) },
+    ownedPrinters: { default: [], check: (v) => Array.isArray(v) && v.length <= 20 && v.every((s) => typeof s === 'string' && /^[a-z0-9]{1,20}$/.test(s)) },
     chosenAtFirstStart: { default: [], check: (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === 'string' && s.length <= 40) },
   };
 
