@@ -1,0 +1,211 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# Required features in the desktop app
+
+Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/features-*`, and what the desktop app does about it. The website keeps its own list in `site/src/features.json`; this one is about the app only. Change a row when the app changes, and only to Built when it was tried.
+
+States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
+
+Counts: Built 24, Part 25, Not yet 72, Website 9, Not for this app 8, 138 in all.
+
+## Language and voice
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| A label for employment documents (`job-experience-document-label`) | Not for this app | Nothing in the app handles job documents. |
+| Three language modes (`language`) | Not yet | Preferences, Language and region shows English only. |
+| Playful levels and the emoji switch (`funny-emoji`) | Not yet |  |
+| Your own words file (`personal-vocabulary`) | Not yet |  |
+| Drop a words file onto the window (`vocabulary-drop-apply`) | Not yet |  |
+| School mode (`school-mode`) | Not yet |  |
+| Spoken narrator (`narration`) | Not yet |  |
+| Action sounds (`action-sound-effects`) | Not yet | The only sound is the melody preview (`app/ui/melodycreator.js`, `app/ui/melodies.js`). |
+| Settings on a schedule (`scheduled-settings`) | Not yet |  |
+| Renaming the app (`display-name`) | Not yet |  |
+| Five focus modes (`adhd-modes`) | Not yet |  |
+| Dim sum surprise (`dim-sum`) | Not yet |  |
+| Where dim sum pictures come from (`dim-sum-photo-source`) | Not yet |  |
+
+## Look and layout
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| Material Design 3 (`material-design`) | Part | The glass kit (`app/ui/kit.css`) has colour roles, a type scale, shapes and motion; not checked against Material Design 3 token by token. |
+| Navigation and layout (`workflow-navigation`) | Built | The window opens on Home or the screen picked in Preferences, Open on. |
+| Motion and the reduced-motion path (`motion`) | Built | Preferences, Motion, and the system reduced-motion setting; every animation in `app/ui/app.css` has a still path. |
+| Live print charts (`live-charts`) | Part | Charts in Preview (time per layer), Calibration (history) and Multi-device; none updates while you watch with a pulsing newest dot. |
+| Clean-up reminder (`clean-mess-reminder`) | Not yet |  |
+| Update coming soon (`update-coming-soon`) | Built | The Home update card while a release builds and once it is ready (`app/ui/home.js`). |
+| Appearance editor for any element (`appearance-editor`) | Not yet |  |
+| Colour picker and translator (`color-picker`) | Not yet | The accent colour is a list of choices. |
+| Changing the logo (`logo-customization`) | Not yet |  |
+| Menus and panels that stay on screen (`overlay-panels`) | Built | Kit popups, menus and dialogs are placed by their size and stay inside the window (`app/ui/kit.js`). |
+| Collapsible filters and numbers (`collapse-filters`) | Not yet |  |
+| Accessibility tools and sizing (`accessibility-sizing`) | Part | Interface size, visible focus, the reduced-motion path and the Accessibility menu in the top bar; text cut-off checked at two window sizes only. |
+| Nothing fake on screen (`functional-ui`) | Part | Tools that are not built are listed as switched off with the reason; empty and failed states say so. Not checked control by control. |
+| Shiny highlight on important buttons (`important-button-shine`) | Built | Every important button carries `data-g="cta"` and its moving shine. |
+
+## Finding your way
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| First-run setup (`onboarding-wizard`) | Built | First start in six steps, run again from Preferences (`app/ui/firststart.js`). |
+| Extensions (`extension-support`) | Not yet |  |
+| Browser-style tabs (`tabs`) | Part | The plus on the rail opens pages as tabs; no tab strip that pins, groups or docks. |
+| Search with patterns (`regex-search`) | Built | Search fields made by `Kit.search` take regular expressions and have a pattern builder. |
+| Search everything with Ctrl+Shift+F (`command-palette`) | Built | Ctrl+Shift+F finds screens, settings and commands (`ui.addCommand`). |
+| Right-click menus (`context-menus`) | Part | Right-click menus on the plate, objects and lists; not on every element. |
+| Shortcuts shown in menus (`menu-shortcuts`) | Part | Menu items made by `Kit.menu` show their key; not every menu has keys. |
+| Real controls, not printouts (`rich-controls`) | Part | Process settings in the Prepare dock open their real control in place. |
+| Forms that guide you (`guided-forms`) | Part | Number fields with limits and steps, presets as choices; not every form checks as you type. |
+| An info button above every control (`info-icon-guidance`) | Not yet |  |
+| Settings that explain themselves (`settings-explanations`) | Built | Every Preferences row says what it does and where its value comes from (`app/ui/lib/prefs.js`). |
+| Fix it right where it is mentioned (`settings-quick-add`) | Not yet |  |
+| Choosing where data is kept (`data-folder-choice`) | Not yet | Preferences shows the settings folder but cannot move it. |
+| Drop a file to fill a path (`path-drop-helper`) | Not yet |  |
+| Starting points for an empty editor (`blank-editors`) | Not yet |  |
+
+## Safety and locks
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| Two-key confirmation (`super-confirmation`) | Built | Two keys and a full slide, nothing typed (`Kit.confirmTwoKey`), on every reset and remove. |
+| Locks on any element (`element-locks`) | Not yet |  |
+| Help desk for lockouts (`support-tickets`) | Not yet |  |
+| Games that shorten a wait (`unlock-ladder`) | Not yet |  |
+| Built-in authenticator (`authenticator`) | Not yet |  |
+| QR code for pairing (`qr-pairing`) | Not yet |  |
+| Free, and never nagging (`honest-monetization`) | Built | Free, with nothing for sale and no nags. |
+| The first account is the owner (`first-account-owner`) | Not for this app | The desktop app has no accounts of its own; the door monitor web app is checked in its own folder. |
+
+## Records and history
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| Version history on your device (`local-history`) | Part | Settings keep a backup of the last saved state, and projects show their versions; no history of every change. |
+| Export in every format (`exports`) | Part | G-code export, the melody picks file and the Melody creator file; lists do not export. |
+| Select many, act once (`bulk-actions`) | Part | Multi-device selects all shown printers and pauses, resumes or sends to them; other lists do not. |
+| Changelog (`changelog`) | Not yet | The website has a Changes page; the app does not. |
+| Help that works offline (`offline-docs`) | Not yet |  |
+| Markdown shown as it should look (`rendered-provider-text`) | Not yet |  |
+| Toasts and a notification centre (`notifications`) | Part | Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice. |
+| Dockable panels (`dockview-workspace`) | Part | Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated. |
+| Rich text editor (`rich-text-editor`) | Not yet |  |
+
+## Tools and hand-off
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| File converter (`file-converter`) | Not yet |  |
+| Base64 tools (`base64-tools`) | Not yet |  |
+| Type generator and JSON editor (`quicktype-studio`) | Not yet |  |
+| Virtual disk manager (`virtual-disk-manager`) | Not yet |  |
+| Packing on a hosted machine (`remote-quick-pack`) | Not yet |  |
+| Throwaway test machines (`test-vm-manager`) | Not yet |  |
+| Visual installer builder (`installer-builder`) | Not yet |  |
+| Web app builder (`docker-app-builder`) | Not yet | The door monitor has a deployment assistant (`door-monitor/`), not a builder. |
+| Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
+| Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
+| Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
+| Local model manager (`ollama-suite`) | Not yet |  |
+| API runner (`api-running-machine`) | Not yet |  |
+| Open in your editor (`external-editor`) | Not yet |  |
+| Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
+| Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |
+| Progress where it started, recovery where it broke (`progress-recovery`) | Part | Slicing shows its progress where it started and a failure goes to Problems with its fix; not every long job. |
+| Drawing on pictures (`drawesome-drawing`) | Not yet |  |
+
+## Proof and captures
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| A full list, checked by the build (`completeness-parity`) | Built | This list; `app/tests/app-features.test.cjs` fails when a feature board is missing from it. |
+| Version and date on the first screen (`front-provenance`) | Not yet | The rail shows the engine version, not the app version and its update time. |
+| Real captures, never mockups (`product-evidence`) | Part | Real captures of every built screen in `docs/screenshots`, mostly in the dark theme. |
+| A recording of the built app (`screen-recording`) | Not yet |  |
+| Built to match the design (`design-reference-parity`) | Part | Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md. |
+| Design files in the repository (`design-folder`) | Built | Every board is in `design/`. |
+| Nothing cut off at any size (`clipping-matrix`) | Part | Every screen looked at in both themes at 1440 by 900 and 1040 by 700 (`tools/screenshots/review.cjs`); not at every text size. |
+| Public gallery of captures (`public-screenshot-gallery`) | Website | The website Screens page shows the app captures. |
+
+## This website and links
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| This website (`landing-site`) | Website |  |
+| Works on a phone (`mobile-site`) | Website |  |
+| Download button for a checked installer (`installer-download-button`) | Website |  |
+| An article for every feature (`feature-articles`) | Website | Each feature has an article in `docs/features`, made from the website list. |
+| Fonts that ship with the website (`vendored-fonts`) | Built | The fonts are in `app/ui/fonts`; nothing loads from a font service. |
+| A real picture when a link is shared (`shared-link-embed`) | Website |  |
+| Website linked from the repository (`homepage-link`) | Website |  |
+| Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Not yet |  |
+| Website as a desktop app for private repositories (`private-pages-app`) | Not for this app | The repository is public, so its website is hosted. |
+| PDF edition for phones (`pages-pdf-edition`) | Website |  |
+
+## Status reporting
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| Status Hub (`status-hub`) | Not yet |  |
+| Status in Discord (`discord-status-bridge`) | Not yet |  |
+| Alarm messages (`panic-webhooks`) | Not yet |  |
+| Status on a Tidbyt display (`tidbyt-displays`) | Not yet |  |
+
+## Build and install
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| Build scripts (`build-entrypoints`) | Built | `build.bat` and `build-installer.bat` at the top of the repository. |
+| One command to build and run (`fresh-build-run-command`) | Built | The build assistant installs what is missing, builds and starts the app (`tools/build-assistant`). |
+| Setup wizard in the terminal (`interactive-setup`) | Part | The build assistant is a guided window, not a terminal setup. |
+| Fetching what a build needs (`dependency-fetcher`) | Built | `download-dependencies.bat`, and the build assistant fetches its tools. |
+| Everything bundled, works offline (`bundled-dependencies`) | Part | The build assistant carries the source; tools and packages still download on first build. |
+| Windows installer (`squirrel-installer`) | Built | The release packages a Squirrel.Windows setup (`.github/workflows/release.yml`). |
+| A command on PATH after installing (`install-on-path`) | Not yet |  |
+| A local build can publish a release (`local-installer-release`) | Not yet |  |
+| Signing only where it is required (`self-signing`) | Not yet |  |
+| Automatic updates (`auto-updates`) | Part | The app checks for a newer build and shows it on Home; it does not install it by itself. |
+| App icon (`app-icon`) | Part | The installer icon is a placeholder. |
+
+## Releases
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. |
+| Build times in release notes (`release-timing`) | Not yet |  |
+| Line counts in releases (`release-line-counts`) | Not yet |  |
+| A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
+| Dim sum code names (`dim-sum-code-names`) | Not yet |  |
+| Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. |
+| Choosing a build machine (`runner-selection`) | Not yet |  |
+| Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  |
+| A drumroll when the build service is turned off (`ci-disabled-drumroll`) | Website |  |
+
+## Repository records
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| A README with tabs (`tabbed-readme`) | Not yet |  |
+| How long a person would have taken (`human-time-estimate`) | Not yet |  |
+| A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
+| Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
+| A lock on the wording rules (`vocabulary-hash-lock`) | Not yet |  |
+| The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |
+| One Markdown file per feature (`feature-docs`) | Built | `docs/features`, one article per feature. |
+| Request collections (`postman-collections`) | Not yet |  |
+| Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push; there is no wiki. |
+| Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
+| Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
+| Discussions as a running record (`discussion-records`) | Not yet |  |
+| Project board (`project-board`) | Not yet |  |
+| Repository operations card (`operational-skill`) | Not yet |  |
+
+## Shared rules and other projects
+
+| Feature | In the app | Note |
+| --- | --- | --- |
+| README prompt banner (`readme-prompt-banner`) | Not for this app | A rule for the shared rule book, not this app. |
+| Single-file editions (`single-file-editions`) | Not for this app | A rule for the shared rule book, not this app. |
+| Project memory folders (`project-profile`) | Not for this app | A rule for where a project keeps notes, not a feature of this app. |
+| Roblox model catalogue (`roblox-model-catalogue`) | Not for this app | For Roblox games. |
+| Roblox visual realism (`roblox-visual-realism`) | Not for this app | For Roblox games. |
