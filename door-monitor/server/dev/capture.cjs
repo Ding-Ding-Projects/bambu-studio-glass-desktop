@@ -84,7 +84,7 @@ app.whenReady().then(async () => {
   await type('#newpw', password);
   await click('form [type=submit]');
   await shot('setup-2-printer-dark');
-  await type('#host', '127.0.0.1');
+  await type('#host', process.env.CAPTURE_PRINTER_HOST || '127.0.0.1');
   await type('#serial', '01P00A000000000');
   await type('#code', randomBytes(4).toString('hex'));
   await click('form [type=submit]');
@@ -102,7 +102,7 @@ app.whenReady().then(async () => {
   await clickText('.actions .btn.filled', 'Open the monitor');
 
   // Monitor
-  await shot('monitor-dark', 2400);
+  await shot('monitor-dark', 6500); // long enough for the setup confetti to finish
   await printer('/door?id=front&open=1');
   await shot('monitor-door-opening-dark', 450);
   await shot('monitor-door-open-dark', 2400);

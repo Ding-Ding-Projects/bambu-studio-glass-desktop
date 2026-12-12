@@ -1,0 +1,11 @@
+# Only the door monitor's server and the interface kit go to the Docker engine.
+*
+!door-monitor/server/package.json
+!door-monitor/server/package-lock.json
+!door-monitor/server/src
+!door-monitor/server/public
+!app/ui/kit.css
+!app/ui/kit.js
+!app/ui/lib/match.js
+!app/ui/fonts
+door-monitor/server/public/kit

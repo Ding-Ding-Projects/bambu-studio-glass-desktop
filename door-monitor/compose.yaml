@@ -1,0 +1,27 @@
+# Door monitor. Build and start from this folder with:
+#   docker compose up -d --build
+# Then open http://<this computer's LAN IP>:8790/ and finish the setup in the browser.
+# The printer IP, serial number and LAN access code are entered in that setup screen
+# and kept in the bsg-door-monitor-data volume, never in this file.
+#
+# The image is built from this repository. To use an image from a registry instead, set
+# DOOR_MONITOR_IMAGE and DOOR_MONITOR_TAG and run: docker compose pull && docker compose up -d
+name: bsg-door-monitor
+services:
+  door-monitor:
+    image: ${DOOR_MONITOR_IMAGE:-bsg-door-monitor}:${DOOR_MONITOR_TAG:-local}
+    build:
+      context: ..
+      dockerfile: door-monitor/Dockerfile
+      args:
+        APP_VERSION: ${DOOR_MONITOR_VERSION:-1.4.0-glass}
+        BASE_IMAGE: ${DOOR_MONITOR_BASE_IMAGE:-node:22-alpine}
+    container_name: bsg-door-monitor
+    restart: unless-stopped
+    ports:
+      - "${DOOR_MONITOR_PORT:-8790}:8790"
+    volumes:
+      - data:/data
+volumes:
+  data:
+    name: bsg-door-monitor-data

@@ -22,6 +22,9 @@ import mqttPacket from 'mqtt-packet';
 
 const MQTT_PORT = Number(process.env.STAND_IN_PORT || 8883);
 const CONTROL_PORT = Number(process.env.STAND_IN_CONTROL_PORT || 8884);
+// STAND_IN_HOST is the address the printer side listens on. A monitor in a container reaches
+// this computer through the Docker network's gateway address, not through 127.0.0.1.
+const MQTT_HOST = process.env.STAND_IN_HOST || '127.0.0.1';
 
 const state = {
   doors: { front: false, top: false, left: false, right: false },
@@ -79,7 +82,7 @@ createTls({ key: readFileSync(path.join(dir, 'key.pem')), cert: readFileSync(pat
   socket.on('data', (chunk) => parser.parse(chunk));
   socket.on('error', () => {});
   socket.on('close', () => clients.delete(client));
-}).listen(MQTT_PORT, '127.0.0.1', () => console.log(`Stand-in printer on 127.0.0.1:${MQTT_PORT}`));
+}).listen(MQTT_PORT, MQTT_HOST, () => console.log(`Stand-in printer on ${MQTT_HOST}:${MQTT_PORT}`));
 
 createHttp((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
