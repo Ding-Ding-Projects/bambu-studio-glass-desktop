@@ -1,0 +1,14 @@
+{
+  "name": "Bambu Studio Glass",
+  "short_name": "Glass",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#090b11",
+  "theme_color": "#134e39",
+  "display": "standalone",
+  "icons": [
+    { "src": "brand/glass-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "brand/glass-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

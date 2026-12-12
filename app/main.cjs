@@ -32,6 +32,7 @@ const { writePlate } = require('./plate.cjs');
 const { registerUpdateIpc } = require('./updates.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
+if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.BambuStudioGlass.BambuStudioGlass');
 
 const MODEL_EXT = new Set(['.stl', '.obj']);
 const GCODE_EXT = new Set(['.gcode', '.gco', '.g']);
@@ -64,6 +65,7 @@ function workDir() {
 
 function createWindow() {
   win = new BrowserWindow({
+    icon: path.join(__dirname, 'ui', 'brand', 'glass-256.png'),
     width: 1440,
     height: 900,
     minWidth: 980,

@@ -2,6 +2,7 @@
    SPDX-License-Identifier: AGPL-3.0-only */
 
 /* ---------- Title bar ---------- */
+#titlebar .g-logo { width: 34px; height: 34px; background: url("brand/glass-64.png") center / contain no-repeat; animation: none; }
 .g-bar { position: relative; z-index: 2; margin: 10px 10px 0; height: 56px; flex: none; border-radius: 22px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; -webkit-app-region: drag; user-select: none; }
 .g-bar button, .g-bar a, .g-bar input { -webkit-app-region: no-drag; }
 .g-appname { font-size: 15px; font-weight: 800; white-space: nowrap; }
