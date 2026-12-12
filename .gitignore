@@ -7,3 +7,6 @@ app/resources/engine/
 
 # Website: the build output is under site/dist (covered by dist/ above)
 site/.cache/
+
+# Door monitor: its data folder when the server runs outside a container
+door-monitor/server/data/
