@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#pragma once
+
+#include <boost/uuid/detail/sha1.hpp>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "libslic3r/GCode/PrintMelodyCatalog.hpp"
+#include "libslic3r/PrintConfig.hpp"
+
+namespace bsg_startup {
+
+using namespace Slic3r;
+
+inline std::string profile_start(const DynamicPrintConfig &config)
+{
+    const auto *option = config.option<ConfigOptionString>("machine_start_gcode");
+    std::string result = option ? option->value : "";
+    for (size_t n = result.find("\r\n"); n != std::string::npos; n = result.find("\r\n", n))
+        result.erase(n, 1);
+    return result;
+}
+
+// These are the reviewed decoded template strings at the pinned source commit.
+// A user override, modified resource pack, or new template requires a fresh review.
+inline std::string profile_digest(const std::string &code)
+{
+    boost::uuids::detail::sha1 hash;
+    hash.process_bytes(code.data(), code.size());
+    boost::uuids::detail::sha1::digest_type words;
+    hash.get_digest(words);
+    std::ostringstream stream;
+    stream << std::hex << std::setfill('0');
+    for (auto word : words)
+        stream << std::setw(8) << word;
+    return stream.str();
+}
+
+inline std::vector<std::string> modes(const std::string &printer, const DynamicPrintConfig &config)
+{
+    std::vector<std::string> supported{"normal"};
+    if (printer == "Bambu Lab A1 0.4 nozzle" && profile_digest(profile_start(config)) == "2b09e8ac2c2f6a12b7cf49cc2bf88a08e3d7b6f9") {
+        supported.emplace_back("express");
+        supported.emplace_back("super-express");
+    } else if (printer == "Bambu Lab A1 mini 0.4 nozzle" && profile_digest(profile_start(config)) == "370a5c1ae7ee069110cf2b8857da60e616d59f31") {
+        supported.emplace_back("express");
+    } else if (printer == "Bambu Lab X1 Carbon 0.4 nozzle" && profile_digest(profile_start(config)) == "741a7f2b2af8394a1deee98236525f69fef0449e") {
+        supported.emplace_back("express");
+    } else if (printer == "Bambu Lab P1S 0.4 nozzle" && profile_digest(profile_start(config)) == "8ca48aff67258eb6ac8335f53a10999df0037828") {
+        supported.emplace_back("express");
+    }
+    return supported;
+}
+
+inline void replace_stage(std::string &code, const std::string &from, const std::string &to, const std::string &replacement)
+{
+    const auto first = code.find(from);
+    const auto last = first == std::string::npos ? first : code.find(to, first + from.size());
+    if (last == std::string::npos || code.find(from, first + from.size()) != std::string::npos ||
+        code.find(to, last + to.size()) != std::string::npos)
+        throw std::runtime_error("the reviewed startup stage boundaries could not be verified");
+    code.replace(first, last - first, replacement);
+}
+
+inline void apply(DynamicPrintConfig &config, const std::string &printer, const std::string &mode)
+{
+    if (mode == "normal") {
+        config.set_key_value("express_print_mode", new ConfigOptionBool(false));
+        return;
+    }
+    const auto supported = modes(printer, config);
+    if (std::find(supported.begin(), supported.end(), mode) == supported.end())
+        throw std::runtime_error("the selected printer and unmodified stock start template do not support this startup mode");
+    if (const auto *lubricate = config.option<ConfigOptionBool>("lubricate_mode"); lubricate && lubricate->value)
+        throw std::runtime_error("turn off Lubricate mode before selecting a quick startup");
+    config.set_key_value("express_print_mode", new ConfigOptionBool(true));
+
+    if (mode == "super-express") {
+        // Work on the hash-pinned A1 source template prior to placeholder expansion.
+        // Keep the load/flush, runout and tangle commands and the factory shutdown.
+        std::string code = profile_start(config);
+        replace_stage(code, ";M1002 set_flag extrude_cali_flag=1\n", ";===== auto extrude cali end",
+                      "; Super Express: optional flow calibration omitted.\n");
+        replace_stage(code, ";===== bed leveling ==================================\n", ";===== home after wipe mouth end",
+                      "G90\nG1 Z5 F1200\nG1 X0 Y0 F30000\nG29.2 S1\n"
+                      "M190 S[bed_temperature_initial_layer_single]\nM109 S140\nM106 S0\nG28\n\n");
+        replace_stage(code, "G1 X108.000 Y-0.500 F30000\n", ";========turn off light and wait extrude temperature",
+                      "; Super Express: separate purge line omitted.\n"
+                      "M109 S{nozzle_temperature_initial_layer[initial_extruder]}\n");
+        config.set_key_value("machine_start_gcode", new ConfigOptionString(code));
+        const auto *melodies = config.option<ConfigOptionString>("phase_melodies");
+        auto assignments = parse_phase_melodies(melodies ? melodies->value : "");
+        for (const auto &phase : print_phases())
+            if (std::string(phase.id) != "print_finish")
+                assignments[phase.id] = "silent";
+        config.set_key_value("phase_melodies", new ConfigOptionString(serialize_phase_melodies(assignments)));
+    }
+}
+
+} // namespace bsg_startup

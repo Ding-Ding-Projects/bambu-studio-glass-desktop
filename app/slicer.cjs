@@ -9,6 +9,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { plateSliceArgs, requiresFullSlice } = require('./plate-slice.cjs');
 
 const exeName = process.platform === 'win32' ? 'bsg-slicer.exe' : 'bsg-slicer';
 const DEFAULT_PRINTER = 'Bambu Lab A1 0.4 nozzle';
@@ -126,7 +127,7 @@ function sliceArgs(resources, modelPath, outPath, sel = {}, opts = {}) {
     if (cleanName(ink)) args.push('--filament', cleanName(ink));
   }
   if (opts.dataDir) args.push('--data-dir', opts.dataDir);
-  return args.concat(overrideArgs(opts.overrides));
+  return args.concat(overrideArgs(opts.overrides), plateSliceArgs(opts));
 }
 
 // The printer, process and Ink presets the person last chose, kept in one small file.
@@ -176,10 +177,13 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } 
   }
   const dataDir = path.join(base, 'slicer-data');
   let versionInfo = null;
+  let versionProbe;
+  const engineVersion = () => versionProbe ||= runSlicer(found.exe, ['version'], { timeoutMs: 30000 })
+    .then((result) => { if (!result.ok) versionProbe = null; return result; });
 
   async function state() {
     if (!found) return { ok: true, available: false, mode: 'walls-only', selection: store.get() };
-    if (!versionInfo) versionInfo = await runSlicer(found.exe, ['version'], { timeoutMs: 30000 });
+    if (!versionInfo) versionInfo = await engineVersion();
     if (!versionInfo.ok) {
       const error = versionInfo.error;
       versionInfo = null;
@@ -188,7 +192,7 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } 
     return {
       ok: true, available: true, mode: 'full', path: found.exe,
       engine: versionInfo.engine, engineVersion: versionInfo.engine_version, forkCommit: versionInfo.fork_commit,
-      defaultPrinter: DEFAULT_PRINTER, selection: store.get(),
+      defaultPrinter: DEFAULT_PRINTER, selection: store.get(), plateProtocol: versionInfo.plate_protocol || 0,
     };
   }
 
@@ -205,13 +209,24 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } 
   async function sliceHere(modelPath, outPath, sel, opts, onProgress) {
     if (!found) return null;
     fs.mkdirSync(dataDir, { recursive: true });
-    const args = sliceArgs(found.resources, modelPath, outPath, sel, { overrides: opts.overrides, dataDir });
-    return runSlicer(found.exe, args, { onProgress });
+    const protocolRequired = requiresFullSlice(opts) || plateSliceArgs(opts).length > 0;
+    if (protocolRequired && (await engineVersion()).plate_protocol !== 1) {
+      return { ok: false, code: 'plate-protocol', error: 'Update the full slicing engine to use positioned plates, plate settings or startup modes.' };
+    }
+    const args = sliceArgs(found.resources, modelPath, outPath, sel, { ...opts, dataDir });
+    const result = await runSlicer(found.exe, args, { onProgress });
+    if (result.ok && protocolRequired && result.plate_protocol !== 1) {
+      return { ok: false, code: 'plate-protocol', error: 'The slicing engine did not confirm the applied plate settings.' };
+    }
+    return result;
   }
 
   // Slices on the chosen place: sent away, sliced there and fetched back, or
   // here. Returns null when nothing here can do it (the walls-only engine then).
   async function slice(modelPath, outPath, opts = {}, onProgress) {
+    try { plateSliceArgs(opts); } catch (err) {
+      return { ok: false, code: 'plate-settings', error: err.message };
+    }
     const sel = { ...store.get(), ...(opts.presets && typeof opts.presets === 'object' ? opts.presets : {}) };
     if (destinations) {
       const res = await destinations.slice(modelPath, outPath, sel, opts, onProgress);
@@ -221,6 +236,9 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } 
         return { ...here, fellBackFrom: res };
       }
       if (res) return res;
+    }
+    if (!found && requiresFullSlice(opts)) {
+      return { ok: false, code: 'full-slicer-needed', error: 'These plate settings need the full slicing engine.' };
     }
     return sliceHere(modelPath, outPath, sel, opts, onProgress);
   }
@@ -244,5 +262,5 @@ function registerSlicerIpc({ ipcMain, slicer }) {
 
 module.exports = {
   findSlicer, runSlicer, parseOutput, profileArgs, sliceArgs, overrideArgs,
-  createSelectionStore, createSlicer, registerSlicerIpc, exeName, DEFAULT_PRINTER, DEFAULT_VENDOR,
+  createSelectionStore, createSlicer, registerSlicerIpc, requiresFullSlice, exeName, DEFAULT_PRINTER, DEFAULT_VENDOR,
 };

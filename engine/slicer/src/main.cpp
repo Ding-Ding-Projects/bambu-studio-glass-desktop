@@ -9,6 +9,7 @@
 //   bsg-slicer slice <model> --out <file.gcode> --resources <dir> --printer <preset>
 //              [--process <preset>] [--filament <preset>]... [--set key=value]...
 //              [--vendor BBL] [--data-dir <dir>] [--plate-name <name>]
+//              [--plate-settings <json>] [--startup-mode <mode>]
 //
 // It links only the slicing library (libslic3r) of the fork, never its interface.
 
@@ -42,6 +43,8 @@
 #include "libslic3r/Print.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
+#include "plate.hpp"
+#include "startup.hpp"
 
 #ifndef BSG_FORK_COMMIT
 #define BSG_FORK_COMMIT "unknown"
@@ -293,7 +296,8 @@ int cmd_version()
                  {"engine", "libslic3r"},
                  {"engine_version", SLIC3R_VERSION},
                  {"fork_commit", BSG_FORK_COMMIT},
-                 {"mode", "full"}});
+                 {"mode", "full"},
+                 {"plate_protocol", 1}});
 }
 
 int cmd_profiles(const Args &args)
@@ -319,6 +323,8 @@ int cmd_profiles(const Args &args)
         if (!select_printer(bundle, args.get("printer"), error))
             return fail(error, "unknown-preset");
         out["printer"] = bundle.printers.get_edited_preset().name;
+        out["startup_modes"] = bsg_startup::modes(bundle.printers.get_edited_preset().name,
+                                                   bundle.printers.get_edited_preset().config);
         json processes = json::array();
         for (const Preset &p : bundle.prints.get_presets())
             if (is_listed(p) && p.is_compatible)
@@ -433,6 +439,9 @@ int cmd_slice(const Args &args)
             }
         }
 
+    if (filament_names.size() > 32)
+        return fail("the full slicer supports up to 32 Ink slots", "bad-arguments");
+
     // Single settings on top of the presets, for example --set layer_height=0.16
     for (const std::string &pair : args.all("set")) {
         const size_t eq = pair.find('=');
@@ -440,6 +449,9 @@ int cmd_slice(const Args &args)
             return fail("--set expects key=value, got: " + pair, "bad-arguments");
         const std::string key = pair.substr(0, eq);
         const std::string value = pair.substr(eq + 1);
+        if (key == "first_layer_print_sequence" || key == "other_layers_print_sequence" ||
+            key == "other_layers_print_sequence_nums" || key == "express_print_mode")
+            return fail("use the typed plate or startup option for " + key, "bad-setting");
         if (print_config_def.get(key) == nullptr)
             return fail("unknown setting: " + key, "unknown-setting");
         try {
@@ -449,23 +461,49 @@ int cmd_slice(const Args &args)
         }
     }
 
+    const std::string printer_name = bundle.printers.get_edited_preset().name;
+    const std::string startup_mode = args.get("startup-mode", "normal");
+    const int filament_count = (int) filament_names.size();
+    const std::string plate_name = args.get("plate-name");
+    if (plate_name.size() > 800 || std::any_of(plate_name.begin(), plate_name.end(), [](unsigned char c) {
+            return c < 32 || c == 127;
+        }))
+        return fail("invalid plate name", "bad-arguments");
+
+    try {
+        if (args.has("plate-settings")) {
+            const std::string text = args.get("plate-settings");
+            if (text.size() > 12000)
+                return fail("plate settings are too large", "bad-plate-settings");
+            bsg_plate::apply_settings(config, json::parse(text), filament_count, std::max(1, bundle.get_printer_extruder_count()));
+        }
+    } catch (const std::exception &e) {
+        return fail(e.what(), "bad-plate-settings");
+    }
+    try {
+        bsg_startup::apply(config, printer_name, startup_mode);
+    } catch (const std::exception &e) {
+        return fail(e.what(), "unsupported-startup-mode");
+    }
+
     progress(3, "Loading model");
     Model model;
     try {
-        model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
+        if (fs::path(model_path).extension() == ".bsgp")
+            model = bsg_plate::read_model(model_path, config, filament_count);
+        else {
+            model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
+            model.add_default_instances();
+            place_on_bed(model, config);
+        }
     } catch (const std::exception &e) {
         return fail(std::string("could not read the model: ") + e.what(), "bad-model");
     }
     if (model.objects.empty())
         return fail("the model file holds no objects", "bad-model");
-    model.add_default_instances();
-    place_on_bed(model, config);
-
     config.normalize_fdm();
 
-    const std::string printer_name = bundle.printers.get_edited_preset().name;
     const bool is_bbl = printer_name.compare(0, 9, "Bambu Lab") == 0;
-    const int filament_count = (int) filament_names.size();
 
     Print print;
     GCodeProcessorResult result;
@@ -480,8 +518,7 @@ int cmd_slice(const Args &args)
         // give one. Without this the origin is whatever the memory held, and
         // now and then every coordinate and the print time came out as nonsense.
         print.set_plate_origin(Vec3d(0.0, 0.0, 0.0));
-        if (args.has("plate-name"))
-            print.set_plate_name(args.get("plate-name"));
+        print.set_plate_name(plate_name);
         print.apply(model, config);
 
         std::vector<StringObjectException> warnings;
@@ -514,6 +551,9 @@ int cmd_slice(const Args &args)
         return emit({{"ok", true},
                      {"gcode", written},
                      {"mode", "full"},
+                     {"plate_protocol", 1},
+                     {"startup_mode", startup_mode},
+                     {"plate_name", plate_name},
                      {"engine", "libslic3r"},
                      {"printer", printer_name},
                      {"process", bundle.prints.get_edited_preset().name},
