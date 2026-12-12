@@ -9,7 +9,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
-- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
+- **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -139,6 +139,16 @@ After Send, the window shows the upload as it goes, then what was sent and Watch
 ![Sent](../screenshots/send-print-sent.png)
 
 The pictures use the stand-in printer in `app/tests/fake-printer.cjs`. Nothing was sent to a real printer, so the print options and the Ink mapping are as Bambu Lab's printers are known to take them, not as one was seen to take them.
+
+## Ink Dispenser on Device
+
+A connected printer's Device page shows its Ink Dispenser: one tile per slot with the Ink, its colour, a bar for the amount left (the printer's own guess, or Amount unknown), empty slots, and the outside spool. The chip counts the loaded slots. The humidity line comes from printers that report it in per cent, and says dry, fine or damp; a printer that only reports a level gets "does not report the humidity inside". With five tiles or more there is a slot search.
+
+![Ink Dispenser on Device](../screenshots/device-ink.png)
+
+![Searching the slots](../screenshots/device-ink-search.png)
+
+The rules are `dispenser()` in `app/ui/lib/sendprint.js`, and the trays and humidity are read in `app/printer/bambu-lan.cjs`. The pictures use the stand-in printer; the per cent humidity field was not seen from a real printer.
 
 ## Project
 

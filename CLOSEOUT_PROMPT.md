@@ -108,7 +108,9 @@ Done in this round:
 - Send print (app/ui/sendprint.js): printer, job name, plate, bed levelling, flow calibration,
   timelapse, Ink Dispenser on or off with Ink to slot picks, start after upload, Queue, upload
   progress and a sent view. Tried against the stand-in printer only. Not built: Bambu Cloud
-  route, melody list, an Ink Dispenser card on Device.
+  route, melody list.
+- Ink Dispenser card on Device (app/ui/device.js, dispenser() in app/ui/lib/sendprint.js): slots,
+  outside spool, amount left, humidity, slot search. Stand-in printer only.
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

@@ -167,3 +167,47 @@ test('Escape in an open list closes only the list, not the window under it', () 
   assert.match(kit, /if \(e\.key === 'Escape' && openPop\) \{ e\.stopImmediatePropagation\(\);/);
   assert.ok(kit.indexOf("if (e.key === 'Escape' && openPop)") < kit.indexOf('function dialog('), 'the list listener is added first, so it runs first');
 });
+
+test('the Ink Dispenser card reads humidity and sums up the slots', () => {
+  const { readTrays } = require('../printer/bambu-lan.cjs');
+  const S = require('../ui/lib/sendprint.js');
+  const trays = readTrays({ ams: { ams: [{ id: '0', humidity_raw: '18', tray: [
+    { id: '0', tray_type: 'PLA', tray_color: '00AE42FF', tray_sub_brands: 'PLA Basic', remain: 72 },
+    { id: '1', tray_type: 'PETG', tray_color: '2B2B2BFF', remain: 9 },
+    { id: '2' }, { id: '3', tray_type: 'PLA', tray_color: 'F4F4F4FF', remain: -1 }] }] },
+    vt_tray: { id: '254', tray_type: 'TPU', tray_color: 'D02828FF' } });
+  assert.equal(trays[0].humidity, 18);
+  assert.equal(trays[4].label, 'Outside spool');
+  assert.equal(readTrays({ ams: { ams: [{ id: '0', humidity: '4', tray: [{ id: '0' }] }] } })[0].humidity, null);
+  assert.equal(readTrays({ ams: { ams: [{ id: '0', humidity_raw: '', tray: [{ id: '0' }] }] } })[0].humidity, null);
+  const v = S.dispenser(trays);
+  assert.equal(v.chip, '3 of 4 slots loaded');
+  assert.equal(v.air, 'Humidity 18 %, dry.');
+  assert.equal(v.damp, false);
+  assert.match(v.note, /^One Ink Dispenser, plus the outside spool\./);
+  assert.equal(v.rows.length, 5);
+  assert.equal(v.rows[0].title, 'PLA Basic, green');
+  assert.equal(v.rows[0].remain, 72);
+  assert.equal(v.rows[2].title, 'Empty');
+  assert.equal(v.rows[3].remain, null);
+  assert.match(v.rows[1].search, /PETG/);
+  const wet = S.dispenser(trays.map((t) => ({ ...t, humidity: t.index === 254 ? null : 55 })));
+  assert.equal(wet.damp, true);
+  assert.match(wet.air, /damp/);
+  const none = S.dispenser([]);
+  assert.equal(none.chip, 'None found');
+  assert.equal(none.note, 'This printer reports no Ink Dispenser.');
+  assert.equal(S.dispenser([{ index: 0, unit: 0, label: 'A1', type: 'PLA', colour: '#FFFFFF' }]).air, 'The printer does not report the humidity inside.');
+});
+
+test('the Device page shows the Ink Dispenser card for a connected printer', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../ui/index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../ui/device.js'), 'utf8');
+  for (const id of ['card-dispenser', 'dis-chip', 'dis-air', 'dis-search', 'dis-slots', 'dis-note']) assert.equal(html.split(`id="${id}"`).length, 2, id);
+  assert.match(html, /<h2 id="dis-title">Ink Dispenser<\/h2>/);
+  assert.match(js, /function renderDispenser\(\)/);
+  assert.match(js, /BsgSend\.dispenser\(/);
+  assert.match(js, /No slot matches this search\./);
+});

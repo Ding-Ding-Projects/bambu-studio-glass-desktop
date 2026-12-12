@@ -87,11 +87,15 @@ function readTrays(p) {
   for (const u of units || []) {
     const unit = Number(u.id);
     if (!(unit >= 0 && unit < 16) || !Array.isArray(u.tray)) continue;
+    // Newer firmware sends the unit's humidity in per cent; older firmware only a level, which is not shown.
+    const hum = u.humidity_raw === undefined || u.humidity_raw === null || u.humidity_raw === '' ? NaN : Number(u.humidity_raw);
+    const from = out.length;
     for (const t of u.tray) {
       const tray = Number(t.id);
       if (!(tray >= 0 && tray < 4)) continue;
       one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`);
     }
+    for (const t of out.slice(from)) t.humidity = hum >= 0 && hum <= 100 ? hum : null;
   }
   for (const t of ext) one(t, null, 254, 'Outside spool');
   return out;

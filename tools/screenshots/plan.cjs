@@ -105,12 +105,15 @@ module.exports = {
     { name: 'device-queued', run: click('#d-queue-plate') + `document.querySelector('#d-queue-plate').scrollIntoView({ block: 'start' });`, wait: 2200 },
     // Send print: the stand-in printer is now idle, with an Ink Dispenser, and a print project goes to it.
     { printer: { gcode_state: 'IDLE', mc_percent: 0, mc_remaining_time: 0, layer_num: 0, subtask_name: '', nozzle_diameter: '0.4',
-      ams: { ams: [{ id: '0', tray: [
+      ams: { ams: [{ id: '0', humidity_raw: '18', tray: [
         { id: '0', tray_type: 'PLA', tray_color: '00AE42FF', tray_sub_brands: 'PLA Basic', remain: 72 },
         { id: '1', tray_type: 'PLA', tray_color: 'F4F4F4FF', tray_sub_brands: 'PLA Basic', remain: 40 },
         { id: '2', tray_type: 'PETG', tray_color: '2B2B2BFF', tray_sub_brands: 'PETG HF', remain: 90 },
-        { id: '3' }] }] } },
+        { id: '3' }] }] },
+      vt_tray: { id: '254', tray_type: 'TPU', tray_color: 'D02828FF', tray_sub_brands: 'TPU 95A', remain: -1 } },
       run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
+    { name: 'device-ink', run: `document.querySelector('#card-dispenser').scrollIntoView({ block: 'center' });`, wait: 1200 },
+    { name: 'device-ink-search', run: type('#dis-search input[type=search]', 'PETG'), wait: 700, after: type('#dis-search input[type=search]', '') },
     { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },
     { name: 'send-print-slot', run: click('.g-sp-map .g-combo-btn'), wait: 700, after: escape },
     { name: 'send-print-sent', run: click('#sp-send'), wait: 3500, after: escape },

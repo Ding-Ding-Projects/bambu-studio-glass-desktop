@@ -620,3 +620,24 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
 .bsg-anim .g-sp-done { animation: g-pop .6s cubic-bezier(.3,1.6,.5,1), g-halo 1.2s .3s ease-out 2; }
 .g-sp-sent p { margin: 0; max-width: 560px; color: var(--muted); }
 @media (max-width: 900px) { .g-sp-split { grid-template-columns: 1fr; } }
+
+/* Device: the Ink Dispenser card, one tile per slot with its Ink and the amount left. */
+.g-ink-card { display: grid; gap: 10px; }
+.g-ink-card .g-cap.is-warn { color: var(--warn); }
+.g-ink-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.g-ink-slot { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--raised); animation: g-ink-in .5s cubic-bezier(.2,.9,.25,1.2) both; animation-delay: calc(var(--i, 0) * 60ms); transition: transform .2s ease, border-color .2s ease; }
+.g-ink-slot:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--acc) 55%, var(--edge)); }
+.g-ink-slot.is-empty { opacity: .6; border-style: dashed; }
+.g-ink-swatch { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 2px solid var(--edge); box-shadow: inset 0 0 0 2px rgba(255,255,255,.2), 0 4px 14px rgba(0,0,0,.25); }
+.g-ink-slot.is-empty .g-ink-swatch { background: repeating-linear-gradient(45deg, transparent 0 5px, var(--edge) 5px 7px); }
+.g-ink-text { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.g-ink-text > span { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-ink-left { display: grid; gap: 2px; }
+.g-ink-left small { color: var(--muted); font-size: 11px; }
+.g-ink-bar { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--edge) 70%, transparent); overflow: hidden; }
+.g-ink-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--acc), var(--acc2)); transform-origin: left; animation: g-ink-fill .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms + .15s); }
+.g-ink-bar.is-low > i { background: var(--warn); }
+.g-ink-bar.is-unknown { background: repeating-linear-gradient(90deg, var(--edge) 0 6px, transparent 6px 10px); }
+@keyframes g-ink-in { from { opacity: 0; transform: translateY(12px) scale(.96) } }
+@keyframes g-ink-fill { from { transform: scaleX(0) } }
+@media (prefers-reduced-motion: reduce) { .g-ink-slot, .g-ink-bar > i { animation: none; } }

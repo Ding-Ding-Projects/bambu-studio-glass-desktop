@@ -140,5 +140,33 @@
     return 'The print is starting. Watch it on Device.';
   }
 
-  return { BUSY, colourName, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
+  // What the Device page's Ink Dispenser card shows, from the trays a printer reports.
+  function dispenser(trays) {
+    const all = Array.isArray(trays) ? trays : [];
+    const slots = all.filter((t) => t.index !== 254);
+    const outside = all.find((t) => t.index === 254) || null;
+    const units = [...new Set(slots.map((t) => t.unit))].length;
+    const loaded = slots.filter((t) => !t.empty).length;
+    const hums = slots.map((t) => t.humidity).filter((h) => typeof h === 'number');
+    const hum = hums.length ? Math.max(...hums) : null;
+    const air = hum === null ? 'The printer does not report the humidity inside.'
+      : `Humidity ${Math.round(hum)} %, ${hum <= 20 ? 'dry' : hum <= 40 ? 'fine' : 'damp: dry the Ink before printing'}.`;
+    const chip = !slots.length ? 'None found' : `${loaded} of ${slots.length} slots loaded`;
+    const remain = (t) => (typeof t.remain === 'number' && t.remain >= 0 && t.remain <= 100 ? t.remain : null);
+    const rows = all.map((t) => ({
+      index: t.index,
+      label: t.label,
+      empty: !!t.empty,
+      colour: t.colour || '',
+      title: t.empty ? 'Empty' : [t.name || t.type || 'Ink', colourName(t.colour)].filter(Boolean).join(', '),
+      type: t.empty ? '' : (t.type || ''),
+      remain: t.empty ? null : remain(t),
+      search: [t.label, t.name, t.type, colourName(t.colour), t.empty ? 'empty' : 'loaded'].filter(Boolean).join(' '),
+    }));
+    const note = !slots.length ? (outside ? 'Only the outside spool is set up.' : 'This printer reports no Ink Dispenser.')
+      : `${units === 1 ? 'One Ink Dispenser' : `${units} Ink Dispensers`}${outside ? ', plus the outside spool' : ''}. The amount left is the printer's own guess.`;
+    return { rows, units, loaded, slots: slots.length, humidity: hum, damp: hum !== null && hum > 40, air, chip, note };
+  }
+
+  return { BUSY, colourName, dispenser, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
 });

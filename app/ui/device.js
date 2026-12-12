@@ -73,6 +73,44 @@
     $('d-light').checked = !!s.light;
     $('d-send-plate').disabled = !on || !ui.gcodePath();
     $('d-send-file').disabled = !on;
+    renderDispenser();
+  }
+
+  // The Ink Dispenser card: each slot's Ink, colour and amount left, as the printer reports them.
+  const disSearch = Kit.search({ label: 'Ink Dispenser slots', placeholder: 'Search slots', onChange: () => renderDispenser() });
+  $('dis-search').append(disSearch.el);
+  function renderDispenser() {
+    const p = printers.find((x) => x.id === selected);
+    const card = $('card-dispenser');
+    const on = !!p && connected.has(p.id);
+    card.hidden = !on;
+    if (!on || !window.BsgSend) return;
+    const v = window.BsgSend.dispenser((p.status || {}).trays);
+    $('dis-chip').textContent = v.chip;
+    $('dis-chip').className = 'g-chip' + (v.slots && v.loaded ? ' is-ok' : ' is-warn');
+    $('dis-air').textContent = v.air;
+    $('dis-air').classList.toggle('is-warn', v.damp);
+    $('dis-note').textContent = v.note;
+    $('dis-search').hidden = v.rows.length < 5;
+    const m = disSearch.matcher();
+    const shown = v.rows.filter((r) => m.test(r.search));
+    const box = $('dis-slots');
+    box.textContent = '';
+    box.hidden = !v.rows.length;
+    shown.forEach((r, i) => {
+      const fill = r.remain === null ? null : Kit.el('i', { style: { width: `${r.remain}%` } });
+      const row = Kit.el('div', { class: 'g-ink-slot' + (r.empty ? ' is-empty' : ''), role: 'listitem' },
+        Kit.el('span', { class: 'g-ink-swatch', style: r.empty ? {} : { background: r.colour }, 'aria-hidden': 'true' }),
+        Kit.el('div', { class: 'g-ink-text' },
+          Kit.el('b', { text: r.label }),
+          Kit.el('span', { text: r.title }),
+          r.empty ? null : Kit.el('div', { class: 'g-ink-left', 'aria-label': r.remain === null ? 'Amount left not reported' : `${r.remain}% left` },
+            Kit.el('div', { class: 'g-ink-bar' + (r.remain === null ? ' is-unknown' : r.remain <= 15 ? ' is-low' : '') }, fill),
+            Kit.el('small', { text: r.remain === null ? 'Amount unknown' : `${r.remain}% left` }))));
+      row.style.setProperty('--i', String(i));
+      box.append(row);
+    });
+    if (v.rows.length && !shown.length) box.append(Kit.el('p', { class: 'g-none', text: 'No slot matches this search.' }));
   }
 
   async function refresh() {
