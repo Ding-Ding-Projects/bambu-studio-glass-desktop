@@ -114,7 +114,10 @@ function provider(p,ctx) {
     const previous = p.payload;
     if (update) {
       check(ecs && p.commit !== ctx.commit,'Use a new companion revision for an ECS update. Duplicate an appliance for migration.');
-      await owned();
+      const current = await owned();
+      check(previous && ['UPDATE_COMPLETE','UPDATE_ROLLBACK_COMPLETE'].includes(current.StackStatus),
+        'The previous service must finish deploying before an update.');
+      p.outputs = Object.fromEntries(current.Outputs.map(o => [o.OutputKey,o.OutputValue]));
     } else {
       ctx.step('foundation'); await change();
     }

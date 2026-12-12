@@ -1,0 +1,61 @@
+# Deploy and manage Glass
+
+Use **Bambu Studio Glass Deploy** for the hosted workspace. The Door Monitor assistant manages a different service. The deployment assistant runs on Windows and carries its source revision in the portable executable. It never asks for a printer access code, an AWS password or a private SSH key.
+
+## Start a deployment
+
+1. Choose **New deployment** and a destination. Give the instance a unique name.
+2. Choose a private address or the target-specific settings below. Check that the destination network is trusted before opening first registration. The first account wins ownership, so register immediately on a restricted network.
+3. Select **Review**. Compare the destination, address, source revision and any costs or disk details. Go back to correct a setting. No deployment starts on review.
+4. Select **Deploy**. You can cancel preparation, including browser sign-in. Once a provider starts changing resources, wait for it to finish. Do not disconnect a disk during a write.
+5. Use **Check health**, then **Open Glass**. The assistant checks HTTPS and the Glass health response before handing back the link. Private certificates need a trusted installation in the browser. Compare their SHA-256 fingerprint through a trusted channel. Never turn off browser certificate verification.
+
+The language selector supports English, Cantonese and both. The theme and language persist locally. Provider diagnostics and some control text remain in English. Use Tab, Shift+Tab, Enter and Space to operate the controls. Escape dismisses a confirmation.
+
+## Run with Docker
+
+Choose **This computer** for a working Docker engine and Compose v2 on the default context. Choose **SSH host** for an existing SSH connection to another Docker host. Use a private IPv4 address, a host port from 1024 to 65535 and, for SSH, a user with permission to use that engine. Establish and verify SSH host trust before starting. The assistant uses the existing client, host keys and agent. A failed connection never switches to the local engine.
+
+Each instance uses a unique Compose project, the tracked [compose.yaml](../../compose.yaml), the `glass` service and a project-specific volume mounted at `/data`. The assistant passes `GLASS_BIND`, `GLASS_PORT` and `GLASS_IMAGE`. It pulls the revision tag or specified digest, checks the OCI revision and starts the checked image. If no matching image is available, choose **Build locally from the bundled source**. On SSH, the selected remote engine builds the context, so use only a host you trust with the bundled source.
+
+For automatic TLS verification the assistant reads the public certificate at `/data/tls/cert.pem` through the managed container. After a certificate change, verify the replacement independently before reconnecting. Docker logs are limited to the most recent lines. Treat diagnostics as private even when a line has been redacted.
+
+## Import a virtual machine or write boot media
+
+The published image path requires GitHub CLI with access to this repository. It checks the release target and resolved tag, asset lengths, available GitHub digests and the exact file in `SHA256SUMS.txt`. Missing or conflicting information stops the operation. For a local appliance build, the Windows Subsystem for Linux environment must provide the tools required by [the appliance builder](../../appliance/build.sh) and access to the matching container image.
+
+| Destination | What to provide | How to verify |
+| --- | --- | --- |
+| VirtualBox | VBoxManage and an active bridged adapter | Enter the private IPv4 address and certificate fingerprint shown in the guest console, then choose **Verify guest**. |
+| VMware Workstation | Workstation, vmrun and OVF Tool | The assistant requests EFI and bridged networking. Verify the guest as for VirtualBox. Guest tools are needed for soft lifecycle commands. |
+| USB drive | Spare removable media for an x86-64 machine | A verified write compares the SHA-256 of the full image with a device readback. Boot separately. |
+| Raspberry Pi | Compatible removable SD card or USB drive for arm64 | After readback, boot the Pi and look for the address on its console or in DHCP leases. |
+
+**Writing media destroys all data on the selected disk.** Back up the device first. Refresh the list, choose the disk yourself and compare its name, number and byte count. Type the exact erase phrase. Confirm the Windows elevation prompt yourself. A missing serial number, a fixed disk, an operating system disk, an inaccessible volume or a changed device stops the operation. Some adapters report removable media as fixed. Use a supported removable reader. A cancelled prompt does not count as a write. Readback proves the image bytes only. Boot, networking and application health require separate checks.
+
+## Deploy to AWS
+
+Use an existing AWS CLI v2 SSO profile. **Find profiles** lists the CLI profiles. If the CLI is missing, the installation action uses an existing Chocolatey installation and Windows consent. Use **Sign in with SSO** and finish only in the official browser window, or **Check identity** for an active session. Verify the account, ARN and region. **Sign out of all AWS SSO sessions** affects other profiles using the same CLI cache.
+
+Supply an existing VPC, two load balancer subnets and two private workload subnets in matching availability zones. Private subnets need outbound access for required services. Choose an unused hostname, its Route 53 hosted zone and a matching ACM certificate in the same region. Supply a single client IPv4 address with a `/32` mask. Use a private zone and reachable private client for internal deployments. Internet-facing deployment needs public load balancer subnets, a separate exposure confirmation and the authorized client's public address. Workloads accept port 8080 only from the load balancer. Keep Glass authentication enabled.
+
+Review the costs before continuing. Charges may include network traffic, DNS, compute, storage, logs, the load balancer and any existing NAT infrastructure. Stopping compute leaves other charges active.
+
+- **Fargate** uses the local Docker engine, an immutable ECR tag, a digest-pinned task, a cluster, CloudWatch logs, an IAM execution role and encrypted EFS storage. The access point gives the Glass process UID and GID 10001. Only the load balancer terminates external TLS. The task uses the internal proxy configuration.
+- **EC2** needs VM Import/Export permissions and the existing `vmimport` role. The assistant stages the x86-64 image in a private stack bucket, imports a snapshot, registers a UEFI AMI and launches a private t3.small instance behind the HTTPS listener. The import object remains until you confirm **Delete temporary S3 upload**. The AMI and snapshot are preserved separately.
+
+Review **View logs** for stack events if creation or an update stops. Check the recorded stack ID and import task in AWS before retrying a timed-out operation. Failed imports may require manual recovery of that specific upload or snapshot. Never adopt an unrelated stack to recover a deployment.
+
+## Manage or retire an instance
+
+The local inventory stores names, destinations, versions and provider identifiers in the assistant's user data directory. It does not store SSO passwords or SSH private keys. **Duplicate settings** opens a new review. It does not copy data, identity approvals, disk selection or billing consent. Choose a new port or hostname.
+
+**Update** is available for Compose and Fargate when the companion carries a different revision. Verify it is the intended upgrade and back up data first. Compose can restore the previous image after a failed health check. Fargate uses CloudFormation rollback and restores the prior task definition after a failed endpoint check. Neither path rewinds data migrations. For a virtual machine or EC2 appliance, create a separate replacement and migrate data manually before retiring the original. Keep both until the new instance works.
+
+**Remove** requires confirmation. A container removal preserves its data volume. Virtual machine unregistration preserves disk files. Removing an AWS stack deletes its managed compute, including an EC2 root disk. Back up first. Retained EFS, ECR, AMIs and snapshots continue to incur charges. Check their recorded identifiers in AWS. Never erase retained data without an independent backup and explicit authorization.
+
+## Build and verification
+
+The root build entrypoints invoke [the packaging script](../../tools/deploy/package.ps1). Its `-PreflightOnly` mode checks the carried files before packaging. The full run checks the packaged manifest and resources, then writes `tools/deploy/dist/BambuStudio-Glass-Deploy-<version>.exe` and a checksum list. The source packer reads committed blobs, honors export exclusions, omits private key files and local configuration and verifies the archive and each entry before extraction.
+
+Run `npm test` in `tools/deploy` for isolated validation, ownership, rollback and packaging tests. They do not deploy anything. A portable build, a launched assistant, deployment to each real provider, a disk write with verified boot and an authorized AWS deployment each require their own evidence. Automated workflow creation, in-place appliance upgrades and verification on physical targets remain pending.

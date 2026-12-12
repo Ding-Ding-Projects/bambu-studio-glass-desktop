@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const {el,icon} = Kit;
 const labels = window.words;
-const targets = {local:'home',ssh:'plug',virtualbox:'cube',vmware:'layers',usb:'save',pi:'gear',ecs:'cloud',ami:'globe'};
+const targets = {local:'home',ssh:'plug',virtualbox:'cube',vmware:'layers',usb:'plug',pi:'gear',ecs:'cloud',ami:'globe'};
 const steps = ['target','configure','review'];
 const lang = $('language');
 lang.value = localStorage.language || 'en';

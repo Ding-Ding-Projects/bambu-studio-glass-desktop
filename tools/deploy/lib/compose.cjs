@@ -58,7 +58,7 @@ function compose(p, ctx) {
     const current = pin(cert);
     check(!p.pin || current === p.pin, 'The certificate changed. Review the managed volume.');
     p.pin = current;
-    return verify(p,ctx.signal);
+    return (ctx.verify || verify)(p,ctx.signal);
   }
   async function deploy(update = false) {
     if (p.target === 'local') check(addresses().includes(p.ip),'Select an address on this computer.');
@@ -83,7 +83,7 @@ function compose(p, ctx) {
       await up(nextId);
       Object.assign(p,next,{image:nextId,container:p.container});
       ctx.step('health');
-      const url = await waitFor(ready,ctx.signal);
+      const url = await waitFor(ready,ctx.signal,ctx.healthAttempts);
       ctx.save(p);
       return url;
     } catch (cause) {
@@ -93,7 +93,8 @@ function compose(p, ctx) {
       check(c.Image === old.image || c.Image === nextId,'Cannot roll back a changed instance.');
       Object.assign(p,old);
       await up(old.image);
-      throw cause;
+      await waitFor(ready,ctx.signal,ctx.healthAttempts);
+      throw Error('Previous image restored and verified. ' + cause.message);
     }
   }
   async function act(action) {

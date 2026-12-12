@@ -7,10 +7,10 @@ const https = require('node:https');
 const { spawn } = require('node:child_process');
 const { X509Certificate } = require('node:crypto');
 const { setTimeout: sleep } = require('node:timers/promises');
-const { check, lan } = require('./plan.cjs');
+const { check, lan, cloud } = require('./plan.cjs');
 
 const addresses = () => Object.values(os.networkInterfaces()).flat().filter(i => !i.internal && lan(i.address)).map(i => i.address);
-const urlFor = p => p.domain ? 'https://' + p.domain + '/' : 'https://' + p.ip + ':' + p.port + '/';
+const urlFor = p => cloud(p.target) ? 'https://' + p.domain + '/' : 'https://' + p.ip + ':' + p.port + '/';
 function envFor(extra = {}) {
   const env = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -43,9 +43,9 @@ function run(file, args, options = {}) {
 }
 function verify(p, signal) {
   const url = new URL('healthz', urlFor(p));
-  check(p.domain || lan(p.ip), 'No private endpoint.');
+  check(cloud(p.target) || lan(p.ip), 'No private endpoint.');
   return new Promise((resolve, reject) => {
-    const pinned = !!p.pin && !p.domain;
+    const pinned = !!p.pin && !cloud(p.target);
     // A self-signed certificate is accepted only if its DER hash matches the
     // one obtained over the managed engine connection. Never change the browser.
     const req = https.get(url, {agent:false, signal, rejectUnauthorized: !pinned, timeout:4000}, res => {

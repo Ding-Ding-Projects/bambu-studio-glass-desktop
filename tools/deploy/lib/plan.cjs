@@ -49,7 +49,7 @@ function plan(raw, commit) {
     p.cert = string(raw,'cert',/^arn:aws:acm:[\w-]+:\d{12}:certificate\/[0-9a-f-]{36}$/);
     check(p.cert.startsWith('arn:aws:acm:' + p.region + ':' + p.account + ':'), 'Certificate must match account and region.');
     p.zone = string(raw,'zone', /^Z[A-Z0-9]{5,32}$/);
-    p.domain = string(raw,'domain', /^(?:[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.)+[a-z]{2,63}$/);
+    p.domain = string(raw,'domain', /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/);
     p.public = raw.public === true;
     p.client = string(raw,'client', /^[\d.]+\/32$/);
     const addr = p.client.split('/')[0];

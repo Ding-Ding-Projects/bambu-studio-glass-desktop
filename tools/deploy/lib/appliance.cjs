@@ -23,8 +23,8 @@ async function hash(file) {
 }
 async function release(p,ctx) {
   const gh = async args => JSON.parse(await ctx.run('gh',args));
-  const releases = await gh(['release','list','--repo',project,'--exclude-drafts','--exclude-pre-releases',
-    '--limit','100','--json','tagName,targetCommitish']);
+  const releases = await gh(['api','repos/' + project + '/releases?per_page=100','--jq',
+    '[.[] | select(.draft == false and .prerelease == false) | {tagName:.tag_name, targetCommitish:.target_commitish}]']);
   const tag = releases.find(r => r.targetCommitish === p.commit)?.tagName;
   check(tag && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(tag),'No matching appliance release. Try building locally.');
   const info = await gh(['api','repos/' + project + '/releases/tags/' + tag]);

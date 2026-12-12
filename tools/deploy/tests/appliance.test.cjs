@@ -42,7 +42,7 @@ test('Image selection matches target and verifies release, tag and exact checksu
   assert.throws(() => reference(sums + sums,name),/ambiguous/);
   let tagCommit = 'b'.repeat(40);
   const ctx = {temp,run:async (bin,args) => {
-    if (args[1] === 'list') return JSON.stringify([{tagName:'v1',targetCommitish:commit}]);
+    if (args[1].includes('/releases?')) return JSON.stringify([{tagName:'v1',targetCommitish:commit}]);
     if (args[1].includes('/commits/')) return JSON.stringify({sha:tagCommit});
     if (args[0] === 'api') return JSON.stringify({target_commitish:commit,assets:[
       {name,state:'uploaded',size:gz.length,digest:'sha256:' + sha(gz)},
