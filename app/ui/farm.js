@@ -44,27 +44,46 @@
   const openDevice = (id) => { ui.showWorkspace('device'); if (ui.device) ui.device.select(id); };
   const flip = (id) => { if (sel.has(id)) sel.delete(id); else sel.add(id); render(); };
 
+  // The little print volume on each tile: the part grows with the progress, tinted by the state.
+  function scene(r) {
+    const box = el('div', { class: 'g-farm-scene', 'aria-hidden': 'true' });
+    if (!r.connected) box.append(el('span', { class: 'g-farm-scene-note' }, Kit.icon('plug', 22), el('b', { text: 'Not reachable' }),
+      el('button', { class: 'g-btn is-tonal g-farm-connect', type: 'button', 'aria-label': `Connect ${r.name}`, onclick: async (e) => { e.currentTarget.disabled = true; await ui.device.connect(r.id); render(); } }, Kit.icon('plug', 16), 'Connect')));
+    else if (r.pct === null) box.append(el('span', { class: 'g-farm-scene-note' }, Kit.icon('cube', 22), el('b', { text: r.state === 'Needs attention' ? 'Check the printer' : 'Plate clear' })));
+    else {
+      const h = Math.max(6, Math.round((r.state === 'Finished' ? 100 : r.pct) * 0.8));
+      const part = el('i', { class: 'g-farm-block' }); part.style.setProperty('--h', `${h}%`);
+      const head = el('i', { class: 'g-farm-head-nozzle' }); head.style.setProperty('--h', `${h}%`);
+      box.append(part, r.state === 'Printing' || r.state === 'Preparing' ? head : null);
+    }
+    box.append(el('i', { class: 'g-farm-plate' }));
+    return box;
+  }
+
   function tile(r, i) {
     const on = sel.has(r.id);
     const fresh = !seen.has(r.id); seen.add(r.id);
+    const big = r.pct === null ? 0 : (r.state === 'Finished' ? 100 : r.pct);
+    const after = r.leftText ? r.leftText.replace(' left', '') : !r.connected ? 'No contact' : r.state === 'Needs attention' ? 'Stopped' : r.state === 'Finished' ? 'Done' : r.state === 'Paused' ? 'Paused' : 'Free';
+    const jobLine = r.pct !== null ? r.job : !r.connected ? 'Not reachable' : r.state === 'Needs attention' ? 'Needs a look before the next plate' : 'Ready for the next plate';
     const t = el('article', { class: `g-card g-farm-tile is-${r.tone || 'plain'}${on ? ' is-sel' : ''}${r.connected ? '' : ' is-off'}${fresh ? ' is-new' : ''}`, role: 'listitem', 'data-g': 'card', 'aria-label': `${r.name}, ${r.state}` },
       el('div', { class: 'g-farm-tile-head' },
-        el('button', { class: 'g-farm-check', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': `Select ${r.name}`, onclick: () => flip(r.id) }, on ? Kit.icon('check', 16) : null),
-        el('div', { class: 'g-farm-name' }, el('b', { text: r.name }), el('span', { class: 'g-cap', text: `${r.model}, ${r.host}` })),
-        el('span', { class: 'g-chip' + (r.tone ? ` is-${r.tone}` : ''), text: r.state })),
-      el('div', { class: 'g-farm-job' },
-        r.connected
-          ? el('span', { class: 'g-farm-part', 'aria-hidden': 'true' }, el('i', { style: { height: `${r.state === 'Finished' ? 100 : r.pct || 0}%` } }))
-          : el('span', { class: 'g-farm-part is-off', 'aria-hidden': 'true' }, Kit.icon('plug', 20)),
-        el('div', { class: 'g-farm-jobtext' },
-          el('b', { text: r.job || ' ' }),
-          el('span', { class: 'g-cap', text: [r.pct !== null ? `${r.pct}%` : '', r.leftText].filter(Boolean).join(', ') || r.temps || ' ' }),
-          r.pct !== null ? el('div', { class: 'g-progress' + (r.state === 'Printing' ? ' is-busy' : ''), 'aria-label': `${r.pct}% done` }, el('div', { style: { width: `${r.pct}%` } })) : null,
-          r.pct !== null && r.temps ? el('span', { class: 'g-cap', text: r.temps }) : null)),
+        el('button', { class: 'g-farm-check', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': `Select ${r.name}`, onclick: () => flip(r.id) }, on ? Kit.icon('check', 20) : null),
+        el('div', { class: 'g-farm-name', title: `${r.name}, ${r.model}${r.host ? `, ${r.host}` : ''}` }, el('b', { text: r.name }), el('small', { text: r.model }))),
+      el('div', { class: 'g-farm-state' },
+        el('span', { class: 'g-farm-statelabel' }, el('i', { class: 'g-farm-sdot' }), r.state),
+        el('span', { class: 'g-farm-temps', title: r.temps || 'No reading', text: r.tempsShort })),
+      scene(r),
+      el('b', { class: 'g-farm-jobname', title: jobLine, text: jobLine }),
+      el('div', { class: 'g-farm-pctrow' },
+        el('span', { class: 'g-farm-pct', text: `${big}%` }),
+        el('div', { class: 'g-progress' + (r.state === 'Printing' ? ' is-busy' : ''), 'aria-label': `${big}% done` }, el('div', { style: { width: `${big}%` } })),
+        el('span', { class: 'g-farm-left', text: after })),
       el('div', { class: 'g-farm-tile-foot' },
-        r.connected ? null : el('button', { class: 'g-btn is-tonal', type: 'button', onclick: async (e) => { e.currentTarget.disabled = true; await ui.device.connect(r.id); render(); } }, Kit.icon('plug', 18), 'Connect'),
-        el('span', { class: 'g-spacer' }),
-        el('button', { class: 'g-btn is-text', type: 'button', 'aria-label': `Open ${r.name} in Device`, onclick: () => openDevice(r.id) }, Kit.icon('printer', 18), 'Open in Device')));
+        el('span', { class: 'g-farm-ink', title: r.ink ? `Ink: ${r.ink.name}` : 'No Ink reported' },
+          (() => { const d = el('i', { class: 'g-farm-swatch' + (r.ink && r.ink.colour ? '' : ' is-none') }); if (r.ink && r.ink.colour) d.style.setProperty('--ink', r.ink.colour); return d; })(),
+          el('span', { text: r.ink ? r.ink.name : 'No Ink reported' })),
+        el('button', { class: 'g-ibtn g-farm-open', type: 'button', 'aria-label': `Open ${r.name} in Device`, title: 'Open in Device', onclick: () => openDevice(r.id) }, Kit.icon('arrow', 20))));
     t.style.setProperty('--i', String(i));
     return t;
   }
@@ -86,6 +105,7 @@
     for (const id of [...sel]) if (!rows.some((r) => r.id === id)) sel.delete(id);
     fillSelect($('farm-model'), F.modelsIn(rows), true);
     $('farm-summary').textContent = F.summary(rows);
+    $('farm-dot').className = 'g-farm-dot' + (rows.some((r) => r.state === 'Needs attention') ? ' is-danger' : rows.some((r) => r.connected) ? ' is-ok' : '');
     const m = search.matcher();
     shownRows = F.filter(rows, { state: $('farm-state').value, model: $('farm-model').value, test: (s) => m.test(s) });
     $('farm-count').textContent = rows.length ? `${shownRows.length} of ${rows.length} shown` : '';
@@ -175,31 +195,58 @@
   $('farm-q-setup').addEventListener('click', () => { ui.showWorkspace('device'); const c = $('card-door-monitor'); if (c) c.scrollIntoView({ block: 'center' }); });
   $('farm-q-open').addEventListener('click', () => window.bsg.monitor.open());
 
+  let queueJobs = [];
+  const qSearch = Kit.search({ label: 'queued jobs', placeholder: 'Search the queue', onChange: drawQueue });
+  $('farm-q-search').append(qSearch.el);
+  const STATE_WORD = { printing: 'Printing', sending: 'Sending', starting: 'Starting', waiting: 'Waiting', retrying: 'Trying again' };
+  function drawQueue() {
+    const list = $('farm-q-list'); list.textContent = '';
+    const m = qSearch.matcher();
+    const shown = queueJobs.filter((j) => m.test(`${j.name} plate ${j.plate} ${j.state}`));
+    shown.forEach((j, i) => {
+      const li = el('li', { class: 'g-farm-qrow' + (i === 0 && j.state !== 'waiting' && j.state !== 'retrying' ? ' is-active' : '') },
+        el('span', { class: 'g-farm-qnum', text: String(queueJobs.indexOf(j) + 1) }),
+        el('div', { class: 'g-farm-qtext' }, el('b', { text: `${j.name}, plate ${j.plate}` }), el('small', { text: STATE_WORD[j.state] || j.state })));
+      li.style.setProperty('--i', String(i));
+      list.append(li);
+    });
+    list.hidden = !shown.length;
+    $('farm-q-search').hidden = queueJobs.length < 2;
+    $('farm-q-empty').hidden = shown.length > 0;
+    if (queueJobs.length && !shown.length) $('farm-q-line').textContent = 'No queued job matches this search.';
+  }
+
   async function renderQueue() {
     const mon = window.bsg.monitor;
     let info = null; try { info = await mon.info(); } catch { info = null; }
     const configured = !!(info && info.configured);
     $('farm-q-open').hidden = !configured;
     $('farm-q-setup').hidden = configured;
+    queueJobs = [];
     if (!configured) {
       $('farm-q-chip').textContent = 'Not set up'; $('farm-q-chip').className = 'g-chip';
       $('farm-q-line').textContent = 'The queue lives in the door monitor, which hands each job to the printer when the plate is clear. Set it up on Device to queue plates from here and from Send print.';
+      drawQueue();
       return;
     }
     let st = null; try { st = await mon.state(); } catch { st = null; }
     if (!st || !st.ok) {
       $('farm-q-chip').textContent = 'Unknown'; $('farm-q-chip').className = 'g-chip is-warn';
       $('farm-q-line').textContent = 'The door monitor did not answer, so the queue cannot be shown.';
+      drawQueue();
       return;
     }
     const q = st.state.queue || {};
-    $('farm-q-chip').textContent = q.waiting ? `${q.waiting} ${q.waiting === 1 ? 'job' : 'jobs'}` : q.active ? 'Printing' : 'Empty';
-    $('farm-q-chip').className = 'g-chip' + (q.waiting || q.active ? ' is-ok' : '');
+    queueJobs = Array.isArray(q.list) ? q.list : [];
+    const n = queueJobs.length;
+    $('farm-q-chip').textContent = n ? `${n} ${n === 1 ? 'job' : 'jobs'}` : 'Empty';
+    $('farm-q-chip').className = 'g-chip' + (n ? ' is-ok' : '');
     const parts = [];
     if (q.active) parts.push(`Printing ${q.active.name}, plate ${q.active.plate}.`);
     if (q.next) parts.push(`Next: ${q.next.name}, plate ${q.next.plate}.`);
     if (q.paused) parts.push('The queue is paused.');
-    $('farm-q-line').textContent = parts.join(' ') || 'Nothing is waiting.';
+    $('farm-q-line').textContent = parts.join(' ') || 'Nothing is waiting. Plates you queue from Send print show here.';
+    drawQueue();
   }
 
   document.addEventListener('bsg:printers', () => { if (!$('ws-farm').hidden) render(); });

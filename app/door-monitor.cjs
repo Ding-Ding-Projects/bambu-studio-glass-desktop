@@ -64,6 +64,8 @@ function summarize(state) {
       next: waiting[0] ? { name: String(waiting[0].name || ''), plate: Number(waiting[0].plate) || 1 } : null,
       active: active ? { name: String(active.name || ''), plate: Number(active.plate) || 1, state: active.state } : null,
       paused: !!(s.queue && s.queue.settings && s.queue.settings.paused),
+      // The jobs still to print, the active one first, for the Queue column on Multi-device.
+      list: [...(active ? [active] : []), ...waiting].slice(0, 30).map((j) => ({ name: String(j.name || ''), plate: Number(j.plate) || 1, state: String(j.state || '') })),
     },
   };
 }

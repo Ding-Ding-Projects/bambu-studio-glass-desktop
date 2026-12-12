@@ -103,7 +103,8 @@ test('the card summary counts waiting jobs and names the active one', () => {
   const s = summarize({ version: '1.4.0', status: { connection: 'connected', gcodeState: 'RUNNING' }, settings: { printer: { serial: '01S' }, cooldown: { enabled: true } },
     queue: { settings: { paused: false }, jobs: [{ name: 'a.3mf', plate: 1, state: 'printing' }, { name: 'b.3mf', plate: 2, state: 'waiting' }, { name: 'c.3mf', plate: 1, state: 'retrying' }, { name: 'd.3mf', state: 'done' }] } });
   assert.deepEqual(s, { version: '1.4.0', connection: 'connected', printerSerial: '01S', gcodeState: 'RUNNING', cooldown: true,
-    queue: { waiting: 2, next: { name: 'b.3mf', plate: 2 }, active: { name: 'a.3mf', plate: 1, state: 'printing' }, paused: false } });
+    queue: { waiting: 2, next: { name: 'b.3mf', plate: 2 }, active: { name: 'a.3mf', plate: 1, state: 'printing' }, paused: false,
+      list: [{ name: 'a.3mf', plate: 1, state: 'printing' }, { name: 'b.3mf', plate: 2, state: 'waiting' }, { name: 'c.3mf', plate: 1, state: 'retrying' }] } });
   assert.equal(summarize(null).queue.waiting, 0);
 });
 

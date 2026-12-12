@@ -41,10 +41,20 @@
       pct, left,
       leftText: left === null ? '' : left >= 60 ? `${Math.floor(left / 60)} h ${left % 60} min left` : `${left} min left`,
       temps: live && nozzle !== null ? `Nozzle ${nozzle} °C, bed ${bed === null ? 0 : bed} °C` : '',
+      tempsShort: live && nozzle !== null ? `${nozzle} / ${bed === null ? 0 : bed} °C` : 'No reading',
+      ink: inkOf(s),
       canPause: state === 'Printing' || state === 'Preparing',
       canResume: state === 'Paused',
       canSend: state === 'Idle' || state === 'Finished' || state === 'Not connected' || state === 'Needs attention',
     };
+  }
+  // The Ink in use: the active tray, or else the first loaded one. Null when the printer reports none.
+  function inkOf(s) {
+    const trays = Array.isArray(s.trays) ? s.trays.filter((t) => t && !t.empty) : [];
+    const t = trays.find((x) => s.activeTray !== null && s.activeTray !== undefined && x.index === s.activeTray) || trays[0];
+    if (!t) return null;
+    const colour = /^#?[0-9a-f]{6}/i.test(String(t.colour || '')) ? '#' + String(t.colour).replace('#', '').slice(0, 6) : '';
+    return { name: t.name || t.type || 'Ink', colour };
   }
   const rows = (list, connected) => (list || []).map((p) => row(p, (connected || []).includes(p.id)));
 
