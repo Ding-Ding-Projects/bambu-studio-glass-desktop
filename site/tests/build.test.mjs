@@ -468,7 +468,7 @@ test('a setup address is read, and one this tool cannot use is refused with the 
 
 test('the Tools page carries both tools, loads its script and keeps secrets out of storage', async () => {
   const html = await page('tools.html');
-  assert.ok(html.includes('<script src="tools.js" defer></script>'));
+  assert.match(html, /<script src="tools\.js\?v=[A-Za-z0-9]+" defer><\/script>/);
   for (const hook of ['data-tool="base64"', 'data-tool="authenticator"', 'data-b64="in"', 'data-b64="out"', 'data-otp="list"', 'role="switch"']) assert.ok(html.includes(hook), hook);
   assert.ok((await page('index.html')).includes('href="tools.html"'), 'Tools is in the navigation');
   assert.ok(!html.includes('tools.js') || (await page('tools.js')).length > 1000);
@@ -509,4 +509,11 @@ test('phones get drifting glows with no huge blur filter', async () => {
   const phone = css.slice(css.indexOf('@media (max-width:760px),(pointer:coarse){'));
   assert.match(phone, /\.aurora span\{filter:none!important;will-change:transform\}/);
   assert.match(phone, /@keyframes rise\{from\{opacity:0;transform:translateY\(28px\) scale\(\.96\)\}\}/);
+});
+
+test('pages ask for the style sheet and scripts of their own build', async () => {
+  const html = await page('index.html');
+  for (const a of ['site.css', 'icons.js', 'search-index.js', 'site.js']) assert.match(html, new RegExp(`(?:href|src)="${a.replace('.', '\\.')}\\?v=[A-Za-z0-9]+"`));
+  const deep = await page('docs/slicing.html');
+  assert.match(deep, /href="\.\.\/site\.css\?v=[A-Za-z0-9]+"/);
 });

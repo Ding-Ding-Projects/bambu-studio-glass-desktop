@@ -173,6 +173,9 @@ export async function build(opts = {}) {
   let commit = opts.commit || process.env.GITHUB_SHA || '';
   if (!commit) { try { commit = execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { commit = ''; } }
   const version = JSON.parse(await read('app/package.json')).version;
+  // Every build asks for its own copy of the style sheet and scripts, so a phone that kept an
+  // older copy never mixes it with a newer page.
+  const assetV = (commit.slice(0, 12) || builtAt).replace(/[^A-Za-z0-9]/g, '') || 'dev';
   let release = opts.release;
   if (!release) {
     const cache = join(here, '.cache', 'release.json');
@@ -318,12 +321,12 @@ export async function build(opts = {}) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${root}fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${root}site.css">
+<link rel="stylesheet" href="${root}site.css?v=${assetV}">
 <script>${INLINE_HEAD}</script>
-<script src="${root}icons.js" defer></script>
-<script src="${root}search-index.js" defer></script>
-<script src="${root}site.js" defer></script>
-${scripts.map((s) => `<script src="${root}${s}" defer></script>\n`).join('')}</head>
+<script src="${root}icons.js?v=${assetV}" defer></script>
+<script src="${root}search-index.js?v=${assetV}" defer></script>
+<script src="${root}site.js?v=${assetV}" defer></script>
+${scripts.map((s) => `<script src="${root}${s}?v=${assetV}" defer></script>\n`).join('')}</head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="aurora" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
@@ -914,7 +917,7 @@ ${history.map(relCard).join('\n')}
   for (const p of pages) {
     const dir = posix.dirname(p.file);
     for (const m of p.html.matchAll(/\b(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) {
-      const to = m[1];
+      const to = m[1].replace(/\?v=[A-Za-z0-9]+$/, '');
       if (/^[a-z][a-z0-9+.-]*:/i.test(to)) continue;
       const sitePath = new URL(SITE_URL).pathname;
       if (to.startsWith('/') && !to.startsWith(sitePath)) { missing.push(`${p.file} links to ${to}, which is outside the website`); continue; }
