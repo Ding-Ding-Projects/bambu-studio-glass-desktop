@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-12T00:46:53Z"
+  "at": "2026-12-12T00:55:31Z"
  },
  "title": "Bambu Studio Glass slice destinations",
  "launch": {
@@ -17,6 +17,10 @@
   {
    "id": "setup",
    "name": "2. Sign in and set up"
+  },
+  {
+   "id": "web",
+   "name": "3. Slice service web page"
   }
  ],
  "boards": {
@@ -38,6 +42,15 @@
    "page": "slice",
    "is_interactive": true
   },
+  "DestDisabled.dc.html": {
+   "x": 4160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Slice destinations: GitHub Actions is disabled for an account: drumroll, then the reveal",
+   "page": "slice",
+   "is_interactive": true
+  },
   "DestSignIn.dc.html": {
    "x": 0,
    "y": 0,
@@ -55,13 +68,24 @@
    "title": "Slice destinations: Set up slice destinations",
    "page": "setup",
    "is_interactive": true
+  },
+  "SliceWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Slice destinations: Slice service web page: drop models, download sliced files",
+   "page": "web",
+   "is_interactive": true
   }
  },
  "order": [
   "Main.dc.html",
   "DestSlicing.dc.html",
+  "DestDisabled.dc.html",
   "DestSignIn.dc.html",
-  "DestSetup.dc.html"
+  "DestSetup.dc.html",
+  "SliceWeb.dc.html"
  ],
  "notes": {
   "t_slice": {
@@ -80,7 +104,7 @@
    "fill": "gray",
    "size": "l",
    "bold": true,
-   "text": "1. Pick a destination and slice\nPage 1 of 2 on this canvas\nSlice destinations.\nOn this page, 2 boards: Where to slice: the destination picker in Prepare; Slicing somewhere else: send, slice there, download."
+   "text": "1. Pick a destination and slice\nPage 1 of 3 on this canvas\nSlice destinations.\nOn this page, 3 boards: Where to slice: the destination picker in Prepare; Slicing somewhere else: send, slice there, download; GitHub Actions is disabled for an account: drumroll, then the reveal."
   },
   "l_index": {
    "x": -560,
@@ -89,7 +113,7 @@
    "page": "slice",
    "fill": "gray",
    "size": "m",
-   "text": "Bambu Studio Glass slice destinations\nPages on this canvas:\n1. Pick a destination and slice\n2. Sign in and set up"
+   "text": "Bambu Studio Glass slice destinations\nPages on this canvas:\n1. Pick a destination and slice\n2. Sign in and set up\n3. Slice service web page"
   },
   "s_Main": {
    "x": 1520,
@@ -97,7 +121,7 @@
    "w": 480,
    "page": "slice",
    "fill": "green",
-   "text": "The picker beside the Slice button. It lists this computer and the five places a slice can run: GitHub Actions, AWS, a Docker slice service, a Windows 11 virtual machine and a Docker host over SSH. Pick a row and the main button and the three steps below the plate follow it. Try the search, the switch and the menu button. Sample data only; the list comes from the destinations the person has set up.\nMotion, normal: panels slide in, the plate objects float, the dashes between the three steps march, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
+   "text": "The picker beside the Slice button. It lists this computer and the five places a slice can run: GitHub Actions, AWS, a Docker slice service, a Windows 11 virtual machine and a Docker host over SSH. For GitHub Actions the app creates a public slicing repository and encrypts every file on this computer before it leaves. Pick a row and the main button and the three steps below the plate follow it. Try the search, the switch and the menu button. Sample data only; the list comes from the destinations the person has set up.\nMotion, normal: panels slide in, the plate objects float, the dashes between the three steps march, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_DestSlicing": {
    "x": 3600,
@@ -106,6 +130,14 @@
    "page": "slice",
    "fill": "green",
    "text": "What the person sees while a slice runs at a destination: the same progress as a slice on this computer, in three steps. Use the five buttons at the top right to step through sending, slicing, downloading, done and a problem. Try again and Slice on this computer instead both work on the board. Sample data; real progress comes from the engine's own progress lines.\nMotion, dramatic: flowing progress and a pulsing halo on the active step; done bursts rings and drops confetti; a problem shakes the card and turns the middle step red.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_DestDisabled": {
+   "x": 5680,
+   "y": 0,
+   "w": 480,
+   "page": "slice",
+   "fill": "green",
+   "text": "Shown when GitHub refuses to start a slice because Actions is disabled for an account or a repository (GitHub answers HTTP 422 and says so). A full drumroll plays, then the account that got disabled is revealed, with the usual choices: Try again, Slice on this computer, or pick another destination. Only the account or repository name is shown, never a token. Any other HTTP 422 stays an ordinary problem on the slicing board. Use the three buttons to see the drumroll alone and the reveal alone. With motion off the name is shown at once. Sample account.\nMotion, dramatic: two drumsticks roll on a drum for about two and a half seconds, question marks spin away, the account name slams in with burst rings, then the explanation and the buttons fade in.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_setup": {
    "x": 0,
@@ -123,7 +155,7 @@
    "fill": "gray",
    "size": "l",
    "bold": true,
-   "text": "2. Sign in and set up\nPage 2 of 2 on this canvas\nSlice destinations.\nOn this page, 2 boards: Assisted GitHub sign-in with GitHub CLI; Set up slice destinations."
+   "text": "2. Sign in and set up\nPage 2 of 3 on this canvas\nSlice destinations.\nOn this page, 2 boards: Assisted GitHub sign-in with GitHub CLI; Set up slice destinations."
   },
   "s_DestSignIn": {
    "x": 1520,
@@ -140,6 +172,24 @@
    "page": "setup",
    "fill": "green",
    "text": "Where each destination is set up and tested. Pick a destination on the left; the right side shows what it needs, two choices every destination shares, and four checks. Test this destination runs the checks on the board (the Windows 11 virtual machine is shown offline so a failed check can be seen). Removing asks you to type REMOVE first. No password, token or key is ever shown. Sample values.\nMotion, normal: cards rise in, the dropdowns pop open, check marks zoom in after a test.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "l_web": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "web",
+   "fill": "gray",
+   "size": "l",
+   "bold": true,
+   "text": "3. Slice service web page\nPage 3 of 3 on this canvas\nSlice destinations.\nOn this page, 1 board: Slice service web page: drop models, download sliced files."
+  },
+  "s_SliceWeb": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "web",
+   "fill": "green",
+   "text": "The web page the Docker slice service serves by itself, for slicing without the desktop app. Drop models on the left (or choose files), pick the printer, process and Ink presets, and watch them slice. Sliced files land in the list on the right, each with a Download button, and the search bar filters the list. Use the three buttons in the top bar to see a file being dragged in and a slice that has just finished. The desktop app keeps sending slices to the same service by itself; this page is an addition. Sample data.\nMotion, dramatic: the drop zone glows and its arrow floats while a file is dragged over it, progress bars flow, and a finished file zooms into the list with burst rings, confetti and a toast.\nTweaks: accent colour, theme, motion on or off."
   }
  },
  "designSystems": []

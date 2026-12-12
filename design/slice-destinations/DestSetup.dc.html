@@ -193,24 +193,24 @@ class Component extends DCLogic {
   }
   renderVals() {
     const b = this.base(); const t = b.t; const accent = b.accent;
-    const D = [["This computer", "this computer", "Slices here with the full engine. Nothing leaves this computer.", "ok", "Ready"], ["GitHub Actions", "GitHub Actions", "Runs in your repository octo-maker/print-farm. Signed in as octo-maker.", "ok", "Ready"], ["AWS", "AWS", "Your instance in us-east-1, reached through your AWS profile print-farm.", "ok", "Ready"], ["Docker slice service", "the Docker service", "A container on your network at http://192.168.1.20:8791.", "ok", "Ready"], ["Windows 11 virtual machine", "the Windows 11 VM", "win11-slicer over SSH, with the engine installed there.", "danger", "Offline"], ["Docker host over SSH", "the Docker host", "studio-nas over SSH. Starts a container for each slice.", "muted", "Not set up"]];
+    const D = [["This computer", "this computer", "Slices here with the full engine. Nothing leaves this computer.", "ok", "Ready"], ["GitHub Actions", "GitHub Actions", "Runs in your slicing repository octo-maker/bsg-slicing. Files are encrypted before they leave.", "ok", "Ready"], ["AWS", "AWS", "Your instance in us-east-1, reached through your AWS profile print-farm.", "ok", "Ready"], ["Docker slice service", "the Docker service", "A container on your network at http://192.168.1.20:8791.", "ok", "Ready"], ["Windows 11 virtual machine", "the Windows 11 VM", "win11-slicer over SSH, with the engine installed there.", "danger", "Offline"], ["Docker host over SSH", "the Docker host", "studio-nas over SSH. Starts a container for each slice.", "muted", "Not set up"]];
     const K = [
       { blurb: 'Slices on this computer with the full engine. It needs nothing else.',
         f: [['Engine', 'libslic3r 02.09.02.65', 'Comes with the app. Updated with the app.'], ['Profiles', 'Built in: 64 printers', 'The printer, process and Ink presets that come with the app.'],
             ['Threads', 'All of them', 'How many processor threads a slice may use.'], ['Working folder', 'App data folder', 'Where a slice keeps its files while it runs.'],
             ['Keep sliced files', 'Until the project closes', 'Sliced files are kept with the project.'], ['Priority', 'Normal', 'Lower it to keep the computer responsive while slicing.']],
         c: ['The engine starts', 'The profiles load', 'A test cube slices', 'The sliced file opens'] },
-      { blurb: 'Runs the slice as a workflow in a GitHub repository you can write to, signed in with GitHub CLI.',
-        f: [['Account', 'octo-maker', 'From GitHub CLI. Change it by signing in again.'], ['Repository', 'octo-maker/print-farm', 'Must hold the slice workflow. The app can add it for you.'],
-            ['Workflow', 'Slice a model', 'The workflow file the app starts for each slice.'], ['Runner', 'windows-latest', 'The kind of machine GitHub starts for the run.'],
-            ['Model storage', 'Draft release, removed after download', 'A draft release is visible only to people who can write to the repository.'], ['Waiting limit', '20 minutes', 'After this the app stops waiting and asks you what to do.']],
-        c: ['GitHub CLI is installed', 'You are signed in', 'The repository has the slice workflow', 'You can write to the repository'] },
+      { blurb: 'Runs the slice in a public slicing repository the app creates in your GitHub account. Files are encrypted on this computer before they leave it.',
+        f: [['Account', 'octo-maker', 'From GitHub CLI. Change it by signing in again.'], ['Slicing repository', 'octo-maker/bsg-slicing', 'Created by the app with its slice workflow. Public, so GitHub Actions minutes are free.'],
+            ['File protection', 'Encrypted with a secret made here', 'The secret stays encrypted on this computer and as a repository secret. It is never shown.'], ['Runner', 'windows-latest', 'The kind of machine GitHub starts for the run.'],
+            ['File storage', 'Draft release, removed after download', 'The encrypted model and sliced file sit on a draft release, removed after the download.'], ['Waiting limit', '20 minutes', 'After this the app stops waiting and asks you what to do.']],
+        c: ['GitHub CLI is installed', 'You are signed in', 'The slicing repository has its slice workflow', 'The encryption secret is set on both sides'] },
       { blurb: 'Runs the slice on your own AWS instance through the AWS CLI profile you are signed in to.',
         f: [['Profile', 'print-farm', 'From the AWS CLI on this computer. The app never reads your keys.'], ['Region', 'us-east-1', 'Where the bucket and the instance are.'],
             ['Bucket', 'print-farm-slices', 'Models go up and sliced files come back through this bucket.'], ['Instance', 'i-0a12b34c56d78e90f', 'Must be managed by Systems Manager and have the engine installed.'],
             ['Engine folder there', '/opt/bsg-slicer', 'Where the engine package was unpacked on the instance.'], ['Waiting limit', '20 minutes', 'After this the app stops waiting and asks you what to do.']],
         c: ['AWS CLI is installed', 'The profile is signed in', 'The bucket can be written and read', 'The instance answers and has the engine'] },
-      { blurb: 'Sends the model to the slice service, a container running on your own network.',
+      { blurb: 'Sends the model to the slice service, a container on your own network. The service also has its own web page for slicing in a browser.',
         f: [['Address', 'http://192.168.1.20:8791', 'The address the container prints when it starts.'], ['Access key', 'Saved, never shown again', 'Paste the key the service printed at first start. It is stored encrypted by your system.'],
             ['Jobs at once', '2', 'More jobs wait in the service queue.'], ['Keep files there', 'Remove after download', 'The service deletes the model and the sliced file once you have them.'],
             ['Image', 'bsg-slice-service:02.09.02.65', 'Shown by the service. Update it with the deployment assistant.'], ['Waiting limit', '20 minutes', 'After this the app stops waiting and asks you what to do.']],

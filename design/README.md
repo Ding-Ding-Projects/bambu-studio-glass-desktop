@@ -25,4 +25,4 @@ These are the Claude Design boards for the desktop app and the build assistant. 
 
 ## Slice destination boards
 
-[`slice-destinations/`](slice-destinations/README.md) holds the four boards for slicing somewhere other than this computer: the destination picker in Prepare, a slice in progress at a destination (send, slice there, download), the assisted GitHub sign-in with GitHub CLI, and destination setup. The destinations are GitHub Actions, AWS, a Docker slice service, a Windows 11 virtual machine and a Docker host over SSH. They are designs only until the picker is built in the app.
+[`slice-destinations/`](slice-destinations/README.md) holds the six boards for slicing somewhere other than this computer: the destination picker in Prepare, a slice in progress at a destination (send, slice there, download), the drumroll and reveal when GitHub Actions is disabled for an account, the assisted GitHub sign-in with GitHub CLI, destination setup, and the slice service's own web page. The destinations are GitHub Actions, AWS, a Docker slice service, a Windows 11 virtual machine and a Docker host over SSH. They are designs only until the picker is built in the app.

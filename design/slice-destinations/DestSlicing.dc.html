@@ -212,10 +212,10 @@ class Component extends DCLogic {
     const lg = (text, meta, k) => Object.assign({ text, meta }, mark(k));
     const k1 = failed ? 'bad' : s > 1 ? 'done' : s === 1 ? 'now' : 'todo';
     const log = [
-      lg('Model and settings sent', '4.2 MB, checked with SHA-256', s === 0 ? 'now' : 'done'),
+      lg(local ? 'Model and settings ready' : 'Model and settings encrypted and sent', '4.2 MB, checked with SHA-256', s === 0 ? 'now' : 'done'),
       lg('Engine started there', 'libslic3r 02.09.02.65, the same as on this computer', failed ? 'done' : s > 1 ? 'done' : s === 1 ? 'done' : 'todo'),
       lg(failed ? 'Slicing stopped: no answer for 20 minutes' : 'Slicing with your printer, process and Ink presets', failed ? 'Stopped at layer 62 of 101' : s === 1 ? 'Layer 62 of 101' : s > 1 ? '101 layers' : 'Waiting', k1),
-      lg('Sliced file downloaded', done ? '3.1 MB, checked with SHA-256' : s === 2 ? '2.9 of 3.1 MB' : 'Waiting', done ? 'done' : s === 2 ? 'now' : 'todo'),
+      lg(local ? 'Sliced file ready' : 'Sliced file downloaded and decrypted', done ? '3.1 MB, checked with SHA-256' : s === 2 ? '2.9 of 3.1 MB' : 'Waiting', done ? 'done' : s === 2 ? 'now' : 'todo'),
       lg('Copies removed from ' + where, done ? 'Removed' : failed ? 'Removed after the stop' : 'After the download', done || failed ? 'done' : 'todo')];
     return Object.assign(b, { moments: this.seg('moment', ['Sending', 'Slicing', 'Downloading', 'Done', 'Problem'], b).map((o, i) => Object.assign(o, { pressed: String(i === s), bg: i === s ? b.grad : 'transparent', fg: i === s ? t.onAccent : t.muted, glow: i === s ? '0 8px 20px -8px ' + accent : 'none' })),
       head, sub, pct: String(pct), pctW: pct + '%', pctText: pct + '%', barCls: working ? 'g-flow' : '', barBg: failed ? bad : accent, shake: failed ? 'g-shake' : '',
