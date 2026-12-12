@@ -12,7 +12,7 @@ const cert = fs.readFileSync(path.join(__dirname, 'fixtures', 'test-printer.crt'
 
 function str(s) { const b = Buffer.from(s); const l = Buffer.alloc(2); l.writeUInt16BE(b.length); return Buffer.concat([l, b]); }
 
-function fakeBroker() {
+function fakeBroker({ onConnect } = {}) {
   const state = { requests: [] };
   const server = tls.createServer({ key, cert }, (sock) => {
     const reader = new PacketReader();
@@ -20,6 +20,7 @@ function fakeBroker() {
     sock.on('data', (chunk) => {
       for (const p of reader.push(chunk)) {
         if (p.type === 1) {
+          if (onConnect) { onConnect(sock); continue; }
           const b = p.body; let i = 10;
           const read = () => { const l = b.readUInt16BE(i); const s = b.subarray(i + 2, i + 2 + l).toString(); i += 2 + l; return s; };
           read(); const user = read(); const pass = read();

@@ -46,36 +46,56 @@ class MqttClient extends EventEmitter {
   constructor(opts) {
     super();
     this.opts = { port: 8883, keepalive: 30, clientId: 'bsg-' + Math.random().toString(16).slice(2, 10), ...opts };
-    this.reader = new PacketReader();
     this.nextId = 1;
     this.connected = false;
   }
   connect() {
+    if (this.sock) return Promise.reject(new Error('The printer connection is already open or still closing'));
     return new Promise((resolve, reject) => {
       const o = this.opts;
       const sock = tls.connect({ host: o.host, port: o.port, servername: o.servername, rejectUnauthorized: false, checkServerIdentity: () => undefined, timeout: 10000 });
       this.sock = sock;
-      let settled = false;
-      const fail = (e) => { if (!settled) { settled = true; reject(e); } else this.emit('error', e); };
+      const reader = new PacketReader();
+      let state = 'pending';
+      const fail = (error) => {
+        if (state === 'pending') { state = 'closed'; reject(error); }
+        else if (state === 'ready' && this.sock === sock) this.emit('error', error);
+      };
       sock.once('secureConnect', () => {
-        try { if (o.verifyPeer) o.verifyPeer(sock.getPeerCertificate()); } catch (e) { sock.destroy(); return fail(e); }
-        sock.write(connectPacket(o));
+        if (state !== 'pending' || sock.destroyed || this.sock !== sock) return;
+        try {
+          if (o.verifyPeer) o.verifyPeer(sock.getPeerCertificate());
+          if (!sock.destroyed) sock.write(connectPacket(o));
+        } catch (error) { fail(error); sock.destroy(); }
       });
       sock.on('timeout', () => { sock.destroy(new Error('Printer did not answer in time')); });
       sock.on('error', fail);
-      sock.on('close', () => { this.connected = false; clearInterval(this.ping); this.emit('close'); });
+      sock.on('close', () => {
+        const established = state === 'ready';
+        if (state === 'pending') fail(new Error('The printer closed the connection before acknowledging MQTT.'));
+        state = 'closed';
+        if (this.sock !== sock) return;
+        this.sock = null;
+        this.connected = false;
+        clearInterval(this.ping);
+        if (established) this.emit('close');
+      });
       sock.on('data', (chunk) => {
+        if (state === 'closed' || sock.destroyed || sock.writableEnded || this.sock !== sock) return;
         let pkts;
-        try { pkts = this.reader.push(chunk); } catch (e) { sock.destroy(e); return; }
+        try { pkts = reader.push(chunk); } catch (e) { sock.destroy(e); return; }
         for (const p of pkts) {
-          if (p.type === 2) { // CONNACK
+          if (state === 'pending' && p.type === 2) { // CONNACK
             const rc = p.body[1];
             if (rc !== 0) { const e = new Error(rc === 4 || rc === 5 ? 'The printer refused the access code' : `Printer refused the connection (code ${rc})`); e.code = rc; sock.destroy(); return fail(e); }
-            this.connected = true; settled = true;
+            this.connected = true; state = 'ready';
             sock.setTimeout(0);
             this.ping = setInterval(() => sock.write(Buffer.from([0xC0, 0])), o.keepalive * 1000 * 0.8);
             resolve();
+          } else if (state !== 'ready') {
+            continue;
           } else if (p.type === 3) { // PUBLISH (QoS 0 only)
+            if (p.body.length < 2) { sock.destroy(new Error('The printer sent an invalid MQTT message')); return; }
             const tl = p.body.readUInt16BE(0);
             const topic = p.body.subarray(2, 2 + tl).toString('utf8');
             const qos = (p.flags >> 1) & 3;
@@ -88,7 +108,14 @@ class MqttClient extends EventEmitter {
   }
   subscribe(topic) { this.sock.write(subscribePacket(this.nextId++, topic)); }
   publish(topic, payload) { if (!this.connected) throw new Error('Not connected to the printer'); this.sock.write(publishPacket(topic, payload)); }
-  end() { clearInterval(this.ping); if (this.sock && !this.sock.destroyed) { try { this.sock.write(Buffer.from([0xE0, 0])); } catch { /* closing anyway */ } this.sock.end(); } }
+  end() {
+    clearInterval(this.ping);
+    const sock = this.sock;
+    if (!sock || sock.destroyed || sock.writableEnded) return;
+    if (!this.connected) { sock.destroy(); return; }
+    this.connected = false;
+    sock.end(Buffer.from([0xE0, 0]));
+  }
 }
 
 module.exports = { MqttClient, PacketReader, encodeLength, connectPacket, publishPacket, subscribePacket };

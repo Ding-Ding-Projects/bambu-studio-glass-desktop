@@ -52,7 +52,11 @@ class FtpsUploader {
       this.ctrl.once('error', rej);
       this.ctrl.once('close', () => rej(this.closed));
     });
-    if (o.verifyPeer) o.verifyPeer(this.ctrl.getPeerCertificate());
+    if (o.verifyPeer) {
+      const peer = this.ctrl.getPeerCertificate();
+      try { o.verifyPeer(peer); } catch (error) { this.ctrl.destroy(); throw error; }
+      this.controlFingerprint = peer?.fingerprint256;
+    }
     const hello = await this._reply();
     if (hello.code !== 220) throw new Error(`Unexpected greeting: ${hello.text}`);
     await this._cmd(`USER ${o.user}`, [2, 3]);
@@ -65,15 +69,23 @@ class FtpsUploader {
 
   async upload(localPath, remoteName, onProgress) {
     if (/[\r\n]/.test(remoteName) || remoteName.includes('/') || remoteName.includes('\\')) throw new Error('Bad file name');
+    if (!this.controlFingerprint) throw new Error('The printer storage control connection was not authenticated');
     const pasv = await this._cmd('PASV', [2]);
     const m = pasv.text.match(/(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/);
     if (!m) throw new Error(`Could not read the data port: ${pasv.text}`);
     const port = Number(m[5]) * 256 + Number(m[6]);
-    const data = tls.connect({ host: this.opts.host, port, servername: this.opts.servername, session: this.session, rejectUnauthorized: false, checkServerIdentity: () => undefined });
+    const controlSession = this.session;
+    const data = tls.connect({ host: this.opts.host, port, servername: this.opts.servername, session: controlSession, rejectUnauthorized: false, checkServerIdentity: () => undefined });
     this.data = data;
     data.setTimeout(15000, () => data.destroy(new Error('Printer data connection timed out')));
     const opened = new Promise((res, rej) => {
-      data.once('secureConnect', res);
+      data.once('secureConnect', () => {
+        // A resumed session is bound to the already verified control peer. A
+        // fresh handshake must present that same certificate before any file bytes.
+        const resumedControl = controlSession && data.isSessionReused();
+        if (resumedControl || data.getPeerCertificate()?.fingerprint256 === this.controlFingerprint) res();
+        else rej(new Error('The printer data connection did not match the storage certificate'));
+      });
       data.once('error', rej);
       data.once('close', () => rej(new Error('Printer data connection closed')));
     });
@@ -105,6 +117,9 @@ class FtpsUploader {
       const done = await this._reply();
       if (done.code !== 226) throw new Error(`Upload did not finish: ${done.text}`);
       return { bytes: sent };
+    } catch (error) {
+      this.ctrl.destroy();
+      throw error;
     } finally {
       this.ctrl.setTimeout(15000);
       this.uploading = false;
@@ -113,7 +128,7 @@ class FtpsUploader {
     }
   }
 
-  async close() { if (this.closed || !this.ctrl) return; try { await this._cmd('QUIT'); } catch { /* closing anyway */ } this.ctrl.end(); }
+  async close() { if (this.closed || !this.ctrl || this.ctrl.destroyed) return; try { await this._cmd('QUIT'); } catch { /* closing anyway */ } this.ctrl.end(); }
 }
 
 module.exports = { FtpsUploader };

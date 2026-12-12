@@ -51,6 +51,28 @@ test('connects, trusts on first use, reads status, uploads and starts a print', 
   broker.server.close(); ftp.server.close(); ftp.data.close();
 });
 
+test('MQTT rejects a broker close before CONNACK', { timeout: 2000 }, async (t) => {
+  const broker = fakeBroker({ onConnect: (socket) => socket.end() });
+  const mqttPort = await listen(broker.server);
+  const printer = new LanPrinter({ host: '127.0.0.1', serial: SERIAL, accessCode: CODE, mqttPort });
+  t.after(() => { printer.disconnect(); broker.server.close(); });
+  await assert.rejects(printer.connect(), /closed the connection before acknowledging MQTT/);
+  assert.equal(printer.mqtt.connected, false);
+});
+
+test('disconnecting after CONNECT cancels MQTT without waiting for CONNACK', { timeout: 2000 }, async (t) => {
+  const received = Promise.withResolvers();
+  const broker = fakeBroker({ onConnect: (socket) => received.resolve(socket) });
+  const mqttPort = await listen(broker.server);
+  const printer = new LanPrinter({ host: '127.0.0.1', serial: SERIAL, accessCode: CODE, mqttPort });
+  t.after(() => { printer.disconnect(); broker.server.close(); });
+  const connection = assert.rejects(printer.connect(), /closed the connection before acknowledging MQTT/);
+  await received.promise;
+  printer.disconnect();
+  await connection;
+  assert.equal(printer.mqtt.connected, false);
+});
+
 test('refuses a wrong access code and a changed certificate', async () => {
   const broker = fakeBroker(); const mqttPort = await listen(broker.server);
   await assert.rejects(new LanPrinter({ host: '127.0.0.1', serial: SERIAL, accessCode: '00000000', mqttPort }).connect(), /access code/);
