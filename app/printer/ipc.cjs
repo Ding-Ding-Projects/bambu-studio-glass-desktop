@@ -7,6 +7,7 @@ const path = require('node:path');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
+const MelodyModel = require('../ui/lib/melody-model.js');
 
 // The door chime picks, kept for every printer and every project. Off until the person turns it on.
 const CHIME_DEFAULTS = { enabled: false, open: 'ding_dong', close: 'dong_ding' };
@@ -147,6 +148,18 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!chime.notes.length) return { ok: false, error: 'Silent plays nothing.' };
     if (!mayPlay(pr.status.state)) return { ok: false, error: 'The printer is printing. A chime never plays during a print.' };
     try { pr.send('gcode-line', { gcode: chimeGcode(chime) }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
+  });
+
+  // The Melody creator's Play on printer. The G-code is written here from the steps, never taken
+  // from the window, and only an idle printer plays it.
+  ipcMain.handle('printer:melody-play', (_e, id, raw) => {
+    const pr = live.get(id); if (!pr) return { ok: false, error: 'The printer is not connected.' };
+    const m = MelodyModel.clean(raw);
+    if (!m) return { ok: false, error: 'This tune cannot be played.' };
+    const problem = MelodyModel.problem(m, true);
+    if (problem) return { ok: false, error: MelodyModel.problemText(problem) };
+    if (!mayPlay(pr.status.state)) return { ok: false, error: 'The printer is printing. Play the melody when it is idle.' };
+    try { pr.send('gcode-line', { gcode: MelodyModel.toPrinterGcode(m) }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
   });
 
   ipcMain.handle('printer:pick-file', async () => {

@@ -146,7 +146,9 @@
         const saveBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-save' }, Kit.icon('check', 18), 'Keep picks');
         const sliceLabel = el('span', { id: 'mel-slice-label' });
         const sliceBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'mel-slice', 'data-g': 'cta' }, Kit.icon('layers', 18), sliceLabel);
-        const foot = el('div', { class: 'g-mel-foot' }, el('div', { class: 'g-mel-foot-txt' }, statusEl, engineNote), cancelBtn, saveBtn, sliceBtn);
+        // The Melody creator is its own page; picks still waiting would be lost on the way.
+        const creatorBtn = el('button', { type: 'button', class: 'g-btn is-text', id: 'mel-creator', title: 'Write a tune of your own and play it on a printer' }, Kit.icon('edit', 18), 'Melody creator');
+        const foot = el('div', { class: 'g-mel-foot' }, el('div', { class: 'g-mel-foot-txt' }, statusEl, engineNote), creatorBtn, cancelBtn, saveBtn, sliceBtn);
 
         const setStatus = (t) => { status = t; statusEl.textContent = t; };
         const changeCount = () => M.diff(kept, draft, ctx());
@@ -232,6 +234,11 @@
           Object.assign(draft, t);
           setStatus(`${M.seasonName(themeSel.value)} theme: ${Object.keys(t).length} stages changed. Change any of them before you keep them.`);
           renderAll();
+        });
+        creatorBtn.addEventListener('click', () => {
+          if (changeCount()) { setStatus('Keep or cancel the picks that are waiting first, then open the Melody creator.'); return; }
+          close(null);
+          if (ui.melodyCreator) ui.melodyCreator.open();
         });
         resetBtn.addEventListener('click', () => { draft = {}; setStatus('Every stage goes back to its usual tune.'); renderAll(); });
         exportBtn.addEventListener('click', async () => {

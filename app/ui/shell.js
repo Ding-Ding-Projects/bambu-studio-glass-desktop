@@ -50,7 +50,7 @@
 
   // ---------- Workspaces ----------
   const RAIL = ['home', 'prepare', 'preview', 'device', 'farm', 'project'];
-  const ALL = [...RAIL, 'preferences', 'problems'];
+  const ALL = [...RAIL, 'melody', 'preferences', 'problems'];
   const showHooks = {};
   let current = 'prepare';
   function showWorkspace(name, detail) {

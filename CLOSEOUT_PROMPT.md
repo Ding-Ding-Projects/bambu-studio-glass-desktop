@@ -29,8 +29,8 @@ Done in this round:
 - Wording rule: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 - docs/move-map.md also covers how slicing works (today and planned) and the source fork's
   print melodies, drawn as the Melodies and MelodyCreator boards. The melody list and
-  keeping the picks for the next project, with Import and Export, are now built; the
-  Melody creator is not. Canvas pages are numbered and
+  keeping the picks for the next project, with Import and Export, are now built, and so
+  is the Melody creator (Add to start or end G-code is not). Canvas pages are numbered and
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
 
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
@@ -120,7 +120,11 @@ Done in this round:
   by tools/melodies/build-catalog.mjs): 312 tunes over 19 stages, previews on this computer,
   seasonal themes, picks kept for the next project (app/melodies.cjs), Import, Export and Undo
   import, sent to the full engine as phase_melodies. Stand-in slicer only; the real engine was
-  not run with picks and no printer has played them. Melody creator not built.
+  not run with picks and no printer has played them.
+- Melody creator (app/ui/melodycreator.js, rules in app/ui/lib/melody-model.js): three-voice
+  steps, presets, quick notation, preview, Save and Open, G-code block, Play on printer.
+  Stand-in only. Add to start or end G-code not built (needs a preset G-code editor or a
+  longer override than app/slicer.cjs allows).
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.

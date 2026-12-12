@@ -12,6 +12,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Multi-device:** every printer you added, side by side, described below.
 - **Melodies:** the tune the printer plays at each print stage, picked from the source fork's tunes and kept for the next project, described below.
+- **Melody creator:** a page for writing a tune of your own and playing it on a printer, described below.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
@@ -194,6 +195,24 @@ A seasonal theme picks that season's tune for every stage at once, and Usual tun
 ![The winter theme applied, not kept yet](../screenshots/melodies-theme.png)
 
 The tunes are read from the source fork by `tools/melodies/build-catalog.mjs` into `app/ui/lib/melody-catalog.js`; the rules are in `app/ui/lib/melodies.js`, the window in `app/ui/melodies.js` and the saved file in `app/melodies.cjs`. The picks go to the full engine as the `phase_melodies` setting. The walls-only engine writes no tunes, and the card says so. The pictures use the stand-in slicer; no printer has played the picks yet.
+
+## Melody creator
+
+The Melody creator button at the foot of the Melodies window, or Open the Melody creator in the command search, opens a page for writing a tune of your own. A tune is a list of steps, up to 256. Each step gives each of three voices a note, a length in ticks and a volume, the same as the source fork's creator. Start from loads one of the fork's seven presets, or an empty tune, and asks first when it would replace steps. The table shows every step; pick one and the side card edits it voice by voice, with the note as a name such as E4, buttons a semitone lower and higher, the length and the volume. Add step, Duplicate, Move up, Move down and Remove step work on the picked step, and Undo remove puts the last removed step back. The search finds steps by note.
+
+![The Melody creator with the C major scale](../screenshots/melody-creator.png)
+
+Preview plays the tune on this computer as square waves and lights each row as it plays; the printer's buzzer sounds different, and the tick length is only for the preview. Play on printer sends the tune to a connected printer that is not printing. Save writes the tune to the fork's JSON file and Open reads one back. Quick notation turns a line such as `c4 e4/5 g4/20 r c5` into steps for voice 1. The G-code card shows the block the printer would run, with Copy G-code. The draft is kept between runs.
+
+![Previewing a tune](../screenshots/melody-creator-playing.png)
+
+![Steps from quick notation, voice 2 picked](../screenshots/melody-creator-quick.png)
+
+On a narrow window the cards stack under the table.
+
+![The Melody creator on a narrow window](../screenshots/melody-creator-narrow.png)
+
+The rules are in `app/ui/lib/melody-model.js`, the page in `app/ui/melodycreator.js`, the saved draft and the file dialogs in `app/melodies.cjs`, and Play on printer in `app/printer/ipc.cjs`. Not built: the fork's buttons that add the tune to the start or end G-code of the printer preset, because this app has no preset editor yet. Tried with the stand-in printer only.
 
 ## Project
 

@@ -18,6 +18,10 @@ contextBridge.exposeInMainWorld('bsg', {
     set: (picks) => ipcRenderer.invoke('melodies:set', picks),
     exportFile: (picks) => ipcRenderer.invoke('melodies:export', picks),
     importFile: () => ipcRenderer.invoke('melodies:import'),
+    draftGet: () => ipcRenderer.invoke('melody:draft-get'),
+    draftSet: (melody) => ipcRenderer.invoke('melody:draft-set', melody),
+    saveTune: (melody) => ipcRenderer.invoke('melody:save', melody),
+    openTune: () => ipcRenderer.invoke('melody:open'),
   },
   project: {
     pick: () => ipcRenderer.invoke('project:pick'),
@@ -58,6 +62,7 @@ contextBridge.exposeInMainWorld('bsg', {
     connect: (id) => ipcRenderer.invoke('printer:connect', id),
     disconnect: (id) => ipcRenderer.invoke('printer:disconnect', id),
     command: (id, kind, opts) => ipcRenderer.invoke('printer:command', id, kind, opts),
+    playMelody: (id, melody) => ipcRenderer.invoke('printer:melody-play', id, melody),
     pickFile: () => ipcRenderer.invoke('printer:pick-file'),
     send: (id, p, opts) => ipcRenderer.invoke('printer:send', id, p, opts),
     onStatus: (fn) => ipcRenderer.on('printer:status', (_e, m) => fn(m)),
