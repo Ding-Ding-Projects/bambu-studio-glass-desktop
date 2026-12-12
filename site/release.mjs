@@ -120,3 +120,21 @@ export function changelog(releases, commits, limit = 30) {
     };
   });
 }
+
+/**
+ * Reads what GitHub answered for the repository's Actions runs and says whether the build
+ * service is on. Only an answer that says Actions is disabled counts as off; any other
+ * failure is "unknown", never a guess.
+ * @returns {{state:'on'|'off'|'unknown', account:string, message?:string}}
+ */
+export function actionsState(status, body, repo = REPO) {
+  const clean = (a) => (/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(a || '') ? a : '');
+  const owner = clean(String(repo).split('/')[0]) || 'this account';
+  const msg = body && typeof body === 'object' && typeof body.message === 'string' ? body.message.replace(/[\u0000-\u001f]/g, ' ').slice(0, 200) : '';
+  if (status >= 200 && status < 300) return { state: 'on', account: owner };
+  if (/\bactions\b[^.]{0,60}\b(?:disabled|turned off|not enabled)\b/i.test(msg)) {
+    const named = clean((msg.match(/\bfor (?:the )?(?:user|organization|organisation|account|org|owner) @?([A-Za-z0-9-]{1,39})/i) || [])[1]);
+    return { state: 'off', account: named || owner, message: msg };
+  }
+  return { state: 'unknown', account: owner, message: msg || `GitHub answered ${Number(status) || 'nothing'}.` };
+}

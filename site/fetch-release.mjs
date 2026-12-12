@@ -6,12 +6,13 @@
 //
 // GITHUB_TOKEN is used when set. SITE_RELEASES_FILE and SITE_SUMS_FILE can point at
 // files that were fetched some other way (the release list as JSON, and the newest
-// release's SHA256SUMS.txt); then nothing is fetched.
+// release's SHA256SUMS.txt); then nothing is fetched. SITE_ACTIONS_FILE can hold
+// {"status": 403, "body": {...}}, what GitHub answered for the Actions runs.
 // SPDX-License-Identifier: AGPL-3.0-only
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO, changelog, newest, verifyRelease } from './release.mjs';
+import { REPO, actionsState, changelog, newest, verifyRelease } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '.cache', 'release.json');
@@ -51,6 +52,19 @@ try {
   result.history = changelog(releases, commits);
 } catch (err) {
   result = { state: 'failed', reason: 'GitHub could not be read when this page was built (' + String(err.message || err).slice(0, 120) + ').' };
+}
+// Whether GitHub Actions, the build service, is on for the repository's account. A failed
+// read is "unknown"; only GitHub's own word that Actions is disabled turns the drumroll on.
+try {
+  if (process.env.SITE_ACTIONS_FILE) {
+    const a = JSON.parse(await readFile(process.env.SITE_ACTIONS_FILE, 'utf8'));
+    result.actions = actionsState(Number(a.status), a.body);
+  } else if (!process.env.SITE_RELEASES_FILE) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1`, { headers: { ...headers, Accept: 'application/vnd.github+json' }, redirect: 'follow' });
+    result.actions = actionsState(res.status, await res.json().catch(() => null));
+  }
+} catch (err) {
+  result.actions = { state: 'unknown', account: REPO.split('/')[0], message: String(err.message || err).slice(0, 120) };
 }
 result.checkedAt = new Date().toISOString();
 await mkdir(dirname(out), { recursive: true });

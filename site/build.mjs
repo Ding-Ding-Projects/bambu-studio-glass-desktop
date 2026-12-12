@@ -693,6 +693,36 @@ ${a.html}
     : r.changes.length
       ? `<ul class="clist">${r.changes.map((c) => `<li><a href="${GH}/commit/${esc(c.sha)}" rel="noopener"><code>${esc(c.sha.slice(0, 7))}</code></a> <span>${esc(c.subject)}</span></li>`).join('')}</ul>`
       : `<p class="cap">No new commits since the release before it.</p>`);
+  // GitHub Actions turned off for the account: a drumroll, then the account it was. Only
+  // GitHub's own word that Actions is disabled shows it (actionsState in release.mjs).
+  const acts = release.actions && typeof release.actions === 'object' ? release.actions : null;
+  const drumAccount = acts && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(acts.account || '') ? acts.account : 'this account';
+  const drum = acts && acts.state === 'off' ? `<section class="card drumroll" data-drumroll data-account="${esc(drumAccount)}" aria-labelledby="drum-h">
+    <div class="dr-stage" aria-hidden="true">
+      <span class="dr-glow"></span><span class="dr-flash"></span>
+      <svg class="dr-drum" viewBox="0 0 160 120"><defs><linearGradient id="dr-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--acc)"/><stop offset=".55" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient><linearGradient id="dr-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs>
+        <path d="M22 46v36c0 12 26 22 58 22s58-10 58-22V46" fill="url(#dr-body)"/>
+        <path d="M22 56c10 10 34 16 58 16s48-6 58-16M30 52l14 44M60 58l6 44M100 58l-6 44M130 52l-14 44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="80" cy="46" rx="58" ry="20" fill="url(#dr-skin)"/><ellipse cx="80" cy="46" rx="58" ry="20" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="3"/>
+        <ellipse class="dr-ripple" cx="80" cy="46" rx="16" ry="5.5" fill="none" stroke="var(--acc)" stroke-width="2"/>
+      </svg>
+      <span class="dr-stick l"></span><span class="dr-stick r"></span>
+      <span class="dr-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="dr-text">
+      <span class="lbl">Build service turned off</span>
+      <h2 id="drum-h"><span class="dr-ask">Who turned off GitHub Actions?</span><span class="dr-name" data-dr-name>${esc(drumAccount)}</span></h2>
+      <div class="dr-meter" aria-hidden="true"><span></span></div>
+      <p class="dr-plain">GitHub says Actions is turned off for the account <b>${esc(drumAccount)}</b>, so no new release can be built until it is turned back on in that account's settings.</p>
+      <p class="vh" role="status" aria-live="polite" data-dr-live></p>
+      <div class="row">
+        <button type="button" class="btn fill shine needs-js" data-dr-play>${icon('sound')}<span>Play the drumroll</span></button>
+        <button type="button" class="btn tone needs-js" data-dr-again>${icon('refresh', 's')}<span>Roll it again, quietly</span></button>
+        <a class="btn text" href="${GH}/settings/actions" rel="noopener">${icon('open', 's')}<span>Actions settings on GitHub</span></a>
+      </div>
+      <p class="cap">Read from GitHub when this page was built, <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>. Only the account owner can turn it back on.</p>
+    </div>
+  </section>` : '';
   let dlMain;
   if (release.state === 'checked') {
     dlMain = `<section class="card main">
@@ -728,10 +758,10 @@ ${a.html}
     </section>`;
   }
   page({
-    file: 'download.html', title: 'Download', active: 'download',
+    file: 'download.html', title: 'Download', active: 'download', scripts: drum ? ['drumroll.js'] : [],
     desc: 'Download the Windows installer of Bambu Studio Glass. The button only appears after the newest release passes every check.',
     body: `${head('Download', 'The installer for Windows. The button only appears after the newest release passes every check.')}
-<div class="dl">
+${drum}<div class="dl">
     ${dlMain}
   <div class="side">
     ${buildIt}
@@ -1328,6 +1358,7 @@ ${history.map(relCard).join('\n')}
   const typesJs = await readFile(join(here, 'src', 'types-core.js'), 'utf8');
   const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
   const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
+  const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1369,8 +1400,9 @@ ${history.map(relCard).join('\n')}
     ['draw-core.js', drawJs, 'js'],
     ['webapp-core.js', webappJs, 'js'],
     ['controls.js', controlsJs, 'js'],
+    ['drumroll.js', drumJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

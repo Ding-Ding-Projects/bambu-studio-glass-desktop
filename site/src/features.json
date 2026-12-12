@@ -2070,15 +2070,19 @@
       "id": "ci-disabled-drumroll",
       "group": "release",
       "title": "A drumroll when the build service is turned off",
-      "state": "todo",
+      "state": "here",
       "sum": "When GitHub Actions is disabled for an account, the app plays a full drumroll and then reveals which account it was.",
-      "site": "Not built on this website yet. When the release check cannot read the build service, the Download page says so in plain words without the drumroll.",
+      "site": "When the website is built, it asks GitHub about the repository's Actions runs. If GitHub answers that Actions is disabled, the Download page opens with a drumroll card: the drum shakes harder and the sticks speed up as a bar fills, a cymbal flashes and sparks fly, and the account's name lands. Play the drumroll plays it again with sound, a snare roll that speeds up and a crash made in the browser; Roll it again, quietly runs it with no sound. A plain line says the same in words, and with reduced motion the name shows at once. Any other answer from GitHub shows no drumroll.",
       "link": "download.html",
-      "noBoard": "Added to the shared feature list on 12 Dec 2026, after the design boards were drawn.",
       "rel": [
         "release-workflow",
         "notifications"
-      ]
+      ],
+      "noBoard": "Added to the shared feature list on 12 Dec 2026, after the design boards were drawn.",
+      "set": "Nothing to set: it shows by itself only while GitHub says Actions is turned off for the account.",
+      "wrong": "It only reads what GitHub says when the page is built. If Actions was turned back on, the next build of the website drops the card.",
+      "privacy": "The account name is the repository's own, already public. The sound is made in this browser and nothing is sent anywhere.",
+      "checked": "With a release record whose Actions answer said disabled, the Download page was opened in a browser: the roll ran by itself with the bar filling, the account's name landed after it, Play the drumroll and Roll it again ran it again, and reduced motion showed the name at once. GitHub's answers were checked in tests, including a strange account name that is never written into the page. Sound was made with no errors but not listened to. Pictures were taken at desk and phone sizes."
     }
   ]
 }

@@ -183,6 +183,10 @@ const SHOTS = [
   ['tabs-left-light', 'docs.html', DESK, 'light', [], { 'bsg-tabs': TABS('left') }],
   ['phone-tabs-dark', 'features.html', PHONE, 'dark', [], { 'bsg-tabs': TABS('right') }],
   ['settings-tabs-light', 'settings.html#tabs', DESK, 'light', [jump('#tabs')], { 'bsg-tabs': TABS('bottom') }],
+  // Built with SITE_ACTIONS_FILE holding GitHub's "Actions has been disabled" answer, served at DRUM_ORIGIN.
+  ['download-drumroll-rolling-dark', 'download.html', DESK, 'dark', ["window.BSG_DRUMROLL.roll(false); 0", "new Promise((ok) => setTimeout(ok, 300))"], {}, { origin: 'DRUM_ORIGIN' }],
+  ['download-drumroll-reveal-light', 'download.html', DESK, 'light', ["new Promise((ok) => setTimeout(ok, 2400))"], {}, { origin: 'DRUM_ORIGIN' }],
+  ['phone-download-drumroll-dark', 'download.html', PHONE, 'dark', ["new Promise((ok) => setTimeout(ok, 2400))"], {}, { origin: 'DRUM_ORIGIN' }],
   ['home-dim-sum-dark', 'index.html', DESK, 'dark', ["document.querySelector('[data-dimsum-now]') ? document.querySelector('[data-dimsum-now]').click() : window.BSG_PREFS.showDimSum()"]],
   ['features-school-mode-light', 'features.html', DESK, 'light', [], { 'bsg-school': { on: true, name: 'Class time' } }],
   ['feature-dim-sum-school-mode-dark', 'features/dim-sum.html', DESK, 'dark', [], { 'bsg-school': { on: true, name: '' } }],
@@ -235,19 +239,23 @@ app.whenReady().then(async () => {
   const report = [];
   // CAPTURE_ONLY=tools retakes only the captures whose names match, while a page is being worked on.
   const only = process.env.CAPTURE_ONLY ? new RegExp(process.env.CAPTURE_ONLY) : null;
-  for (const [name, page, size, theme, steps = [], stored = {}] of SHOTS.filter(([n]) => !only || only.test(n))) {
+  // A capture with a seventh field { origin: 'NAME' } needs a second build served at the address in that
+  // environment variable (the drumroll needs a release record that says GitHub Actions is off); without it, it is skipped.
+  for (const [name, page, size, theme, steps = [], stored = {}, from = {}] of SHOTS.filter(([n]) => !only || only.test(n))) {
+    if (from.origin && !process.env[from.origin]) { log('skipping ' + name + ': ' + from.origin + ' is not set'); continue; }
+    const host = from.origin ? process.env[from.origin] : origin;
     const win = new BrowserWindow({ width: size.w, height: size.h, useContentSize: true, frame: false, show: true, webPreferences: { sandbox: true, contextIsolation: true } });
     win.setContentSize(size.w, size.h);
     // The visitor's settings: the chosen theme, full motion. Stored before the page under test loads.
     log('capturing ' + name);
     const errors = [];
     win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) errors.push(String(message).slice(0, 200)); });
-    await win.loadURL(origin + BASE + 'build.json');
+    await win.loadURL(host + BASE + 'build.json');
     await win.webContents.executeJavaScript(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('bsg-site-settings', ${JSON.stringify(JSON.stringify({ theme, motion: 'full' }))})`);
     // No surprise, reminder or setup invite pops up by chance in a capture; the captures that show one ask for it.
     await win.webContents.executeJavaScript(`sessionStorage.setItem('bsg-dimsum-drawn', 'true'); localStorage.setItem('bsg-mess', JSON.stringify({ last: Date.now() })); localStorage.setItem('bsg-setup', JSON.stringify({ state: 'done', step: 0, at: Date.now() }));`);
     for (const [k, v] of Object.entries(stored)) await win.webContents.executeJavaScript(`localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))})`);
-    await win.loadURL(origin + BASE + page).catch(() => {});
+    await win.loadURL(host + BASE + page).catch(() => {});
     await wait(2600); // entrance animations finish
     for (const step of steps) { await win.webContents.executeJavaScript(step).catch((err) => errors.push('step failed: ' + step.slice(0, 80) + ' ' + String(err).slice(0, 120))); await wait(1300); }
     const facts = await win.webContents.executeJavaScript(`({

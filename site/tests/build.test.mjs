@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
-import { changelog, newest, parseSums, verifyRelease } from '../release.mjs';
+import { actionsState, changelog, newest, parseSums, verifyRelease } from '../release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
@@ -520,3 +520,27 @@ test('pages ask for the style sheet and scripts of their own build', async () =>
   const deep = await page('docs/slicing.html');
   assert.match(deep, /href="\.\.\/site\.css\?v=[A-Za-z0-9]+"/);
 });
+
+test('only GitHub saying Actions is disabled turns the drumroll on, and names the account', async () => {
+  assert.equal(actionsState(200, { total_count: 3 }).state, 'on');
+  const off = actionsState(403, { message: 'Actions has been disabled for this user.' });
+  same3(off, 'off', 'Ding-Ding-Projects');
+  same3(actionsState(422, { message: 'GitHub Actions is disabled for the organization some-org.' }), 'off', 'some-org');
+  same3(actionsState(403, { message: 'Actions is disabled for user <script>' }), 'off', 'Ding-Ding-Projects');
+  same3(actionsState(404, { message: 'Not Found' }), 'unknown', 'Ding-Ding-Projects');
+  same3(actionsState(500, null), 'unknown', 'Ding-Ding-Projects');
+  const dir = await mkdtemp(join(tmpdir(), 'bsg-drum-'));
+  try {
+    const rel = { ...checked, actions: { state: 'off', account: 'example-account' } };
+    await build({ repo, out: dir, release: rel, commit: '0123456789abcdef0123456789abcdef01234567', builtAt: '2026-12-12T08:00:00Z' });
+    const dl = await readFile(join(dir, 'download.html'), 'utf8');
+    assert.ok(dl.includes('data-drumroll data-account="example-account"') && dl.includes('drumroll.js?v='), 'the drumroll card and its script are on the Download page');
+    assert.ok(dl.includes('Download the installer'), 'the checked download stays');
+    await build({ repo, out: dir, release: { ...checked, actions: { state: 'off', account: '"><img src=x>' } }, commit: '0123456789abcdef0123456789abcdef01234567', builtAt: '2026-12-12T08:00:00Z' });
+    assert.ok((await readFile(join(dir, 'download.html'), 'utf8')).includes('data-account="this account"'), 'a strange account name is never written into the page');
+    await build({ repo, out: dir, release: { ...checked, actions: { state: 'unknown', account: 'x' } }, commit: '0123456789abcdef0123456789abcdef01234567', builtAt: '2026-12-12T08:00:00Z' });
+    const plain = await readFile(join(dir, 'download.html'), 'utf8');
+    assert.ok(!plain.includes('data-drumroll') && !plain.includes('drumroll.js'), 'no drumroll unless GitHub said Actions is off');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+function same3(r, state, account) { assert.equal(r.state, state); assert.equal(r.account, account); }

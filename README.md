@@ -112,7 +112,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Setup step 1, Pick a language, on a phone](docs/screenshots/website/phone-setup-language-light.png) | ![The Setup guide on Settings, paused at step 3 with Pick up at step 3](docs/screenshots/website/settings-setup-guide-light.png) |
 | ![Page tabs on top: a pinned Home tab, a violet group named Make things with two tabs, and two loose tabs](docs/screenshots/website/tabs-group-dark.png) | ![A tab's own menu: pin, move, groups and close](docs/screenshots/website/tabs-menu-light.png) |
 | ![Page tabs docked to the left edge as a column](docs/screenshots/website/tabs-left-light.png) | ![The Page tabs section on Settings, with the strip docked to the bottom](docs/screenshots/website/settings-tabs-light.png) |
-| ![Page tabs on a phone, always on top](docs/screenshots/website/phone-tabs-dark.png) | |
+| ![Page tabs on a phone, always on top](docs/screenshots/website/phone-tabs-dark.png) | ![The drumroll on the Download page: the drum shaking and the bar filling](docs/screenshots/website/download-drumroll-rolling-dark.png) |
+| ![The drumroll's reveal: the account with GitHub Actions turned off](docs/screenshots/website/download-drumroll-reveal-light.png) | ![The drumroll's reveal on a phone](docs/screenshots/website/phone-download-drumroll-dark.png) |
 
 </details>
 
