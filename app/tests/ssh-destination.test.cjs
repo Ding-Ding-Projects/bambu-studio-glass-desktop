@@ -10,23 +10,15 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { requireWithCliFixtures } = require('./cli-fixtures.cjs');
 
-const ssh = require('../destinations/ssh.cjs');
+const ssh = requireWithCliFixtures(require.resolve('../destinations/ssh.cjs'), { ssh: [path.join(__dirname, 'fake-ssh.cjs'), 'ssh'], scp: [path.join(__dirname, 'fake-ssh.cjs'), 'scp'] });
 const { partOf } = require('../destinations/job.cjs');
-
-const FAKE = path.join(__dirname, 'fake-ssh.cjs');
 
 function setup(kind, trouble = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-ssh-test-'));
   const home = path.join(dir, 'home');
-  const bin = path.join(dir, 'bin');
   fs.mkdirSync(path.join(home, 'resources'), { recursive: true });
-  fs.mkdirSync(bin);
-  for (const role of ['ssh', 'scp', 'docker']) {
-    const f = path.join(bin, role);
-    fs.writeFileSync(f, `#!/bin/sh\nexec "${process.execPath}" "${FAKE}" ${role} "$@"\n`);
-    fs.chmodSync(f, 0o755);
-  }
   process.env.FAKE_HOME = home;
   process.env.FAKE_LOG_DIR = dir;
   process.env.FAKE_KIND = kind === 'windows-vm' ? 'windows' : 'linux';
@@ -35,7 +27,7 @@ function setup(kind, trouble = '') {
   const model = (text) => { const f = path.join(dir, 'Bracket ü.stl'); fs.writeFileSync(f, text); return f; };
   const calls = () => (fs.existsSync(path.join(dir, 'calls.log')) ? fs.readFileSync(path.join(dir, 'calls.log'), 'utf8') : '');
   const jobs = () => (fs.existsSync(path.join(home, '.bsg-jobs')) ? fs.readdirSync(path.join(home, '.bsg-jobs')) : []);
-  return { dir, home, dest, model, calls, jobs, tools: { ssh: path.join(bin, 'ssh'), scp: path.join(bin, 'scp') } };
+  return { dir, home, dest, model, calls, jobs, tools: {} };
 }
 
 const settings = { vendor: 'BBL', printer: 'Bambu Lab A1 0.4 nozzle', inks: ['Bambu PLA Basic @BBL A1'], overrides: { wall_loops: '3' } };
