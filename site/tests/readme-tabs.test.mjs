@@ -8,6 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { anchor, CLOSE, forWebsite, OPEN, splitReadme, stripTabRow, tabRow, tabRowStale, withTabRow } from '../readme-tabs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+test('a Windows checkout keeps its tab row when updated and checked', () => {
+  const current = withTabRow('# Glass\n\n## Prepare\n\nBody\n');
+  const windows = current.replace(/\n/g, '\r\n');
+  assert.equal(tabRowStale(windows), false);
+  assert.equal(withTabRow(windows), current);
+  assert.equal(tabRowStale(windows.replace('## Prepare', '## Slice')), true);
+});
 const SAMPLE = '# My app\n\nIntro words.\n\n## Build it\n\nRun it.\n\n```\n## not a heading\n```\n\n## Licence & terms\n\nAGPL.\n';
 
 test('GitHub anchors drop punctuation and join words with hyphens', () => {

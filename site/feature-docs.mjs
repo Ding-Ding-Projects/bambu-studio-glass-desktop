@@ -112,7 +112,7 @@ export function staleFeatureDocs(repo, list, states) {
   const stale = [];
   for (const [name, text] of want) {
     const p = join(dir, name);
-    if (!existsSync(p) || readFileSync(p, 'utf8') !== text) stale.push(name);
+    if (!existsSync(p) || readFileSync(p, 'utf8').replace(/\r\n/g, '\n') !== text) stale.push(name);
   }
   for (const n of have) if (!want.has(n)) stale.push(n);
   return stale;

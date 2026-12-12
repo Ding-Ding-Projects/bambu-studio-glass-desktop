@@ -42,7 +42,7 @@ function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** The README with its tab row written in, right under the first heading. */
 export function withTabRow(md) {
-  const body = stripTabRow(md);
+  const body = stripTabRow(String(md).replace(/\r\n?/g, '\n'));
   const block = `${OPEN}\n${tabRow(body)}\n${CLOSE}`;
   return body.replace(/^(# .+\n)\n?/m, (m, h) => `${h}\n${block}\n\n`);
 }
@@ -91,6 +91,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'README.md');
   const md = readFileSync(file, 'utf8');
   const next = withTabRow(md);
-  if (next !== md) writeFileSync(file, next);
-  console.log(next === md ? 'README tab row is up to date' : `README tab row written: ${tabRow(next)}`);
+  if (!tabRowStale(md)) console.log('README tab row is up to date');
+  else if (process.argv.includes('--check')) {
+    console.error('README tab row is stale. Run node site/readme-tabs.mjs');
+    process.exitCode = 1;
+  } else {
+    writeFileSync(file, md.includes('\r\n') ? next.replace(/\n/g, '\r\n') : next);
+    console.log(`README tab row written: ${tabRow(next)}`);
+  }
 }

@@ -16,6 +16,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..');
 const REPO = 'Ding-Ding-Projects/bambu-studio-glass-desktop';
 const HASH = 'a'.repeat(64);
+test('roadmap items and their history survive Windows checkout line endings', () => {
+  const rows = '## New workspace\r\n- [x] First item\r\n- [ ] Next item\r\n';
+  const state = parseRoadmap(rows);
+  assert.equal(state.total, 2);
+  assert.equal(state.done, 1);
+  assert.equal(roadmapTimes('\0' + '123\r\n+- [x] First item\r\n').ticked.get('First item'), 123);
+});
 const asset = (tag, name, extra = {}) => ({ name, size: 10, state: 'uploaded', browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`, ...extra });
 const release = (tag, when, extra = {}) => ({
   tag_name: tag, name: `Build ${tag}`, draft: false, prerelease: false, published_at: when, html_url: `https://github.com/${REPO}/releases/tag/${tag}`,

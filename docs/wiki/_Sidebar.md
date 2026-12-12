@@ -6,6 +6,8 @@
 - [[Slicing elsewhere|Slicing-elsewhere]]
 - [[Interface|Interface]]
 - [[Printers on your network|Printers-on-your-network]]
+- [[H2C and Quick add|H2C-and-Quick-add]]
+- [[Plate settings|Plate-settings]]
 - [[Bambu account|Bambu-account]]
 - [[Build assistant|Build-assistant]]
 - [[Door monitor|Door-monitor]]

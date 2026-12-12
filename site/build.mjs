@@ -110,7 +110,7 @@ export function externalLoads(text, kind) {
 // ------------------------------------------------------------------ reading the repository
 export function parseRoadmap(md) {
   const sections = [];
-  for (const line of md.split('\n')) {
+  for (const line of md.split(/\r?\n/)) {
     const h = /^##\s+(.*)$/.exec(line);
     if (h) { sections.push({ title: h[1].trim(), items: [] }); continue; }
     const it = /^- \[( |x|X)\]\s+(.*)$/.exec(line);
@@ -128,7 +128,7 @@ export function parseRoadmap(md) {
  * ROADMAP.md: { added: Map(line -> seconds), ticked: Map(line -> seconds), last: seconds of the newest change }. */
 export function roadmapTimes(log) {
   const added = new Map(); const ticked = new Map(); let t = 0; let last = 0;
-  for (const line of String(log).split('\n')) {
+  for (const line of String(log).split(/\r?\n/)) {
     const c = /^\u0000(\d+)$/.exec(line);
     if (c) { t = Number(c[1]); last = Math.max(last, t); continue; }
     const m = /^\+- \[( |x|X)\]\s+(.*)$/.exec(line);
@@ -194,7 +194,7 @@ export function checkFeatures(list, boardIds) {
 export async function build(opts = {}) {
   const repo = opts.repo || join(here, '..');
   const out = opts.out || join(here, 'dist');
-  const read = (p) => readFile(join(repo, p), 'utf8');
+  const read = async (p) => (await readFile(join(repo, p), 'utf8')).replace(/\r\n/g, '\n');
   const builtAt = opts.builtAt || process.env.SITE_BUILT_AT || new Date().toISOString();
   let commit = opts.commit || process.env.GITHUB_SHA || '';
   if (!commit) { try { commit = execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { commit = ''; } }
@@ -2515,9 +2515,13 @@ ${history.map(relCard).join('\n')}
   await mkdir(join(out, 'api'), { recursive: true });
   await writeFile(join(out, 'api', API_FILE), collectionText());
   for (const s of shots) {
-    await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
+    await mkdir(dirname(join(out, 'img', s.file)), { recursive: true });
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));
-    if (s.tpng) { await mkdir(posix.dirname(join(out, 'img', s.thumb)), { recursive: true }); await writeFile(join(out, 'img', s.thumb), s.tpng); }
+    if (s.tpng) {
+      const destination = join(out, 'img', s.thumb);
+      await mkdir(dirname(destination), { recursive: true });
+      await writeFile(destination, s.tpng);
+    }
   }
   for (const it of parity.items) await cp(join(repo, 'docs', 'boards', it.picture), join(out, 'img', 'boards', it.picture));
   if (recording) {

@@ -29,6 +29,8 @@ export const PAGES = [
   { name: 'Slicing-elsewhere', title: 'Slicing elsewhere', path: 'docs/slicing/destinations.md', cover: 'Slicing on this computer or somewhere else, and fetching the result back' },
   { name: 'Interface', title: 'Interface', path: 'docs/interface/README.md', cover: 'Prepare, Preview, Send print, Device, Multi-device, Melodies and Project' },
   { name: 'Printers-on-your-network', title: 'Printers on your network', path: 'docs/printers/README.md', cover: 'LAN mode: status, controls, sending a print' },
+  { name: 'H2C-and-Quick-add', title: 'H2C and Quick add', path: 'docs/printers/h2c-and-quick-add.md', cover: 'Choose a nozzle and add a printer while reviewing a job' },
+  { name: 'Plate-settings', title: 'Plate settings', path: 'docs/slicing/plate-settings.md', cover: 'Preserve placement, assign Ink and choose a supported preparation mode' },
   { name: 'Bambu-account', title: 'Bambu account', path: 'docs/bambu-account/README.md', cover: 'First-start terms, the network plugin, sign-in, tracking' },
   { name: 'Build-assistant', title: 'Build assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
   { name: 'Door-monitor', title: 'Door monitor', path: 'door-monitor/README.md', cover: 'A web app in Docker that watches the printer doors, and its deployment assistant' },
@@ -101,7 +103,7 @@ export function staleWiki(repo) {
   const dir = join(repo, DIR);
   const have = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')) : [];
   const bad = [];
-  for (const [name, text] of want) if (!have.includes(name) || readFileSync(join(dir, name), 'utf8') !== text) bad.push(name);
+  for (const [name, text] of want) if (!have.includes(name) || readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n') !== text) bad.push(name);
   for (const f of have) if (!want.has(f)) bad.push(f);
   if (existsSync(dir) && readdirSync(dir).some((f) => statSync(join(dir, f)).isDirectory())) bad.push('a folder');
   return bad;

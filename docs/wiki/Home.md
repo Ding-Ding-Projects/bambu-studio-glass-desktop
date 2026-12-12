@@ -9,6 +9,8 @@ A desktop port of Bambu Studio with a glass interface and a C++ engine, for Wind
 - [[Slicing elsewhere|Slicing-elsewhere]]: Slicing on this computer or somewhere else, and fetching the result back
 - [[Interface|Interface]]: Prepare, Preview, Send print, Device, Multi-device, Melodies and Project
 - [[Printers on your network|Printers-on-your-network]]: LAN mode: status, controls, sending a print
+- [[H2C and Quick add|H2C-and-Quick-add]]: Choose a nozzle and add a printer while reviewing a job
+- [[Plate settings|Plate-settings]]: Preserve placement, assign Ink and choose a supported preparation mode
 - [[Bambu account|Bambu-account]]: First-start terms, the network plugin, sign-in, tracking
 - [[Build assistant|Build-assistant]]: A window over the build scripts
 - [[Door monitor|Door-monitor]]: A web app in Docker that watches the printer doors, and its deployment assistant

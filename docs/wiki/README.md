@@ -14,6 +14,8 @@ GitHub's own Wiki tab is turned off for this repository, so these pages are kept
 | Slicing elsewhere | `docs/slicing/destinations.md` |
 | Interface | `docs/interface/README.md` |
 | Printers on your network | `docs/printers/README.md` |
+| H2C and Quick add | `docs/printers/h2c-and-quick-add.md` |
+| Plate settings | `docs/slicing/plate-settings.md` |
 | Bambu account | `docs/bambu-account/README.md` |
 | Build assistant | `tools/build-assistant/README.md` |
 | Door monitor | `door-monitor/README.md` |
