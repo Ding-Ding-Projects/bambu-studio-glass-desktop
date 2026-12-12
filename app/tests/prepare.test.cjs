@@ -8,6 +8,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { requireWithCliFixtures } = require('./cli-fixtures.cjs');
 
 const { createProfileBook, WANTED } = require('../profiles.cjs');
 const P = require('../ui/lib/prepare.js');
@@ -235,16 +236,17 @@ test('sending a plate warns only for G-code from the walls-only engine', () => {
 });
 
 // ---------- The full engine's presets and changes reach it ----------
-test('the chosen presets and changed settings reach the full slicing engine', { skip: process.platform === 'win32' && 'needs a shell script' }, async () => {
+test('the chosen presets and changed settings reach the full slicing engine', async () => {
   const dir = tmp();
   const log = path.join(dir, 'calls.jsonl');
-  const wrapper = path.join(dir, 'bsg-slicer');
-  fs.writeFileSync(wrapper, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(__dirname, 'stand-in-slicer.cjs'))} "$@"\n`, { mode: 0o755 });
+  const wrapper = process.execPath;
   const saved = { exe: process.env.BSG_SLICER, res: process.env.BSG_SLICER_RESOURCES, log: process.env.BSG_STAND_IN_LOG, pause: process.env.BSG_STAND_IN_PAUSE };
   Object.assign(process.env, { BSG_SLICER: wrapper, BSG_SLICER_RESOURCES: RES, BSG_STAND_IN_LOG: log, BSG_STAND_IN_PAUSE: '1' });
   try {
     delete require.cache[require.resolve('../slicer.cjs')];
-    const { createSlicer } = require('../slicer.cjs');
+    const { createSlicer } = requireWithCliFixtures(require.resolve('../slicer.cjs'), {
+      [wrapper]: [path.join(__dirname, 'stand-in-slicer.cjs')],
+    });
     const slicer = createSlicer({ userDataDir: dir });
     const st = await slicer.state();
     assert.equal(st.mode, 'full');

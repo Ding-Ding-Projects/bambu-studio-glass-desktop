@@ -72,9 +72,25 @@ if (role === 'ssh') {
     process.stderr.write(`'${cmd.split(' ')[0]}' is not recognized as an internal or external command\r\n`);
     process.exit(1);
   }
-  const bin = path.join(process.env.FAKE_LOG_DIR, 'bin');
-  const r = spawnSync('sh', ['-c', command], { cwd: home, stdio: 'inherit', env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}` } });
-  process.exit(r.status === null ? 1 : r.status);
+  let m;
+  if ((m = /^umask 077 && mkdir -p (\.bsg-jobs\/[0-9a-f]{16})$/.exec(command))) { fs.mkdirSync(path.join(home, m[1]), { recursive: true }); process.exit(0); }
+  if ((m = /^rm -rf (\.bsg-jobs\/[0-9a-f]{16})$/.exec(command))) { fs.rmSync(path.join(home, m[1]), { recursive: true, force: true }); process.exit(0); }
+  if ((m = /^sha256sum (\.bsg-jobs\/[0-9a-f]{16})\/out\.gcode$/.exec(command))) {
+    const file = path.join(m[1], 'out.gcode');
+    const hex = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(home, file))).digest('hex');
+    process.stdout.write(`${hex}  ${file}\n`);
+    process.exit(0);
+  }
+  if ((m = /^docker rm -f (bsg-[0-9a-f]{16})$/.exec(command))) docker(['rm', '-f', m[1]]);
+  if ((m = /^docker run --rm --network none --entrypoint (\S+) (\S+) version$/.exec(command))) {
+    docker(['run', '--rm', '--network', 'none', '--entrypoint', m[1], m[2], 'version']);
+  }
+  if ((m = /^docker run --rm --name (bsg-[0-9a-f]{16}) --network none --user "\$\(id -u\):\$\(id -g\)" -e HOME=\/job -v "\$HOME\/(\.bsg-jobs\/[0-9a-f]{16}):\/job" --entrypoint (\S+) (\S+) --args-file \/job\/job\.args$/.exec(command))) {
+    docker(['run', '--rm', '--name', m[1], '--network', 'none', '--user', '1000:1000', '-e', 'HOME=/job',
+      '-v', `${path.join(home, m[2])}:/job`, '--entrypoint', m[3], m[4], '--args-file', '/job/job.args']);
+  }
+  process.stderr.write(`stand-in ssh does not know: ${command}\n`);
+  process.exit(1);
 }
 
 if (role === 'scp') {
@@ -95,8 +111,8 @@ if (role === 'scp') {
   process.exit(0);
 }
 
-if (role === 'docker') {
-  log(args.join(' '));
+function docker(args) {
+  fs.appendFileSync(path.join(process.env.FAKE_LOG_DIR, 'calls.log'), `docker ${args.join(' ')}\n`);
   if (trouble === 'nodocker-access') { process.stderr.write('permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock\n'); process.exit(1); }
   if (args[0] === 'rm') process.exit(0);
   if (args[0] !== 'run') process.exit(1);
@@ -111,6 +127,8 @@ if (role === 'docker') {
   }
   process.exit(engine(engineArgs));
 }
+
+if (role === 'docker') docker(args);
 
 if (role === 'engine') {
   const say = (o) => process.stdout.write(`a line before the answer\n${JSON.stringify(o)}\n`);

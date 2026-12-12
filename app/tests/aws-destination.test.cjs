@@ -10,8 +10,9 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { requireWithCliFixtures } = require('./cli-fixtures.cjs');
 
-const amazon = require('../destinations/aws.cjs');
+const amazon = requireWithCliFixtures(require.resolve('../destinations/aws.cjs'), { aws: [path.join(__dirname, 'fake-aws.cjs')] });
 const { partOf } = require('../destinations/job.cjs');
 
 const SETTINGS = { profile: 'workshop', region: 'us-east-1', bucket: 'maker-slices', instance: 'i-0123456789abcdef0' };
@@ -20,9 +21,6 @@ function setup(trouble = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-aws-test-'));
   fs.mkdirSync(path.join(dir, 'resources'));
   fs.mkdirSync(path.join(dir, 's3', 'maker-slices'), { recursive: true });
-  const bin = path.join(dir, 'aws');
-  fs.writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'fake-aws.cjs')}" "$@"\n`);
-  fs.chmodSync(bin, 0o755);
   process.env.FAKE_AWS_DIR = dir;
   process.env.FAKE_AWS_TROUBLE = trouble;
   const dest = { id: 'a1', kind: 'aws', label: 'AWS Windows server', settings: { ...SETTINGS } };
@@ -31,7 +29,7 @@ function setup(trouble = '') {
   const left = () => fs.readdirSync(path.join(dir, 's3', 'maker-slices'), { recursive: true })
     .filter((f) => fs.statSync(path.join(dir, 's3', 'maker-slices', f)).isFile());
   const calls = () => fs.readFileSync(path.join(dir, 'calls.log'), 'utf8');
-  return { dir, dest, model, left, calls, tools: { aws: bin } };
+  return { dir, dest, model, left, calls, tools: {} };
 }
 const run = (t, text, opts = {}) => amazon.slice(t.dest, t.model(text), path.join(t.dir, 'x.gcode'), { printer: 'Bambu Lab A1 0.4 nozzle' }, opts.onProgress, { tools: t.tools, pollMs: 5, ...opts });
 
@@ -100,9 +98,11 @@ test('AWS failures name the place and the step, and nothing is left in S3', asyn
   assert.equal(res.code, 'no-bucket');
 });
 
-test('a command that runs too long is cancelled', async () => {
+test('a command that runs too long is cancelled', async (context) => {
   const t = setup('hang');
-  const res = await run(t, 'fine', { waitMs: 50 });
+  const now = Date.now.bind(Date);
+  context.mock.method(Date, 'now', () => now() + (/ssm get-command-invocation/.test(t.calls()) ? 120000 : 0));
+  const res = await run(t, 'fine', { waitMs: 2500 });
   assert.equal(res.code, 'timeout');
   assert.match(t.calls(), /ssm cancel-command/);
   assert.deepEqual(t.left(), []);

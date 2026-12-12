@@ -11,8 +11,9 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { requireWithCliFixtures } = require('./cli-fixtures.cjs');
 
-const github = require('../destinations/github.cjs');
+const github = requireWithCliFixtures(require.resolve('../destinations/github.cjs'), { gh: [path.join(__dirname, 'fake-gh.cjs')] });
 const crypt = require('../destinations/github-template/crypt.cjs');
 const { createDestinations } = require('../destinations/index.cjs');
 const { partOf } = require('../destinations/job.cjs');
@@ -27,12 +28,9 @@ const keyStore = {
 function setup(trouble = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-gh-test-'));
   fs.mkdirSync(path.join(dir, 'resources'));
-  const gh = path.join(dir, 'gh');
-  fs.writeFileSync(gh, `#!/bin/sh\nexec "${process.execPath}" "${path.join(__dirname, 'fake-gh.cjs')}" "$@"\n`);
-  fs.chmodSync(gh, 0o755);
   process.env.FAKE_GH_DIR = dir;
   process.env.FAKE_GH_TROUBLE = trouble;
-  const tools = { gh };
+  const tools = {};
   const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
   const calls = () => fs.readFileSync(path.join(dir, 'calls.log'), 'utf8');
   const model = (text) => { const f = path.join(dir, 'Bracket.stl'); fs.writeFileSync(f, text); return f; };
@@ -232,7 +230,7 @@ test('a run that does not finish in time is cancelled and tidied up', async () =
   const t = await ready('hang');
   t.dests.setOptions({ waitMinutes: 1 });
   const res = await github.slice({ id: 'g', kind: 'github-actions', label: 'GitHub Actions', settings: { ...t.dests.find(t.id).settings, key: t.state().repos['bsg-slicing'].secrets.BSG_KEY } },
-    t.model('fine'), path.join(t.dir, 'x.gcode'), {}, null, { tools: t.tools, pollMs: 10, waitMs: 300, engine: ENGINE });
+    t.model('fine'), path.join(t.dir, 'x.gcode'), {}, null, { tools: t.tools, pollMs: 10, waitMs: 1500, engine: ENGINE });
   assert.equal(res.code, 'timeout');
   assert.match(t.calls(), /run cancel \d+/);
   assert.equal(res.cleaned, true);
