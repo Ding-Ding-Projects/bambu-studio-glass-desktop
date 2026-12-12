@@ -97,7 +97,7 @@ function list() {
   for (const p of inventory.instances) {
     if (filter && !filter.test(p.name + ' ' + p.target)) continue;
     const item = el('button',{type:'button','aria-current':String(p.id === selected?.id)},
-      icon(targets[p.target]),el('span',{},p.name,el('small',{text:text(p.target) + ' · ' + p.commit.slice(0,8)})));
+      icon(targets[p.target]),el('span',{},p.name,el('small',{text:text(p.target) + ' · v' + p.version + ' · ' + p.commit.slice(0,8)})));
     item.onclick = () => { selected = p; render(); };
     $('instances').append(item);
   }
@@ -172,7 +172,7 @@ function configure() {
   },'is-filled'));
 }
 function summary(p) {
-  return details({name:p.name,selected:text(p.target),revision:p.commit,
+  return details({name:p.name,selected:text(p.target),revision:'v' + p.version + ' · ' + p.commit,
     software:p.build ? text('build') : p.digest || text('release'),
     ip:p.ip,port:p.port,user:p.user,bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,
@@ -239,7 +239,7 @@ function manage(p) {
   const keys = ['check','open','copy','start','stop','restart','logs','duplicate','remove'];
   if (vm(p)) keys.unshift('pair');
   if (p.upload) keys.push('discardImport');
-  if (['local','ssh','ecs'].includes(p.target) && p.commit !== inventory.commit) keys.push('update');
+  if (p.canUpdate) keys.push('update');
   for (const key of keys) actions.append(button(key,({remove:'x',open:'globe',check:'check',duplicate:'plus',logs:'layers'})[key] || 'gear',
     () => action(key),key === 'check' ? 'is-filled' : ['discardImport','remove'].includes(key) ? 'danger' : ''));
 }

@@ -1,7 +1,15 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {manager,logSummary} = require('../lib/manager.cjs');
+const {manager,logSummary,upgrade} = require('../lib/manager.cjs');
+test('Only a newer, different release can replace a managed service',() => {
+  const before = {target:'local',version:'1.2.9',commit:'a'.repeat(40)};
+  const after = {version:'1.2.10',commit:'b'.repeat(40)};
+  assert.equal(upgrade(before,after),true);
+  assert.equal(upgrade({...before,target:'virtualbox'},after),false);
+  assert.equal(upgrade({...before,commit:after.commit},after),false);
+  for (const version of ['1.2.9','1.2.0','0.9.999','invalid',undefined]) assert.equal(upgrade(before,{...after,version}),false);
+});
 
 test('A deployment plan is immutable to the renderer and consumed only once',async () => {
   const execute = manager({list:() => []});
