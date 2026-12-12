@@ -24,6 +24,7 @@
 
 #include <boost/filesystem.hpp>
 #include <boost/nowide/args.hpp>
+#include <boost/nowide/fstream.hpp>
 #include <boost/nowide/iostream.hpp>
 
 #include "nlohmann/json.hpp"
@@ -90,17 +91,51 @@ struct Args
     }
 };
 
-bool parse_args(int argc, char **argv, Args &out, std::string &error)
+// "--args-file <file>" in place of a command line: the file holds one argument
+// per line in UTF-8, the command first. A program that starts the slicer on
+// another machine can then keep its own command line to fixed, safe words and
+// put names with spaces or quotes in the file. Empty lines are skipped.
+bool read_args_file(const std::string &path, std::vector<std::string> &out, std::string &error)
 {
-    if (argc < 2) {
+    boost::nowide::ifstream in(path, std::ios::binary);
+    if (!in) {
+        error = "cannot read the arguments file " + path;
+        return false;
+    }
+    std::string line;
+    bool first = true;
+    while (std::getline(in, line)) {
+        if (first && line.compare(0, 3, "\xEF\xBB\xBF") == 0)
+            line.erase(0, 3);
+        first = false;
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.empty())
+            continue;
+        if (line.find('\0') != std::string::npos) {
+            error = "the arguments file holds a zero byte";
+            return false;
+        }
+        out.push_back(line);
+        if (out.size() > 4096) {
+            error = "the arguments file holds too many lines";
+            return false;
+        }
+    }
+    return true;
+}
+
+bool parse_args(const std::vector<std::string> &argv, Args &out, std::string &error)
+{
+    if (argv.empty()) {
         error = "no command given";
         return false;
     }
-    out.command = argv[1];
-    for (int i = 2; i < argc; ++i) {
-        std::string a = argv[i];
+    out.command = argv[0];
+    for (size_t i = 1; i < argv.size(); ++i) {
+        const std::string &a = argv[i];
         if (a.size() > 2 && a.compare(0, 2, "--") == 0) {
-            if (i + 1 >= argc) {
+            if (i + 1 >= argv.size()) {
                 error = "option " + a + " needs a value";
                 return false;
             }
@@ -441,6 +476,10 @@ int cmd_slice(const Args &args)
                 progress(std::min(99, 5 + status.percent * 94 / 100), status.text);
         });
         print.set_plate_index(0);
+        // The library leaves the plate origin unset and expects its caller to
+        // give one. Without this the origin is whatever the memory held, and
+        // now and then every coordinate and the print time came out as nonsense.
+        print.set_plate_origin(Vec3d(0.0, 0.0, 0.0));
         if (args.has("plate-name"))
             print.set_plate_name(args.get("plate-name"));
         print.apply(model, config);
@@ -501,7 +540,18 @@ int main(int argc, char **argv)
 
     Args args;
     std::string error;
-    if (!parse_args(argc, argv, args, error))
+    std::vector<std::string> words(argv + std::min(argc, 1), argv + argc);
+    if (!words.empty() && words[0] == "--args-file") {
+        if (words.size() != 2)
+            return fail("--args-file takes one file and nothing else", "bad-arguments");
+        const std::string file = words[1];
+        words.clear();
+        if (!read_args_file(file, words, error))
+            return fail(error, "bad-arguments");
+        if (!words.empty() && words[0] == "--args-file")
+            return fail("an arguments file cannot name another arguments file", "bad-arguments");
+    }
+    if (!parse_args(words, args, error))
         return fail(error + ". Commands: version, profiles, slice", "bad-arguments");
 
     try {

@@ -34,12 +34,14 @@ bsg-slicer profiles --resources <dir> [--vendor BBL] [--printer "<printer preset
 bsg-slicer slice <model> --out <file.gcode> --resources <dir> --printer "<printer preset>"
                  [--process "<process preset>"] [--filament "<Ink preset>"]...
                  [--set key=value]... [--vendor BBL] [--data-dir <dir>]
+bsg-slicer --args-file <file>
 ```
 
 - `--resources` is the folder that holds `profiles/` (the fork's `resources` folder, or the packaged copy).
 - `profiles` without `--printer` lists the printers. With `--printer` it also lists the process and Ink presets that fit that printer, and the defaults.
 - `slice` uses the printer's default process and Ink when none are named. `--set` changes one setting on top of the presets, by the slicing library's own setting name, for example `--set layer_height=0.12`.
 - A failure prints `{"ok":false,"error":"...","code":"..."}` and exits with a non-zero code.
+- `--args-file` reads the whole command from a file: one argument per line in UTF-8, the command first, empty lines skipped. A program that starts the slicer on another machine can keep its own command line to fixed words and put names with spaces or quotes in the file. The file cannot name another arguments file.
 
 The setting names and the command-line words keep the library's own names
 (`filament`). The app's interface shows them as Ink.

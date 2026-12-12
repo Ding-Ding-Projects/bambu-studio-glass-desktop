@@ -35,6 +35,7 @@
       "*.cjs",
       "printer/*.cjs",
       "cloud/*.cjs",
+      "destinations/*.cjs",
       "ui/**",
       "package.json"
     ],

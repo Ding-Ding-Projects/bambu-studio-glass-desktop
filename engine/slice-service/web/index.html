@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Bambu Studio Glass slice service</title>
+  <link rel="stylesheet" href="kit.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="g-root bsg-anim s-page" data-theme="dark">
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
+
+  <header class="s-head g-glass">
+    <span class="g-logo" aria-hidden="true"></span>
+    <div class="s-title">
+      <h1>Bambu Studio Glass slice service</h1>
+      <p class="g-cap">Drop models here. Download the sliced files.</p>
+    </div>
+    <span class="g-spacer"></span>
+    <span class="g-chip" id="s-engine" title="The slicing engine in this service"><span class="g-dot"></span><span>Engine</span></span>
+    <span class="g-chip" id="s-queue" title="Slices running and waiting"><span>Queue</span></span>
+    <button type="button" class="g-ibtn" id="s-theme" aria-label="Switch between dark and light" title="Dark or light"></button>
+    <button type="button" class="g-ibtn" id="s-lock" aria-label="Forget the access key on this browser" title="Forget the access key"></button>
+  </header>
+
+  <main class="s-main">
+    <div class="s-left">
+      <section class="g-card s-drop" id="s-drop" aria-label="Drop models to slice">
+        <span class="s-drop-ic" aria-hidden="true" id="s-drop-ic"></span>
+        <h2 id="s-drop-title">Drop models here</h2>
+        <p class="g-cap" id="s-drop-note">.stl and .obj files</p>
+        <button type="button" class="g-btn is-filled" id="s-choose" data-g="cta"><span>Choose files</span></button>
+        <input type="file" id="s-files" multiple accept=".stl,.obj" hidden>
+      </section>
+
+      <section class="g-card s-with" aria-label="Slice dropped files with">
+        <h2>Slice dropped files with</h2>
+        <label class="g-row">Printer <select id="s-printer" aria-label="Printer"></select></label>
+        <label class="g-row">Process <select id="s-process" aria-label="Process"></select></label>
+        <label class="g-row">Ink <select id="s-ink" aria-label="Ink"></select></label>
+      </section>
+
+      <section class="g-card s-now" aria-label="Slicing now">
+        <div class="g-card-head"><h2>Slicing now</h2><span class="g-spacer"></span><span class="g-chip" id="s-now-count">0</span></div>
+        <ul class="s-list" id="s-now-list" aria-live="polite"></ul>
+        <p class="g-none" id="s-now-none">Nothing is slicing. Drop a model to start.</p>
+      </section>
+    </div>
+
+    <section class="g-card s-right" aria-label="Sliced files">
+      <div class="g-card-head">
+        <h2>Sliced files</h2><span class="g-cap" id="s-done-count" aria-live="polite"></span>
+        <span class="g-spacer"></span>
+        <button type="button" class="g-btn is-tonal" id="s-all"><span>Download all</span></button>
+      </div>
+      <div id="s-search"></div>
+      <ul class="s-list s-done" id="s-done-list"></ul>
+      <p class="g-none" id="s-done-none" hidden>No sliced files yet. They show up here as soon as a model is sliced.</p>
+      <p class="g-none" id="s-done-nomatch" hidden>No sliced file matches this search.</p>
+      <p class="g-cap s-foot" id="s-keep">Sliced files stay here for 24 hours.</p>
+    </section>
+  </main>
+
+  <script src="lib/match.js"></script>
+  <script src="kit.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
