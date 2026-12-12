@@ -21,6 +21,10 @@ jobs:
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN }}
+      # scripts/package-app.cjs numbers the packaged app <major>.<minor>.<run> and stamps the
+      # commit, so setup can replace an older copy and the update check on Home knows the build.
+      BSG_BUILD_RUN: ${{ github.run_number }}
+      BSG_BUILD_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
 

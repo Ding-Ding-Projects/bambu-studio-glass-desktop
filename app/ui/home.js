@@ -152,6 +152,75 @@
   let slicer = null;
   if (api.slicer) api.slicer.state().then((s) => { slicer = s || { available: false }; renderBuild(); }, () => { slicer = { available: false }; renderBuild(); });
 
+  // ---------- Update card, as on the board: a build on its way, then the update ready ----------
+  // The main process asks GitHub (app/updates.cjs). Nothing downloads until Restart and update.
+  const upd = el('section', { class: 'g-card g-hm-upd', id: 'card-home-update', dataset: { g: 'card' }, 'aria-live': 'polite', hidden: true });
+  let updState = null;
+  let updTab = 0;
+  const hhmm = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
+  const stageIcon = (st) => st === 'done' ? el('span', { class: 'g-hm-uok' }, Kit.icon('check', 14))
+    : st === 'run' ? el('span', { class: 'g-hm-urun g-spin' }, Kit.icon('history', 16)) : el('span', { class: 'g-hm-uwait' }, Kit.icon('clock', 16));
+  function contentsList(c) {
+    const list = el('div', { class: 'g-hm-ulist' });
+    if (!c.contents || !c.contents.length) list.append(el('div', { class: 'g-hm-urow is-text' }, el('span', { class: 'g-hm-uic' }, Kit.icon('info', 16)), el('span', { text: 'The list of changes could not be read.' })));
+    for (const text of c.contents || []) list.append(el('div', { class: 'g-hm-urow is-text' }, el('span', { class: 'g-hm-uic' }, Kit.icon('spark', 16)), el('span', { class: 'g-hm-utext', text })));
+    if (c.more) list.append(el('div', { class: 'g-hm-umore', text: `and ${c.more} more ${c.more === 1 ? 'change' : 'changes'}` }));
+    return list;
+  }
+  function renderComing(c) {
+    const ran = c.soFarMin == null ? '' : `${c.soFarMin} min so far`;
+    const left = c.leftMin == null ? '' : `, about ${c.leftMin} min left (estimate)`;
+    const tabs = el('div', { class: 'g-seg g-hm-utabs', role: 'group', 'aria-label': 'Update details' },
+      ['Stages', 'What it brings'].map((label, i) => el('button', { type: 'button', 'aria-pressed': String(updTab === i), onclick: () => { updTab = i; renderUpdate(); } },
+        el('span', { class: 'g-ck', 'aria-hidden': 'true' }, Kit.icon('check', 14)), el('span', { text: label }))));
+    const stages = el('div', { class: 'g-hm-ulist' }, c.stages.map((s) => el('div', { class: 'g-hm-urow' },
+      stageIcon(s.state), el('span', { class: 'g-hm-uname', text: s.name }),
+      el('span', { class: 'g-hm-umini' }, el('span', { class: s.state === 'run' ? 'g-flow' : '', style: { width: s.pct + '%' } })),
+      el('span', { class: 'g-hm-uright is-' + s.state, text: s.right }))));
+    upd.replaceChildren(
+      el('div', { class: 'g-hm-uhead' },
+        el('span', { class: 'g-hm-ubadge' }, Kit.icon('download', 22)),
+        el('span', { class: 'g-hm-utitle' }, el('strong', { text: 'Update coming soon' }), el('span', { text: `Version ${c.version}, build ${c.run}` })),
+        el('span', { class: 'g-chip g-hm-ubuild' }, el('span', { class: 'g-dot g-pulse' }), 'Building')),
+      el('div', { class: 'g-hm-usegs', 'aria-hidden': 'true' }, c.stages.map((s) => el('span', { class: 'is-' + s.state }, s.state === 'run' ? el('span', { class: 'g-flow', style: { width: s.pct + '%' } }) : null))),
+      el('div', { class: 'g-hm-uwhen', text: `Started ${hhmm(c.startedAt)}${ran ? ', ' + ran : ''}${left}` }),
+      tabs,
+      updTab === 0 ? stages : contentsList(c),
+      el('button', { type: 'button', class: 'g-btn is-tonal g-hm-ucheck', onclick: () => api.updates.check() }, Kit.icon('refresh', 18), 'Check again'));
+  }
+  function renderReady(r, install) {
+    const chips = el('span', { class: 'g-hm-uchips' },
+      el('span', { class: 'g-chip', text: `${r.changes} ${r.changes === 1 ? 'change' : 'changes'}` }),
+      r.sizeMB ? el('span', { class: 'g-chip', text: `${r.sizeMB} MB` }) : null,
+      r.hashed ? el('span', { class: 'g-chip', text: 'SHA-256 listed' }) : null);
+    let foot;
+    if (install && install.phase !== 'failed') {
+      const words = install.phase === 'downloading' ? `Downloading the update, ${install.pct}%` : install.phase === 'checking' ? 'Checking the SHA-256 of the download' : 'Starting setup. The app closes and opens again updated.';
+      foot = el('div', { class: 'g-hm-uprog' }, el('div', { class: 'g-progress is-busy' }, el('div', { style: { width: (install.pct || 2) + '%' } })), el('span', { text: words }));
+    } else {
+      const go = r.canInstall
+        ? el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => api.updates.install() }, Kit.icon('download', 18), el('span', { text: 'Restart and update' }))
+        : el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => api.updates.page() }, Kit.icon('globe', 18), el('span', { text: 'Open the download page' }));
+      foot = el('div', { class: 'g-hm-uacts' }, go, el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => api.updates.later() }, Kit.icon('x', 18), 'Not now'));
+    }
+    upd.replaceChildren(el('div', { class: 'g-hm-uready' },
+      el('span', { class: 'g-hm-uburst' }, el('span', { class: 'ho-ring', 'aria-hidden': 'true' }), el('span', { class: 'ho-ring2', 'aria-hidden': 'true' }), el('span', { class: 'g-zoom' }, Kit.icon('check', 30))),
+      el('strong', { class: 'g-rise', text: `Update ready: version ${r.version}` }),
+      el('span', { class: 'g-rise g-hm-usub', text: `Build ${r.run} published at ${hhmm(r.publishedAt)}. It installs only when you choose, and your projects stay where they are.` }),
+      chips,
+      install && install.phase === 'failed' ? el('span', { class: 'g-hm-uerr', role: 'alert', text: install.error }) : null,
+      foot));
+  }
+  function renderUpdate(s) {
+    if (s) updState = s;
+    const st = updState || {};
+    upd.classList.toggle('is-ready', st.state === 'ready');
+    if (st.state === 'coming') { upd.hidden = false; renderComing(st.coming); }
+    else if (st.state === 'ready') { upd.hidden = false; renderReady(st.ready, st.install); }
+    else { upd.hidden = true; upd.replaceChildren(); }
+  }
+  if (api.updates) { api.updates.onChange(renderUpdate); api.updates.state().then(renderUpdate, () => {}); }
+
   // ---------- Head line ----------
   const headLine = el('p', { class: 'g-hm-sub' });
   function renderHead() {
@@ -180,6 +249,7 @@
       el('section', { class: 'g-card g-hm-printers', id: 'card-home-printers', dataset: { g: 'card', lockable: 'Printers card on Home' } },
         el('div', { class: 'g-hm-shead' }, el('h2', { text: 'Printers' }), el('span', { class: 'g-spacer' }), printerCount),
         printerSearch.el, printerList),
+      upd,
       el('section', { class: 'g-card g-hm-account', dataset: { g: 'card' } },
         el('div', { class: 'g-hm-acrow' },
           el('span', { class: 'g-hm-avatar', 'aria-hidden': 'true' }, Kit.icon('user', 22)),

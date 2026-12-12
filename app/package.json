@@ -13,13 +13,13 @@
     "test": "node --test tests/*.test.cjs",
     "shots": "electron ../tools/screenshots/main.cjs ../docs/screenshots",
     "predist:win": "node ../scripts/ensure-deps.cjs .",
-    "dist:win": "electron-builder --win portable --x64 --publish never",
+    "dist:win": "node ../scripts/package-app.cjs --win portable --x64 --publish never",
     "predist:win-dir": "node ../scripts/ensure-deps.cjs .",
-    "dist:win-dir": "electron-builder --win dir --x64 --publish never",
+    "dist:win-dir": "node ../scripts/package-app.cjs --win dir --x64 --publish never",
     "predist:win-installer": "node ../scripts/ensure-deps.cjs .",
-    "dist:win-installer": "electron-builder --win squirrel --x64 --publish never",
+    "dist:win-installer": "node ../scripts/package-app.cjs --win squirrel --x64 --publish never",
     "predist:linux": "node ../scripts/ensure-deps.cjs .",
-    "dist:linux": "electron-builder --linux dir --x64 --publish never"
+    "dist:linux": "node ../scripts/package-app.cjs --linux dir --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.7.0",

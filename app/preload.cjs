@@ -123,6 +123,14 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
   appInfo: () => ipcRenderer.invoke('app:info'),
+  updates: {
+    state: () => ipcRenderer.invoke('updates:state'),
+    check: () => ipcRenderer.invoke('updates:check'),
+    later: () => ipcRenderer.invoke('updates:later'),
+    install: () => ipcRenderer.invoke('updates:install'),
+    page: () => ipcRenderer.invoke('updates:page'),
+    onChange: (fn) => ipcRenderer.on('updates:changed', (_e, s) => fn(s)),
+  },
   // Interface size: the whole page is scaled, between 75% and 200%.
   setZoom: (factor) => { const f = Number(factor); if (Number.isFinite(f)) webFrame.setZoomFactor(Math.min(2, Math.max(0.75, f))); },
   minimize: () => ipcRenderer.send('window:minimize'),

@@ -16,6 +16,7 @@
     { id: 'general', label: 'General', icon: 'gear', rows: [
       { key: 'startOn', label: 'Open on', help: 'The screen shown when the app starts.', type: 'choice', default: 'home',
         options: [choice('home', 'Home'), choice('prepare', 'Prepare'), choice('last', 'The screen used last')] },
+      { key: 'checkUpdates', label: 'Check for updates', help: 'Asks GitHub for a newer build at start and every half hour. Nothing downloads until you press Restart and update.', type: 'switch', default: true },
       { key: 'runFirstStart', label: 'Run first start again', help: 'Walks through region, terms, printers and network again. Nothing changes until you finish.', type: 'action', action: 'runFirstStart', button: 'Start' },
       { key: 'restoreBackup', label: 'Restore settings from the backup', help: 'Puts back the settings as they were before the last change was saved.', type: 'action', action: 'restoreBackup', button: 'Restore' },
       { key: 'resetAll', label: 'Reset every setting', help: 'Puts every row on this screen back to its default. Printers and projects are not touched.', type: 'action', action: 'resetAll', button: 'Reset', danger: true },

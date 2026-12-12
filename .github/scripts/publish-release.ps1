@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $repo = $env:GITHUB_REPOSITORY
 $sha = $env:GITHUB_SHA
 $version = (Get-Content -Raw app/package.json | ConvertFrom-Json).version
+# The packaged app is numbered <major>.<minor>.<run> by scripts/package-app.cjs; the release matches it.
+if ($env:BSG_BUILD_RUN) { $parts = $version.Split('.'); $version = "$($parts[0]).$($parts[1]).$env:BSG_BUILD_RUN" }
 $tag = "v$version-ci.$env:GITHUB_RUN_NUMBER"
 
 # 1. Assets: Squirrel installer set, portable app, build assistant.

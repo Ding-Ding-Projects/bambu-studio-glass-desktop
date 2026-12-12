@@ -115,6 +115,8 @@ module.exports = {
     { run: go('preview'), wait: 300 },
     { size: { width: 1440, height: 900 }, wait: 400 },
     { name: 'home', run: go('home') },
+    { name: 'home-update-coming', github: 'coming', run: go('home') + `await window.bsg.updates.check();`, wait: 1500 },
+    { name: 'home-update-ready', github: 'ready', run: `await window.bsg.updates.check();`, wait: 1800, after: `await window.bsg.updates.later();` },
     { name: 'device-empty', run: go('device') },
     { name: 'device-add', run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1'), wait: 1100 },
     { run: fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1') + fill('#pf-serial', 'PRINTER.serial', true) + fill('#pf-code', 'PRINTER.accessCode', true) + click('#printer-form button[type=submit]'), wait: 1500 },

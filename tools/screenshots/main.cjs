@@ -49,6 +49,17 @@ const printerReport = {
     { id: '3' }] }] },
 };
 process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: printerReport });
+// A stand-in for GitHub, so the update card on Home can show a build on the way and one ready.
+// It starts with nothing newer; a step with github: 'coming' or 'ready' switches it.
+const gh = require(path.join(appDir, 'tests', 'fake-github.cjs')).fakeGithub();
+gh.server.on('error', (e) => console.error(`stand-in GitHub: ${e.message}`));
+gh.setMode('current');
+gh.server.listen(18797, '127.0.0.1');
+process.env.BSG_UPDATE_API = 'http://127.0.0.1:18797';
+process.env.BSG_BUILD_COMMIT = gh.own.commit;
+process.env.BSG_BUILD_RUN = String(gh.own.run);
+process.env.BSG_UPDATE_DELAY_MS = '0';
+process.env.BSG_UPDATE_CAN_INSTALL = '1';
 const fake = require(path.join(appDir, 'tests', 'fake-printer.cjs'));
 const broker = fake.fakeBroker();
 broker.server.on('error', (e) => console.error(`stand-in printer: ${e.message}`));
@@ -119,6 +130,7 @@ app.on('browser-window-created', (_e, win) => {
         // A step can change what the stand-in printer reports from then on, such as a print that fails.
         if (step.printer) process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: { ...printerReport, ...step.printer } });
         // A step can change the window size, to show how a screen copes with a small window.
+        if (step.github) gh.setMode(step.github);
         if (step.size) { win.setContentSize(step.size.width, step.size.height); await sleep(500); }
         if (step.run) await run(step.run);
         await sleep(step.wait ?? 1100);
@@ -133,6 +145,7 @@ app.on('browser-window-created', (_e, win) => {
         if (step.after) { await run(step.after); await sleep(300); }
       }
       broker.server.close();
+      gh.server.close();
       // Every picture is on disk at this point. Under software drawing on Linux the shutdown of the
       // 3D drawing can trap after this line, so the line below is the sign that the run worked.
       console.log(`pictures done: ${plan.steps.filter((x) => x.name && (!only.length || only.includes(x.name))).length}`);

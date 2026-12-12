@@ -39,6 +39,8 @@ Done in this round:
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
 - Board match: every built screen compared with its board and fixed; Prepare's print settings
   rebuilt to the board. Open gaps are listed in HANDOFF.md under Board match.
+- Home's update card checks GitHub for a newer Release build; release builds are numbered
+  0.1.<run> through scripts/package-app.cjs. A real Windows self-update is not tried yet.
 - Look review: tools/screenshots/review.cjs takes every picture at a set size and theme
   (BSG_REVIEW_SIZE, BSG_REVIEW_THEME). Every screen was looked at in light and dark at
   1440x900 and 1040x700; fixes went into app/ui/app.css (notices, Selected card, Preview

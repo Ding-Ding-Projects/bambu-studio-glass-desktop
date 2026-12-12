@@ -1624,3 +1624,57 @@ body[data-theme=light] .g-fs { background: var(--ground, #eef1f6); }
   .g-fs-quit .g-btn { font-size: 0; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .g-fs-art-line, .g-fs-art-part, .g-fs-art-glow { animation: none !important; } }
+
+/* Home: the update card, as on the board. A build on its way shows its four stages; a
+   published one shows the ready state with Restart and update. */
+.g-hm-upd { flex: none; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }
+.g-hm-upd[hidden] { display: none; }
+.g-hm-uhead { height: 40px; display: flex; align-items: center; gap: 12px; }
+.g-hm-ubadge { width: 40px; height: 40px; flex: none; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: var(--sel); color: var(--acc); }
+.g-hm-utitle { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.g-hm-utitle strong { font-size: 15px; }
+.g-hm-utitle span { font-size: 12px; color: var(--muted); }
+.g-hm-ubuild { color: var(--acc); font-weight: 700; font-size: 12px; white-space: nowrap; }
+.g-hm-ubuild .g-dot { width: 8px; height: 8px; background: var(--acc); }
+.g-hm-usegs { display: flex; gap: 4px; height: 8px; }
+.g-hm-usegs > span { flex: 1; border-radius: 4px; background: var(--field); overflow: hidden; }
+.g-hm-usegs > span.is-done { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.g-hm-usegs .g-flow, .g-hm-umini > span { display: block; height: 100%; border-radius: 4px; background-color: var(--acc); }
+.g-hm-umini > span { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.g-hm-umini > span.g-flow { background-color: var(--acc); }
+.bsg-anim .g-hm-upd .g-flow { background-image: repeating-linear-gradient(110deg, rgba(255,255,255,.3) 0 11px, transparent 11px 22px); background-size: 44px 100%; animation: g-flow 1s linear infinite; }
+.g-hm-uwhen { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-hm-utabs button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; white-space: nowrap; }
+.g-hm-utabs button .g-ck { display: none; }
+.g-hm-utabs button[aria-pressed=true] .g-ck { display: inline-flex; }
+.g-hm-ulist { display: flex; flex-direction: column; gap: 4px; min-height: 124px; }
+.g-hm-urow { height: 28px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.g-hm-uok { width: 22px; height: 22px; flex: none; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--sel); color: var(--ok); }
+.g-hm-urun, .g-hm-uwait, .g-hm-uic { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.g-hm-urun, .g-hm-uic { color: var(--acc); }
+.g-hm-uwait { color: var(--muted); }
+.g-hm-uname { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-hm-utext { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-hm-umini { width: 64px; height: 6px; flex: none; border-radius: 3px; background: var(--field); overflow: hidden; }
+.g-hm-uright { width: 58px; flex: none; text-align: right; font-size: 12px; font-weight: 700; }
+.g-hm-uright.is-run { color: var(--acc); }
+.g-hm-uright.is-wait { color: var(--muted); }
+.g-hm-umore { padding-left: 32px; font-size: 12px; color: var(--muted); }
+.g-hm-ucheck { width: 100%; justify-content: center; }
+.g-hm-uready { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 4px 0; }
+.g-hm-uburst { position: relative; width: 72px; height: 72px; margin: 4px 0; display: inline-flex; align-items: center; justify-content: center; }
+.g-hm-uburst .g-zoom { position: relative; width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 14px 40px -10px var(--acc); }
+.g-hm-uburst .ho-ring, .g-hm-uburst .ho-ring2 { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--acc); opacity: 0; }
+@keyframes ho-ring { 0% { transform: scale(.4); opacity: .95 } 100% { transform: scale(2.8); opacity: 0 } }
+.bsg-anim .g-hm-uburst .ho-ring { animation: ho-ring 1.3s cubic-bezier(.2,.8,.2,1) .35s both; }
+.bsg-anim .g-hm-uburst .ho-ring2 { animation: ho-ring 1.5s cubic-bezier(.2,.8,.2,1) .55s both; }
+.bsg-anim .g-hm-uready .g-rise { animation: g-rise .8s var(--ease) .2s backwards; }
+.g-hm-uready > strong { font-size: 17px; }
+.g-hm-usub { font-size: 13px; color: var(--muted); max-width: 300px; }
+.g-hm-uchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.g-hm-uchips .g-chip { font-size: 12px; font-weight: 700; }
+.g-hm-uacts { width: 100%; display: flex; gap: 8px; margin-top: 4px; }
+.g-hm-uacts .g-btn { flex: 1; justify-content: center; }
+.g-hm-uacts .g-btn.is-filled { flex: 1.6; }
+.g-hm-uprog { width: 100%; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.g-hm-uerr { color: var(--danger); font-weight: 700; font-size: 13px; }

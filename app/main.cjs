@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
-const { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, net, safeStorage, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -19,6 +19,7 @@ const { registerMelodyIpc } = require('./melodies.cjs');
 const { readGcodeFile } = require('./gcode-reader.cjs');
 const { watchStart } = require('./start-check.cjs');
 const { writePlate } = require('./plate.cjs');
+const { registerUpdateIpc } = require('./updates.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -143,7 +144,8 @@ function registerIpc() {
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
-  registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
+  const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
+  registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT });
   registerMelodyIpc({ ipcMain, app, dialog, getWin: () => win });
 
