@@ -13,5 +13,7 @@ Every job installs what it needs; nothing is assumed to be on the runner.
 | Desktop app | package | CMake, MSVC | runner image (windows-latest) |
 | Website | build | Node.js 22.12.0 | `actions/setup-node`. The site build uses no npm package; its fonts are files in `site/fonts` |
 | Website | deploy | nothing on the runner | `actions/deploy-pages` publishes the artifact that the build job uploaded |
+| Glass container | compile | Native Ubuntu 24.04 x64 and ARM64, Buildx, Node, CMake and the full engine | Buildx setup, pinned image bases, Ubuntu packages, and the source revision in `engine/slicer/fork.json` |
+| Glass container | publish | Buildx, jq and GHCR access | The Ubuntu image and scoped package-write permission. The release index binds both native builds to the exact source revision. |
 
 Not done yet (see ROADMAP.md): a fresh-machine bootstrap test that proves this list is complete.

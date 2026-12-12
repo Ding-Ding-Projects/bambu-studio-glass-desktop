@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # SPDX-License-Identifier: AGPL-3.0-only
-FROM ubuntu:24.04 AS engines
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS node
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS engines
 ARG DEBIAN_FRONTEND=noninteractive
 ARG BUILD_JOBS=2
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -29,7 +30,9 @@ RUN set -eu; \
     cmake --build /src/slicer --target bsg-slicer --parallel "$BUILD_JOBS"; \
     install -D -m 0755 /src/slicer/bsg-slicer/bsg-slicer /out/bin/bsg-slicer; \
     mkdir -p /out/resources /out/notices/source-fork; \
-    cp -R /src/fork/resources/profiles /out/resources/; \
+    for name in profiles info flush filament_mixing; do \
+      if [ -d "/src/fork/resources/$name" ]; then cp -R "/src/fork/resources/$name" /out/resources/; fi; \
+    done; \
     cp /src/fork/LICENSE* /out/notices/source-fork/; \
     /out/bin/bsg-slicer version
 COPY engine/CMakeLists.txt /src/glass/engine/CMakeLists.txt
@@ -41,7 +44,20 @@ RUN set -eu; \
     install -m 0755 /src/mesh/bsg-engine /out/bin/bsg-engine; \
     /out/bin/bsg-engine version
 
-FROM ubuntu:24.04
+# Resolve native runtime packages from the actual binaries on each architecture.
+# This accounts for distribution-specific transitions in library package names.
+RUN set -eu; \
+    ldd /out/bin/bsg-engine /out/bin/bsg-slicer > /tmp/linked; \
+    ! grep -q 'not found' /tmp/linked; \
+    awk '$2 == "=>" && $3 ~ /^\// {print $3}' /tmp/linked | sort -u > /tmp/libs; \
+    while read -r lib; do \
+      dpkg-query -S "$(readlink -f "$lib")" 2>/dev/null || dpkg-query -S "$lib" || exit 1; \
+    done < /tmp/libs > /tmp/owners; \
+    cut -d: -f1 /tmp/owners | sort -u > /runtime-packages; test -s /runtime-packages
+
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=engines /runtime-packages /tmp/runtime-packages
 ARG DEBIAN_FRONTEND=noninteractive
 ARG VCS_REF
 ARG VERSION
@@ -52,12 +68,7 @@ LABEL org.opencontainers.image.source="https://github.com/Ding-Ding-Projects/bam
       org.opencontainers.image.version="${VERSION}"
 RUN printf '%s\n' "$VCS_REF" | grep -Eq '^[0-9a-f]{40}$' && test -n "$VERSION" \
  && apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates nodejs openssl \
-      libboost-chrono1.83.0t64 libboost-filesystem1.83.0t64 libboost-locale1.83.0t64 libboost-log1.83.0 \
-      libboost-thread1.83.0t64 libtbb12 libtbbmalloc2 libcurl4t64 libssl3t64 libgmp10 libmpfr6 \
-      libnlopt0 libnoise0 libexpat1 libpng16-16t64 libgomp1 libfreeimage3 libassimp5 \
-      libocct-data-exchange-7.6t64 libocct-foundation-7.6t64 libocct-modeling-algorithms-7.6t64 \
-      libocct-modeling-data-7.6t64 libocct-ocaf-7.6t64 libocct-visualization-7.6t64 \
+      ca-certificates openssl libstdc++6 $(cat /tmp/runtime-packages) \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 10001 glass && useradd --uid 10001 --gid glass --home-dir /data --shell /usr/sbin/nologin glass \
  && install -d -m 0700 -o glass -g glass /data
@@ -75,6 +86,7 @@ COPY hosted/*.cjs hosted/browser.js /opt/bsg/hosted/
 COPY hosted/ui /opt/bsg/hosted/ui
 COPY --chmod=0755 hosted/entrypoint.sh /usr/local/bin/glass-entrypoint
 RUN sed -i 's/\r$//' /usr/local/bin/glass-entrypoint \
+ && node -e "require('./hosted/server.cjs')" \
  && /opt/bsg/bin/bsg-engine version \
  && /opt/bsg/bin/bsg-slicer version
 ENV BSG_HOST=0.0.0.0 \
