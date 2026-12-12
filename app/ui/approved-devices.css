@@ -1,0 +1,28 @@
+/* Hosted LAN approvals in Device and the inline printer editor. SPDX-License-Identifier: AGPL-3.0-only */
+.g-target-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+#approved-devices { min-width: 0; border-radius: 18px; border: 1px solid var(--edge); background: var(--field); overflow-wrap: anywhere; }
+#approved-devices [hidden] { display: none !important; }
+#approved-devices .g-btn { min-height: 48px; height: auto; max-width: 100%; white-space: normal; padding-block: 8px; }
+#approved-devices .g-btn > span { min-width: 0; overflow-wrap: anywhere; }
+#approved-devices .g-btn:focus-visible, #target-address:focus-visible, #target-owner:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+#targets-toggle { color: var(--acc); justify-content: flex-start; }
+#targets-toggle[aria-expanded=true] { background: var(--sel); }
+#targets-body { padding: 6px 16px 14px; max-width: 840px; }
+#approved-devices .g-cap { margin: 6px 0; white-space: normal; }
+#approved-devices .g-pf-error { color: var(--danger); }
+#approved-devices p:empty { display: none; }
+#approved-devices code { display: block; margin-top: 4px; color: var(--text); overflow-wrap: anywhere; white-space: normal; }
+.g-target-head, .g-target-actions, .g-target-input, .g-target-kind, .g-target-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.g-target-head .g-cap, .g-target-list li > div, #target-address { min-width: 0; flex: 1 1 180px; }
+#target-address { width: 100%; min-height: 48px; }
+.g-target-fields, #target-summary { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.g-target-kind .g-btn[aria-pressed=true] { color: var(--acc); background: var(--sel); box-shadow: inset 0 0 0 1px var(--acc); }
+.g-target-list { margin: 4px 0; padding: 0; list-style: none; }
+.g-target-list li { border-top: 1px solid var(--edge); padding: 8px 0; }
+.g-target-consent { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
+#target-owner { flex: none; width: 20px; height: 20px; accent-color: var(--acc); }
+.g-target-actions { justify-content: flex-end; }
+@media (prefers-reduced-motion: no-preference) {
+  body.bsg-anim #targets-body, body.bsg-anim #target-summary { animation: target-appear 150ms ease-out; }
+  @keyframes target-appear { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+}
