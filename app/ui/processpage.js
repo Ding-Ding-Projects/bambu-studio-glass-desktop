@@ -330,22 +330,30 @@
     if (Math.abs(d) < 60 && Math.abs(g) < 1) return 'They are about the same.';
     return `Yours is ${hm(Math.abs(d))} ${d > 0 ? 'slower' : 'faster'} and uses ${Math.abs(Math.round(g))} g ${g > 0 ? 'more' : 'less'} Ink.`;
   }
+  const comparisons = new Map();
+  document.addEventListener('bsg:project-switch', () => {
+    est = comparisons.get(ui.sessions.current()) || { key: '', yours: null, preset: null, running: '', pct: 0, error: '' };
+    if (estNote) renderEst();
+  });
+  document.addEventListener('bsg:project-close', (e) => comparisons.delete(e.detail));
   async function estimateBoth() {
-    if (!ui.sliceEstimate || est.running) return;
+    if (!ui.compareEstimates || est.running) return;
+    const owner = ui.sessions.owner();
     const inf = info();
-    est = { key: estKey(inf), yours: null, preset: null, running: 'yours', pct: 0, error: '' };
+    const session = est = { key: estKey(inf), yours: null, preset: null, running: 'yours', pct: 0, error: '' };
+    comparisons.set(owner.id, session);
     renderEst(inf);
-    for (const [w, choice] of [['yours', null], ['preset', compareName || inf.process]]) {
-      est.running = w; est.pct = 0; renderEst();
-      const r = await ui.sliceEstimate(choice);
-      if (!r.ok) { est.running = ''; est.error = r.error; renderEst(); return; }
-      est[w] = r;
-    }
-    est.running = '';
-    renderEst();
+    const r = await ui.compareEstimates(compareName || inf.process, (part, result) => {
+      if (result) session[part] = result;
+      else { session.running = part; session.pct = 0; }
+      if (est === session) renderEst();
+    });
+    session.running = '';
+    if (!r.ok) session.error = r.error || 'Comparison cancelled. Estimate again to use the current plate.';
+    if (est === session) renderEst();
   }
   if (window.bsg && window.bsg.slicer && window.bsg.slicer.onEstimate) {
-    window.bsg.slicer.onEstimate((m) => { if (est.running) { est.pct = Math.max(est.pct, Math.min(99, Number(m.percent) || 0)); renderEst(); } });
+    window.bsg.slicer.onEstimate((m) => { if (est.running && ui.sliceQueue?.isEstimating()) { est.pct = Math.max(est.pct, Math.min(99, Number(m.percent) || 0)); renderEst(); } });
   }
 
   // ---------- Compare to preset ----------

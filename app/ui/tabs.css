@@ -53,3 +53,15 @@
   .g-workspace-panel > .g-ws { min-width: 740px; min-height: 600px; }
 }
 body:not(.bsg-anim) .g-main .dockview-theme-material { --dv-material-motion-duration: 0ms; }
+
+.g-project-strip { display: flex; align-items: center; gap: 6px; min-width: 0; flex: none; }
+.g-project-strip .g-file-tabs { flex: 1; }
+.g-jobs-chip { flex: none; color: var(--acc); min-height: 38px; padding-inline: 12px; background: var(--sel); }
+.g-job-list { display: grid; gap: 10px; min-width: 0; overflow-y: auto; padding: 2px; }
+.g-job-line { display: grid; min-width: 0; gap: 7px; overflow-wrap: anywhere; }
+.g-job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-job-actions .g-btn { min-height: 40px; }
+@media (max-width: 600px) {
+  .g-jobs-chip { min-height: 48px; max-width: 130px; white-space: normal; }
+  .g-job-list .g-btn { min-height: 48px; }
+}

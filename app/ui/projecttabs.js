@@ -24,12 +24,14 @@
     const refreshTitles = () => documents.forEach(update);
     function changed() {
       if (!current || switching || current.loading) return;
+      current.revision++;
+      ui.sliceQueue?.edited(current.id);
       if (!current.dirty) { current.dirty = true; update(current); }
     }
     function create(kind = 'new', path = '') {
       const id = 'document-' + (++serial);
       const doc = { id, key: path && BsgTabState.key(path), kind, label: path ? String(path).split(/[\\/]/).pop() : t('Untitled', '未命名') + ' ' + serial,
-        dirty: false, workspace: destination[kind], saved: null };
+        revision: 0, dirty: false, workspace: destination[kind], saved: null };
       documents.set(id, doc);
       dock.api.addPanel({ id, component: 'file', title: title(doc), inactive: true });
       return doc;
@@ -45,6 +47,7 @@
           }
           current = doc;
           restore(doc.saved, initial);
+          ui.sliceQueue?.activate(doc.id);
           doc.saved = null;
           document.dispatchEvent(new CustomEvent('bsg:project-switch'));
         } finally { switching = false; }
@@ -58,10 +61,30 @@
       if (busy()) return wait();
       return select(create());
     }
-    async function runExclusive(action) {
-      if (busy()) return wait();
-      running = true;
-      try { return await action(); } finally { running = false; }
+    async function runExclusive(action, label = t('Import model', '匯入模型'), bound = true) {
+      const owner = current.id;
+      const editor = ui.jobs?.editor;
+      const run = async () => {
+        if (bound && owner !== current.id) return { ok: false, cancelled: true };
+        if (busy()) return wait();
+        running = true;
+        try { return await action(); } finally { running = false; }
+      };
+      if (!editor) return run();
+      const result = await editor.submit({ label, run, owner, interruptible: false,
+        failure: t('The file could not be opened. Check the source or cancel this job.', '開唔到檔案。請檢查來源，或者取消工作。') });
+      return result?.ok === false ? false : result;
+    }
+    function requestSelect(doc) {
+      if (!busy()) return select(doc);
+      const editor = ui.jobs?.editor;
+      if (!editor?.running) return wait();
+      const label = t('Switch to ', '切換去 ') + title(doc);
+      ui.toast(t('Runs after ', '排喺呢份工作之後 ') + editor.running.label, { action: {
+        label: t('Queue', '排隊'), icon: 'clock',
+        run: () => runExclusive(() => documents.has(doc.id) && select(doc), label, false),
+      } });
+      return false;
     }
     async function open(kind, path, read) {
       await ui.preparePanel.ready;
@@ -91,9 +114,11 @@
           doc.loading = false;
           if (!loaded) { select(previous); forget(doc); }
         }
-      });
+      }, t('Open ', '開啟 ') + String(path).split(/[\\/]/).pop(), false);
     }
     function forget(doc) {
+      ui.sliceQueue?.forget(doc.id);
+      document.dispatchEvent(new CustomEvent('bsg:project-close', { detail: doc.id }));
       documents.delete(doc.id);
       dock.api.getPanel(doc.id)?.api.close();
       refreshTitles();
@@ -104,8 +129,9 @@
       if (busy()) return wait();
       closing = true;
       try {
-        if (doc.dirty && !await Kit.confirm({ title: t('Discard changes?', '放棄修改？'),
-          body: [title(doc), t('Closing this project discards its unsaved plates, settings and undo history.', '關閉專案會放棄未儲存嘅打印板、設定同復原記錄。')],
+        const ownsJobs = ui.sliceQueue?.owns(id);
+        if ((doc.dirty || ownsJobs) && !await Kit.confirm({ title: t('Discard changes?', '放棄修改？'),
+          body: [title(doc), ...(ownsJobs ? [t('Its outstanding slice jobs will be cancelled.', '未完成嘅切片工作會取消。')] : []), t('Closing this project discards its unsaved plates, settings and undo history.', '關閉專案會放棄未儲存嘅打印板、設定同復原記錄。')],
           confirmLabel: t('Discard and close', '放棄並關閉'), cancelLabel: t('Keep open', '保持開啟'), danger: true })) return;
         if (current === doc) {
           const order = dock.api.getPanel(id).group.panels.map((p) => documents.get(p.id));
@@ -117,7 +143,7 @@
     }
     function items() {
       return [...documents.values()].map((doc) => ({ label: title(doc), icon: glyph[doc.kind], key: t('Project', '專案'),
-        run: () => busy() ? wait() : select(doc) }));
+        run: () => requestSelect(doc) }));
     }
     function header() {
       const label = t('New project', '新增專案');
@@ -176,8 +202,9 @@
     api.getPanel(current.id).api.setActive();
     api.onDidActivePanelChange(({ panel }) => {
       if (!panel || switching || current.id === panel.id) return;
-      if (busy()) { api.getPanel(current.id)?.api.setActive(); wait(); return; }
-      select(documents.get(panel.id));
+      if (busy()) api.getPanel(current.id)?.api.setActive();
+      const doc = documents.get(panel.id);
+      if (doc) requestSelect(doc);
     });
     for (const type of ['mousedown', 'auxclick']) host.addEventListener(type, (e) => {
       if (e.button !== 1) return;
@@ -198,14 +225,16 @@
       }
     });
     window.addEventListener('beforeunload', (event) => {
-      if (leaving || (!busy() && ![...documents.values()].some((d) => d.dirty))) return;
+      const hasJobs = !!ui.jobs?.all().length;
+      if (leaving || (!busy() && !hasJobs && ![...documents.values()].some((d) => d.dirty))) return;
       event.preventDefault();
       event.returnValue = '';
       if (window.bsg?.hosted || closing) return;
       if (busy()) return wait();
       closing = true;
       Kit.confirm({ title: t('Quit and discard changes?', '放棄修改並離開？'),
-        body: [...documents.values()].filter((d) => d.dirty).map(title),
+        body: [...[...documents.values()].filter((d) => d.dirty).map(title),
+          ...(hasJobs ? [t('Outstanding jobs and queued actions will be discarded.', '未完成同排隊中嘅工作會取消。')] : [])],
         confirmLabel: t('Discard and quit', '放棄並離開'), cancelLabel: t('Keep open', '保持開啟'), danger: true }).then((ok) => {
         closing = false;
         if (ok) { leaving = true; window.bsg.close(); }
@@ -214,6 +243,8 @@
     ui.addCommand({ label: () => t('New project', '新增專案'), key: 'Ctrl+N', run: fresh });
     ui.addCommand({ label: () => t('Close project', '關閉專案'), key: 'Ctrl+W', run: () => close(current.id) });
     return { open, items, close, changed, fresh, busy, runExclusive, current: () => current.id, dock,
+      owner: () => ({ id: current.id, label: title(current), revision: current.revision }),
+      valid: ({ id, revision }) => documents.get(id)?.revision === revision,
       defaults: () => { initial = snapshot().settings; } };
   };
 })();
