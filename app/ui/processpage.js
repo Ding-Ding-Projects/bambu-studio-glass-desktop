@@ -19,6 +19,9 @@
   let group = GROUPS[0];
   let compareName = '';
   let compareSet = null;          // the other preset's settings, once read
+  let est = { key: '', yours: null, preset: null, running: '', pct: 0, error: '' };   // the two estimate slices
+  const estRows = {};
+  let estNote; let estBtn;
 
   const btn = (props, iconName, label, cls = 'is-tonal') =>
     el('button', { type: 'button', class: `g-btn ${cls}`, ...props }, Kit.icon(iconName, 18), label);
@@ -66,7 +69,7 @@
   const chips = el('div', { class: 'g-ps-chips', id: 'ps-diffs' });
   const compareCard = el('section', { class: 'g-card g-ps-compare', 'aria-label': 'Compare to preset', dataset: { g: 'card' } },
     el('div', { class: 'g-ps-comparehead' }, Kit.icon('layers', 20), el('h3', { text: 'Compare to preset' }), el('div', { class: 'g-ps-comparef' }, compareSel), differ),
-    chips);
+    el('div', { class: 'g-ps-comparebody' }, chips, estBox()));
 
   root.append(head, el('div', { class: 'g-ps-body' }, left, el('div', { class: 'g-ps-right' }, mainCard, compareCard)));
   Kit.enhance(root);
@@ -273,6 +276,73 @@
     Kit.toast(`${r.replaced ? 'Saved over your preset' : 'Saved as a new preset'}: ${r.preset.name}`);
   }
 
+  // ---------- Time and Ink beside each other: two estimate slices of this plate ----------
+  // The board draws a bar for your values and one for the compared preset. They come from real
+  // slices on this computer, made when Estimate both is pressed, never from a guess.
+  function estBox() {
+    const row = (who, label) => {
+      const fill = el('i', { class: 'g-ps-estfill' });
+      const txt = el('span', { class: 'g-ps-esttxt', text: 'Not sliced' });
+      estRows[who] = { fill, txt, row: el('div', { class: `g-ps-estrow is-${who}` }, el('b', { text: label }), el('span', { class: 'g-ps-esttrack' }, fill), txt) };
+      return estRows[who].row;
+    };
+    estNote = el('p', { class: 'g-cap g-ps-estnote' });
+    estBtn = btn({ id: 'ps-estimate', onclick: () => estimateBoth() }, 'clock', 'Estimate both');
+    return el('div', { class: 'g-ps-est', id: 'ps-est', 'aria-live': 'polite' }, row('yours', 'Yours'), row('preset', 'Preset'),
+      el('div', { class: 'g-ps-estfoot' }, estNote, estBtn));
+  }
+  const estKey = (inf) => JSON.stringify([inf.values, inf.process, compareName, inf.plate, ui.plate ? ui.plate.count() : 0, inf.slots]);
+  const hm = (sec) => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`; };
+  function renderEst(inf = info()) {
+    const box = $('ps-est');
+    if (!box) return;
+    box.classList.toggle('is-off', !inf.full || tab !== 'process');
+    const stale = est.key && est.key !== estKey(inf);
+    const max = Math.max(1, ...['yours', 'preset'].map((w) => (est[w] ? est[w].seconds : 0)));
+    for (const w of ['yours', 'preset']) {
+      const r = estRows[w];
+      const v = est[w];
+      const running = est.running === w;
+      r.row.classList.toggle('is-run', running);
+      r.row.classList.toggle('is-stale', !!stale && !!v);
+      r.fill.style.width = running ? `${Math.max(6, est.pct)}%` : v ? `${Math.max(4, Math.round(v.seconds / max * 100))}%` : '0%';
+      r.txt.textContent = running ? `Slicing, ${Math.round(est.pct)}%` : v ? `${hm(v.seconds)}, ${Math.round(v.grams)} g` : 'Not sliced';
+    }
+    estBtn.disabled = !inf.full || !!est.running || tab !== 'process';
+    estNote.classList.toggle('is-bad', !!est.error);
+    estNote.textContent = !inf.full ? 'Estimates need the full slicing engine.'
+      : tab !== 'process' ? 'Time and weight estimates follow the process settings. Switch to Process to compare them.'
+        : est.error ? est.error
+          : est.running ? `Slicing this plate with ${est.running === 'yours' ? 'your values' : compareLabel()} on this computer.`
+            : stale ? 'These were sliced before a change. Estimate again to see the new ones.'
+              : est.yours ? `Both slices of this plate, made on this computer. ${diffLine()}`
+                : 'Slices this plate twice on this computer, with your values and with the compared preset.';
+  }
+  function diffLine() {
+    if (!est.yours || !est.preset) return '';
+    const d = est.yours.seconds - est.preset.seconds;
+    const g = est.yours.grams - est.preset.grams;
+    if (Math.abs(d) < 60 && Math.abs(g) < 1) return 'They are about the same.';
+    return `Yours is ${hm(Math.abs(d))} ${d > 0 ? 'slower' : 'faster'} and uses ${Math.abs(Math.round(g))} g ${g > 0 ? 'more' : 'less'} Ink.`;
+  }
+  async function estimateBoth() {
+    if (!ui.sliceEstimate || est.running) return;
+    const inf = info();
+    est = { key: estKey(inf), yours: null, preset: null, running: 'yours', pct: 0, error: '' };
+    renderEst(inf);
+    for (const [w, choice] of [['yours', null], ['preset', compareName || inf.process]]) {
+      est.running = w; est.pct = 0; renderEst();
+      const r = await ui.sliceEstimate(choice);
+      if (!r.ok) { est.running = ''; est.error = r.error; renderEst(); return; }
+      est[w] = r;
+    }
+    est.running = '';
+    renderEst();
+  }
+  if (window.bsg && window.bsg.slicer && window.bsg.slicer.onEstimate) {
+    window.bsg.slicer.onEstimate((m) => { if (est.running) { est.pct = Math.max(est.pct, Math.min(99, Number(m.percent) || 0)); renderEst(); } });
+  }
+
   // ---------- Compare to preset ----------
   async function readCompare() {
     const inf = info();
@@ -282,6 +352,7 @@
   }
   const compareLabel = () => { const o = [...compareSel.options].find((x) => x.value === compareName); return o ? o.textContent : compareName; };
   function renderCompare(inf) {
+    renderEst(inf);
     chips.textContent = '';
     if (!inf.full) { differ.textContent = '0 differ'; return; }
     const base = compareSet || inf.preset;

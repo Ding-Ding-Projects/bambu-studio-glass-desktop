@@ -1683,3 +1683,25 @@ body[data-theme=light] .g-fs { background: var(--ground, #eef1f6); }
 .g-ps-namef { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .g-ps-namein { width: 100%; height: 44px; box-sizing: border-box; }
 .g-ps-nameerr:empty { display: none; }
+
+/* Compare to preset: the two estimate slices side by side, as bars, beside the chips. */
+.g-ps-comparebody { display: flex; gap: 20px; min-height: 0; }
+.g-ps-comparebody .g-ps-chips { flex: 1; min-width: 0; align-content: flex-start; }
+.g-ps-est { width: 380px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+.g-ps-est.is-off .g-ps-estrow { opacity: .45; }
+.g-ps-estrow { display: flex; align-items: center; gap: 10px; height: 28px; transition: opacity .3s ease; }
+.g-ps-estrow > b { width: 56px; flex: none; font-size: 12px; }
+.g-ps-esttrack { flex: 1; height: 10px; border-radius: 5px; background: var(--field); overflow: hidden; position: relative; }
+.g-ps-estfill { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.g-ps-estrow.is-yours .g-ps-estfill { background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 0 12px -2px var(--acc); }
+.g-ps-estrow.is-preset .g-ps-estfill { background: var(--outline); }
+.g-ps-estrow.is-run .g-ps-estfill { background-image: repeating-linear-gradient(115deg, var(--acc) 0 10px, var(--acc2) 10px 20px); background-size: 40px 100%; }
+.bsg-anim .g-ps-estrow.is-run .g-ps-estfill { animation: g-ps-stripes .8s linear infinite; }
+@keyframes g-ps-stripes { to { background-position: 40px 0; } }
+.g-ps-estrow.is-stale .g-ps-estfill { opacity: .45; }
+.g-ps-esttxt { width: 110px; flex: none; text-align: right; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.g-ps-estfoot { display: flex; align-items: center; gap: 10px; }
+.g-ps-estnote { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 16px; }
+.g-ps-estnote.is-bad { color: var(--danger); }
+.g-ps-estfoot .g-btn { flex: none; }
+@media (max-width: 1180px) { .g-ps-comparebody { flex-direction: column; } .g-ps-est { width: auto; } }

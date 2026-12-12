@@ -118,7 +118,11 @@ function registerIpc() {
   });
 
   ipcMain.handle('model:slice', async (_e, p, options = {}) => {
-    const { plate, ...opts } = options && typeof options === 'object' ? options : {};
+    const { plate, estimate, ...opts } = options && typeof options === 'object' ? options : {};
+    // An estimate (Compare to preset on Process settings) slices on this computer into a file of its own,
+    // so the plate's sliced G-code and the slice card are left as they are.
+    const tag = estimate === 'yours' || estimate === 'preset' ? estimate : '';
+    if (tag) opts.destination = 'local';
     // A plate of text alone has no model file; writePlate checks every file the plate names.
     let model = Array.isArray(plate) && plate.length && p == null ? null : checked(p);
     // Several objects, or one moved, turned or scaled, are written as one STL file of the plate.
@@ -132,9 +136,9 @@ function registerIpc() {
         return { ok: false, error: String(err && err.message || err) };
       }
     }
-    const out = path.join(workDir(), `${path.basename(model, path.extname(model))}.gcode`);
+    const out = path.join(workDir(), `${path.basename(model, path.extname(model))}${tag ? `.estimate-${tag}` : ''}.gcode`);
     // The full slicing engine when it is installed, the small walls-only engine otherwise.
-    const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send('slicer:progress', m))
+    const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send(tag ? 'slicer:estimate' : 'slicer:progress', tag ? { ...m, estimate: tag } : m))
       || await runEngine(enginePath, sliceArgs(model, out, opts));
     if (res.ok) allowed.add(path.resolve(out));
     return res;

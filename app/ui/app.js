@@ -172,6 +172,23 @@
     else if (next === 'local') slice('local');
     else if (next === 'places') ui.destinations.openPicker();
   }
+  // One estimate slice for Compare to preset: on this computer, into a file of its own, read for its
+  // print time and Ink weight only. choice null: your values; otherwise that process preset.
+  // Nothing on Prepare or Preview changes.
+  ui.sliceEstimate = async (choice) => {
+    if (!hasModel()) return { ok: false, error: 'Open a model first.' };
+    if (state.busy) return { ok: false, error: 'Wait for the slice that is running.' };
+    const base = options();
+    const opts = await ui.preparePanel.estimateOptions(base, choice);
+    opts.estimate = choice == null ? 'yours' : 'preset';
+    const layout = ui.plate.layout();
+    if (layout.baked) opts.plate = layout.items;
+    const res = await api.slice(layout.path, opts);
+    if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'The slice did not finish.' };
+    const g = await api.readGcode(res.gcode);
+    if (!g || !g.ok) return { ok: false, error: (g && g.error) || 'The sliced file could not be read.' };
+    return { ok: true, seconds: Number(g.estimated_seconds) || 0, grams: Number(g.grams) || 0 };
+  };
   $('btn-open-model').addEventListener('click', pickModel);
   $('btn-open-gcode').addEventListener('click', pickGcode);
   $('btn-export').addEventListener('click', exportGcode);

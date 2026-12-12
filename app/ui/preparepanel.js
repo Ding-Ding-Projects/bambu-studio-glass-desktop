@@ -299,6 +299,13 @@
   $('opt-ntemp').addEventListener('change', (e) => { if (!isFull()) return; (state.temps[state.picked] ||= {}).nozzle = P.clampValue(NOZZLE, e.target.value); renderTemps(); });
   $('opt-btemp').addEventListener('change', (e) => { if (!isFull()) return; (state.temps[state.picked] ||= {}).bed = P.clampValue(BED, e.target.value); renderTemps(); });
   // One value for each Ink slot, as the slicing library keeps them, when any slot was changed.
+  // What every slice of this plate carries whatever the process: plate type, Ink heat and melody picks.
+  function extraOverrides() {
+    const out = { curr_bed_type: state.plate, ...tempOverrides() };
+    // The kept melody picks; stages without a pick keep their usual tune.
+    if (ui.melodies) { const m = ui.melodies.serialized(); if (m) out.phase_melodies = m; }
+    return out;
+  }
   function tempOverrides() {
     const out = {};
     const pick = (field, presetOf) => {
@@ -482,9 +489,17 @@
       const opts = P.wallsOnlyOptions(base);
       if (!isFull()) return opts;
       opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) };
-      opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), curr_bed_type: state.plate, ...tempOverrides() };
-      // The kept melody picks; stages without a pick keep their usual tune.
-      if (ui.melodies) { const m = ui.melodies.serialized(); if (m) opts.overrides.phase_melodies = m; }
+      opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), ...extraOverrides() };
+      return opts;
+    },
+    // The same slice with another process preset in place of your values, for Compare to preset:
+    // a printer preset as it is, or one of your own (its base and its kept values).
+    async estimateOptions(base, choice) {
+      const opts = this.sliceOptions(base);
+      if (!isFull() || choice == null) return opts;
+      const u = findMine(choice);
+      opts.presets = { ...opts.presets, process: u ? u.base : choice };
+      opts.overrides = { ...(u ? u.values : {}), ...extraOverrides() };
       return opts;
     },
     // The objects on the plate, from plate.js: [{ id, name, size, shown }], and the picked one.

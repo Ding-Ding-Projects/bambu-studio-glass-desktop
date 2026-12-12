@@ -196,7 +196,7 @@ test('the page: the scripts load in order, the slice goes through the plate, and
   assert.match(app, /const layout = ui\.plate\.layout\(\);/);
   assert.match(app, /if \(layout\.baked\) opts\.plate = layout\.items;/);
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8');
-  assert.match(main, /const \{ plate, \.\.\.opts \} =/);
+  assert.match(main, /const \{ plate, estimate, \.\.\.opts \} =/);
   assert.match(main, /model = await writePlate\(plate,/);
   const page = fs.readFileSync(path.join(UI, 'plate.js'), 'utf8');
   for (const id of ['tool-move', 'tool-rotate', 'tool-scale', 'tool-face', 'tool-measure', 'lf-auto', 'ms-clear', 'btn-add-model', 'btn-arrange', 'btn-undo', 'btn-redo', 'tool-panel', 'sc-lock']) assert.ok(page.includes(`id: '${id}'`), id);

@@ -105,7 +105,7 @@ test('the window is wired: the Prepare card, the scripts, the slice setting and 
   assert.match(html, /id="card-melodies"[\s\S]*?id="btn-melodies"[^>]*><span data-icon="music"/);
   const order = ['lib/melody-catalog.js', 'lib/melodies.js', 'melodies.js'].map((s) => html.indexOf(`src="${s}"`));
   assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), order.join());
-  assert.match(prep, /opts\.overrides\.phase_melodies = m/);
+  assert.match(prep, /out\.phase_melodies = m/);
   assert.match(sp, /ui\.melodies\.open\(\)/);
   assert.match(main, /registerMelodyIpc\(/);
   for (const b of js.split("el('button'").slice(1)) assert.match(b.slice(0, 600), /Kit\.icon\(/, b.slice(0, 120));

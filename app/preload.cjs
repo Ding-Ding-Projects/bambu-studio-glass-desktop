@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('bsg', {
     profiles: (query) => ipcRenderer.invoke('slicer:profiles', query),
     select: (sel) => ipcRenderer.invoke('slicer:select', sel),
     onProgress: (fn) => ipcRenderer.on('slicer:progress', (_e, m) => fn(m)),
+    onEstimate: (fn) => ipcRenderer.on('slicer:estimate', (_e, m) => fn(m)),
   },
   // What a printer, process or Ink preset holds, for Prepare's defaults and its changed marks.
   presets: {
