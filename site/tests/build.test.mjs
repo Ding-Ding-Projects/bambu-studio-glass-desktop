@@ -359,9 +359,10 @@ test('nothing in the build loads from another site, and the fonts ship with it',
     if (kind) assert.deepEqual(externalLoads(await readFile(f, 'utf8'), kind), [], f);
   }
   const css = await page('site.css');
-  for (const m of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(files.some((f) => f.endsWith(m[1].replace(/["']/g, ''))), `${m[1]} is in the build`);
-  assert.ok(files.some((f) => f.endsWith('fonts/LICENSE-inter.txt')) && files.some((f) => f.endsWith('fonts/LICENSE-manrope.txt')), 'the font licences ship too');
-  assert.ok(files.some((f) => f.endsWith('LICENSE-material-symbols.txt')), 'the icon licence ships too');
+  const packaged = new Set(files);
+  for (const m of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(packaged.has(join(out, m[1].replace(/["']/g, ''))), `${m[1]} is in the build`);
+  assert.ok(packaged.has(join(out, 'fonts', 'LICENSE-inter.txt')) && packaged.has(join(out, 'fonts', 'LICENSE-manrope.txt')), 'the font licences ship too');
+  assert.ok(packaged.has(join(out, 'LICENSE-material-symbols.txt')), 'the icon licence ships too');
 });
 
 test('every button and button-like link on every page carries an icon', async () => {
