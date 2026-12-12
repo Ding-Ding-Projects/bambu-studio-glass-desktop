@@ -7,7 +7,8 @@ Claude Design boards for the project website (GitHub Pages). The website in `sit
 - Material Design 3 with glass surfaces over a drifting colour glow, heavy motion, and a dramatic animation where it carries meaning (a release that passed its checks, a failed check, a missing page). Every board has a reduced-motion path: with motion off everything is in its final place.
 - The main button of a view has a glow and a moving sheen.
 - The site's own navigation is a tab rail docked on the left; on a phone it becomes a bottom bar with a More sheet.
-- Every dropdown opens with a filter field and its own regex builder button. Every search field has a regex builder beside it. Every page that lists things has its own search.
+- Every dropdown opens with a filter field and its own regex builder button. Every search field is one pill with the round regex builder button flush inside it. Every page that lists things has its own search.
+- Every button, every button-like link, every dropdown option, every segment and every menu item carries an icon. The icons are Material Symbols Rounded (weight 400, Apache-2.0). Numbered markers (the stages on the route, the level steps) keep their number as their mark.
 - Wording: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 - The download button appears only when the newest release passes its checks. Otherwise the page has no button and no link to a file.
 - The seven boards on the last four pages draw the required features as the website carries them: the features list and a feature article, the tools, the right-click menu with the appearance editor, locks and the two-key confirmation, notifications with history, and language, modes and the tab strip. Rows, accounts, codes and the QR pattern on those boards are samples.
@@ -22,62 +23,62 @@ Claude Design boards for the project website (GitHub Pages). The website in `sit
 
 ## Pages and boards
 
-### Home (`home`)
+### 1. Home page: desktop and phone (`home`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `Main.dc.html`: Home | `landing-site` | dramatic: the headline shimmers, the capture floats under a scan line, the main button glows with a moving sheen, tiles rise in a stagger, the roadmap bar grows and flows, stage 3 pulses, and the download button zooms in when a release is checked | accent, theme, motion | The first page of the project website: what the app is, a real capture of it, the four parts with their honest state, and where the roadmap and the move stand. The download button shows only when the newest release passes its checks, and is absent otherwise; use the Design preview switch to see both states. The roadmap count is read from ROADMAP.md. |
 | `SiteHomePhone.dc.html`: Home on a phone | `mobile-site` | normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom | accent, theme, motion | The same Home page at phone width: the side rail becomes a bottom bar with four tabs and a More button, the headline and the capture stack, and every target is at least 44 pixels. Press More to see the sheet with all seven sections. |
 
-### Screens, roadmap and move map (`pages`)
+### 2. Screens, Roadmap and Move map pages (`pages`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `SiteScreens.dc.html`: Screens | `product-evidence` | dramatic: tiles rise in a stagger and lift on hover, and a pressed capture zooms in full size over a blurred scrim | accent, theme, motion | A gallery of the real captures the repository holds, with its own search (regex builder beside it) and a surface dropdown that opens with a filter field. Press a capture to open it full size. Workspaces with no current capture get an honest gap card, never a drawing. |
+| `SiteScreens.dc.html`: Screens | `product-evidence` | dramatic: tiles rise in a stagger and lift on hover, and a pressed capture zooms in full size over a blurred scrim | accent, theme, motion | A gallery of the real captures the repository holds, with its own search (the regex builder sits inside the field) and a surface dropdown that opens with a filter field. Press a capture to open it full size. Workspaces with no current capture get an honest gap card, never a drawing. |
 | `SiteRoadmap.dc.html`: Roadmap | `roadmap-checklist` | normal: cards rise in a stagger and every bar grows from the left, the overall bar keeps flowing | accent, theme, motion | The roadmap as a page: one card per section with its tally and bar, read from ROADMAP.md when the website is built. Try the search and the dropdown that shows everything, only built and checked items, or only what is not done. The board shows four items per section; the built page lists them all. |
-| `SiteMoveMap.dc.html`: Move map | `move-map` | dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow | accent, theme, motion | The ten stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website. |
+| `SiteMoveMap.dc.html`: Move map | `move-map` | dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow | accent, theme, motion | The 11 stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website. |
 
-### Docs and download (`docs`)
+### 3. Docs and Download pages (`docs`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `SiteDocs.dc.html`: Docs | `feature-articles` | normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen | accent, theme, motion | The repository's five articles as pages of the website: a searchable list on the left (regex builder beside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next. |
+| `SiteDocs.dc.html`: Docs | `feature-articles` | normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen | accent, theme, motion | The repository's five articles as pages of the website: a searchable list on the left (regex builder inside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next. |
 | `SiteDownload.dc.html`: Download | `installer-download-button` | dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly | accent, theme, motion | The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address. |
 
-### Settings and search (`settings`)
+### 4. Settings page and site-wide search (`settings`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteSettings.dc.html`: Settings | `appearance-settings` | normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once | accent, theme, motion | The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only. |
-| `SitePalette.dc.html`: Search | `command-palette` | dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot | accent, theme, motion | Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits beside the field. Type in the field to filter the results. |
+| `SitePalette.dc.html`: Search | `command-palette` | dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot | accent, theme, motion | Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits inside the field. Type in the field to filter the results. |
 
-### Problem states (`problems`)
+### 5. Page not found (`problems`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteNotFound.dc.html`: Page not found | `problem-states` | dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows | accent, theme, motion | What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded. |
 
-### Required features (`features`)
+### 6. Features list and a feature article (`features`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteFeatures.dc.html`: Features | `landing-site` | normal: the heading and the two cards rise in one after another, the tally bars grow from the left and the large count carries a slow shimmer | accent, theme, motion | The list of every required feature and what the website does about it: works here, partly here, article only, or not built yet. Search and the state dropdown filter the rows; each row opens its own article. The tally on the right counts the states. The rows on the board are a sample of the list; the states on the built website come from a hand-written list in the repository that the build checks. |
 | `SiteFeatureArticle.dc.html`: Feature article | `feature-articles` | dramatic: the section text swaps with a rise, the keys light up as they are held, and the slider button gains the glow and the moving sheen only when both keys are held | accent, theme, motion | One article per feature, in five sections picked from the list on the left: what it does here, settings, when it goes wrong, privacy, and how it was checked. Every article ends with suggested articles so no reader reaches a dead end. Where a feature can be tried, a practice card sits on the right: here the two keys and the slider of the two-key confirmation, erasing only a sample note. |
 
-### Tools (`tools`)
+### 7. Tools: Base64, file converter, authenticator (`tools`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteTools.dc.html`: Tools | `base64-tools` | normal: cards rise in, the drop zone floats gently, countdown rings turn, and the Copy button carries the glow and the moving sheen | accent, theme, motion | Three tools behind one segmented switch, all running in the visitor's browser. Base64: text or a file on the left, options in the middle, the result on the right; type in the left box and the result follows. Converter: a drop zone and the list of what can be converted, with the formats that cannot be converted here greyed and naming what is missing. Authenticator: one-time codes with a countdown, and a card to add an account by QR or by typing the secret. The accounts and the QR pattern are samples. |
 
-### Menus, appearance and locks (`controls`)
+### 8. Right-click menu, appearance editor, locks (`controls`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `SiteContextMenu.dc.html`: Right-click menu and appearance editor | `context-menus` | normal: the menu and the panel pop in from their corner; the edited heading changes colour and size with a short transition | accent, theme, motion | Right-click any part of a page (or press the menu key, or press and hold on a phone) to get its menu: a filter field with its regex builder, the actions with the shortcuts that work, then Edit appearance and Lock this element. Edit appearance opens a panel beside the element, not a blocking dialog: a colour field with hue buttons and the same colour in several formats, the contrast it gives, text size, undo and a reset for this element. Pick a hue or change the size and the dashed heading behind the panel changes. |
 | `SiteLocks.dc.html`: Locks and confirmation | `element-locks` | dramatic: the wrong-PIN notice shakes once, the keys light as they are held, the bar fills, and the cards rise in one after another | accent, theme, motion | Three cards. Left: the lock wizard opened from Lock this element, with the six ways to open a lock in the house dropdown and the line that says how to remove every lock. Middle: a locked part, its unlock prompt, the wait after a wrong PIN with the three small games that clear the wait (never the lock), and the way to the help desk. Right: the two-key confirmation before the website erases what it saved: press Key A and Key B and the bar fills; only then does the slider wake up. Emergency exit always cancels. |
 
-### Notifications, history and tabs (`activity`)
+### 9. Notifications, history, language, modes, tabs (`activity`)
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |

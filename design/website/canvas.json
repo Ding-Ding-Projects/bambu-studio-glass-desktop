@@ -12,39 +12,39 @@
  "pages": [
   {
    "id": "home",
-   "name": "Home"
+   "name": "1. Home page: desktop and phone"
   },
   {
    "id": "pages",
-   "name": "Screens, roadmap and move map"
+   "name": "2. Screens, Roadmap and Move map pages"
   },
   {
    "id": "docs",
-   "name": "Docs and download"
+   "name": "3. Docs and Download pages"
   },
   {
    "id": "settings",
-   "name": "Settings and search"
+   "name": "4. Settings page and site-wide search"
   },
   {
    "id": "problems",
-   "name": "Problem states"
+   "name": "5. Page not found"
   },
   {
    "id": "features",
-   "name": "Required features"
+   "name": "6. Features list and a feature article"
   },
   {
    "id": "tools",
-   "name": "Tools"
+   "name": "7. Tools: Base64, file converter, authenticator"
   },
   {
    "id": "controls",
-   "name": "Menus, appearance and locks"
+   "name": "8. Right-click menu, appearance editor, locks"
   },
   {
    "id": "activity",
-   "name": "Notifications, history and tabs"
+   "name": "9. Notifications, history, language, modes, tabs"
   }
  ],
  "boards": {
@@ -53,7 +53,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Home",
+   "title": "1.1 Website: Home",
    "page": "home",
    "is_interactive": true
   },
@@ -62,7 +62,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Website: Home on a phone",
+   "title": "1.2 Website: Home on a phone",
    "page": "home",
    "is_interactive": true
   },
@@ -71,7 +71,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Screens",
+   "title": "2.1 Website: Screens",
    "page": "pages",
    "is_interactive": true
   },
@@ -80,7 +80,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Roadmap",
+   "title": "2.2 Website: Roadmap",
    "page": "pages",
    "is_interactive": true
   },
@@ -89,7 +89,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Move map",
+   "title": "2.3 Website: Move map",
    "page": "pages",
    "is_interactive": true
   },
@@ -98,7 +98,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Docs",
+   "title": "3.1 Website: Docs",
    "page": "docs",
    "is_interactive": true
   },
@@ -107,7 +107,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Download",
+   "title": "3.2 Website: Download",
    "page": "docs",
    "is_interactive": true
   },
@@ -116,7 +116,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Settings",
+   "title": "4.1 Website: Settings",
    "page": "settings",
    "is_interactive": true
   },
@@ -125,7 +125,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Search",
+   "title": "4.2 Website: Search",
    "page": "settings",
    "is_interactive": true
   },
@@ -134,7 +134,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Page not found",
+   "title": "5.1 Website: Page not found",
    "page": "problems",
    "is_interactive": true
   },
@@ -143,7 +143,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Features",
+   "title": "6.1 Website: Features",
    "page": "features",
    "is_interactive": true
   },
@@ -152,7 +152,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Feature article",
+   "title": "6.2 Website: Feature article",
    "page": "features",
    "is_interactive": true
   },
@@ -161,7 +161,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Tools",
+   "title": "7.1 Website: Tools",
    "page": "tools",
    "is_interactive": true
   },
@@ -170,7 +170,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Right-click menu and appearance editor",
+   "title": "8.1 Website: Right-click menu and appearance editor",
    "page": "controls",
    "is_interactive": true
   },
@@ -179,7 +179,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Locks and confirmation",
+   "title": "8.2 Website: Locks and confirmation",
    "page": "controls",
    "is_interactive": true
   },
@@ -188,7 +188,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Activity",
+   "title": "9.1 Website: Activity",
    "page": "activity",
    "is_interactive": true
   },
@@ -197,7 +197,7 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Website: Language, modes and tabs",
+   "title": "9.2 Website: Language, modes and tabs",
    "page": "activity",
    "is_interactive": true
   }
@@ -225,10 +225,18 @@
   "t_home": {
    "x": 0,
    "y": -300,
-   "text": "Website: Home",
+   "text": "Website, page 1 of 9: Home page: desktop and phone",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 3030,
    "page": "home"
+  },
+  "p_home": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "home",
+   "fill": "purple",
+   "text": "Page 1 of 9 of the website boards.\nOn this page, left to right (2 boards):\n1.1 Home\n1.2 Home on a phone\nEach board has a green note on its right that says what it shows."
   },
   "s_Main": {
    "x": 1520,
@@ -236,7 +244,7 @@
    "w": 480,
    "page": "home",
    "fill": "green",
-   "text": "The first page of the project website: what the app is, a real capture of it, the four parts with their honest state, and where the roadmap and the move stand. The download button shows only when the newest release passes its checks, and is absent otherwise; use the Design preview switch to see both states. The roadmap count is read from ROADMAP.md.\nMotion, dramatic: the headline shimmers, the capture floats under a scan line, the main button glows with a moving sheen, tiles rise in a stagger, the roadmap bar grows and flows, stage 3 pulses, and the download button zooms in when a release is checked.\nTweaks: accent colour, theme, motion on or off."
+   "text": "1.1 Home. The first page of the project website: what the app is, a real capture of it, the four parts with their honest state, and where the roadmap and the move stand. The download button shows only when the newest release passes its checks, and is absent otherwise; use the Design preview switch to see both states. The roadmap count is read from ROADMAP.md.\nMotion, dramatic: the headline shimmers, the capture floats under a scan line, the main button glows with a moving sheen, tiles rise in a stagger, the roadmap bar grows and flows, stage 3 pulses, and the download button zooms in when a release is checked.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteHomePhone": {
    "x": 2550,
@@ -244,15 +252,23 @@
    "w": 480,
    "page": "home",
    "fill": "green",
-   "text": "The same Home page at phone width: the side rail becomes a bottom bar with four tabs and a More button, the headline and the capture stack, and every target is at least 44 pixels. Press More to see the sheet with all seven sections.\nMotion, normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom.\nTweaks: accent colour, theme, motion on or off."
+   "text": "1.2 Home on a phone. The same Home page at phone width: the side rail becomes a bottom bar with four tabs and a More button, the headline and the capture stack, and every target is at least 44 pixels. Press More to see the sheet with all seven sections.\nMotion, normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_pages": {
    "x": 0,
    "y": -300,
-   "text": "Website: Screens, roadmap and move map",
+   "text": "Website, page 2 of 9: Screens, Roadmap and Move map pages",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 6160,
    "page": "pages"
+  },
+  "p_pages": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "pages",
+   "fill": "purple",
+   "text": "Page 2 of 9 of the website boards.\nOn this page, left to right (3 boards):\n2.1 Screens\n2.2 Roadmap\n2.3 Move map\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteScreens": {
    "x": 1520,
@@ -260,7 +276,7 @@
    "w": 480,
    "page": "pages",
    "fill": "green",
-   "text": "A gallery of the real captures the repository holds, with its own search (regex builder beside it) and a surface dropdown that opens with a filter field. Press a capture to open it full size. Workspaces with no current capture get an honest gap card, never a drawing.\nMotion, dramatic: tiles rise in a stagger and lift on hover, and a pressed capture zooms in full size over a blurred scrim.\nTweaks: accent colour, theme, motion on or off."
+   "text": "2.1 Screens. A gallery of the real captures the repository holds, with its own search (the regex builder sits inside the field) and a surface dropdown that opens with a filter field. Press a capture to open it full size. Workspaces with no current capture get an honest gap card, never a drawing.\nMotion, dramatic: tiles rise in a stagger and lift on hover, and a pressed capture zooms in full size over a blurred scrim.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteRoadmap": {
    "x": 3600,
@@ -268,7 +284,7 @@
    "w": 480,
    "page": "pages",
    "fill": "green",
-   "text": "The roadmap as a page: one card per section with its tally and bar, read from ROADMAP.md when the website is built. Try the search and the dropdown that shows everything, only built and checked items, or only what is not done. The board shows four items per section; the built page lists them all.\nMotion, normal: cards rise in a stagger and every bar grows from the left, the overall bar keeps flowing.\nTweaks: accent colour, theme, motion on or off."
+   "text": "2.2 Roadmap. The roadmap as a page: one card per section with its tally and bar, read from ROADMAP.md when the website is built. Try the search and the dropdown that shows everything, only built and checked items, or only what is not done. The board shows four items per section; the built page lists them all.\nMotion, normal: cards rise in a stagger and every bar grows from the left, the overall bar keeps flowing.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteMoveMap": {
    "x": 5680,
@@ -276,15 +292,23 @@
    "w": 480,
    "page": "pages",
    "fill": "green",
-   "text": "The ten stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website.\nMotion, dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow.\nTweaks: accent colour, theme, motion on or off."
+   "text": "2.3 Move map. The 11 stages of the move as a route you can walk: press a numbered stop, or use Earlier and Later, to read what the stage is, how big it is and what it needs first. The stages are read from docs/move-map.md. Stage 3 is this website.\nMotion, dramatic: the route draws itself in, dashes march along it, stops are staged in, and the picked stop pulses with a halo and glow.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_docs": {
    "x": 0,
    "y": -300,
-   "text": "Website: Docs and download",
+   "text": "Website, page 3 of 9: Docs and Download pages",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4080,
    "page": "docs"
+  },
+  "p_docs": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "docs",
+   "fill": "purple",
+   "text": "Page 3 of 9 of the website boards.\nOn this page, left to right (2 boards):\n3.1 Docs\n3.2 Download\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteDocs": {
    "x": 1520,
@@ -292,7 +316,7 @@
    "w": 480,
    "page": "docs",
    "fill": "green",
-   "text": "The repository's five articles as pages of the website: a searchable list on the left (regex builder beside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next.\nMotion, normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen.\nTweaks: accent colour, theme, motion on or off."
+   "text": "3.1 Docs. The repository's five articles as pages of the website: a searchable list on the left (regex builder inside the field), the reader on the right, and Read next buttons so no article is a dead end. The text is read from the docs folder when the website is built. Pick another article or press Read next.\nMotion, normal: the list and the reader rise in, the article title swaps in when another one is picked, and the Read next button carries the moving sheen.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteDownload": {
    "x": 3600,
@@ -300,15 +324,23 @@
    "w": 480,
    "page": "docs",
    "fill": "green",
-   "text": "The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address.\nMotion, dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly.\nTweaks: accent colour, theme, motion on or off."
+   "text": "3.2 Download. The download page in its three states: the newest release passed its checks (one clear button with file name, size and what was checked), no release exists (no button, no link), or the checks failed (the button stays hidden and the page says why). Use the Design preview switch to see each. The link is the release's own fixed asset address.\nMotion, dramatic: when a release is checked a ring bursts around a zooming tick and the download button glows with a moving sheen; a failed check shakes; the empty state floats quietly.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_settings": {
    "x": 0,
    "y": -300,
-   "text": "Website: Settings and search",
+   "text": "Website, page 4 of 9: Settings page and site-wide search",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4080,
    "page": "settings"
+  },
+  "p_settings": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "settings",
+   "fill": "purple",
+   "text": "Page 4 of 9 of the website boards.\nOn this page, left to right (2 boards):\n4.1 Settings\n4.2 Search\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteSettings": {
    "x": 1520,
@@ -316,7 +348,7 @@
    "w": 480,
    "page": "settings",
    "fill": "green",
-   "text": "The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only.\nMotion, normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once.\nTweaks: accent colour, theme, motion on or off."
+   "text": "4.1 Settings. The website's own settings: theme, accent colour, motion, glass strength and text size, each with a one-line explanation and its default. Every control changes the live preview on the right. Search filters the rows. Reset asks a second time before it puts everything back. Choices are kept in the visitor's browser only.\nMotion, normal: rows and the preview rise in, segmented buttons glide, the preview's glow drifts and its button carries the moving sheen until Motion is set to Reduced or Off, and the reset confirmation shakes once.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SitePalette": {
    "x": 3600,
@@ -324,7 +356,23 @@
    "w": 480,
    "page": "settings",
    "fill": "green",
-   "text": "Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits beside the field. Type in the field to filter the results.\nMotion, dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot.\nTweaks: accent colour, theme, motion on or off."
+   "text": "4.2 Search. Search for the whole website, opened from the pill in the top bar or with Ctrl+Shift+F. It floats over the page it was opened from and lists pages and articles as you type; the regex builder sits inside the field. Type in the field to filter the results.\nMotion, dramatic: the page behind blurs and dims while the search dialog springs up from below with an overshoot.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_problems": {
+   "x": 0,
+   "y": -300,
+   "text": "Website, page 5 of 9: Page not found",
+   "kind": "title1",
+   "maxW": 2000,
+   "page": "problems"
+  },
+  "p_problems": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "problems",
+   "fill": "purple",
+   "text": "Page 5 of 9 of the website boards.\nOn this page, left to right (1 board):\n5.1 Page not found\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteNotFound": {
    "x": 1520,
@@ -332,15 +380,23 @@
    "w": 480,
    "page": "problems",
    "fill": "green",
-   "text": "What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded.\nMotion, dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows.\nTweaks: accent colour, theme, motion on or off."
+   "text": "5.1 Page not found. What a visitor sees at an address that does not exist: a plain explanation, a search over the pages with its regex builder, a link to every page and one clear way home. The rail and the top bar stay, so the visitor is never stranded.\nMotion, dramatic: the 404 shakes once as it lands while a ring bursts behind it, then the shimmer keeps running on the number and the Home button glows.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_features": {
    "x": 0,
    "y": -300,
-   "text": "Website: Required features",
+   "text": "Website, page 6 of 9: Features list and a feature article",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4080,
    "page": "features"
+  },
+  "p_features": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "features",
+   "fill": "purple",
+   "text": "Page 6 of 9 of the website boards.\nOn this page, left to right (2 boards):\n6.1 Features\n6.2 Feature article\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteFeatures": {
    "x": 1520,
@@ -348,7 +404,7 @@
    "w": 480,
    "page": "features",
    "fill": "green",
-   "text": "The list of every required feature and what the website does about it: works here, partly here, article only, or not built yet. Search and the state dropdown filter the rows; each row opens its own article. The tally on the right counts the states. The rows on the board are a sample of the list; the states on the built website come from a hand-written list in the repository that the build checks.\nMotion, normal: the heading and the two cards rise in one after another, the tally bars grow from the left and the large count carries a slow shimmer.\nTweaks: accent colour, theme, motion on or off."
+   "text": "6.1 Features. The list of every required feature and what the website does about it: works here, partly here, article only, or not built yet. Search and the state dropdown filter the rows; each row opens its own article. The tally on the right counts the states. The rows on the board are a sample of the list; the states on the built website come from a hand-written list in the repository that the build checks.\nMotion, normal: the heading and the two cards rise in one after another, the tally bars grow from the left and the large count carries a slow shimmer.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteFeatureArticle": {
    "x": 3600,
@@ -356,7 +412,23 @@
    "w": 480,
    "page": "features",
    "fill": "green",
-   "text": "One article per feature, in five sections picked from the list on the left: what it does here, settings, when it goes wrong, privacy, and how it was checked. Every article ends with suggested articles so no reader reaches a dead end. Where a feature can be tried, a practice card sits on the right: here the two keys and the slider of the two-key confirmation, erasing only a sample note.\nMotion, dramatic: the section text swaps with a rise, the keys light up as they are held, and the slider button gains the glow and the moving sheen only when both keys are held.\nTweaks: accent colour, theme, motion on or off."
+   "text": "6.2 Feature article. One article per feature, in five sections picked from the list on the left: what it does here, settings, when it goes wrong, privacy, and how it was checked. Every article ends with suggested articles so no reader reaches a dead end. Where a feature can be tried, a practice card sits on the right: here the two keys and the slider of the two-key confirmation, erasing only a sample note.\nMotion, dramatic: the section text swaps with a rise, the keys light up as they are held, and the slider button gains the glow and the moving sheen only when both keys are held.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_tools": {
+   "x": 0,
+   "y": -300,
+   "text": "Website, page 7 of 9: Tools: Base64, file converter, authenticator",
+   "kind": "title1",
+   "maxW": 2000,
+   "page": "tools"
+  },
+  "p_tools": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "tools",
+   "fill": "purple",
+   "text": "Page 7 of 9 of the website boards.\nOn this page, left to right (1 board):\n7.1 Tools\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteTools": {
    "x": 1520,
@@ -364,15 +436,23 @@
    "w": 480,
    "page": "tools",
    "fill": "green",
-   "text": "Three tools behind one segmented switch, all running in the visitor's browser. Base64: text or a file on the left, options in the middle, the result on the right; type in the left box and the result follows. Converter: a drop zone and the list of what can be converted, with the formats that cannot be converted here greyed and naming what is missing. Authenticator: one-time codes with a countdown, and a card to add an account by QR or by typing the secret. The accounts and the QR pattern are samples.\nMotion, normal: cards rise in, the drop zone floats gently, countdown rings turn, and the Copy button carries the glow and the moving sheen.\nTweaks: accent colour, theme, motion on or off."
+   "text": "7.1 Tools. Three tools behind one segmented switch, all running in the visitor's browser. Base64: text or a file on the left, options in the middle, the result on the right; type in the left box and the result follows. Converter: a drop zone and the list of what can be converted, with the formats that cannot be converted here greyed and naming what is missing. Authenticator: one-time codes with a countdown, and a card to add an account by QR or by typing the secret. The accounts and the QR pattern are samples.\nMotion, normal: cards rise in, the drop zone floats gently, countdown rings turn, and the Copy button carries the glow and the moving sheen.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_controls": {
    "x": 0,
    "y": -300,
-   "text": "Website: Menus, appearance and locks",
+   "text": "Website, page 8 of 9: Right-click menu, appearance editor, locks",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4080,
    "page": "controls"
+  },
+  "p_controls": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "controls",
+   "fill": "purple",
+   "text": "Page 8 of 9 of the website boards.\nOn this page, left to right (2 boards):\n8.1 Right-click menu and appearance editor\n8.2 Locks and confirmation\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteContextMenu": {
    "x": 1520,
@@ -380,7 +460,7 @@
    "w": 480,
    "page": "controls",
    "fill": "green",
-   "text": "Right-click any part of a page (or press the menu key, or press and hold on a phone) to get its menu: a filter field with its regex builder, the actions with the shortcuts that work, then Edit appearance and Lock this element. Edit appearance opens a panel beside the element, not a blocking dialog: a colour field with hue buttons and the same colour in several formats, the contrast it gives, text size, undo and a reset for this element. Pick a hue or change the size and the dashed heading behind the panel changes.\nMotion, normal: the menu and the panel pop in from their corner; the edited heading changes colour and size with a short transition.\nTweaks: accent colour, theme, motion on or off."
+   "text": "8.1 Right-click menu and appearance editor. Right-click any part of a page (or press the menu key, or press and hold on a phone) to get its menu: a filter field with its regex builder, the actions with the shortcuts that work, then Edit appearance and Lock this element. Edit appearance opens a panel beside the element, not a blocking dialog: a colour field with hue buttons and the same colour in several formats, the contrast it gives, text size, undo and a reset for this element. Pick a hue or change the size and the dashed heading behind the panel changes.\nMotion, normal: the menu and the panel pop in from their corner; the edited heading changes colour and size with a short transition.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteLocks": {
    "x": 3600,
@@ -388,15 +468,23 @@
    "w": 480,
    "page": "controls",
    "fill": "green",
-   "text": "Three cards. Left: the lock wizard opened from Lock this element, with the six ways to open a lock in the house dropdown and the line that says how to remove every lock. Middle: a locked part, its unlock prompt, the wait after a wrong PIN with the three small games that clear the wait (never the lock), and the way to the help desk. Right: the two-key confirmation before the website erases what it saved: press Key A and Key B and the bar fills; only then does the slider wake up. Emergency exit always cancels.\nMotion, dramatic: the wrong-PIN notice shakes once, the keys light as they are held, the bar fills, and the cards rise in one after another.\nTweaks: accent colour, theme, motion on or off."
+   "text": "8.2 Locks and confirmation. Three cards. Left: the lock wizard opened from Lock this element, with the six ways to open a lock in the house dropdown and the line that says how to remove every lock. Middle: a locked part, its unlock prompt, the wait after a wrong PIN with the three small games that clear the wait (never the lock), and the way to the help desk. Right: the two-key confirmation before the website erases what it saved: press Key A and Key B and the bar fills; only then does the slider wake up. Emergency exit always cancels.\nMotion, dramatic: the wrong-PIN notice shakes once, the keys light as they are held, the bar fills, and the cards rise in one after another.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_activity": {
    "x": 0,
    "y": -300,
-   "text": "Website: Notifications, history and tabs",
+   "text": "Website, page 9 of 9: Notifications, history, language, modes, tabs",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4080,
    "page": "activity"
+  },
+  "p_activity": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "activity",
+   "fill": "purple",
+   "text": "Page 9 of 9 of the website boards.\nOn this page, left to right (2 boards):\n9.1 Activity\n9.2 Language, modes and tabs\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteActivity": {
    "x": 1520,
@@ -404,7 +492,7 @@
    "w": 480,
    "page": "activity",
    "fill": "green",
-   "text": "Left: every notification the website showed, newest first, with a checkbox on each row. Tick rows, or use Select all, and the bar above offers Export and Clear selected with the exact count. Right: the history of the visitor's own changes; Restore puts an old value back as a new entry, and the dropdown picks the export format. The search in the heading filters both lists. A new notification slides in at the bottom right and never blocks the page. All rows are samples.\nMotion, normal: cards rise in, the selection bar swaps in, and the notification slides in from the right.\nTweaks: accent colour, theme, motion on or off."
+   "text": "9.1 Activity. Left: every notification the website showed, newest first, with a checkbox on each row. Tick rows, or use Select all, and the bar above offers Export and Clear selected with the exact count. Right: the history of the visitor's own changes; Restore puts an old value back as a new entry, and the dropdown picks the export format. The search in the heading filters both lists. A new notification slides in at the bottom right and never blocks the page. All rows are samples.\nMotion, normal: cards rise in, the selection bar swaps in, and the notification slides in from the right.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SitePersonal": {
    "x": 3600,
@@ -412,7 +500,7 @@
    "w": 480,
    "page": "activity",
    "fill": "green",
-   "text": "Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is from 1 to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker.\nMotion, normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner.\nTweaks: accent colour, theme, motion on or off."
+   "text": "9.2 Language, modes and tabs. Top: the tab strip. Every page starts open as a tab; a tab can be closed, the plus button reopens one from a searchable list, and Open every tab brings them all back. Left card: language (English, Cantonese or both; pick one and the labels on this card change), how playful each language is from 1 to 5, the switch for pictures in messages, the visitor's own words file with its no-file and loaded states, and School mode. Right card: the five focus modes, each its own switch, all off at first. Floating at the top right: the accessibility tools opened from the top bar. The Cantonese on this board has not been reviewed by a speaker.\nMotion, normal: the tab strip drops in, cards rise, switches glide, and the accessibility panel pops in from its corner.\nTweaks: accent colour, theme, motion on or off."
   }
  },
  "designSystems": []
