@@ -155,7 +155,10 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const cancelled = { ok: false, error: 'The connection was cancelled.' };
     let code = null; try { code = await secret(rec); } catch { code = null; }
     if (!current()) return cancelled;
-    if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
+    if (!code) {
+      disconnect(id);
+      return { ok: false, error: 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
+    }
     const pr = new LanPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
     session.peer = pr;
     pr.on('trusted', (fp) => { if (!current()) return; const list = readPrinters(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
@@ -164,7 +167,8 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     pr.on('error', (e) => current() && emit('printer:error', { id, error: e.message }));
     pr.on('close', () => { if (current()) { sessions.delete(id); live.delete(id); } });
     try { await pr.connect(); } catch (e) {
-      if (current()) disconnect(id);
+      if (!current()) return cancelled;
+      disconnect(id);
       return { ok: false, error: e.message };
     }
     if (!current()) { pr.disconnect(); return cancelled; }

@@ -8,7 +8,8 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { extractZip, crc32 } = require('../cloud/unzip.cjs');
 const { pickResource, isTrustedUrl, resourceUrl, ensurePlugin, verifySignatures, libraryName, installedInfo } = require('../cloud/plugin.cjs');
-const { CloudHost } = require('../cloud/host.cjs');
+const { CloudHost, CloudHostStopError } = require('../cloud/host.cjs');
+const { spawn } = require('node:child_process');
 
 // Builds a zip with deflated entries.
 function makeZip(entries) {
@@ -179,6 +180,85 @@ test('rejects duplicate archive entries, alternate streams and unexpected siblin
     await assert.rejects(ensurePlugin({ userData, fetchImpl, verify: () => assert.fail('archive should be rejected before verification') }), expected);
   }
   assert.deepEqual(fs.readdirSync(userData), []);
+});
+
+function standInHost(script, timeouts) {
+  return new CloudHost('cloud-host-fixture', {
+    greetingMs: 1500, callMs: 100, stopMs: 250, ...timeouts,
+    spawnProcess: (_exe, _args, options) => spawn(process.execPath, ['-e', script], options),
+  });
+}
+
+test('cloud host rejects a missing greeting and waits for the hung process to exit', { timeout: 3000 }, async (t) => {
+  const h = standInHost("process.stdin.resume(); setInterval(() => {}, 1000)", { greetingMs: 350 });
+  t.after(() => h.stop());
+  const starting = h.start();
+  const proc = h.proc;
+  await assert.rejects(starting, /did not become ready in time/);
+  await h.stop();
+  assert.ok(proc.exitCode !== null || proc.signalCode !== null, 'stop waits for process exit');
+});
+
+test('cloud host times out an unanswered call and invalidates the full request queue', { timeout: 3000 }, async (t) => {
+  const h = standInHost("console.log(JSON.stringify({cmd: 'hello'})); process.stdin.resume(); setInterval(() => {}, 1000)");
+  t.after(() => h.stop());
+  await h.start();
+  const proc = h.proc;
+  const first = h.call('load');
+  const next = h.call('status');
+  await Promise.all([
+    assert.rejects(first, /did not answer "load" in time/),
+    assert.rejects(next, /did not answer "load" in time/),
+  ]);
+  await assert.rejects(h.call('status'), /not running/);
+  await h.stop();
+  assert.ok(proc.exitCode !== null || proc.signalCode !== null);
+  assert.equal(h.queue.length, 0);
+});
+
+test('a plugin activation rollback waits until its hung cloud host has exited', { timeout: 3000 }, async (t) => {
+  const userData = tmp();
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const lib = libraryName();
+  const installed = path.join(userData, 'plugins', lib);
+  let version = '1';
+  const fetchImpl = async (url) => url.includes('iot-service')
+    ? Buffer.from(JSON.stringify({ resources: [{ type: 'slicer/plugins/cloud', version, url: 'https://public-cdn.bblmw.com/test.zip' }] }))
+    : makeZip([[lib, version]]);
+  const opts = { userData, fetchImpl, verify: () => ({ checked: true }) };
+  await ensurePlugin(opts);
+  version = '2';
+  const h = standInHost("console.log(JSON.stringify({cmd: 'hello'})); process.stdin.resume(); setInterval(() => {}, 1000)");
+  t.after(() => h.stop());
+  await assert.rejects(ensurePlugin({ ...opts, activate: async () => {
+    await h.start();
+    try {
+      await h.call('load');
+    } finally {
+      const proc = h.proc;
+      assert.equal(fs.readFileSync(installed, 'utf8'), '2');
+      await h.stop();
+      assert.ok(proc.exitCode !== null || proc.signalCode !== null);
+    }
+  } }), /did not answer "load" in time/);
+  assert.equal(fs.readFileSync(installed, 'utf8'), '1');
+});
+
+test('a plugin that cannot stop leaves the previous installation recoverable', async (t) => {
+  const userData = tmp();
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const lib = libraryName();
+  let version = '1';
+  const fetchImpl = async (url) => url.includes('iot-service')
+    ? Buffer.from(JSON.stringify({ resources: [{ type: 'slicer/plugins/cloud', version, url: 'https://public-cdn.bblmw.com/test.zip' }] }))
+    : makeZip([[lib, version]]);
+  const opts = { userData, fetchImpl, verify: () => ({ checked: true }) };
+  await ensurePlugin(opts);
+  version = '2';
+  await assert.rejects(ensurePlugin({ ...opts, activate: () => { throw new CloudHostStopError('The host did not stop.'); } }), /previous plugin remains/);
+  const stage = fs.readdirSync(userData).find((name) => name.startsWith('.plugin-stage-'));
+  assert.equal(fs.readFileSync(path.join(userData, stage, 'previous', lib), 'utf8'), '1');
+  assert.equal(fs.readFileSync(path.join(userData, 'plugins', lib), 'utf8'), '2');
 });
 
 const host = process.env.BSG_CLOUD;

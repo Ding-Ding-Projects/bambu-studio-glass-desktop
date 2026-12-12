@@ -11,41 +11,104 @@ function findCloudHost(resourcesPath) {
   return candidates.find((c) => fs.existsSync(c)) || null;
 }
 
+class CloudHostStopError extends Error {}
+
 class CloudHost {
-  constructor(exe) { this.exe = exe; this.queue = []; this.buf = ''; }
+  constructor(exe, { spawnProcess = spawn, greetingMs = 10000, callMs = 15000, stopMs = 2000 } = {}) {
+    this.exe = exe;
+    this.spawnProcess = spawnProcess;
+    this.greetingMs = greetingMs;
+    this.callMs = callMs;
+    this.stopMs = stopMs;
+    this.queue = [];
+    this.buf = '';
+    this.ready = false;
+  }
+
   start() {
+    if (this.proc) return Promise.reject(new Error('The plugin host has already started'));
     return new Promise((resolve, reject) => {
-      this.proc = spawn(this.exe, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
-      this.proc.on('error', reject);
-      this.proc.on('exit', () => { reject(new Error('The plugin host stopped before it was ready')); for (const q of this.queue.splice(0)) q.reject(new Error('The plugin host stopped')); this.proc = null; });
-      this.proc.stdout.on('data', (d) => {
-        this.buf += d.toString('utf8');
+      const proc = this.spawnProcess(this.exe, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+      this.proc = proc;
+      this.buf = '';
+      this.stopping = null;
+      const settle = (error, hello) => {
+        if (this.finishGreeting !== settle) return;
+        this.finishGreeting = null;
+        clearTimeout(timer);
+        if (error) reject(error);
+        else { this.ready = true; resolve(hello); }
+      };
+      this.finishGreeting = settle;
+      const timer = setTimeout(() => this.abort(new Error('The plugin host did not become ready in time. Retry the plugin setup.')), this.greetingMs);
+      proc.on('error', (error) => this.failPending(error));
+      proc.stdin.on('error', (error) => this.abort(error));
+      proc.once('close', () => {
+        if (this.proc !== proc) return;
+        this.proc = null;
+        this.failPending(new Error('The plugin host stopped'));
+      });
+      proc.stdout.on('data', (chunk) => {
+        if (this.proc !== proc || this.stopping) return;
+        this.buf += chunk.toString('utf8');
         let i;
         while ((i = this.buf.indexOf('\n')) >= 0) {
-          const line = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1);
+          const line = this.buf.slice(0, i).trim();
+          this.buf = this.buf.slice(i + 1);
           if (!line) continue;
-          let msg; try { msg = JSON.parse(line); } catch { continue; }
-          if (msg.cmd === 'hello') { resolve(msg); continue; }
-          const q = this.queue.shift(); if (q) q.resolve(msg);
+          let msg;
+          try { msg = JSON.parse(line); } catch { continue; }
+          if (msg?.cmd === 'hello') { settle(null, msg); continue; }
+          const request = this.queue.shift();
+          if (request) { clearTimeout(request.timer); request.resolve(msg); }
         }
       });
     });
   }
-  call(cmd, arg = '') {
-    if (!this.proc) return Promise.reject(new Error('The plugin host is not running'));
-    if (/[\r\n]/.test(arg)) return Promise.reject(new Error('Bad argument'));
-    return new Promise((resolve, reject) => { this.queue.push({ resolve, reject }); this.proc.stdin.write(arg ? `${cmd} ${arg}\n` : `${cmd}\n`); });
+
+  failPending(error) {
+    this.ready = false;
+    this.finishGreeting?.(error);
+    for (const request of this.queue.splice(0)) {
+      clearTimeout(request.timer);
+      request.reject(error);
+    }
   }
+
+  abort(error) {
+    // Once one request times out, a late reply cannot safely be matched to the
+    // next request on this stream. Stop the host and reject the entire queue.
+    this.failPending(error);
+    this.stop().catch(() => {});
+  }
+
+  call(cmd, arg = '') {
+    if (!this.ready || !this.proc) return Promise.reject(new Error('The plugin host is not running'));
+    if (/[\r\n]/.test(arg)) return Promise.reject(new Error('Bad argument'));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => this.abort(new Error(`The plugin host did not answer "${cmd}" in time. Retry the plugin setup.`)), this.callMs);
+      this.queue.push({ resolve, reject, timer });
+      try { this.proc.stdin.write(arg ? `${cmd} ${arg}\n` : `${cmd}\n`); } catch (error) { this.abort(error); }
+    });
+  }
+
   stop() {
     const proc = this.proc;
     if (!proc?.pid || proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve();
-    return new Promise((resolve) => {
-      const timeout = setTimeout(() => proc.kill(), 2000);
-      proc.once('close', () => { clearTimeout(timeout); resolve(); });
-      proc.stdin.once('error', () => {});
+    if (this.stopping) return this.stopping;
+    this.failPending(new Error('The plugin host is stopping'));
+    this.stopping = new Promise((resolve, reject) => {
+      const exited = () => { clearTimeout(force); clearTimeout(deadline); resolve(); };
+      const force = setTimeout(() => proc.kill('SIGKILL'), this.stopMs);
+      const deadline = setTimeout(() => {
+        proc.off('exit', exited);
+        reject(new CloudHostStopError('The plugin host did not stop. Close Bambu Studio Glass before retrying.'));
+      }, this.stopMs * 2);
+      proc.once('exit', exited);
       if (!proc.stdin.destroyed) proc.stdin.end('quit\n');
     });
+    return this.stopping;
   }
 }
 
-module.exports = { CloudHost, findCloudHost };
+module.exports = { CloudHost, CloudHostStopError, findCloudHost };

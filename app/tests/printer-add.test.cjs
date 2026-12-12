@@ -28,6 +28,7 @@ function setup(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'glass-add-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const handlers = {};
+  const emitted = [];
   const store = {
     isAsyncEncryptionAvailable: async () => true,
     encryptStringAsync: async () => Buffer.from('encrypted fixture'),
@@ -35,9 +36,10 @@ function setup(t) {
   registerPrinterIpc({
     ipcMain: { handle: (key, fn) => { handlers[key] = fn; } },
     app: { getPath: () => dir, on: () => {} }, safeStorage: store,
+    getWin: () => ({ isDestroyed: () => false, webContents: { send: (...args) => emitted.push(args) } }),
   });
   const add = (input = {}) => handlers['printer:add'](null, { host: '192.0.2.1', serial: '31B00001', accessCode: 'TEST0001', ...input });
-  return { add, store, handlers, list: handlers['printer:list'], file: path.join(dir, 'printers.json') };
+  return { add, store, handlers, emitted, list: handlers['printer:list'], file: path.join(dir, 'printers.json') };
 }
 
 test('concurrent saves keep one record per serial, the previous trust and the other printers', async (t) => {
@@ -89,6 +91,37 @@ test('removing and adding the same serial invalidates a pending connection befor
   assert.equal(list()[0].name, 'Replacement');
   assert.equal(list()[0].trusted, false);
   assert.equal(list()[0].status.state, 'OFFLINE');
+});
+
+test('a stale MQTT rejection and callbacks cannot affect a newer connection', async (t) => {
+  const { add, store, handlers, emitted, list } = setup(t);
+  const { printer } = await add();
+  store.decryptStringAsync = async () => 'fixture';
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  let old;
+  let active;
+  const { LanPrinter } = require('../printer/bambu-lan.cjs');
+  t.mock.method(LanPrinter.prototype, 'connect', async function () {
+    if (!old) {
+      old = this;
+      entered.resolve();
+      await release.promise;
+    } else active = this;
+  });
+  const pending = handlers['printer:connect'](null, printer.id);
+  await entered.promise;
+  assert.deepEqual(await handlers['printer:connect'](null, printer.id), { ok: true });
+  active.status = { state: 'IDLE' };
+  old.emit('trusted', 'old fingerprint');
+  old.emit('status', { state: 'RUNNING' });
+  old.emit('error', new Error('old connection'));
+  old.emit('close');
+  release.reject(new Error('old transport closed'));
+  assert.deepEqual(await pending, { ok: false, error: 'The connection was cancelled.' });
+  assert.equal(emitted.length, 0);
+  assert.equal(list()[0].trusted, false);
+  assert.equal(list()[0].status.state, 'IDLE');
 });
 
 test('Quick add is inline, localized and has no network or upload action', () => {
