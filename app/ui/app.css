@@ -416,6 +416,8 @@ body.bsg-anim .g-cover img { animation: g-float 6s ease-in-out infinite; }
 .g-profile-name svg { color: var(--acc); flex: none; }
 .g-project-profile .g-row { border-top: 0; min-height: 34px; padding: 4px 0; }
 .g-project-open { margin-top: 12px; width: 100%; justify-content: center; height: 50px; }
+.g-project-other { width: 100%; justify-content: center; }
+.g-plate-open { flex: none; }
 .g-plate-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .g-plate-card { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--edge); border-radius: 22px; background: var(--raised); padding: 14px; min-width: 0; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 body.bsg-anim .g-plate-card { animation: g-proj-in .5s cubic-bezier(.2,.9,.25,1.15) both; animation-delay: calc(var(--i, 0) * 70ms); }

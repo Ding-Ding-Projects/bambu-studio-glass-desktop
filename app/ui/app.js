@@ -244,6 +244,35 @@
     return loadGcode(p, { recent: true });
   };
 
+  // Opens a 3MF project's plates in Prepare: each object instance comes in as its own shape, plate by
+  // plate, in a free spot. show: the project's plate number to show after; addPlate: end on a new empty plate.
+  ui.openProjectInPrepare = async (projectPath, { show = null, addPlate = false, name = '' } = {}) => {
+    setBusy(true, 'Reading the project');
+    let r;
+    try { r = await api.project.toPrepare(projectPath); } finally { setBusy(false); }
+    if (!r || !r.ok) { toast((r && r.error) || 'The project could not be opened in Prepare.', { error: true }); return false; }
+    const plates = r.plates.filter((pl) => pl.objects.some((o) => o.path));
+    if (!plates.length) { toast('This project has no shapes that Prepare can open.', { error: true }); return false; }
+    ui.showWorkspace('prepare');
+    let first = true, objects = 0, skipped = 0, showId = null;
+    for (const pl of plates) {
+      const id = first ? 1 : ui.plate.addPlate();
+      if (!id) { skipped += pl.objects.length; continue; }
+      for (const o of pl.objects) {
+        if (!o.path) { skipped++; continue; }
+        if (await loadModel(o.path, { add: !first })) { objects++; first = false; } else skipped++;
+      }
+      if (pl.index === show) showId = id;
+    }
+    if (first) return false;
+    if (showId) ui.plate.showPlate(showId);
+    if (addPlate) ui.plate.addPlate();
+    $('project-name').textContent = name || ui.plate.title();
+    const plateWord = plates.length === 1 ? '1 plate' : `${plates.length} plates`;
+    toast(`Opened ${plateWord} of ${name || 'the project'} in Prepare, ${objects === 1 ? '1 object' : `${objects} objects`}, each in a free spot.${skipped ? ` ${skipped} could not be placed.` : ''}`, skipped ? { tone: 'warn' } : {});
+    return true;
+  };
+
   // ---------- Start ----------
   prepareWs.classList.add('is-empty');
   ui.ready.then((p) => {

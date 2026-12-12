@@ -110,14 +110,17 @@
           el('div', { class: 'g-plate-pic' }, p.thumb ? el('img', { src: p.thumb, alt: `Plate ${p.index} from above` }) : el('span', { class: 'g-plate-nopic' }, Kit.icon('cube', 30), el('small', { text: 'No picture saved for this plate' }))),
           el('div', { class: 'g-plate-facts' },
             p.inks.length ? p.inks.map((k) => el('span', { class: 'g-plate-ink' }, dot(k.colour), P.inkText(k))) : el('span', { class: 'g-plate-ink is-none', text: 'No Ink use saved' }),
-            p.supportUsed ? chip('Supports') : null));
+            p.supportUsed ? chip('Supports') : null,
+            el('span', { class: 'g-spacer' }),
+            el('button', { type: 'button', class: 'g-btn is-tonal is-small g-plate-open', 'aria-label': `Open plate ${p.index} in Prepare`, onclick: () => toPrepare({ show: p.index }) }, Kit.icon('arrow', 15), 'Open plate')));
         card.style.setProperty('--i', String(i));
         list.append(card);
       });
     }
     draw();
     const card = el('div', { class: 'g-card g-project-panel', id: 'card-project-plates', dataset: { g: 'card', lockable: 'Plates card' } },
-      el('div', { class: 'g-panel-head' }, el('h2', { text: 'Plates' }), el('span', { class: 'g-cap', text: P.totalsText(project, 1) }), el('span', { class: 'g-spacer' }), count),
+      el('div', { class: 'g-panel-head' }, el('h2', { text: 'Plates' }), el('span', { class: 'g-cap', text: P.totalsText(project, 1) }), el('span', { class: 'g-spacer' }), count,
+        el('button', { type: 'button', class: 'g-btn is-tonal is-small', id: 'btn-project-addplate', title: 'Opens the project in Prepare with a new empty plate after its own', onclick: () => toPrepare({ addPlate: true }) }, Kit.icon('plus', 16), 'Add a plate')),
       list);
     return { card, search };
   }
@@ -199,6 +202,10 @@
     return { card, search };
   }
 
+  // ---------- Into Prepare ----------
+  // The plates come into Prepare as they are in the file; show picks the plate to look at after.
+  const toPrepare = (opts = {}) => ui.openProjectInPrepare(project.path, { name: project.title, ...opts });
+
   // ---------- Versions ----------
   // Copies kept in the app's own data folder each time the file is opened with new bytes.
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -271,7 +278,8 @@
       fact('Layer height', project.layerHeight ? `${project.layerHeight} mm` : 'Not saved in the project'),
       fact('Print time', t.known ? P.duration(t.seconds) : 'Not sliced'),
       fact('Ink used', t.known ? P.grams(t.grams) : 'Not sliced'),
-      el('button', { type: 'button', class: 'g-btn is-filled g-project-open', 'data-g': 'cta', onclick: pick }, Kit.icon('folder', 18), 'Open another project'));
+      el('button', { type: 'button', class: 'g-btn is-filled g-project-open', id: 'btn-project-prepare', 'data-g': 'cta', onclick: () => toPrepare() }, Kit.icon('arrow', 18), 'Open in Prepare'),
+      el('button', { type: 'button', class: 'g-btn is-tonal g-project-other', onclick: pick }, Kit.icon('folder', 18), 'Open another project'));
   }
 
   // ---------- Layout ----------
