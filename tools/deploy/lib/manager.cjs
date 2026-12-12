@@ -6,6 +6,7 @@ const {virtualMachine,bridges} = require('./virtual.cjs');
 const {compose} = require('./compose.cjs');
 const {provider,signIn} = require('./aws.cjs');
 const {addresses} = require('./runtime.cjs');
+const {generate} = require('./workflow.cjs');
 
 const operations = ['check','start','stop','restart','remove','update','logs','open','copy','pair','discardImport','verifyRetained','purgeRetained'];
 const sensitive = /(?:authorization|password|cookie|private.key|bearer|access.code|secret|token|credential|https?:\/\/|[a-z0-9_+=/-]{36})/i;
@@ -62,7 +63,7 @@ function manager(db) {
       db.save(p);
       return {url,id:p.id,pin:p.pin,needsPair:virtual(p.target) && !p.pin};
     }
-    check(operations.includes(action),'Unknown management action.');
+    check(operations.includes(action) || action === 'workflow','Unknown management action.');
     const p = db.list().find(item => item.id === raw.id);
     check(p,'Choose a managed instance.');
     if (p.retired || ['verifyRetained','purgeRetained'].includes(action)) {
@@ -72,6 +73,10 @@ function manager(db) {
     // Validate persisted input again before passing a host, URL or profile to a process.
     const [subnetA,subnetB,privateA,privateB] = p.subnets || [];
     plan({...p,subnetA,subnetB,privateA,privateB},p.commit);
+    if (action === 'workflow') {
+      const draft = generate(p,raw);
+      return {workflow:ctx.exportDraft(draft),environment:draft.environment};
+    }
     if (action === 'update') check(upgrade(p,ctx),'Select a newer deployment companion.');
     if (['remove','discardImport'].includes(action)) check(raw.confirm === p.id,'Confirm the exact resource.');
     if (cloud(p.target) && ['start','restart','update'].includes(action)) consent(p,raw);

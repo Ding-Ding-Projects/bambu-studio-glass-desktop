@@ -69,13 +69,13 @@ function stack(p, payload) {
     const vars = {BSG_INTERNAL_PROXY:'1',BSG_PUBLIC_ORIGIN:'https://' + p.domain,
       BSG_SECURE_COOKIE:'1',BSG_PORT:'8080',BSG_HOST:'0.0.0.0',BSG_DATA_DIR:'/data'};
     R.Task = resource('ECS::TaskDefinition',{
-      Cpu:'1024',Memory:'2048',NetworkMode:'awsvpc',RequiresCompatibilities:['FARGATE'],
+      Family:p.id,Cpu:'1024',Memory:'2048',NetworkMode:'awsvpc',RequiresCompatibilities:['FARGATE'],
       ExecutionRoleArn:attr('Execution','Arn'),Tags:tags,
       Volumes:[{Name:'data',EFSVolumeConfiguration:{
         FilesystemId:ref('Data'),TransitEncryption:'ENABLED',AuthorizationConfig:{AccessPointId:ref('Access')}
       }}],
       ContainerDefinitions:[{
-        Name:'glass',Image:payload,Essential:true,PortMappings:[{ContainerPort:8080}],
+        Name:'glass',Image:ref('GlassImage'),Essential:true,PortMappings:[{ContainerPort:8080}],
         Environment:Object.entries(vars).map(([Name,Value]) => ({Name,Value})),
         MountPoints:[{SourceVolume:'data',ContainerPath:'/data'}],
         LogConfiguration:{LogDriver:'awslogs',Options:{'awslogs-group':ref('Logs'),'awslogs-region':p.region,'awslogs-stream-prefix':'glass'}}
@@ -90,6 +90,10 @@ function stack(p, payload) {
     },{DependsOn:['Listener','MountA','MountB']});
     Outputs.Cluster = {Value:ref('Cluster')};
     Outputs.Service = {Value:attr('Service','Name')};
+    Outputs.Execution = {Value:attr('Execution','Arn')};
+    Outputs.Balancer = {Value:ref('Balancer')};
+    Outputs.Group = {Value:ref('Group')};
+    Outputs.Image = {Value:ref('GlassImage')};
     Outputs.Logs = {Value:ref('Logs')};
     Outputs.Data = {Value:ref('Data')};
   } else {
@@ -99,6 +103,7 @@ function stack(p, payload) {
     });
     Outputs.Machine = {Value:ref('Machine')};
   }
-  return {Resources:R,Outputs};
+  return {Resources:R,Outputs,...(ecs && {Parameters:{GlassImage:{Type:'String',Default:payload,
+    AllowedPattern:'[a-z0-9.-]+/[a-z0-9-]+@sha256:[0-9a-f]{64}'}}})};
 }
 module.exports = {stack};

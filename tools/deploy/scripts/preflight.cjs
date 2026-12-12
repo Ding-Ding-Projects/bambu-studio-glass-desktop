@@ -27,7 +27,8 @@ try {
   }
   if (packaged) {
     assert.equal(JSON.parse(packed('package.json')).version,process.argv[3]);
-    for (const name of ['main.cjs','preload.cjs','lib/manager.cjs','ui/index.html','ui/app.css','ui/app.js','ui/copy.js'])
+    const providers = fs.readdirSync(path.join(base,'lib')).filter(name => name.endsWith('.cjs')).map(name => 'lib/' + name);
+    for (const name of ['main.cjs','preload.cjs',...providers,'ui/index.html','ui/app.css','ui/app.js','ui/copy.js'])
       assert.equal(sha(packed(name)),sha(read(name)),name);
     for (const name of ['kit.css','kit.js','lib/match.js','brand/glass-256.png'])
       assert.equal(sha(fs.readFileSync(path.join(resources,'kit',name))),sha(read('../../app/ui/' + name)),name);

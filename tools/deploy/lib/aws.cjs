@@ -44,7 +44,9 @@ function provider(p,ctx) {
     const create = !p.stack;
     if (!create) await owned();
     const result = await cf(create ? 'create-stack' : 'update-stack',
-      ['--template-body','file://' + file,'--tags',tags,'--capabilities','CAPABILITY_IAM',...(create ? ['--on-failure','ROLLBACK'] : [])]);
+      ['--template-body','file://' + file,'--tags',tags,'--capabilities','CAPABILITY_IAM',
+        ...(ecs && payload ? ['--parameters','ParameterKey=GlassImage,ParameterValue=' + payload] : []),
+        ...(create ? ['--on-failure','ROLLBACK'] : [])]);
     if (create) { p.stack = result.StackId; ctx.save(p); }
     for (let i = 0; i < 180; i++) {
       await ctx.pause(10000);
@@ -120,13 +122,15 @@ function provider(p,ctx) {
   }
   async function deploy(update = false) {
     ctx.step('identity'); await identity();
-    const previous = p.payload;
+    let previous = p.payload;
     if (update) {
       check(ecs && p.commit !== ctx.commit,'Use a new companion revision for an ECS update. Duplicate an appliance for migration.');
       const current = await owned();
       check(previous && ['UPDATE_COMPLETE','UPDATE_ROLLBACK_COMPLETE'].includes(current.StackStatus),
         'The previous service must finish deploying before an update.');
       p.outputs = Object.fromEntries(current.Outputs.map(o => [o.OutputKey,o.OutputValue]));
+      previous = p.outputs.Image || previous;
+      check(previous.startsWith(p.outputs.Registry + '@sha256:'),'Previous service image does not match the managed repository.');
     } else {
       ctx.step('foundation'); await change();
     }

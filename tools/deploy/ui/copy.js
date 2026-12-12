@@ -1,6 +1,10 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  workflow:['Export workflow draft','匯出工作流程草稿'],
+  workflowHint:['Prepare a local draft to update this service on pushes to main. Review the role, target and billing before enabling it. No file is published.','準備本機草稿，日後推送到 main 時更新呢個服務。啟用前請核對角色、目標同費用。唔會發布檔案。'],
+  optIn:['Prepare automatic updates for this exact service and role.','確認為呢個服務同角色準備自動更新。'],
+  draftReady:['Draft only. Keep the configuration private. Protected environment and folder','只係草稿，設定檔請保密。受保護環境同資料夾'],
   retained:['Stack removed. Retained AMI and snapshot storage may still incur charges.','堆疊已移除。保留嘅 AMI 同快照儲存空間可能繼續收費。'],
   verifyRetained:['Check retained resources','核對保留資源'],
   purgeRetained:['Permanently deregister this AMI and delete its snapshot','永久取消登記呢個 AMI 並刪除快照'],

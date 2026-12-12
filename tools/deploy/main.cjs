@@ -50,6 +50,12 @@ async function operation(execute,db,action,raw) {
       run:(bin,args,opts) => run(bin,args,{...opts,signal}),
       atomic:run,save:p => db.save(p),
       pause:ms => pause(ms,undefined,{signal}),
+      exportDraft({text,config,environment}) {
+        const folder = fs.mkdtempSync(path.join(home,'review-' + environment + '-'));
+        fs.writeFileSync(path.join(folder,'update-glass.yml.txt'),text,{mode:0o600,flag:'wx'});
+        fs.writeFileSync(path.join(folder,'GLASS_UPDATE_CONFIG.json'),config,{mode:0o600,flag:'wx'});
+        return folder;
+      },
       source() {
         if (!fs.existsSync(source)) {
           progress('source');

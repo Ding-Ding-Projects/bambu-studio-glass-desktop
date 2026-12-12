@@ -225,6 +225,17 @@ function manage(p) {
     main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,Import:p.task,EFS:p.outputs?.Data,ECR:p.outputs?.Registry}));
     if (!p.retired) main.append(approvals(p,options));
   }
+  if (p.target === 'ecs' && p.outputs?.Service) {
+    const draft = {id:p.id,project:'Ding-Ding-Projects/bambu-studio-glass-desktop',role:'arn:aws:iam::' + p.account + ':role/' + p.id + '-update'};
+    main.append(card(note('workflowHint'),details({Project:draft.project,Role:draft.role,Cluster:p.outputs.Cluster,
+      Service:p.outputs.Service,Balancer:p.outputs.Balancer,Group:p.outputs.Group}),
+      toggle('optIn',draft),button('workflow','layers',async () => {
+        if (!draft.optIn) throw Error(text('optIn'));
+        if (!await confirmAction('workflow',[p.name,p.stack,p.outputs.Registry,p.outputs.Service,draft.role].join('\n'))) return;
+        const result = await request('workflow',{...draft,confirm:p.id});
+        status([text('draftReady'),result.environment,result.workflow].join('\n'),'ok');
+      })));
+  }
   if (vm(p)) main.append(card(note('pairHint'),fields(field('ip',null,options),field('pin',null,options))));
   const action = async key => {
     if (key === 'duplicate') return start(p);
