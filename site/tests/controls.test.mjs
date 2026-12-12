@@ -141,7 +141,7 @@ test('every key is listed once and is read the same way the menu shows it', asyn
 test('every page loads the controls, and Settings and Tools carry their parts with icons', async () => {
   const html = await page('index.html');
   const at = (f) => html.indexOf(`src="${f}?v=`);
-  assert.ok(at('prefs.js') > 0 && at('prefs.js') < at('controls-core.js') && at('controls-core.js') < at('controls.js'));
+  assert.ok(at('prefs.js') > 0 && at('prefs.js') < at('controls-core.js') && at('controls-core.js') < at('qr-core.js') && at('qr-core.js') < at('controls.js'));
   for (const f of ['features.html', 'tools.html', 'settings.html', 'changes.html']) assert.ok((await page(f)).includes('controls.js?v='), `${f} loads the controls`);
   const settings = await page('settings.html');
   for (const want of ['data-parts', 'data-logo', 'data-logo-file', 'data-own-accent', 'id="ownbox"']) assert.ok(settings.includes(want), `Settings has ${want}`);
@@ -164,6 +164,6 @@ test('locks never go into history or an export', async () => {
 
 test('the menu, the restyle panel and the unlock dialog carry what their boards show', async () => {
   const js = await src('controls.js');
-  for (const want of ['Filter this menu', 'Read this part aloud', 'Light theme', 'Copy style', 'Ten easy sums', 'Whack-a-mole', 'The clock', 'Open the help desk', 'Quick hues']) assert.ok(js.includes(want), `controls carry ${want}`);
+  for (const want of ['Filter this menu', 'Read this part aloud', 'Light theme', 'Copy style', 'Ten easy sums', 'Whack-a-mole', 'The clock', 'Open the help desk', 'Quick hues', 'Step 1 of 2', 'Step 2 of 2', 'Password, PIN and one-time code', 'What happened?', 'Get help', 'I forgot the PIN', 'BSG_QR']) assert.ok(js.includes(want), `controls carry ${want}`);
   assert.match(js, /never the lock/);
 });

@@ -77,14 +77,14 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (39 work there, 21 in part, 57 described only, 21 not built yet)
+  what the website does for it (42 work there, 21 in part, 57 described only, 18 not built yet)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
   website, in ROADMAP.md: the rest of the tools page (file converter, QR, colour values; Base64 and
   one-time codes are in site/src/tools.js and keep nothing in the browser), export and select many on the other lists and encrypted 7z (the Activity
   page in site/src/activity.js, record.js and exports-core.js has them for notices, history and settings;
-  tests in site/tests/activity.test.mjs), the lock wizard's dropdown and QR set-up and the help desk form
-  (menus, restyling, colours, folds, locks and the logo are in site/src/controls.js, tests in site/tests/controls.test.mjs),
+  tests in site/tests/activity.test.mjs) (menus, restyling, colours, folds, the two-step lock wizard with its QR code
+  and the help desk form are in site/src/controls.js and site/src/qr-core.js, tests in site/tests/controls.test.mjs and qr.test.mjs),
   the accessibility tools menu and action sounds. Language, playful levels, the
   words file, School mode, focus modes, the narrator, schedules, the dim sum surprise and the
   clean-up reminder are in site/src/prefs.js (tests in site/tests/prefs.test.mjs); set a feature to "here" only after trying it

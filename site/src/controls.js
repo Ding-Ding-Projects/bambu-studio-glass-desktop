@@ -488,32 +488,79 @@
     return { d, close };
   };
   const field = (attr, label, type = 'password', mode = '') => `<label class="tf">${icon(type === 'password' ? 'key' : 'dialpad', 's')}<span class="vh">${esc(label)}</span><input type="${type}" ${attr} ${mode ? `inputmode="${mode}"` : ''} autocomplete="${type === 'password' ? 'new-password' : 'one-time-code'}" placeholder="${esc(label)}"></label>`;
+  // The ways a lock can open, as the six mixes in the lock wizard's dropdown.
+  const MIXES = [['pin', 'PIN', 'dialpad'], ['password', 'Password', 'password'], ['pin+password', 'PIN and password', 'lock'],
+    ['password+otp', 'Password and one-time code', 'key'], ['pin+otp', 'PIN and one-time code', 'timer'], ['password+pin+otp', 'Password, PIN and one-time code', 'shieldlock']];
+  const comboHtml = (label, options, at = 0) => `<div class="combo">
+    <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}">${icon(options[at][2], 's')}<span>${esc(options[at][1])}</span>${icon('chev')}</button>
+    <div class="pop" hidden><div class="search" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter ${esc(label.toLowerCase())} options</span><input type="search" placeholder="Filter options" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>
+      <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map(([v, l, ic], n) => `<button type="button" role="option" aria-selected="${n === at}" data-value="${esc(v)}" data-label="${esc(l)}" data-icon="${ic}">${icon(ic, 's')}<span>${esc(l)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+      <p class="empty" hidden>No option matches.</p></div></div>`;
+  /** The QR code of a one-time code setup address, drawn in this browser with no online service. */
+  const qrOf = (text, label) => { const Q = window.BSG_QR; if (!Q) return ''; try { return Q.svg(Q.make(text, { level: 'M' }), { label, border: 3 }); } catch { return ''; } };
   function newLock(el) {
     const key = keyOf(el);
     if (!key) { toast('This part cannot be locked: it has no fixed place on the page.', { kind: 'info' }); return; }
     if (el === document.querySelector('main') || el.contains(document.querySelector('.top'))) { toast('Lock a panel or a part of the page, not the whole page.', { kind: 'info' }); return; }
-    const name = nameOf(el);
+    const name = nameOf(el); const short = name.replace(/^[^:]+: /, '');
     const secret = C.base32(C.randomBytes(20));
-    const { d, close } = lockDialog(`Lock: ${name.replace(/^[^:]+: /, '')}`, `
-      <p class="cap">Choose one or more. To unlock, every one you choose is asked for.</p>
-      <div class="lk-ways">${Object.entries(C.KINDS).map(([k, l]) => `<div class="lk-way" data-way="${k}"><div class="lk-top">${icon(k === 'pin' ? 'dialpad' : k === 'password' ? 'password' : 'time', 's')}<strong>${l}</strong><span class="grow"></span><button type="button" class="switch" role="switch" aria-checked="${k === 'pin'}" aria-label="${l}" data-use="${k}"><span class="thumb">${icon('check', 's')}</span></button></div>
-        <div class="lk-fields" ${k === 'pin' ? '' : 'hidden'}>${k === 'pin' ? field('data-a="pin"', 'PIN, 4 to 8 digits', 'password', 'numeric') + field('data-a2="pin"', 'The PIN again', 'password', 'numeric')
-        : k === 'password' ? field('data-a="password"', 'Password, at least 6 characters') + field('data-a2="password"', 'The password again')
-        : `<p class="cap">Add this key to an authenticator app, then type the code it shows. The key stays in this browser so the code can be checked.</p><code class="lk-secret">${secret.replace(/(.{4})/g, '$1 ').trim()}</code><div class="row"><button type="button" class="btn tone" data-copy-secret>${icon('copy', 's')}<span>Copy the key</span></button><button type="button" class="btn text" data-copy-uri>${icon('link', 's')}<span>Copy the setup address</span></button></div>${field('data-a="otp"', 'The 6-digit code it shows now', 'text', 'numeric')}`}</div></div>`).join('')}</div>
+    const address = C.otpAddress(secret, short);
+    const { d, close } = lockDialog(`Lock: ${short}`, `
+      <div class="lk-step" data-step="1">
+        <div class="lk-stephead"><span class="lbl">Step 1 of 2</span><span class="lk-dots" aria-hidden="true"><i class="on"></i><i></i></span></div>
+        <h3 class="lk-title">Lock "${esc(short)}"</h3>
+        <p class="cap">Pick what opens the lock. Each lock has its own secrets; there is no master key.</p>
+        <div class="lk-mix">${comboHtml('What opens the lock', MIXES)}</div>
+        <div class="lk-fields" data-f="pin">${field('data-a="pin"', 'PIN, 4 to 8 digits', 'password', 'numeric')}</div>
+        <div class="lk-fields" data-f="password" hidden>${field('data-a="password"', 'Password, at least 6 characters')}</div>
+        <div class="lk-qrnote" data-f="otp" hidden>${icon('qr')}<span class="cap">A one-time code is set up in the next step with a QR code.</span></div>
+      </div>
+      <div class="lk-step" data-step="2" hidden>
+        <div class="lk-stephead"><span class="lbl">Step 2 of 2</span><span class="lk-dots" aria-hidden="true"><i class="on"></i><i class="on"></i></span></div>
+        <h3 class="lk-title">Check and lock</h3>
+        <div class="lk-fields" data-f2="pin">${field('data-a2="pin"', 'The PIN again', 'password', 'numeric')}</div>
+        <div class="lk-fields" data-f2="password" hidden>${field('data-a2="password"', 'The password again')}</div>
+        <div class="lk-otp" data-f2="otp" hidden>
+          <div class="lk-qr">${qrOf(address, `QR code to add "${short}" to an authenticator app`)}</div>
+          <div class="lk-otpside"><p class="cap">Scan the QR code with an authenticator app, or type the key into it. Both were made in this browser and are not sent anywhere.</p>
+            <code class="lk-secret">${secret.replace(/(.{4})/g, '$1 ').trim()}</code>
+            <div class="row"><button type="button" class="btn tone" data-copy-secret>${icon('copy', 's')}<span>Copy the key</span></button><button type="button" class="btn text" data-copy-uri>${icon('link', 's')}<span>Copy the setup address</span></button></div>
+            ${field('data-a="otp"', 'The 6-digit code it shows now', 'text', 'numeric')}</div></div>
+      </div>
       <p class="cap bad" role="alert" data-msg></p>
-      <p class="cap">Locks are kept in this browser and are never put in history or an export. They are not security: clearing this browser's site data removes them.</p>
-      <div class="row"><button type="button" class="btn text" data-x2>${icon('x', 's')}<span>Cancel</span></button><span class="grow"></span><button type="button" class="btn fill" data-go>${icon('lock', 's')}<span>Lock it</span></button></div>`);
+      <p class="cap">Forgot it? Clearing this website's data in your browser removes every lock. Locks are kept in this browser and are never put in history or an export; they are not security.</p>
+      <div class="row"><button type="button" class="btn text" data-x2>${icon('x', 's')}<span>Cancel</span></button><button type="button" class="btn text" data-back hidden>${icon('back', 's')}<span>Back</span></button><span class="grow"></span><button type="button" class="btn fill shine" data-next>${icon('arrow', 's')}<span>Next</span></button><button type="button" class="btn fill shine" data-go hidden>${icon('lock', 's')}<span>Lock it</span></button></div>`);
+    let used = ['pin'];
+    const msg = $('[data-msg]', d);
+    const showMix = () => {
+      for (const f of $$('[data-f]', d)) f.hidden = !used.includes(f.dataset.f);
+      for (const f of $$('[data-f2]', d)) f.hidden = !used.includes(f.dataset.f2);
+    };
+    B.wireCombo($('.lk-mix .combo', d), (v) => { used = v.split('+'); msg.textContent = ''; showMix(); });
+    const go = (step) => {
+      for (const s of $$('.lk-step', d)) s.hidden = s.dataset.step !== String(step);
+      $('[data-next]', d).hidden = step !== 1; $('[data-go]', d).hidden = step !== 2; $('[data-back]', d).hidden = step !== 2; $('[data-x2]', d).hidden = step !== 1;
+      const s = $(`.lk-step[data-step="${step}"]`, d);
+      if (moving()) { s.classList.remove('lk-in'); void s.offsetWidth; s.classList.add('lk-in'); }
+      const first = $$('.lk-fields:not([hidden]) input, .lk-otp:not([hidden]) input', s)[0];
+      first?.focus();
+    };
+    const nope = (e) => { msg.textContent = e.message; if (moving()) { d.classList.remove('nope'); void d.offsetWidth; d.classList.add('nope'); } };
     $('[data-x2]', d).addEventListener('click', close);
-    $('[data-copy-secret]', d)?.addEventListener('click', () => copyText(secret));
-    $('[data-copy-uri]', d)?.addEventListener('click', () => copyText(C.otpAddress(secret, name.replace(/^[^:]+: /, ''))));
-    for (const s of $$('[data-use]', d)) s.addEventListener('click', () => { const on = s.getAttribute('aria-checked') !== 'true'; s.setAttribute('aria-checked', String(on)); const f = $('.lk-fields', s.closest('.lk-way')); f.hidden = !on; if (on) $('input', f)?.focus(); });
-    $('[data-a]', d)?.focus();
+    $('[data-back]', d).addEventListener('click', () => { msg.textContent = ''; go(1); });
+    $('[data-copy-secret]', d).addEventListener('click', () => copyText(secret));
+    $('[data-copy-uri]', d).addEventListener('click', () => copyText(address));
+    $('[data-next]', d).addEventListener('click', () => {
+      msg.textContent = '';
+      for (const k of used.filter((u) => u !== 'otp')) { const v = $(`[data-a="${k}"]`, d).value; const err = C.checkNew(k, v, v); if (err) { nope(new Error(err)); return; } }
+      go(2);
+    });
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.lk-fields input, .lk-otp input')) { e.preventDefault(); ($('[data-next]:not([hidden])', d) || $('[data-go]', d)).click(); } });
+    $('[data-a="pin"]', d)?.focus();
     $('[data-go]', d).addEventListener('click', async () => {
-      const msg = $('[data-msg]', d); msg.textContent = '';
+      msg.textContent = '';
       const ans = {};
       try {
-        const used = $$('[data-use]', d).filter((s) => s.getAttribute('aria-checked') === 'true').map((s) => s.dataset.use);
-        if (!used.length) throw new Error('Choose at least one way to unlock.');
         for (const k of used) {
           if (k === 'otp') { const code = $('[data-a="otp"]', d).value.replace(/\s/g, ''); const ok = /^\d{6}$/.test(code) && (await C.openLock({ methods: [{ kind: 'otp', secret, digits: 6, period: 30 }] }, { otp: code })).ok; if (!ok) throw new Error('That code does not match the key. Check the app shows this website\'s entry, and type the newest code.'); ans.otp = secret; continue; }
           const v = $(`[data-a="${k}"]`, d).value; const err = C.checkNew(k, v, $(`[data-a2="${k}"]`, d).value);
@@ -522,12 +569,12 @@
         }
         $('[data-go]', d).disabled = true;
         locks.parts[key] = await C.makeLock(name, ans);
-        if (!saveLocks()) { delete locks.parts[key]; return; }
+        if (!saveLocks()) { delete locks.parts[key]; $('[data-go]', d).disabled = false; return; }
         close();
         paintLocks();
         const cv = covers.get(key); if (cv && moving()) cv.classList.add('slam');
-        toast(`Locked: ${name.replace(/^[^:]+: /, '')}`);
-      } catch (e) { msg.textContent = e.message; $('[data-go]', d).disabled = false; if (moving()) { d.classList.remove('nope'); void d.offsetWidth; d.classList.add('nope'); } }
+        toast(`Locked: ${short}`);
+      } catch (e) { $('[data-go]', d).disabled = false; nope(e); }
     });
   }
   function ask(key, title, goLabel, after) {
@@ -540,11 +587,12 @@
       <div class="lk-wait" data-wait hidden><p class="cap">The wait clears by itself, or clear it now with a small game. A game clears the wait only, never the lock.</p>
         <div class="lk-games">${GAMES.map(([g, l, ic]) => `<button type="button" class="chip" data-game="${g}">${icon(ic, 's')}<span>${l}</span></button>`).join('')}</div>
         <div class="lk-game" data-gamebox hidden></div></div>
-      <div class="lk-help" data-helpbox hidden><strong>${icon('support', 's')}<span>Help desk</span></strong>
+      <form class="lk-help" data-helpbox hidden novalidate><strong>${icon('support', 's')}<span>Help desk</span></strong>
         <p class="cap">This help desk is part of this page. Nothing is sent anywhere and nobody is reading.</p>
-        <ol class="lk-steps"><li>Try each way once more, slowly. A PIN is digits only, and a one-time code changes every 30 seconds, so type the newest one.</li>
-        <li>After five wrong tries there is a 30-second wait. Wait it out, or clear it with one of the small games.</li>
-        <li>Still locked out? Clear this website's data in your browser's site settings. That removes every lock, and every setting, restyled part and history entry with them.</li></ol></div>
+        <div class="lk-hrow"><span class="lbl">What happened?</span>${comboHtml('What happened', HELP.map(([v, l, ic]) => [v, l, ic]))}</div>
+        <label class="tf lk-note">${icon('edit', 's')}<span class="vh">Anything else (stays on this page)</span><textarea rows="2" data-helpnote placeholder="Anything else (stays on this page)" maxlength="500"></textarea></label>
+        <div class="row"><span class="grow"></span><button type="submit" class="btn tone" data-helpgo>${icon('send', 's')}<span>Get help</span></button></div>
+        <div class="lk-answer" data-answer hidden aria-live="polite"></div></form>
       <div class="row"><button type="button" class="btn text" data-help aria-expanded="false">${icon('support', 's')}<span>Locked out? Open the help desk</span></button><span class="grow"></span><button type="button" class="btn fill" data-go>${icon('unlock', 's')}<span>${esc(goLabel)}</span></button></div>`);
     $('input', d)?.focus();
     const msg = $('[data-msg]', d);
@@ -588,7 +636,40 @@
       after();
     };
     $('[data-go]', d).addEventListener('click', go);
-    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); go(); } });
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-a]')) { e.preventDefault(); go(); } });
+    let why = HELP[0][0];
+    B.wireCombo($('.lk-help .combo', d), (v) => { why = v; });
+    $('[data-helpbox]', d).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const box = $('[data-answer]', d);
+      const steps = helpSteps(why, l);
+      const note = $('[data-helpnote]', d).value.trim();
+      box.innerHTML = `<p class="lbl">${icon('okcircle', 's')}<span>What to do</span></p><ol class="lk-steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        <dl class="lk-where"><dt>This lock</dt><dd>${esc(l.name)}</dd><dt>Opens with</dt><dd>${esc(l.methods.map((m) => C.KINDS[m.kind]).join(' + '))}</dd><dt>Made</dt><dd>${esc(l.at ? new Date(l.at).toLocaleString() : 'Not known')}</dd><dt>Kept in</dt><dd>This browser's storage for this website, under the name <code>${esc(KEY.locks)}</code>. Never in history or an export.</dd></dl>
+        ${note ? `<p class="cap">Your note stays on this page only: ${esc(note)}</p>` : ''}
+        <div class="row"><span class="grow"></span><button type="button" class="btn text" data-copysteps>${icon('copy', 's')}<span>Copy these steps</span></button></div>`;
+      box.hidden = false;
+      if (moving()) { box.classList.remove('lk-in'); void box.offsetWidth; box.classList.add('lk-in'); }
+      $('[data-copysteps]', box).addEventListener('click', () => copyText(steps.map((x, n) => `${n + 1}. ${x}`).join('\n')));
+    });
+  }
+  // The help desk's questions and the steps each one gets. Nothing here can open a lock.
+  const HELP = [['forgot-pin', 'I forgot the PIN', 'dialpad'], ['forgot-password', 'I forgot the password', 'password'], ['lost-code', 'The app with my one-time codes is gone', 'timer'],
+    ['wait', 'The wait is too long', 'hourglass'], ['other', 'Something else', 'help']];
+  const CLEAR = 'To start again, clear this website\'s data in your browser: in Chrome or Edge, press the icon left of the address, then Site settings, then Delete data; in Firefox, the padlock, then Clear cookies and site data; in Safari, Settings, Privacy, Manage Website Data. That removes every lock, and every setting, restyled part and history entry with them.';
+  function helpSteps(why, l) {
+    const has = (k) => l.methods.some((m) => m.kind === k);
+    const S = {
+      'forgot-pin': [has('pin') ? 'Type the PIN once more, slowly. A PIN is 4 to 8 digits, with no spaces.' : 'This lock has no PIN. It opens with ' + l.methods.map((m) => C.KINDS[m.kind]).join(' and ') + '.',
+        'Nobody can read the PIN back, this website included: only a salted, stretched check of it is kept.'],
+      'forgot-password': [has('password') ? 'Type the password once more, slowly. Check Caps Lock and the keyboard language.' : 'This lock has no password. It opens with ' + l.methods.map((m) => C.KINDS[m.kind]).join(' and ') + '.',
+        'Nobody can read the password back, this website included: only a salted, stretched check of it is kept.'],
+      'lost-code': [has('otp') ? 'A one-time code needs the app where the key was added. If you copied the key or the setup address, add it to another authenticator app and type its newest code.' : 'This lock has no one-time code.',
+        'The code changes every 30 seconds. Type the newest one, and check this device\'s clock is right.'],
+      wait: ['After five wrong tries there is a 30-second wait. It clears by itself.', 'Or clear it now with a small game: Ten easy sums, Whack-a-mole or The clock. A game clears the wait only, never the lock.'],
+      other: ['Try each way once more, slowly. A PIN is digits only, and a one-time code changes every 30 seconds.', 'After five wrong tries there is a 30-second wait; a small game clears it.'],
+    };
+    return [...(S[why] || S.other), CLEAR];
   }
   // Small games that clear the wait after wrong tries. They never open the lock.
   const GAMES = [['sums', 'Ten easy sums', 'calc'], ['mole', 'Whack-a-mole', 'target'], ['clock', 'The clock', 'clock']];

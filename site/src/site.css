@@ -1078,3 +1078,43 @@ html[data-motion=full] .lk-wait:not([hidden]){animation:wait-in .45s var(--sprin
 .lk-help{display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:1rem;background:var(--sel)}
 .lk-help strong{display:flex;align-items:center;gap:.5rem;color:var(--acc)}
 .lk-steps{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;font-size:.8125rem;line-height:1.45}
+
+/* lock wizard: two steps, the house dropdown of six mixes, and the QR code for a one-time code */
+.lk-step{display:flex;flex-direction:column;gap:.625rem}
+.lk-step[hidden]{display:none}
+.lk-stephead{display:flex;align-items:center;gap:.5rem}
+.lk-dots{display:inline-flex;gap:.25rem;margin-left:auto}
+.lk-dots i{width:1.5rem;height:.3125rem;border-radius:.25rem;background:var(--edge);transition:background .4s var(--ease),width .4s var(--spring)}
+.lk-dots i.on{background:linear-gradient(90deg,var(--acc),var(--acc2));width:2.25rem}
+.lk-title{margin:0;font-size:1.25rem;font-weight:800}
+.lk-mix .combo{width:100%}
+.lk-step .tf,.lk-otp .tf{width:100%}
+.lk-step .tf input,.lk-otp .tf input{flex:1}
+.lk-qrnote{display:flex;align-items:center;gap:.625rem;padding:.625rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge)}
+.lk-qrnote[hidden]{display:none}
+.lk-qrnote>svg{width:1.75rem;height:1.75rem;color:var(--acc);flex:none}
+.lk-otp{display:flex;gap:.75rem;align-items:flex-start;flex-wrap:wrap}
+.lk-otp[hidden]{display:none}
+.lk-qr{width:10.5rem;flex:none;padding:.375rem;border-radius:1rem;background:#fff;box-shadow:0 14px 30px -14px rgba(0,0,0,.55)}
+.lk-qr svg{display:block;width:100%;height:auto;border-radius:.625rem}
+.lk-otpside{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+html[data-motion=full] .lk-in{animation:lk-step .55s var(--spring) both}
+html[data-motion=full] .lk-in .lk-qr{animation:lk-qr .9s var(--spring) .1s both}
+@keyframes lk-step{0%{opacity:0;transform:translateX(28px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes lk-qr{0%{opacity:0;transform:scale(.6) rotate(-8deg);filter:blur(6px)}60%{opacity:1;transform:scale(1.04) rotate(1deg);filter:none}100%{transform:none}}
+html[data-motion=reduced] .lk-in{animation:fade .2s ease both}
+
+/* help desk form */
+.lk-help[hidden]{display:none}
+.lk-hrow{display:flex;flex-direction:column;gap:.375rem}
+.lk-hrow .combo{width:100%}
+.lk-note{width:100%;align-items:flex-start;padding:.5rem .75rem}
+.lk-note>svg{margin-top:.125rem}
+.lk-note textarea{flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-weight:500;resize:vertical;min-height:2.75rem}
+.lk-answer{display:flex;flex-direction:column;gap:.5rem;padding:.625rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge)}
+.lk-answer[hidden]{display:none}
+.lk-answer .lbl{margin:0;display:flex;align-items:center;gap:.375rem;color:var(--acc)}
+.lk-where{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.25rem .75rem;font-size:.8125rem}
+.lk-where dt{color:var(--muted);font-weight:700}
+.lk-where dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.lkdialog .combo .pop{position:static;margin-top:.375rem;width:100%;box-shadow:none}
