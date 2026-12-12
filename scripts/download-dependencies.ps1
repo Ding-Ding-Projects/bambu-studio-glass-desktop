@@ -127,6 +127,10 @@ try {
     if ($t.PSObject.Properties['installerOnly'] -and $t.installerOnly -and -not $wantInstallerTools) { continue }
     Install-Tool $prop.Name $t
   }
+  if (Test-SlicerPinned $m) {
+    Write-Phase 'Fetching the full slicing engine'
+    Install-Tool 'slicer' $m.slicer
+  }
   Write-Phase 'Checking the C++ compiler'
   Install-Msvc
   Update-ProcessPath $m

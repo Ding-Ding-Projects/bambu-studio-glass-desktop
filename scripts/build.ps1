@@ -36,6 +36,7 @@ foreach ($o in $m.engine.outputs) {
   Copy-Item -Force $p $stage
 }
 Write-Note "Engine copied to $stage"
+Copy-Slicer $m | Out-Null
 
 Write-Phase 'Installing app dependencies'
 $appDir = Join-Path $script:RepoRoot $m.app.dir
@@ -57,6 +58,25 @@ $engineInApp = Join-Path (Split-Path $asar) 'engine\bsg-engine.exe'
 if (-not (Test-Path $engineInApp)) { Stop-Build 'The engine is missing from the packaged app' $engineInApp }
 & $engineInApp version | Out-Host
 if ($LASTEXITCODE -ne 0) { Stop-Build 'The packaged engine does not start' "$engineInApp exited with $LASTEXITCODE" }
+if (Test-SlicerPinned $m) {
+  # The full engine must start from inside the packaged app and slice one small cube there.
+  $slicerDir = Join-Path (Split-Path $asar) 'engine\slicer'
+  $slicerInApp = Join-Path $slicerDir 'bsg-slicer.exe'
+  if (-not (Test-Path $slicerInApp)) { Stop-Build 'The full slicing engine is missing from the packaged app' $slicerInApp }
+  & $slicerInApp version | Out-Host
+  if ($LASTEXITCODE -ne 0) { Stop-Build 'The packaged full slicing engine does not start' "$slicerInApp exited with $LASTEXITCODE" }
+  $cube = Join-Path $script:RepoRoot 'engine\slicer\fixtures\cube-20mm.stl'
+  $checkOut = Join-Path $dist 'slicer-check.gcode'
+  # Progress goes to the error stream. It is dropped here, with errors not fatal for this
+  # one call, because Windows PowerShell would otherwise stop on the first progress line.
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { & $slicerInApp slice $cube --out $checkOut --resources (Join-Path $slicerDir 'resources') --data-dir (Join-Path $dist 'slicer-check-data') --printer 'Bambu Lab A1 0.4 nozzle' 2>$null | Out-Host }
+  finally { $ErrorActionPreference = $eap }
+  if ($LASTEXITCODE -ne 0) { Stop-Build 'The packaged full slicing engine could not slice the test cube' "$slicerInApp exited with $LASTEXITCODE" }
+  if (-not (Test-Path $checkOut) -or (Get-Item $checkOut).Length -lt 10000) { Stop-Build 'The packaged full slicing engine wrote no real G-code' $checkOut }
+  Remove-Item -Force $checkOut
+  Remove-Item -Recurse -Force (Join-Path $dist 'slicer-check-data') -ErrorAction SilentlyContinue
+}
 $after = Get-SourceState
 if ($after.Commit -ne $src.Commit -or ($after.Dirty.Count -ne $src.Dirty.Count)) { Stop-Build 'The source changed during the build' 'Run build.bat again.' }
 $receipt = [ordered]@{

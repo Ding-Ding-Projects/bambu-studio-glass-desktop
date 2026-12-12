@@ -3,7 +3,7 @@
 | Category | Covers |
 | --- | --- |
 | [Building](building/README.md) | `build.bat`, `build-installer.bat`, the build assistant, releases |
-| [Slicing](slicing/README.md) | The C++ engine and its commands |
+| [Slicing](slicing/README.md) | The full slicing engine from the source fork, the small built-in engine, and how the app picks one |
 | [Interface](interface/README.md) | Prepare, Preview, Device and Settings, the design boards |
 | [Printers on your network](printers/README.md) | LAN mode: status, controls, sending a print |
 | [Bambu account](bambu-account/README.md) | First-start terms, the network plugin, sign-in, tracking |

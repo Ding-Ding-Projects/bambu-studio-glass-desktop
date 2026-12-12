@@ -86,6 +86,41 @@ function Update-ProcessPath($Manifest) {
   $env:Path = ($parts -join ';')
 }
 
+# The full slicing engine (bsg-slicer with its libraries and profiles) is a pinned,
+# SHA-256 verified package named in build.manifest.json under "slicer". Without that
+# entry nothing is fetched and the app slices with the small engine alone.
+function Test-SlicerPinned($Manifest) {
+  $p = $Manifest.PSObject.Properties['slicer']
+  if (-not $p -or -not $p.Value) { return $false }
+  foreach ($k in @('version', 'url', 'sha256', 'check', 'stageTo')) {
+    $f = $p.Value.PSObject.Properties[$k]
+    if (-not $f -or -not $f.Value) { return $false }
+  }
+  return $true
+}
+
+# Copies the fetched package to where the app packaging picks it up. Returns the folder,
+# or $null when no package is pinned.
+function Copy-Slicer($Manifest) {
+  if (-not (Test-SlicerPinned $Manifest)) {
+    Write-Note 'No full slicing engine is pinned in build.manifest.json, so this build slices with the small engine.'
+    return $null
+  }
+  $s = $Manifest.slicer
+  $from = Join-Path (Resolve-ToolchainRoot $Manifest) "slicer-$($s.version)"
+  $rootProp = $s.PSObject.Properties['root']
+  if ($rootProp -and $rootProp.Value) { $from = Join-Path $from $rootProp.Value }
+  if (-not (Test-Path (Join-Path $from $s.check))) { Stop-Build 'The full slicing engine was not fetched' $from }
+  $to = Join-Path $script:RepoRoot $s.stageTo
+  if (Test-Path $to) { Remove-Item -Recurse -Force $to }
+  New-Item -ItemType Directory -Force -Path $to | Out-Null
+  Copy-Item -Recurse -Force (Join-Path $from '*') $to
+  $receipt = Join-Path $to '.receipt.json'
+  if (Test-Path $receipt) { Remove-Item -Force $receipt }
+  Write-Note "Full slicing engine $($s.version) copied to $to"
+  return $to
+}
+
 function Get-FileSha256([string]$Path) {
   return (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant()
 }

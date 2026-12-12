@@ -10,6 +10,8 @@
 
 `build.bat` works on a fresh Windows machine. It downloads Node.js, CMake and the GitHub CLI at the versions pinned in `build.manifest.json`, checks each against its SHA-256 and installs them under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. When the C++ compiler is missing it installs Visual Studio Build Tools through winget (Chocolatey as fallback); Windows asks for permission for that one step. Every tool is fetched on every run, so nothing is left for a later step. After `npm ci` the build checks with `scripts/ensure-deps.cjs` that every package in the lock file is installed and that the desktop runtime binary is downloaded, and stops if anything is missing. Then it builds the engine, packages the app into `app\dist\win-unpacked`, checks the result and writes `app\dist\build-receipt.json`.
 
+The full slicing engine is not compiled by `build.bat`: it is the source fork's library, and its build takes far longer than the rest. `.github/workflows/slicer.yml` builds it and publishes it as one zip. When `build.manifest.json` pins such a zip under `slicer`, the scripts fetch it, verify its SHA-256, put it into the app, and `build.bat` slices a test cube with it from inside the packaged app. With no `slicer` entry the app is built with the small engine only. See [Slicing](../slicing/README.md).
+
 | Flag | Effect |
 | --- | --- |
 | `/s`, `--silent`, `SILENT=1` | No prompts |

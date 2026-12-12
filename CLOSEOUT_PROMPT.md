@@ -42,11 +42,22 @@ Done in this round:
   (https://ding-ding-projects.github.io/bambu-studio-glass-desktop/). Not checked: the other
   pages at that address, Firefox and Safari, the boards in the Claude Design viewer.
 
+- Full slicing engine: engine/slicer/ holds bsg-slicer, a driver over the source fork's
+  slicing library (pinned in engine/slicer/fork.json), built inside the fork's own build.
+  It lists the fork's printer, process and Ink presets and slices with infill, top and
+  bottom, and the printer's own start and end G-code. app/slicer.cjs uses it when present
+  and falls back to the small engine; the window calls it through window.bsg.slicer.
+  Checked on Linux only. .github/workflows/slicer.yml builds and packages it on Windows and
+  publishes the zip as a prerelease bsg-slicer-<fork commit>-r<run>; the build scripts fetch
+  such a zip once build.manifest.json pins one under "slicer" (none pinned yet).
+  Not built: preset pickers in the window; Prepare, Home and Device still say walls only.
+
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer.
 
 Next: check the first release run and download it; run build.bat --run on fresh Windows;
-try a real printer and a real Bambu Lab account; then continue ROADMAP.md.
+try a real printer and a real Bambu Lab account; get slicer.yml green and pin its zip in
+build.manifest.json (see HANDOFF.md, Next 5); then continue ROADMAP.md.
 Local checks: ctest in build/, npm test in app/ and tools/build-assistant/,
 node --test site/tests/*.test.mjs.
 ```

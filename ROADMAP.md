@@ -14,6 +14,24 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [ ] Print melodies in the G-code (`M1006` lines for each print stage), with Express print mode and Lubricate mode from the source fork (see `docs/move-map.md`)
 - [ ] Multi-plate and `.3mf` project files
 
+## Full slicing engine (the source fork's own, `engine/slicer/`)
+
+The items above are for the small built-in engine. The full engine is the source fork's slicing library behind a small driver, `bsg-slicer`. The app slices with it when it is present and falls back to the small engine when it is not.
+
+- [x] Driver `bsg-slicer` over the fork's slicing library at a pinned commit, built inside the fork's own build with no fork file changed (built and run on Linux)
+- [x] The fork's profiles: 64 Bambu Lab printers listed, with the process and Ink presets that fit each one and its defaults (checked on Linux)
+- [x] Infill, top and bottom surfaces, bridges, and the printer's own start and end G-code (a 20 mm cube sliced on Linux for 11 printer presets, among them A1, A1 mini, P1S, X1 Carbon, X1E, P2S, H2S, H2D and H2C)
+- [x] Named process and Ink presets, one to three Inks, and single settings changed on top (`--set`), with a clear error for a wrong name or value (checked on Linux)
+- [x] The app slices with the full engine when it is present, reports its progress, remembers the chosen presets, and Preview reads its G-code (`app/slicer.cjs`, `app/tests/slicer.test.cjs`, and one run of the real window on Linux, see `docs/slicing/README.md`)
+- [ ] Windows build in GitHub Actions (`slicer.yml`): written, first run not finished at the time of writing
+- [ ] Shipped inside the Windows releases: the build scripts fetch a pinned package once `build.manifest.json` names one (written, not run on Windows; no package is pinned yet)
+- [ ] Printer, process and Ink pickers in the window (the calls exist as `window.bsg.slicer`; the screen is not built)
+- [ ] Supports switched on from the window (the engine slices with `enable_support=1`; no control in the window yet)
+- [ ] Other vendors' profiles (only Bambu Lab's were tried)
+- [ ] `.gcode.3mf` output with thumbnails, and multi-plate projects
+- [ ] Print melodies, Express print mode and Lubricate mode from the source fork
+- [ ] A print on a real printer from G-code made by the full engine
+
 ## Interface
 
 - [x] Prepare workspace with the 3D plate view

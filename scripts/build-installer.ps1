@@ -50,6 +50,7 @@ Invoke-Checked 'Engine build failed' 'cmake' @($m.engine.build)
 $stage = Join-Path $script:RepoRoot $m.engine.stageTo
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 foreach ($o in $m.engine.outputs) { Copy-Item -Force (Join-Path $script:RepoRoot $o) $stage }
+Copy-Slicer $m | Out-Null
 
 Write-Phase 'Building the installer'
 Invoke-Checked 'npm ci failed' 'npm.cmd' @($m.app.install) $appDir
