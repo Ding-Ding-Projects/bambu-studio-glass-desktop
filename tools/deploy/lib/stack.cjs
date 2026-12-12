@@ -57,6 +57,10 @@ function stack(p, payload) {
       ManagedPolicyArns:['arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy'],Tags:tags
     });
     R.Data = resource('EFS::FileSystem',{Encrypted:true,FileSystemTags:tags},retain);
+    R.Access = resource('EFS::AccessPoint',{
+      FileSystemId:ref('Data'),AccessPointTags:tags,PosixUser:{Uid:'10001',Gid:'10001'},
+      RootDirectory:{Path:'/glass',CreationInfo:{OwnerUid:'10001',OwnerGid:'10001',Permissions:'750'}}
+    });
     R.Storage = group('Glass data only from the service',rule(2049,{SourceSecurityGroupId:ref('Workload')}));
     for (const [i,name] of ['MountA','MountB'].entries()) R[name] = resource('EFS::MountTarget',{
       FileSystemId:ref('Data'),SecurityGroups:[ref('Storage')],SubnetId:p.subnets[2+i]
@@ -66,7 +70,9 @@ function stack(p, payload) {
     R.Task = resource('ECS::TaskDefinition',{
       Cpu:'1024',Memory:'2048',NetworkMode:'awsvpc',RequiresCompatibilities:['FARGATE'],
       ExecutionRoleArn:attr('Execution','Arn'),Tags:tags,
-      Volumes:[{Name:'data',EFSVolumeConfiguration:{FilesystemId:ref('Data'),TransitEncryption:'ENABLED'}}],
+      Volumes:[{Name:'data',EFSVolumeConfiguration:{
+        FilesystemId:ref('Data'),TransitEncryption:'ENABLED',AuthorizationConfig:{AccessPointId:ref('Access')}
+      }}],
       ContainerDefinitions:[{
         Name:'glass',Image:payload,Essential:true,PortMappings:[{ContainerPort:8080}],
         Environment:Object.entries(vars).map(([Name,Value]) => ({Name,Value})),

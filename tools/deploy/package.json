@@ -26,10 +26,10 @@
     "extraResources": [
       { "from": "bundle/source.gz", "to": "source.gz" },
       { "from": "scripts/media.ps1", "to": "media.ps1" },
-      { "from": "../../app/ui", "to": "kit", "filter": ["kit.css", "kit.js", "lib/match.js", "fonts/**"] }
+      { "from": "../../app/ui", "to": "kit", "filter": ["kit.css", "kit.js", "lib/match.js", "fonts/**", "brand/glass-256.png"] }
     ],
     "directories": { "output": "dist" },
-    "win": { "target": "portable" },
+    "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico" },
     "portable": { "artifactName": "BambuStudio-Glass-Deploy-${version}.${ext}" }
   }
 }

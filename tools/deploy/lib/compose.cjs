@@ -14,7 +14,7 @@ async function image(p, docker, source) {
   const ref = p.build ? p.id + ':' + p.commit : imageRef(p);
   if (p.build) {
     await docker(['build','-f','hosted/Dockerfile','--label','org.opencontainers.image.revision=' + p.commit,
-      '--build-arg','SOURCE_COMMIT=' + p.commit,'-t',ref,'.'],{cwd:source,timeout:1800000});
+      '--build-arg','VCS_REF=' + p.commit,'-t',ref,'.'],{cwd:source,timeout:1800000});
   } else await docker(['pull',ref], {timeout:1200000});
   const info = JSON.parse(await docker(['image','inspect',ref]))[0];
   check(info.Config.Labels?.['org.opencontainers.image.revision'] === p.commit,

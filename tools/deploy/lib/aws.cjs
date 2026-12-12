@@ -67,7 +67,7 @@ function provider(p,ctx) {
     const cfg = path.join(ctx.temp,'docker');
     fs.mkdirSync(cfg,{mode:0o700});
     const password = await cli('ecr','get-login-password',[],'text');
-    const authDocker = (args,opts) => ctx.run('docker',['--config',cfg,'--host','npipe:////./pipe/docker_engine',...args],opts);
+    const authDocker = (args,opts) => ctx.run('docker',['--config',cfg,'--context','default',...args],opts);
     await authDocker(['login','-u','AWS','--password-stdin',host],{input:password});
     try {
       await authDocker(['tag',id,ref]);
