@@ -2,7 +2,7 @@
 
 # Repository operations card
 
-Repository records · **Article only**. This website describes it and builds nothing for it.
+Repository records · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A short card that says how to work in this repository.
 
 ## On this website
 
-This is a record kept in the repository. The website builds nothing for it.
+The operations card is docs/operations.md: where each part of the repository lives with its tests, how to build, what to check before every push, how pushing works and what never to do, on one page. The Docs page has it as the article Operations card and a button in Start here, it is a page of the wiki and the PDF, and AGENTS.md points to it.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/operations.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. docs/operations.md, one page on how to work in this repository.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+Nothing is recorded as going wrong with it on this website.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+The article was built from docs/operations.md and looked at in screen captures at 1440 and 390 pixels wide. Its commands were compared with the repository's package files and scripts by hand.
 
 ## Related
 

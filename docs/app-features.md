@@ -189,7 +189,7 @@ Counts: Built 33, Part 39, Not yet 44, Website 14, Not for this app 8, 138 in al
 | How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, not yet seen on a published release. |
 | A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
-| A lock on the wording rules (`vocabulary-hash-lock`) | Not yet |  |
+| A lock on the wording rules (`vocabulary-hash-lock`) | Built | `wording-rules.lock.json` locks the wording rules section of AGENTS.md; `scripts/wording-lock.mjs` checks it in the Release workflow, the website build and the optional pre-push hook. |
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |
 | One Markdown file per feature (`feature-docs`) | Built | `docs/features`, one article per feature. |
 | Request collections (`postman-collections`) | Built | The door monitor's web API has a request collection in `door-monitor/api`, checked against the running server by a test; the desktop app has no HTTP API. |
@@ -198,7 +198,7 @@ Counts: Built 33, Part 39, Not yet 44, Website 14, Not for this app 8, 138 in al
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
 | Discussions as a running record (`discussion-records`) | Not yet |  |
 | Project board (`project-board`) | Not yet |  |
-| Repository operations card (`operational-skill`) | Not yet |  |
+| Repository operations card (`operational-skill`) | Built | `docs/operations.md`, one page on how to work in this repository. |
 
 ## Shared rules and other projects
 

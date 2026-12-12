@@ -18,3 +18,5 @@ GitHub's own Wiki tab is turned off for this repository, so these pages are kept
 | Build assistant | `tools/build-assistant/README.md` |
 | Door monitor | `door-monitor/README.md` |
 | Move map | `docs/move-map.md` |
+| Operations card | `docs/operations.md` |
+| Agent guide | `AGENTS.md` |

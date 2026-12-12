@@ -33,6 +33,8 @@ export const PAGES = [
   { name: 'Build-assistant', title: 'Build assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
   { name: 'Door-monitor', title: 'Door monitor', path: 'door-monitor/README.md', cover: 'A web app in Docker that watches the printer doors, and its deployment assistant' },
   { name: 'Move-map', title: 'Move map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
+  { name: 'Operations-card', title: 'Operations card', path: 'docs/operations.md', cover: 'How to work in this repository, on one page' },
+  { name: 'Agent-guide', title: 'Agent guide', path: 'AGENTS.md', cover: 'The rules for coding agents, with the locked wording rules' },
 ];
 
 // A link target in Markdown, resolved against the file it is written in. Returns the new target.

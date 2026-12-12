@@ -23,6 +23,8 @@ a step, not a habit.
 
 ## Repository conventions
 
+- **Operations card:** `docs/operations.md` is the one-page version of how to work here. Keep it short and in step with this file.
+- **Wording rules lock:** the section above is locked by its SHA-256 in `wording-rules.lock.json`. The website build and the Release workflow stop when it changes without a lock update, and so does `scripts/hooks/pre-push` once turned on with `git config core.hooksPath scripts/hooks`. To change the section on purpose, run `node scripts/wording-lock.mjs --update --reason "why"`, which keeps the reason in the lock's history.
 - **Build entrypoints:** every build goes through the root `build.bat` and every installer through the root `build-installer.bat`. Both call `download-dependencies.bat`, which downloads missing tools at the versions pinned in `build.manifest.json`, checks each download against its SHA-256 and installs it under `%LOCALAPPDATA%\BambuStudioGlass\toolchain`. The C++ compiler comes from Microsoft through winget, with Chocolatey as the fallback.
 - **Build assistant:** `tools/build-assistant/` is a small desktop app with Build, Build and run, and Build installer buttons over those two scripts. It ships as one portable `.exe` that carries the source of its commit, so it can build with no checkout.
 - **Design first:** anything visible is drawn in Claude Design before it is built. The boards live in `design/`, one feature category per page, each with Tweaks and a sticky note.

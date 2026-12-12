@@ -1,0 +1,38 @@
+# Operations card
+
+How to work in this repository, on one page. [AGENTS.md](../AGENTS.md) has the full rules and wins wherever the two differ.
+
+## Where things are
+
+| Part | Folder | Its tests |
+| --- | --- | --- |
+| Desktop app (Electron, glass interface) | `app/` | `cd app && npm test` |
+| Slicing engine (C++17) | `engine/` | `ctest` in the build folder |
+| Build assistant | `tools/build-assistant/` | `cd tools/build-assistant && npm test` |
+| Door monitor and its deployment assistant | `door-monitor/` | `cd door-monitor/server && npm test` |
+| Website | `site/` | `cd site && node build.mjs && node --test tests/*.test.mjs` |
+| Design boards | `design/` | drawn before anything visible is built |
+
+## Building
+
+- `build.bat` builds, `build-installer.bat` makes the installer. Both fetch missing tools at pinned versions first.
+- `build.bat --run` builds and opens the app.
+
+## Before every push
+
+1. Run the tests of each part you changed (table above).
+2. After a website layout change, run the clipping check (`site/clip-matrix.cjs`) and keep it at 0 faults.
+3. `node scripts/wording-lock.mjs` must say the lock holds.
+4. Tick a `ROADMAP.md` item only when it is built and checked. Update `HANDOFF.md`.
+
+## Pushing
+
+- Work lands on `main`. Check the remote with `git ls-remote` after the push. Never force-push.
+- Every push publishes a release and rebuilds the website.
+- Commit messages are in English, say exactly what changed and use no em dashes.
+
+## Never
+
+- Never remove a feature or a roadmap item to make a list look done.
+- Never show the AMS as anything but "Ink Dispenser", or filament as anything but "Ink", in the interface.
+- Never change the wording rules section of AGENTS.md without `node scripts/wording-lock.mjs --update --reason "why"`.

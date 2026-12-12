@@ -27,6 +27,7 @@ import { changedBetween, grouped, linesAt } from './lines.mjs';
 import { humanTime, METHOD as ESTIMATE_METHOD, personHours } from './estimate.mjs';
 import { forWebsite, splitReadme, tabRowStale } from './readme-tabs.mjs';
 import { STATUS_FILE, statusReport } from './status.mjs';
+import { checkLock, LOCK_FILE } from '../scripts/wording-lock.mjs';
 import { ALL as API_REQUESTS, FILE as API_FILE, GROUPS as API_GROUPS, VARIABLES as API_VARIABLES, collectionText, curl as apiCurl } from '../door-monitor/api/collection.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -58,6 +59,8 @@ const ARTICLES = [
   { slug: 'build-assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
   { slug: 'door-monitor', path: 'door-monitor/README.md', cover: 'A web app in Docker that watches the printer doors, and its deployment assistant' },
   { slug: 'move-map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
+  { slug: 'operations', path: 'docs/operations.md', cover: 'How to work in this repository, on one page' },
+  { slug: 'agents', path: 'AGENTS.md', cover: 'The rules for coding agents, with the locked wording rules' },
   { slug: 'handoff', path: 'HANDOFF.md', cover: 'Where the work stands, for whoever picks it up next' },
   { slug: 'closeout', path: 'CLOSEOUT_PROMPT.md', cover: 'A ready prompt for carrying the work on in a new session' },
 ];
@@ -336,6 +339,10 @@ export async function build(opts = {}) {
     return { href: `${GH}/${isFile ? 'blob' : 'tree'}/main/${abs}${tail}`, external: true };
   };
 
+  // The wording rules in AGENTS.md are locked by their SHA-256 (scripts/wording-lock.mjs). A change
+  // without a lock update stops the build, so it cannot reach the website quietly.
+  const wordingLock = opts.wordingLock || checkLock(repo);
+  if (!wordingLock.ok) throw new Error(`Wording rules lock: ${wordingLock.reason}. Run node scripts/wording-lock.mjs for the fix.`);
   const articles = [];
   for (const a of ARTICLES) {
     const r = render(await read(a.path), linker(a.path, '../'));
@@ -1023,6 +1030,16 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   <p class="cap">${wikiMade.length + 1} pages, a sidebar and a footer, ${bytes(wikiZip.length)} as a ZIP. GitHub's own Wiki tab is turned off for this repository, so the pages live in the repository and here; copying them into a GitHub wiki publishes them as they are.</p>
 </section>`;
   };
+  const lockCard = () => {
+    const changes = (wordingLock.lock.changes || []).slice().reverse();
+    return `<section class="card wordlock reveal" id="wording-lock" aria-labelledby="h-lock">
+  <header class="pdfhead"><div><h2 id="h-lock">${icon('shieldlock', 's')}Wording rules lock</h2><p>The section of <a href="docs/agents.html">AGENTS.md</a> that says which words may appear in public files is locked by its SHA-256 in <a href="${GH}/blob/main/${LOCK_FILE}" rel="noopener"><code>${LOCK_FILE}</code></a>. This website's build, the Release workflow and an optional pre-push hook all stop when the section changes without a lock update, and every update keeps its reason.</p></div>
+    <span class="chip ok lockstate">${icon('lock', 's')}<span>Lock holds</span></span></header>
+  <div class="lockhash"><span class="lbl">Locked SHA-256 of "${esc(wordingLock.lock.section)}"</span><code>${esc(wordingLock.actual)}</code><button type="button" class="btn text needs-js" data-copy="${esc(wordingLock.actual)}" data-done="The SHA-256 is copied">${icon('copy', 's')}<span>Copy</span></button></div>
+  <ol class="lockhist">${changes.map((c) => `<li><span class="chip mute">${icon('calendar', 's')}${esc(c.date)}</span><span>${esc(c.reason)}</span><code>${esc(c.sha256.slice(0, 12))}</code></li>`).join('')}</ol>
+  <p class="cap">Check it with <code>node scripts/wording-lock.mjs</code>. Turn the hook on with <code>git config core.hooksPath scripts/hooks</code>. Change the rules on purpose with <code>node scripts/wording-lock.mjs --update --reason "why"</code>.</p>
+</section>`;
+  };
   const alist = (root, cur) => `<nav class="card alist" aria-label="Articles" data-scope data-noun="articles">
     <div class="head" style="display:block">${searchBox('Search articles', 'Search articles')}</div>
     ${articles.map((a) => `<a href="${root}${a.file}" data-item data-text="${esc(`${a.title} ${a.cover} ${a.headings.map((h) => h.text).join(' ')}`)}"${a.slug === cur ? ' aria-current="page"' : ''}><strong>${esc(a.title)}</strong><span>${esc(a.cover)}</span></a>`).join('\n    ')}
@@ -1042,12 +1059,13 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
       <p>Every feature also has its own Markdown article in <a href="${GH}/tree/main/${FEATURE_DOCS}" rel="noopener"><code>${FEATURE_DOCS}</code></a>, made from the same list as the <a href="features.html">Features</a> pages; the build stops if the two disagree.</p>
       <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin. The door monitor does have one, and every request it answers is on the <a href="api.html">Door monitor API</a> page.</p>
     </div>
-    <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a></p>
+    <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a><a class="btn tone" href="docs/operations.html">${icon('checklist', 's')}<span>Operations card</span></a></p>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
   </section>
 </div>
 ${pdfCard()}
-${wikiCard()}`,
+${wikiCard()}
+${lockCard()}`,
   });
 
   // ---------------------------------------------------------------- Door monitor API

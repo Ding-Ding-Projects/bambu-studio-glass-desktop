@@ -13,6 +13,8 @@ A desktop port of Bambu Studio with a glass interface and a C++ engine, for Wind
 - [[Build assistant|Build-assistant]]: A window over the build scripts
 - [[Door monitor|Door-monitor]]: A web app in Docker that watches the printer doors, and its deployment assistant
 - [[Move map|Move-map]]: What it takes to move Bambu Studio into this app
+- [[Operations card|Operations-card]]: How to work in this repository, on one page
+- [[Agent guide|Agent-guide]]: The rules for coding agents, with the locked wording rules
 
 Every page here is made from a file in the repository, so it says what that file says. The website at https://ding-ding-projects.github.io/bambu-studio-glass-desktop/ is made from the same files.
 

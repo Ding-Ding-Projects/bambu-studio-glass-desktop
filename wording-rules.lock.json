@@ -1,0 +1,12 @@
+{
+  "file": "AGENTS.md",
+  "section": "Agent conversation vocabulary",
+  "sha256": "b90c6766a4c1ec1f6d2e3340121935a397a7efc3da366509fee7d81c6bf22c4d",
+  "changes": [
+    {
+      "date": "2026-12-12",
+      "sha256": "b90c6766a4c1ec1f6d2e3340121935a397a7efc3da366509fee7d81c6bf22c4d",
+      "reason": "First lock on the wording rules section of AGENTS.md"
+    }
+  ]
+}

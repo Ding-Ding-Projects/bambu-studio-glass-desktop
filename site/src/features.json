@@ -1929,9 +1929,11 @@
       "id": "agents-md-vocabulary-block",
       "group": "repo",
       "title": "Wording rules in AGENTS.md",
-      "state": "article",
+      "state": "here",
       "sum": "AGENTS.md carries the rules for which words may appear in public files.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "AGENTS.md is read on the Docs page as the article Agent guide, with its section on which words may appear in public files, and is a page of the wiki and the PDF. That section is locked: the Wording rules lock card on the Docs page shows its SHA-256 and the history of every change.",
+      "link": "docs/agents.html",
+      "checked": "The article was built from AGENTS.md and looked at in screen captures. The website's word scan of every public file reports no hits.",
       "rel": [
         "sanitized-instruction-copy",
         "vocabulary-hash-lock",
@@ -1942,9 +1944,12 @@
       "id": "vocabulary-hash-lock",
       "group": "repo",
       "title": "A lock on the wording rules",
-      "state": "article",
+      "state": "here",
       "sum": "Builds and pushes check that the wording rules have not been changed quietly.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "The section of AGENTS.md that says which words may appear in public files is locked by its SHA-256 in wording-rules.lock.json. scripts/wording-lock.mjs checks it, and this website's build, the Release workflow and an optional pre-push hook (scripts/hooks/pre-push) all stop when the section changed without a lock update. An update needs a reason, which stays in the lock's history. The Docs page shows the lock, its hash and that history.",
+      "link": "docs.html#wording-lock",
+      "wrong": "If a build stops with a wording rules lock message, the section was changed. If the change is meant, run node scripts/wording-lock.mjs --update --reason \"why it changed\" and commit the lock file with it.",
+      "checked": "site/tests/wording-lock.test.mjs changes a copy of AGENTS.md inside and outside the section and checks that only the inside change is caught, that an update without a reason is refused and that a reason stays in the history, that a hash edited by hand is caught, and that the Release workflow and the hook run the check. The Release workflow step has not run yet on a published release.",
       "rel": [
         "agents-md-vocabulary-block",
         "build-entrypoints"
@@ -2075,9 +2080,11 @@
       "id": "operational-skill",
       "group": "repo",
       "title": "Repository operations card",
-      "state": "article",
+      "state": "here",
       "sum": "A short card that says how to work in this repository.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "The operations card is docs/operations.md: where each part of the repository lives with its tests, how to build, what to check before every push, how pushing works and what never to do, on one page. The Docs page has it as the article Operations card and a button in Start here, it is a page of the wiki and the PDF, and AGENTS.md points to it.",
+      "link": "docs/operations.html",
+      "checked": "The article was built from docs/operations.md and looked at in screen captures at 1440 and 390 pixels wide. Its commands were compared with the repository's package files and scripts by hand.",
       "rel": [
         "build-entrypoints",
         "completeness-parity"

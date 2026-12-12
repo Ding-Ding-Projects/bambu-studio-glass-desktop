@@ -10,3 +10,5 @@
 - [[Build assistant|Build-assistant]]
 - [[Door monitor|Door-monitor]]
 - [[Move map|Move-map]]
+- [[Operations card|Operations-card]]
+- [[Agent guide|Agent-guide]]

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stops a push when the wording rules in AGENTS.md changed without a lock update.
+# Turn it on once per checkout with: git config core.hooksPath scripts/hooks
+exec node "$(git rev-parse --show-toplevel)/scripts/wording-lock.mjs"

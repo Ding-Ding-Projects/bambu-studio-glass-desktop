@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 83 work on the website, 11 work there in part, 44 are described only.
+Every feature this project has to account for, one article each: 138 in all. 86 work on the website, 11 work there in part, 41 are described only.
 
 ## Language and voice
 
@@ -185,8 +185,8 @@ Every feature this project has to account for, one article each: 138 in all. 83 
 | [A README with tabs](tabbed-readme.md) | Works here | The README is split into short tabs instead of one long scroll. |
 | [How long a person would have taken](human-time-estimate.md) | Partly here | The records carry an estimate of how long the work would take a person. |
 | [A clean copy of the instructions](sanitized-instruction-copy.md) | Article only | The repository keeps a copy of its working instructions that is safe to publish. |
-| [Wording rules in AGENTS.md](agents-md-vocabulary-block.md) | Article only | AGENTS.md carries the rules for which words may appear in public files. |
-| [A lock on the wording rules](vocabulary-hash-lock.md) | Article only | Builds and pushes check that the wording rules have not been changed quietly. |
+| [Wording rules in AGENTS.md](agents-md-vocabulary-block.md) | Works here | AGENTS.md carries the rules for which words may appear in public files. |
+| [A lock on the wording rules](vocabulary-hash-lock.md) | Works here | Builds and pushes check that the wording rules have not been changed quietly. |
 | [The roadmap is a real checklist](roadmap-checklist.md) | Works here | ROADMAP.md is a checklist that is ticked only when an item is built and checked. |
 | [One Markdown file per feature](feature-docs.md) | Works here | Each feature of the app has its own Markdown article in the repository. |
 | [Request collections](postman-collections.md) | Works here | Projects with a web API keep request collections for it. |
@@ -195,7 +195,7 @@ Every feature this project has to account for, one article each: 138 in all. 83 
 | [Closeout prompt](closeout-prompt.md) | Works here | CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on. |
 | [Discussions as a running record](discussion-records.md) | Article only | GitHub Discussions keep a running record of the work. |
 | [Project board](project-board.md) | Article only | A project board linked to the repository tracks the work. |
-| [Repository operations card](operational-skill.md) | Article only | A short card that says how to work in this repository. |
+| [Repository operations card](operational-skill.md) | Works here | A short card that says how to work in this repository. |
 
 ## Shared rules and other projects
 
