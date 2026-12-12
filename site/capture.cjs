@@ -145,6 +145,7 @@ const SHOTS = [
   ['settings-two-key-sliding-dark', 'settings.html', DESK, 'dark', [click('[data-reset]'), click('[data-tk-key="1"]'), click('[data-tk-key="2"]'), "(() => { const r = document.querySelector('.tk-range'); r.value = 72; r.dispatchEvent(new Event('input', { bubbles: true })); })()", "document.querySelector('#twokey').scrollIntoView({ block: 'center' })"]],
   ['screens-door-monitor-dark', 'screens.html', DESK, 'dark', [click('.combo-btn'), click('.opts [data-value="Door monitor"]')]],
   ['docs-door-monitor-dark', 'docs/door-monitor.html', DESK, 'dark'],
+  ['phone-screens-dark', 'screens.html', PHONE, 'dark'],
   ['phone-home-dark', 'index.html', PHONE, 'dark'],
   ['phone-home-light', 'index.html', PHONE, 'light'],
   ['phone-roadmap-dark', 'roadmap.html', PHONE, 'dark'],

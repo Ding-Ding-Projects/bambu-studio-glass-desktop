@@ -186,8 +186,10 @@ test('every capture in docs/screenshots is on the Screens page with alt text', a
   assert.ok(files.some((f) => f.startsWith('door-monitor/assistant/')), 'the deployment assistant captures are counted');
   const html = await page('screens.html');
   for (const f of files) {
-    assert.ok(new RegExp(`<img src="img/${f}"[^>]* alt="[^"]{10,}"`).test(html), f);
+    // The grid shows the small copy and opens the full capture.
+    assert.ok(new RegExp(`data-full="img/${f}"[^>]*>\\s*<span class="pic"><img src="img/thumbs/${f}"[^>]* alt="[^"]{10,}"`).test(html), f);
     await access(join(out, 'img', f));
+    await access(join(out, 'img', 'thumbs', f));
   }
   assert.ok(!html.includes('img/website/'), 'the website captures stay in the README');
   assert.equal(result.shots, files.length);
@@ -219,7 +221,7 @@ test('a capture that screens.json does not list is still shown, and a listed one
     await rm(join(shotsDir, 'damaged-settings.png'));
     const r = await build({ repo: copy, out: dir, release: { state: 'none', reason: 'No release has been published yet.' }, commit: 'f'.repeat(40), builtAt: '2026-12-11T23:41:07Z' });
     const html = await readFile(join(dir, 'screens.html'), 'utf8');
-    assert.ok(/<img src="img\/plate-tools-light\.png"[^>]* alt="Screen capture of the app: Plate tools light"/.test(html));
+    assert.ok(/<img src="img\/thumbs\/plate-tools-light\.png"[^>]* alt="Screen capture of the app: Plate tools light"/.test(html));
     assert.ok(html.includes('light theme'));
     assert.ok(!html.includes('img/damaged-settings.png'));
     assert.equal(r.shots, result.shots);

@@ -9,12 +9,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
+import { thumbnail } from './thumbs.mjs';
 import { PHOTO, REPO } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -246,12 +248,25 @@ export async function build(opts = {}) {
     const title = words.join(' ').replace(/^./, (c) => c.toUpperCase());
     return { file, title, surface: file.startsWith('door-monitor/assistant/') ? 'Deployment assistant' : file.startsWith('door-monitor/') ? 'Door monitor' : file.startsWith('build-assistant') ? 'Build assistant' : 'Desktop app', theme, alt: `Screen capture of the app: ${title}` };
   };
+  // Small copies are kept in site/.cache by the capture's hash, so a build only shrinks new captures.
+  const smallCopy = async (bytes) => {
+    const id = createHash('sha256').update(bytes).digest('hex');
+    const at = join(here, '.cache', 'thumbs', `${id}-480.png`);
+    try { const png = await readFile(at); const d = pngSize(png); if (d.w && d.h) return { w: d.w, h: d.h, png }; } catch { /* not made yet */ }
+    const th = thumbnail(bytes, 480);
+    if (th) { try { await mkdir(dirname(at), { recursive: true }); await writeFile(at, th.png); } catch { /* the cache is only a speed-up */ } }
+    return th;
+  };
   const shots = [];
   for (const file of order) {
     const c = { ...fromName(file), ...(known.get(file) || {}) };
-    const { w, h } = pngSize(await readFile(join(shotsDir, file)));
+    const bytes = await readFile(join(shotsDir, file));
+    const { w, h } = pngSize(bytes);
     if (!w || !h) throw new Error(`docs/screenshots/${file} is not a PNG picture`);
-    shots.push({ ...c, w, h, meta: `${w} x ${h}${c.theme ? `, ${c.theme} theme` : ''}` });
+    // The Screens grid shows a small copy, so a phone does not hold every full capture in memory at once.
+    const th = await smallCopy(bytes);
+    const small = th ? { thumb: `thumbs/${file}`, tw: th.w, th: th.h, tpng: th.png } : { thumb: file, tw: w, th: h };
+    shots.push({ ...c, w, h, ...small, meta: `${w} x ${h}${c.theme ? `, ${c.theme} theme` : ''}` });
   }
   const lead = shots.find((s) => s.file === listed.lead) || shots[0];
   const surfaces = [...new Set(shots.map((s) => s.surface))];
@@ -270,7 +285,11 @@ export async function build(opts = {}) {
     const abs = posix.normalize(posix.join(posix.dirname(fromPath), target)).replace(/\/$/, '');
     const tail = hash ? '#' + hash : '';
     const shot = /^docs\/screenshots\/((?:door-monitor\/(?:assistant\/)?)?[^/]+\.png)$/.exec(abs);
-    if (shot) return { href: `${root}img/${shot[1]}` };
+    if (shot) {
+      // A picture in a document shows the small copy and opens the full capture, as on the Screens page.
+      const sm = isImage && shots.find((x) => x.file === shot[1] && x.tpng);
+      return sm ? { href: `${root}img/${sm.thumb}`, full: `${root}img/${shot[1]}` } : { href: `${root}img/${shot[1]}` };
+    }
     if (isImage) throw new Error(`${fromPath} shows a picture the website does not ship: ${href}`);
     if (docPage.has(abs)) return { href: root + docPage.get(abs) + tail };
     if (docPage.has(abs + '/README.md')) return { href: root + docPage.get(abs + '/README.md') + tail };
@@ -474,7 +493,7 @@ ${head('Screens', 'Real captures of the built app, the build assistant, the door
 <p class="count" data-count role="status" style="margin:.5rem 0">${shots.length} captures</p>
 <div class="grid3">
 ${shots.map((s) => `  <button type="button" class="card shot" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}" data-full="img/${esc(s.file)}" data-title="${esc(s.title)}" data-alt="${esc(s.alt)}" data-meta="${esc(s.meta)}" aria-haspopup="dialog">
-    <span class="pic"><img src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy"><span class="zoomtag" aria-hidden="true">${icon('zoom', 's')}</span></span>
+    <span class="pic"><img src="img/${esc(s.thumb)}" width="${s.tw}" height="${s.th}" alt="${esc(s.alt)}" loading="lazy" decoding="async"><span class="zoomtag" aria-hidden="true">${icon('zoom', 's')}</span></span>
     <strong>${esc(s.title)}</strong>
     <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="dim">${esc(s.meta.replace(/ theme$/, ''))}</span></span>
   </button>`).join('\n')}
@@ -1425,6 +1444,7 @@ ${history.map(relCard).join('\n')}
   for (const s of shots) {
     await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));
+    if (s.tpng) { await mkdir(posix.dirname(join(out, 'img', s.thumb)), { recursive: true }); await writeFile(join(out, 'img', s.thumb), s.tpng); }
   }
   // every local link and picture must point at a file that exists
   const missing = [];

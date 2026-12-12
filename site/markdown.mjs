@@ -26,7 +26,7 @@ export function inline(text, link) {
   const hold = (html) => { held.push(html); return `\u0000${held.length - 1}\u0000`; };
   let s = String(text);
   s = s.replace(/`([^`]+)`/g, (_, code) => hold(`<code>${esc(code)}</code>`));
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => hold(`<img src="${esc(link(src, true).href)}" alt="${esc(alt)}" loading="lazy">`));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => { const l = link(src, true); const img = `<img src="${esc(l.href)}" alt="${esc(alt)}" loading="lazy" decoding="async">`; return hold(l.full ? `<a class="pic-full" href="${esc(l.full)}">${img}</a>` : img); });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
     const to = link(href, false);
     return hold(`<a href="${esc(to.href)}"${to.external ? ' rel="noopener"' : ''}>`) + label + hold('</a>');

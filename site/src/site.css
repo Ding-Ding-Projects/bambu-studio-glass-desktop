@@ -187,7 +187,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 
 /* Screens */
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.75rem}
-.shot{display:flex;flex-direction:column;gap:.5rem;padding:.625rem;text-align:left;color:var(--text);font-size:.875rem}
+.shot{display:flex;flex-direction:column;gap:.5rem;padding:.625rem;text-align:left;color:var(--text);font-size:.875rem;content-visibility:auto;contain-intrinsic-size:auto 20rem}
 .shot img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:left top;display:block;border-radius:.875rem;border:1px solid var(--edge);background:var(--field)}
 .shot .pic{position:relative;display:block}
 .shot .zoomtag{position:absolute;right:.5rem;top:.5rem;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--dialog);color:var(--acc);box-shadow:0 6px 16px -8px rgba(0,0,0,.6);opacity:.92;transition:transform .2s,background .2s,color .2s}
