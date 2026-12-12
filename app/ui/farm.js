@@ -149,7 +149,8 @@
     $('farm-dot').className = 'g-farm-dot' + (rows.some((r) => r.state === 'Needs attention') ? ' is-danger' : rows.some((r) => r.connected) ? ' is-ok' : '');
     const m = search.matcher();
     shownRows = F.filter(rows, { state: $('farm-state').value, model: $('farm-model').value, test: (s) => m.test(s) });
-    $('farm-count').textContent = rows.length ? `${shownRows.length} of ${rows.length} shown` : '';
+    // The count of tiles shown joins the summary only while a search or filter hides some.
+    $('farm-count').textContent = rows.length && shownRows.length < rows.length ? ` ${shownRows.length} of ${rows.length} shown.` : '';
     const grid = $('farm-grid'); grid.textContent = '';
     const body = $('farm-rows'); body.textContent = '';
     grid.hidden = view !== 'tiles' || !shownRows.length;
@@ -164,8 +165,13 @@
     const b = F.bulk(chosen);
     $('farm-sel').textContent = `${chosen.length} selected`;
     const allOn = shownRows.length > 0 && shownRows.every((r) => sel.has(r.id));
-    $('farm-all-label').textContent = allOn ? 'Clear the selection' : 'Select all shown';
-    $('farm-all').disabled = !shownRows.length;
+    // The selection chip selects every printer shown, or clears the selection when all are picked.
+    const allBtn = $('farm-all');
+    allBtn.title = allOn ? 'Clear the selection' : 'Select all shown';
+    allBtn.setAttribute('aria-label', `${chosen.length} selected. ${allBtn.title}`);
+    allBtn.setAttribute('aria-pressed', String(allOn));
+    allBtn.classList.toggle('is-some', chosen.length > 0);
+    allBtn.disabled = !shownRows.length;
     $('farm-pause').disabled = busy || !b.pause.length;
     $('farm-resume').disabled = busy || !b.resume.length;
     const plate = ui.gcodePath ? ui.gcodePath() : null;

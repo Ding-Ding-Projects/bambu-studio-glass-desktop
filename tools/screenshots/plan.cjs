@@ -279,7 +279,7 @@ module.exports = {
     // Multi-device: two more printers that are not on this network, beside the stand-in printer.
     { run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Garage A1') + fill('#pf-host', '127.0.0.2') + fill('#pf-serial', '03900A1GARAGE01') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
     { run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Bench P1S') + fill('#pf-host', '127.0.0.3') + fill('#pf-serial', '01P00B2BENCH001') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
-    { name: 'farm', run: go('farm'), wait: 1600 },
+    { name: 'farm', run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + go('farm'), wait: 1600 },
     { name: 'farm-selected', run: `document.querySelectorAll('#farm-grid .g-farm-check').forEach((b) => b.click());`, wait: 900 },
     { name: 'farm-list', run: click('#farm-list'), wait: 900, after: click('#farm-tiles') + click('#farm-all') },
     // Preview the moments: the finish burst and the jam alarm on the first printer's tile. Nothing goes to a printer.

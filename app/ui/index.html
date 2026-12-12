@@ -438,7 +438,7 @@
       <section id="ws-farm" class="g-ws g-farm" role="tabpanel" aria-labelledby="tab-farm" hidden>
         <div class="g-farm-main">
           <div class="g-card g-farm-head" data-g="card">
-            <div class="g-farm-title"><h2>Printer farm</h2><p class="g-cap"><i class="g-farm-dot" id="farm-dot" aria-hidden="true"></i><span id="farm-summary"></span></p></div>
+            <div class="g-farm-title"><h2>Printer farm</h2><p class="g-cap"><i class="g-farm-dot" id="farm-dot" aria-hidden="true"></i><span id="farm-summary"></span><span class="g-farm-count" id="farm-count"></span></p></div>
             <span class="g-spacer"></span>
             <div class="g-seg g-farm-view" role="group" aria-label="View">
               <button type="button" id="farm-tiles" aria-pressed="true"><span data-icon="grid" data-size="16"></span> Tiles</button>
@@ -449,15 +449,11 @@
           </div>
           <div class="g-farm-selbar">
             <div class="g-farm-find" id="farm-search"></div>
-            <span class="g-farm-selchip" id="farm-sel">0 selected</span>
+            <button class="g-farm-selchip" id="farm-all" type="button" aria-pressed="false" title="Select all shown"><span class="g-farm-selic" data-icon="check" data-size="16"></span><span id="farm-sel">0 selected</span></button>
             <span class="g-spacer"></span>
             <button class="g-btn is-tonal" id="farm-pause" type="button" disabled><span data-icon="pause" data-size="18"></span>Pause selected</button>
             <button class="g-btn is-tonal" id="farm-resume" type="button" disabled><span data-icon="play" data-size="18"></span>Resume selected</button>
             <button class="g-btn is-filled" id="farm-send" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span><span id="farm-send-label">Send plate</span></button>
-          </div>
-          <div class="g-farm-shown">
-            <span class="g-cap g-farm-count" id="farm-count"></span>
-            <button class="g-btn is-text" id="farm-all" type="button"><span data-icon="check" data-size="18"></span><span id="farm-all-label">Select all shown</span></button>
           </div>
           <div class="g-farm-grid" id="farm-grid" role="list" aria-label="Printers"></div>
           <div class="g-card g-farm-table" id="farm-table" data-g="card" hidden>
