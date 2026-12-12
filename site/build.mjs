@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
@@ -300,7 +301,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -771,11 +772,16 @@ ${history.map(relCard).join('\n')}
   const otp = (k) => `data-otp="${k}"`;
   const cv = (k) => `data-cv="${k}"`;
   const ty = (k) => `data-ty="${k}"`;
+  const dr = (k) => `data-dr="${k}"`;
+  const DRAW = createRequire(import.meta.url)('./src/draw-core.js');
+  const PEN_ICON = { ballpoint: 'pball', fountain: 'pfount', marker: 'pmarker', highlighter: 'phigh', pencil: 'ppencil', brush: 'pbrush', neon: 'pneon', line: 'pline', arrow: 'parrow', box: 'pbox', ring: 'pring', eraser: 'peraser' };
+  const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
+  const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'tools.js'],
-    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, and a JSON editor that writes types in nine languages. Nothing you type or drop here leaves this device.',
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'tools.js'],
+    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, and pens for drawing on pictures. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -947,6 +953,43 @@ ${history.map(relCard).join('\n')}
     </div>
     <div class="trow">${tbtn(ty('copy') + ' disabled', 'copy', 'Copy code', 'btn fill shine')}${tbtn(ty('save') + ' disabled', 'save', 'Save as file', 'btn tone')}</div>
     <p class="cap">Every option has its own control here, with its default shown. Nothing you type is sent anywhere.</p>
+  </section>
+</div>
+<div class="tgrid tdraw" data-tool="draw" hidden>
+  <section class="card tcard tdcanvas" data-dr-drop aria-labelledby="dr-on">
+    <div class="thead"><h2 id="dr-on">Drawing on <span ${dr('on')}>a blank board</span></h2><span class="grow"></span>${tbtn(dr('pick'), 'addphoto', 'Open a picture', 'btn tone')}${tbtn(dr('blank'), 'blankpage', 'Blank board')}<input type="file" accept="image/*" ${dr('file')} hidden aria-label="Open a picture to draw on"></div>
+    <div class="tdbar" ${dr('bar')} data-shape="palette">
+      <div class="tdpens" role="group" aria-label="Pens and shapes" ${dr('pens')}>${DRAW_PENS.map(([id, name, key, ic], n) => `<button type="button" data-pen="${id}" aria-pressed="${n === 0}" title="${esc(name)} (${key})" style="--i:${n}">${icon(ic, 's')}<span>${esc(name)}</span><kbd>${key}</kbd></button>`).join('')}</div>
+      <div class="tdrow">
+        <div class="tdswatches" role="group" aria-label="Colour" ${dr('swatches')}>${DRAW_COLOURS.map(([name, hex], n) => `<button type="button" data-colour="${hex}" aria-pressed="${n === 3}" aria-label="${esc(name)}" title="${esc(name)}" style="--c:${hex}">${icon('check', 's')}</button>`).join('')}<label class="tdown" title="Any colour">${icon('picker', 's')}<span class="vh">Any colour</span><input type="color" ${dr('own')} value="#4fb3ff"></label></div>
+        <label class="tdslide">${icon('linew', 's')}<span>Width</span><input type="range" min="1" max="40" value="6" ${dr('width')} aria-label="Width"><output ${dr('widthout')}>6</output></label>
+        <label class="tdslide">${icon('opacity', 's')}<span>Opacity</span><input type="range" min="5" max="100" value="100" ${dr('opacity')} aria-label="Opacity"><output ${dr('opout')}>100%</output></label>
+        <div class="tdundo">${tbtn(dr('undo') + ' disabled', 'undo', 'Undo')}${tbtn(dr('redo') + ' disabled', 'redo', 'Redo')}<span class="cap" ${dr('histcap')}>No strokes yet</span></div>
+      </div>
+      <p class="tdpen" ${dr('penline')} aria-live="polite"><kbd>1</kbd><strong>Ballpoint (1)</strong><span>Even width at any speed</span></p>
+    </div>
+    <div class="tdstage" ${dr('stage')}>
+      <canvas ${dr('canvas')} width="1600" height="1000" role="img" aria-label="The drawing"></canvas>
+      <i class="tdring" ${dr('ring')} aria-hidden="true"></i>
+    </div>
+    <p class="cap">Keys 1 to 7 pick a pen, L, A, B and O a shape, E the eraser. Ctrl+Z undoes and Ctrl+Y redoes. Hold Shift for a straight stroke. Paste or drop a picture to draw on it.</p>
+    <div class="dropveil" aria-hidden="true">${icon('upload')}<span>Drop the picture to draw on it</span></div>
+  </section>
+  <section class="card tcard tdside" aria-labelledby="dr-strokes">
+    <div class="thead"><h2 id="dr-strokes">Strokes</h2><span class="chip mute" ${dr('count')}>None</span></div>
+    <div ${dr('find')}>${searchBox('Find a stroke', 'Find a stroke by name or pen')}</div>
+    <ol class="tdlist" ${dr('list')} aria-label="Strokes, oldest first"></ol>
+    <p class="empty tdnone" ${dr('none')}>No strokes yet. Draw on the board.</p>
+    ${sw('drlock', 'Shift lock', false)}
+    <p class="cap tdsub">Holds strokes straight, like holding Shift. Default: off.</p>
+    <div class="orow"><span>Toolbar shape</span><div class="seg" role="group" aria-label="Toolbar shape" ${dr('shape')}>${tbtn('data-value="palette" aria-pressed="true"', 'palette', 'Palette', '')}${tbtn('data-value="sliders" aria-pressed="false"', 'tune', 'Sliders', '')}${tbtn('data-value="disc" aria-pressed="false"', 'circle', 'Disc', '')}</div></div>
+    <div class="thead"><h3>Export what is shown</h3></div>
+    <div class="trow"><div class="seg" role="group" aria-label="Format" ${dr('fmt')}>${tbtn('data-value="svg" aria-pressed="false"', 'code', 'SVG', '')}${tbtn('data-value="png" aria-pressed="true"', 'image', 'PNG', '')}</div><div class="seg" role="group" aria-label="Scale" ${dr('scale')}>${tbtn('data-value="1" aria-pressed="false"', 'size', '1x', '')}${tbtn('data-value="2" aria-pressed="true"', 'size', '2x', '')}${tbtn('data-value="3" aria-pressed="false"', 'size', '3x', '')}</div></div>
+    <div class="trow">${tbtn(dr('export'), 'download', 'Export PNG at 2x', 'btn fill shine')}</div>
+    <div class="thead"><h3>Clear every stroke</h3></div>
+    <p class="cap">Two keys and a full slide. Undo brings the strokes back.</p>
+    <div class="trow">${tbtn(dr('clear') + ' disabled', 'trash', 'Clear', 'btn text danger')}</div>
+    <p class="cap">Strokes stay in this tab and are forgotten when it closes. Nothing you draw or open is sent anywhere.</p>
   </section>
 </div>
 </div>`,
@@ -1171,6 +1214,7 @@ ${history.map(relCard).join('\n')}
   const qrCoreJs = await readFile(join(here, 'src', 'qr-core.js'), 'utf8');
   const qrReadJs = await readFile(join(here, 'src', 'qr-read.js'), 'utf8');
   const typesJs = await readFile(join(here, 'src', 'types-core.js'), 'utf8');
+  const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1209,6 +1253,7 @@ ${history.map(relCard).join('\n')}
     ['qr-core.js', qrCoreJs, 'js'],
     ['qr-read.js', qrReadJs, 'js'],
     ['types-core.js', typesJs, 'js'],
+    ['draw-core.js', drawJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

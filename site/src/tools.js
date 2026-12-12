@@ -544,6 +544,7 @@
     wireConverter($('[data-tool=converter]', page), base64Api);
     wireCodes($('[data-tool=authenticator]', page));
     wireTypes($('[data-tool=types]', page));
+    wireDraw($('[data-tool=draw]', page));
 
     // ================================================================ Base64
     function wireBase64(panel) {
@@ -1690,6 +1691,345 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
     }
 
     // ================================================================ Types
+    // ================================================================ Draw
+    function wireDraw(panel) {
+      const D = window.BSG_DRAW;
+      if (!panel || !D) return;
+      const el = (k) => $(`[data-dr="${k}"]`, panel);
+      const canvas = el('canvas'), stage = el('stage'), ring = el('ring');
+      const ctx = canvas.getContext('2d');
+      const PAPER = '#f7f8fb';
+      const st = {
+        strokes: [], pic: null, undo: [], redo: [], pen: 'ballpoint', colour: '#4fb3ff', width: 6, opacity: 1, lock: false,
+        fmt: 'png', scale: 2, W: 1600, H: 1000, id: 0, live: null, mark: null, test: null, erasing: false,
+      };
+      const nextId = () => ++st.id;
+      const k = () => Math.max(st.W, st.H) / 1200; // slider width to picture pixels
+      const isOpen = () => !panel.hidden;
+
+      // ---------- painting
+      const paintStroke = (g, s) => {
+        for (const L of D.layers(s)) {
+          g.save();
+          g.globalAlpha = L.alpha;
+          if (L.blend === 'multiply') g.globalCompositeOperation = 'multiply';
+          if (L.glow) g.filter = `blur(${L.glow}px)`;
+          g.strokeStyle = L.white ? '#ffffff' : s.color;
+          g.lineCap = L.cap;
+          g.lineJoin = 'round';
+          for (const p of L.parts) {
+            g.beginPath();
+            g.moveTo(p.pts[0][0], p.pts[0][1]);
+            for (const q of p.pts.slice(1)) g.lineTo(q[0], q[1]);
+            if (p.closed) g.closePath();
+            g.lineWidth = p.w;
+            g.stroke();
+          }
+          g.restore();
+        }
+      };
+      const paintAll = (g, strokes) => {
+        if (st.pic) g.drawImage(st.pic.img, 0, 0, st.W, st.H);
+        else { g.fillStyle = PAPER; g.fillRect(0, 0, st.W, st.H); }
+        for (const s of D.order(strokes)) paintStroke(g, s);
+      };
+      const shown = () => {
+        if (!st.live) return st.strokes;
+        const live = st.live.straight ? Object.assign({}, st.live, { pts: D.straighten(st.live.pts) }) : st.live;
+        return st.strokes.concat(live);
+      };
+      let frame = 0;
+      const render = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          ctx.clearRect(0, 0, st.W, st.H);
+          paintAll(ctx, shown());
+          const m = st.mark && st.strokes.find((s) => s.id === st.mark);
+          if (m) {
+            const xs = m.pts.map((p) => p[0]), ys = m.pts.map((p) => p[1]);
+            const pad = m.width * 2 + 8 * k();
+            ctx.save();
+            ctx.setLineDash([10 * k(), 8 * k()]);
+            ctx.lineWidth = 2 * k();
+            ctx.strokeStyle = getComputedStyle(panel).getPropertyValue('--acc').trim() || '#1fa84f';
+            ctx.strokeRect(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + pad * 2, Math.max(...ys) - Math.min(...ys) + pad * 2);
+            ctx.restore();
+          }
+        });
+      };
+
+      // ---------- history
+      const snap = () => ({ strokes: st.strokes, pic: st.pic });
+      const remember = () => { st.undo.push(snap()); if (st.undo.length > 200) st.undo.shift(); st.redo = []; };
+      const restore = (s) => {
+        const resized = s.pic !== st.pic;
+        st.strokes = s.strokes;
+        st.pic = s.pic;
+        if (resized) size();
+        draw();
+      };
+      const undo = () => { if (!st.undo.length) return; st.redo.push(snap()); restore(st.undo.pop()); };
+      const redo = () => { if (!st.redo.length) return; st.undo.push(snap()); restore(st.redo.pop()); };
+      el('undo').addEventListener('click', undo);
+      el('redo').addEventListener('click', redo);
+
+      // ---------- the list and the counts
+      const list = el('list');
+      const drawList = () => {
+        const n = st.strokes.length;
+        el('count').textContent = n ? `${n} stroke${n === 1 ? '' : 's'}` : 'None';
+        el('histcap').textContent = (n ? `${n} stroke${n === 1 ? '' : 's'}` : 'No strokes') + (st.redo.length ? `, ${st.redo.length} step${st.redo.length === 1 ? '' : 's'} to redo` : '');
+        el('undo').disabled = !st.undo.length;
+        el('redo').disabled = !st.redo.length;
+        el('clear').disabled = !n;
+        const rows = st.strokes.filter((s) => !st.test || st.test(`${s.label} ${D.PEN[s.pen].name}`));
+        list.innerHTML = rows.map((s) => `<li data-id="${s.id}"><i class="tddot" style="--c:${esc(s.color)}"></i><input class="tdname" type="text" value="${esc(s.label)}" aria-label="Name of ${esc(s.label)}" spellcheck="false"><span class="cap">${esc(D.PEN[s.pen].name)}</span><button type="button" class="btn text icon" data-act="remove" aria-label="Remove ${esc(s.label)}" title="Remove">${icon('trash', 's')}</button></li>`).join('');
+        el('none').hidden = rows.length > 0;
+        el('none').textContent = n ? 'No stroke matches this search.' : 'No strokes yet. Draw on the board.';
+      };
+      const draw = () => { drawList(); render(); el('on').textContent = st.pic ? st.pic.name : 'a blank board'; };
+      const idOf = (e) => Number(e.target.closest('li') && e.target.closest('li').dataset.id);
+      list.addEventListener('change', (e) => {
+        if (!e.target.classList.contains('tdname')) return;
+        const id = idOf(e);
+        const name = e.target.value.trim();
+        if (!name) { drawList(); return; }
+        remember();
+        st.strokes = st.strokes.map((s) => (s.id === id ? Object.assign({}, s, { label: name }) : s));
+        drawList();
+      });
+      list.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act=remove]');
+        if (!b) return;
+        const id = idOf(e);
+        const gone = st.strokes.find((s) => s.id === id);
+        remember();
+        st.strokes = st.strokes.filter((s) => s.id !== id);
+        st.mark = null;
+        draw();
+        toast(`Removed ${gone ? gone.label : 'the stroke'}. Undo brings it back.`);
+      });
+      const markFrom = (e) => { const id = idOf(e); st.mark = id || null; render(); };
+      list.addEventListener('pointerover', markFrom);
+      list.addEventListener('focusin', markFrom);
+      list.addEventListener('pointerleave', () => { st.mark = null; render(); });
+      list.addEventListener('focusout', () => { st.mark = null; render(); });
+      B.wireSearch($('.search', el('find')), ({ q, test }) => { st.test = q ? test : null; drawList(); });
+
+      // ---------- pens, colours and sliders
+      const penLine = () => {
+        const p = D.PEN[st.pen];
+        el('penline').innerHTML = `<kbd>${esc(p.key)}</kbd><strong>${esc(p.name)} (${esc(p.key)})</strong><span>${esc(p.tip)}${st.lock ? '. Shift lock on.' : ''}</span>`;
+        el('penline').classList.remove('pop');
+        void el('penline').offsetWidth;
+        el('penline').classList.add('pop');
+      };
+      const pickPen = (id) => {
+        if (!D.PEN[id]) return;
+        st.pen = id;
+        for (const b of $$('[data-pen]', panel)) b.setAttribute('aria-pressed', String(b.dataset.pen === id));
+        stage.dataset.pen = id;
+        penLine();
+      };
+      el('pens').addEventListener('click', (e) => { const b = e.target.closest('[data-pen]'); if (b) pickPen(b.dataset.pen); });
+      const pickColour = (hex) => {
+        st.colour = hex;
+        for (const b of $$('[data-colour]', panel)) b.setAttribute('aria-pressed', String(b.dataset.colour === hex));
+        el('own').value = hex;
+        panel.style.setProperty('--ink', hex);
+      };
+      el('swatches').addEventListener('click', (e) => { const b = e.target.closest('[data-colour]'); if (b) pickColour(b.dataset.colour); });
+      el('own').addEventListener('input', () => pickColour(el('own').value));
+      el('width').addEventListener('input', () => { st.width = Number(el('width').value); el('widthout').textContent = st.width; });
+      el('opacity').addEventListener('input', () => { st.opacity = Number(el('opacity').value) / 100; el('opout').textContent = `${el('opacity').value}%`; });
+      wireSwitch($('[data-opt=drlock]', panel), (on) => { st.lock = on; penLine(); });
+      const segPick = (box, value) => { for (const b of $$('button', box)) b.setAttribute('aria-pressed', String(b.dataset.value === value)); };
+      el('shape').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; segPick(el('shape'), b.dataset.value); el('bar').dataset.shape = b.dataset.value; });
+
+      // ---------- the board size
+      const size = () => {
+        st.W = st.pic ? st.pic.w : 1600;
+        st.H = st.pic ? st.pic.h : 1000;
+        canvas.width = st.W;
+        canvas.height = st.H;
+        stage.style.setProperty('--ratio', `${st.W} / ${st.H}`);
+        exportLabel();
+      };
+
+      // ---------- drawing with a pointer
+      const at = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return [((e.clientX - r.left) / r.width) * st.W, ((e.clientY - r.top) / r.height) * st.H, e.pressure || 0.5, e.timeStamp];
+      };
+      const showRing = (e) => {
+        const r = stage.getBoundingClientRect();
+        const cr = canvas.getBoundingClientRect();
+        const pen = D.PEN[st.pen];
+        const px = Math.max(6, (st.width * k() * (pen.shape ? 1 : pen.mult)) * (cr.width / st.W));
+        ring.style.setProperty('--x', `${e.clientX - r.left}px`);
+        ring.style.setProperty('--y', `${e.clientY - r.top}px`);
+        ring.style.setProperty('--s', `${px}px`);
+        ring.hidden = false;
+      };
+      const eraseAt = (p) => {
+        const r = (st.width * k() * D.PEN.eraser.mult) / 2;
+        const after = D.erase(st.strokes, p[0], p[1], r, nextId);
+        if (after !== st.strokes) {
+          if (!st.erasing) { remember(); st.erasing = true; }
+          st.strokes = after;
+          drawList();
+          render();
+        }
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        const p = at(e);
+        stage.classList.add('inking');
+        if (st.pen === 'eraser') { st.erasing = false; st.live = { eraser: true }; eraseAt(p); return; }
+        st.live = { id: nextId(), pen: st.pen, color: st.colour, width: st.width * k(), opacity: st.opacity, pts: [p], label: '', straight: st.lock || e.shiftKey };
+        render();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        showRing(e);
+        if (!st.live) return;
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        if (st.live.eraser) { for (const ev of events.length ? events : [e]) eraseAt(at(ev)); return; }
+        const pen = D.PEN[st.live.pen];
+        if (pen.shape) st.live.pts = [st.live.pts[0], at(e)];
+        else for (const ev of events.length ? events : [e]) { const p = at(ev); const last = st.live.pts[st.live.pts.length - 1]; if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 0.75) st.live.pts.push(p); }
+        st.live.straight = st.lock || e.shiftKey;
+        render();
+      });
+      const finish = () => {
+        const live = st.live;
+        st.live = null;
+        stage.classList.remove('inking');
+        if (!live || live.eraser) { st.erasing = false; render(); return; }
+        const pen = D.PEN[live.pen];
+        let pts = live.straight && !pen.shape ? D.straighten(live.pts) : live.pts;
+        if (pen.shape && (pts.length < 2 || Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 3)) { render(); return; }
+        pts = pts.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2], Math.round(p[3])]);
+        remember();
+        const s = { id: live.id, pen: live.pen, color: live.color, width: live.width, opacity: live.opacity, pts, label: D.labelFor(st.strokes, live.pen) };
+        st.strokes = st.strokes.concat(s);
+        draw();
+      };
+      canvas.addEventListener('pointerup', finish);
+      canvas.addEventListener('pointercancel', finish);
+      canvas.addEventListener('pointerleave', () => { ring.hidden = true; });
+
+      // ---------- keys, only while this tool shows and no field has the focus
+      document.addEventListener('keydown', (e) => {
+        if (!isOpen() || e.altKey) return;
+        const t = e.target;
+        if (t && (t.closest('input, textarea, select, [contenteditable], dialog, .combo'))) return;
+        const key = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && key === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+        if ((e.ctrlKey || e.metaKey) && key === 'y') { e.preventDefault(); redo(); return; }
+        if (e.ctrlKey || e.metaKey) return;
+        const pen = D.PENS.find((p) => p.key.toLowerCase() === key);
+        if (pen) { e.preventDefault(); pickPen(pen.id); }
+      });
+
+      // ---------- opening a picture
+      const openPicture = (file) => {
+        if (!file) return;
+        if (file.type && !file.type.startsWith('image/')) { toast('That is not a picture. Open a PNG, JPEG, WebP or GIF.'); return; }
+        if (file.size > 40 * 1048576) { toast('That picture is over 40 MB. Open a smaller one.'); return; }
+        const read = new FileReader();
+        read.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const big = Math.max(img.naturalWidth, img.naturalHeight);
+            const f = big > 3000 ? 3000 / big : 1;
+            remember();
+            st.pic = { name: file.name || 'a pasted picture', href: read.result, img, w: Math.max(1, Math.round(img.naturalWidth * f)), h: Math.max(1, Math.round(img.naturalHeight * f)) };
+            st.strokes = [];
+            size();
+            draw();
+            toast(`Drawing on ${st.pic.name}. Undo goes back to the earlier board.`);
+          };
+          img.onerror = () => toast('That picture could not be read.');
+          img.src = read.result;
+        };
+        read.readAsDataURL(file);
+      };
+      el('pick').addEventListener('click', () => el('file').click());
+      el('file').addEventListener('change', () => { openPicture(el('file').files[0]); el('file').value = ''; });
+      el('blank').addEventListener('click', () => {
+        if (!st.pic && !st.strokes.length) return;
+        remember();
+        st.pic = null;
+        st.strokes = [];
+        size();
+        draw();
+        toast('A blank board. Undo brings back the last one.');
+      });
+      const card = $('[data-dr-drop]', panel);
+      card.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); card.classList.add('over'); } });
+      card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('over'); });
+      card.addEventListener('drop', (e) => { e.preventDefault(); card.classList.remove('over'); openPicture(e.dataTransfer.files[0]); });
+      document.addEventListener('paste', (e) => {
+        if (!isOpen() || !e.clipboardData) return;
+        const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/'));
+        if (f) { e.preventDefault(); openPicture(f); }
+      });
+
+      // ---------- export
+      const baseName = () => (st.pic ? st.pic.name.replace(/\.[a-z0-9]+$/i, '') + ' annotated' : 'Drawing');
+      const exportLabel = () => {
+        const b = el('export');
+        $('span', b).textContent = st.fmt === 'png' ? `Export PNG at ${st.scale}x, ${st.W * st.scale} x ${st.H * st.scale}` : 'Export SVG of what is shown';
+        for (const x of $$('button', el('scale'))) { x.disabled = st.fmt !== 'png'; }
+      };
+      el('fmt').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; st.fmt = b.dataset.value; segPick(el('fmt'), st.fmt); exportLabel(); });
+      el('scale').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (!b || b.disabled) return; st.scale = Number(b.dataset.value); segPick(el('scale'), b.dataset.value); exportLabel(); });
+      el('export').addEventListener('click', () => {
+        const name = baseName();
+        if (st.fmt === 'svg') {
+          const svg = D.toSvg(st.strokes, st.W, st.H, st.pic ? { href: st.pic.href } : null, PAPER);
+          saveBlob(new Blob([svg], { type: 'image/svg+xml' }), `${name}.svg`);
+          toast(`Saved ${name}.svg`);
+          return;
+        }
+        let s = st.scale;
+        while (s > 1 && st.W * st.H * s * s > 64e6) s--;
+        const c = document.createElement('canvas');
+        c.width = st.W * s;
+        c.height = st.H * s;
+        const g = c.getContext('2d');
+        g.scale(s, s);
+        paintAll(g, st.strokes);
+        c.toBlob((blob) => {
+          if (!blob) { toast('This browser could not make the PNG.'); return; }
+          saveBlob(blob, `${name}.png`);
+          toast(s === st.scale ? `Saved ${name}.png at ${s}x` : `Saved ${name}.png at ${s}x, the most this picture allows`);
+        }, 'image/png');
+      });
+
+      // ---------- clear behind two keys
+      el('clear').addEventListener('click', () => {
+        const n = st.strokes.length;
+        if (!n) return;
+        B.confirmKeys({
+          ask: `<strong>Clear all ${n} stroke${n === 1 ? '' : 's'} on ${esc(st.pic ? st.pic.name : 'the blank board')}?</strong> Undo brings them back until this tab closes. Turn both keys, then slide all the way.`,
+          slideLabel: 'Slide all the way to clear every stroke',
+          armedLine: 'Both keys turned. Armed: slide all the way to clear every stroke.',
+          doneLine: 'Clearing every stroke now.',
+          keepLabel: 'Keep the strokes',
+          fire: () => { remember(); st.strokes = []; st.mark = null; draw(); toast('All strokes cleared. Undo brings them back.'); },
+        });
+      });
+
+      pickPen('ballpoint');
+      pickColour('#4fb3ff');
+      size();
+      draw();
+    }
+
     function wireTypes(panel) {
       const T = window.BSG_TYPES;
       if (!panel || !T) return;

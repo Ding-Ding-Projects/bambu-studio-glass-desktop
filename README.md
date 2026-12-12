@@ -100,6 +100,8 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![The Types tab: the sample print job as a tree with its layer height selected, and the TypeScript it makes](docs/screenshots/website/tools-types-dark.png) | ![Split view in the light theme, tree beside the JSON text, writing Rust with serde](docs/screenshots/website/tools-types-split-light.png) |
 | ![The shape lock flagging layer height turned from a number into text, with Change it back, and the Python it makes](docs/screenshots/website/tools-types-lock-dark.png) | ![A GraphQL source read into Kotlin data classes](docs/screenshots/website/tools-types-graphql-light.png) |
 | ![Go types made from the selected plate only](docs/screenshots/website/tools-types-node-dark.png) | ![The table view of the plates on a phone in the dark theme](docs/screenshots/website/phone-types-table-dark.png) |
+| ![The Draw tab: a ring, an arrow, a brush loop, neon, a highlighter and pencil drawn on an opened picture](docs/screenshots/website/tools-draw-dark.png) | ![The pens arranged as a disc in the light theme, with SVG export picked](docs/screenshots/website/tools-draw-disc-light.png) |
+| ![Clear every stroke asks for two keys and a full slide](docs/screenshots/website/tools-draw-clear-dark.png) | ![The pens, colours and board on a phone in the dark theme](docs/screenshots/website/phone-draw-dark.png) |
 
 </details>
 
