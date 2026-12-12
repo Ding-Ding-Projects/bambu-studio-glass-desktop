@@ -35,6 +35,11 @@ contextBridge.exposeInMainWorld('bsg', {
     options: (o) => ipcRenderer.invoke('destinations:options', o),
     check: (id) => ipcRenderer.invoke('destinations:check', id),
     cancel: () => ipcRenderer.invoke('destinations:cancel'),
+    signInState: (kind) => ipcRenderer.invoke('destinations:sign-in-state', kind),
+    signIn: (kind) => ipcRenderer.invoke('destinations:sign-in', kind),
+    onSignInCode: (fn) => ipcRenderer.on('destinations:sign-in-code', (_e, c) => fn(c)),
+    setUp: (id) => ipcRenderer.invoke('destinations:setup', id),
+    onSetUpStep: (fn) => ipcRenderer.on('destinations:setup-step', (_e, st) => fn(st)),
   },
   printers: {
     list: () => ipcRenderer.invoke('printer:list'),

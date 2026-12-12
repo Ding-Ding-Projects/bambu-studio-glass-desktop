@@ -36,6 +36,8 @@
       "printer/*.cjs",
       "cloud/*.cjs",
       "destinations/*.cjs",
+      "destinations/*.json",
+      "destinations/github-template/**",
       "ui/**",
       "package.json"
     ],

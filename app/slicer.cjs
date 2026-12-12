@@ -233,7 +233,13 @@ function registerSlicerIpc({ ipcMain, slicer }) {
   ipcMain.handle('slicer:state', () => slicer.state());
   ipcMain.handle('slicer:profiles', (_e, query) => slicer.profiles(query && typeof query === 'object' ? query : {}));
   ipcMain.handle('slicer:select', (_e, sel) => slicer.select(sel));
-  if (slicer.destinations) require('./destinations/index.cjs').registerDestinationsIpc({ ipcMain, destinations: slicer.destinations });
+  if (slicer.destinations) {
+    require('./destinations/index.cjs').registerDestinationsIpc({
+      ipcMain, destinations: slicer.destinations,
+      // Only GitHub's own device page is ever opened here (see destinations/github.cjs).
+      openPage: (url) => { if (url === 'https://github.com/login/device') require('electron').shell.openExternal(url); },
+    });
+  }
 }
 
 module.exports = {

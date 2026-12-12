@@ -14,6 +14,8 @@ const LOCAL = Object.freeze({ id: 'local', kind: 'local', label: KINDS.local.lab
 const FALL_BACK = ['ask', 'always'];
 // Settings that are secret, by kind. Everything else is shown in the window.
 const SECRET_KEYS = { 'docker-service': ['key'] };
+// Settings the app fills in itself and a person never types, by kind.
+const MADE_BY_APP = { 'github-actions': ['owner', 'key'] };
 const MAX_DESTINATIONS = 20;
 
 const okText = (v, max = 500) => typeof v === 'string' && v.length <= max && !/[\0\r\n]/.test(v);
@@ -47,6 +49,7 @@ const defaults = () => ({ list: [], selected: 'local', waitMinutes: DEFAULT_WAIT
 function defaultTransports() {
   const http = require('./http.cjs');
   const ssh = require('./ssh.cjs');
+  const github = require('./github.cjs');
   return {
     'docker-service': {
       slice: http.slice, check: http.check,
@@ -54,6 +57,11 @@ function defaultTransports() {
     },
     'docker-ssh': { slice: ssh.slice, check: ssh.check, validate: (d) => { const s = ssh.settings(d); return s.ok ? null : s.error; } },
     'windows-vm': { slice: ssh.slice, check: ssh.check, validate: (d) => { const s = ssh.settings(d); return s.ok ? null : s.error; } },
+    'github-actions': {
+      slice: github.slice, check: github.check, setUp: github.setUp, signIn: github.signIn, signInState: github.signInState,
+      validate: (d) => (d.settings.repo === undefined || /^[A-Za-z0-9._-]{1,100}$/.test(d.settings.repo) ? null
+        : 'The repository name may use letters, digits, dots, dashes and underscores.'),
+    },
   };
 }
 
@@ -93,13 +101,19 @@ function createDestinations({ file, keyStore, transports = defaultTransports(), 
     if (i.id && !old) return { ok: false, error: 'That place is not in the list any more.' };
     if (!old && v.list.length >= MAX_DESTINATIONS) return { ok: false, error: `The list holds ${MAX_DESTINATIONS} places at most.` };
     const secretKeys = SECRET_KEYS[i.kind] || [];
+    const madeByApp = MADE_BY_APP[i.kind] || [];
     const settings = {};
     for (const [k, val] of Object.entries(i.settings && typeof i.settings === 'object' ? i.settings : {})) {
-      if (secretKeys.includes(k)) continue;
+      if (secretKeys.includes(k) || madeByApp.includes(k)) continue;
       if (!okValue(val)) return { ok: false, error: `The setting ${k} is not valid.` };
       settings[k] = typeof val === 'string' ? val.trim() : val;
     }
-    const secrets = { ...(old && old.kind === i.kind ? old.secrets : {}) };
+    const same = old && old.kind === i.kind;
+    const secrets = { ...(same ? old.secrets : {}) };
+    // What the app set up stays, unless the place it was set up for changed.
+    if (same && madeByApp.length && old.settings.repo === settings.repo) {
+      for (const k of madeByApp) if (k in old.settings) settings[k] = old.settings[k];
+    } else for (const k of madeByApp) delete secrets[k];
     for (const k of secretKeys) {
       const val = i.settings && i.settings[k];
       if (val === undefined || val === null || val === '') continue;
@@ -138,6 +152,38 @@ function createDestinations({ file, keyStore, transports = defaultTransports(), 
       settings[k] = text;
     }
     return { dest: { ...d, settings } };
+  }
+
+  // Is the route's own tool (the GitHub CLI) there and signed in?
+  async function signInState(kind) {
+    const t = transports[kind];
+    if (!t || !t.signInState) return { ok: false, error: 'This kind of place has no sign-in.' };
+    return t.signInState({});
+  }
+
+  // The guided sign-in: onCode gets the one-time code to show, openPage opens
+  // the sign-in page in the browser.
+  async function signIn(kind, { onCode, openPage } = {}) {
+    const t = transports[kind];
+    if (!t || !t.signIn) return { ok: false, error: 'This kind of place has no sign-in.' };
+    const ctrl = new AbortController();
+    running.add(ctrl);
+    try { return await t.signIn({ onCode, openPage, signal: ctrl.signal }); } finally { running.delete(ctrl); }
+  }
+
+  // Sets the place up (for GitHub Actions: makes the slicing repository and
+  // its key). Only on the person's press of Set up.
+  async function setUp(id, { onStep } = {}) {
+    const d = find(id);
+    if (!d || d.kind === 'local') return { ok: false, error: 'That place is not in the list.' };
+    const t = transports[d.kind];
+    if (!t || !t.setUp) return { ok: true, nothingToDo: true };
+    const res = await t.setUp(d, { onStep, keep: (name, value) => keepSecret(d.id, name, value) });
+    if (res.ok && res.settings) {
+      const v = all();
+      store.set('list', v.list.map((x) => (x.id === d.id ? cleanRecord({ ...x, settings: { ...x.settings, ...res.settings } }) : x)));
+    }
+    return res;
   }
 
   function remove(id) {
@@ -206,7 +252,7 @@ function createDestinations({ file, keyStore, transports = defaultTransports(), 
     return { ok: true, stopped: running.size };
   }
 
-  return { list, save, remove, select, setOptions, check, slice, cancel, keepSecret, find: (id) => { const d = find(id); return d ? publicView(d) : null; }, file: store.file };
+  return { list, save, remove, select, setOptions, check, slice, cancel, keepSecret, signIn, signInState, setUp, find: (id) => { const d = find(id); return d ? publicView(d) : null; }, file: store.file };
 }
 
 // The system key store, as Electron's safeStorage offers it.
@@ -224,7 +270,15 @@ function safeKeyStore(safeStorage) {
   };
 }
 
-function registerDestinationsIpc({ ipcMain, destinations }) {
+function registerDestinationsIpc({ ipcMain, destinations, openPage }) {
+  ipcMain.handle('destinations:sign-in-state', (_e, kind) => destinations.signInState(String(kind || '')));
+  ipcMain.handle('destinations:sign-in', (e, kind) => destinations.signIn(String(kind || ''), {
+    onCode: (c) => { try { e.sender.send('destinations:sign-in-code', c); } catch { /* window gone */ } },
+    openPage,
+  }));
+  ipcMain.handle('destinations:setup', (e, id) => destinations.setUp(String(id || ''), {
+    onStep: (st) => { try { e.sender.send('destinations:setup-step', st); } catch { /* window gone */ } },
+  }));
   ipcMain.handle('destinations:list', () => destinations.list());
   ipcMain.handle('destinations:save', (_e, input) => destinations.save(input));
   ipcMain.handle('destinations:remove', (_e, id) => destinations.remove(String(id || '')));

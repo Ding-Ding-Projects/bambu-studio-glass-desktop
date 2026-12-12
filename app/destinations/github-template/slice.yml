@@ -1,0 +1,105 @@
+# Slices one model for Bambu Studio Glass, then hands the sliced file back.
+#
+# The app on the owner's computer starts this run. It never starts from a push,
+# a pull request or a fork: workflow_dispatch is its only trigger, and the job
+# only runs when the repository's owner started it.
+#
+# What comes in and what goes out is sealed with AES-256-GCM (see
+# .github/slice/crypt.cjs) using a key made on the owner's computer and kept
+# here as the BSG_KEY secret. Both files sit on a draft release, which only
+# people with write access can see, and the app deletes the release once it
+# has the sliced file. The log shows step names only: the model, its settings
+# and the engine's output go to files and are never printed.
+name: Slice
+run-name: slice ${{ inputs.job }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job id (16 hex digits)
+        required: true
+        type: string
+      engine_tag:
+        description: Release of the slicing engine package to use
+        required: true
+        type: string
+      engine_sha256:
+        description: SHA-256 of that package
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: slice-${{ inputs.job }}
+
+jobs:
+  slice:
+    if: github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOB: ${{ inputs.job }}
+      ENGINE_TAG: ${{ inputs.engine_tag }}
+      ENGINE_SHA256: ${{ inputs.engine_sha256 }}
+      ENGINE_REPO: Ding-Ding-Projects/bambu-studio-glass-desktop
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check the job
+        run: |
+          if ($env:JOB -cnotmatch '^[0-9a-f]{16}$') { Write-Output 'The job id is not valid.'; exit 1 }
+          if ($env:ENGINE_TAG -cnotmatch '^bsg-slicer-[0-9a-f]{8}-r[0-9]{1,4}$') { Write-Output 'The engine release is not valid.'; exit 1 }
+          if ($env:ENGINE_SHA256 -cnotmatch '^[0-9a-f]{64}$') { Write-Output 'The engine checksum is not valid.'; exit 1 }
+
+      - name: Get the sealing script
+        run: |
+          git init -q tools
+          git -C tools remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git -C tools fetch -q --depth 1 origin $env:GITHUB_SHA
+          git -C tools checkout -q FETCH_HEAD -- .github/slice/crypt.cjs
+
+      - name: Get the slicing engine
+        run: |
+          $url = "https://github.com/$env:ENGINE_REPO/releases/download/$env:ENGINE_TAG/bsg-slicer-windows-x64.zip"
+          Invoke-WebRequest -Uri $url -OutFile engine.zip
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath engine.zip).Hash.ToLowerInvariant()
+          if ($sha -ne $env:ENGINE_SHA256) { Write-Output 'The engine package is not the one asked for.'; exit 1 }
+          Expand-Archive -LiteralPath engine.zip -DestinationPath engine
+
+      - name: Get the job
+        run: |
+          gh release download "job-$env:JOB" -R $env:GITHUB_REPOSITORY --pattern job.bin --dir in
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Open the job
+        env:
+          BSG_KEY: ${{ secrets.BSG_KEY }}
+        run: node tools/.github/slice/crypt.cjs open $env:JOB in/job.bin job
+
+      - name: Slice
+        run: |
+          & engine/bsg-slicer.exe --args-file job/job.args 1> job/stdout.txt 2> job/stderr.txt
+          Write-Output 'The engine has finished.'
+          exit 0
+
+      - name: Seal the sliced file
+        if: always()
+        env:
+          BSG_KEY: ${{ secrets.BSG_KEY }}
+        run: |
+          New-Item -ItemType Directory -Force job | Out-Null
+          node tools/.github/slice/crypt.cjs seal $env:JOB job done.bin
+
+      - name: Hand the sliced file back
+        if: always()
+        run: |
+          if (Test-Path done.bin) { gh release upload "job-$env:JOB" done.bin -R $env:GITHUB_REPOSITORY --clobber }
+
+      - name: Remove the files from the runner
+        if: always()
+        run: Remove-Item -Recurse -Force in, job, done.bin -ErrorAction SilentlyContinue
