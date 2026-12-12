@@ -77,9 +77,9 @@
   .s-left { width: auto; }
   .s-now { min-height: 0; }
   .s-right { min-height: 420px; }
-  .s-head { gap: 8px; }
-  .s-title { flex: 1 1 0; }
-  .s-title .g-cap { display: none; }
+  .s-head { gap: 8px; flex-wrap: wrap; }
+  .s-title { flex: 1 1 280px; }
+  .s-title h1 { white-space: normal; font-size: 18px; line-height: 1.2; }
   .s-with .g-row > .g-combo { width: 60%; }
 }
 
