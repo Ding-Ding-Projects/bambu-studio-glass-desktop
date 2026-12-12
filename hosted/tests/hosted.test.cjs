@@ -139,3 +139,48 @@ test('fixture model can be sliced and previewed through hosted HTTP', {
   assert.equal(output.status, 200);
   assert.match(await output.text(), /G1 /);
 });
+
+test('a protocol 0 engine fails closed for advanced hosted slicing', async (t) => {
+  const { createWorkspace } = require('../workspace.cjs');
+  const work = createWorkspace({
+    dataDir: os.tmpdir(),
+    files: { get: async () => ({ name: 'model.stl', path: 'fixture' }) },
+    slicer: { state: async () => ({ plateProtocol: 0 }), slice: () => assert.fail('The old engine was invoked.') },
+  });
+  await assert.rejects(() => work['model:slice']('fixture', { startupMode: 'express' }), /updated full slicing engine/);
+  await assert.rejects(() => work['model:slice']('fixture', { plate: [{ path: 'fixture', inkSlot: 2 }] }), /updated full slicing engine/);
+});
+
+test('a positioned plate uses the shared format and requires engine confirmation', {
+  skip: !require('../../app/slicer.cjs').requiresFullSlice && 'shared plate protocol is not present',
+}, async (t) => {
+  const { createWorkspace } = require('../workspace.cjs');
+  const { createFiles } = require('../files.cjs');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'glass-positioned-test-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const files = createFiles(dir);
+  let confirm = false;
+  const work = createWorkspace({
+    dataDir: dir, files, emit: () => {},
+    slicer: {
+      state: async () => ({ plateProtocol: 1 }),
+      async slice(model, output, options) {
+        assert.match(model, /\.bsgp$/);
+        assert.equal((await fs.readFile(model)).subarray(0, 8).toString(), 'BSGPLT01');
+        assert.equal(options.positionedPlate, true);
+        assert.equal(options.startupMode, 'express');
+        await fs.writeFile(output, 'G28\n');
+        return { ok: true, plate_protocol: confirm ? 1 : undefined, gcode: output };
+      },
+    },
+  });
+  const input = { plate: [{ path: null, mesh: { positions: [0,0,0,1,0,0,1,1,0], indices: [0,1,2] } }], startupMode: 'express' };
+  await assert.rejects(() => work['model:slice'](null, input), /did not confirm/);
+  assert.deepEqual(await fs.readdir(dir), []);
+  confirm = true;
+  const result = await work['model:slice'](null, input);
+  assert.equal(result.ok, true);
+  assert.equal(result.plate_protocol, 1);
+  assert.equal(result.gcode, result.path);
+  assert.equal((await files.get(result.path, 'gcode')).name, 'Text plate.gcode');
+});

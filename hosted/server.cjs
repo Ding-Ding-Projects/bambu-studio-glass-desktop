@@ -11,7 +11,6 @@ const { createAuth, fail } = require('./auth.cjs');
 const { createFiles, MAX_BYTES, reference } = require('./files.cjs');
 const { createServices } = require('./services.cjs');
 const root = path.resolve(__dirname, '..');
-const discoverImages = ' https://makerworld.bblmw.com https://public-cdn.bblmw.com https://makerworld.bblmw.cn https://public-cdn.bblmw.cn';
 const types = new Map(Object.entries({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff',
@@ -84,9 +83,8 @@ async function serve(res, file, inject = false) {
   if (!contentType) throw fail(404, 'Page not found.');
   try {
     const data = await fsp.readFile(file);
-    if (inject) res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy').replace(/img-src 'self' data: blob:/, (sources) => sources + discoverImages));
     res.writeHead(200, { 'Content-Type': contentType });
-    res.end(inject ? data.toString('utf8').replace(/img-src 'self' data: blob:/, (sources) => sources + discoverImages).replace('</head>', '<script src="/host-api.js"></script>\n</head>') : data);
+    res.end(inject ? data.toString('utf8').replace('</head>', '<script src="/host-api.js"></script>\n</head>') : data);
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'EISDIR') throw fail(404, 'Page not found.');
     throw error;

@@ -4,7 +4,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('../app/engine.cjs');
-const { createSlicer } = require('../app/slicer.cjs');
+const { createSlicer, requiresFullSlice } = require('../app/slicer.cjs');
 const { writePlate } = require('../app/plate.cjs');
 const { createProfileBook } = require('../app/profiles.cjs');
 const { readGcodeFile } = require('../app/gcode-reader.cjs');
@@ -58,8 +58,22 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, sl
     const input = modelRef == null ? null : await files.get(modelRef, 'model');
     const estimate = ['yours', 'preset'].includes(opts?.estimate) ? opts.estimate : '';
     const plate = opts?.plate;
-    const out = path.basename(input?.name || 'Text plate', path.extname(input?.name || '')) + (estimate ? '.estimate-' + estimate : '') + '.gcode';
+    const settings = opts?.plateSettings;
+    const suppliedName = typeof settings?.name === 'string'
+      ? settings.name.trim().replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, '_').slice(0, 100)
+      : '';
+    const stem = suppliedName || path.basename(input?.name || 'Text plate', path.extname(input?.name || ''));
+    const out = stem + (estimate ? '.estimate-' + estimate : '') + '.gcode';
     return bounded(async () => {
+      const mixedInk = Array.isArray(plate) && plate.some((item) => item?.inkSlot != null && item.inkSlot !== 1);
+      const extraOptions = mixedInk || (requiresFullSlice ? requiresFullSlice(opts || {}) : Boolean(settings || opts?.startupMode && opts.startupMode !== 'normal'));
+      const status = await slicer.state();
+      const supportsPlate = status.plateProtocol === 1;
+      if (extraOptions && !supportsPlate) throw fail(422, 'This plate needs an updated full slicing engine.');
+      const positionedPlate = supportsPlate && Array.isArray(plate) && plate.length > 0;
+      if (opts?.positionedPlate && !positionedPlate) throw fail(422, 'A positioned slice needs its plate geometry.');
+      const selectedOptions = { ...opts, positionedPlate };
+      if (!supportsPlate) delete selectedOptions.plateSettings;
       const temporary = await fs.mkdtemp(path.join(dataDir, 'work-'));
       try {
         let model = input?.path;
@@ -73,15 +87,21 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, sl
             model = await writePlate(plate, {
               checked: (ref) => { if (!paths.has(ref)) throw new Error('Open the model first.'); return paths.get(ref); },
               readMesh: (file) => mesh(file, opts), dir: temporary,
+              format: positionedPlate ? 'full' : undefined, plateName: suppliedName,
             });
           } catch { throw fail(422, 'The plate geometry could not be prepared.'); }
         }
         if (!model) throw fail(422, 'The plate has no model.');
         return await storeOutput(out, async (output) => {
-          const result = await slicer.slice(model, output, opts, (message) => {
+          const full = await slicer.slice(model, output, selectedOptions, (message) => {
             const progress = { percent: Number(message.percent), text: String(message.text).split(model).join('model').split(output).join('output') };
             emit(estimate ? 'slicer:estimate' : 'slicer:progress', estimate ? { ...progress, estimate } : progress);
-          }) || await runEngine(engine, sliceArgs(model, output, opts), { timeoutMs: 120_000 });
+          });
+          if ((extraOptions || positionedPlate) && (!full || (full.ok && full.plate_protocol !== 1))) {
+            throw fail(422, 'The full slicing engine did not confirm that it applied the plate settings.');
+          }
+          if (full?.code === 'plate-settings') throw fail(422, full.error);
+          const result = full || await runEngine(engine, sliceArgs(model, output, opts), { timeoutMs: 120_000 });
           if (!result.ok) throw fail(422, 'The selected engine could not slice this plate. Review its geometry and print settings.');
           if (!estimate && typeof opts?.presets?.printer === 'string') {
             result.printerMelodies = await applyPrinterMelodies(output, opts.presets.printer, printerMelodies);
