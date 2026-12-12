@@ -877,6 +877,13 @@ html[data-motion=full] .twokey.is-open{animation:tk-open .55s var(--spring)}
 .rule>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}
 .rule.is-on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .rbtns{display:flex;gap:.25rem}
+.rule .rval{flex:0 1 12rem;min-width:8rem}
+.rule>.withinfo:has(>.rval){flex:0 1 14rem;min-width:9rem}
+.rule>.withinfo>.rval{flex:1 1 auto}
+.rule.is-editing{border-color:var(--acc);border-style:dashed}
+.rform-btns{display:flex;gap:.375rem;align-items:center;flex-wrap:wrap}
+.rform.editing{border-radius:1rem;box-shadow:0 0 0 1px var(--acc) inset;padding:.5rem}
+@media (max-width:40rem){.rule{flex-wrap:wrap}.rule>div{flex:1 1 calc(100% - 3.5rem)}.rule .rval,.rule>.withinfo:has(>.rval){flex:1 1 100%;order:3}.rule>.withinfo>.rval{order:0}.rbtns{order:4;margin-left:auto}}
 .switch.spring{animation:spring .65s var(--spring)}
 @keyframes spring{0%{transform:none}30%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(5px) rotate(3deg)}100%{transform:none}}
 /* both languages: the Cantonese line sits under the English */

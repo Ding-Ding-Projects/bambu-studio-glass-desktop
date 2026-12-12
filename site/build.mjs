@@ -1579,8 +1579,9 @@ ${history.map(relCard).join('\n')}
         <label class="tf">${icon('calendar', 's')}<span>First date (optional)</span><input type="date" data-rule-start></label>
         <label class="tf">${icon('calendar', 's')}<span>Last date (optional)</span><input type="date" data-rule-end></label>
         <label class="tf">${icon('label', 's')}<span class="vh">Name (optional)</span><input type="text" maxlength="60" placeholder="Name (optional)" data-rule-label></label>
-        <button type="button" class="btn fill" data-rule-add>${icon('plus', 's')}Add the rule</button>
+        <span class="rform-btns"><button type="button" class="btn fill" data-rule-add>${icon('plus', 's')}Add the rule</button><button type="button" class="btn text" data-rule-cancel hidden>${icon('close', 's')}Stop changing</button></span>
       </div>
+      <p class="cap" role="status" data-rule-editing hidden></p>
       <p class="cap bad" role="status" data-rule-msg></p>
     </div>
     <ul class="rules" data-rules></ul>
@@ -1608,7 +1609,7 @@ ${history.map(relCard).join('\n')}
     <div class="pblock"><div class="thead"><h3>${icon('palette', 's')}Restyled parts</h3><span class="grow"></span><button type="button" class="btn text danger" data-looks-all hidden>${icon('reset', 's')}<span>Put back every look</span></button></div><ul class="plist-ul" data-looks-list></ul></div>
     <div class="pblock"><div class="thead"><h3>${icon('lock', 's')}Locked parts</h3></div><ul class="plist-ul" data-locks-list></ul>
       <p class="cap">Locks are kept in this browser and never go into history or an export. They keep a part out of sight, but they are not security: clearing this browser's site data removes them.</p></div>
-    <div class="pblock"><div class="thead"><h3>${icon('min', 's')}Folded panels</h3><span class="grow"></span><button type="button" class="btn text" data-folds-all hidden>${icon('max', 's')}<span>Unfold everything</span></button></div><p class="cap" data-folds-line role="status">Nothing is folded.</p></div>
+    <div class="pblock"><div class="thead"><h3>${icon('min', 's')}Folded panels</h3><span class="grow"></span><button type="button" class="btn text" data-folds-all hidden>${icon('max', 's')}<span>Unfold everything</span></button></div><p class="cap" data-folds-line role="status">Nothing is folded.</p><ul class="plist-ul" data-folds-list></ul></div>
     <div class="pblock"><div class="thead"><h3>${icon('keyboard', 's')}Keys</h3></div><ul class="keys" data-shortcuts aria-label="Keys"></ul></div>
   </section>
 </div>`,

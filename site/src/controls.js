@@ -1062,6 +1062,7 @@
     const F = Object.entries(folds.parts);
     $('[data-folds-line]', parts).textContent = F.length ? `${F.length} panel${F.length === 1 ? ' is' : 's are'} folded: ${F.map(([, v]) => v.name.replace(/^[^:]+: /, '')).slice(0, 4).join(', ')}${F.length > 4 ? ' and more' : ''}.` : 'Nothing is folded.';
     $('[data-folds-all]', parts).hidden = !F.length;
+    $('[data-folds-list]', parts).innerHTML = F.map(([k, v]) => `<li>${icon('min', 's')}<span><b>${esc(v.name.replace(/^[^:]+: /, ''))}</b><span class="cap">On ${esc(place(k))}</span></span><button type="button" class="btn text" data-fold-open="${esc(k)}">${icon('max', 's')}<span>Unfold</span></button></li>`).join('');
   }
   if (parts) {
     $('[data-shortcuts]', parts).innerHTML = C.SHORTCUTS.map((s) => `<li><span>${esc(s.label)}</span><span>${s.keys.map((k) => `<kbd>${esc(k)}</kbd>`).join('<span class="cap">or</span>')}</span></li>`).join('');
@@ -1083,6 +1084,8 @@
       }
       const rm = e.target.closest('[data-lock-remove]');
       if (rm) { removeLock(rm.dataset.lockRemove); return; }
+      const fo = e.target.closest('[data-fold-open]');
+      if (fo) { const k = fo.dataset.foldOpen; const name = folds.parts[k]?.name || 'The panel'; const el = elOf(k); if (el) setFold(el, false); delete folds.parts[k]; saveFolds(); drawSettings(); toast(`${name.replace(/^[^:]+: /, '')} is unfolded`); return; }
       if (e.target.closest('[data-folds-all]')) { for (const k of Object.keys(folds.parts)) { const el = elOf(k); if (el) setFold(el, false); } folds = { parts: {} }; saveFolds(); drawSettings(); toast('Everything is unfolded'); }
     });
     $('[data-logo-file]', parts).addEventListener('change', async (e) => {

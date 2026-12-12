@@ -306,7 +306,9 @@
   "Brightness": "光暗",
   "Moves": "郁法",
   "Smooth": "順滑",
-  "Stepped": "一格格"
+  "Stepped": "一格格",
+  "Rule changed": "規則改咗",
+  "Rule saved": "規則儲存咗"
  },
  "patterns": [
   {

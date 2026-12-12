@@ -780,9 +780,22 @@
       const on = ruleOn(r, now);
       return `<li class="rule${on ? ' is-on' : ''}" data-id="${esc(r.id)}"><button type="button" class="switch" role="switch" aria-checked="${r.enabled !== false}" data-r="toggle" aria-label="Use this rule"><span class="thumb">${icon('check')}</span></button>
         <div><strong data-no-words>${esc(t.head)}</strong><span class="cap">${esc(t.line)}</span>${on ? `<span class="chip ok">${icon('okcircle', 's')}In effect now</span>` : ''}</div>
-        <span class="rbtns"><button type="button" class="ibtn" data-r="up" aria-label="Move up"${n === 0 ? ' disabled' : ''}>${icon('up')}</button><button type="button" class="ibtn" data-r="down" aria-label="Move down"${n === prefs.rules.length - 1 ? ' disabled' : ''}>${icon('down')}</button><button type="button" class="ibtn" data-r="del" aria-label="Remove this rule">${icon('trash')}</button></span></li>`;
+        <div class="combo rval" data-r-value></div>
+        <span class="rbtns"><button type="button" class="ibtn" data-r="edit" aria-label="Change this rule in the form" title="Change this rule in the form">${icon('edit')}</button><button type="button" class="ibtn" data-r="up" aria-label="Move up"${n === 0 ? ' disabled' : ''}>${icon('up')}</button><button type="button" class="ibtn" data-r="down" aria-label="Move down"${n === prefs.rules.length - 1 ? ' disabled' : ''}>${icon('down')}</button><button type="button" class="ibtn" data-r="del" aria-label="Remove this rule">${icon('trash')}</button></span></li>`;
     }).join('') : `<li class="empty cap">No rule yet. Settings stay as you set them above.</li>`;
     paint(host);
+    // each row carries the real control for the value it shows, with the same list of values as the form
+    for (const li of $$('li[data-id]', host)) {
+      const r = prefs.rules.find((x) => x.id === li.dataset.id);
+      const o = r && SET_OPTS[r.setting];
+      if (!o) continue;
+      mountCombo($('[data-r-value]', li), `${o.label} while this rule runs`, o.values.map(([value, label]) => ({ value, label, icon: 'tune' })), r.value, (v) => {
+        const next = prefs.rules.map((x) => (x.id === r.id ? Object.assign({}, x, { value: v }) : x));
+        if (!next.every(validRule)) return;
+        savePrefs({ rules: next });
+        toast(sayBoth('Rule changed'));
+      });
+    }
   }
 
   function syncSettings() {
@@ -963,9 +976,38 @@
     // schedule
     const rf = cap('[data-rule-form]');
     let rSetting = 'theme'; let rValue = 'dark';
+    let rEditing = null;
+    const drawSetting = () => mountCombo($('[data-rule-setting]', rf), 'Setting', Object.entries(SET_OPTS).filter(([k]) => !(school.on && k === 'lang')).map(([value, o]) => ({ value, label: o.label, icon: 'tune' })), rSetting, (v) => { rSetting = v; rValue = SET_OPTS[v].values[0][0]; drawValue(); });
+    const editMode = (r) => {
+      rEditing = r ? r.id : null;
+      const add = $('[data-rule-add]', rf);
+      add.innerHTML = r ? `${icon('check', 's')}Save the rule` : `${icon('plus', 's')}Add the rule`;
+      $('[data-rule-cancel]', rf).hidden = !r;
+      rf.classList.toggle('editing', !!r);
+      const note = $('[data-rule-editing]', rf);
+      note.hidden = !r;
+      if (r) note.textContent = `Changing ${ruleText(r).head}. Save the rule keeps it in its place in the list.`;
+      for (const li of $$('[data-rules] li[data-id]')) li.classList.toggle('is-editing', li.dataset.id === rEditing);
+    };
+    const loadRule = (r) => {
+      rSetting = r.setting; rValue = r.value;
+      drawSetting(); drawValue();
+      $('[data-rule-from]', rf).value = r.from; $('[data-rule-to]', rf).value = r.to;
+      const every = r.days === 'every';
+      sw($('[data-rule-every]', rf), every);
+      $('[data-rule-days]', rf).hidden = every;
+      for (const b of $$('[data-day]', rf)) b.setAttribute('aria-pressed', String(!every && r.days.includes(Number(b.dataset.day))));
+      $('[data-rule-start]', rf).value = r.start || ''; $('[data-rule-end]', rf).value = r.end || '';
+      $('[data-rule-label]', rf).value = r.label || '';
+      for (const f of $$('input', rf)) f.dispatchEvent(new Event('input'));
+      $('[data-rule-msg]', rf).textContent = '';
+      editMode(r);
+      rf.scrollIntoView({ block: 'center', behavior: B.moving() ? 'smooth' : 'auto' });
+      $('[data-rule-setting] button', rf)?.focus({ preventScroll: true });
+    };
     const drawValue = () => mountCombo($('[data-rule-value]', rf), 'Value', SET_OPTS[rSetting].values.map(([value, label]) => ({ value, label, icon: 'tune' })), rValue, (v) => { rValue = v; });
     if (rf) {
-      mountCombo($('[data-rule-setting]', rf), 'Setting', Object.entries(SET_OPTS).filter(([k]) => !(school.on && k === 'lang')).map(([value, o]) => ({ value, label: o.label, icon: 'tune' })), rSetting, (v) => { rSetting = v; rValue = SET_OPTS[v].values[0][0]; drawValue(); });
+      drawSetting();
       drawValue();
       on('[data-rule-every]', 'click', (e) => { const now = e.currentTarget.getAttribute('aria-checked') !== 'true'; sw(e.currentTarget, now); $('[data-rule-days]', rf).hidden = now; });
       on('[data-rule-days]', 'click', (e) => { const b = e.target.closest('button[data-day]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
@@ -980,10 +1022,20 @@
         if (r.start && r.end && r.end < r.start) { msg.textContent = say('The last date is before the first date.'); return; }
         if (!validRule(r)) { msg.textContent = say('This rule cannot be used.'); return; }
         msg.textContent = '';
+        const was = rEditing && prefs.rules.find((x) => x.id === rEditing);
+        if (was) {
+          r.id = was.id; r.enabled = was.enabled !== false;
+          savePrefs({ rules: prefs.rules.map((x) => (x.id === was.id ? r : x)) });
+          editMode(null);
+          $('[data-rule-label]', rf).value = '';
+          toast(sayBoth('Rule saved'));
+          return;
+        }
         savePrefs({ rules: [...prefs.rules, r].slice(0, 50) });
         $('[data-rule-label]', rf).value = '';
         toast(sayBoth('Rule added'));
       });
+      on('[data-rule-cancel]', 'click', () => { editMode(null); $('[data-rule-label]', rf).value = ''; $('[data-rule-msg]', rf).textContent = ''; });
     }
     let undoRules = null;
     on('[data-rules]', 'click', (e) => {
@@ -992,10 +1044,11 @@
       const id = b.closest('[data-id]').dataset.id;
       const list = [...prefs.rules];
       const i = list.findIndex((r) => r.id === id);
+      if (b.dataset.r === 'edit') { if (rf && list[i]) loadRule(list[i]); return; }
       if (b.dataset.r === 'toggle') list[i] = Object.assign({}, list[i], { enabled: list[i].enabled === false });
       if (b.dataset.r === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
       if (b.dataset.r === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
-      if (b.dataset.r === 'del') { undoRules = prefs.rules; list.splice(i, 1); const u = cap('[data-rule-undo]'); if (u) u.hidden = false; }
+      if (b.dataset.r === 'del') { if (rEditing === id && rf) editMode(null); undoRules = prefs.rules; list.splice(i, 1); const u = cap('[data-rule-undo]'); if (u) u.hidden = false; }
       savePrefs({ rules: list });
     });
     on('[data-rule-undo]', 'click', (e) => { if (undoRules) savePrefs({ rules: undoRules }); undoRules = null; e.currentTarget.hidden = true; toast(sayBoth('Rule put back')); });

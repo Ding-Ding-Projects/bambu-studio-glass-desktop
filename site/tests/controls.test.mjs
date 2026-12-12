@@ -231,3 +231,21 @@ test('every field on a page gets its own info button with what it is and the ste
   const settings = await page('settings.html');
   assert.match(settings, /src="[^"]*controls\.js/, 'the Settings page loads the controls');
 });
+
+test('list rows carry the real control for the value they show', async () => {
+  const prefs = await src('prefs.js');
+  const js = await src('controls.js');
+  const settings = await page('settings.html');
+  // schedule rules: the value combo in each row uses the same values and checks as the form, and Edit loads the form
+  assert.match(prefs, /mountCombo\(\$\('\[data-r-value\]', li\)/, 'each rule row mounts its own value list');
+  assert.match(prefs, /if \(!next\.every\(validRule\)\) return;/, 'a row change passes the same rule check');
+  assert.match(prefs, /data-r="edit"/, 'each rule row has Edit');
+  assert.match(prefs, /const loadRule = /, 'Edit puts the rule into the form');
+  assert.match(prefs, /prefs\.rules\.map\(\(x\) => \(x\.id === was\.id \? r : x\)\)/, 'Save the rule keeps the rule in its place');
+  assert.match(settings, /data-rule-cancel hidden/, 'the form has Stop changing');
+  assert.match(settings, /data-rule-editing hidden/, 'the form says which rule is being changed');
+  // folded panels: one row each with its own Unfold
+  assert.match(settings, /<ul class="plist-ul" data-folds-list><\/ul>/, 'Settings lists folded panels');
+  assert.match(js, /data-fold-open="\$\{esc\(k\)\}"/, 'each folded panel row has Unfold');
+  assert.match(js, /delete folds\.parts\[k\]; saveFolds\(\)/, 'Unfold forgets that one fold only');
+});
