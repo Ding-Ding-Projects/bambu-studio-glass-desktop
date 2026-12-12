@@ -279,6 +279,7 @@
       for (const wrap of $$('[data-hide-empty]', scope)) wrap.hidden = !$$('[data-item]', wrap).some((it) => !it.hidden);
       if (count) count.textContent = `${shown} of ${items.length} ${noun} shown`;
       if (empty) empty.hidden = shown > 0;
+      scope.dispatchEvent(new CustomEvent('bsg:filtered'));
     };
     const box = $('.head .search', scope);
     if (box) wireSearch(box, (s) => { test = s.test; run(); });

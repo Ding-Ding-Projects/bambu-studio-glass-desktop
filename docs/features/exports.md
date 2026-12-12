@@ -10,9 +10,9 @@ Every list and record can be saved to a file, in each format that can carry it.
 
 ## On this website
 
-The Activity page exports notifications, history and this website's settings as JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text or one ZIP of all of them, each saying what it loses, and JSON, CSV, TSV, YAML, XML and ZIP can be imported back. Encrypted 7z is not on this website yet, and the other lists (features, changes, screens) do not export yet.
+The Activity page exports notifications, history and this website's settings, and the Features, Screens, Changes and Roadmap lists export the rows you pick or every row the search shows. Each export comes as JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text or one ZIP of all of them, each saying what it loses, and JSON, CSV, TSV, YAML, XML and ZIP can be imported back on the Activity page. Encrypted 7z is not on this website yet.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/activity.html)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/features.html)
 
 ## How it was checked
 

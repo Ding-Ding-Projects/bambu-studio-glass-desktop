@@ -86,7 +86,7 @@
 
   // ---------------------------------------------------------------- multi-select for one list
   // Click selects one, Shift-click a range, Space toggles, Shift+Arrow extends, Ctrl+A takes the page.
-  function selection({ list, bar, matches, onPage, render, noun }) {
+  function selection({ list, bar, matches, onPage, render, noun, active = () => true }) {
     const sel = new Set(); let anchor = null;
     const ids = () => matches().map((x) => x.id);
     const sync = () => {
@@ -105,7 +105,7 @@
         li.setAttribute('aria-selected', String(on));
         const cb = $('.cb', li); if (cb) cb.setAttribute('aria-checked', String(on));
       }
-      const all = $('[data-sel-toggle]', list.closest('section'));
+      const sec = list.closest('section'); const all = sec && $('[data-sel-toggle]', sec);
       if (all) { const every = page && onPage().every((x) => sel.has(x.id)); $('span', all).textContent = every ? 'Select none' : `Select all ${page}`; }
     };
     const toggle = (id, range) => {
@@ -119,12 +119,12 @@
     };
     list.addEventListener('click', (e) => {
       const li = e.target.closest('[data-id]');
-      if (!li || e.target.closest('.rowacts, .diff, .lbled')) return;
+      if (!active() || !li || e.target.closest('.rowacts, .diff, .lbled')) return;
       toggle(li.dataset.id, e.shiftKey);
     });
     list.addEventListener('keydown', (e) => {
       const li = e.target.closest('[data-id]');
-      if (!li) return;
+      if (!active() || !li) return;
       const rows = $$('[data-id]', list);
       const at = rows.indexOf(li);
       if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); for (const x of onPage()) sel.add(x.id); sync(); return; }
@@ -133,9 +133,9 @@
         const nx = rows[at + (e.key === 'ArrowDown' ? 1 : -1)];
         if (!nx) return;
         if (e.shiftKey) { if (!anchor) anchor = li.dataset.id; sel.add(li.dataset.id); sel.add(nx.dataset.id); sync(); }
-        $('.cb', nx).focus();
+        ($('button.cb', nx) || nx).focus();
       }
-      if (e.key === ' ' && e.target.classList.contains('cb')) { e.preventDefault(); toggle(li.dataset.id, e.shiftKey); }
+      if (e.key === ' ' && (e.target.classList.contains('cb') || e.target === li)) { e.preventDefault(); toggle(li.dataset.id, e.shiftKey); }
     });
     bar.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sel]');
@@ -147,7 +147,7 @@
       if (k === 'none') sel.clear();
       sync();
     });
-    const all = $('[data-sel-toggle]', list.closest('section'));
+    const sec = list.closest('section'); const all = sec && $('[data-sel-toggle]', sec);
     if (all) all.addEventListener('click', () => { const page = onPage(); const every = page.length && page.every((x) => sel.has(x.id)); for (const x of page) every ? sel.delete(x.id) : sel.add(x.id); sync(); });
     return { sel, sync, picked: () => matches().filter((x) => sel.has(x.id)), clear: () => { sel.clear(); sync(); }, render };
   }

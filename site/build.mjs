@@ -389,9 +389,15 @@ export async function build(opts = {}) {
     <p class="empty" hidden>No option matches.</p>
   </div>
 </div>`;
+  // Select many on a list page: a Select button and an Export button for the head, and the bar
+  // that shows while rows are picked. lists.js runs them; the rows carry data-id and data-x.
+  const pickTools = () => `<button type="button" class="btn text needs-js" data-pick-toggle aria-pressed="false">${icon('selectall', 's')}<span>Select</span></button><button type="button" class="btn text needs-js" data-pick-all>${icon('download', 's')}<span>Export the list</span></button>`;
+  const pickBar = () => `<aside class="selbar pickbar" data-selbar aria-label="Selected rows" hidden><strong data-sel-line role="status">0 selected</strong>
+  <span class="pickrow"><span class="selacts"><button type="button" class="btn tone" data-pick-act="export">${icon('download', 's')}<span>Export</span></button><button type="button" class="btn text" data-pick-act="links">${icon('link', 's')}<span>Copy links</span></button><button type="button" class="btn text" data-pick-act="md">${icon('copy', 's')}<span>Copy as Markdown</span></button></span><span class="selscope"><button type="button" class="btn text" data-sel="page">${icon('selectall', 's')}<span>Select every one shown</span></button><button type="button" class="btn text" data-sel="all" hidden>${icon('doneall', 's')}<span>Select every match</span></button><button type="button" class="btn text" data-sel="invert">${icon('swap', 's')}<span>Invert</span></button><button type="button" class="btn text" data-sel="none">${icon('x', 's')}<span>Select none</span></button></span></span></aside>`;
+  const xdata = (o) => ` data-x="${esc(JSON.stringify(o))}"`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace|lists|offline)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -582,20 +588,21 @@ ${SHOWCASE.map(show).join('\n')}
   const shotPage = (s) => `screens/${s.file.replace(/\.png$/, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}.html`;
   shots.forEach((s) => { s.page = shotPage(s); });
   if (new Set(shots.map((s) => s.page)).size !== shots.length) throw new Error('two captures would share one screen page');
-  const shotRow = (s, root, cur) => `<a class="frow" href="${root}${s.page}" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}"${cur ? ' aria-current="page"' : ''}>${icon('image')}<span class="w"><strong>${esc(s.title)}</strong><span>${esc(s.meta)}</span></span>${icon('right')}</a>`;
+  const shotRow = (s, root, cur) => `<a class="frow" href="${root}${s.page}" data-id="${esc(s.page.replace(/^screens\//, '').replace(/\.html$/, ''))}"${xdata({ title: s.title, surface: s.surface, size: s.meta, url: root + s.page, picture: `${root}img/${s.file}` })} data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}"${cur ? ' aria-current="page"' : ''}>${icon('image')}<span class="w"><strong>${esc(s.title)}</strong><span>${esc(s.meta)}</span></span>${icon('right')}</a>`;
   const shotList = (root, cur) => surfaces.map((sf) => `    <section class="card fsec" data-hide-empty aria-labelledby="sf-${esc(sf.replace(/\W+/g, '-').toLowerCase())}">
       <header><span class="ico" aria-hidden="true">${icon('image')}</span><h2 id="sf-${esc(sf.replace(/\W+/g, '-').toLowerCase())}">${esc(sf)}</h2><span class="chip mute">${shots.filter((s) => s.surface === sf).length} screens</span></header>
 ${shots.filter((s) => s.surface === sf).map((s) => `      ${shotRow(s, root, s === cur)}`).join('\n')}
     </section>`).join('\n');
   const surfaceCombo = () => combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((sf) => ({ value: sf, label: sf, icon: 'image' }))]);
   page({
-    file: 'screens.html', title: 'Screens', active: 'screens',
+    file: 'screens.html', title: 'Screens', active: 'screens', scripts: ['exports-core.js', 'activity.js', 'lists.js'],
     desc: `${shots.length} real screen captures of the desktop app, the build assistant, the door monitor and its deployment assistant, one per page. Nothing on these pages is a mockup.`,
-    body: `<div data-scope data-noun="screens">
+    body: `<div data-scope data-noun="screens" data-pick="screens">
 ${head('Screens', 'Real captures of the built app, the build assistant, the door monitor and its deployment assistant, one screen per page. Pick a screen to see it. Nothing here is a mockup.',
-      searchBox('Search screens', 'Search screens') + surfaceCombo())}
+      searchBox('Search screens', 'Search screens') + surfaceCombo() + pickTools())}
+${pickBar()}
 <div class="feat shotlist">
-  <div class="fsecs">
+  <div class="fsecs" data-pick-list>
     <p class="count" data-count role="status">${shots.length} screens</p>
     <a class="btn fill" href="${lead.page}">${icon('eye', 's')}<span>Start with ${esc(lead.title)}</span></a>
 ${shotList('', null)}
@@ -634,25 +641,26 @@ ${shotList('', null)}
   // ---------------------------------------------------------------- Roadmap
   const rlink = linker('ROADMAP.md', '');
   page({
-    file: 'roadmap.html', title: 'Roadmap', active: 'roadmap',
+    file: 'roadmap.html', title: 'Roadmap', active: 'roadmap', scripts: ['exports-core.js', 'activity.js', 'lists.js'],
     desc: `${roadmap.done} of ${roadmap.total} roadmap items are built and checked. Ticked items are built and checked; the rest are not done or not proved yet.`,
-    body: `<div data-scope data-noun="items">
+    body: `<div data-scope data-noun="items" data-pick="roadmap">
 ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not done, or not proved yet.',
-      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]))}
+      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]) + pickTools())}
+${pickBar()}
 <section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
   <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
   <span class="bar flow" role="img" aria-label="${pct} percent of the roadmap is built"><span style="width:${pct}%"></span></span>
   <span class="cap rupdated">${icon('history', 's')}<span>Last updated <time datetime="${esc(roadmap.updated)}" data-local>${esc(stamp(roadmap.updated, 'hm'))}</time>, Eastern time</span></span>
   <span class="count" data-count role="status">${roadmap.total} items</span>
 </section>
-<div class="rsecs">
-${roadmap.sections.map((s) => {
+<div class="rsecs" data-pick-list>
+${roadmap.sections.map((s, sn) => {
       const d = s.items.filter((i) => i.done).length;
       return `  <section class="card rsec" data-hide-empty>
     <header><h2>${inline(s.title, rlink)}</h2><span class="chip ${d === s.items.length ? 'ok' : 'acc'}">${d} of ${s.items.length}</span></header>
     <span class="bar thin" aria-hidden="true"><span style="width:${Math.round((d / s.items.length) * 100)}%"></span></span>
     <ul>
-${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + plain(s.title))}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}<span class="rwhen">${icon(i.done ? 'check' : 'clock', 's')}${i.done ? 'Ticked' : 'Added'} <time datetime="${esc(i.at)}" data-local>${esc(stamp(i.at, 'hm'))}</time></span></span></li>`).join('\n')}
+${s.items.map((i, k) => `      <li class="${i.done ? 'done' : ''}" data-item id="ri-${sn + 1}-${k + 1}" data-id="ri-${sn + 1}-${k + 1}"${xdata({ item: plain(i.text), section: plain(s.title), state: i.done ? 'Built and checked' : 'Not done yet', when: i.at || null, url: `roadmap.html#ri-${sn + 1}-${k + 1}` })} data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + plain(s.title))}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}<span class="rwhen">${icon(i.done ? 'check' : 'clock', 's')}${i.done ? 'Ticked' : 'Added'} <time datetime="${esc(i.at)}" data-local>${esc(stamp(i.at, 'hm'))}</time></span></span></li>`).join('\n')}
     </ul>
   </section>`;
     }).join('\n')}
@@ -663,17 +671,18 @@ ${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-g
 
   // ---------------------------------------------------------------- Features
   page({
-    file: 'features.html', title: 'Features', active: 'features',
+    file: 'features.html', title: 'Features', active: 'features', scripts: ['exports-core.js', 'activity.js', 'lists.js'],
     desc: `Every feature this project has to account for, ${feats.length} in all, and what this website does about each one today: ${tally.here} work here.`,
-    body: `<div data-scope data-noun="features">
+    body: `<div data-scope data-noun="features" data-pick="features">
 ${head('Features', 'Every feature this project has to account for, and what this website does about each one today.',
-      searchBox('Search features', 'Search features') + combo('State', [{ value: '', label: 'Everything', icon: 'grid' }, ...Object.entries(STATES).map(([k, v]) => ({ value: k, label: v.label, icon: v.icon }))]))}
+      searchBox('Search features', 'Search features') + combo('State', [{ value: '', label: 'Everything', icon: 'grid' }, ...Object.entries(STATES).map(([k, v]) => ({ value: k, label: v.label, icon: v.icon }))]) + pickTools())}
+${pickBar()}
 <div class="feat">
-  <div class="fsecs">
+  <div class="fsecs" data-pick-list>
     <p class="count" data-count role="status">${feats.length} features</p>
 ${groups.map((g) => `    <section class="card fsec" data-hide-empty aria-labelledby="g-${g.id}">
       <header><span class="ico" aria-hidden="true">${icon(g.icon)}</span><h2 id="g-${g.id}">${esc(g.title)}</h2><span class="chip ${g.items.some((f) => f.state === 'here') ? 'ok' : 'mute'}">${(() => { const n = (l) => `${l.filter((f) => f.state === 'here').length} of ${l.length} work here`; const kept = g.items.filter((f) => !SCHOOL_OFF.has(f.id)); return kept.length === g.items.length ? n(g.items) : `<span data-school-hide>${n(g.items)}</span><span data-school-only hidden>${n(kept)}</span>`; })()}</span></header>
-${g.items.map((f) => `      <a class="frow" href="features/${f.id}.html"${schoolAttr(f.id)} data-item data-group="${f.state}" data-text="${esc(`${f.title} ${f.sum} ${g.title} ${STATES[f.state].label} ${f.id.replace(/-/g, ' ')}`)}"><i class="dot s-${f.state}" aria-hidden="true"></i><span class="w"><strong>${esc(f.title)}</strong><span>${esc(f.sum)}</span></span>${stateChip(f.state)}${icon('right')}</a>`).join('\n')}
+${g.items.map((f) => `      <a class="frow" href="features/${f.id}.html"${schoolAttr(f.id)} data-item data-id="${f.id}"${xdata({ title: f.title, group: g.title, state: STATES[f.state].label, summary: f.sum, url: `features/${f.id}.html` })} data-group="${f.state}" data-text="${esc(`${f.title} ${f.sum} ${g.title} ${STATES[f.state].label} ${f.id.replace(/-/g, ' ')}`)}"><i class="dot s-${f.state}" aria-hidden="true"></i><span class="w"><strong>${esc(f.title)}</strong><span>${esc(f.sum)}</span></span>${stateChip(f.state)}${icon('right')}</a>`).join('\n')}
     </section>`).join('\n')}
     <p class="empty" data-empty hidden>No feature matches. Clear the search or pick "Everything".</p>
   </div>
@@ -978,7 +987,7 @@ ${drum}<div class="dl">
 
   // ---------------------------------------------------------------- Changes
   // Every release of the app the release check read, newest first, with the commits each one added.
-  const relCard = (r, n) => `<article class="card rel reveal" data-item data-group="${r.changes === null ? 'unlisted' : 'listed'}" data-text="${esc(`${r.tag} ${r.name} ${(r.changes || []).map((c) => c.subject).join(' ')}`)}">
+  const relCard = (r, n) => `<article class="card rel reveal" data-id="${esc(r.tag)}"${xdata({ name: r.name, published: r.publishedAt, commit: r.commit || null, changes: r.changes ? r.changes.map((c) => c.subject) : null, url: r.htmlUrl })} data-item data-group="${r.changes === null ? 'unlisted' : 'listed'}" data-text="${esc(`${r.tag} ${r.name} ${(r.changes || []).map((c) => c.subject).join(' ')}`)}">
     <header class="relhead"><span class="ic">${icon(n === 0 ? 'news' : 'tag', 's')}</span><div><h2>${r.codeName ? `<span data-school-hide>${esc(r.codeName)}</span><span data-school-only hidden>${esc(r.name)}</span>` : esc(r.name)}</h2>
       <p class="cap"><code>${esc(r.tag)}</code>, published <time datetime="${esc(r.publishedAt)}" data-local>${esc(stamp(r.publishedAt))}</time>${r.duration ? `, built in ${esc(r.duration)}` : ''}${r.commit ? `, from <a href="${GH}/commit/${esc(r.commit)}" rel="noopener"><code>${esc(r.commit.slice(0, 7))}</code></a>` : ''}.</p></div>
       ${n === 0 ? `<span class="chip ok">${icon('check', 's')}Newest</span>` : ''}</header>
@@ -986,14 +995,15 @@ ${drum}<div class="dl">
     <div class="row"><a class="btn text" href="${esc(r.htmlUrl)}" rel="noopener">${icon('open', 's')}Open on GitHub</a></div>
   </article>`;
   page({
-    file: 'changes.html', title: 'Changes', active: 'changes',
+    file: 'changes.html', title: 'Changes', active: 'changes', scripts: history.length ? ['exports-core.js', 'activity.js', 'lists.js'] : [],
     desc: 'Every release of Bambu Studio Glass with its date, its code name, the commit it was built from and the changes it brought.',
-    body: `<div data-scope data-noun="releases">
+    body: `<div data-scope data-noun="releases"${history.length ? ' data-pick="releases"' : ''}>
 ${head('Changes', 'Every release with its date, the commit it was built from and the changes it brought. Read from GitHub when this page was built.',
-      searchBox('Search releases and changes', 'Search releases and changes') + combo('Show', [{ value: '', label: 'Every release', icon: 'layers' }, { value: 'listed', label: 'Changes listed', icon: 'list' }, { value: 'unlisted', label: 'Changes only on GitHub', icon: 'open' }]))}
+      searchBox('Search releases and changes', 'Search releases and changes') + combo('Show', [{ value: '', label: 'Every release', icon: 'layers' }, { value: 'listed', label: 'Changes listed', icon: 'list' }, { value: 'unlisted', label: 'Changes only on GitHub', icon: 'open' }]) + (history.length ? pickTools() : ''))}
 ${history.length
-    ? `<p class="count" data-count role="status" style="margin:.5rem 0">${history.length} releases</p>
-<div class="rels">
+    ? `${pickBar()}
+<p class="count" data-count role="status" style="margin:.5rem 0">${history.length} releases</p>
+<div class="rels" data-pick-list>
 ${history.map(relCard).join('\n')}
 </div>
 <div class="empty" data-empty hidden>${icon('search', 'l')}<p>No release matches.</p></div>`
@@ -1719,8 +1729,9 @@ ${history.map(relCard).join('\n')}
   // Read offline: the files the website's keeper (sw.js) keeps once asked to in Settings. Pages
   // of single screens and every picture are left out; they are most of the website's weight.
   const offlineJs = await readFile(join(here, 'src', 'offline.js'), 'utf8');
+  const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -1748,6 +1759,7 @@ ${history.map(relCard).join('\n')}
     ['workspace-core.js', wsCoreJs, 'js'],
     ['workspace.js', wsJs, 'js'],
     ['offline.js', offlineJs, 'js'],
+    ['lists.js', listsJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

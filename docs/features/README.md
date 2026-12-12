@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 64 work on the website, 17 work there in part, 57 are described only.
+Every feature this project has to account for, one article each: 138 in all. 65 work on the website, 16 work there in part, 57 are described only.
 
 ## Language and voice
 
@@ -80,7 +80,7 @@ Every feature this project has to account for, one article each: 138 in all. 64 
 | --- | --- | --- |
 | [Version history on your device](local-history.md) | Works here | Changes to what you manage are kept as history on your device, so an earlier state can be brought back. |
 | [Export in every format](exports.md) | Partly here | Every list and record can be saved to a file, in each format that can carry it. |
-| [Select many, act once](bulk-actions.md) | Partly here | Every list lets you tick several rows, or all that match, and act on them together. |
+| [Select many, act once](bulk-actions.md) | Works here | Every list lets you tick several rows, or all that match, and act on them together. |
 | [Changelog](changelog.md) | Works here | A viewer of every released version with its date, its changes and its commit. |
 | [Help that works offline](offline-docs.md) | Works here | The app carries every article inside it, so help opens with no connection. |
 | [Markdown shown as it should look](rendered-provider-text.md) | Partly here | Release notes and other Markdown text are drawn as formatted text by one safe renderer. |

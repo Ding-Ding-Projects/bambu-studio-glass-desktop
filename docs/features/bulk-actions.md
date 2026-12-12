@@ -2,7 +2,7 @@
 
 # Select many, act once
 
-Records and history · **Partly here**. Part of it works on this website.
+Records and history · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,13 +10,13 @@ Every list lets you tick several rows, or all that match, and act on them togeth
 
 ## On this website
 
-On the Activity page you can tick rows, shift-click or Shift and an arrow key for a range, select the page, every match or the opposite, then mark read, export, label, restore or clear them together, with a preview of what each will do and what it skips. The other lists on the website do not have this yet.
+Every list on this website can pick many rows. On the Activity page you tick rows, then mark read, export, label, restore or clear them together, with a preview of what each will do and what it skips. On Features, Screens, Changes and Roadmap, press Select, pick rows with a click, Shift-click for a range, Space or Shift and an arrow key, or take every row shown, the opposite or none, then export them or copy their links or a Markdown list. While picking, a press picks the row and opens nothing; Escape stops picking.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/activity.html)
 
 ## How it was checked
 
-Captures show a shift-click range and the selection bar; the clear preview lists what goes.
+A click run on all four lists in Electron's Chromium picked a row, a Shift range, the opposite and none, narrowed the pick with the search, opened the export, used Space and Shift with an arrow key and stopped with Escape, with no page error and no page left; tests check every row carries an id and its export data, captures show the bar on a desktop and above the phone tab bar, and the clipping check found no fault in 288 mixes.
 
 ## Related
 

@@ -882,29 +882,29 @@
       "title": "Export in every format",
       "state": "part",
       "sum": "Every list and record can be saved to a file, in each format that can carry it.",
-      "site": "The Activity page exports notifications, history and this website's settings as JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text or one ZIP of all of them, each saying what it loses, and JSON, CSV, TSV, YAML, XML and ZIP can be imported back. Encrypted 7z is not on this website yet, and the other lists (features, changes, screens) do not export yet.",
+      "site": "The Activity page exports notifications, history and this website's settings, and the Features, Screens, Changes and Roadmap lists export the rows you pick or every row the search shows. Each export comes as JSON, CSV, TSV, YAML, XML, Markdown, HTML, plain text or one ZIP of all of them, each saying what it loses, and JSON, CSV, TSV, YAML, XML and ZIP can be imported back on the Activity page. Encrypted 7z is not on this website yet.",
+      "link": "features.html",
+      "checked": "Tests read every importable format back to the same rows and types, and the zip tool finds no fault in the ZIP.",
       "rel": [
         "external-editor",
         "bulk-actions",
         "local-history"
-      ],
-      "link": "activity.html",
-      "checked": "Tests read every importable format back to the same rows and types, and the zip tool finds no fault in the ZIP."
+      ]
     },
     {
       "id": "bulk-actions",
       "group": "records",
       "title": "Select many, act once",
-      "state": "part",
+      "state": "here",
       "sum": "Every list lets you tick several rows, or all that match, and act on them together.",
-      "site": "On the Activity page you can tick rows, shift-click or Shift and an arrow key for a range, select the page, every match or the opposite, then mark read, export, label, restore or clear them together, with a preview of what each will do and what it skips. The other lists on the website do not have this yet.",
+      "site": "Every list on this website can pick many rows. On the Activity page you tick rows, then mark read, export, label, restore or clear them together, with a preview of what each will do and what it skips. On Features, Screens, Changes and Roadmap, press Select, pick rows with a click, Shift-click for a range, Space or Shift and an arrow key, or take every row shown, the opposite or none, then export them or copy their links or a Markdown list. While picking, a press picks the row and opens nothing; Escape stops picking.",
+      "link": "activity.html",
+      "checked": "A click run on all four lists in Electron's Chromium picked a row, a Shift range, the opposite and none, narrowed the pick with the search, opened the export, used Space and Shift with an arrow key and stopped with Escape, with no page error and no page left; tests check every row carries an id and its export data, captures show the bar on a desktop and above the phone tab bar, and the clipping check found no fault in 288 mixes.",
       "rel": [
         "super-confirmation",
         "local-history",
         "exports"
-      ],
-      "link": "activity.html",
-      "checked": "Captures show a shift-click range and the selection bar; the clear preview lists what goes."
+      ]
     },
     {
       "id": "changelog",
