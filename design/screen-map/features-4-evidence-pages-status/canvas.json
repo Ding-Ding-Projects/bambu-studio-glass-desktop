@@ -481,7 +481,7 @@
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "The product's GitHub Pages home, drawn in a browser frame: a visible notice that it is the landing, documentation and download site and not the app, the feature catalogue with search and category filter, per-visitor settings, and the docs build check that fails when a feature has no page. Try the page tabs, search, Simulate a missing page, and the two-key settings reset. Design only: the site, its build check and the version shown are samples and nothing here is built.\nMotion, dramatic: staged entrance and tile pop-in, flowing check bar; Simulate a missing page shakes the frame with a red alarm glow and opens a failure dialog with burst rings.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "The product's GitHub Pages home, drawn in a browser frame: a visible notice that it is the landing, documentation and download site and not the app, the feature catalogue with search and category filter, per-visitor settings, and the docs build check that fails when a feature has no page. Try the page tabs, search, Simulate a missing page, and the two-key settings reset. Design only: the site, its build check and the version shown are samples and nothing here is built.\nMotion, dramatic: staged entrance and tile pop-in, flowing check bar; Simulate a missing page shakes the frame with a red alarm glow and opens a failure dialog with burst rings; Reset my settings opens a two-key panel whose keys twist and glow while turned and whose slide throbs, sparks, trembles and reddens more the further it goes, then flashes and opens the lock; reduced motion keeps the same states still.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-site-landing-site",
    "fill": "blue"
   },

@@ -447,7 +447,7 @@
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "The settings control for a local JSON word list that swaps product words for a person's own, with invented sample words such as print shown as bake. Switch between no file, loaded and refused states, search the word list, flip original and applied wording, and clear with type-to-confirm plus a button. Design only: no file is read and no validation runs.\nMotion, dramatic: the upload zone glows while a file is applied, a refused file shakes, clearing sweeps the preview back to the original wording with a toast.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "The settings control for a local JSON word list that swaps product words for a person's own, with invented sample words such as print shown as bake. Switch between no file, loaded and refused states, search the word list, flip original and applied wording, and clear with two turn keys and a full slide, nothing to type. Design only: no file is read and no validation runs.\nMotion, dramatic: the upload zone glows while a file is applied, a refused file shakes; Clear vocabulary opens a two-key panel beside it whose keys twist and glow while turned and whose slide throbs, sparks, trembles and reddens more the further it goes, then clearing flashes, opens the lock and sweeps the preview back to the original wording with a toast; reduced motion keeps the same states still.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-language-personal-vocabulary",
    "fill": "purple"
   },

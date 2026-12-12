@@ -443,7 +443,7 @@
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "Shows multi-select over the farm's print jobs: select this page, invert, clear, and an honestly worded select-all of every matching job across pages. The panel on the right previews the exact count and every skipped job with its reason before anything runs; Delete asks for a typed phrase and a second key. Try Re-queue, Move to the A1 mini, then Delete. Design only: no queue is changed and the undo route is the intended behaviour.\nMotion, dramatic: running a batch flashes each changed row and zooms in the result bar; the delete confirmation pulses red with a halo.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "Shows multi-select over the farm's print jobs: select this page, invert, clear, and an honestly worded select-all of every matching job across pages. The panel on the right previews the exact count and every skipped job with its reason before anything runs; Delete asks for two turn keys and a full slide, with nothing to type. Try Re-queue, Move to the A1 mini, then Delete. Design only: no queue is changed and the undo route is the intended behaviour.\nMotion, dramatic: running a batch flashes each changed row and zooms in the result bar; the delete confirmation pulses red with a halo, each turned key twists, orbits and glows, both keys stamp ARMED, and the slide throbs, sparks, trembles and reddens more the further it goes before a white flash and an opening lock; reduced motion keeps the same states still.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-records-bulk-actions",
    "fill": "teal"
   },
@@ -623,7 +623,7 @@
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "A Microsoft Windows tool for VHD, VHDX, VHD Set and ISO files: pick a disk, attach or detach, resize, compact or convert, and read the equivalent diskpart script for each action. Merge needs two keys (type MERGE, then press Merge). Quick pack on the right shows the automatic growth and SHA-256 check. On macOS and Linux the panel only states the Windows requirement. Design only: nothing here touches a disk yet.\nMotion, dramatic: Quick pack success with burst rings, confetti and a bar that grows past its planned size; usage ring draws in, merge button shakes without the typed key.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "A Microsoft Windows tool for VHD, VHDX, VHD Set and ISO files: pick a disk, attach or detach, resize, compact or convert, and read the equivalent diskpart script for each action. Merge needs two turn keys and a full slide, with nothing to type. Quick pack on the right shows the automatic growth and SHA-256 check. On macOS and Linux the panel only states the Windows requirement. Design only: nothing here touches a disk yet.\nMotion, dramatic: Quick pack success with burst rings, confetti and a bar that grows past its planned size; usage ring draws in; Merge opens a two-key panel whose keys twist and glow while turned and whose slide throbs, sparks, trembles and reddens more the further it goes, and sliding before both keys shakes a warning; reduced motion keeps the same states still.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-tools-virtual-disk-manager",
    "fill": "orange"
   },
@@ -875,7 +875,7 @@
    "x": 1520,
    "y": 0,
    "w": 480,
-   "text": "Drawing on a Preview capture to mark a print problem: seven pens with their own width behaviour plus a partial eraser, each with its shortcut in the label and tooltip. Pick pens and colours, switch the toolbar to sliders or a minimised disc, turn on Shift lock, undo and redo, export SVG or PNG at 1x to 3x, and clear with type-to-confirm. Pointer drawing, persistence and exports are not built.\nMotion, normal: strokes draw themselves in, toolbar changes shape, toasts slide in on export and clear.\nTweaks: accent colour, theme, motion on or off.",
+   "text": "Drawing on a Preview capture to mark a print problem: seven pens with their own width behaviour plus a partial eraser, each with its shortcut in the label and tooltip. Pick pens and colours, switch the toolbar to sliders or a minimised disc, turn on Shift lock, undo and redo, export SVG or PNG at 1x to 3x, and clear with two turn keys and a full slide, nothing to type. Pointer drawing, persistence and exports are not built.\nMotion, normal for drawing: strokes draw themselves in, toolbar changes shape, toasts slide in on export; dramatic for Clear: a two-key panel whose keys twist and glow while turned and whose slide throbs, sparks, trembles and reddens more the further it goes, then flashes and opens the lock; reduced motion keeps the same states still.\nTweaks: accent colour, theme, motion on or off.",
    "page": "req-tools-drawesome-drawing",
    "fill": "orange"
   },
