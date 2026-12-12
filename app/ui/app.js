@@ -37,9 +37,16 @@
     });
   }
   function bedChanged() {
-    const bed = Number($('opt-bed').value);
-    viewer && viewer.setBed(bed);
-    if (ui.plate) ui.plate.setBed(bed);
+    const input = $('opt-bed'), bed = Number(input.value);
+    const data = input.disabled || Number(input.dataset.width) === bed ? input.dataset : {};
+    const areas = (key) => {
+      try { return JSON.parse(data[key] || '[]'); } catch { return []; }
+    };
+    const geometry = window.BsgPlate.bedGeometry({ width: data.width || bed, depth: data.depth,
+      model: data.model, maxHeight: data.maxHeight, exclusions: areas('exclusions'),
+      toolAreas: areas('toolAreas'), wrappingAreas: areas('wrappingAreas') });
+    if (ui.plate) ui.plate.setBed(geometry);
+    else viewer?.setBed(geometry);
     if (preview) { preview.bed = bed; preview.draw(); }
   }
   $('opt-bed').addEventListener('change', bedChanged);
@@ -244,33 +251,32 @@
     return loadGcode(p, { recent: true });
   };
 
-  // Opens a 3MF project's plates in Prepare: each object instance comes in as its own shape, plate by
-  // plate, in a free spot. show: the project's plate number to show after; addPlate: end on a new empty plate.
+  // Stage all instances first so a read failure cannot replace part of the open project.
   ui.openProjectInPrepare = async (projectPath, { show = null, addPlate = false, name = '' } = {}) => {
     setBusy(true, 'Reading the project');
-    let r;
-    try { r = await api.project.toPrepare(projectPath); } finally { setBusy(false); }
-    if (!r || !r.ok) { toast((r && r.error) || 'The project could not be opened in Prepare.', { error: true }); return false; }
-    const plates = r.plates.filter((pl) => pl.objects.some((o) => o.path));
-    if (!plates.length) { toast('This project has no shapes that Prepare can open.', { error: true }); return false; }
-    ui.showWorkspace('prepare');
-    let first = true, objects = 0, skipped = 0, showId = null;
-    for (const pl of plates) {
-      const id = first ? 1 : ui.plate.addPlate();
-      if (!id) { skipped += pl.objects.length; continue; }
-      for (const o of pl.objects) {
-        if (!o.path) { skipped++; continue; }
-        if (await loadModel(o.path, { add: !first })) { objects++; first = false; } else skipped++;
+    try {
+      const bed = ui.plate.bed();
+      const r = await api.project.toPrepare(projectPath, bed);
+      if (!r?.ok) throw new Error(r?.error || 'The project could not be opened in Prepare.');
+      const plates = r.plates;
+      if (plates.length > 36 || plates.some((pl) => pl.objects.length > ui.plate.max)) throw new Error('This project exceeds the plate or object limit.');
+      let count = 0;
+      for (const pl of plates) for (const model of pl.objects) {
+        const mesh = await api.modelInfo(model.path, { bed: bed.width });
+        if (!mesh?.ok) throw new Error(mesh?.error || 'Could not read ' + model.name);
+        Object.assign(model, { positions: mesh.positions, indices: mesh.indices, volume: mesh.volume_mm3, triangles: mesh.triangles });
+        count++;
       }
-      if (pl.index === show) showId = id;
-    }
-    if (first) return false;
-    if (showId) ui.plate.showPlate(showId);
-    if (addPlate) ui.plate.addPlate();
-    $('project-name').textContent = name || ui.plate.title();
-    const plateWord = plates.length === 1 ? '1 plate' : `${plates.length} plates`;
-    toast(`Opened ${plateWord} of ${name || 'the project'} in Prepare, ${objects === 1 ? '1 object' : `${objects} objects`}, each in a free spot.${skipped ? ` ${skipped} could not be placed.` : ''}`, skipped ? { tone: 'warn' } : {});
-    return true;
+      if (!count) throw new Error('This project has no shapes that Prepare can open.');
+      ui.showWorkspace('prepare');
+      ui.plate.importProject(plates, show, addPlate);
+      $('project-name').textContent = name || ui.plate.title();
+      toast(`Opened ${count} ${count === 1 ? 'object' : 'objects'} on ${plates.length} ${plates.length === 1 ? 'plate' : 'plates'} in Prepare.`);
+      return true;
+    } catch (error) {
+      toast(error.message || 'The project could not be opened in Prepare.', { error: true });
+      return false;
+    } finally { setBusy(false); }
   };
 
   // ---------- Start ----------

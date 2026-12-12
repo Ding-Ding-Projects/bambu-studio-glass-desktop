@@ -23,17 +23,28 @@
   // all: every object on every plate; objects: the ones on the plate shown now. Plates are kept by
   // id in the order they show; a plate's number is its place in that order, as in Bambu Studio.
   const state = {
-    all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: 256, past: [], future: [], nextId: 1,
+    all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: P.bedGeometry(256), settings: {}, past: [], future: [], nextId: 1,
     get objects() { return this.all.filter((o) => o.plate === this.plate); },
   };
   // The painting tool: what is painted (supports, seam or colour), with which value, how wide.
   const paintState = { kind: 'supports', value: 1, radius: 4, stroke: null };
   const MAX_PLATES = 36;
   const plateNo = (id = state.plate) => state.plates.indexOf(id) + 1;
+  const settings = (id = state.plate) => state.settings[id] ||= {
+    name: '', locked: false, bedType: '', printSequence: '', spiralMode: null,
+    firstLayerSequence: [], otherLayersSequence: [], inkGrouping: [],
+  };
+  const origin = (id) => P.plateOrigin(plateNo(id) - 1, state.plates.length, state.bed);
+  const canGroup = () => state.bed.toolAreas.length >= 2 || /^H2(C|D)/i.test(state.bed.model);
+  const slotList = () => ui.preparePanel.inks();
+  function editable(id = state.plate) {
+    if (!settings(id).locked) return true;
+    Kit.toast(`Plate ${plateNo(id)} is locked. Unlock it to make changes.`, { tone: 'warn' });
+    return false;
+  }
   const HISTORY = 100;
   let drag = null; // an object being dragged on the plate
   const COLOUR = [0.0, 0.68, 0.26];
-  const COLOUR_PICKED = [0.2, 0.86, 0.5];
   const COLOUR_OFF = [0.88, 0.3, 0.3];
 
   const find = (id) => state.all.find((o) => o.id === id) || null;
@@ -53,7 +64,7 @@
   }
 
   // ---------- Undo and redo ----------
-  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) })), plates: [...state.plates], plate: state.plate, selected: state.selected });
+  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) })), plates: [...state.plates], plate: state.plate, selected: state.selected, settings: structuredClone(state.settings), bed: state.bed });
   function commit(before = snapshot()) {
     state.past.push(before);
     if (state.past.length > HISTORY) state.past.shift();
@@ -62,8 +73,16 @@
   function restore(s) {
     state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) }));
     state.plates = [...s.plates];
+    state.settings = structuredClone(s.settings);
+    if (s.bed) for (const o of state.all) {
+      o.x += (state.bed.width - s.bed.width) / 2;
+      o.y += (state.bed.depth - s.bed.depth) / 2;
+    }
+    state.nextPlate = Math.max(state.nextPlate, ...state.plates.map((p) => p + 1));
+    if (state.tool === 'measure') clearMeasure();
     state.plate = s.plate;
-    state.selected = find(s.selected) ? s.selected : (state.objects[0] || {}).id || null;
+    state.selected = find(s.selected)?.plate === state.plate ? s.selected : null;
+    if (settings().locked && state.tool !== 'measure') setTool(null);
   }
   function undo() {
     if (!state.past.length) return;
@@ -82,19 +101,39 @@
   function drawView() {
     const v = ui.plateViewer;
     if (!v) return;
-    const boxes = state.objects.map(bounds);
-    const off = new Set(P.checks(boxes, state.bed).outside);
-    v.setObjects(state.objects.filter((o) => o.shown).map((o, i) => {
-      const b = boxes[state.objects.indexOf(o)] || boxes[i];
-      const on = o.id === state.selected;
+    const inks = slotList();
+    const plates = state.plates.map((id, i) => {
+      const objects = state.all.filter((o) => o.plate === id);
+      const s = settings(id);
+      return { id, number: i + 1, origin: origin(id), active: id === state.plate,
+        height: Math.max(0, ...objects.map((o) => bounds(o).max[2])), count: objects.length, locked: s.locked,
+        name: s.name || 'Plate ' + (i + 1), type: s.bedType || $('opt-plate').value,
+        rename: () => editPlate(id, 'name'), focus: () => focus(id) };
+    });
+    v.setPlates(plates);
+    v.setObjects(state.all.filter((o) => o.shown).map((o) => {
+      const b = bounds(o), [x, y] = origin(o.plate);
+      const on = o.id === state.selected, active = o.plate === state.plate;
+      const ink = inks[(o.inkSlot || 1) - 1];
+      const colour = ink?.colour ? Pt.rgb(ink.colour) : COLOUR;
+      const off = outside(o, b);
       return {
         positions: o.mesh.positions, indices: o.mesh.indices,
-        matrix: P.matrix(o, b.lift), normal: P.normalMatrix(o),
-        color: off.has(o.id) ? COLOUR_OFF : on && state.objects.length > 1 ? COLOUR_PICKED : COLOUR,
-        box: on ? { min: [b.min[0], b.min[1], 0.05], max: b.max } : null,
+        matrix: P.matrix({ ...o, x: o.x + x, y: o.y + y }, b.lift), normal: P.normalMatrix(o),
+        color: off ? COLOUR_OFF : !active ? colour.map((c) => .38 + c * .34) : on ? colour.map((c) => Math.min(1, c + .1)) : colour,
+        box: on ? { min: [b.min[0] + x, b.min[1] + y, 0.05], max: [b.max[0] + x, b.max[1] + y, b.max[2]] } : null,
         layers: layersOf(o),
       };
     }));
+  }
+
+  function outside(o, box) {
+    if (P.checks([box], state.bed).outside.length) return true;
+    const nozzle = settings(o.plate).inkGrouping[(o.inkSlot || 1) - 1];
+    const area = state.bed.toolAreas[nozzle - 1];
+    return area && (box.min[0] < area.x - .01 || box.min[1] < area.y - .01 ||
+      box.max[0] > area.x + area.width + .01 || box.max[1] > area.y + area.height + .01 ||
+      (area.maxHeight && box.max[2] > area.maxHeight + .01));
   }
 
   // Painting drawn over an object: colour painting always, support and seam painting while that
@@ -116,26 +155,28 @@
   function render({ changed = true } = {}) {
     drawView();
     const boxes = state.objects.map(bounds);
-    const { outside, overlaps } = P.checks(boxes, state.bed);
+    const { overlaps } = P.checks(boxes, state.bed);
+    const invalid = state.objects.filter((o, i) => outside(o, boxes[i]));
     // A problem is shown as a toast when it first comes up, then kept quietly up to date.
-    const big = state.objects.find((o, i) => boxes[i].size[0] > state.bed || boxes[i].size[1] > state.bed);
+    const big = state.objects.find((o, i) => boxes[i].size[0] > state.bed.width || boxes[i].size[1] > state.bed.depth);
     const bigKey = big ? `${big.id}` : '';
-    if (big) { const b = bounds(big); ui.problems.report('model-too-big', { name: big.name, x: b.size[0], y: b.size[1], bed: state.bed }, { toast: bigKey !== state.bigKey }); }
+    if (big) { const b = bounds(big); ui.problems.report('model-too-big', { name: big.name, x: b.size[0], y: b.size[1], bed: state.bed.width }, { toast: bigKey !== state.bigKey }); }
     else ui.problems.resolve('model-too-big');
     state.bigKey = bigKey;
-    const off = state.objects.filter((o) => outside.includes(o.id) && o !== big);
+    const off = invalid.filter((o) => o !== big);
     const offKey = off.map((o) => o.id).join(',');
-    if (off.length) ui.problems.report('off-plate', { names: off.map((o) => o.name).join(', '), count: off.length, bed: state.bed }, { toast: offKey !== state.offKey && !drag });
+    if (off.length) ui.problems.report('off-plate', { names: off.map((o) => o.name).join(', '), count: off.length, bed: state.bed.width }, { toast: offKey !== state.offKey && !drag });
     else ui.problems.resolve('off-plate');
     if (!drag) state.offKey = offKey;
     let note = '';
-    if (outside.length) note = outside.length === 1 ? 'One object is past the edge of the plate' : `${outside.length} objects are past the edge of the plate`;
+    if (invalid.length) note = `${invalid.length} outside the printable area, in a reserved zone or beyond nozzle reach`;
     else if (overlaps.length) note = overlaps.length === 1 ? 'Two objects overlap, so they print joined' : `${overlaps.length} pairs of objects overlap, so they print joined`;
     ui.preparePanel.setObjects(state.objects.map((o, i) => ({ id: o.id, name: o.name, size: boxes[i].size, shown: o.shown })), state.selected, { changed, note });
     renderSelected();
     renderTools();
     renderPlates();
-    $('ws-prepare').classList.toggle('is-empty', state.objects.length === 0);
+    $('ws-prepare').classList.toggle('is-empty', !state.all.length && state.plates.length === 1);
+    if (changed) ui.sessions?.changed();
     $('project-name').textContent = title();
     if (ui.slicePlateReady) ui.slicePlateReady();
   }
@@ -147,6 +188,9 @@
     if (!o) return;
     const b = bounds(o);
     $('obj-name').textContent = o.name;
+    const inkSlot = o.inkSlot || 1, ink = slotList()[inkSlot - 1];
+    $('sel-ink').lastElementChild.textContent = 'Slot ' + inkSlot + (ink ? ', ' + ink.name : ' · unavailable');
+    $('sel-ink').firstElementChild.style.background = ink?.colour || '';
     $('obj-size').textContent = `${fmt(b.size[0])} x ${fmt(b.size[1])} x ${fmt(b.size[2])} mm`;
     $('obj-size').title = $('obj-size').textContent;
     $('obj-volume').textContent = `${fmt((o.volume * o.scale[0] * o.scale[1] * o.scale[2]) / 1000, 2)} cm³`;
@@ -163,43 +207,66 @@
   // Where a footprint of w by d mm fits without touching the others, nearest the middle first.
   function freeSpot(w, d, skip) {
     const others = state.objects.filter((o) => o !== skip).map(bounds);
-    const g = P.GAP, step = 4, mid = state.bed / 2, spots = [];
-    for (let x = w / 2; x <= state.bed - w / 2; x += step) for (let y = d / 2; y <= state.bed - d / 2; y += step) spots.push([x, y]);
-    spots.sort((a, b) => Math.hypot(a[0] - mid, a[1] - mid) - Math.hypot(b[0] - mid, b[1] - mid));
-    for (const [x, y] of spots) {
-      if (others.every((b) => x + w / 2 + g <= b.min[0] || x - w / 2 - g >= b.max[0] || y + d / 2 + g <= b.min[1] || y - d / 2 - g >= b.max[1])) return [x, y];
-    }
-    return null;
+    return P.freeSpot(w, d, state.bed, others);
   }
 
   // model: { path, name, positions, indices, size, volume, triangles } from the engine.
-  function load(model, { add = false } = {}) {
-    commit();
+  function load(model, { add = false, importing = false } = {}) {
+    if (!importing && add && !editable()) return false;
+    if (!importing) commit();
     const local = P.localize(model.positions);
     const o = {
       id: state.nextId++, path: model.path, name: model.name,
       mesh: { positions: local.positions, indices: Uint32Array.from(model.indices) },
       volume: Number(model.volume) || 0, triangles: Number(model.triangles) || model.indices.length / 3,
-      x: state.bed / 2, y: state.bed / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true,
+      x: state.bed.width / 2, y: state.bed.depth / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true,
     };
-    if (!add) { state.all = []; state.plates = [1]; state.plate = 1; state.nextPlate = 2; }
+    if (!add) { state.all = []; state.plates = [1]; state.plate = 1; state.nextPlate = 2; state.settings = {}; }
     o.plate = state.plate;
     state.all.push(o);
-    if (add) {
+    if (importing) {
+      o.inkSlot = model.inkSlot || 1;
+      o.objectId = model.objectId;
+      o.instanceId = model.instanceId;
+    }
+    if (importing && Number.isFinite(model.x) && Number.isFinite(model.y)) {
+      o.x = model.x;
+      o.y = model.y;
+    } else if (add || state.bed.exclusions.length) {
       const b = bounds(o);
       const spot = freeSpot(b.size[0], b.size[1], o);
       if (spot) { o.x = spot[0] - (b.min[0] + b.max[0]) / 2 + o.x; o.y = spot[1] - (b.min[1] + b.max[1]) / 2 + o.y; }
-      else arrangeAll({ record: false });
+      else if (!importing) arrangeAll({ record: false });
     }
     state.selected = o.id;
+    if (importing) return;
     render();
     // Undo of the first model on an empty plate is not offered: there is nothing to go back to.
     if (!add && state.past.length && !state.past[state.past.length - 1].all.length) state.past.pop();
   }
 
+  function importProject(plates, show, add) {
+    commit();
+    state.all = [];
+    state.settings = {};
+    state.plates = plates.map((_, i) => i + 1);
+    state.nextPlate = state.plates.length + 1;
+    plates.forEach((p, i) => {
+      state.plate = i + 1;
+      Object.assign(settings(), p.settings, { name: p.name });
+      for (const model of p.objects) load(model, { add: true, importing: true });
+    });
+    state.plate = Math.max(1, 1 + plates.findIndex((p) => p.index === show));
+    if (add) state.plate = addPlate({ show: false, record: false }) || state.plate;
+    state.selected = state.objects[0]?.id || null;
+    setTool(null);
+    render();
+    ui.plateViewer?.resetView();
+  }
+
   function change(fn, { record = true } = {}) {
     const o = picked();
-    if (!o) return;
+    if (!o || !editable()) return;
     if (record) commit();
     fn(o);
     Object.assign(o, P.cleanItem(o));
@@ -207,30 +274,32 @@
   }
 
   function arrangeAll({ record = true } = {}) {
-    if (!state.objects.length) return;
-    if (record) commit();
+    if (!state.objects.length || !editable()) return;
     const boxes = state.objects.map(bounds);
     const { places, fits } = P.arrange(boxes.map((b) => ({ id: b.id, w: b.size[0], d: b.size[1] })), state.bed);
+    if (!fits) {
+      if (record) Kit.toast('The objects do not all fit on this plate. Make some smaller or move them to another plate.', { error: true });
+      return;
+    }
+    if (record) commit();
     for (const [i, o] of state.objects.entries()) {
       const b = boxes[i], p = places[o.id];
       o.x = round(p.x - (b.min[0] + b.max[0]) / 2 + o.x, 2);
       o.y = round(p.y - (b.min[1] + b.max[1]) / 2 + o.y, 2);
     }
-    if (record) {
-      render();
-      if (!fits) Kit.toast('The objects do not all fit on one plate. Make some smaller or take some off.', { error: true });
-    }
+    if (record) render();
   }
 
   function centre() {
     change((o) => {
       const b = bounds(o);
-      o.x += state.bed / 2 - (b.min[0] + b.max[0]) / 2;
-      o.y += state.bed / 2 - (b.min[1] + b.max[1]) / 2;
+      o.x += state.bed.width / 2 - (b.min[0] + b.max[0]) / 2;
+      o.y += state.bed.depth / 2 - (b.min[1] + b.max[1]) / 2;
     });
   }
 
   function duplicate() {
+    if (!editable()) return;
     const o = picked();
     if (!o) return;
     if (state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
@@ -247,7 +316,7 @@
 
   function remove() {
     const o = picked();
-    if (!o) return;
+    if (!o || !editable()) return;
     commit();
     const i = state.objects.indexOf(o);
     state.all.splice(state.all.indexOf(o), 1);
@@ -266,7 +335,7 @@
     if (record) commit();
     const id = state.nextPlate++;
     state.plates.push(id);
-    if (show) { state.plate = id; state.selected = null; render(); }
+    if (show) { state.plate = id; state.selected = null; setTool(null); render(); }
     return id;
   }
   function showPlate(id) {
@@ -275,16 +344,19 @@
     const first = state.objects[0];
     state.selected = first ? first.id : null;
     if (state.tool === 'measure') clearMeasure();
-    if (!first) setTool(null);
+    if (!first || settings().locked) setTool(null);
+    if (ui.plateViewer?.focused) ui.plateViewer.focused = id;
     render();
   }
   function deletePlate(id) {
+    if (!editable(id)) return;
     if (state.plates.length < 2 || !state.plates.includes(id)) return;
     commit();
     const n = plateNo(id);
     const gone = state.all.filter((o) => o.plate === id).length;
     const i = state.plates.indexOf(id);
     state.plates.splice(i, 1);
+    delete state.settings[id];
     state.all = state.all.filter((o) => o.plate !== id);
     if (state.plate === id) { state.plate = state.plates[Math.min(i, state.plates.length - 1)]; state.selected = (state.objects[0] || {}).id || null; }
     render();
@@ -293,7 +365,7 @@
   function moveToPlate(target) {
     const o = picked();
     if (!o) return;
-    if (target !== 'new' && (!state.plates.includes(target) || target === state.plate)) return;
+    if (!editable() || (target !== 'new' && (!state.plates.includes(target) || target === state.plate || !editable(target)))) return;
     commit();
     const to = target === 'new' ? addPlate({ show: false, record: false }) : target;
     if (!to) { state.past.pop(); return; }
@@ -318,15 +390,58 @@
   const strip = document.querySelector('#prepare-stage .g-plates');
   const addPlateBtn = el('button', { type: 'button', class: 'g-plate g-plate-add', id: 'btn-add-plate', 'aria-label': 'Add plate', title: 'Add plate' }, Kit.icon('plus', 18));
   addPlateBtn.addEventListener('click', () => addPlate());
+  function focus(id) {
+    showPlate(id);
+    ui.plateViewer?.fit(id);
+  }
+  async function editPlate(id, mode) {
+    if (!editable(id) || (mode === 'group' && !canGroup())) return;
+    const prior = settings(id);
+    const next = await window.BsgPlateControls.edit(prior, plateNo(id), mode, slotList(), state.bed);
+    if (!next || !state.plates.includes(id) || settings(id) !== prior || prior.locked) return;
+    commit();
+    Object.assign(prior, next);
+    render();
+  }
+  function toggleLock(id) {
+    commit();
+    settings(id).locked = !settings(id).locked;
+    if (id === state.plate && settings(id).locked) setTool(null);
+    render();
+  }
+  function orientPlate(id) {
+    if (!editable(id)) return;
+    showPlate(id);
+    const turns = state.objects.filter((o) => o.shown).map((o) => [o, P.orient(o, o.mesh.positions, o.mesh.indices)]).filter(([, rot]) => rot);
+    if (!turns.length) return Kit.toast('No visible objects need a new orientation.');
+    commit();
+    for (const [o, rot] of turns) turnTo(o, rot, false);
+    render();
+  }
+  function plateCommands(id) {
+    const n = plateNo(id), locked = settings(id).locked;
+    const empty = !state.all.some((o) => o.plate === id);
+    return [
+      { key: 'delete', label: 'Delete plate ' + n, icon: 'x', danger: true, disabled: locked || state.plates.length < 2, run: () => deletePlate(id) },
+      { key: 'orient', label: 'Auto orient objects on plate ' + n, icon: 'layflat', disabled: empty || locked, run: () => orientPlate(id) },
+      { key: 'arrange', label: 'Arrange plate ' + n, icon: 'grid', disabled: empty || locked, run: () => { showPlate(id); arrangeAll(); } },
+      { key: 'lock', label: (locked ? 'Unlock' : 'Lock') + ' plate ' + n, icon: locked ? 'lock' : 'key', run: () => toggleLock(id) },
+      { key: 'custom', label: 'Customize plate ' + n, icon: 'gear', disabled: locked, run: () => editPlate(id, 'custom') },
+      { key: 'group', label: 'Group Ink on plate ' + n + (canGroup() ? '' : ' (requires two nozzles)'), icon: 'palette', disabled: locked || !canGroup(), run: () => editPlate(id, 'group') },
+    ];
+  }
   function plateMenu(id, x, y) {
     const n = plateNo(id);
     Kit.menu(x, y, [
-      { label: `Show plate ${n}`, run: () => showPlate(id) },
-      { label: 'Add plate', run: () => addPlate() },
+      { label: 'Focus plate ' + n, run: () => focus(id) },
+      { label: 'Rename plate ' + n, disabled: settings(id).locked, run: () => editPlate(id, 'name') },
+      { label: 'Add plate', disabled: state.plates.length >= MAX_PLATES, run: () => addPlate() },
       { sep: true },
-      { label: `Delete plate ${n}`, danger: true, disabled: state.plates.length < 2, run: () => deletePlate(id) },
-    ], { label: `Plate ${n}` });
+      ...plateCommands(id).map(({key, ...cmd}) => cmd),
+    ], { label: 'Plate ' + n });
   }
+  if (ui.plateViewer) ui.plateViewer.overlay = window.BsgPlateControls.overlays($('scene'), plateCommands, plateMenu);
+  $('opt-plate').addEventListener('change', drawView);
   function renderPlates() {
     if (!strip) return;
     const chips = state.plates.map((id, i) => {
@@ -335,7 +450,15 @@
         type: 'button', class: 'g-plate', dataset: { plate: String(id) }, 'aria-current': String(id === state.plate),
         'aria-label': `Plate ${i + 1}, ${n === 1 ? '1 object' : `${n} objects`}`, title: `Plate ${i + 1}, ${n === 1 ? '1 object' : `${n} objects`}. Right-click for more.`,
       }, el('span', { text: String(i + 1) }), n ? el('i', { class: 'g-plate-dot', 'aria-hidden': 'true' }) : null);
-      b.addEventListener('click', () => showPlate(id));
+      b.classList.toggle('is-locked', settings(id).locked);
+      const label = [b.getAttribute('aria-label'), settings(id).name, settings(id).locked ? 'Locked' : ''].filter(Boolean).join(', ');
+      b.setAttribute('aria-label', label);
+      b.title = label + '. Right-click for actions.';
+      b.addEventListener('click', () => { showPlate(id); strip.querySelector('[aria-current=true]')?.focus({ preventScroll: true }); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'F2') { e.preventDefault(); editPlate(id, 'name'); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); const r = b.getBoundingClientRect(); plateMenu(id, r.left, r.top); }
+      });
       b.addEventListener('contextmenu', (e) => { e.preventDefault(); plateMenu(id, e.clientX, e.clientY); });
       return b;
     });
@@ -344,7 +467,7 @@
     // With several plates the strip needs the room, so Print plate shows as its icon.
     const bar = strip.closest('.g-actions');
     if (bar) bar.classList.toggle('has-plates', state.plates.length > 1);
-    addPlateBtn.disabled = state.plates.length >= MAX_PLATES || !state.all.length;
+    addPlateBtn.disabled = state.plates.length >= MAX_PLATES;
     const cur = strip.querySelector('[aria-current=true]');
     if (cur && cur.scrollIntoView && state.plates.length > 4) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -361,6 +484,27 @@
   undoBtn.addEventListener('click', undo);
   redoBtn.addEventListener('click', redo);
   if (toolbar) toolbar.classList.add('g-plate-tools');
+  function viewButton(id, symbol, label, run) {
+    const button = el('button', { id, type: 'button', class: 'g-ibtn', 'aria-label': label, title: label, onclick: run }, Kit.icon(symbol, 20));
+    toolbar.append(button);
+  }
+  viewButton('btn-fit-plates', 'max', 'Fit all plates (Home)', () => ui.plateViewer?.fit());
+  viewButton('btn-focus-plate', 'target', 'Focus active plate (End)', () => focus(state.plate));
+  viewButton('btn-plate-menu', 'more', 'Plate actions', (event) => {
+    const r = event.currentTarget.getBoundingClientRect();
+    plateMenu(state.plate, r.left, r.bottom);
+  });
+  $('sel-ink').setAttribute('role', 'button');
+  $('sel-ink').tabIndex = 0;
+  $('sel-ink').title = 'Assign an Ink slot to the selected object';
+  $('sel-ink').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('sel-ink').click(); } });
+  $('sel-ink').addEventListener('click', () => {
+    if (!picked() || !editable()) return;
+    const r = $('sel-ink').getBoundingClientRect();
+    Kit.menu(r.left, r.bottom, slotList().map(({ slot, name }) => ({
+      label: 'Slot ' + slot + ' · ' + name, run: () => change((o) => { o.inkSlot = slot; }),
+    })), { label: 'Object Ink' });
+  });
 
   // ---------- The 3D tools ----------
   const TOOLS = [
@@ -485,6 +629,7 @@
   Kit.dropdown(fontSel);
 
   function setTool(id) {
+    if (id && id !== 'measure' && !editable()) return;
     if (state.tool === 'measure' && id !== 'measure') clearMeasure();
     if (state.tool === 'cut' && id !== 'cut' && ui.plateViewer && ui.plateViewer.setMarks) ui.plateViewer.setMarks([]);
     const wasPaint = state.tool === 'paint';
@@ -507,11 +652,12 @@
     for (const t of TOOLS) {
       const on = state.tool === t.id;
       toolButtons[t.id].setAttribute('aria-pressed', String(on));
-      toolButtons[t.id].disabled = !state.objects.length && t.id !== 'text';
+      toolButtons[t.id].disabled = (!state.objects.length && t.id !== 'text') || (settings().locked && t.id !== 'measure');
     }
     undoBtn.disabled = !state.past.length;
     redoBtn.disabled = !state.future.length;
-    arrangeBtn.disabled = !state.objects.length;
+    arrangeBtn.disabled = !state.objects.length || settings().locked;
+    addBtn.disabled = settings().locked || state.objects.length >= P.MAX_OBJECTS;
     panel.hidden = !state.tool;
     if (!state.tool) return;
     // Measure works without a picked object; the other tools work on the picked one.
@@ -566,6 +712,7 @@
   // Lay on face and Auto orient keep the object where it was on the plate: only its turn changes,
   // and the middle of its footprint stays put.
   function turnTo(o, rot, record = true) {
+    if (!editable()) return;
     const b = bounds(o);
     const mx = (b.min[0] + b.max[0]) / 2, my = (b.min[1] + b.max[1]) / 2;
     if (record) commit();
@@ -574,7 +721,7 @@
     const n = bounds(o);
     o.x += mx - (n.min[0] + n.max[0]) / 2;
     o.y += my - (n.min[1] + n.max[1]) / 2;
-    render();
+    if (record) render();
   }
   autoBtn.addEventListener('click', () => {
     const o = picked();
@@ -660,12 +807,12 @@
       mesh: { positions: local.positions, indices: part.indices },
       volume: C.volume(part.positions, part.indices), triangles: part.indices.length / 3,
       x: o.x + local.centre[0], y: o.y + local.centre[1], rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: o.plate,
-      paint: Pt.follow(o.paint, part.source),
+      inkSlot: o.inkSlot, paint: Pt.follow(o.paint, part.source),
     };
   }
   function cutPicked() {
     const o = picked();
-    if (!o || cutBtn.disabled) return;
+    if (!o || cutBtn.disabled || !editable()) return;
     const b = bounds(o);
     const room = (keepTop.checked ? 1 : 0) + (keepBottom.checked ? 1 : 0) - 1;
     if (state.objects.length + room > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
@@ -755,7 +902,7 @@
   paintRange.addEventListener('input', () => setRadius(Number(paintRange.value)));
   paintClear.addEventListener('click', () => {
     const o = picked();
-    if (!o || !o.paint) return;
+    if (!o || !o.paint || !editable()) return;
     commit();
     o.paint[paintState.kind].fill(0);
     if (!Pt.anyPainted(o.paint)) o.paint = null;
@@ -823,12 +970,15 @@
     if (!t.text.trim()) return;
     const o = picked();
     const editing = !!(o && o.text);
+    const owner = settings();
+    if (!editable()) return;
     if (!editing && state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     txGo.disabled = true;
     txNote.dataset.busy = '1';
     txNote.textContent = 'Making the letters';
     let mesh = null;
     try { mesh = await draw(t); } finally { delete txNote.dataset.busy; txGo.disabled = false; }
+    if (settings() !== owner || owner.locked || picked() !== o) return;
     if (!mesh || !mesh.indices.length) { txNote.textContent = 'That text has no letters to raise. Try other characters or another font.'; return; }
     const local = P.localize(mesh.positions);
     const name = `Text "${t.text.trim().length > 24 ? `${t.text.trim().slice(0, 24)}…` : t.text.trim()}"`;
@@ -837,7 +987,7 @@
       id: editing ? o.id : state.nextId++, path: null, name, made: true, text: t,
       mesh: { positions: local.positions, indices: mesh.indices },
       volume: C.volume(local.positions, mesh.indices), triangles: mesh.indices.length / 3,
-      x: state.bed / 2, y: state.bed / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: state.plate,
+      x: state.bed.width / 2, y: state.bed.depth / 2, rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: state.plate,
     };
     if (editing) {
       const b = bounds(o);
@@ -874,10 +1024,42 @@
   }
 
   // ---------- Pointer on the 3D view ----------
+  function localRay(ray, id = state.plate) {
+    if (!ray) return null;
+    const [x, y] = origin(id);
+    return { dir: ray.dir, origin: [ray.origin[0] - x, ray.origin[1] - y, ray.origin[2]] };
+  }
+  function plateAt(point) {
+    return point && state.plates.find((id) => {
+      const [x,y] = origin(id);
+      return point[0] >= x && point[0] <= x + state.bed.width && point[1] >= y && point[1] <= y + state.bed.depth;
+    });
+  }
+  function objectAt(ray) {
+    if (!ray) return null;
+    const boxes = state.all.filter((o) => o.shown).map((o) => {
+      const b = bounds(o), [x,y] = origin(o.plate);
+      const world = (v) => [v[0] + x, v[1] + y, v[2]];
+      return { id: o.id, min: world(b.min), max: world(b.max) };
+    });
+    return find(P.pick(ray, boxes));
+  }
   function hooks() {
     return {
-      down(ray, e) {
-        if (!ray) return false;
+      moving: () => state.tool === 'move' && !!picked(),
+      painting: () => state.tool === 'paint',
+      cancel() {
+        const before = drag?.before || paintState.stroke?.before;
+        drag = null;
+        paintState.stroke = null;
+        if (before) { restore(before); render({ changed: false }); }
+      },
+      down(world, e) {
+        if (!world) return false;
+        const hit = objectAt(world);
+        if (hit && hit.plate !== state.plate) showPlate(hit.plate);
+        const ray = localRay(world);
+        if (settings().locked && state.tool !== 'measure') return false;
         if (state.tool === 'paint') {
           const f = faceUnder(ray);
           if (!f) return false;
@@ -904,7 +1086,7 @@
           renderMeasure();
           return true;
         }
-        const id = P.pick(ray, state.objects.filter((o) => o.shown).map(bounds));
+        const id = hit?.id ?? null;
         if (id === null) return false;
         if (state.selected !== id) { state.selected = id; render({ changed: false }); }
         const o = picked();
@@ -913,7 +1095,8 @@
         drag = { before: snapshot(), dx: o.x - at[0], dy: o.y - at[1], moved: false };
         return true;
       },
-      move(ray) {
+      move(world) {
+        const ray = localRay(world);
         const st = paintState.stroke;
         if (st) {
           const b = ray && bounds(st.o);
@@ -930,7 +1113,7 @@
         drawView();
         renderTools();
       },
-      up() {
+      up(world) {
         const st = paintState.stroke;
         paintState.stroke = null;
         if (st) {
@@ -941,11 +1124,30 @@
         }
         const d = drag;
         drag = null;
-        if (d && d.moved) { commit(d.before); render(); }
+        if (!d?.moved) return;
+        const target = world && plateAt(P.hitPlane(world));
+        if (target && target !== state.plate) {
+          if (!editable(target) || state.all.filter((o) => o.plate === target).length >= P.MAX_OBJECTS) {
+            restore(d.before);
+            render({ changed: false });
+            if (!settings(target).locked) Kit.toast('The destination plate is full.', { error: true });
+            return;
+          }
+          const o = picked(), [x,y] = origin(state.plate), [tx,ty] = origin(target);
+          o.x = round(o.x + x - tx, 2);
+          o.y = round(o.y + y - ty, 2);
+          o.plate = state.plate = target;
+          if (ui.plateViewer.focused) ui.plateViewer.focused = target;
+        }
+        commit(d.before);
+        render();
       },
-      click(ray) {
-        if (state.tool === 'face' || state.tool === 'measure' || state.tool === 'paint') return;
-        const id = ray ? P.pick(ray, state.objects.filter((o) => o.shown).map(bounds)) : null;
+      click(world) {
+        if (!world) return;
+        const o = objectAt(world), target = o?.plate || plateAt(P.hitPlane(world));
+        if (target && target !== state.plate) showPlate(target);
+        if (['face','measure','paint'].includes(state.tool)) return;
+        const id = o?.id ?? null;
         if (id !== state.selected) { state.selected = id; render({ changed: false }); }
       },
     };
@@ -957,7 +1159,7 @@
     if ($('ws-prepare').hidden || e.defaultPrevented) return;
     const t = e.target;
     if (t && (t.closest('input, textarea, select, [contenteditable=true]') || t.closest('dialog, .g-dialog'))) return;
-    if (document.querySelector('dialog[open]')) return;
+    if (document.querySelector('dialog[open], .g-dialog')) return;
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     let done = true;
@@ -969,6 +1171,11 @@
     else if (k === 'delete' || k === 'backspace') remove();
     else if (KEYS[k]) { if (state.objects.length || KEYS[k] === 'text') setTool(state.tool === KEYS[k] ? null : KEYS[k]); }
     else if (k === 'a') arrangeAll();
+    else if (k === 'f2') editPlate(state.plate, 'name');
+    else if (k === 'pageup' || k === 'pagedown') {
+      const n = state.plates.length;
+      showPlate(state.plates[(plateNo() - 1 + (k === 'pageup' ? -1 : 1) + n) % n]);
+    }
     else if (k === 'escape' && state.tool) setTool(null);
     else if (state.tool === 'move' && picked() && e.key.startsWith('Arrow')) {
       const step = e.shiftKey ? 10 : 1;
@@ -990,7 +1197,7 @@
   ui.addCommand({ label: 'Paint colours with the Ink slots', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'colour'; setTool('paint'); } });
   ui.addCommand({ label: 'Add text to the plate', run: () => { ui.showWorkspace('prepare'); setTool('text'); } });
   ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
-  ui.addCommand({ label: 'Add a plate', when: () => state.all.length > 0 && state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
+  ui.addCommand({ label: 'Add a plate', when: () => state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
   ui.addCommand({ label: 'Move the picked object to a new plate', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); moveToPlate('new'); } });
   ui.addCommand({ label: 'Delete the plate shown now', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); deletePlate(state.plate); } });
   ui.addCommand({ label: 'Show the next plate', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); showPlate(state.plates[(state.plates.indexOf(state.plate) + 1) % state.plates.length]); } });
@@ -1000,7 +1207,30 @@
   // ---------- What the other scripts ask ----------
   ui.plate = {
     max: P.MAX_OBJECTS,
-    load, undo, redo, centre, duplicate, remove, setTool,
+    bed: () => structuredClone(state.bed),
+    load, importProject, undo, redo, centre, duplicate, remove, setTool,
+    snapshotProject() {
+      return { ...snapshot(), past: [...state.past], future: [...state.future], nextId: state.nextId,
+        nextPlate: state.nextPlate, camera: ui.plateViewer?.camera(), tool: state.tool,
+        paint: { ...paintState, stroke: null }, measure: { ...measureState }, cut: { ...cutState } };
+    },
+    restoreProject(saved) {
+      drag = null;
+      setTool(null);
+      state.bed = saved?.bed || state.bed;
+      ui.plateViewer?.setBed(state.bed);
+      state.nextId = saved?.nextId || 1;
+      state.nextPlate = saved?.nextPlate || 2;
+      state.past = [...(saved?.past || [])];
+      state.future = [...(saved?.future || [])];
+      restore(saved || { all: [], plates: [1], plate: 1, settings: {}, selected: null });
+      Object.assign(paintState, saved?.paint || { kind: 'supports', value: 1, radius: 4, stroke: null });
+      Object.assign(measureState, saved?.measure || { a: null, b: null });
+      Object.assign(cutState, saved?.cut || { key: '' });
+      if (saved?.tool && (!settings().locked || saved.tool === 'measure')) setTool(saved.tool);
+      render({ changed: false });
+      ui.plateViewer?.restoreCamera(saved?.camera);
+    },
     arrange: () => arrangeAll(),
     count: () => state.objects.length,
     total: () => state.all.length,
@@ -1011,7 +1241,7 @@
     others: () => state.plates.filter((id) => id !== state.plate).map((id) => ({ id, number: plateNo(id) })),
     moveTo: (id) => moveToPlate(id),
     // Prepare's Ink slots changed: colour painting is drawn in the slots' colours.
-    inksChanged: () => { drawView(); renderPaint(); },
+    inksChanged: () => { drawView(); renderPaint(); renderSelected(); },
     addPlate: () => addPlate(),
     showPlate: (id) => showPlate(id),
     // Where each object is on the plate, for the pictures and the tests.
@@ -1021,12 +1251,14 @@
     select(id) { state.selected = find(id) ? id : null; render({ changed: false }); },
     toggleShown(id) { const o = find(id); if (o) { o.shown = !o.shown; render({ changed: false }); } },
     setBed(size) {
-      const s = Number(size) || 256;
-      if (s === state.bed) return;
-      // The objects keep their places relative to the middle of the plate.
-      const shift = (s - state.bed) / 2;
-      for (const o of state.all) { o.x += shift; o.y += shift; }
-      state.bed = s;
+      const next = P.bedGeometry(size);
+      if (JSON.stringify(next) === JSON.stringify(state.bed)) return;
+      for (const o of state.all) {
+        o.x += (next.width - state.bed.width) / 2;
+        o.y += (next.depth - state.bed.depth) / 2;
+      }
+      state.bed = next;
+      ui.plateViewer?.setBed(next);
       render();
     },
     // For a slice: the file to name the result after, and the objects when the main process has
@@ -1034,10 +1266,13 @@
     // turned or scaled). The engines centre what they are given on the bed.
     layout() {
       // A cut part has no file of its own, so its points go along with it.
-      const items = state.objects.map((o) => ({ path: o.path, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}) }));
+      const items = state.objects.map((o) => ({ id: o.id, name: o.name, path: o.path, inkSlot: o.inkSlot || 1, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}) }));
       // The painting stays with the plate for now: the engines are given an STL file, which holds none.
       const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh));
-      return { path: (items.find((i) => i.path) || {}).path || null, baked, items };
+      const plateSettings = structuredClone(settings());
+      if (!canGroup()) plateSettings.inkGrouping = [];
+      const invalid = state.objects.filter((o) => outside(o, bounds(o))).map((o) => o.name);
+      return { path: (items.find((i) => i.path) || {}).path || null, baked, items, plateSettings, invalid };
     },
   };
   render({ changed: false });

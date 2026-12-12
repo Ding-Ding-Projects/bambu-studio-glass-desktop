@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+#prepare-stage .plate-overlays {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  --plate-ink: #007243;
+}
+[data-theme=dark] #prepare-stage .plate-overlays { --plate-ink: #78edaf; }
+.plate-overlay > * { position: absolute; top: 0; left: 0; }
+.plate-overlay button {
+  display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: auto;
+  padding: 0; width: 23px; height: 23px; border: 1px solid var(--edge); border-radius: 6px;
+  color: var(--text); background: var(--solid, var(--stage)); font: inherit; cursor: pointer;
+  box-shadow: 0 1px 3px #0002;
+}
+.plate-overlay button:is(:focus-visible,:hover,[aria-pressed=true]) { background: var(--sel); color: var(--acc); }
+.plate-overlay button:disabled { cursor: default; opacity: .48; }
+.plate-overlay button[data-action=delete]:hover:not(:disabled) { background: #ae3239; color: white; }
+.plate-commands { display: flex; flex-direction: column; gap: 3px; }
+.plate-overlay:not(.compact) .plate-more, .plate-overlay.compact .plate-commands button:not(.plate-more) { display: none; }
+.plate-overlay button:is(.plate-name,.plate-number) {
+  width: max-content; padding: 0 4px; border: none; color: var(--plate-ink); box-shadow: none;
+  background: transparent; font-size: 12px; font-weight: 800;
+}
+.plate-name span, .plate-surface { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.plate-overlay .plate-number svg { display: none; }
+.plate-overlay .plate-name svg { flex: none; width: 14px; height: 14px; }
+.plate-overlay .plate-surface, .plate-overlay .plate-nozzle {
+  font-size: 11px; font-weight: 750; color: var(--muted); pointer-events: none;
+}
+.plate-nozzle { writing-mode: vertical-rl; translate: 0 -50%; }
+.plate-overlay.is-active :is(.plate-surface,.plate-nozzle) { color: #e5e9e7; text-shadow: 0 1px 2px #000a; }
+.plate-surface { translate: -50% 0; }
+.plate-editor { display: grid; gap: 12px; min-width: 0; max-height: 58vh; overflow: auto; }
+.plate-editor label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.plate-editor :is(input,select,textarea) {
+  box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--edge);
+  background: var(--stage); color: var(--text); font: inherit; padding: 9px; border-radius: 10px;
+}
+.plate-editor p { margin: 0; font-size: 12px; }
+.plate-editor [role=alert] { color: var(--danger, var(--text)); }
+#prepare-stage .g-plate-tools { overflow-x: auto; scrollbar-width: thin; }
+#prepare-stage .g-plate-tools > button { flex-shrink: 0; }
+#prepare-stage .g-plate-tools > button:disabled { cursor: default; }
+#prepare-stage .plate-overlay [hidden], #prepare-stage .plate-overlay[hidden] { display: none; }
+#prepare-stage .g-plates .g-plate { flex-shrink: 0; }
+#prepare-stage .g-plates .is-locked { outline: 1px dashed var(--acc); outline-offset: -3px; }
+@media (pointer: coarse), (max-width: 600px) {
+  #prepare-stage .plate-overlay .plate-commands button:not(.plate-more) { display: none; }
+  #prepare-stage .plate-overlay .plate-commands .plate-more { display: flex; width: 48px; height: 48px; }
+  #prepare-stage .plate-overlay .plate-name, #prepare-stage .plate-overlay .plate-number { min-height: 48px; min-width: 48px; }
+  #prepare-stage .g-plate-tools > button, #prepare-stage .g-plates .g-plate { min-height: 48px; min-width: 48px; }
+  .plate-editor :is(input,select,textarea) { min-height: 48px; }
+}
