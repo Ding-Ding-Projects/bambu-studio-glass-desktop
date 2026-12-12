@@ -8,7 +8,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, stamp } from '../build.mjs';
+import { STATES, boardId, build, checkFeatures, externalLoads, parseRoadmap, parseStages, roadmapTimes, stamp } from '../build.mjs';
 import { inline, render } from '../markdown.mjs';
 import { actionsState, changelog, newest, parseSums, verifyRelease } from '../release.mjs';
 
@@ -102,8 +102,10 @@ test('anything loaded from another site is found', () => {
   assert.equal(externalLoads('fetch("https://example.com")', 'js').length, 1);
 });
 
-test('the build time is written in UTC with seconds', () => {
-  assert.equal(stamp('2026-12-11T23:41:07.123Z'), '11 Dec 2026, 23:41:07 UTC');
+test('the build time is written in Eastern time on a 24-hour clock, with seconds and the zone', () => {
+  assert.equal(stamp('2026-12-11T23:41:07.123Z'), '2026-12-11 18:41:07 EST');
+  assert.equal(stamp('2026-07-01T04:05:00Z'), '2026-07-01 00:05:00 EDT');
+  assert.equal(stamp('2026-12-12T09:40:00Z', 'hm'), '2026-12-12 04:40 EST');
 });
 
 // ---------------------------------------------------------------- the real build, from this repository
@@ -143,7 +145,7 @@ test('every page is built and carries the version, the build time and the commit
   for (const p of ['index.html', 'screens.html', 'changes.html', 'docs/door-monitor.html', 'docs/slice-places.html', 'roadmap.html', 'move-map.html', 'docs.html', 'download.html', 'settings.html', '404.html', 'docs/building.html', 'docs/move-map.html', 'features.html', 'features/regex-search.html', 'features/minecraft-world-generator.html']) {
     assert.ok(result.pages.includes(p), p);
     const html = await page(p);
-    assert.ok(html.includes('11 Dec 2026, 23:41:07 UTC'), `${p} shows when it was built`);
+    assert.ok(html.includes('2026-12-11 18:41:07 EST'), `${p} shows when it was built`);
     assert.ok(html.includes('<code>0123456</code>'), `${p} shows the commit`);
     assert.ok(html.includes(`Version ${result.version}`), `${p} shows the version`);
     const share = /<meta property="og:image" content="https:\/\/ding-ding-projects\.github\.io\/bambu-studio-glass-desktop\/(img\/[a-z0-9-]+\.png)">/.exec(html);
@@ -547,3 +549,20 @@ test('only GitHub saying Actions is disabled turns the drumroll on, and names th
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 function same3(r, state, account) { assert.equal(r.state, state); assert.equal(r.account, account); }
+
+test('each roadmap item carries when it was added or ticked, read from git, and the page says when it last changed', async () => {
+  const log = '\u000010\n+- [ ] Make the thing\n+- [ ] Other\n\u000020\n-- [ ] Make the thing\n+- [x] Make the thing\n\u000030\n+- [x] Born done\n';
+  const T = roadmapTimes(log);
+  assert.equal(T.added.get('Make the thing'), 10);
+  assert.equal(T.ticked.get('Make the thing'), 20);
+  assert.equal(T.ticked.get('Born done'), 30);
+  assert.equal(T.ticked.has('Other'), false);
+  assert.equal(T.last, 30);
+  const html = await page('roadmap.html');
+  assert.match(html, /Last updated <time datetime="[^"]+" data-local>\d{4}-\d\d-\d\d \d\d:\d\d E[SD]T<\/time>, Eastern time/);
+  const n = (re) => (html.match(re) || []).length;
+  assert.equal(n(/class="rwhen"/g), n(/<li class="(?:done)?" data-item/g));
+  assert.ok(n(/Ticked <time datetime="[^"]+" data-local>\d{4}-\d\d-\d\d \d\d:\d\d E[SD]T<\/time>/g) > 50);
+  const wf = await readFile(join(repo, '.github', 'workflows', 'pages.yml'), 'utf8');
+  assert.match(wf, /fetch-depth: 0/);
+});

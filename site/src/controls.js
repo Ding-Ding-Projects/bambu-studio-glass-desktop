@@ -721,7 +721,7 @@
       const steps = helpSteps(why, l);
       const note = $('[data-helpnote]', d).value.trim();
       box.innerHTML = `<p class="lbl">${icon('okcircle', 's')}<span>What to do</span></p><ol class="lk-steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-        <dl class="lk-where"><dt>This lock</dt><dd>${esc(l.name)}</dd><dt>Opens with</dt><dd>${esc(l.methods.map((m) => C.KINDS[m.kind]).join(' + '))}</dd><dt>Made</dt><dd>${esc(l.at ? new Date(l.at).toLocaleString() : 'Not known')}</dd><dt>Kept in</dt><dd>This browser's storage for this website, under the name <code>${esc(KEY.locks)}</code>. Never in history or an export.</dd></dl>
+        <dl class="lk-where"><dt>This lock</dt><dd>${esc(l.name)}</dd><dt>Opens with</dt><dd>${esc(l.methods.map((m) => C.KINDS[m.kind]).join(' + '))}</dd><dt>Made</dt><dd>${esc(l.at ? B.when(l.at) : 'Not known')}</dd><dt>Kept in</dt><dd>This browser's storage for this website, under the name <code>${esc(KEY.locks)}</code>. Never in history or an export.</dd></dl>
         ${note ? `<p class="cap">Your note stays on this page only: ${esc(note)}</p>` : ''}
         <div class="row"><span class="grow"></span><button type="button" class="btn text" data-copysteps>${icon('copy', 's')}<span>Copy these steps</span></button></div>`;
       box.hidden = false;

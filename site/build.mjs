@@ -62,11 +62,13 @@ const SIZE_WORD = { S: 'Small: days', M: 'Medium: a week or two', L: 'Large: sev
 
 // ------------------------------------------------------------------ small helpers
 const bytes = (n) => (n >= 1048576 ? `${Math.round(n / 1048576)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} bytes`);
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const two = (n) => String(n).padStart(2, '0');
-export const stamp = (iso) => {
+// Every time the website shows is Eastern time (Toronto) on a 24-hour clock, with the zone named (EST or EDT).
+export const stamp = (iso, how = 'sec') => {
   const d = new Date(iso);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())} UTC`;
+  if (Number.isNaN(d.getTime())) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).formatToParts(d).map((x) => [x.type, x.value]));
+  const hm = `${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+  return how === 'hm' ? `${p.year}-${p.month}-${p.day} ${hm} ${p.timeZoneName}` : `${p.year}-${p.month}-${p.day} ${hm}:${p.second} ${p.timeZoneName}`;
 };
 const pngSize = (buf) => (buf.length > 24 && buf.toString('latin1', 1, 4) === 'PNG' ? { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } : { w: 0, h: 0 });
 
@@ -93,7 +95,7 @@ export function parseRoadmap(md) {
     const h = /^##\s+(.*)$/.exec(line);
     if (h) { sections.push({ title: h[1].trim(), items: [] }); continue; }
     const it = /^- \[( |x|X)\]\s+(.*)$/.exec(line);
-    if (it && sections.length) sections[sections.length - 1].items.push({ done: it[1] !== ' ', text: it[2].trim() });
+    if (it && sections.length) sections[sections.length - 1].items.push({ done: it[1] !== ' ', text: it[2].trim(), key: it[2].trim() });
     else if (sections.length && sections[sections.length - 1].items.length && /^\s{2,}\S/.test(line)) {
       const items = sections[sections.length - 1].items;
       items[items.length - 1].text += ' ' + line.trim();
@@ -101,6 +103,22 @@ export function parseRoadmap(md) {
   }
   const all = sections.flatMap((s) => s.items);
   return { sections: sections.filter((s) => s.items.length), total: all.length, done: all.filter((i) => i.done).length };
+}
+
+/** When each roadmap line first showed up, and when it was first ticked, read from git's history of
+ * ROADMAP.md: { added: Map(line -> seconds), ticked: Map(line -> seconds), last: seconds of the newest change }. */
+export function roadmapTimes(log) {
+  const added = new Map(); const ticked = new Map(); let t = 0; let last = 0;
+  for (const line of String(log).split('\n')) {
+    const c = /^\u0000(\d+)$/.exec(line);
+    if (c) { t = Number(c[1]); last = Math.max(last, t); continue; }
+    const m = /^\+- \[( |x|X)\]\s+(.*)$/.exec(line);
+    if (!m || !t) continue;
+    const key = m[2].trim();
+    if (!added.has(key)) added.set(key, t);
+    if (m[1] !== ' ' && !ticked.has(key)) ticked.set(key, t);
+  }
+  return { added, ticked, last };
 }
 
 export function parseStages(md) {
@@ -202,6 +220,21 @@ export async function build(opts = {}) {
   };
 
   const roadmap = parseRoadmap(await read('ROADMAP.md'));
+  // Each item's time comes from git: when it was ticked, or when an open item was added. A line that
+  // is not committed yet takes the build time. The page shows them in Eastern time.
+  {
+    let log = '';
+    try { log = execFileSync('git', ['-C', repo, 'log', '--reverse', '--format=%x00%ct', '-p', '--unified=0', '--', 'ROADMAP.md'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { log = ''; }
+    const T = roadmapTimes(log);
+    let dirty = false;
+    try { dirty = execFileSync('git', ['-C', repo, 'status', '--porcelain', '--', 'ROADMAP.md'], { encoding: 'utf8' }).trim() !== ''; } catch { dirty = false; }
+    const nowS = Math.floor(Date.parse(opts.builtAt || process.env.SITE_BUILT_AT || new Date().toISOString()) / 1000);
+    for (const sec of roadmap.sections) for (const i of sec.items) {
+      const at = i.done ? T.ticked.get(i.key) || T.added.get(i.key) : T.added.get(i.key);
+      i.at = new Date((at || nowS) * 1000).toISOString();
+    }
+    roadmap.updated = new Date((dirty || !T.last ? nowS : T.last) * 1000).toISOString();
+  }
   const moveMapMd = await read('docs/move-map.md');
   const stages = parseStages(moveMapMd);
   if (!roadmap.total) throw new Error('ROADMAP.md has no items');
@@ -518,6 +551,7 @@ ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not do
 <section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
   <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
   <span class="bar flow" role="img" aria-label="${pct} percent of the roadmap is built"><span style="width:${pct}%"></span></span>
+  <span class="cap rupdated">${icon('history', 's')}<span>Last updated <time datetime="${esc(roadmap.updated)}" data-local>${esc(stamp(roadmap.updated, 'hm'))}</time>, Eastern time</span></span>
   <span class="count" data-count role="status">${roadmap.total} items</span>
 </section>
 <div class="rsecs">
@@ -527,7 +561,7 @@ ${roadmap.sections.map((s) => {
     <header><h2>${inline(s.title, rlink)}</h2><span class="chip ${d === s.items.length ? 'ok' : 'acc'}">${d} of ${s.items.length}</span></header>
     <span class="bar thin" aria-hidden="true"><span style="width:${Math.round((d / s.items.length) * 100)}%"></span></span>
     <ul>
-${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + plain(s.title))}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}</span></li>`).join('\n')}
+${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + plain(s.title))}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}<span class="rwhen">${icon(i.done ? 'check' : 'clock', 's')}${i.done ? 'Ticked' : 'Added'} <time datetime="${esc(i.at)}" data-local>${esc(stamp(i.at, 'hm'))}</time></span></span></li>`).join('\n')}
     </ul>
   </section>`;
     }).join('\n')}

@@ -12,14 +12,14 @@
   const rtf = 'Intl' in window && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }) : null;
   const ago = (t) => {
     const s = Math.round((t - Date.now()) / 1000); const a = Math.abs(s);
-    if (!rtf) return new Date(t).toLocaleString();
+    if (!rtf) return B.when(t);
     if (a < 45) return rtf.format(s, 'second');
     if (a < 2700) return rtf.format(Math.round(s / 60), 'minute');
     if (a < 79200) return rtf.format(Math.round(s / 3600), 'hour');
     if (a < 2592000) return rtf.format(Math.round(s / 86400), 'day');
-    return new Date(t).toLocaleDateString();
+    return B.when(t, 'date');
   };
-  const full = (t) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
+  const full = (t) => B.when(t, 'sec');
 
   // ---------------------------------------------------------------- the export dialog
   /** doc: { title, source, file, columns, rows, filter, omitted, what } where what says which rows. */

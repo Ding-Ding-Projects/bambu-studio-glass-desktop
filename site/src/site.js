@@ -12,6 +12,24 @@
   const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 -960 960 960" aria-hidden="true">${ICON[name] || ''}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // ---------- times: every time the website shows is Eastern time (Toronto) on a 24-hour clock
+  // how: 'full' (date and time), 'sec' (with seconds), 'date', 'time' (with seconds), 'hm' (hours and minutes).
+  const EASTERN = 'America/Toronto';
+  function when(t, how = 'full') {
+    const d = new Date(t);
+    if (Number.isNaN(d.getTime())) return '';
+    let p;
+    try {
+      p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: EASTERN, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).formatToParts(d).map((x) => [x.type, x.value]));
+    } catch { return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
+    const date = `${p.year}-${p.month}-${p.day}`; const hm = `${p.hour === '24' ? '00' : p.hour}:${p.minute}`; const z = p.timeZoneName || 'Eastern';
+    if (how === 'date') return date;
+    if (how === 'hm') return hm;
+    if (how === 'time') return `${hm}:${p.second} ${z}`;
+    if (how === 'sec') return `${date} ${hm}:${p.second} ${z}`;
+    return `${date} ${hm} ${z}`;
+  }
+
   // ---------- settings
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -531,11 +549,11 @@
     });
   }
 
-  // ---------- local time next to the UTC build time
+  // ---------- build and release times are written in Eastern time; the hover says so
   for (const t of $$('time[data-local]')) {
     const d = new Date(t.dateTime);
     if (!Number.isNaN(d.getTime())) {
-      t.title = 'In your time zone: ' + new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'long' }).format(d);
+      t.title = 'Eastern time (Toronto), 24-hour clock';
     }
   }
 
@@ -574,7 +592,7 @@
   }
 
   // ---------- helpers for page scripts such as tools.js, which load after this file
-  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving, confirmKeys, ready: true,
+  window.BSG = Object.freeze({ $, $$, icon, esc, toast, when, wireSearch, wireCombo, moving, confirmKeys, ready: true,
     // Scheduled settings lay an override over the saved choice without saving it.
     set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();

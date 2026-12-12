@@ -312,7 +312,7 @@
   function tickClock() {
     if (!clockEl) return;
     const mins = Math.floor((Date.now() - pageStart) / 60000);
-    const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    const time = B.when(Date.now(), 'hm');
     clockEl.innerHTML = `${icon('clock', 's')}<span>${esc(time)}</span><span class="cap">${esc(say(mins < 1 ? 'Open under a minute' : mins === 1 ? 'Open 1 minute' : `Open ${mins} minutes`))}</span>`;
   }
   // One thing at a time: the parts of the page show one after another, with a bar to move on.
@@ -862,7 +862,7 @@
     const ms = cap('[data-mess-state]');
     if (ms) {
       const st2 = get(KEY.mess) || {};
-      ms.textContent = !prefs.mess.on ? 'Off.' : Number.isFinite(st2.last) ? `On. The next one can come after ${new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(st2.last + 3 * HOUR))}${quiet() ? ', after quiet hours' : ''}.` : 'On. The first one comes 3 hours after your first visit.';
+      ms.textContent = !prefs.mess.on ? 'Off.' : Number.isFinite(st2.last) ? `On. The next one can come after ${B.when(st2.last + 3 * HOUR, 'hm')} Eastern time${quiet() ? ', after quiet hours' : ''}.` : 'On. The first one comes 3 hours after your first visit.';
       paint(ms);
     }
     drawRules();
@@ -1307,7 +1307,7 @@
     if (!st || !run) return;
     const rec = setupRec();
     const total = setupSteps().length - 1;
-    const when = rec?.at ? new Date(rec.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    const when = rec?.at ? B.when(rec.at, 'date') : '';
     st.textContent = !rec ? 'Not run yet in this browser.'
       : rec.state === 'done' ? `Finished${when ? ` on ${when}` : ''}. Running it again starts from step 1 and shows your current choices.`
       : rec.state === 'open' ? `Paused at step ${rec.step + 1} of ${total}.`

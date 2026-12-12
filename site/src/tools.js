@@ -844,7 +844,7 @@
       const hist = [];
       const undos = [];
       let histId = 1;
-      const fmtTime = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const fmtTime = (d) => window.BSG.when(d, 'time');
       const ALPHA = { std: 'Standard', url: 'URL-safe', mime: 'MIME' };
       function remember(r) {
         const typedText = st.file ? null : input.value;
@@ -1366,7 +1366,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       const reseal = async () => {
         if (vault.state !== 'open') return;
         vault.busy = true; vault.line = 'Sealing the list again…'; drawKeep();
-        try { store(await sealVault(accounts, vault.pass)); vault.line = `Sealed ${accounts.length} account${accounts.length === 1 ? '' : 's'} at ${new Date().toLocaleTimeString()}.`; vault.bad = false; }
+        try { store(await sealVault(accounts, vault.pass)); vault.line = `Sealed ${accounts.length} account${accounts.length === 1 ? '' : 's'} at ${window.BSG.when(Date.now(), 'time')}.`; vault.bad = false; }
         catch (err) { vault.line = err.message; vault.bad = true; }
         vault.busy = false; drawKeep();
       };
@@ -2043,7 +2043,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       const sel = () => (st.sel ? W.find(st.page, st.sel) : null);
       const BP = Object.fromEntries(W.BREAKPOINTS.map((b) => [b.id, b]));
       const T = Object.fromEntries(W.TARGETS.map((t) => [t.id, t]));
-      const time = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const time = (d) => window.BSG.when(d, 'hm');
 
       // ---------- history
       const change = (page, id) => {

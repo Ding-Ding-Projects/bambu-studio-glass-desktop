@@ -210,6 +210,11 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .rsec li i{flex:none;width:1.125rem;height:1.125rem;margin-top:.0625rem;border-radius:50%;border:1px solid var(--outline);display:inline-flex;align-items:center;justify-content:center}
 .rsec li.done i{border-color:transparent;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
 .rsec li i svg{width:.875rem;height:.875rem}
+.rsec .rwhen{display:flex;align-items:center;gap:.25rem;margin-top:.25rem;font-size:.6875rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.rsec .rwhen svg{width:.75rem;height:.75rem;color:var(--acc)}
+.rsec li.done .rwhen{color:var(--acc)}
+.rupdated{display:inline-flex;align-items:center;gap:.375rem;font-variant-numeric:tabular-nums}
+.rupdated svg{color:var(--acc)}
 .rsec li:not(.done) i svg{display:none}
 
 /* Move map */
