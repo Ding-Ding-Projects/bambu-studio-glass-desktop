@@ -1,5 +1,9 @@
 /* Shared LAN form in Device and Send print. SPDX-License-Identifier: AGPL-3.0-only */
-#sp-add-printer { flex: none; width: 48px; min-width: 48px; height: 48px; padding: 0; }
+.g-sp-dialog .g-sp-printerrow { flex-wrap: wrap; }
+.g-sp-dialog .g-sp-printersel { flex: 1 1 184px; }
+#sp-add-printer { min-height: 48px; height: auto; max-width: 100%; padding: 8px 14px; white-space: normal; }
+#sp-add-printer span { overflow-wrap: anywhere; }
+#sp-add-printer[aria-expanded="true"] { outline: 2px solid var(--acc); outline-offset: 2px; }
 #sp-printer-note { align-self: flex-start; max-width: 100%; white-space: normal; height: auto; overflow-wrap: anywhere; }
 #sp-add-panel { border-radius: 16px; background: var(--field); padding: 12px; }
 #sp-add-panel .g-sp-addhead { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }

@@ -96,6 +96,8 @@ test('Quick add is inline, localized and has no network or upload action', () =>
   const words = require('../ui/i18n/yue-HK.json').strings;
   const form = source.slice(source.indexOf('function openAdd()'), source.indexOf('function renderJob()'));
   assert.match(source, /id: 'sp-add-printer'.*is-tonal/);
+  assert.match(source, /Kit\.icon\('plus', 20\),\s*el\('span', \{ text: 'Quick add printer' \}\)/);
+  assert.match(source, /printerNote\.hidden = !p/);
   assert.match(source, /printerSel\), addBtn\), printerNote, addPanel/);
   assert.match(form, /dev\.useForm/);
   assert.match(form, /st\.printerId = lastPrinter = added\.id/);

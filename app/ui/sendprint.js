@@ -116,7 +116,8 @@
         const printerSel = el('select', { id: 'sp-printer', 'aria-label': 'Printer' });
         const printerNote = el('span', { class: 'g-chip g-sp-note', id: 'sp-printer-note' });
         const addBtn = el('button', { type: 'button', id: 'sp-add-printer', class: 'g-btn is-tonal',
-          'aria-label': 'Quick add printer', title: 'Quick add printer', 'aria-controls': 'sp-add-panel', 'aria-expanded': 'false' }, Kit.icon('plus', 20));
+          'aria-controls': 'sp-add-panel', 'aria-expanded': 'false' }, Kit.icon('plus', 20),
+          el('span', { text: 'Quick add printer' }));
         const cancelAdd = el('button', { type: 'button', id: 'sp-add-cancel', class: 'g-btn is-text' }, Kit.icon('x', 18), 'Cancel');
         const addPanel = el('section', { id: 'sp-add-panel', hidden: true, 'aria-label': 'Quick add printer' },
           el('div', { class: 'g-sp-addhead' }, el('strong', { text: 'Quick add printer' }), cancelAdd),
@@ -343,7 +344,8 @@
           renderJob();
           const line = p ? S.printerLine(p, on) : null;
           const noz = p && p.status && p.status.nozzleDiameter;
-          printerNote.textContent = !p ? 'Choose Quick add printer to get started.'
+          printerNote.hidden = !p;
+          printerNote.textContent = !p ? ''
             : !on ? 'Not connected. Send connects first.'
             : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
           printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
