@@ -338,7 +338,6 @@
     if (key === P.STARTUP.key) {
       if (!isFull() || state.slicing || !state.startupModes.includes(value)) { renderStartup(); return; }
       if (currentStartup() === value) return;
-      ui.sessions?.changed();
       state.values.startupMode = value;
       invalidateStartup();
       renderProcess();

@@ -292,8 +292,7 @@
     const run = api.signIn('github-actions');
     const outcome = await Promise.race([dlg.then((v) => ({ closed: v })), run.then((r) => ({ result: r }))]);
     if (outcome.closed !== undefined) {
-      if (ui.sliceQueue) ui.sliceQueue.cancelActive();
-      else await api.cancel();
+      await api.cancel();
       status.className = 'g-dest-status is-bad';
       status.textContent = 'The sign-in was stopped.';
       return;
@@ -414,7 +413,8 @@
     $('btn-slice-cancel').addEventListener('click', async () => {
       if (!api) return;
       $('btn-slice-cancel').disabled = true;
-      await api.cancel();
+      if (ui.sliceQueue) ui.sliceQueue.cancelActive();
+      else await api.cancel();
     });
   }
   ui.addCommand({ label: 'Choose where to slice', run: () => { ui.showWorkspace('prepare'); openPicker(); } });

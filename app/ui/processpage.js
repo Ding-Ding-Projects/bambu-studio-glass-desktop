@@ -292,7 +292,7 @@
       return estRows[who].row;
     };
     estNote = el('p', { class: 'g-cap g-ps-estnote' });
-    estBtn = btn({ id: 'ps-estimate', onclick: () => estimateBoth() }, 'clock', 'Estimate both');
+    estBtn = btn({ id: 'ps-estimate', onclick: () => est.running ? ui.jobs.open() : estimateBoth() }, 'clock', 'Estimate both');
     return el('div', { class: 'g-ps-est', id: 'ps-est', 'aria-live': 'polite' }, row('yours', 'Yours'), row('preset', 'Preset'),
       el('div', { class: 'g-ps-estfoot' }, estNote, estBtn));
   }
@@ -313,10 +313,17 @@
       r.fill.style.width = running ? `${Math.max(6, est.pct)}%` : v ? `${Math.max(4, Math.round(v.seconds / max * 100))}%` : '0%';
       r.txt.textContent = running ? `Slicing, ${Math.round(est.pct)}%` : v ? `${hm(v.seconds)}, ${Math.round(v.grams)} g` : 'Not sliced';
     }
-    estBtn.disabled = !inf.full || !!est.running || tab !== 'process';
+    estBtn.disabled = !inf.full || tab !== 'process';
+    const q = ui.sliceQueue?.queue;
+    const position = q?.waiting.findIndex((job) => job.kind === 'estimate' && job.owner.id === ui.sessions.current()) ?? -1;
+    const wording = window.BsgTabText;
+    estBtn.lastChild.textContent = est.running ? wording('Job queue', '工作佇列')
+      : q?.blocker ? wording('Queue estimates', '預算排隊') : 'Estimate both';
+    estBtn.title = q?.blocker ? wording('Runs after ', '排喺呢份工作之後 ') + q.blocker.label : '';
     estNote.classList.toggle('is-bad', !!est.error);
     estNote.textContent = !inf.full ? 'Estimates need the full slicing engine.'
       : tab !== 'process' ? 'Time and weight estimates follow the process settings. Switch to Process to compare them.'
+        : position >= 0 ? '#' + (position + 1) + ' · ' + wording('Runs after ', '排喺呢份工作之後 ') + (q.jobs[position]?.label || '')
         : est.error ? est.error
           : est.running ? `Slicing this plate with ${est.running === 'yours' ? 'your values' : compareLabel()} on this computer.`
             : stale ? 'These were sliced before a change. Estimate again to see the new ones.'
@@ -331,6 +338,7 @@
     return `Yours is ${hm(Math.abs(d))} ${d > 0 ? 'slower' : 'faster'} and uses ${Math.abs(Math.round(g))} g ${g > 0 ? 'more' : 'less'} Ink.`;
   }
   const comparisons = new Map();
+  document.addEventListener('bsg:job-queue', () => { if (estNote) renderEst(); });
   document.addEventListener('bsg:project-switch', () => {
     est = comparisons.get(ui.sessions.current()) || { key: '', yours: null, preset: null, running: '', pct: 0, error: '' };
     if (estNote) renderEst();
@@ -344,8 +352,8 @@
     comparisons.set(owner.id, session);
     renderEst(inf);
     const r = await ui.compareEstimates(compareName || inf.process, (part, result) => {
-      if (result) session[part] = result;
-      else { session.running = part; session.pct = 0; }
+      if (result) { session[part] = result; if (part === 'preset') session.running = ''; }
+      else { session.running = part; session.pct = 0; session.error = ''; }
       if (est === session) renderEst();
     });
     session.running = '';

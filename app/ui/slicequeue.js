@@ -18,7 +18,11 @@
         : blocker ? t('Queue slice', '切片排隊') : normal;
       if (label.textContent !== next) label.textContent = next;
       const after = queued ? queue.jobs[queue.waiting.indexOf(queued)] : queue.jobs.at(-1);
-      $('btn-slice').title = after ? t('Runs after ', '排喺呢份工作之後 ') + after.label : normal;
+      const control = $('btn-slice');
+      control.title = after ? t('Runs after ', '排喺呢份工作之後 ') + after.label : normal;
+      control.setAttribute?.('aria-label', after ? next + ' · ' + control.title : normal);
+      const cancel = $('cancel-waiting-slice');
+      if (cancel) cancel.hidden = !queued;
     }
     function consume(job, result, background) {
       if (!valid(job)) return;
@@ -37,10 +41,14 @@
     function event(type, job, result) {
       if (job.kind !== 'slice') return;
       if (type === 'started') {
+        if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
         job.background = !here(job) || ui.current() !== 'prepare';
         if (!job.background) ui.preparePanel.sliceStart(job.where);
       } else if (type === 'done' || type === 'failed') consume(job, result, false);
-      else if ((type === 'cancelled' || type === 'stopping') && here(job) && !queue.running?.owner?.id) ui.preparePanel.sliceFailed();
+      else if (type === 'cancelled' || type === 'stopping' || type === 'resumed') {
+        if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
+        if (here(job) && (!queue.running || queue.running === job)) ui.preparePanel.sliceFailed();
+      }
     }
     const queue = ui.jobs.create(() => t('Slicing engine', '切片引擎'), event);
     function activate(id) {
@@ -108,6 +116,10 @@
         },
       });
     }
+    $('cancel-waiting-slice')?.addEventListener?.('click', () => {
+      const waiting = queue.waiting.find((job) => here(job) && job.kind === 'slice');
+      if (waiting) queue.cancel(waiting);
+    });
     return { queue, slice, estimate, activate, forget, edited, updateButton,
       owns: (id) => queue.jobs.some((j) => j.owner.id === id),
       cancelActive: () => queue.cancel(queue.running),
