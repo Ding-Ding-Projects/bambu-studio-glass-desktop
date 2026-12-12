@@ -23,7 +23,7 @@ const NAME = 'Bambu Studio Glass';
 const NAV = [
   { id: 'home', file: 'index.html', label: 'Home', icon: 'home' },
   { id: 'screens', file: 'screens.html', label: 'Screens', icon: 'eye' },
-  { id: 'roadmap', file: 'roadmap.html', label: 'Roadmap', icon: 'check' },
+  { id: 'roadmap', file: 'roadmap.html', label: 'Roadmap', icon: 'checklist' },
   { id: 'move-map', file: 'move-map.html', label: 'Move map', icon: 'branch' },
   { id: 'docs', file: 'docs.html', label: 'Docs', icon: 'book' },
   { id: 'download', file: 'download.html', label: 'Download', icon: 'download' },
@@ -133,9 +133,12 @@ export async function build(opts = {}) {
     release = existsSync(cache) ? JSON.parse(await readFile(cache, 'utf8')) : { state: 'failed', reason: 'The release check did not run when this page was built.' };
   }
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
+  // icons the script draws by name at run time (search results, list options)
+  const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
+  const JS_ICONS = [...NAV.map((n) => n.icon), 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle'];
   const icon = (name, cls = '') => {
     if (!icons[name]) throw new Error(`no icon named ${name}`);
-    return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+    return `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 -960 960 960" aria-hidden="true">${icons[name]}</svg>`;
   };
 
   const roadmap = parseRoadmap(await read('ROADMAP.md'));
@@ -206,14 +209,14 @@ export async function build(opts = {}) {
 
   const searchBox = (label, placeholder, cls = '') => `<div class="search needs-js${cls ? ' ' + cls : ''}" role="search">
   <div class="filter"><label class="field">${icon('search', 's')}<span class="vh">${esc(label)}</span><input type="search" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false"></label>
-  <button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex', 's')}</button></div>
+  <button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex')}</button></div>
   <div class="rxhelp" hidden></div>
 </div>`;
   const combo = (label, options) => `<div class="combo needs-js">
-  <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}"><span>${esc(options[0].label)}</span>${icon('chev', 's')}</button>
+  <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(label)}">${icon(options[0].icon || 'filter', 's')}<span>${esc(options[0].label)}</span>${icon('chev')}</button>
   <div class="pop" hidden>
     ${searchBox(`Filter ${label.toLowerCase()} options`, 'Filter options')}
-    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div>
+    <div class="opts" role="listbox" aria-label="${esc(label)}">${options.map((o, n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${esc(o.value)}" data-icon="${o.icon || 'filter'}">${icon(o.icon || 'filter', 's')}<span>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
     <p class="empty" hidden>No option matches.</p>
   </div>
 </div>`;
@@ -310,8 +313,8 @@ ${after}
   const works = firstList(readme).map((t) => `<li>${inline(t, linker('README.md', ''))}</li>`).join('');
   const status = section(readme, '## Status').split('\n\n')[0];
   const cta = release.state === 'checked'
-    ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a><a class="btn tone" href="screens.html">See the screens</a>`
-    : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a><a class="btn tone" href="roadmap.html">Read the roadmap</a>`;
+    ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a><a class="btn tone" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a>`
+    : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a><a class="btn tone" href="roadmap.html">${icon('checklist', 's')}<span>Read the roadmap</span></a>`;
   const relChip = release.state === 'checked'
     ? `<span class="chip ok">${icon('check', 's')}Release ${esc(release.tag)} checked</span>`
     : release.state === 'none' ? `<span class="chip mute">${icon('info', 's')}No release to download yet</span>`
@@ -366,11 +369,11 @@ ${after}
     desc: 'Real screen captures of the desktop app and the build assistant. Nothing on this page is a mockup.',
     body: `<div data-scope data-noun="captures">
 ${head('Screens', 'Real captures of the built app and the build assistant. Nothing on this page is a mockup.',
-      searchBox('Search captures', 'Search captures') + combo('Surface', [{ value: '', label: 'Every surface' }, ...surfaces.map((s) => ({ value: s, label: s }))]))}
+      searchBox('Search captures', 'Search captures') + combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((s) => ({ value: s, label: s, icon: 'image' }))]))}
 <p class="count" data-count role="status" style="margin:.5rem 0">${shots.length} captures</p>
 <div class="grid3">
 ${shots.map((s) => `  <button type="button" class="card shot" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}" data-full="img/${esc(s.file)}" data-title="${esc(s.title)}" data-alt="${esc(s.alt)}" data-meta="${esc(s.meta)}" aria-haspopup="dialog">
-    <img src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy">
+    <span class="pic"><img src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy"><span class="zoomtag" aria-hidden="true">${icon('zoom', 's')}</span></span>
     <strong>${esc(s.title)}</strong>
     <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="chip mute">${esc(s.meta)}</span></span>
   </button>`).join('\n')}
@@ -378,7 +381,7 @@ ${shots.map((s) => `  <button type="button" class="card shot" data-item data-gro
 <p class="empty" data-empty hidden>No capture matches. Clear the search or pick "Every surface".</p>
 </div>`,
     after: `<dialog id="lightbox" aria-label="Capture viewer">
-  <div class="dhead"><strong></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture">${icon('chev')}</button><button type="button" class="ibtn" data-next aria-label="Next capture">${icon('chev')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
+  <div class="dhead"><strong></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture" title="Previous capture">${icon('left')}</button><button type="button" class="ibtn" data-next aria-label="Next capture" title="Next capture">${icon('right')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
   <img src="img/${esc(shots[0].file)}" alt="${esc(shots[0].alt)}">
   <span class="cap"></span>
 </dialog>`,
@@ -391,7 +394,7 @@ ${shots.map((s) => `  <button type="button" class="card shot" data-item data-gro
     desc: `${roadmap.done} of ${roadmap.total} roadmap items are built and checked. Ticked items are built and checked; the rest are not done or not proved yet.`,
     body: `<div data-scope data-noun="items">
 ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not done, or not proved yet.',
-      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item' }, { value: 'done', label: 'Built and checked' }, { value: 'open', label: 'Not done yet' }]))}
+      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]))}
 <section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
   <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
   <span class="bar flow" role="img" aria-label="${pct} percent of the roadmap is built"><span style="width:${pct}%"></span></span>
@@ -401,10 +404,10 @@ ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not do
 ${roadmap.sections.map((s) => {
       const d = s.items.filter((i) => i.done).length;
       return `  <section class="card rsec" data-hide-empty>
-    <header><h2>${esc(s.title)}</h2><span class="chip ${d === s.items.length ? 'ok' : 'acc'}">${d} of ${s.items.length}</span></header>
+    <header><h2>${inline(s.title, rlink)}</h2><span class="chip ${d === s.items.length ? 'ok' : 'acc'}">${d} of ${s.items.length}</span></header>
     <span class="bar thin" aria-hidden="true"><span style="width:${Math.round((d / s.items.length) * 100)}%"></span></span>
     <ul>
-${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + s.title)}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}</span></li>`).join('\n')}
+${s.items.map((i) => `      <li class="${i.done ? 'done' : ''}" data-item data-group="${i.done ? 'done' : 'open'}" data-text="${esc(plain(i.text) + ' ' + plain(s.title))}"><i aria-hidden="true">${icon('check')}</i><span><span class="vh">${i.done ? 'Built: ' : 'Not done: '}</span>${inline(i.text, rlink)}</span></li>`).join('\n')}
     </ul>
   </section>`;
     }).join('\n')}
@@ -450,7 +453,7 @@ ${stages.map((s, n) => `      <button type="button" class="stop" style="left:${p
       <span class="chip acc" style="align-self:flex-start" data-f="size">${esc(stages[0].sizeWord)}</span>
       <div class="needs"><span class="lbl">Needs first</span><p data-f="needs">${esc(stages[0].needs || 'Nothing has to land before this stage.')}</p></div>
     </div>
-    <div class="nav"><button type="button" class="btn tone" data-prev>Previous</button><button type="button" class="btn fill" data-next>Next stage</button></div>
+    <div class="nav"><button type="button" class="btn tone" data-prev>${icon('back', 's')}<span>Previous</span></button><button type="button" class="btn fill" data-next><span>Next stage</span>${icon('arrow', 's')}</button></div>
   </section>
 </div>
 <h2 class="lbl" style="margin:.5rem .375rem 0">Every stage</h2>
@@ -494,14 +497,14 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   <article class="card reader">
     <span class="lbl">Article ${n + 1} of ${articles.length}</span>
     <h1>${esc(a.title)}</h1>
-    ${a.headings.length ? `<nav class="secnav" aria-label="Sections of this article">${a.headings.map((h) => `<a class="chip acc" href="#${h.id}">${esc(h.text)}</a>`).join('')}</nav>` : ''}
+    ${a.headings.length ? `<nav class="secnav" aria-label="Sections of this article">${a.headings.map((h) => `<a class="chip acc" href="#${h.id}">${icon('down', 's')}${esc(h.text)}</a>`).join('')}</nav>` : ''}
     <div class="prose">
 ${a.html}
     </div>
     <p class="cap">Source: <a href="${GH}/blob/main/${a.path}" rel="noopener"><code>${esc(a.path)}</code></a></p>
     <div class="next"><span class="lbl">Read next</span>${next
         ? `<a class="btn fill" href="../${next.file}">${esc(next.title)}${icon('arrow', 's')}</a>`
-        : `<a class="btn fill" href="../roadmap.html">The roadmap${icon('arrow', 's')}</a>`}<a class="btn text" href="../docs.html">All articles</a></div>
+        : `<a class="btn fill" href="../roadmap.html">The roadmap${icon('arrow', 's')}</a>`}<a class="btn text" href="../docs.html">${icon('list', 's')}All articles</a></div>
   </article>
 </div>`,
     });
@@ -527,8 +530,8 @@ ${a.html}
         <div class="hash"><code>${esc(release.setup.sha256)}</code><button type="button" class="btn tone needs-js" data-copy="${esc(release.setup.sha256)}" data-done="The SHA-256 is copied">${icon('copy', 's')}Copy</button></div></div>
       <p class="note">${icon('warn')}<span>Nothing is signed, so Windows SmartScreen may warn about an unknown publisher. The release was built by GitHub Actions; the project's records do not show it being tried on a Windows machine yet.</span></p>
       <div class="also"><span class="lbl">Also in this release</span>
-        ${release.others.map((o) => `<a class="chip acc" href="${esc(o.url)}" rel="noopener">${esc(o.name)} (${bytes(o.size)})</a>`).join('\n        ')}
-        <a class="btn text" href="${esc(release.htmlUrl)}" rel="noopener">Open the release on GitHub</a></div>
+        ${release.others.map((o) => `<a class="chip acc filechip" href="${esc(o.url)}" rel="noopener">${icon('download', 's')}<span>${esc(o.name)}</span><span class="sz">${bytes(o.size)}</span></a>`).join('\n        ')}
+        <a class="btn text" href="${esc(release.htmlUrl)}" rel="noopener">${icon('open', 's')}Open the release on GitHub</a></div>
       <p class="cap">Release ${esc(release.tag)}, published <time datetime="${esc(release.publishedAt)}" data-local>${esc(stamp(release.publishedAt))}</time>. Checked <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>. A newer release may exist; <a href="${GH}/releases" rel="noopener">every release is on GitHub</a>.</p>
     </section>`;
   } else if (release.state === 'none') {
@@ -536,7 +539,7 @@ ${a.html}
       <span class="stateico" aria-hidden="true">${icon('info', 'l')}</span>
       <span class="lbl">No release yet</span><h2>There is nothing to download yet</h2>
       <p>No release has been published for this repository, so this page shows no download button. You can build the app yourself with one command.</p>
-      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">Look at releases on GitHub</a></div>
+      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">${icon('open', 's')}Look at releases on GitHub</a></div>
     </section>`;
   } else {
     dlMain = `<section class="card main">
@@ -544,7 +547,7 @@ ${a.html}
       <span class="lbl">Check failed</span><h2>The release could not be checked</h2>
       <p>${esc(release.reason || 'The release check did not pass.')} This page only offers a download after every check passes, so no download button is shown.</p>
       <p class="cap">${release.tag ? `Release looked at: ${esc(release.tag)}. ` : ''}Checked <time datetime="${esc(release.checkedAt || builtAt)}" data-local>${esc(stamp(release.checkedAt || builtAt))}</time>.</p>
-      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">Look at releases on GitHub</a></div>
+      <div class="getrow"><a class="btn tone" href="${GH}/releases" rel="noopener">${icon('open', 's')}Look at releases on GitHub</a></div>
     </section>`;
   }
   page({
@@ -563,7 +566,7 @@ ${a.html}
   });
 
   // ---------------------------------------------------------------- Settings
-  const seg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${esc(l)}</button>`).join('')}</div>`;
+  const seg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
     file: 'settings.html', title: 'Settings', active: 'settings',
@@ -572,19 +575,19 @@ ${a.html}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
 <div class="set needs-js">
   <section class="card rows" aria-label="Settings">
-    ${srow('Theme', 'Follow this device, or always light or dark.', seg('theme', 'Theme', [['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]))}
-    ${srow('Accent colour', 'The colour of buttons, links and highlights.', `<div class="swatches ctl" role="group" aria-label="Accent colour" data-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l], n) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${n === 0}" aria-label="${l}" title="${l}"></button>`).join('')}</div>`)}
-    ${srow('Motion', 'Device follows the reduced-motion setting of this device. Reduced keeps short fades only. Off stops every animation.', seg('motion', 'Motion', [['device', 'Device'], ['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]))}
-    ${srow('Glass', 'How see-through the panels are. Strong is the easiest to read.', seg('glass', 'Glass', [['regular', 'Regular'], ['soft', 'Soft'], ['strong', 'Strong']]))}
-    ${srow('Text size', 'Makes every text on this website larger.', seg('text', 'Text size', [['regular', 'Regular'], ['large', 'Large'], ['larger', 'Larger']]))}
+    ${srow('Theme', 'Follow this device, or always light or dark.', seg('theme', 'Theme', [['device', 'Device', 'device'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']]))}
+    ${srow('Accent colour', 'The colour of buttons, links and highlights.', `<div class="swatches ctl" role="group" aria-label="Accent colour" data-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']].map(([v, l], n) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${n === 0}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}</div>`)}
+    ${srow('Motion', 'Device follows the reduced-motion setting of this device. Reduced keeps short fades only. Off stops every animation.', seg('motion', 'Motion', [['device', 'Device', 'device'], ['full', 'Full', 'motion'], ['reduced', 'Reduced', 'calm'], ['off', 'Off', 'off']]))}
+    ${srow('Glass', 'How see-through the panels are. Strong is the easiest to read.', seg('glass', 'Glass', [['regular', 'Regular', 'glass'], ['soft', 'Soft', 'blur'], ['strong', 'Strong', 'contrast']]))}
+    ${srow('Text size', 'Makes every text on this website larger.', seg('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']]))}
     ${srow('Search', 'Opens from any page. Every search field has a pattern builder for regular expressions.', `<div class="ctl" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><kbd>Ctrl+Shift+F</kbd><span class="cap">or</span><kbd>/</kbd><button type="button" class="btn tone" data-open-palette>${icon('search', 's')}Open search</button></div>`)}
     <div class="srow resetrow"><div><strong>Reset</strong><p>Puts every setting on this page back to its default.</p></div>
-      <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset>Reset every setting</button><button type="button" class="btn tone danger" data-reset-confirm hidden>Yes, reset them</button><button type="button" class="btn text" data-reset-cancel hidden>Keep them</button></div></div>
+      <div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-reset>${icon('reset', 's')}Reset every setting</button><button type="button" class="btn tone danger" data-reset-confirm hidden>${icon('trash', 's')}Yes, reset them</button><button type="button" class="btn text" data-reset-cancel hidden>${icon('undo', 's')}Keep them</button></div></div>
   </section>
   <section class="card pv" aria-label="Preview">
     <span class="lbl">Live preview</span>
     <div class="pvbox"><span class="o" style="left:-10%;top:-20%;width:60%;height:70%;background:var(--orb1)"></span><span class="o" style="right:-15%;bottom:-25%;width:60%;height:70%;background:var(--orb2);animation-delay:-4s"></span>
-      <div class="card"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="cap">Panels, buttons and text follow your choices at once.</span><span class="btn fill">A main button</span></div></div>
+      <div class="card"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="cap">Panels, buttons and text follow your choices at once.</span><span class="btn fill">${icon('spark', 's')}A main button</span></div></div>
     <span class="cap">Changes apply at once and stay in this browser. Clearing the site data of this browser removes them.</span>
   </section>
 </div>`,
@@ -609,8 +612,8 @@ ${a.html}
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
     ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
-    ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: plain(i.text).slice(0, 110), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: 'check', x: s.title }))),
-    ...stages.map((s) => ({ t: `Stage ${s.n}: ${s.title}`.slice(0, 110), k: 'Move map', u: 'move-map.html', i: 'branch', x: s.sizeWord })),
+    ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: cut(plain(i.text)), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: i.done ? 'okcircle' : 'circle', x: plain(s.title) }))),
+    ...stages.map((s) => ({ t: cut(`Stage ${s.n}: ${s.title}`), k: 'Move map', u: 'move-map.html', i: 'branch', x: s.sizeWord })),
   ];
 
   // ---------------------------------------------------------------- write
@@ -622,7 +625,7 @@ ${a.html}
   const files = [
     ['site.css', css, 'css'],
     ['site.js', js, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(icons)};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...js.matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],
@@ -638,6 +641,7 @@ ${a.html}
   }
   if (problems.length) throw new Error('The website would load from another site or call out:\n' + problems.join('\n'));
   await cp(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
+  await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
   for (const s of shots) await cp(join(shotsDir, s.file), join(out, 'img', s.file));
   // every local link and picture must point at a file that exists
   const missing = [];

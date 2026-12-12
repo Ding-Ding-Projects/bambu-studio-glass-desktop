@@ -9,7 +9,7 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const ICON = (window.BSG_ICONS = window.BSG_ICONS || {});
-  const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
+  const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 -960 960 960" aria-hidden="true">${ICON[name] || ''}</svg>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- settings
@@ -66,8 +66,8 @@
       help.hidden = true;
       box.append(help);
     }
-    help.innerHTML = '<span class="lbl">Pattern builder</span>' +
-      PIECES.map(([label, piece]) => `<button type="button" data-piece="${esc(piece)}" title="Insert ${esc(piece)}">${esc(label)} <code>${esc(piece)}</code></button>`).join('') +
+    help.innerHTML = `<span class="lbl">${icon('regex', 's')}Pattern builder</span><span class="pieces">` +
+      PIECES.map(([label, piece]) => `<button type="button" data-piece="${esc(piece)}" title="Insert ${esc(piece)}">${icon('plus', 's')}<span>${esc(label)}</span><code>${esc(piece)}</code></button>`).join('') + '</span>' +
       '<span class="bad" role="alert" hidden></span>';
     const bad = $('.bad', help);
     const state = () => {
@@ -137,6 +137,8 @@
       o.addEventListener('click', () => {
         for (const x of opts) x.setAttribute('aria-selected', String(x === o));
         label.textContent = o.textContent;
+        const lead = $('svg', btn);
+        if (lead && ICON[o.dataset.icon]) lead.innerHTML = ICON[o.dataset.icon];
         close();
         btn.focus();
         onPick(o.dataset.value);

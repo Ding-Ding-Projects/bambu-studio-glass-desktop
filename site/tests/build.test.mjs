@@ -204,6 +204,27 @@ test('nothing in the build loads from another site, and the fonts ship with it',
   const css = await page('site.css');
   for (const m of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(files.some((f) => f.endsWith(m[1].replace(/["']/g, ''))), `${m[1]} is in the build`);
   assert.ok(files.some((f) => f.endsWith('fonts/LICENSE-inter.txt')) && files.some((f) => f.endsWith('fonts/LICENSE-manrope.txt')), 'the font licences ship too');
+  assert.ok(files.some((f) => f.endsWith('LICENSE-material-symbols.txt')), 'the icon licence ships too');
+});
+
+test('every button and button-like link on every page carries an icon', async () => {
+  const walk = async (d, list = []) => { for (const e of await readdir(d, { withFileTypes: true })) { if (e.isDirectory()) await walk(join(d, e.name), list); else list.push(join(d, e.name)); } return list; };
+  const bare = [];
+  let seen = 0;
+  for (const f of (await walk(out)).filter((x) => x.endsWith('.html'))) {
+    const html = await readFile(f, 'utf8');
+    for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>|<a\b([^>]*class="[^"]*\b(?:btn|chip|ibtn)\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/g)) {
+      seen += 1;
+      const attrs = m[1] ?? m[3];
+      const body = m[2] ?? m[4];
+      if (/class="[^"]*\bstop\b/.test(attrs)) continue; // a numbered marker on the route: the number is its mark
+      if (!body.includes('<svg')) bare.push(`${f.slice(out.length + 1)}: ${m[0].slice(0, 90)}`);
+    }
+  }
+  assert.ok(seen > 100, 'the pages have buttons to check');
+  assert.deepEqual(bare, []);
+  const js = await readFile(join(out, 'site.js'), 'utf8');
+  for (const m of js.matchAll(/<button\b[^>]*>(.*?)<\/button>/g)) assert.ok(m[1].includes('icon('), `a button the script draws has an icon: ${m[0].slice(0, 80)}`);
 });
 
 test('the wording rule holds in the website\'s own text', async () => {
