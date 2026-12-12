@@ -24,9 +24,16 @@
     if (row.live === 'engine') return ui.engine ? (ui.engine.ok ? `Version ${ui.engine.version}` : 'Not found') : 'Checking.';
     if (row.live === 'folder') return info ? info.userData : '';
     if (row.live === 'version') return info ? info.version : '';
+    const c = ui.comfort && ui.comfort.liveText(row.live);
+    if (c != null) return c;
     return row.value || '';
   };
-  const liveHelp = (row) => (row.live === 'engine' && ui.engine && ui.engine.path ? `${row.help} It is at ${ui.engine.path}` : row.help);
+  const liveHelp = (row) => {
+    const base = row.live === 'engine' && ui.engine && ui.engine.path ? `${row.help} It is at ${ui.engine.path}` : row.help;
+    // A schedule rule, Low stimulation or School mode can change what is in force without changing the saved value.
+    const why = row.default !== undefined && ui.inForce().because[row.key];
+    return why && ui.look()[row.key] !== valueOf(row) ? `${base} In force now: ${Prefs.show(row, ui.look()[row.key])}, set by ${why}.` : base;
+  };
 
   async function save(row, value) {
     if (row.store === 'cloud') {
@@ -37,7 +44,7 @@
   }
 
   // The icon each action row's button carries.
-  const ACTION_ICON = { wordingCheck: 'globe', soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
+  const ACTION_ICON = { wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', school: 'lock', scheduleEdit: 'clock', wordingCheck: 'globe', soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
   const ACTIONS = {
     async restoreBackup() {
       if (!ui.prefState().hasBackup) { ui.toast('There is no backup yet. One is made the first time a setting is saved.', { tone: 'warn' }); return; }
@@ -132,7 +139,7 @@
       return { node: input, set: (v) => { if (document.activeElement !== input) input.value = String(v || ''); } };
     }
     if (row.type === 'action') {
-      const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => ACTIONS[row.action]() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
+      const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => (ACTIONS[row.action] || ui.comfort.actions[row.action])() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
       return { node: b, set() {} };
     }
     const out = el('span', { class: 'g-pval', text: liveText(row) });
@@ -140,7 +147,8 @@
   }
 
   // The icon beside each row.
-  const ROW_ICON = { languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
+  const ROW_ICON = { playfulEn: 'spark', playfulYue: 'spark', emoji: 'user', wordsInfo: 'text', wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', schoolInfo: 'lock', school: 'key', schoolName: 'edit',
+    scheduleInfo: 'clock', scheduleEdit: 'history', focusDim: 'eye', focusLow: 'moon', focusTime: 'clock', focusOne: 'target', focusMomentum: 'arrow', languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
     narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
     scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
@@ -179,7 +187,7 @@
 
   // ---------- Layout ----------
   const BLURB = { general: 'The app\'s name, the start screen, first start and the settings backup.',
-    sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', region: 'Language and the Bambu Lab servers.',
+    sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', comfort: 'Playful wording, your own words, School mode, settings on a schedule and five focus modes. Each focus mode is separate and off at first; none is a medical tool.', region: 'Language and the Bambu Lab servers.',
     files: 'Recent files and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
     network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
   const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: r, cat: c })));
@@ -234,14 +242,18 @@
       el('p', { class: 'g-cap', text: 'Printing defaults come from the Bambu Studio printer profiles.' }));
   }
 
+  // School mode leaves some rows out while it is on: they are not drawn, not only greyed out.
+  const shown = (row) => !ui.inForce().hiddenRows.includes(row.key);
+  let hiddenWas = '';
   function render() {
+    hiddenWas = ui.inForce().hiddenRows.join();
     const m = search.matcher();
-    const hits = all.filter(({ row, cat }) => m.test(`${row.label} ${row.help} ${cat.label}`));
+    const hits = all.filter(({ row, cat }) => shown(row) && m.test(`${row.label} ${row.help} ${cat.label}`));
     count.textContent = Match.countText(hits.length, all.length);
     count.hidden = m.empty;
     cats.textContent = '';
     for (const c of Prefs.CATEGORIES) {
-      const n = m.empty ? c.rows.length : hits.filter((h) => h.cat === c).length;
+      const n = m.empty ? c.rows.filter(shown).length : hits.filter((h) => h.cat === c).length;
       cats.append(el('button', { type: 'button', class: 'g-pcat', role: 'listitem', 'aria-current': String(m.empty && c.id === category), disabled: !m.empty && n === 0,
         onclick: () => { category = c.id; search.clear(); } },
         Kit.icon(c.icon, 20), el('span', { text: c.label }), el('span', { class: 'g-pcount', text: String(n) })));
@@ -252,7 +264,7 @@
     drawHead();
     if (m.empty) {
       const c = Prefs.CATEGORIES.find((x) => x.id === category) || Prefs.CATEGORIES[0];
-      c.rows.forEach((r, i) => rows.append(rowCard(r, i)));
+      c.rows.filter(shown).forEach((r, i) => rows.append(rowCard(r, i)));
     } else {
       if (!hits.length) rows.append(el('div', { class: 'g-empty' }, Kit.icon('search', 36), el('p', { text: 'No setting matches this search.' })));
       hits.forEach((h, i) => rows.append(rowCard({ ...h.row, label: `${h.cat.label}: ${h.row.label}` }, i)));
@@ -280,7 +292,7 @@
     }
   }
 
-  const refresh = () => { for (const fn of live) fn(); drawHead(); drawPreview(); drawAbout(); };
+  const refresh = () => { if (ui.inForce().hiddenRows.join() !== hiddenWas) { render(); return; } for (const fn of live) fn(); drawHead(); drawPreview(); drawAbout(); };
   ui.onPrefs(refresh);
   if (ui.cloud) ui.cloud.onChange(refresh);
   document.addEventListener('bsg:engine', refresh);

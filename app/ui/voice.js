@@ -57,7 +57,7 @@
   function cue(kind, force = false) {
     if (!V.NOTES[kind]) return;
     if (!force && muted) return;
-    const vol = force ? Math.max(0.3, (ui.prefs().soundVolume || 60) / 100) : V.cueVolume(ui.prefs(), new Date());
+    const vol = force ? Math.max(0.3, (ui.prefs().soundVolume || 60) / 100) : V.cueVolume(ui.look(), new Date());
     if (!(vol > 0)) return;
     if (!pending || PRIORITY.indexOf(kind) > PRIORITY.indexOf(pending.kind)) pending = { kind, vol };
     clearTimeout(pendingTimer);
@@ -87,7 +87,7 @@
         await new Promise((r) => setTimeout(r, Math.max(900, V.cueLength(c.sound) * 1000 + 600)));
       }
     } finally { muted--; }
-    const on = ui.prefs().sounds;
+    const on = ui.look().sounds;
     Kit.toast(`Cue check finished: ${V.CUES.length} cues, each with a visible signal.${on ? '' : ' Action sounds are off, so only the check made sound.'}`);
   }
 
@@ -118,7 +118,7 @@
   }
   function sayTest() {
     if (!synth) { Kit.toast('This computer has no speech voices, so the narrator cannot speak here.', { tone: 'warn' }); return; }
-    const name = V.nameOf(ui.prefs().displayName);
+    const name = V.nameOf(ui.look().displayName);
     narrate(`This is the narrator in ${name}. Problems are always read first.`, 'test', true, true);
   }
 
@@ -160,18 +160,18 @@
     if (!force) ui.setPref('messLast', Date.now());
   }
   function messTick() {
-    const p = ui.prefs();
+    const p = ui.look();
     const r = V.messDue(p, p.messLast, Date.now());
     if (r.why === 'first') ui.setPref('messLast', r.note);
     else if (r.due) showMess(false);
   }
 
-  ui.onPrefs((p) => applyName(p));
-  applyName(ui.prefs());
+  ui.onPrefs(() => applyName(ui.look()));
+  applyName(ui.look());
   // The first check waits until the saved settings have arrived.
-  ui.ready.then(() => { applyName(ui.prefs()); messTick(); setInterval(messTick, 60 * 1000); });
+  ui.ready.then(() => { applyName(ui.look()); messTick(); setInterval(messTick, 60 * 1000); });
 
-  ui.voice = { cue, cueCheck, narrate, sayTest, showMess, closeMess, name: () => V.nameOf(ui.prefs().displayName) };
+  ui.voice = { cue, cueCheck, narrate, sayTest, showMess, closeMess, name: () => V.nameOf(ui.look().displayName) };
   ui.addCommand({ label: 'Run the sound cue check', run: cueCheck });
   ui.addCommand({ label: 'Hear the narrator', run: sayTest });
   ui.addCommand({ label: 'Show the clean-up reminder now', run: () => showMess(true) });

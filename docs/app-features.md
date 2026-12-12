@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 24, Part 30, Not yet 67, Website 9, Not for this app 8, 138 in all.
+Counts: Built 26, Part 34, Not yet 61, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -13,15 +13,15 @@ Counts: Built 24, Part 30, Not yet 67, Website 9, Not for this app 8, 138 in all
 | --- | --- | --- |
 | A label for employment documents (`job-experience-document-label`) | Not for this app | Nothing in the app handles job documents. |
 | Three language modes (`language`) | Part | Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in `app/ui/i18n/yue-HK.json`, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text. |
-| Playful levels and the emoji switch (`funny-emoji`) | Not yet |  |
-| Your own words file (`personal-vocabulary`) | Not yet |  |
-| Drop a words file onto the window (`vocabulary-drop-apply`) | Not yet |  |
-| School mode (`school-mode`) | Not yet |  |
+| Playful levels and the emoji switch (`funny-emoji`) | Part | Preferences, Comfort and focus: English and Cantonese levels 1 to 5, set apart, and one face beside dialog titles and notices that screen readers skip (`app/ui/lib/comfort.js`, `app/ui/comfort.js`). 13 notices have a voice at each level so far; the rest keep their one text. |
+| Your own words file (`personal-vocabulary`) | Built | Comfort and focus: choose a JSON words file (schema version 1, at most 256 KiB and 5000 words). It is checked in full before anything changes, shown in a searchable list, kept on this computer, cleared with the two keys, and Undo puts the old file back. Tried: Objects became Things and Slice plate became Cook Tray on Prepare. |
+| Drop a words file onto the window (`vocabulary-drop-apply`) | Part | A .json file dragged anywhere on the window shows a drop card and goes through the same checks; other files go on to the screen below. The card was pictured; a real drop by hand has not been tried. |
+| School mode (`school-mode`) | Part | Comfort and focus: English only, playful level 1, no words file and the shipped name while it is on, with its own name; its rows are hidden in Preferences. Turning it off asks for a PIN or password set when it was turned on (kept as a salted PBKDF2 digest, a comfort lock only). Turning it on was pictured; turning it off by hand has not been tried. |
 | Spoken narrator (`narration`) | Part | Preferences, Sound and voice: on or off, speed, pitch and a test line; reads every notice, one at a time, problems first (`app/ui/voice.js`). No voice picker, no Cantonese voice and no queue list yet. |
 | Action sounds (`action-sound-effects`) | Part | Preferences, Sound and voice: on or off, volume, quiet hours and a cue check; six cues played by the app, each with a visible signal (`app/ui/lib/voice.js`). The cues are made in the app, not recordings, and there is no cue map screen yet. |
-| Settings on a schedule (`scheduled-settings`) | Not yet |  |
+| Settings on a schedule (`scheduled-settings`) | Built | Comfort and focus, Schedule rules: up to 50 rules for theme, accent, glass, motion or language, on chosen days and hours of the 24-hour clock (past midnight too), with a week chart and a Now mark. Saved settings never change; Preferences says what is in force and why. Tried: a light-all-day rule turned the window light. |
 | Renaming the app (`display-name`) | Part | Preferences, General, Display name: the title bar, the taskbar title and the Preferences preview follow it; crash reports and the door monitor keep the shipped name. No rename history yet, and the app sends no system notifications to rename. |
-| Five focus modes (`adhd-modes`) | Not yet |  |
+| Five focus modes (`adhd-modes`) | Part | Comfort and focus: Focus, Low stimulation, Time awareness, One thing at a time and Momentum, each on its own and off at first, each also in the command palette; not a medical tool. Focus, Time awareness and One thing at a time were pictured on Prepare; Low stimulation and Momentum were not. |
 | Dim sum surprise (`dim-sum`) | Not yet |  |
 | Where dim sum pictures come from (`dim-sum-photo-source`) | Not yet |  |
 

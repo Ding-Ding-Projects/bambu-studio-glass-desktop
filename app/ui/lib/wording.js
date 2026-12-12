@@ -51,14 +51,17 @@
   }
 
   // What a text node shows: { text, hint } where hint is Cantonese for a hover label, or ''.
-  function show(words, text, mode, layout) {
-    if (mode === 'en' || !MODES.includes(mode)) return { text, hint: '' };
-    const y = yueOf(words, text);
-    if (y == null || y.trim() === text.trim()) return { text, hint: '' };
+  // opts.display is the English to draw (a playful wording or your own words) when it differs
+  // from the text that is looked up; opts.yue is a Cantonese wording that wins over the file's.
+  function show(words, text, mode, layout, opts) {
+    const en = opts && typeof opts.display === 'string' ? opts.display : text;
+    if (mode === 'en' || !MODES.includes(mode)) return { text: en, hint: '' };
+    const y = opts && typeof opts.yue === 'string' ? opts.yue : yueOf(words, text);
+    if (y == null || y.trim() === en.trim()) return { text: en, hint: '' };
     if (mode === 'yue') return { text: y, hint: '' };
-    if (layout === 'hover') return { text, hint: y.trim() };
-    if (layout === 'beside') return { text: `${text.replace(/\s+$/, '')} · ${y.trim()}${/\s*$/.exec(text)[0]}`, hint: '' };
-    return { text: `${text.replace(/\s+$/, '')}\n${y.trim()}${/\s*$/.exec(text)[0]}`, hint: '' };
+    if (layout === 'hover') return { text: en, hint: y.trim() };
+    if (layout === 'beside') return { text: `${en.replace(/\s+$/, '')} · ${y.trim()}${/\s*$/.exec(en)[0]}`, hint: '' };
+    return { text: `${en.replace(/\s+$/, '')}\n${y.trim()}${/\s*$/.exec(en)[0]}`, hint: '' };
   }
 
   // How much of a list of English texts has Cantonese: { done, total, missing }.

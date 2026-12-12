@@ -93,7 +93,8 @@ test('the clean-up reminder waits three hours, skips quiet hours and can wait an
 test('Preferences shows Sound and voice and Reminders, and every action has a handler', () => {
   const ids = Prefs.CATEGORIES.map((c) => c.id);
   assert.ok(ids.includes('sound') && ids.includes('reminders'));
-  const page = ui('preferences.js');
+  // Comfort and focus keeps its handlers in comfort.js, which Preferences calls.
+  const page = ui('preferences.js') + ui('comfort.js');
   for (const r of Prefs.allRows().filter((x) => x.type === 'action')) assert.match(page, new RegExp(`\\b${r.action}\\(`), `${r.action} has a handler`);
   assert.match(page, /row\.type === 'text'/);
   const html = ui('index.html');

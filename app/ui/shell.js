@@ -16,13 +16,26 @@
   const prefListeners = [];
   const media = window.matchMedia('(prefers-color-scheme: dark)');
 
+  // What is in force now: the saved settings, changed by schedule rules, Low stimulation or
+  // School mode (lib/comfort.js). The saved settings themselves never change.
+  const Comfort = window.BsgComfort;
+  let now = Comfort.effective(prefs);
+  let nowKey = Comfort.lookKey(now);
+
   function applyPrefs() {
     const b = document.body;
-    b.dataset.theme = prefs.theme === 'system' ? (media.matches ? 'dark' : 'light') : prefs.theme;
-    if (prefs.accent === 'green') delete b.dataset.accent; else b.dataset.accent = prefs.accent;
-    if (prefs.glass === 'off') b.dataset.glass = 'off'; else delete b.dataset.glass;
-    b.style.setProperty('--g-blur', Prefs.GLASS_BLUR[prefs.glass] || Prefs.GLASS_BLUR.full);
-    b.classList.toggle('bsg-anim', prefs.motion === 'full');
+    now = Comfort.effective(prefs, new Date());
+    nowKey = Comfort.lookKey(now);
+    const look = now.values;
+    b.dataset.theme = look.theme === 'system' ? (media.matches ? 'dark' : 'light') : look.theme;
+    if (look.accent === 'green') delete b.dataset.accent; else b.dataset.accent = look.accent;
+    if (look.glass === 'off') b.dataset.glass = 'off'; else delete b.dataset.glass;
+    b.style.setProperty('--g-blur', Prefs.GLASS_BLUR[look.glass] || Prefs.GLASS_BLUR.full);
+    b.classList.toggle('bsg-anim', look.motion === 'full');
+    for (const [k, attr] of [['focusDim', 'fFocus'], ['focusLow', 'fLow'], ['focusTime', 'fTime'], ['focusOne', 'fOne'], ['focusMomentum', 'fMomentum']]) {
+      if (prefs[k]) b.dataset[attr] = ''; else delete b.dataset[attr];
+    }
+    if (now.school) b.dataset.school = ''; else delete b.dataset.school;
     b.dataset.density = prefs.compact ? 'compact' : 'comfortable';
     api.setZoom(Number(prefs.scale) / 100);
     for (const n of document.querySelectorAll('[data-lockable][id]')) {
@@ -31,6 +44,9 @@
     for (const fn of prefListeners) fn(prefs, prefState);
   }
   media.addEventListener('change', applyPrefs);
+  // A schedule rule starts or ends on the minute; the window looks every 20 seconds and redraws
+  // only when something in force changed.
+  setInterval(() => { if (Comfort.lookKey(Comfort.effective(prefs, new Date())) !== nowKey) applyPrefs(); }, 20000);
 
   function take(r) {
     if (r && r.values) { prefs = r.values; prefState = r.state || prefState; applyPrefs(); }
@@ -70,7 +86,8 @@
     document.body.dataset.ws = name;
     if (name === 'preview') document.body.dataset.scheme = 'preview'; else delete document.body.dataset.scheme;
     for (const fn of showHooks[name] || []) fn(detail);
-    if (prefs.startOn === 'last' && RAIL.includes(name) && prefs.lastWorkspace !== name) api.prefs.set('lastWorkspace', name).then(take);
+    // Momentum reopens where you left off too, so it keeps the last screen as Open on: last does.
+    if ((prefs.startOn === 'last' || prefs.focusMomentum) && RAIL.includes(name) && prefs.lastWorkspace !== name) api.prefs.set('lastWorkspace', name).then(take);
   }
   for (const key of RAIL) $(`tab-${key}`).addEventListener('click', () => showWorkspace(key));
   document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
@@ -112,6 +129,10 @@
   for (const c of Prefs.CATEGORIES) addCommand({ label: `Preferences: ${c.label}`, run: () => showWorkspace('preferences', { category: c.id }) });
   for (const row of [Prefs.rowFor('theme'), Prefs.rowFor('accent'), Prefs.rowFor('glass'), Prefs.rowFor('motion'), Prefs.rowFor('scale')]) {
     for (const o of row.options) addCommand({ label: `${row.label}: ${o.label}`, when: () => prefs[row.key] !== o.value, run: () => setPref(row.key, o.value) });
+  }
+  for (const key of Comfort.FOCUS) {
+    const row = Prefs.rowFor(key);
+    addCommand({ label: () => `${prefs[key] ? 'Turn off' : 'Turn on'} the ${row.label} mode`, run: () => setPref(key, !prefs[key]) });
   }
   addCommand({ label: 'Minimize the window', run: () => api.minimize() });
   addCommand({ label: 'Maximize or restore the window', run: () => api.toggleMaximize() });
@@ -193,6 +214,8 @@
     current: () => current,
     onShow: (name, fn) => { (showHooks[name] = showHooks[name] || []).push(fn); },
     prefs: () => prefs,
+    look: () => now.values,
+    inForce: () => now,
     prefState: () => prefState,
     setPref,
     takePrefs: take,
@@ -204,7 +227,7 @@
 
   ui.ready = api.prefs.get().then((r) => {
     take(r);
-    const start = prefs.startOn === 'last' ? prefs.lastWorkspace : prefs.startOn;
+    const start = prefs.startOn === 'last' || prefs.focusMomentum ? prefs.lastWorkspace : prefs.startOn;
     showWorkspace(RAIL.includes(start) ? start : 'home');
     document.body.classList.add('is-ready');
     return prefs;

@@ -8,6 +8,7 @@
   const Kit = window.Kit;
   const el = Kit.el;
   const W = window.BsgWording;
+  const C = window.BsgComfort;
 
   let words = null;
   let mode = 'en';
@@ -27,8 +28,12 @@
     let en = orig.get(node);
     if (en === undefined || node.data !== drawn.get(node)) { en = node.data; orig.set(node, en); }
     const p = node.parentElement;
+    // Playful wording and your own words change the English drawn, never the text looked up.
+    const playEn = C.voiced(en, look.playfulEn, 'en');
+    const display = C.useWords(ownWords, playEn ?? en);
+    const yue = C.voiced(en, look.playfulYue, 'yue');
     // The rail is too narrow for side by side, so it always stacks the two languages.
-    const out = W.show(words, en, mode, layout === 'beside' && p.closest('.g-rail') ? 'under' : layout);
+    const out = W.show(words, en, mode, layout === 'beside' && p.closest('.g-rail') ? 'under' : layout, { display, yue: yue ?? undefined });
     if (out.text !== node.data) node.data = out.text;
     drawn.set(node, out.text);
     // Only a line this file split in two turns on line breaks; the page's own spacing is left alone.
@@ -71,11 +76,12 @@
   // Changes from the app arrive in bursts; they are drawn again once per frame.
   const pending = new Set();
   let frame = 0;
+  const inScope = (n) => { if (full) return true; const e = n.nodeType === 1 ? n : n.parentElement; return !!(e && e.closest('#toasts, .g-toast, .g-dialog')); };
   const observer = new MutationObserver((list) => {
     for (const m of list) {
-      if (m.type === 'characterData') { if (m.target.data !== drawn.get(m.target)) pending.add(m.target); }
-      else if (m.type === 'attributes') pending.add(m.target);
-      else for (const n of m.addedNodes) pending.add(n);
+      if (m.type === 'characterData') { if (m.target.data !== drawn.get(m.target) && inScope(m.target)) pending.add(m.target); }
+      else if (m.type === 'attributes') { if (inScope(m.target)) pending.add(m.target); }
+      else for (const n of m.addedNodes) if (inScope(n) || (n.nodeType === 1 && n.querySelector && n.querySelector('.g-toast, .g-dialog'))) pending.add(n);
     }
     if (!frame && pending.size) frame = requestAnimationFrame(flush);
   });
@@ -84,22 +90,36 @@
     observer.disconnect();
     for (const n of pending) if (n.isConnected) walk(n);
     pending.clear();
-    if (mode !== 'en') watch();
+    if (active) watch();
   }
   const watch = () => observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 
-  function apply(p) {
-    const nextMode = W.MODES.includes(p.language) ? p.language : 'en';
-    const nextLayout = W.LAYOUTS.includes(p.languageLayout) ? p.languageLayout : 'under';
-    if (nextMode === mode && nextLayout === layout) return;
-    const was = mode;
+  // What the window draws now: the language in force (a schedule rule or School mode may change
+  // it), the playful levels and your own words file.
+  let look = {};
+  let ownWords = null;
+  let ownSrc = null;
+  let full = false;     // every text on screen is redrawn
+  let active = false;   // anything at all is redrawn; with only playful wording, notices and dialogs
+  let state = '';
+  function apply() {
+    look = ui.look();
+    if (look.wordsEntries !== ownSrc) { ownSrc = look.wordsEntries; ownWords = C.makeWords(ownSrc); state = ''; }
+    let nextMode = W.MODES.includes(look.language) ? look.language : 'en';
+    if (nextMode !== 'en' && !words) nextMode = 'en';
+    const nextLayout = W.LAYOUTS.includes(look.languageLayout) ? look.languageLayout : 'under';
+    const key = [nextMode, nextLayout, look.playfulEn, look.playfulYue, !!ownWords].join('|');
+    if (key === state) return;
+    state = key;
+    const wasActive = active;
     mode = nextMode; layout = nextLayout;
+    full = mode !== 'en' || !!ownWords;
+    active = full || Number(look.playfulEn) !== 1;
     document.documentElement.lang = mode === 'yue' ? 'yue-HK' : 'en';
     document.body.dataset.lang = mode;
-    if (mode !== 'en' && !words) { mode = 'en'; return; }
     observer.disconnect();
-    if (mode !== 'en' || was !== 'en') walk(document.body);
-    if (mode !== 'en') watch();
+    if (active || wasActive) walk(document.body);
+    if (active) watch();
   }
 
   // Counts the text on screen now and lists what has no Cantonese yet.
@@ -146,7 +166,7 @@
     });
   }
 
-  ui.onPrefs(apply);
+  ui.onPrefs(() => apply());
   ui.wording = { check, wordingCheck, mode: () => mode, yueOf: (t) => W.yueOf(words, t) };
   ui.addCommand({ label: 'Language: English', when: () => mode !== 'en', run: () => ui.setPref('language', 'en') });
   ui.addCommand({ label: 'Language: Cantonese, 廣東話', when: () => mode !== 'yue', run: () => ui.setPref('language', 'yue') });
@@ -156,7 +176,7 @@
   api.wording().then((data) => {
     const r = W.load(data);
     if (r.ok) words = r.words;
-    mode = 'en';
-    apply(ui.prefs());
+    state = '';
+    apply();
   }).catch(() => {});
 })();

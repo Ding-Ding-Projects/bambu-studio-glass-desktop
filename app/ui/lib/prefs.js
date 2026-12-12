@@ -3,9 +3,9 @@
 // every value before it is saved.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.BsgPrefs = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'));
+  else root.BsgPrefs = factory(root.BsgComfort);
+})(typeof self !== 'undefined' ? self : this, function (Comfort) {
   'use strict';
 
   const choice = (value, label) => ({ value, label });
@@ -54,6 +54,25 @@
       { key: 'messEvery', label: 'How often', help: 'Never more than once every 3 hours, across windows and restarts.', type: 'choice', default: '3',
         options: [choice('3', 'Every 3 hours'), choice('4', 'Every 4 hours'), choice('6', 'Every 6 hours'), choice('8', 'Every 8 hours')] },
       { key: 'messNow', label: 'Show the reminder now', help: 'Shows the card once so you can see it. The next one still waits its full interval.', type: 'action', action: 'messNow', button: 'Show it' },
+    ] },
+    { id: 'comfort', label: 'Comfort and focus', icon: 'spark', rows: [
+      { key: 'playfulEn', label: 'English playful level', help: 'How playful notices sound in English, from 1, fully serious, to 5, most playful. The voice changes; the facts never do.', type: 'number', default: 5, min: 1, max: 5, step: 1 },
+      { key: 'playfulYue', label: 'Cantonese playful level', help: 'The same for the Cantonese wording, set on its own. From 1 to 5.', type: 'number', default: 5, min: 1, max: 5, step: 1 },
+      { key: 'emoji', label: 'Emoji beside titles and notices', help: 'One face beside a dialog title or a notice. Never in buttons or labels, and screen readers skip it.', type: 'switch', default: true },
+      { key: 'wordsInfo', label: 'Your own words file', help: 'A JSON file that puts your own words in place of the app\'s words, in English. Choose one here or drop it anywhere on the window. It is checked in full before anything changes, and it stays on this computer.', type: 'info', live: 'words' },
+      { key: 'wordsFile', label: 'Choose a words file', help: 'Schema version 1: {"schemaVersion": 1, "entries": {"the app\'s word": "your word"}}. At most 256 KiB.', type: 'action', action: 'wordsFile', button: 'Choose file' },
+      { key: 'wordsList', label: 'Words in the file', help: 'Every word the file changes, with a search.', type: 'action', action: 'wordsList', button: 'Show list' },
+      { key: 'wordsClear', label: 'Clear your words file', help: 'Two keys, then a full slide. The app\'s own wording comes back everywhere.', type: 'action', action: 'wordsClear', button: 'Clear', danger: true },
+      { key: 'schoolInfo', label: 'School mode', help: 'English only, serious wording, no words file and the shipped name, until it is turned off. Turning it off asks for the PIN or password set when it was turned on. A comfort lock, not a security boundary.', type: 'info', live: 'school' },
+      { key: 'school', label: 'Turn School mode on or off', help: 'The rows it leaves out are hidden while it is on, and come back when it is off.', type: 'action', action: 'school', button: 'Turn on or off' },
+      { key: 'schoolName', label: 'Name for School mode', help: 'Shown everywhere in its place. Leave it empty for School mode.', type: 'text', default: '', max: 40, placeholder: 'School mode' },
+      { key: 'scheduleInfo', label: 'Settings on a schedule', help: 'Rules that change the theme, accent, glass, motion or language at set times. The saved setting stays; a rule only applies while it is on.', type: 'info', live: 'schedule' },
+      { key: 'scheduleEdit', label: 'Schedule rules', help: 'Add, switch off or remove rules, and see the week.', type: 'action', action: 'scheduleEdit', button: 'Edit rules' },
+      { key: 'focusDim', label: 'Focus', help: 'Dims the rail and the side panels until you point at them, so the work in front of you stands out.', type: 'switch', default: false },
+      { key: 'focusLow', label: 'Low stimulation', help: 'Calmer colours, reduced motion, no action sounds and no clean-up reminder while it is on.', type: 'switch', default: false },
+      { key: 'focusTime', label: 'Time awareness', help: 'A clock in the title bar with how long the app has been open.', type: 'switch', default: false },
+      { key: 'focusOne', label: 'One thing at a time', help: 'In Prepare, hides the side panels and shows one step of the job with the next step named. The panels come back when it is off.', type: 'switch', default: false },
+      { key: 'focusMomentum', label: 'Momentum', help: 'Names the next step when the app opens and when you come back to Home. No streaks or scores.', type: 'switch', default: false },
     ] },
     { id: 'region', label: 'Language and region', icon: 'globe', rows: [
       { key: 'language', label: 'Language', help: 'English, Cantonese, or both together. Text with no Cantonese yet shows its English text instead of a blank. Applies at once to every screen.', type: 'choice', default: 'en',
@@ -112,6 +131,11 @@
     ownedPrinters: { default: [], check: (v) => Array.isArray(v) && v.length <= 20 && v.every((s) => typeof s === 'string' && /^[a-z0-9]{1,20}$/.test(s)) },
     messLast: { default: 0, check: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 },
     chosenAtFirstStart: { default: [], check: (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === 'string' && s.length <= 40) },
+    wordsEntries: { default: null, check: (v) => v === null || Comfort.entriesOk(v) },
+    wordsFileName: { default: '', check: (v) => typeof v === 'string' && v.length <= 200 && !/[\u0000-\u001f<>]/.test(v) },
+    wordsBytes: { default: 0, check: (v) => Number.isInteger(v) && v >= 0 && v <= Comfort.LIMIT.bytes },
+    school: { default: { on: false, lock: null }, check: (v) => Comfort.schoolOk(v) },
+    rules: { default: [], check: (v) => Comfort.rulesOk(v) },
   };
 
   const allRows = () => CATEGORIES.flatMap((c) => c.rows.map((r) => ({ ...r, category: c.id })));
@@ -121,7 +145,7 @@
   function defaults() {
     const out = {};
     for (const r of savedRows()) out[r.key] = r.default;
-    for (const [k, h] of Object.entries(HIDDEN)) out[k] = Array.isArray(h.default) ? [] : h.default;
+    for (const [k, h] of Object.entries(HIDDEN)) out[k] = h.default && typeof h.default === 'object' ? JSON.parse(JSON.stringify(h.default)) : h.default;
     return out;
   }
 
