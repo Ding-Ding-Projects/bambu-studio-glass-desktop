@@ -138,6 +138,11 @@
       input.addEventListener('input', () => { const r = Prefs.validate(row.key, input.value); fail(r.ok ? '' : r.error); });
       return { node: input, set: (v) => { if (document.activeElement !== input) input.value = String(v || ''); } };
     }
+    if (row.type === 'path') {
+      const f = window.BsgPathField.create({ label: row.label, kind: row.kind, ext: row.ext || [], value: valueOf(row),
+        commit: async (v) => { const r = Prefs.validate(row.key, v); if (!r.ok) return r; const s = await save(row, r.value); return s && s.ok === false ? s : { ok: true }; } });
+      return { node: f.el, set: (v) => f.set(v), wide: true };
+    }
     if (row.type === 'action') {
       const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => (ACTIONS[row.action] || ui.comfort.actions[row.action])() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
       return { node: b, set() {} };
@@ -150,7 +155,7 @@
   const ROW_ICON = { playfulEn: 'spark', playfulYue: 'spark', emoji: 'user', wordsInfo: 'text', wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', schoolInfo: 'lock', school: 'key', schoolName: 'edit',
     scheduleInfo: 'clock', scheduleEdit: 'history', focusDim: 'eye', focusLow: 'moon', focusTime: 'clock', focusOne: 'target', focusMomentum: 'arrow', languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
     narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
-    scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', previewAfterSlice: 'layers', clearRecents: 'trash',
+    scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', projectFolder: 'folder', gcodeFolder: 'download', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
     nozzleTemp: 'sun', bedTemp: 'sun', 'cloud.autoPlugin': 'download', pluginInfo: 'plug', reviewTerms: 'file', forgetPrinters: 'printer', privacyNote: 'shield',
     engineInfo: 'cube', dataFolder: 'folder', appVersion: 'info' };
@@ -163,7 +168,7 @@
     const reset = el('button', { type: 'button', class: 'g-btn is-text is-small', hidden: true, onclick: () => save(row, row.default) }, Kit.icon('undo', 16), 'Use the default');
     const help = el('p', { class: 'g-phelp', text: liveHelp(row) });
     const c = control(row, perr);
-    const card = el('div', { class: `g-prow${row.danger ? ' is-danger' : ''}`, dataset: { key: row.key } },
+    const card = el('div', { class: `g-prow${row.danger ? ' is-danger' : ''}${c.wide ? ' is-wide' : ''}`, dataset: { key: row.key } },
       el('span', { class: 'g-pic' }, Kit.icon(ROW_ICON[row.key] || 'tune', 20)),
       el('div', { class: 'g-ptext' }, el('h3', { text: row.label }), help, row.default !== undefined ? el('p', { class: 'g-pfrom' }, dot, from, reset) : null),
       el('div', { class: 'g-pctl' }, c.node), perr);
@@ -188,7 +193,7 @@
   // ---------- Layout ----------
   const BLURB = { general: 'The app\'s name, the start screen, first start and the settings backup.',
     sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', comfort: 'Playful wording, your own words, School mode, settings on a schedule and five focus modes. Each focus mode is separate and off at first; none is a medical tool.', region: 'Language and the Bambu Lab servers.',
-    files: 'Recent files and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
+    files: 'Recent files, where projects and G-code are saved, and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
     network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
   const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: r, cat: c })));
   const count = el('div', { class: 'g-count', 'aria-live': 'polite' });

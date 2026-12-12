@@ -85,6 +85,8 @@
     ] },
     { id: 'files', label: 'Projects and files', icon: 'folder', rows: [
       { key: 'recentsKeep', label: 'Recent files to keep', help: 'How many files the Home screen remembers.', type: 'number', default: 12, min: 0, max: 50, step: 1 },
+      { key: 'projectFolder', label: 'Project folder', help: 'Where Open project starts, and where a copy of a file attached to a project is saved first. Leave it empty to start where the system chooses.', type: 'path', kind: 'folder', default: '', max: 1000 },
+      { key: 'gcodeFolder', label: 'G-code output folder', help: 'Where Export G-code saves first. Leave it empty to start beside the slice.', type: 'path', kind: 'folder', default: '', max: 1000 },
       { key: 'previewAfterSlice', label: 'Show Preview after slicing', help: 'Switch to the Preview screen when a slice finishes.', type: 'switch', default: true },
       { key: 'clearRecents', label: 'Clear the recent files list', help: 'Removes the list only. The files stay where they are.', type: 'action', action: 'clearRecents', button: 'Clear' },
     ] },
@@ -166,6 +168,16 @@
       if (/[<>{}\\`\u0000-\u001f\u007f]/.test(v)) return { ok: false, error: `${row.label} cannot hold < > { } \\ or \` characters.` };
       return { ok: true, value: v };
     }
+    if (row.type === 'path') {
+      // The main process checks that the folder is there and writable; here only its form is checked.
+      if (typeof value !== 'string') return { ok: false, error: `${row.label} must be a path.` };
+      const v = value.trim();
+      if (!v) return { ok: true, value: '' };
+      if (v.length > row.max) return { ok: false, error: `${row.label} can be at most ${row.max} characters.` };
+      if (/[\u0000-\u001f\u007f]/.test(v)) return { ok: false, error: `${row.label} cannot hold a line break.` };
+      if (!/^(\/|[A-Za-z]:[\\/]|\\\\[^\\])/.test(v)) return { ok: false, error: 'Use a full path, starting at a drive or at /.' };
+      return { ok: true, value: v };
+    }
     if (row.type === 'number') {
       const n = typeof value === 'number' ? value : Number(String(value).trim());
       if (String(value).trim() === '' || !Number.isFinite(n)) return { ok: false, error: `${row.label} needs a number.` };
@@ -190,6 +202,7 @@
   function show(row, value) {
     if (row.type === 'switch') return value ? 'On' : 'Off';
     if (row.type === 'text') return value ? String(value) : (row.placeholder || 'empty');
+    if (row.type === 'path') return value ? String(value) : 'empty';
     if (row.type === 'choice') { const o = row.options.find((x) => x.value === String(value)); return o ? o.label : String(value); }
     return String(value);
   }

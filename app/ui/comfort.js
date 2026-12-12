@@ -82,8 +82,10 @@
   // to the screen it was dropped on.
   const isJson = (e) => [...(e.dataTransfer && e.dataTransfer.items ? e.dataTransfer.items : [])].some((i) => i.kind === 'file' && /json/.test(i.type));
   let dropCard = null;
+  // A path box's drop helper takes its own drops, words files included.
+  const onPathDrop = (e) => !!(e.target && e.target.closest && e.target.closest('[data-path-drop], .g-pathbox'));
   window.addEventListener('dragover', (e) => {
-    if (!isJson(e)) return;
+    if (!isJson(e) || onPathDrop(e)) return;
     e.preventDefault(); e.stopPropagation();
     if (!dropCard) {
       dropCard = el('div', { class: 'g-wdrop', 'aria-hidden': 'true' }, el('div', { class: 'g-glass g-wdrop-card', dataset: { g: 'dialog' } },
@@ -97,7 +99,7 @@
   window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropEnd(); }, true);
   window.addEventListener('drop', async (e) => {
     const f = e.dataTransfer && e.dataTransfer.files[0];
-    if (!f || !/\.json$/i.test(f.name)) { dropEnd(); return; }
+    if (!f || !/\.json$/i.test(f.name) || onPathDrop(e)) { dropEnd(); return; }
     e.preventDefault(); e.stopPropagation();
     dropEnd();
     if (f.size > C.LIMIT.bytes) { Kit.toast(`${f.name} was refused: it is larger than 256 KiB. Nothing changed.`, { error: true }); return; }

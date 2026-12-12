@@ -202,10 +202,10 @@ function readAttachment(file, entry) {
   try { return zip.read(name, { maxBytes: MAX_ATTACHMENT }); } finally { zip.close(); }
 }
 
-function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, history = null }) {
+function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, history = null, folder = () => '' }) {
   const guarded = (fn) => async (...args) => { try { return await fn(...args); } catch (e) { return { ok: false, error: e.message }; } };
   ipcMain.handle('project:pick', async () => {
-    const r = await dialog.showOpenDialog(getWin(), { title: 'Open a project', properties: ['openFile'], filters: [{ name: '3MF projects', extensions: ['3mf'] }] });
+    const r = await dialog.showOpenDialog(getWin(), { title: 'Open a project', defaultPath: folder() || undefined, properties: ['openFile'], filters: [{ name: '3MF projects', extensions: ['3mf'] }] });
     return r.canceled ? null : allow(r.filePaths[0], ext);
   });
   ipcMain.handle('project:read', guarded(async (_e, p) => {
@@ -218,7 +218,7 @@ function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, hist
   ipcMain.handle('project:picture', guarded((_e, p, entry) => ({ ok: true, url: readPicture(checked(p), entry) })));
   ipcMain.handle('project:save-file', guarded(async (_e, p, entry) => {
     const data = readAttachment(checked(p), entry);
-    const r = await dialog.showSaveDialog(getWin(), { title: 'Save a copy', defaultPath: path.basename(String(entry)) });
+    const r = await dialog.showSaveDialog(getWin(), { title: 'Save a copy', defaultPath: folder() ? path.join(folder(), path.basename(String(entry))) : path.basename(String(entry)) });
     if (r.canceled || !r.filePath) return { ok: false, canceled: true };
     await fs.promises.writeFile(r.filePath, data);
     return { ok: true, path: r.filePath };

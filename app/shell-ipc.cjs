@@ -6,6 +6,7 @@ const path = require('node:path');
 const Prefs = require('./ui/lib/prefs.js');
 const Recents = require('./ui/lib/recents.js');
 const { createStore } = require('./store.cjs');
+const { checkPath } = require('./paths.cjs');
 
 // The recent files list. The page can only ask to reopen a path that is already in this list.
 function createRecents(file) {
@@ -50,6 +51,13 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
   ipcMain.handle('prefs:set', (_e, key, value) => {
     const r = Prefs.validate(String(key), value);
     if (!r.ok) return { ok: false, error: r.error, ...snapshot() };
+    // A path setting is kept only while the folder or file is really there.
+    const row = Prefs.rowFor(String(key));
+    if (row && row.type === 'path' && r.value) {
+      const c = checkPath(r.value, { kind: row.kind, ext: row.ext });
+      if (!c.ok) return { ok: false, error: c.error, ...snapshot() };
+      r.value = c.path;
+    }
     store.set(String(key), r.value, { keepBackup: !!Prefs.HIDDEN[key] });
     if (key === 'recentsKeep') recents.trim(r.value);
     return { ok: true, ...snapshot() };

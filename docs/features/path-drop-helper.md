@@ -16,7 +16,7 @@ The Web app tab has a Data folder on the host field for the Compose file, with a
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, Projects and files has two folder boxes, Project folder (where Open project starts and attached files are saved first) and G-code output folder (where Export G-code saves first). Each has a clear button, Browse and a spot beside it: drop a folder, or a file to use its folder, or press it to browse. The main process checks that the folder is there and writable before it is kept, and the line under the box says In use, Not set or what is wrong. Other path boxes in the app (Convert's result folder) do not have the spot yet.
 
 ## Settings
 

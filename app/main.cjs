@@ -18,6 +18,7 @@ const { registerNotesIpc } = require('./notes.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerPrintHistoryIpc } = require('./print-history.cjs');
+const { registerPathIpc, checkPath } = require('./paths.cjs');
 const { registerDoorMonitorIpc } = require('./door-monitor.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
@@ -171,6 +172,7 @@ function registerIpc() {
   registerToolsIpc({ ipcMain, dialog, shell, getWin: () => win });
   registerConvertIpc({ ipcMain, dialog, shell, getWin: () => win, BrowserWindow, nativeImage, session, workDir });
   registerNotesIpc({ ipcMain, clipboard, getWin: () => win, dir: path.join(app.getPath('userData'), 'project-notes') });
+  registerPathIpc({ ipcMain, dialog, getWin: () => win });
   const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
@@ -179,7 +181,9 @@ function registerIpc() {
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
-  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT, history: projectHistory });
+  // A folder chosen in Preferences, Projects and files, used only while it is still there and writable.
+  const folderPref = (key) => { const r = checkPath(shellParts.store.get()[key] || '', { kind: 'folder' }); return r.ok && r.path ? r.path : ''; };
+  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT, history: projectHistory, folder: () => folderPref('projectFolder') });
   registerMelodyIpc({ ipcMain, app, dialog, getWin: () => win });
 
   // Preview reads G-code in the app itself, so it can show speed, fan, heat and Ink for every move.
@@ -189,7 +193,7 @@ function registerIpc() {
     const src = checked(p);
     const r = await dialog.showSaveDialog(win, {
       title: 'Export G-code',
-      defaultPath: path.basename(src),
+      defaultPath: folderPref('gcodeFolder') ? path.join(folderPref('gcodeFolder'), path.basename(src)) : path.basename(src),
       filters: [{ name: 'G-code', extensions: ['gcode'] }],
     });
     if (r.canceled || !r.filePath) return { ok: false, canceled: true };

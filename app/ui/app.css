@@ -2888,3 +2888,35 @@ button.g-cp-cmp:focus-visible { outline: 2px solid var(--acc); }
 .bsg-anim #ws-prints:not([hidden]) .g-ph > * { animation: g-view .5s ease both; }
 .bsg-anim #ws-prints:not([hidden]) .g-ph > :nth-child(2) { animation-delay: .07s; }
 @media (max-width: 1250px) { .g-ph { grid-template-columns: minmax(280px, 0.7fr) minmax(0, 1.6fr); } .g-ph-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 80px 110px 40px; } }
+
+/* Path boxes with a drop helper (Preferences, Projects and files). */
+.g-prow.is-wide .g-pctl { grid-column: 2 / -1; justify-self: stretch; }
+.g-pathfield { width: 100%; display: grid; gap: 8px; }
+.g-pathrow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(190px, 0.42fr); gap: 12px; align-items: center; }
+.g-pathbox { position: relative; display: flex; align-items: center; min-height: 46px; border-radius: 999px; background: var(--field); box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow .25s, background .25s; }
+.g-pathbox:focus-within { box-shadow: inset 0 0 0 2px var(--acc), 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent); }
+.g-pathin { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 20px; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 14px; text-overflow: ellipsis; }
+.g-pathin::placeholder { color: var(--muted); }
+.g-pathclear { margin-right: 6px; }
+.g-pathbrowse { min-height: 46px; border-radius: 999px; }
+.g-pathdrop { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 16px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--acc) 45%, var(--edge)); background: color-mix(in srgb, var(--acc) 6%, transparent); color: var(--text); text-align: left; cursor: pointer; overflow: hidden; transition: border-color .25s, background .25s, transform .25s cubic-bezier(.2,.9,.25,1.3), box-shadow .3s; }
+.g-pathdrop:hover, .g-pathdrop:focus-visible { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.g-pathdrop-ic { flex: none; display: grid; place-items: center; color: var(--acc); transition: transform .3s cubic-bezier(.2,.9,.25,1.4); }
+.g-pathdrop-t { display: grid; line-height: 1.25; min-width: 0; }
+.g-pathdrop-t b { font-size: 14px; color: var(--acc); }
+.g-pathdrop-t small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.g-pathstat { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.g-pathstat[data-tone="ok"] { color: var(--text); }
+.g-pathstat[data-tone="danger"] { color: var(--danger); }
+.g-pathfield.is-busy .g-pathdrop { opacity: .7; pointer-events: none; }
+/* While a file is held over the box or the spot, the spot lifts and glows; the glow grows as it waits. */
+.g-pathfield.is-over .g-pathdrop { border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, transparent); transform: scale(1.04); box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 16%, transparent), 0 18px 40px -18px var(--acc); }
+.g-pathfield.is-over .g-pathdrop-ic { transform: translateY(3px) scale(1.25); }
+.g-pathfield.is-over .g-pathbox { box-shadow: inset 0 0 0 2px var(--acc); }
+.bsg-anim .g-pathfield.is-over .g-pathdrop-ic { animation: g-pathbob .9s ease-in-out infinite; }
+.bsg-anim .g-pathfield.is-over .g-pathdrop::after { content: ''; position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--acc) 35%, transparent), transparent 40%); animation: g-pathspin 1.6s linear infinite; pointer-events: none; mix-blend-mode: screen; }
+.bsg-anim .g-pathfield.is-landed .g-pathbox { animation: g-pathland .7s cubic-bezier(.2,.9,.25,1.3); }
+@keyframes g-pathbob { 0%, 100% { transform: translateY(0) scale(1.25); } 50% { transform: translateY(6px) scale(1.25); } }
+@keyframes g-pathspin { to { transform: rotate(360deg); } }
+@keyframes g-pathland { 0% { box-shadow: inset 0 0 0 2px var(--acc), 0 0 0 0 color-mix(in srgb, var(--acc) 50%, transparent); } 100% { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 16px transparent; } }
+@media (max-width: 1100px) { .g-pathrow { grid-template-columns: minmax(0, 1fr) auto; } .g-pathdrop { grid-column: 1 / -1; } }

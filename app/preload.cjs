@@ -180,6 +180,12 @@ contextBridge.exposeInMainWorld('bsg', {
     onAccount: (fn) => ipcRenderer.on('cloud:account', (_e, m) => fn(m)),
     onError: (fn) => ipcRenderer.on('cloud:error', (_e, m) => fn(m)),
   },
+  // Path boxes in settings: a dropped file gives its path here, and the main process checks it.
+  paths: {
+    check: (p, opts) => ipcRenderer.invoke('paths:check', p, opts),
+    browse: (opts) => ipcRenderer.invoke('paths:browse', opts),
+    forDrop: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },
+  },
   prefs: {
     get: () => ipcRenderer.invoke('prefs:get'),
     set: (key, value) => ipcRenderer.invoke('prefs:set', key, value),
