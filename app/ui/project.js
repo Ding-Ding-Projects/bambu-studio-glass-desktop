@@ -14,6 +14,7 @@
   let project = null;
   let cover = null;       // { label, url } of the picture shown large
   let sets = 1;
+  let tab = 'plates';   // which panel shows on the right: plates, parts or files
   const pictures = new Map();   // entry name -> data address, loaded when first shown
 
   const baseName = (p) => String(p).split(/[\\/]/).pop();
@@ -29,7 +30,7 @@
       return false;
     }
     ui.problems.resolve('file-unreadable', 'project', 'Fixed');
-    project = r; sets = 1; pictures.clear();
+    project = r; sets = 1; tab = 'plates'; pictures.clear();
     cover = firstCover();
     if (recent) { try { await api.recents.add(path); document.dispatchEvent(new CustomEvent('bsg:recents')); } catch { /* the list is a convenience */ } }
     render();
@@ -60,29 +61,31 @@
   }
   function coverCard() {
     const big = el('div', { class: 'g-cover' });
-    const caption = el('span', { class: 'g-cap' });
     const strip = el('div', { class: 'g-cover-strip', role: 'group', 'aria-label': 'Which picture to show large' });
     const choices = coverChoices();
+    const tag = el('span', { class: 'g-cover-tag' }, Kit.icon('spark', 14), el('span', { text: 'Cover' }));
     async function show(c) {
       cover = c;
       const url = await urlOf(c);
       big.textContent = '';
       if (url) big.append(el('img', { src: url, alt: `Picture: ${c.label}` }));
       else big.append(el('div', { class: 'g-cover-none' }, Kit.icon('warn', 28), el('span', { text: 'This picture could not be read.' })));
-      caption.textContent = c.label;
+      big.append(tag);
+      tag.lastChild.textContent = c.label;
       for (const b of strip.children) b.setAttribute('aria-pressed', String(b.dataset.label === c.label));
     }
     if (!choices.length) {
       big.append(el('div', { class: 'g-cover-none' }, Kit.icon('cube', 34), el('span', { text: 'No pictures are stored in this project.' })));
-      return el('div', { class: 'g-cover-wrap' }, big);
+      return el('div', { class: 'g-card g-cover-wrap', dataset: { g: 'card' } }, big);
     }
     for (const c of choices) {
       const b = el('button', { type: 'button', class: 'g-cover-pick', title: c.label, 'aria-label': `Show ${c.label}`, 'aria-pressed': 'false', dataset: { label: c.label }, onclick: () => show(c) });
-      urlOf(c).then((url) => { if (url) b.append(el('img', { src: url, alt: '' })); else b.append(Kit.icon('warn', 18)); });
+      urlOf(c).then((url) => { if (url) b.prepend(el('img', { src: url, alt: '' })); else b.prepend(Kit.icon('warn', 16)); });
+      b.append(el('span', { text: c.label }));
       strip.append(b);
     }
     show(choices.find((c) => cover && c.label === cover.label) || choices[0]);
-    return el('div', { class: 'g-cover-wrap' }, big, el('div', { class: 'g-cover-foot' }, strip, caption));
+    return el('div', { class: 'g-card g-cover-wrap', dataset: { g: 'card' } }, big, strip);
   }
 
   // ---------- Plates ----------
@@ -96,23 +99,27 @@
       count.textContent = Match.countText(shown.length, project.plates.length);
       list.textContent = '';
       if (!shown.length) { list.append(el('div', { class: 'g-none', text: 'No plate matches this search.' })); return; }
-      for (const p of shown) {
-        list.append(el('div', { class: 'g-plate-card', dataset: { g: 'tile' } },
-          el('div', { class: 'g-plate-pic' }, p.thumb ? el('img', { src: p.thumb, alt: `Plate ${p.index} from above` }) : Kit.icon('cube', 28), el('span', { class: 'g-plate-no', text: String(p.index) })),
-          el('div', { class: 'g-plate-body' },
-            el('strong', { text: P.plateName(p) }),
-            el('small', { text: P.objectsText(p) }),
-            el('div', { class: 'g-plate-facts' },
-              chip(p.seconds === null ? 'Not sliced' : P.duration(p.seconds), p.seconds === null ? 'is-warn' : ''),
-              p.inks.map((i) => el('span', { class: 'g-chip' }, dot(i.colour), P.inkText(i))),
-              p.supportUsed ? chip('Supports') : null))));
-      }
+      shown.forEach((p, i) => {
+        const card = el('article', { class: 'g-plate-card', dataset: { g: 'tile' }, 'aria-label': P.plateName(p) },
+          el('div', { class: 'g-plate-head' },
+            el('span', { class: 'g-plate-no', text: String(p.index) }),
+            el('div', { class: 'g-plate-title' }, el('strong', { text: P.plateName(p) }), el('small', { text: P.objectsText(p) })),
+            p.seconds === null
+              ? el('span', { class: 'g-chip is-warn g-plate-time' }, Kit.icon('clock', 14), 'Not sliced')
+              : el('span', { class: 'g-chip g-plate-time' }, Kit.icon('clock', 14), P.duration(p.seconds))),
+          el('div', { class: 'g-plate-pic' }, p.thumb ? el('img', { src: p.thumb, alt: `Plate ${p.index} from above` }) : el('span', { class: 'g-plate-nopic' }, Kit.icon('cube', 30), el('small', { text: 'No picture saved for this plate' }))),
+          el('div', { class: 'g-plate-facts' },
+            p.inks.length ? p.inks.map((k) => el('span', { class: 'g-plate-ink' }, dot(k.colour), P.inkText(k))) : el('span', { class: 'g-plate-ink is-none', text: 'No Ink use saved' }),
+            p.supportUsed ? chip('Supports') : null));
+        card.style.setProperty('--i', String(i));
+        list.append(card);
+      });
     }
     draw();
-    return el('div', { class: 'g-card', id: 'card-project-plates', dataset: { g: 'card', lockable: 'Plates card' } },
-      el('div', { class: 'g-card-head' }, el('h2', { text: 'Plates' }), el('span', { class: 'g-spacer' }), count),
-      el('p', { class: 'g-cap', text: P.totalsText(project, 1) }),
-      search.el, list);
+    const card = el('div', { class: 'g-card g-project-panel', id: 'card-project-plates', dataset: { g: 'card', lockable: 'Plates card' } },
+      el('div', { class: 'g-panel-head' }, el('h2', { text: 'Plates' }), el('span', { class: 'g-cap', text: P.totalsText(project, 1) }), el('span', { class: 'g-spacer' }), count),
+      list);
+    return { card, search };
   }
 
   // ---------- Parts list ----------
@@ -146,10 +153,9 @@
       catch { Kit.toast('The parts list could not be copied.', { error: true }); }
     }
     draw();
-    return el('div', { class: 'g-card', id: 'card-project-parts', dataset: { g: 'card', lockable: 'Parts list card' } },
-      el('div', { class: 'g-card-head' }, el('h2', { text: 'Bill of materials' }), el('span', { class: 'g-spacer' }), count),
-      el('p', { class: 'g-cap', text: 'Printed parts come from the plates, and the Ink comes from the plates that were sliced.' }),
-      el('div', { class: 'g-filterline' }, search.el,
+    const card = el('div', { class: 'g-card g-project-panel', id: 'card-project-parts', dataset: { g: 'card', lockable: 'Parts list card' } },
+      el('div', { class: 'g-panel-head' }, el('h2', { text: 'Bill of materials' }), el('span', { class: 'g-cap', text: 'Printed parts come from the plates, and the Ink comes from the plates that were sliced.' }), el('span', { class: 'g-spacer' }), count),
+      el('div', { class: 'g-filterline' },
         el('div', { class: 'g-setsline' }, el('span', { text: 'Sets to make' }),
           el('button', { type: 'button', class: 'g-ibtn', 'aria-label': 'One set fewer', title: 'One set fewer', onclick: () => step(-1) }, Kit.icon('min', 18)),
           setsField,
@@ -158,6 +164,7 @@
       el('table', { class: 'g-table' }, el('thead', {}, el('tr', {}, el('th', { text: 'Ink' }), el('th', { text: 'Profile' }), el('th', { class: 'g-num', text: 'Per set' }), el('th', { class: 'g-num', text: 'Total' }))), inkBody),
       total,
       el('div', { class: 'g-ctl' }, el('button', { type: 'button', class: 'g-btn is-tonal', onclick: copy }, Kit.icon('copy', 18), 'Copy as CSV')));
+    return { card, search };
   }
 
   // ---------- Files and pictures ----------
@@ -181,33 +188,32 @@
         list.append(el('div', { class: 'g-filerow' },
           el('span', { class: 'g-file-ic' }, Kit.icon(f.picture ? 'eye' : 'file', 18)),
           el('span', { class: 'g-file-name' }, el('strong', { text: f.name }), el('small', { text: [f.folder || 'Top of the project', P.fileSize(f.size)].join(', ') })),
-          f.picture ? el('button', { type: 'button', class: 'g-btn is-text is-small', onclick: () => { cover = { label: f.name, entry: f.entry }; render(); root.querySelector('.g-project').scrollTo({ top: 0 }); } }, Kit.icon('eye', 18), 'Show') : null,
+          f.picture ? el('button', { type: 'button', class: 'g-btn is-text is-small', onclick: () => { cover = { label: f.name, entry: f.entry }; render(); } }, Kit.icon('eye', 18), 'Show as cover') : null,
           el('button', { type: 'button', class: 'g-btn is-text is-small', onclick: () => save(f) }, Kit.icon('download', 18), 'Save a copy')));
       }
     }
-    search.el.hidden = project.files.length === 0;
     draw();
-    return el('div', { class: 'g-card', id: 'card-project-files', dataset: { g: 'card', lockable: 'Files and pictures card' } },
-      el('div', { class: 'g-card-head' }, el('h2', { text: 'Files and pictures' }), el('span', { class: 'g-spacer' }), count),
-      el('p', { class: 'g-cap', text: 'Stored inside the 3MF, so they travel with the project.' }),
-      search.el, list);
+    const card = el('div', { class: 'g-card g-project-panel', id: 'card-project-files', dataset: { g: 'card', lockable: 'Files and pictures card' } },
+      el('div', { class: 'g-panel-head' }, el('h2', { text: 'Files and pictures' }), el('span', { class: 'g-cap', text: 'Stored inside the 3MF, so they travel with the project.' }), el('span', { class: 'g-spacer' }), count),
+      list);
+    return { card, search };
   }
 
   // ---------- Profile ----------
   function profileCard() {
     const t = P.totals(project, 1);
-    return el('div', { class: 'g-card', id: 'card-project-profile', dataset: { g: 'card', lockable: 'Print profile card' } },
-      el('div', { class: 'g-card-head' }, el('h2', { text: 'Print profile' })),
-      el('p', { class: 'g-cap', text: 'As saved in the project file.' }),
+    return el('div', { class: 'g-card g-project-profile', id: 'card-project-profile', dataset: { g: 'card', lockable: 'Print profile card' } },
+      el('div', { class: 'g-profile-head' }, el('span', { class: 'g-eyebrow', text: 'Print profile' }), el('span', { class: 'g-cap', text: 'As saved in the project file' })),
+      el('div', { class: 'g-profile-name', title: project.process || '' }, Kit.icon('tune', 18), el('span', { text: project.process || 'No process saved in the project' })),
       fact('Printer', project.printer || 'Not saved in the project'),
-      fact('Process', project.process || 'Not saved in the project'),
-      fact('Layer height', project.layerHeight ? `${project.layerHeight} mm` : 'Not saved in the project'),
       el('div', { class: 'g-row g-row-top' }, el('span', { text: 'Ink' }),
         el('span', { class: 'g-fact g-inklist' }, project.inks.length
-          ? project.inks.map((i) => el('span', { class: 'g-inkcell', title: i.name || '' }, dot(i.colour), `${i.slot}. ${i.type || 'Ink'}`))
+          ? project.inks.map((i) => el('span', { class: 'g-inkcell', title: i.name || '' }, dot(i.colour), `${i.slot}. ${i.name || i.type || 'Ink'}`))
           : 'Not saved in the project')),
+      fact('Layer height', project.layerHeight ? `${project.layerHeight} mm` : 'Not saved in the project'),
       fact('Print time', t.known ? P.duration(t.seconds) : 'Not sliced'),
-      fact('Ink used', t.known ? P.grams(t.grams) : 'Not sliced'));
+      fact('Ink used', t.known ? P.grams(t.grams) : 'Not sliced'),
+      el('button', { type: 'button', class: 'g-btn is-filled g-project-open', 'data-g': 'cta', onclick: pick }, Kit.icon('folder', 18), 'Open another project'));
   }
 
   // ---------- Layout ----------
@@ -217,9 +223,10 @@
         el('span', { class: 'g-tile-ic g-float' }, Kit.icon('box', 30)),
         el('h1', { class: 'g-hero', text: 'Open a project' }),
         el('p', { text: 'A 3MF project holds plates, their print profile, and the files and pictures saved with them. Open one to see what is in it, or drop it here.' }),
-        el('button', { type: 'button', class: 'g-btn is-filled', id: 'btn-open-project', onclick: pick }, Kit.icon('folder', 20), 'Open a project')));
+        el('button', { type: 'button', class: 'g-btn is-filled', id: 'btn-open-project', 'data-g': 'cta', onclick: pick }, Kit.icon('folder', 20), 'Open a project')));
   }
 
+  const TABS = [['plates', 'Plates', 'layers'], ['parts', 'Bill of materials', 'box'], ['files', 'Files and pictures', 'file']];
   function render() {
     root.textContent = '';
     if (!project) { root.append(emptyState()); return; }
@@ -230,21 +237,44 @@
       p.designer ? chip(`By ${p.designer}`) : null,
       ...[...new Set(p.inks.map((i) => i.type).filter(Boolean))].map((t) => chip(t)),
     ];
+    const panels = { plates: platesCard(), parts: partsCard(), files: filesCard() };
+    const slot = el('div', { class: 'g-project-find' });
+    const seg = el('div', { class: 'g-seg g-project-tabs', role: 'tablist', 'aria-label': 'What to show' });
+    const stage = el('div', { class: 'g-project-stage' });
+    function showTab(id) {
+      tab = id;
+      for (const b of seg.children) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; }
+      slot.textContent = ''; slot.append(panels[id].search.el);
+      stage.textContent = ''; stage.append(panels[id].card);
+      stage.classList.remove('is-in'); void stage.offsetWidth; stage.classList.add('is-in');
+    }
+    for (const [id, label, icon] of TABS) {
+      const count = id === 'plates' ? p.plates.length : id === 'files' ? p.files.length : null;
+      seg.append(el('button', { type: 'button', role: 'tab', dataset: { tab: id }, onclick: () => showTab(id) },
+        Kit.icon(icon, 16), label, count !== null ? el('small', { class: 'g-tabcount', text: String(count) }) : null));
+    }
+    seg.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = TABS.findIndex(([id]) => id === tab);
+      const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
+      showTab(next); seg.querySelector(`[data-tab="${next}"]`).focus();
+    });
     root.append(el('div', { class: 'g-project' },
-      el('div', { class: 'g-card g-project-head', dataset: { g: 'card' } },
+      el('div', { class: 'g-project-left' },
         coverCard(),
-        el('div', { class: 'g-project-about' },
+        el('div', { class: 'g-card g-project-about', dataset: { g: 'card' } },
           el('h1', { class: 'g-hero', text: p.title }),
           p.titleFromFile ? el('p', { class: 'g-cap', text: 'The project has no title of its own, so the file name is shown.' }) : null,
           el('p', { class: 'g-project-desc', text: p.description || 'This project has no description.' }),
           el('div', { class: 'g-chips' }, chips),
-          el('p', { class: 'g-cap', text: `Saved in ${p.fileName}, ${P.fileSize(p.size)}.${p.application ? ` Written by ${p.application}.` : ''}` }),
-          el('p', { class: 'g-cap', text: 'Everything on this screen is read from the project file. Nothing here changes it.' }),
-          p.notes.map((n) => el('p', { class: 'g-cap g-project-note' }, Kit.icon('warn', 16), n)),
-          el('div', { class: 'g-ctl' }, el('button', { type: 'button', class: 'g-btn is-tonal', onclick: pick }, Kit.icon('folder', 18), 'Open another project')))),
-      el('div', { class: 'g-project-cols' },
-        el('div', { class: 'g-col' }, platesCard(), partsCard()),
-        el('div', { class: 'g-col' }, profileCard(), filesCard()))));
+          p.application ? el('p', { class: 'g-project-made' }, Kit.icon('history', 16), `Written by ${p.application}`) : null,
+          el('p', { class: 'g-cap', text: `Saved in ${p.fileName}, ${P.fileSize(p.size)}. Everything on this screen is read from the file, and nothing here changes it.` }),
+          p.notes.map((n) => el('p', { class: 'g-cap g-project-note' }, Kit.icon('warn', 16), n))),
+        profileCard()),
+      el('div', { class: 'g-project-right' },
+        el('div', { class: 'g-project-bar' }, seg, slot),
+        stage)));
+    showTab(tab);
   }
 
   root.addEventListener('dragover', (e) => { e.preventDefault(); root.classList.add('is-dragging'); });
