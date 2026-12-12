@@ -14,6 +14,10 @@ Choose a words file in Settings. It is checked in full first (256 KiB, 8 levels 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#words)
 
+## In the desktop app
+
+The desktop app loads a words file too, lists the words in it, and uses them on Prepare, such as Tray in place of Plate and Cook in place of Slice.
+
 ## How it was checked
 
 Tests refuse every bad shape: wrong version, a word listed twice, too long, too deep, too large, broken JSON.

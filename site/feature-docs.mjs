@@ -12,7 +12,7 @@ import { STATES } from './states.mjs';
 
 export const DIR = 'docs/features';
 const SITE = 'https://ding-ding-projects.github.io/bambu-studio-glass-desktop/';
-const PARTS = [['set', 'Settings'], ['wrong', 'When it goes wrong'], ['privacy', 'Privacy'], ['checked', 'How it was checked']];
+const PARTS = [['app', 'In the desktop app'], ['set', 'Settings'], ['wrong', 'When it goes wrong'], ['privacy', 'Privacy'], ['checked', 'How it was checked']];
 const COUNT_WORD = { here: 'work on the website', part: 'work there in part', article: 'are described only', todo: 'are not built yet' };
 const MARK = '<!-- Made from site/src/features.json by site/feature-docs.mjs. Change the feature there, then run the script. -->';
 

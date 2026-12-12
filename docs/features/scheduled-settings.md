@@ -14,6 +14,10 @@ Rules switch theme, accent colour, motion, glass, text size or language between 
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#schedule)
 
+## In the desktop app
+
+The desktop app runs rules on a schedule too, with a week chart, and Preferences says which rule set the look that is in force now.
+
 ## When it goes wrong
 
 Rules from a web service or Home Assistant need the app; the website has only rules you add here.

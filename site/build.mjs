@@ -664,6 +664,8 @@ ${boardFor.has(s.file) ? `    <a class="btn tone" href="../${boardFor.get(s.file
     if (!existsSync(join(repo, 'docs', 'boards', it.picture))) throw new Error(`docs/boards/${it.picture} is missing: run site/board-shots.cjs`);
   }
   const built = parity.items.filter((it) => it.shot);
+  const screenBoards = parity.items.filter((it) => it.kind !== 'feature');
+  const featureBoards = parity.items.filter((it) => it.kind === 'feature');
   const avg = (k) => Math.round(built.reduce((n, it) => n + it[k], 0) / (built.length || 1));
   const matchWord = (it) => !it.shot ? 'Not built yet' : `Colour ${it.colour}% · layout ${it.layout}%`;
   const meter = (label, v, note) => `<div class="pmeter"><span class="pml">${esc(label)}</span><strong>${v}%</strong><span class="bar flow" role="img" aria-label="${esc(label)} ${v} percent"><span style="width:${v}%"></span></span><span class="cap">${esc(note)}</span></div>`;
@@ -671,7 +673,7 @@ ${boardFor.has(s.file) ? `    <a class="btn tone" href="../${boardFor.get(s.file
   const BOARD_NOTE = 'The board is drawn from its file in the repository with motion off and the system font in place of its web fonts. Its sample data is invented, so the two never match word for word.';
   page({
     file: 'boards.html', title: 'Board and build', active: 'screens', scripts: ['lists.js'],
-    desc: `${parity.items.length} screen boards beside the real captures of the built app: ${built.length} built, average colour match ${avg('colour')}%, layout match ${avg('layout')}%.`,
+    desc: `${screenBoards.length} screen boards and ${featureBoards.length} feature boards beside the real captures of the built app: ${built.length} built, average colour match ${avg('colour')}%, layout match ${avg('layout')}%.`,
     body: `<div data-scope data-noun="screens">
 ${head('Board and build', `Each screen as it was designed, beside the same screen as it is built. Pick one to compare them with a slider. ${esc(BOARD_NOTE)}`, searchBox('Search boards', 'Search boards'))}
 <section class="card pscore reveal">
@@ -681,10 +683,15 @@ ${head('Board and build', `Each screen as it was designed, beside the same scree
 </section>
 <div class="feat shotlist">
   <div class="fsecs">
-    <p class="count" data-count role="status">${parity.items.length} screens</p>
+    <p class="count" data-count role="status">${parity.items.length} boards</p>
     <section class="card fsec" data-hide-empty aria-labelledby="bb-all">
-      <header><span class="ico" aria-hidden="true">${icon('palette')}</span><h2 id="bb-all">Screen boards</h2><span class="chip mute">${built.length} of ${parity.items.length} built</span></header>
-${parity.items.map((it) => `      ${boardRow(it, '', false)}`).join('\n')}
+      <header><span class="ico" aria-hidden="true">${icon('palette')}</span><h2 id="bb-all">Screen boards</h2><span class="chip mute">${screenBoards.filter((it) => it.shot).length} of ${screenBoards.length} built</span></header>
+${screenBoards.map((it) => `      ${boardRow(it, '', false)}`).join('\n')}
+    </section>
+    <section class="card fsec" data-hide-empty aria-labelledby="bb-feat">
+      <header><span class="ico" aria-hidden="true">${icon('spark')}</span><h2 id="bb-feat">Feature boards</h2><span class="chip mute">${featureBoards.length} built in the desktop app</span></header>
+      <p class="cap">Boards for one feature each, beside the desktop app screen that shows that feature now.</p>
+${featureBoards.map((it) => `      ${boardRow(it, '', false)}`).join('\n')}
     </section>
     <p class="empty" data-empty hidden>No board matches this search.</p>
   </div>
@@ -790,7 +797,7 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
 </div>
 </div>`,
   });
-  const PARTS = [['set', 'settings', 'Settings'], ['wrong', 'wrong', 'When it goes wrong'], ['privacy', 'privacy', 'Privacy'], ['checked', 'checked', 'How it was checked']];
+  const PARTS = [['app', 'app', 'In the desktop app'], ['set', 'settings', 'Settings'], ['wrong', 'wrong', 'When it goes wrong'], ['privacy', 'privacy', 'Privacy'], ['checked', 'checked', 'How it was checked']];
   // One row per page, one cell per width: how many of its theme and text-size mixes came out clean.
   function clipMatrix(m) {
     const faulty = m.rows.filter((r) => r.faults);
@@ -804,6 +811,8 @@ ${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m
       <p>The check is <a href="${GH}/blob/main/site/clip-matrix.cjs" rel="noopener"><code>site/clip-matrix.cjs</code></a>, and its last result is <a href="${GH}/blob/main/site/src/clipping.json" rel="noopener"><code>site/src/clipping.json</code></a>. A test fails when a page is missing from it or a mix has a fault.</p>`;
   }
 
+  // A feature board that board-shots.cjs paired with the app screen that shows the feature built.
+  const appBoard = (f) => f.board && parity.items.find((it) => it.kind === 'feature' && it.boardFile === f.board && it.shot);
   feats.forEach((f, n) => {
     const next = feats[(n + 1) % feats.length];
     const group = groups.find((g) => g.id === f.group);
@@ -829,7 +838,7 @@ ${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m
       ${f.link ? `<p><a class="btn tone" href="../${esc(f.link)}">${icon('open', 's')}<span>See it on this website</span></a></p>` : ''}
       ${f.state === 'todo' ? '<p>This article is short because the feature is not built here. It will grow when the feature lands.</p>' : ''}
 ${matrix}
-${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>`).join('\n')}
+${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k])}</p>${k === 'app' && appBoard(f) ? `\n      <p><a class="btn tone" href="../${appBoard(f).page}">${icon('swap', 's')}<span>Compare its board with the app</span></a></p>` : ''}`).join('\n')}
       <h2 id="board">Its design board</h2>
       <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
     </div>

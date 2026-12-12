@@ -14,6 +14,10 @@ One switch, renamable, shared by every tab of this website and live. While on, C
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#school)
 
+## In the desktop app
+
+The desktop app has School mode with a name of its own and a PIN or password to turn it off. Its dialog says it is a comfort lock, not a security boundary.
+
 ## When it goes wrong
 
 A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.

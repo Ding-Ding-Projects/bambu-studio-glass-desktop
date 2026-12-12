@@ -14,6 +14,10 @@ Two playful levels from 1 to 5, one for English and one for Cantonese, each with
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#language)
 
+## In the desktop app
+
+The desktop app has both playful levels from 1 to 5 and the emoji switch, in Preferences under Comfort and focus.
+
 ## When it goes wrong
 
 The levels change the wording of the website's messages and notices; page text is not written in five voices.

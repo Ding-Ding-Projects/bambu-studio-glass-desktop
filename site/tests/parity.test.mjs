@@ -13,11 +13,21 @@ const parity = JSON.parse(readFileSync(join(here, '..', 'src', 'parity.json'), '
 const boards = readdirSync(join(repo, 'design', 'screen-map', 'screens')).filter((f) => f.endsWith('.dc.html') && f !== 'Main.dc.html').map((f) => f.replace('.dc.html', ''));
 
 test('every screen board is drawn and listed, the move map board aside', () => {
-  assert.deepEqual(parity.items.map((it) => it.board).sort(), boards.sort());
+  assert.deepEqual(parity.items.filter((it) => it.kind !== 'feature').map((it) => it.board).sort(), boards.sort());
   for (const it of parity.items) {
     const png = readFileSync(join(repo, 'docs', 'boards', it.picture));
     assert.equal(png.readUInt32BE(16), 1440, `${it.picture} width`);
     assert.equal(png.readUInt32BE(20), 900, `${it.picture} height`);
+  }
+});
+
+test('a feature board is a real feature board file, always paired with the capture that shows it built', () => {
+  const feats = parity.items.filter((it) => it.kind === 'feature');
+  assert.ok(feats.length >= 6);
+  for (const it of feats) {
+    assert.match(it.boardFile, /^design\/screen-map\/features-[a-z0-9-]+\/Feat[A-Za-z0-9]+\.dc\.html$/);
+    assert.ok(existsSync(join(repo, it.boardFile)), it.boardFile);
+    assert.ok(it.capture, `${it.board} is paired`);
   }
 });
 

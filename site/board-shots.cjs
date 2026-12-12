@@ -38,6 +38,13 @@ const PAIRS = [
   ['Preferences', 'preferences.png'],
   ['FirstStart', 'first-start.png'],
   ['Problems', 'problems.png'],
+  // Feature boards whose part of the app is built, beside the capture that shows it.
+  ['FeatFunnyEmoji', 'preferences-comfort.png', 'features-1-language-look'],
+  ['FeatVocabularyDropApply', 'words-drop.png', 'features-1-language-look'],
+  ['FeatPersonalVocabulary', 'words-list.png', 'features-1-language-look'],
+  ['FeatSchoolMode', 'school-on.png', 'features-1-language-look'],
+  ['FeatScheduledSettings', 'schedule.png', 'features-1-language-look'],
+  ['FeatAdhdModes', 'focus-prepare.png', 'features-1-language-look'],
 ];
 
 class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(s) { Object.assign(this.state, typeof s === 'function' ? s(this.state) : s); } }
@@ -120,8 +127,8 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ width: 1440, height: 900, useContentSize: true, frame: false, show: true, webPreferences: { sandbox: true, javascript: false } });
   win.setContentSize(1440, 900);
   const items = [];
-  for (const [board, capture] of PAIRS) {
-    const file = join(boardDir, `${board}.dc.html`);
+  for (const [board, capture, dir = 'screens'] of PAIRS) {
+    const file = join(boardDir, '..', dir, `${board}.dc.html`);
     const src = readFileSync(file, 'utf8');
     const title = /<title>([^<{]*)/.exec(src)?.[1].trim() || board;
     const cap = capture && join(repo, 'docs', 'screenshots', capture);
@@ -136,7 +143,7 @@ app.whenReady().then(async () => {
     const shot = await win.webContents.capturePage();
     const png = `${board.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}.png`;
     writeFileSync(join(outDir, png), shot.toPNG());
-    const item = { board, title, boardFile: `design/screen-map/screens/${board}.dc.html`, picture: png, capture, theme };
+    const item = { board, title, boardFile: `design/screen-map/${dir}/${board}.dc.html`, kind: dir === 'screens' ? 'screen' : 'feature', picture: png, capture, theme };
     if (built) Object.assign(item, compare(shot, built));
     items.push(item);
     console.log(board, theme, capture || '(not built)', item.colour ?? '', item.layout ?? '');

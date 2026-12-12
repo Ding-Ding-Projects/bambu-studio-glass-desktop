@@ -14,6 +14,10 @@ Five separate switches, all off at first: Focus, Low stimulation, Time awareness
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#focus)
 
+## In the desktop app
+
+The desktop app has the five focus modes. One thing at a time shows a card with one step of Prepare at a time.
+
 ## How it was checked
 
 Captures show them on and off.

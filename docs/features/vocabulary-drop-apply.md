@@ -14,6 +14,10 @@ Dropping a words file anywhere on any page of this website checks it and uses it
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#words)
 
+## In the desktop app
+
+In the desktop app, a words file dropped anywhere on the window is checked and used at once, with a panel while the file is over the window.
+
 ## Settings
 
 Drag a .json words file over any page and let go. The Settings page under Your own words shows that it is in use.

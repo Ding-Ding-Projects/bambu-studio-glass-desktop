@@ -103,14 +103,15 @@
       "state": "part",
       "sum": "Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages.",
       "site": "Two playful levels from 1 to 5, one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices.",
+      "link": "settings.html#language",
+      "wrong": "The levels change the wording of the website's messages and notices; page text is not written in five voices.",
+      "checked": "A test reads the voice table; captures show the sliders and switch.",
       "rel": [
         "language",
         "narration",
         "notifications"
       ],
-      "link": "settings.html#language",
-      "wrong": "The levels change the wording of the website's messages and notices; page text is not written in five voices.",
-      "checked": "A test reads the voice table; captures show the sliders and switch."
+      "app": "The desktop app has both playful levels from 1 to 5 and the emoji switch, in Preferences under Comfort and focus."
     },
     {
       "id": "personal-vocabulary",
@@ -119,13 +120,14 @@
       "state": "here",
       "sum": "A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones.",
       "site": "Choose a words file in Settings. It is checked in full first (256 KiB, 8 levels deep, words up to 160 characters, replacements up to 1000), kept only in this browser and used on every page, button name, tooltip, title and later message. Clear brings the website's own wording back.",
+      "link": "settings.html#words",
+      "checked": "Tests refuse every bad shape: wrong version, a word listed twice, too long, too deep, too large, broken JSON.",
       "rel": [
         "school-mode",
         "language",
         "exports"
       ],
-      "link": "settings.html#words",
-      "checked": "Tests refuse every bad shape: wrong version, a word listed twice, too long, too deep, too large, broken JSON."
+      "app": "The desktop app loads a words file too, lists the words in it, and uses them on Prepare, such as Tray in place of Plate and Cook in place of Slice."
     },
     {
       "id": "vocabulary-drop-apply",
@@ -134,16 +136,17 @@
       "state": "here",
       "sum": "Dropping a words file anywhere on the window checks it and applies it at once.",
       "site": "Dropping a words file anywhere on any page of this website checks it and uses it at once. A glass panel shows while the file is over the window, a toast says how many entries it holds, and Undo puts the earlier words back. Drop areas of their own, such as those on the Tools page, keep their files.",
+      "link": "settings.html#words",
+      "set": "Drag a .json words file over any page and let go. The Settings page under Your own words shows that it is in use.",
+      "wrong": "A file that is not .json, is over 256 KiB or does not have the words file shape is named with the reason, and nothing changes. School mode leaves the words file out, so a drop then is refused with that reason.",
+      "privacy": "The file is read in this browser and kept in its storage. It is never sent anywhere.",
+      "checked": "In a browser, a good file was dropped and used with the panel showing, Undo removed it, a picture file and a file with the wrong schema version were refused with their reasons, and a drop area on the Tools page kept its file without the panel.",
       "rel": [
         "personal-vocabulary",
         "notifications",
         "motion"
       ],
-      "link": "settings.html#words",
-      "set": "Drag a .json words file over any page and let go. The Settings page under Your own words shows that it is in use.",
-      "wrong": "A file that is not .json, is over 256 KiB or does not have the words file shape is named with the reason, and nothing changes. School mode leaves the words file out, so a drop then is refused with that reason.",
-      "privacy": "The file is read in this browser and kept in its storage. It is never sent anywhere.",
-      "checked": "In a browser, a good file was dropped and used with the panel showing, Undo removed it, a picture file and a file with the wrong schema version were refused with their reasons, and a drop area on the Tools page kept its file without the panel."
+      "app": "In the desktop app, a words file dropped anywhere on the window is checked and used at once, with a panel while the file is over the window."
     },
     {
       "id": "school-mode",
@@ -152,14 +155,15 @@
       "state": "part",
       "sum": "One switch, which you can rename, that keeps playful extras out of the way while it is on.",
       "site": "One switch, renamable, shared by every tab of this website and live. While on, Cantonese, both languages, the playful levels, your words file and every dim sum part are left out, not greyed. Turning it off asks for its PIN or password.",
+      "link": "settings.html#school",
+      "wrong": "A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.",
+      "checked": "A capture shows Settings with it on; a test checks the parts it leaves out.",
       "rel": [
         "unlock-ladder",
         "dim-sum",
         "personal-vocabulary"
       ],
-      "link": "settings.html#school",
-      "wrong": "A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.",
-      "checked": "A capture shows Settings with it on; a test checks the parts it leaves out."
+      "app": "The desktop app has School mode with a name of its own and a PIN or password to turn it off. Its dialog says it is a comfort lock, not a security boundary."
     },
     {
       "id": "narration",
@@ -202,14 +206,15 @@
       "state": "part",
       "sum": "Look and language settings that change by themselves at times you choose.",
       "site": "Rules switch theme, accent colour, motion, glass, text size or language between two times, every day or on chosen days, between optional dates, across midnight. Your own choices are never changed.",
+      "link": "settings.html#schedule",
+      "wrong": "Rules from a web service or Home Assistant need the app; the website has only rules you add here.",
+      "checked": "Tests cover past midnight, chosen days, end dates, switched-off rules and refused rules.",
       "rel": [
         "language",
         "appearance-editor",
         "local-history"
       ],
-      "link": "settings.html#schedule",
-      "wrong": "Rules from a web service or Home Assistant need the app; the website has only rules you add here.",
-      "checked": "Tests cover past midnight, chosen days, end dates, switched-off rules and refused rules."
+      "app": "The desktop app runs rules on a schedule too, with a week chart, and Preferences says which rule set the look that is in force now."
     },
     {
       "id": "display-name",
@@ -236,13 +241,14 @@
       "state": "here",
       "sum": "Five separate switches made for people with ADHD: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.",
       "site": "Five separate switches, all off at first: Focus, Low stimulation, Time awareness, One thing at a time and Momentum. No streaks, scores or praise.",
+      "link": "settings.html#focus",
+      "checked": "Captures show them on and off.",
       "rel": [
         "motion",
         "notifications",
         "school-mode"
       ],
-      "link": "settings.html#focus",
-      "checked": "Captures show them on and off."
+      "app": "The desktop app has the five focus modes. One thing at a time shows a card with one step of Prepare at a time."
     },
     {
       "id": "dim-sum",
