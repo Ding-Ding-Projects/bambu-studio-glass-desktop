@@ -18,6 +18,7 @@ done
 if [[ $app_port == "$login_port" ]]; then echo 'Smoke-test ports must differ.' >&2; exit 2; fi
 
 scratch=$(mktemp -d)
+umask 077
 pid=
 cleanup() {
     status=$?
@@ -85,4 +86,10 @@ request "$app_port" --fail "https://$guest:$app_port/healthz" | grep -Eq '"statu
 request "$login_port" --fail "https://$guest:$login_port/health" | grep -Fxq ok
 status=$(request "$login_port" --output /dev/null --write-out '%{http_code}' "https://$guest:$login_port/")
 [[ $status == 401 || $status == 403 ]]
-printf 'QEMU %s guest served both HTTPS health endpoints, matched the console certificate, and enforced owner access.\n' "$arch"
+printf '{"username":"smoke-owner","password":"%s"}' "$(openssl rand -hex 24)" |
+    request "$app_port" --fail --cookie-jar "$scratch/session.cookies" --output /dev/null \
+        --header "Origin: https://$guest:$app_port" --header 'Content-Type: application/json' \
+        --data-binary @- "https://$guest:$app_port/api/register"
+request "$login_port" --fail --cookie "$scratch/session.cookies" "https://$guest:$login_port/api/state" |
+    grep -Eq '"stage"[[:space:]]*:[[:space:]]*"ready"'
+printf 'QEMU %s guest served both HTTPS health endpoints, matched the console certificate, and verified owner sign-in access.\n' "$arch"
