@@ -149,6 +149,17 @@ Done in this round:
 - Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
   looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
   packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.
+- State at the early closeout on 12 December 2026, 16:02 Eastern (full build task): every piece of
+  work is on main, nothing parked. Newest pieces: Print history page (app/print-history.cjs,
+  app/ui/printhistory.js), path boxes with a drop helper (app/paths.cjs, app/ui/pathfield.js),
+  and board likeness passes on Printer farm, Send print job and Melody creator. Stages on main:
+  8 of 11 (1 to 5, 7, 8 and 9, 11); stage 10 (the 136 features) is under way; stage 6 cloud
+  printers waits on the owner's own Bambu sign-in and terms, which come last, then the full
+  testing pass. Next likeness passes: Preferences and Problems (render the board with
+  site/board-shots.cjs and the screen with tools/screenshots, then change the screen without
+  removing features). After that: the web app version, the appliance version, a deployment
+  app, and hosting the web app on AWS with a one-click deploy that returns the load balancer
+  link (the owner presses deploy, since it runs in their AWS account and costs money).
 
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer, the door monitor's

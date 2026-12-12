@@ -48,6 +48,7 @@
 - Printer farm closer to its board (12 December 2026, 15:30 Eastern): the selection chip is now the Select all shown button (its title says what a press does), the shown count joins the summary line only while a filter hides printers, and Preview the moments sits in its own card. The farm screenshot step clears old toasts first.
 - Send print job closer to its board (12 December 2026, 15:41 Eastern): the title and the job line share one row, and the chosen route and plate buttons show a check mark. No feature was removed.
 - Melody creator closer to its board (12 December 2026, 15:56 Eastern): the title and its line share one row, the voice chips and the tick length sit on one row above a taller piano roll, the stage rows are compact with Set a melody and Random stacked on the right, and the step table fits without cutting the last column. The visible tick label is now Tick length; preview only stays in its tooltip and screen reader text. No feature was removed.
+- Early closeout for the full build task (12 December 2026, 16:02 Eastern): nothing is parked; all work is on main. The Preferences likeness pass was not started (only its board and screen pictures were taken, nothing changed). The merged local branch launch-fix and its linked worktree were removed after proving it is an ancestor of main. CLOSEOUT_PROMPT.md has the state and the next steps.
 
 ## Next
 
