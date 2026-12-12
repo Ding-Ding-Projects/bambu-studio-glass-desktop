@@ -27,6 +27,7 @@ a step, not a habit.
 - **Build assistant:** `tools/build-assistant/` is a small desktop app with Build, Build and run, and Build installer buttons over those two scripts. It ships as one portable `.exe` that carries the source of its commit, so it can build with no checkout.
 - **Design first:** anything visible is drawn in Claude Design before it is built. The boards live in `design/`, one feature category per page, each with Tweaks and a sticky note.
 - **Wording:** the interface always shows the AMS as "Ink Dispenser" and filament as "Ink". Setting keys, file formats and code identifiers keep their real names.
+- **Important buttons:** the important button of a screen or dialog is a filled button (`g-btn is-filled`), and every filled button carries the shiny highlight (a soft glow and a moving sheen) from `app/ui/kit.css`. Use `data-g="cta"` for anything else that should shine. Danger buttons never shine, and neither does a button that agrees to someone else's terms (`is-calm`). Every button has an icon from the kit. The build assistant uses a copy of the kit; run `node scripts/sync-kit.cjs` after changing it.
 - **Move map:** `docs/move-map.md` says what the move from Bambu Studio takes, in stages. The boards for it are in `design/screen-map/`.
 - **Roadmap:** `ROADMAP.md` is a checklist. Tick an item only when it is built and verified; never delete an item to make the list look done.
 - **Handoff:** `HANDOFF.md` says where the work stands and what comes next. `CLOSEOUT_PROMPT.md` is refreshed at the end of every task.

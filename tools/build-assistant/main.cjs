@@ -29,8 +29,8 @@ function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1040, height: 760, minWidth: 860, minHeight: 600, frame: false, show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#131317' : '#faf8fd',
+    width: 1120, height: 800, minWidth: 900, minHeight: 640, frame: false, show: false,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#090b11' : '#eef1f7',
     title: 'Bambu Studio Glass build assistant',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });

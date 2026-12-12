@@ -16,6 +16,11 @@ Done in this round:
   setting to turn it off; sign-in through the C++ host bsg-cloud; plugin tracking turned off.
   Tested with a fake plugin and fake server only.
 - Build assistant app over the root scripts, carrying its own source with per-file SHA-256.
+  Its window is on the same glass kit as the app (copy in tools/build-assistant/ui/kit, kept
+  current by scripts/sync-kit.cjs), with a strip of build steps read from the scripts' output.
+  Pictures: tools/screenshots/build-assistant.cjs. Not opened on Windows, no real build run.
+- Important buttons are filled buttons and every filled button carries the shiny highlight;
+  danger buttons and the button that agrees to Bambu Lab's terms never do.
 - Release workflow on every push: normal release bound to the exact commit, code name,
   timing, hashes, evidence upload. No tests or lint in GitHub Actions by design.
 - ROADMAP.md, HANDOFF.md, docs/ by category, wiki pages pending in docs/wiki/pending.

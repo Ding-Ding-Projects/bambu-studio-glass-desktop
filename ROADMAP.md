@@ -93,6 +93,8 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Installer adds a `bambu-studio-glass` command to the user PATH and removes it on uninstall (logic tested; not yet run on Windows)
 - [x] Build assistant app with Build, Build and run, Build installer, Stop, Copy log, Open output folder
 - [x] Build assistant carries its source with a SHA-256 per file
+- [x] Build assistant window on the glass interface kit: icons on every button, the shiny highlight on Build, a strip of the build steps with their times, a failure notice, dark, light and system themes (pictures taken on Linux with a stand-in for the build scripts; not run on Windows, no real build run through it)
+- [ ] Build assistant's new window tried on Windows with a real build
 - [x] Release workflow on every push: normal release, exact commit check, timing, code name, hashes, evidence upload
 - [x] Every package and tool installs in full with no extra step: `npm ci` also downloads the desktop runtime binary, `npm start` and every `npm run dist*` repair a missing or outdated install first, and the build scripts fetch every pinned tool on every run and stop if a package is missing (`scripts/ensure-deps.cjs`; checked on Linux, the PowerShell lines have not been run on Windows)
 - [ ] `build.bat` and `build-installer.bat` proved on a fresh Windows machine

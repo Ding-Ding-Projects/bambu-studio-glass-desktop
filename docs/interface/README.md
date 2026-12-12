@@ -33,6 +33,7 @@ Not built yet: the Project screen. The stages are in [the move map](../move-map.
 - **Settings rows:** each row has a help line and a line that says where its value comes from, such as "Default from the installer" or "Changed by you. Default was Green.", with "Use the default" beside a changed value.
 - **Destructive actions:** two keys. Type the word shown and press Unlock, then press the action.
 - **Wording:** the AMS is shown as "Ink Dispenser" and filament as "Ink".
+- **Important buttons:** the important button of a screen or dialog is a filled button, and every filled button carries the shiny highlight: a soft glow and a sheen that moves across it. Slice plate, Next in first start, Add printer, the first action of a dialog or a problem, and Build in the build assistant all shine. Danger buttons never shine. The button that agrees to Bambu Lab's terms does not shine either, so that nothing pulls a person toward agreeing. The highlight stops with the rest of the motion when motion is turned off.
 
 ![The house dropdown](../screenshots/dropdown.png)
 

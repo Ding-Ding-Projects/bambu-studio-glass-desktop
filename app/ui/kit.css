@@ -113,7 +113,10 @@ svg.g-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentCol
 .g-btn.is-danger { color: var(--danger); }
 .g-btn.is-filled.is-danger { background: var(--danger); color: var(--ground); box-shadow: 0 10px 24px -10px var(--danger); }
 .g-btn.is-small { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 18px; }
-[data-g=cta] { position: relative; overflow: hidden; }
+/* The shiny highlight: every important button carries it. A filled button is an important button,
+   so it shines without being asked; data-g="cta" adds the same to anything else. Danger buttons never shine, and neither does a button
+   marked is-calm, which is for agreeing to someone else's terms: nothing should pull a person toward that. */
+[data-g=cta], .g-btn.is-filled:not(.is-danger):not(.is-calm) { position: relative; overflow: hidden; }
 .g-ibtn { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 22px; border: 0; background: transparent; position: relative; }
 .g-ibtn[aria-pressed=true] { background: var(--sel); color: var(--acc); }
 .g-badge { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: var(--ground); font-size: 10px; font-weight: 800; display: grid; place-items: center; }
@@ -253,8 +256,8 @@ body[data-theme=light] .g-scrim { background: rgba(60,70,100,.32); }
 .bsg-anim [data-g=scrim] { animation: g-fade .45s ease-out backwards; }
 .bsg-anim [data-g=pop] { animation: g-popin .32s cubic-bezier(.2,.9,.2,1) backwards; transform-origin: top left; }
 .bsg-anim [data-g=toast] { animation: g-slide-r .6s cubic-bezier(.2,.9,.2,1) backwards; }
-.bsg-anim [data-g=cta]:not(:disabled) { animation: g-glow 2.6s ease-in-out infinite; }
-.bsg-anim [data-g=cta]:not(:disabled)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: g-sheen 3.6s ease-in-out infinite; pointer-events: none; }
+.bsg-anim [data-g=cta]:not(:disabled), .bsg-anim .g-btn.is-filled:not(.is-danger):not(.is-calm):not(:disabled) { animation: g-glow 2.6s ease-in-out infinite; }
+.bsg-anim [data-g=cta]:not(:disabled)::after, .bsg-anim .g-btn.is-filled:not(.is-danger):not(.is-calm):not(:disabled)::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: g-sheen 3.6s ease-in-out infinite; pointer-events: none; }
 .bsg-anim [data-g=tile]:hover { transform: translateY(-6px) scale(1.015); }
 .bsg-anim button:not(:disabled):hover { transform: translateY(-1px); }
 .bsg-anim button:not(:disabled):active { transform: scale(.95); }

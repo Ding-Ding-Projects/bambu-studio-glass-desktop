@@ -4,54 +4,92 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
   <title>Bambu Studio Glass build assistant</title>
+  <link rel="stylesheet" href="kit/kit.css">
   <link rel="stylesheet" href="app.css">
 </head>
-<body>
-  <header class="ba-titlebar">
-    <span class="ba-logo" aria-hidden="true"></span>
-    <strong>Bambu Studio Glass build assistant</strong>
-    <span class="ba-spacer"></span>
-    <button class="ba-win" id="win-min" aria-label="Minimize">&#8211;</button>
-    <button class="ba-win" id="win-close" aria-label="Close">&#10005;</button>
+<body class="bsg-anim" data-theme="dark">
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
+
+  <header class="g-glass ba-titlebar" data-g="bar">
+    <span class="g-logo" aria-hidden="true"></span>
+    <strong class="ba-appname">Bambu Studio Glass</strong>
+    <span class="g-chip">Build assistant</span>
+    <span class="g-spacer"></span>
+    <button class="g-ibtn" id="theme" type="button" aria-label="Theme: same as the system" title="Theme: same as the system"><span data-icon="auto"></span></button>
+    <button class="ba-win" id="win-min" type="button" aria-label="Minimize" title="Minimize"><span data-icon="min" data-size="16"></span></button>
+    <button class="ba-win ba-win-close" id="win-close" type="button" aria-label="Close" title="Close"><span data-icon="x" data-size="16"></span></button>
   </header>
+
   <main class="ba-main">
-    <div class="ba-side">
-      <section class="ba-card" id="source-card">
-        <h2>Source folder</h2>
-        <div class="ba-row">
-          <input id="folder" aria-label="Source folder" placeholder="Choose the source folder" spellcheck="false">
-          <button class="ba-outline" id="browse">Browse</button>
-        </div>
-        <div class="ba-drop" id="drop">Or drop the folder here</div>
-        <button class="ba-text" id="use-bundle" hidden>Use the source built into this app</button>
-        <p class="ba-note" id="source-note"></p>
-      </section>
-      <section class="ba-card">
-        <h2>Tools</h2>
-        <ul class="ba-tools" id="tools"></ul>
-        <p class="ba-note">Missing tools are downloaded and checked against pinned SHA-256 values when a build starts. Windows may ask before installing the C++ compiler.</p>
-      </section>
-      <div class="ba-actions">
-        <button class="ba-filled" data-job="build">Build</button>
-        <button class="ba-outline" data-job="run">Build and run</button>
-        <button class="ba-outline" data-job="installer">Build installer</button>
-        <label class="ba-check"><input type="checkbox" id="publish" checked> Publish the installer as a GitHub release</label>
+    <aside class="g-glass ba-side" data-g="panel-l">
+      <div class="ba-cards">
+        <section class="g-card" id="source-card" data-g="card">
+          <div class="g-card-head">
+            <span class="ba-ic" data-icon="folder" data-size="18"></span>
+            <h2>Source folder</h2>
+            <span class="g-spacer"></span>
+            <span class="g-chip" id="source-kind">Not chosen</span>
+          </div>
+          <div class="ba-row">
+            <input class="g-field" id="folder" aria-label="Source folder" placeholder="Choose the source folder" spellcheck="false">
+            <button class="g-btn is-tonal is-small" id="browse" type="button"><span data-icon="folder" data-size="18"></span>Browse</button>
+          </div>
+          <div class="ba-drop" id="drop"><span data-icon="download" data-size="18"></span><span>Or drop the folder here</span></div>
+          <button class="g-btn is-text is-small ba-bundle" id="use-bundle" type="button" hidden><span data-icon="box" data-size="18"></span>Use the source built into this app</button>
+          <p class="g-cap ba-note" id="source-note"></p>
+        </section>
+        <section class="g-card" data-g="card">
+          <div class="g-card-head">
+            <span class="ba-ic" data-icon="wrench" data-size="18"></span>
+            <h2>Tools</h2>
+            <span class="g-spacer"></span>
+            <span class="g-chip" id="tools-count" hidden></span>
+          </div>
+          <ul class="ba-tools" id="tools"></ul>
+          <p class="g-cap ba-note">Missing tools are downloaded and checked against pinned SHA-256 values when a build starts. Windows may ask before installing the C++ compiler.</p>
+        </section>
       </div>
-    </div>
-    <section class="ba-card ba-log" aria-label="Log">
-      <div class="ba-loghead"><h2 id="job-title">Ready</h2><span id="status" class="ba-status">Idle</span></div>
-      <div class="ba-bar" id="bar"></div>
-      <pre id="log" tabindex="0" aria-live="polite">Choose a source folder, then press Build.
-Each button runs the same build.bat or build-installer.bat that you can run yourself.</pre>
+      <div class="ba-actions">
+        <button class="g-btn is-filled ba-go" type="button" data-job="build"><span data-icon="hammer"></span>Build</button>
+        <div class="ba-pair">
+          <button class="g-btn is-tonal" type="button" data-job="run"><span data-icon="play" data-size="18"></span>Build and run</button>
+          <button class="g-btn is-tonal" type="button" data-job="installer"><span data-icon="box" data-size="18"></span>Build installer</button>
+        </div>
+        <label class="ba-publish">
+          <span class="g-switch"><input type="checkbox" id="publish" checked><span></span></span>
+          <span>Publish the installer as a GitHub release</span>
+        </label>
+      </div>
+    </aside>
+
+    <section class="g-stage ba-log" aria-label="Log" data-g="panel-r">
+      <div class="ba-loghead">
+        <span class="ba-ic" data-icon="terminal" data-size="18"></span>
+        <h2 id="job-title">Ready</h2>
+        <span class="g-cap" id="elapsed"></span>
+        <span class="g-spacer"></span>
+        <span class="g-chip ba-status" id="status-chip"><i class="g-dot" id="status-dot"></i><span id="status">Idle</span></span>
+      </div>
+      <div class="g-progress ba-bar" id="bar"><div></div></div>
+      <ol class="ba-phases" id="phases" aria-label="Build steps" hidden></ol>
+      <div class="ba-empty" id="empty">
+        <span class="ba-empty-ic g-float" data-icon="hammer" data-size="34"></span>
+        <h3>Ready to build</h3>
+        <p>Choose a source folder, then press Build.<br>Each button runs the same build.bat or build-installer.bat that you can run yourself.</p>
+      </div>
+      <pre id="log" tabindex="0" aria-live="polite" hidden></pre>
       <div class="ba-logfoot">
-        <button class="ba-outline" id="copy">Copy log</button>
-        <button class="ba-outline" id="open">Open output folder</button>
-        <span class="ba-spacer"></span>
-        <button class="ba-outline ba-muted" id="stop" disabled>Stop</button>
+        <button class="g-btn is-text is-small" id="copy" type="button"><span data-icon="copy" data-size="18"></span>Copy log</button>
+        <button class="g-btn is-text is-small" id="open" type="button"><span data-icon="folder" data-size="18"></span>Open output folder</button>
+        <span class="g-spacer"></span>
+        <button class="g-btn is-tonal is-danger is-small" id="stop" type="button" disabled><span data-icon="stop" data-size="18"></span>Stop</button>
       </div>
     </section>
   </main>
-  <div class="ba-toast" id="toast" role="status" hidden></div>
+
+  <script src="kit/lib/match.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="phases.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -10,84 +10,177 @@
 <helmet>
 <style>
 body{margin:0}
-a{color:#006a6a}a:hover{color:#004f4f}
-@keyframes bsg-bar{from{background-position:0 0}to{background-position:48px 0}}
-.bsg-anim .bsg-run{animation:bsg-bar .8s linear infinite}
+@keyframes ba-drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}100%{transform:translate(0,0) scale(1)}}
+@keyframes ba-glow{0%,100%{box-shadow:0 10px 28px -12px var(--ba-acc),0 0 0 0 transparent}50%{box-shadow:0 16px 40px -10px var(--ba-acc),0 0 22px -4px var(--ba-acc)}}
+@keyframes ba-sheen{0%,55%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes ba-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes ba-pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ba-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ba-go{position:relative;overflow:hidden}
+.bsg-anim .ba-orb{animation:ba-drift 18s ease-in-out infinite}
+.bsg-anim .ba-go{animation:ba-glow 2.6s ease-in-out infinite}
+.ba-go::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-130%) skewX(-18deg);pointer-events:none}
+.bsg-anim .ba-go::after{animation:ba-sheen 2.6s ease-in-out infinite}
+.bsg-anim .ba-busy{animation:ba-bar 1.2s ease-in-out infinite}
+.bsg-anim .ba-step{animation:ba-pop .32s cubic-bezier(.2,.9,.2,1) backwards}
+.bsg-anim .ba-hero{animation:ba-float 4.5s ease-in-out infinite}
+button{font:inherit;cursor:pointer}
 </style>
 </helmet>
-<div class="{{animClass}}" style="width:1040px;height:720px;box-sizing:border-box;display:flex;flex-direction:column;font-family:Roboto,'Segoe UI',system-ui,sans-serif;color:{{t.text}};background:{{t.ground}}">
-  <header style="height:46px;display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;background:{{t.glass}};border-bottom:1px solid {{t.edge}}">
-    <div style="width:22px;height:22px;border-radius:6px;background:{{accent}}"></div>
-    <strong style="font-size:14px;font-weight:600">Bambu Studio Glass build assistant</strong>
+<div class="{{animClass}}" style="--ba-acc:{{t.acc}};position:relative;width:1120px;height:800px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:10px;font-family:Inter,'Segoe UI',system-ui,sans-serif;color:{{t.text}};background:{{t.ground}}">
+  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none">
+    <span class="ba-orb" style="position:absolute;left:-140px;top:-160px;width:560px;height:560px;border-radius:50%;background:{{t.orb1}};opacity:{{t.orbA}};filter:blur(110px)"></span>
+    <span class="ba-orb" style="position:absolute;right:-180px;top:160px;width:520px;height:520px;border-radius:50%;background:{{t.orb2}};opacity:{{t.orbA}};filter:blur(110px);animation-delay:-6s"></span>
+    <span class="ba-orb" style="position:absolute;left:260px;bottom:-260px;width:600px;height:600px;border-radius:50%;background:{{t.orb3}};opacity:{{t.orbA}};filter:blur(120px);animation-delay:-11s"></span>
+  </div>
+
+  <header style="position:relative;height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:22px;background:{{t.glass}};border:1px solid {{t.edge}};box-shadow:{{t.shadow}};backdrop-filter:blur(26px) saturate(170%)">
+    <span aria-hidden="true" style="width:28px;height:28px;border-radius:10px;background:linear-gradient(135deg,{{t.acc}},{{t.acc2}})"></span>
+    <strong style="font:700 15px Manrope,Inter,sans-serif">Bambu Studio Glass</strong>
+    <span style="height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:13px;border:1px solid {{t.edge}};background:{{t.field}};font-size:12px;font-weight:700;color:{{t.muted}}">Build assistant</span>
     <div style="flex:1"></div>
-    <button aria-label="Close" style="width:44px;height:44px;border:0;background:transparent;color:{{t.muted}}">✕</button>
+    <button aria-label="Theme: dark" title="Theme: dark" style="width:40px;height:40px;border-radius:20px;border:0;background:transparent;color:{{t.text}};display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button aria-label="Minimize" title="Minimize" style="width:40px;height:40px;border-radius:14px;border:0;background:transparent;color:{{t.muted}};display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button aria-label="Close" title="Close" style="width:40px;height:40px;border-radius:14px;border:0;background:transparent;color:{{t.muted}};display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
-  <div style="flex:1;display:flex;gap:16px;padding:16px;min-height:0">
-    <div style="width:330px;display:flex;flex-direction:column;gap:12px">
-      <section style="padding:16px;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px">
-        <h2 style="margin:0;font-size:16px;font-weight:600">Source folder</h2>
-        <div style="display:flex;gap:8px"><input value="C:\src\bambu-studio-glass-desktop" aria-label="Source folder" style="flex:1;min-width:0;height:40px;box-sizing:border-box;border-radius:10px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 10px;font-size:13px"><button style="height:40px;padding:0 14px;border-radius:20px;border:1px solid {{t.outline}};background:transparent;color:{{accent}};font-weight:600">Browse</button></div>
-        <div style="height:44px;border-radius:10px;border:1.5px dashed {{t.outline}};display:flex;align-items:center;justify-content:center;font-size:12px;color:{{t.muted}}">Or drop the folder here</div>
+
+  <div style="position:relative;flex:1;min-height:0;display:flex;gap:10px">
+    <aside style="width:392px;flex:none;display:flex;flex-direction:column;gap:12px;padding:12px;box-sizing:border-box;border-radius:26px;background:{{t.glass}};border:1px solid {{t.edge}};box-shadow:{{t.shadow}};backdrop-filter:blur(26px) saturate(170%)">
+      <section style="padding:14px;border-radius:20px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:{{t.acc}};background:{{t.sel}};border:1px solid {{t.edge}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <h2 style="margin:0;font:700 15px Manrope,Inter,sans-serif;flex:1">Source folder</h2>
+          <span style="height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:13px;border:1px solid {{t.edge}};font-size:12px;font-weight:700;color:{{t.acc}}">Found next to this app</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input value="C:\src\bambu-studio-glass-desktop" aria-label="Source folder" style="flex:1;min-width:0;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid {{t.outline}};background:{{t.field}};color:{{t.text}};padding:0 12px;font-size:13px">
+          <button style="height:40px;padding:0 14px;border-radius:20px;border:1px solid {{t.edge}};background:{{t.sel}};color:{{t.acc}};font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Browse</button>
+        </div>
+        <div style="height:44px;border-radius:14px;border:1.5px dashed {{t.outline}};display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:{{t.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Or drop the folder here</div>
+        <p style="margin:0;font-size:12px;color:{{t.muted}}">Found next to this app.</p>
       </section>
-      <section style="padding:16px;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:8px">
-        <h2 style="margin:0 0 4px;font-size:16px;font-weight:600">Tools</h2>
-        <sc-for list="{{tools}}" as="x" hint-placeholder-count="5">
-          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><i style="width:10px;height:10px;border-radius:5px;background:{{x.dot}}"></i><span style="flex:1">{{x.name}}</span><span style="color:{{t.muted}}">{{x.state}}</span></div>
+
+      <section style="padding:14px;border-radius:20px;background:{{t.raised}};border:1px solid {{t.edge}};display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:{{t.acc}};background:{{t.sel}};border:1px solid {{t.edge}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+          <h2 style="margin:0;font:700 15px Manrope,Inter,sans-serif;flex:1">Tools</h2>
+          <span style="height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:13px;border:1px solid {{t.edge}};font-size:12px;font-weight:700">3 of 4 ready</span>
+        </div>
+        <sc-for list="{{tools}}" as="x" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;min-height:26px">
+            <span style="width:22px;height:22px;border-radius:11px;display:grid;place-items:center;background:{{x.bg}};color:{{x.fg}};border:1px solid {{x.ring}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{x.path}}"/></svg></span>
+            <strong style="flex:1;font-weight:700">{{x.name}}</strong><span style="color:{{t.muted}};font-size:12px">{{x.state}}</span>
+          </div>
         </sc-for>
-        <p style="margin:6px 0 0;font-size:12px;color:{{t.muted}}">Missing tools are installed with Chocolatey when a build starts.</p>
+        <p style="margin:0;font-size:12px;line-height:1.45;color:{{t.muted}}">Missing tools are downloaded and checked against pinned SHA-256 values when a build starts. Windows may ask before installing the C++ compiler.</p>
       </section>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <sc-for list="{{actions}}" as="a" hint-placeholder-count="3">
-          <button onClick="{{a.run}}" style="height:48px;border-radius:24px;border:{{a.border}};background:{{a.bg}};color:{{a.fg}};font-weight:600;font-size:15px">{{a.label}}</button>
+
+      <div style="flex:1"></div>
+      <button class="ba-go" onClick="{{runBuild}}" style="height:54px;border-radius:27px;border:0;background:linear-gradient(100deg,{{t.acc}},{{t.acc2}});color:{{t.on}};font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l6 6-2 2-6-6zM11 7l-8 8 3 3 8-8M13 5l2-2 4 1"/></svg>Build</button>
+      <div style="display:flex;gap:8px">
+        <button onClick="{{runRun}}" style="flex:1;height:44px;border-radius:22px;border:1px solid {{t.edge}};background:{{t.sel}};color:{{t.acc}};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Build and run</button>
+        <button onClick="{{runInstaller}}" style="flex:1;height:44px;border-radius:22px;border:1px solid {{t.edge}};background:{{t.sel}};color:{{t.acc}};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Build installer</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;padding:0 4px 2px">
+        <span aria-hidden="true" style="width:52px;height:30px;border-radius:15px;background:linear-gradient(100deg,{{t.acc}},{{t.acc2}});position:relative;flex:none"><i style="position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:11px;background:{{t.on}}"></i></span>
+        Publish the installer as a GitHub release
+      </label>
+    </aside>
+
+    <section aria-label="Log" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:26px;background:{{t.hud}};border:1px solid {{t.edge}};box-shadow:{{t.shadow}};overflow:hidden;backdrop-filter:blur(26px) saturate(170%)">
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 14px 10px">
+        <span style="width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:{{t.acc}};background:{{t.sel}};border:1px solid {{t.edge}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 10l3 2.5L7 15M12.5 15H16"/></svg></span>
+        <h2 style="margin:0;font:700 15px Manrope,Inter,sans-serif">{{title}}</h2>
+        <span style="font-size:12px;color:{{t.muted}}">{{clock}}</span>
+        <div style="flex:1"></div>
+        <span style="height:26px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border-radius:13px;border:1px solid {{t.edge}};font-size:12px;font-weight:700;color:{{statusColor}}"><i style="width:8px;height:8px;border-radius:4px;background:{{statusColor}}"></i>{{status}}</span>
+      </div>
+      <div style="margin:0 14px;height:6px;border-radius:3px;background:{{t.field}};overflow:hidden;flex:none"><div class="{{barClass}}" style="height:100%;width:{{barWidth}};border-radius:3px;background:{{barColor}}"></div></div>
+      <div style="display:flex;gap:6px;margin:10px 0 0;padding:0 14px;flex:none;min-height:{{stepsHeight}};overflow:hidden">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+          <span class="ba-step" style="height:28px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:14px;border:1px solid {{s.ring}};background:{{s.bg}};color:{{s.fg}};font-size:12px;font-weight:700;white-space:nowrap;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{s.mark}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.path}}"/></svg>{{s.name}}<em style="font-style:normal;font-weight:600;opacity:.8">{{s.took}}</em></span>
         </sc-for>
       </div>
-    </div>
-    <section aria-label="Log" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:16px;background:{{t.raised}};border:1px solid {{t.edge}};overflow:hidden">
-      <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid {{t.edge}}"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">{{title}}</h2><span style="font-size:13px;color:{{statusColor}};font-weight:600">{{status}}</span></div>
-      <div class="bsg-run" style="height:4px;background:{{bar}};background-size:48px 4px"></div>
-      <pre style="flex:1;margin:0;padding:14px 16px;font:12.5px/1.6 'Roboto Mono',Consolas,monospace;color:{{t.muted}};white-space:pre-wrap;overflow:auto">{{log}}</pre>
-      <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid {{t.edge}}"><button style="height:40px;padding:0 16px;border-radius:20px;border:1px solid {{t.outline}};background:transparent;color:{{accent}};font-weight:600">Copy log</button><button style="height:40px;padding:0 16px;border-radius:20px;border:1px solid {{t.outline}};background:transparent;color:{{accent}};font-weight:600">Open output folder</button><div style="flex:1"></div><button style="height:40px;padding:0 16px;border-radius:20px;border:1px solid {{t.outline}};background:transparent;color:{{t.muted}};font-weight:600">Stop</button></div>
+      <div style="flex:1;min-height:0;display:{{emptyDisplay}};flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center">
+        <span class="ba-hero" style="width:76px;height:76px;border-radius:26px;display:grid;place-items:center;color:{{t.on}};background:linear-gradient(135deg,{{t.acc}},{{t.acc2}});margin-bottom:6px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l6 6-2 2-6-6zM11 7l-8 8 3 3 8-8M13 5l2-2 4 1"/></svg></span>
+        <h3 style="margin:0;font:800 20px Manrope,Inter,sans-serif">Ready to build</h3>
+        <p style="margin:0;max-width:420px;font-size:13px;line-height:1.5;color:{{t.muted}}">Choose a source folder, then press Build.<br>Each button runs the same build.bat or build-installer.bat that you can run yourself.</p>
+      </div>
+      <div style="flex:1;min-height:0;display:{{logDisplay}};flex-direction:column;margin:10px 0 0;padding:4px 16px 12px;font:12.5px/1.65 'Cascadia Mono','Roboto Mono',Consolas,monospace;overflow:hidden">
+        <sc-for list="{{lines}}" as="l" hint-placeholder-count="12">
+          <div style="color:{{l.color}};font-weight:{{l.weight}};opacity:{{l.opacity}};white-space:pre;min-height:20px">{{l.text}}</div>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;padding:8px 10px 10px;border-top:1px solid {{t.edge}}">
+        <button style="height:40px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:{{t.acc}};font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v11H9zM5 15V4h10"/></svg>Copy log</button>
+        <button style="height:40px;padding:0 14px;border-radius:20px;border:0;background:transparent;color:{{t.acc}};font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open output folder</button>
+        <div style="flex:1"></div>
+        <button onClick="{{stop}}" style="height:40px;padding:0 16px;border-radius:20px;border:1px solid {{stopRing}};background:{{stopBg}};color:{{stopFg}};opacity:{{stopOpacity}};font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>Stop</button>
+      </div>
     </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#006a6a","options":["#006a6a","#146c2e","#6750a4","#b3261e"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1040,"height":720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8bd89b","options":["#8bd89b","#7fe3d2","#b7a4ff","#ffb86b"]},"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"state":{"editor":"enum","options":["ready","running","finished","failed"],"default":"running"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1120,"height":800}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { job: 'build' }; }
+  constructor(p) { super(p); this.state = { job: 'build', phase: null }; }
   renderVals() {
     const dark = (this.props.theme ?? 'dark') === 'dark';
-    const accentRaw = this.props.accent ?? '#006a6a';
-    const accent = dark && accentRaw === '#006a6a' ? '#80d5d4' : accentRaw;
+    const raw = this.props.accent ?? '#8bd89b';
+    const lightAcc = { '#8bd89b': '#146c2e', '#7fe3d2': '#0d7a6b', '#b7a4ff': '#5b45c9', '#ffb86b': '#8a5100' };
+    const acc = dark ? raw : (lightAcc[raw] ?? raw);
     const t = dark ? {
-      ground: '#131317', text: '#e8e7ee', muted: '#cdced8', glass: 'rgba(37,38,43,.58)', side: '#1b1c21',
-      raised: 'rgba(47,48,54,.76)', hud: 'rgba(27,28,33,.72)', field: 'rgba(57,58,65,.55)', edge: 'rgba(255,255,255,.08)',
-      outline: '#94959f', selFill: 'rgba(139,216,155,.14)', scene: 'radial-gradient(120% 90% at 50% 40%,#22262a,#131317)',
-      plate: '#1f2421', grid: 'rgba(205,206,216,.10)', modelShade: '#095228', onAccent: '#00391a'
+      ground: '#090b11', text: '#f3f4f9', muted: '#c5c8d4', glass: 'rgba(18,20,29,.58)', raised: 'rgba(26,29,41,.54)',
+      hud: 'rgba(14,16,24,.64)', field: 'rgba(255,255,255,.07)', edge: 'rgba(255,255,255,.14)', outline: '#9296a8',
+      on: '#08120c', danger: '#ffb4ab', ok: '#8bd89b', acc, acc2: '#7fe3d2', sel: 'color-mix(in srgb,' + acc + ' 18%,transparent)',
+      orb1: '#1fa84f', orb2: '#0aa6a6', orb3: '#6c5ce7', orbA: '.42',
+      shadow: '0 24px 48px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16)'
     } : {
-      ground: '#faf8fd', text: '#1a1b1f', muted: '#44464e', glass: 'rgba(250,248,253,.62)', side: '#f4f2f9',
-      raised: 'rgba(255,255,255,.80)', hud: 'rgba(250,248,253,.74)', field: 'rgba(255,255,255,.66)', edge: 'rgba(0,0,0,.08)',
-      outline: '#75777f', selFill: 'rgba(20,108,46,.10)', scene: 'radial-gradient(120% 90% at 50% 40%,#eef2ee,#dfe3e0)',
-      plate: '#e3e8e4', grid: 'rgba(68,70,78,.14)', modelShade: '#0b4a20', onAccent: '#ffffff'
+      ground: '#eef1f7', text: '#12141a', muted: '#3d4150', glass: 'rgba(255,255,255,.60)', raised: 'rgba(255,255,255,.66)',
+      hud: 'rgba(255,255,255,.72)', field: 'rgba(255,255,255,.58)', edge: 'rgba(20,30,60,.12)', outline: '#676c7c',
+      on: '#ffffff', danger: '#b3261e', ok: '#146c2e', acc, acc2: '#0d7a6b', sel: 'color-mix(in srgb,' + acc + ' 12%,transparent)',
+      orb1: '#1fa84f', orb2: '#0aa6a6', orb3: '#6c5ce7', orbA: '.46',
+      shadow: '0 22px 44px -24px rgba(30,40,80,.38),inset 0 1px 0 rgba(255,255,255,.85)'
     };
-    const ok = dark ? '#8bd89b' : '#146c2e';
-    const tools = [
-      { name: 'CMake', state: '4.5.1', dot: ok }, { name: 'Visual Studio Build Tools', state: '17.12', dot: ok },
-      { name: 'Node.js', state: '22.20.0', dot: ok }, { name: 'GitHub CLI', state: '2.83.0', dot: ok },
-      { name: 'Chocolatey', state: '2.5.1', dot: ok }
-    ];
+    const CHECK = 'M5 12.5l4.5 4.5L19 7.5', DOWN = 'M12 4v11M7 11l5 5 5-5M5 20h14', WARN = 'M12 4l9 16H3zM12 10v5M12 17.5v.5', DOT = 'M12 11v2';
+    const ready = (name, state) => ({ name, state, bg: t.ok, fg: t.on, ring: 'transparent', path: CHECK });
+    const tools = [ready('Node.js', '22.12.0'), ready('Visual Studio Build Tools', '17.14.9'), ready('CMake', '4.5.1'),
+      { name: 'GitHub CLI', state: 'Downloaded on first build', bg: 'transparent', fg: t.muted, ring: t.edge, path: DOWN }];
     const jobs = {
-      build: { label: 'Build', title: 'Build', log: '> build.bat\nChecking tools... all present\n[1/3] Configure engine (CMake, Release)\n[2/3] Build engine: 4 targets\n[3/3] npm ci in app\nEngine ready: build\\Release\\bsg-engine.exe' },
-      run: { label: 'Build and run', title: 'Build and run', log: '> build.bat --run\nBuild is up to date\nStarting Bambu Studio Glass...' },
-      installer: { label: 'Build installer', title: 'Build installer', log: '> build-installer.bat\nBuild finished\nPackaging Windows installer (Squirrel)\nPackaging portable exe\nPublishing release v0.1.7 with gh\nRelease is normal, not a draft: checked' }
+      build: { title: 'Build', cmd: '> build.bat /s' },
+      run: { title: 'Build and run', cmd: '> build.bat /s /run' },
+      installer: { title: 'Build installer', cmd: '> build-installer.bat /s' }
     };
-    const actions = Object.entries(jobs).map(([k, j], i) => ({
-      label: j.label, run: () => this.setState({ job: k }),
-      bg: i === 0 ? accent : 'transparent', fg: i === 0 ? t.onAccent : accent,
-      border: i === 0 ? '0' : '1px solid ' + t.outline
-    }));
-    const j = jobs[this.state.job];
-    return { t, accent, tools, actions, title: j.title, log: j.log, status: 'Running', statusColor: accent,
-      bar: 'repeating-linear-gradient(90deg,' + accent + ' 0 24px,transparent 24px 48px)',
+    const phase = this.state.phase ?? this.props.state ?? 'running';
+    const job = jobs[this.state.job];
+    const done = (name, took) => ({ name, took, ring: t.edge, bg: t.field, fg: t.muted, mark: t.ok, path: CHECK });
+    const now = (name) => ({ name, took: '', ring: t.acc, bg: t.sel, fg: t.acc, mark: t.acc, path: DOT });
+    const bad = (name) => ({ name, took: '', ring: t.danger, bg: 'transparent', fg: t.danger, mark: t.danger, path: WARN });
+    const L = (text, kind) => ({ text, color: kind === 'phase' ? t.acc : kind === 'failed' ? t.danger : kind === 'command' ? t.text : t.muted,
+      weight: kind && kind !== 'took' ? 700 : 400, opacity: kind === 'took' ? .7 : 1 });
+    const head = [L(job.cmd, 'command'), L(' '), L('== Checking rights', 'phase'), L('   Running as a standard user. Nothing here needs more.'), L('   took 0.2s', 'took'), L(' '),
+      L('== Fetching dependencies', 'phase'), L('   node 22.12.0: present, hash checked'), L('   cmake 4.5.1: present, hash checked'), L('   took 1.1s', 'took'), L(' ')];
+    const views = {
+      ready: { status: 'Idle', color: t.muted, steps: [], lines: [], bar: '0', busy: false, clock: '' },
+      running: { status: 'Running', color: t.acc, clock: '1 min 05 s', bar: '40%', busy: true,
+        steps: [done('Checking rights', '0.2 s'), done('Fetching dependencies', '1.1 s'), now('Building the C++ engine')],
+        lines: head.concat([L('== Building the C++ engine', 'phase'), L('   -- The CXX compiler identification is MSVC 19.44'), L('   [ 12%] Building CXX object src/stl.cpp.obj'), L('   [ 37%] Building CXX object src/slice.cpp.obj')]) },
+      finished: { status: 'Finished', color: t.ok, clock: '2 min 14 s', bar: '100%', busy: false,
+        steps: [done('Building the C++ engine', '41.7 s'), done('Packaging the app', '52.0 s'), done('Verifying the build', '3.1 s'), done('Done', '')],
+        lines: head.concat([L('== Verifying the build', 'phase'), L('   The packaged app sliced the test cube: 120 layers.'), L('   took 3.1s', 'took'), L(' '), L('== Done', 'phase'), L('   Output folder: app\\dist')]) },
+      failed: { status: 'Failed (exit 1)', color: t.danger, clock: '4 s', bar: '100%', busy: false,
+        steps: [done('Checking rights', '0.2 s'), done('Fetching dependencies', '1.1 s'), bad('Checking the source and the release')],
+        lines: head.concat([L('== Checking the source and the release', 'phase'), L('   Commit 2f0fe4c on main.'), L(' '), L('FAILED: The working copy has uncommitted changes', 'failed'), L('   Commit or stash them, or pass --allow-dirty to build without publishing.')]) }
+    };
+    const v = views[phase] ?? views.running;
+    const run = (k) => () => this.setState({ job: k, phase: 'running' });
+    const running = phase === 'running';
+    return { t, tools, title: phase === 'ready' ? 'Ready' : job.title, clock: v.clock, status: v.status, statusColor: v.color,
+      steps: v.steps, stepsHeight: v.steps.length ? '28px' : '0', lines: v.lines,
+      emptyDisplay: phase === 'ready' ? 'flex' : 'none', logDisplay: phase === 'ready' ? 'none' : 'flex',
+      barWidth: v.bar, barColor: v.color, barClass: v.busy ? 'ba-busy' : '',
+      runBuild: run('build'), runRun: run('run'), runInstaller: run('installer'), stop: () => this.setState({ phase: 'failed' }),
+      stopBg: running ? t.danger : 'transparent', stopFg: running ? t.on : t.danger, stopRing: running ? 'transparent' : t.edge, stopOpacity: running ? 1 : .45,
       animClass: (this.props.motion ?? true) ? 'bsg-anim' : '' };
   }
 }

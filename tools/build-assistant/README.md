@@ -15,6 +15,41 @@ folder opens `app\dist`.
 
 ![Build assistant, dark](../../docs/screenshots/build-assistant-dark.png)
 
+## The window
+
+The window uses the same glass interface kit as the desktop app: a floating
+title bar, a side panel with the source folder, the tools and the three build
+buttons, and the log on the right.
+
+- Build is the important button, so it carries the shiny highlight. Stop is a
+  danger button and never shines; it turns solid red while a build runs.
+- The strip above the log shows the steps of the build as the scripts print
+  them (`== Step name`), with the time each one took. It shows nothing the
+  scripts did not print. A line that starts with `FAILED:` marks the step red
+  and is repeated in a notice.
+- The button in the title bar switches between the system theme, dark and
+  light, and the choice is kept for next time.
+- Motion is off when the system asks for reduced motion.
+
+![A build running](../../docs/screenshots/build-assistant-running.png)
+
+![A build that stopped](../../docs/screenshots/build-assistant-failed.png)
+
+The kit files in `ui/kit/` are copies of `app/ui/kit.css`, `app/ui/kit.js`,
+`app/ui/lib/match.js` and the fonts, because the build assistant is packaged
+by itself. After changing any of those in the app, run
+`node scripts/sync-kit.cjs` from the repository root; `npm test` here fails
+while a copy is out of date.
+
+The pictures are taken from the real window by
+`tools/screenshots/build-assistant.cjs`, which stands in for the build scripts
+with a process that only prints, so nothing is built:
+
+```
+cd tools/build-assistant
+xvfb-run -a node_modules/.bin/electron --no-sandbox ../screenshots/build-assistant.cjs ../../docs/screenshots
+```
+
 ## Building with no checkout
 
 The packaged exe carries the full source of the commit it was built from in

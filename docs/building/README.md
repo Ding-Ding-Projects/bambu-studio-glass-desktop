@@ -27,7 +27,7 @@ Everything is unsigned. Windows SmartScreen may warn about an unknown publisher.
 
 ## Build assistant
 
-`tools/build-assistant` is a window over the same scripts. See its [README](../../tools/build-assistant/README.md).
+`tools/build-assistant` is a window over the same scripts, on the same glass interface kit as the desktop app. It shows the steps of the build as the scripts print them, with the time each one took. See its [README](../../tools/build-assistant/README.md).
 
 ![Build assistant](../screenshots/build-assistant-light.png)
 

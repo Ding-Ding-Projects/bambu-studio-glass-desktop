@@ -47,6 +47,14 @@
     user: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>',
     disk: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18"></path>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"></rect>',
+    box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"></path><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"></path>',
+    hammer: '<path d="M14 4l6 6-3 3-6-6z"></path><path d="M12.5 8.5L4 17l3 3 8.5-8.5"></path>',
+    wrench: '<path d="M15 4a5 5 0 0 0-4.6 7L4 17.4 6.6 20l6.4-6.4A5 5 0 0 0 20 9l-3 3-3-1-1-3 3-3z"></path>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M7 9l3 3-3 3M12 15h5"></path>',
+    sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>',
+    auto: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 7l5 2.5M12 12l7 0M12 17l5-2.5"></path>',
   };
 
   function icon(name, size = 20) {
