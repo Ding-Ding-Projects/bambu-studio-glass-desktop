@@ -81,7 +81,7 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (66 work there, 15 in part, 57 described only, none left unbuilt)
+  what the website does for it (67 work there, 14 in part, 57 described only, none left unbuilt)
   and an article page. The build stops if that list and the boards in
   design/screen-map/features-* disagree. Never take a feature off the list. Next for the
   website, in ROADMAP.md: the rest of the tools page (reading a QR code from a picture or the camera, a JSON

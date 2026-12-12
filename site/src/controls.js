@@ -321,6 +321,7 @@
       openMenu(el, r.left + Math.min(24, r.width / 2), r.bottom - Math.min(8, r.height / 2));
       return;
     }
+    if (C.matches(e, 'a11y') && window.BSG?.openA11y) { e.preventDefault(); window.BSG.openA11y(); return; }
     const act = ['copy', 'restyle', 'fold', 'lock', 'info'].find((id) => C.matches(e, id));
     if (!act) return;
     const el = partOf(focus); if (!el) return;

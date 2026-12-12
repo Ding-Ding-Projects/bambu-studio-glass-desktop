@@ -2,7 +2,7 @@
 
 # Accessibility tools and sizing
 
-Look and layout · **Partly here**. Part of it works on this website.
+Look and layout · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,13 +10,13 @@ Keyboard reach, visible focus, contrast, reduced motion and text that is never c
 
 ## On this website
 
-Text size, stronger glass for contrast and reduced motion are in Settings, every control works from the keyboard, and each page starts with a skip link. The one-press accessibility menu is not built yet.
+The figure in the top bar of every page (or Alt+Shift+U) opens the accessibility menu: text size, glass, motion, underlined links and a strong focus ring, each applied at once and kept, plus Read this page aloud and Put these back with Undo. Every control works from the keyboard, Tab stays inside the open menu and Escape closes it, and each page starts with a skip link.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html)
 
 ## Settings
 
-Text size, Glass and Motion, on the Settings page.
+The accessibility menu in the top bar, or Text size, Glass, Motion, Links and Focus ring on the Settings page.
 
 ## When it goes wrong
 
@@ -24,7 +24,7 @@ Nothing here depends on a mouse. If a label were cut off at a narrow width, the 
 
 ## How it was checked
 
-The capture script looks for cut-off labels and sideways scroll at three widths. No screen reader run has been recorded.
+Tests check the menu's five choices, its key and the page head that sets the looks before paint. The menu was opened, changed, put back, undone and closed by Escape, by a press outside and by its key on three pages at 1280 and 390 pixels in Electron's Chromium, and looked at in captures at 1280, 390 and 320 pixels. No screen reader run has been recorded.
 
 ## Related
 

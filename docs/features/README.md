@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 66 work on the website, 15 work there in part, 57 are described only.
+Every feature this project has to account for, one article each: 138 in all. 67 work on the website, 14 work there in part, 57 are described only.
 
 ## Language and voice
 
@@ -37,7 +37,7 @@ Every feature this project has to account for, one article each: 138 in all. 66 
 | [Changing the logo](logo-customization.md) | Works here | A few logo choices plus your own picture, kept on your device. |
 | [Menus and panels that stay on screen](overlay-panels.md) | Works here | Every menu, list and panel draws its own background, stays inside the window and scrolls when it is too long. |
 | [Collapsible filters and numbers](collapse-filters.md) | Works here | Search rows, filter rows and summary panels can fold away, and remember that they did. |
-| [Accessibility tools and sizing](accessibility-sizing.md) | Partly here | Keyboard reach, visible focus, contrast, reduced motion and text that is never cut off are treated as must-haves. |
+| [Accessibility tools and sizing](accessibility-sizing.md) | Works here | Keyboard reach, visible focus, contrast, reduced motion and text that is never cut off are treated as must-haves. |
 | [Nothing fake on screen](functional-ui.md) | Works here | Anything that looks usable does what its label says, and empty or failed states say so plainly. |
 | [Shiny highlight on important buttons](important-button-shine.md) | Works here | Every important button carries a moving shine and a soft glow, on a modern flush look. Danger buttons never shine. |
 

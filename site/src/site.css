@@ -2244,3 +2244,30 @@ html[data-motion=full] [data-picking] [data-id].is-sel{animation:pickglow .5s va
 @media (min-width:60.01rem){.pickbar .pickrow{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;flex:1 1 auto;justify-content:space-between}}
 [data-picking] .rsec li{padding:.375rem .5rem;border-radius:.75rem;cursor:pointer;align-items:flex-start}
 [data-picking] .rsec li > .cb{margin-top:-.125rem}
+
+/* ---------- the one-press accessibility menu (top bar figure, Alt+Shift+U) */
+.a11yp{position:fixed;top:4.75rem;right:1.25rem;z-index:40;width:min(30rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 6rem);overflow:auto;overscroll-behavior:contain;display:grid;gap:.25rem;padding:1rem 1rem .875rem;border-radius:1.75rem;background:var(--dialog);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.a11yp[hidden]{display:none}
+.a11yhead{display:flex;align-items:flex-start;gap:.75rem;padding-bottom:.5rem}
+.a11yhead>div{flex:1;min-width:0}
+.a11yhead h2{font-size:1.125rem;font-weight:800;line-height:1.3}
+.a11yhead .ic{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:1rem;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 10px 24px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.45)}
+.a11yrow{display:grid;gap:.5rem;padding:.625rem 0;border-top:1px solid var(--outline)}
+.a11yrow .lbl{display:block;font-weight:700;font-size:.9375rem}
+.a11yrow .cap{display:block}
+.a11yrow .seg{flex-wrap:wrap}
+.a11yrow .seg button{min-width:0}
+.a11yacts{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.625rem;border-top:1px solid var(--outline)}
+[data-a11y-open][aria-expanded=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
+html[data-links=underline] :is(main,footer,.a11yp) a:not(.btn):not(.ibtn):not(.pill):not(.chip){text-decoration:underline;text-decoration-thickness:max(1px,.08em);text-underline-offset:.2em}
+html[data-focus=strong] :focus-visible{outline:3px solid var(--acc)!important;outline-offset:3px!important;box-shadow:0 0 0 7px rgba(0,0,0,.55)!important}
+@media (max-width:60rem){.a11yp{top:4.25rem;right:.75rem;left:.75rem;width:auto;max-height:calc(100dvh - 10.5rem)}}
+@keyframes a11yin{from{opacity:0;transform:translateY(-14px) scale(.94);filter:blur(6px)}}
+html[data-motion=full] .a11yp:not([hidden]){animation:a11yin .45s var(--spring) both;transform-origin:top right}
+html[data-motion=full] .a11yp:not([hidden]) .a11yrow{animation:rise .5s var(--ease) both}
+html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(3){animation-delay:.04s}
+html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(4){animation-delay:.08s}
+html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(5){animation-delay:.12s}
+html[data-motion=full] .a11yp:not([hidden]) .a11yrow:nth-child(6){animation-delay:.16s}
+/* a narrow top bar keeps every button: the search pill shows its magnifier alone, its words stay for screen readers */
+@media (max-width:26.5rem){.top{gap:6px}.top .grow{display:block}.top .ibtn{width:44px;height:44px}.top .pill{width:44px;min-height:44px;flex:none;padding:0;justify-content:center}.top .pill span:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

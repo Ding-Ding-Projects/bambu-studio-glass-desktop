@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const KEY = 'bsg-site-settings';
-  const DEFAULTS = { theme: 'device', accent: 'green', motion: 'device', glass: 'regular', text: 'regular' };
+  const DEFAULTS = { theme: 'device', accent: 'green', motion: 'device', glass: 'regular', text: 'regular', links: 'auto', focus: 'regular' };
   const root = document.documentElement;
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -42,6 +42,8 @@
     root.dataset.motion = s.motion === 'device' ? (calm.matches ? 'reduced' : 'full') : s.motion;
     root.dataset.glass = s.glass;
     root.dataset.text = s.text;
+    root.dataset.links = s.links === 'underline' ? 'underline' : 'auto';
+    root.dataset.focus = s.focus === 'strong' ? 'strong' : 'regular';
     for (const group of $$('[data-set]')) {
       for (const b of $$('button', group)) b.setAttribute('aria-pressed', String(b.dataset.value === s[group.dataset.set]));
     }
@@ -582,7 +584,92 @@
   }
 
   // ---------- helpers for page scripts such as tools.js, which load after this file
+  // ---------- the one-press accessibility menu (the figure in the top bar, or Alt+Shift+U)
+  // Its five choices are ordinary [data-set] groups, so they save and show like the Settings page's.
+  // The menu is drawn the first time it opens, so each page carries only the button.
+  const aseg = (key, label, options) => `<div class="seg ctl" role="group" aria-label="${esc(label)}" data-set="${key}">${options.map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="false">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
+  const arow = (label, help, ctl) => `<div class="a11yrow"><div><span class="lbl">${esc(label)}</span><span class="cap">${esc(help)}</span></div>${ctl}</div>`;
+  const a11yBtn = $('[data-a11y-open]');
+  let a11y = null;
+  let a11yFrom = null;
+  const A11Y_KEYS = ['text', 'glass', 'motion', 'links', 'focus'];
+  function drawA11y() {
+    a11y = document.createElement('div');
+    a11y.className = 'a11yp';
+    a11y.id = 'a11y';
+    a11y.dataset.a11y = '';
+    a11y.setAttribute('role', 'dialog');
+    a11y.setAttribute('aria-modal', 'false');
+    a11y.setAttribute('aria-labelledby', 'a11y-h');
+    a11y.hidden = true;
+    const settingsHref = a11yBtn.dataset.settings || 'settings.html';
+    a11y.innerHTML = `<div class="a11yhead"><span class="ic" aria-hidden="true">${icon('a11y')}</span><div><h2 id="a11y-h">Accessibility</h2><p class="cap">Each change applies at once on every page and is kept in this browser.</p></div><button type="button" class="ibtn" data-a11y-close aria-label="Close the accessibility menu" title="Close (Escape)">${icon('x')}</button></div>
+      ${arow('Text size', 'Larger text on every page.', aseg('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']]))}
+      ${arow('Glass', 'Strong makes the panels solid and easiest to read.', aseg('glass', 'Glass', [['regular', 'Regular', 'glass'], ['soft', 'Soft', 'blur'], ['strong', 'Strong', 'contrast']]))}
+      ${arow('Motion', 'Reduced keeps short fades. Off stops every animation.', aseg('motion', 'Motion', [['device', 'Device', 'device'], ['full', 'Full', 'motion'], ['reduced', 'Reduced', 'calm'], ['off', 'Off', 'off']]))}
+      ${arow('Links', 'Underlined links are easy to tell from other text.', aseg('links', 'Links', [['auto', 'Plain', 'link'], ['underline', 'Underlined', 'underline']]))}
+      ${arow('Focus ring', 'A thick ring shows where the keyboard is.', aseg('focus', 'Focus ring', [['regular', 'Regular', 'target'], ['strong', 'Strong', 'focusmode']]))}
+      <div class="a11yacts"><button type="button" class="btn tone" data-a11y-read>${icon('sound', 's')}<span>Read this page aloud</span></button><button type="button" class="btn text" data-a11y-reset>${icon('undo', 's')}<span>Put these back</span></button><a class="btn text" href="${esc(settingsHref)}">${icon('gear', 's')}<span>Every setting</span></a></div>`;
+    a11yBtn.after(a11y);
+    for (const group of $$('[data-set]', a11y)) {
+      group.addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) save({ [group.dataset.set]: b.dataset.value }); });
+    }
+    wireA11y();
+    apply(Object.assign({}, settings, window.BSG_OVERRIDE || {}));
+  }
+
+  function closeA11y(back = true) {
+    if (!a11y || a11y.hidden) return;
+    a11y.hidden = true;
+    a11yBtn?.setAttribute('aria-expanded', 'false');
+    if (back && a11yFrom && a11yFrom.isConnected) a11yFrom.focus();
+  }
+  function openA11y() {
+    if (!a11yBtn) return;
+    if (!a11y) drawA11y();
+    if (!a11y.hidden) { closeA11y(); return; }
+    a11yFrom = document.activeElement;
+    a11y.hidden = false;
+    a11yBtn?.setAttribute('aria-expanded', 'true');
+    a11y.scrollTop = 0;
+    ($('button[aria-pressed="true"]', a11y) || $('button', a11y)).focus({ preventScroll: true });
+  }
+  a11yBtn?.addEventListener('click', openA11y);
+  function wireA11y() {
+    $('[data-a11y-close]', a11y).addEventListener('click', () => closeA11y());
+    a11y.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeA11y(); return; }
+      if (e.key !== 'Tab') return;
+      // Tab stays inside the menu while it is open; Escape or Close leaves it.
+      const f = $$('button, a[href]', a11y).filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (!a11y.hidden && !a11y.contains(e.target) && !a11yBtn.contains(e.target)) closeA11y(false); });
+    $('[data-a11y-reset]', a11y).addEventListener('click', () => {
+      const before = Object.fromEntries(A11Y_KEYS.map((k) => [k, settings[k]]));
+      if (A11Y_KEYS.every((k) => before[k] === DEFAULTS[k])) { toast('These five are already as the website ships them.', { kind: 'info' }); return; }
+      save(Object.fromEntries(A11Y_KEYS.map((k) => [k, DEFAULTS[k]])));
+      toast('Text size, glass, motion, links and the focus ring are back as shipped.', { actions: [{ label: 'Undo', icon: 'undo', run: () => save(before) }] });
+    });
+    const readBtn = $('[data-a11y-read]', a11y);
+    const readLabel = (on) => { readBtn.innerHTML = `${icon(on ? 'off' : 'sound', 's')}<span>${on ? 'Stop reading' : 'Read this page aloud'}</span>`; };
+    readBtn.addEventListener('click', () => {
+      const sp = window.speechSynthesis;
+      if (!sp || !window.SpeechSynthesisUtterance) { toast('This browser has no speech voices, so it cannot read aloud here.', { kind: 'warn' }); return; }
+      if (sp.speaking) { sp.cancel(); readLabel(false); return; }
+      const main = $('main');
+      const text = String(main?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
+      if (!text) { toast('There is no text on this page to read.', { kind: 'info' }); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en';
+      u.onend = u.onerror = () => readLabel(false);
+      sp.speak(u);
+      readLabel(true);
+    });
+  }
   window.BSG = Object.freeze({ $, $$, icon, esc, toast, when, wireSearch, wireCombo, moving, confirmKeys, ready: true,
     // Scheduled settings lay an override over the saved choice without saving it.
-    set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
+    openA11y, set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();

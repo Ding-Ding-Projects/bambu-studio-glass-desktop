@@ -225,6 +225,7 @@
     { id: 'fold', keys: ['Alt+Shift+H'], label: 'Fold or unfold the panel in focus' },
     { id: 'lock', keys: ['Alt+Shift+L'], label: 'Lock the part in focus' },
     { id: 'info', keys: ['Alt+Shift+I'], label: 'Explain the part in focus' },
+    { id: 'a11y', keys: ['Alt+Shift+U'], label: 'Open or close the accessibility menu' },
   ];
   /** Does a key event match one of a shortcut's keys? Letters are read from the key's place, so Alt on a Mac still works. */
   function matches(e, id) {
