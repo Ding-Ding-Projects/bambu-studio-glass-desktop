@@ -77,6 +77,14 @@
 
   function control(row, perr) {
     const fail = (msg) => { perr.textContent = msg || ''; perr.hidden = !msg; };
+    if (row.type === 'choice' && row.options.length === 2) {
+      const seg = el('div', { class: 'g-seg g-pseg', role: 'radiogroup', 'aria-label': row.label });
+      const btns = row.options.map((o) => el('button', { type: 'button', role: 'radio', dataset: { v: o.value }, onclick: () => save(row, o.value) }, Kit.icon('check', 16), o.label));
+      seg.append(...btns);
+      const set = (v) => { for (const b of btns) { const on = b.dataset.v === String(v); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-checked', String(on)); } };
+      set(valueOf(row));
+      return { node: seg, set };
+    }
     if (row.type === 'choice') {
       const select = el('select', { 'aria-label': row.label }, row.options.map((o) => el('option', { value: o.value, text: o.label })));
       select.value = String(valueOf(row));
@@ -88,8 +96,11 @@
     if (row.type === 'switch') {
       const input = el('input', { type: 'checkbox', role: 'switch', 'aria-label': row.label });
       input.checked = !!valueOf(row);
+      const word = el('span', { class: 'g-pswitch-word', 'aria-hidden': 'true' });
       input.addEventListener('change', () => save(row, input.checked));
-      return { node: el('label', { class: 'g-switch' }, input, el('span')), set: (v) => { input.checked = !!v; } };
+      const set = (v) => { input.checked = !!v; word.textContent = v ? 'On' : 'Off'; };
+      set(valueOf(row));
+      return { node: el('div', { class: 'g-pswitch' }, word, el('label', { class: 'g-switch' }, input, el('span'))), set };
     }
     if (row.type === 'number') {
       const input = el('input', { class: 'g-field', type: 'number', min: row.min, max: row.max, step: row.step, 'aria-label': row.label });
@@ -110,15 +121,26 @@
     return { node: out, set: () => { out.textContent = liveText(row); } };
   }
 
-  function rowCard(row) {
+  // The icon beside each row.
+  const ROW_ICON = { startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
+    scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', previewAfterSlice: 'layers', clearRecents: 'trash',
+    previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
+    nozzleTemp: 'sun', bedTemp: 'sun', 'cloud.autoPlugin': 'download', pluginInfo: 'plug', reviewTerms: 'file', forgetPrinters: 'printer', privacyNote: 'shield',
+    engineInfo: 'cube', dataFolder: 'folder', appVersion: 'info' };
+  const fromKind = (text) => (/^Changed by you|^Chosen by you/.test(text) ? 'you' : /printer profile/.test(text) ? 'printer' : 'installer');
+
+  function rowCard(row, i) {
     const perr = el('div', { class: 'g-perr', role: 'alert', hidden: true });
     const from = el('span');
+    const dot = el('i', { class: 'g-pdot', 'aria-hidden': 'true' });
     const reset = el('button', { type: 'button', class: 'g-btn is-text is-small', hidden: true, onclick: () => save(row, row.default) }, Kit.icon('undo', 16), 'Use the default');
     const help = el('p', { class: 'g-phelp', text: liveHelp(row) });
     const c = control(row, perr);
-    const card = el('div', { class: 'g-card g-prow', dataset: { g: 'card', key: row.key } },
-      el('div', {}, el('h3', { text: row.label }), help, row.default !== undefined ? el('p', { class: 'g-pfrom' }, from, reset) : null),
-      c.node, perr);
+    const card = el('div', { class: `g-prow${row.danger ? ' is-danger' : ''}`, dataset: { key: row.key } },
+      el('span', { class: 'g-pic' }, Kit.icon(ROW_ICON[row.key] || 'tune', 20)),
+      el('div', { class: 'g-ptext' }, el('h3', { text: row.label }), help, row.default !== undefined ? el('p', { class: 'g-pfrom' }, dot, from, reset) : null),
+      el('div', { class: 'g-pctl' }, c.node), perr);
+    card.style.setProperty('--i', String(i || 0));
     const update = () => {
       const v = valueOf(row);
       c.set(v);
@@ -126,6 +148,7 @@
       if (row.default === undefined) return;
       const text = Prefs.provenance(row, v, ui.prefs().chosenAtFirstStart);
       from.textContent = text;
+      dot.dataset.from = fromKind(text);
       const changed = /Default was/.test(text);
       card.classList.toggle('is-changed', changed);
       reset.hidden = !changed;
@@ -136,43 +159,106 @@
   }
 
   // ---------- Layout ----------
+  const BLURB = { general: 'The start screen, first start and the settings backup.', appearance: 'Theme, colour, glass, motion and size.', region: 'Language and the Bambu Lab servers.',
+    files: 'Recent files and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
+    network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
   const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: r, cat: c })));
   const count = el('div', { class: 'g-count', 'aria-live': 'polite' });
-  const cats = el('div', { class: 'g-col', role: 'list', style: { gap: '4px' } });
-  const head = el('div', { class: 'g-phead' });
+  const cats = el('div', { class: 'g-col g-pcatlist', role: 'list' });
+  const head = el('div', { class: 'g-card g-phead', dataset: { g: 'card' } });
   const rows = el('div', { class: 'g-prows' });
+  const about = el('div', { class: 'g-pabout' });
   const search = Kit.search({ label: 'settings', placeholder: 'Search settings', onChange: render });
+
+  // The live preview follows the page's own theme, accent, glass and motion.
+  const pvRows = el('div', { class: 'g-pvrows' });
+  const pvMotion = el('small', {});
+  const preview = el('aside', { class: 'g-card g-ppreview', dataset: { g: 'card' }, 'aria-label': 'Live preview' },
+    el('div', { class: 'g-pvhead' }, el('span', { class: 'g-eyebrow', text: 'Live preview' }), el('span', { class: 'g-cap', text: 'Follows theme, colour, glass, motion and size as you change them.' })),
+    el('div', { class: 'g-pvstage', 'aria-hidden': 'true' },
+      el('i', { class: 'g-pvorb is-a' }), el('i', { class: 'g-pvorb is-b' }), el('i', { class: 'g-pvorb is-c' }),
+      el('div', { class: 'g-pvwin' },
+        el('div', { class: 'g-pvbrand' }, el('i', { class: 'g-pvlogo' }), el('b', { text: 'Bambu Studio Glass' })),
+        el('div', { class: 'g-pvbtns' }, el('span', { class: 'g-pvcta', text: 'Prepare' }), Kit.icon('spark', 16)),
+        pvMotion)),
+    pvRows,
+    el('div', { class: 'g-pvlegend' }, el('span', { class: 'g-eyebrow', text: 'Where values come from' }),
+      el('p', {}, el('i', { class: 'g-pdot', dataset: { from: 'installer' } }), 'The installer, for app-wide defaults'),
+      el('p', {}, el('i', { class: 'g-pdot', dataset: { from: 'printer' } }), 'The printer profile, for printing defaults'),
+      el('p', {}, el('i', { class: 'g-pdot', dataset: { from: 'you' } }), 'You, here or during first start')));
+  function drawPreview() {
+    const p = ui.prefs();
+    const show = (key) => { const r = Prefs.rowFor ? Prefs.rowFor(key) : null; return r ? Prefs.show(r, p[key]) : String(p[key]); };
+    pvMotion.textContent = p.motion === 'reduced' ? 'Reduced motion: fades only.' : 'Full motion: entrances, glows and drama.';
+    pvRows.textContent = '';
+    for (const [label, key] of [['Theme', 'theme'], ['Accent colour', 'accent'], ['Glass', 'glass'], ['Motion', 'motion'], ['Interface size', 'scale']]) {
+      pvRows.append(el('div', { class: 'g-row' }, el('span', { text: label }), el('span', { class: 'g-fact', text: show(key) })));
+    }
+    pvRows.append(el('div', { class: 'g-row' }, el('span', { text: 'Language' }), el('span', { class: 'g-fact', text: 'English' })));
+  }
+
   root.append(
     el('aside', { class: 'g-glass g-panel g-pcats', dataset: { g: 'panel-l' }, 'aria-label': 'Preference categories' },
-      el('h2', { text: 'Preferences', style: { padding: '6px 6px 0' } }), search.el, count, cats),
-    el('div', { class: 'g-grow g-scroll g-col', id: 'prefs-rows' }, head, rows));
+      el('div', { class: 'g-ptitle' }, el('h2', { text: 'Preferences' }), el('p', { class: 'g-cap', text: 'Saved on this computer as you change them.' })),
+      search.el, count, cats, el('span', { class: 'g-grow' }), about),
+    el('div', { class: 'g-pmain', id: 'prefs-rows' }, head, el('div', { class: 'g-pbody' }, el('div', { class: 'g-card g-prowcard', dataset: { g: 'card' } }, rows,
+      el('p', { class: 'g-pfoot' }, Kit.icon('history', 16), 'Every row says where its value came from. A changed row shows its old default, so you can always go back.')), preview)));
+
+  function drawAbout() {
+    const changed = Prefs.allRows ? Prefs.allRows().filter((r) => r.default !== undefined && /Default was/.test(Prefs.provenance(r, valueOf(r), ui.prefs().chosenAtFirstStart))).length : 0;
+    about.textContent = '';
+    about.append(el('p', { class: 'g-pabout-v' }, Kit.icon('info', 16), info ? `Version ${info.version}` : 'Version'),
+      el('p', { class: 'g-cap', text: changed ? `${changed} ${changed === 1 ? 'setting differs' : 'settings differ'} from the default.` : 'Every setting is at its default.' }),
+      el('p', { class: 'g-cap', text: 'Printing defaults come from the Bambu Studio printer profiles.' }));
+  }
 
   function render() {
     const m = search.matcher();
     const hits = all.filter(({ row, cat }) => m.test(`${row.label} ${row.help} ${cat.label}`));
     count.textContent = Match.countText(hits.length, all.length);
+    count.hidden = m.empty;
     cats.textContent = '';
     for (const c of Prefs.CATEGORIES) {
-      const n = hits.filter((h) => h.cat === c).length;
+      const n = m.empty ? c.rows.length : hits.filter((h) => h.cat === c).length;
       cats.append(el('button', { type: 'button', class: 'g-pcat', role: 'listitem', 'aria-current': String(m.empty && c.id === category), disabled: !m.empty && n === 0,
         onclick: () => { category = c.id; search.clear(); } },
-        Kit.icon(c.icon, 20), el('span', { text: c.label }), m.empty ? null : el('span', { class: 'g-cap', text: String(n) })));
+        Kit.icon(c.icon, 20), el('span', { text: c.label }), el('span', { class: 'g-pcount', text: String(n) })));
     }
     live = [];
-    head.textContent = '';
     rows.textContent = '';
+    drawHead = () => drawHeadFor(m, hits);
+    drawHead();
     if (m.empty) {
       const c = Prefs.CATEGORIES.find((x) => x.id === category) || Prefs.CATEGORIES[0];
-      head.append(el('h1', { class: 'g-hero', text: c.label }));
-      for (const r of c.rows) rows.append(rowCard(r));
+      c.rows.forEach((r, i) => rows.append(rowCard(r, i)));
     } else {
-      head.append(el('h1', { class: 'g-hero', text: 'Search results' }));
-      if (!hits.length) rows.append(el('div', { class: 'g-card g-empty' }, Kit.icon('search', 36), el('p', { text: 'No setting matches this search.' })));
-      for (const h of hits) rows.append(rowCard({ ...h.row, label: `${h.cat.label}: ${h.row.label}` }));
+      if (!hits.length) rows.append(el('div', { class: 'g-empty' }, Kit.icon('search', 36), el('p', { text: 'No setting matches this search.' })));
+      hits.forEach((h, i) => rows.append(rowCard({ ...h.row, label: `${h.cat.label}: ${h.row.label}` }, i)));
+    }
+    drawPreview(); drawAbout();
+  }
+
+  let drawHead = () => {};
+  function drawHeadFor(m, hits) {
+    head.textContent = '';
+    if (m.empty) {
+      const idx = Math.max(0, Prefs.CATEGORIES.findIndex((x) => x.id === category));
+      const c = Prefs.CATEGORIES[idx];
+      const changed = c.rows.filter((r) => r.default !== undefined && /Default was/.test(Prefs.provenance(r, valueOf(r), ui.prefs().chosenAtFirstStart))).length;
+      head.append(el('span', { class: 'g-phead-ic' }, Kit.icon(c.icon, 30)),
+        el('div', { class: 'g-phead-text' },
+          el('div', { class: 'g-phead-line' }, el('span', { class: 'g-eyebrow', text: `Category ${idx + 1} of ${Prefs.CATEGORIES.length}` }), el('h1', { class: 'g-hero', text: c.label })),
+          el('p', { class: 'g-cap', text: BLURB[c.id] || '' })),
+        el('span', { class: 'g-spacer' }),
+        el('span', { class: 'g-chip' + (changed ? ' is-ok' : '') }, el('i', { class: 'g-pdot', dataset: { from: changed ? 'you' : 'installer' } }), changed ? `${changed} changed by you` : 'All defaults'));
+    } else {
+      head.append(el('span', { class: 'g-phead-ic' }, Kit.icon('search', 30)),
+        el('div', { class: 'g-phead-text' }, el('div', { class: 'g-phead-line' }, el('span', { class: 'g-eyebrow', text: 'Search' }), el('h1', { class: 'g-hero', text: 'Search results' })),
+          el('p', { class: 'g-cap', text: `${Match.countText(hits.length, all.length)} across every category.` })));
     }
   }
 
-  const refresh = () => { for (const fn of live) fn(); };
+  const refresh = () => { for (const fn of live) fn(); drawHead(); drawPreview(); drawAbout(); };
   ui.onPrefs(refresh);
   if (ui.cloud) ui.cloud.onChange(refresh);
   document.addEventListener('bsg:engine', refresh);
