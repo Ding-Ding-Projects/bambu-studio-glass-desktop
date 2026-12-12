@@ -342,104 +342,102 @@
     ] });
   }
 
-  // Destructive actions take two keys and nothing is ever typed. First key: press and hold the key
-  // until it turns. Second key: slide the handle all the way. Then the action button unlocks. The key
-  // glows and throws sparks while it turns, and the slide grows more dramatic the further it goes.
-  // `word` from older callers is accepted and not used.
+  // Destructive actions take two keys and nothing is ever typed. Turn key 1 and key 2 (each press turns
+  // a key, a second press turns it back); with both turned the lock is armed and the slide unlocks. The
+  // slide must reach the very end, and reaching it is the go-ahead. The glow, stripes, sparks, shake and
+  // red window edge grow the further the slide goes; a pointer that stops short slides back. Reduced
+  // motion keeps every state and drops the movement. A `word` option from older callers is ignored.
   function confirmTwoKey({ title, body, confirmLabel }) {
-    const HOLD_MS = 1200;
     return dialog({ title, dismissValue: false, body: (done, box) => {
       const motion = () => document.body.classList.contains('bsg-anim') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const ring = el('i', { class: 'g-2k-ring', 'aria-hidden': 'true' });
-      const keyIc = el('span', { class: 'g-2k-keyic', 'aria-hidden': 'true' }, icon('key', 28));
-      const sparks = el('span', { class: 'g-2k-sparks', 'aria-hidden': 'true' });
-      const keyBtn = el('button', { type: 'button', class: 'g-2k-key', 'aria-label': 'First key: press and hold to turn the key', 'data-autofocus': true }, ring, keyIc, sparks);
-      const keyText = el('div', { class: 'g-2k-txt' }, el('b', { text: 'Turn the key' }), el('span', { class: 'g-cap', text: 'Press and hold until it turns. Letting go early turns it back.' }));
-      const keyRow = el('div', { class: 'g-2k-row g-2k-first' }, el('span', { class: 'g-2k-num', text: '1' }), keyBtn, keyText);
+      const turned = [false, false];
+      const keys = [1, 2].map((n) => {
+        const keyIc = el('span', { class: 'g-2k-keyic', 'aria-hidden': 'true' }, el('span', { class: 'g-2k-twist' }, icon('key', 22)));
+        const dial = el('span', { class: 'g-2k-dial', 'aria-hidden': 'true' }, el('i', { class: 'g-2k-ring' }), el('span', { class: 'g-2k-face' }, keyIc), el('span', { class: 'g-2k-sparks' }));
+        const name = el('b', { text: `Key ${n}` });
+        const sub = el('span', { class: 'g-cap', text: 'Press to turn' });
+        const pins = el('span', { class: 'g-2k-pins', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i'));
+        const btn = el('button', { type: 'button', class: 'g-2k-key', 'aria-pressed': 'false', 'aria-label': `Turn key ${n}`, ...(n === 1 ? { 'data-autofocus': true } : {}) },
+          dial, el('span', { class: 'g-2k-txt' }, name, sub, pins));
+        return { n, btn, name, sub, dial };
+      });
+      const beam = el('i', { class: 'g-2k-beam', 'aria-hidden': 'true' });
+      const stamp = el('span', { class: 'g-2k-stamp', 'aria-hidden': 'true', text: 'Armed' });
+      const keyRow = el('div', { class: 'g-2k-keys' }, keys[0].btn, beam, keys[1].btn, stamp);
 
-      const range = el('input', { type: 'range', min: '0', max: '100', step: '1', value: '0', class: 'g-2k-range', disabled: true, 'aria-label': 'Second key: slide all the way to unlock' });
+      const range = el('input', { type: 'range', min: '0', max: '100', step: '1', value: '0', class: 'g-2k-range', disabled: true, 'aria-label': `Slide all the way to ${confirmLabel}` });
       const pct = el('b', { class: 'g-2k-pct', text: '0%' });
-      const track = el('div', { class: 'g-2k-track' }, el('i', { class: 'g-2k-fill', 'aria-hidden': 'true' }), el('i', { class: 'g-2k-stripes', 'aria-hidden': 'true' }), range);
-      const slideText = el('div', { class: 'g-2k-txt' }, el('b', { text: 'Slide all the way' }), el('span', { class: 'g-cap', text: 'Locked until the key is turned.' }));
-      const slideRow = el('div', { class: 'g-2k-row g-2k-second is-locked' }, el('span', { class: 'g-2k-num', text: '2' }), el('div', { class: 'g-2k-slide' }, slideText, track), pct);
-      const state = el('p', { class: 'g-cap g-2k-state', 'aria-live': 'polite', text: `First key: hold to turn the key. Second key: slide all the way. Then press ${confirmLabel}.` });
+      const sparks = el('span', { class: 'g-2k-sparks g-2k-trail', 'aria-hidden': 'true' });
+      const lock = el('span', { class: 'g-2k-lock', 'aria-hidden': 'true' }, icon('lock', 20));
+      const track = el('div', { class: 'g-2k-track' }, el('i', { class: 'g-2k-fill', 'aria-hidden': 'true' }), el('i', { class: 'g-2k-stripes', 'aria-hidden': 'true' }), sparks, range);
+      const slideRow = el('div', { class: 'g-2k-slide is-locked' }, lock, track, pct);
+      const state = el('p', { class: 'g-cap g-2k-state', 'aria-live': 'polite' });
 
-      // First key: hold to turn. Pointer, Space or Enter all hold it.
-      let t0 = 0, raf = 0, turned = false;
-      const setTurn = (k) => {
-        keyBtn.style.setProperty('--k', k.toFixed(3));
-        box.style.setProperty('--k', k.toFixed(3));
-        if (motion() && k > 0 && Math.random() < 0.25 + k * 0.6) {
+      const spark = (host, n, spread) => {
+        if (!motion()) return;
+        for (let i = 0; i < n; i++) {
           const sp = el('i');
           sp.style.setProperty('--a', `${Math.random() * 360}deg`);
-          sp.style.setProperty('--d', `${26 + Math.random() * 26 * (0.5 + k)}px`);
-          sparks.append(sp);
-          setTimeout(() => sp.remove(), 650);
+          sp.style.setProperty('--d', `${18 + Math.random() * spread}px`);
+          host.append(sp);
+          setTimeout(() => sp.remove(), 700);
         }
       };
-      const tick = () => {
-        const k = Math.min(1, (performance.now() - t0) / HOLD_MS);
-        setTurn(k);
-        if (k >= 1) { finishTurn(); return; }
-        raf = requestAnimationFrame(tick);
-      };
-      const press = () => { if (turned || raf) return; keyBtn.classList.add('is-turning'); t0 = performance.now(); raf = requestAnimationFrame(tick); };
-      const release = () => {
-        if (turned || !raf) return;
-        cancelAnimationFrame(raf); raf = 0;
-        keyBtn.classList.remove('is-turning');
-        setTurn(0);
-        state.textContent = 'Let go too early, so the key turned back. Hold it until it turns.';
-      };
-      const finishTurn = () => {
-        cancelAnimationFrame(raf); raf = 0; turned = true;
-        keyBtn.classList.remove('is-turning'); keyBtn.classList.add('is-turned');
-        keyBtn.disabled = true; keyBtn.setAttribute('aria-label', 'First key turned');
-        keyRow.classList.add('is-done');
-        keyText.firstChild.textContent = 'Key turned';
-        keyText.lastChild.textContent = 'The first key is done.';
-        box.classList.add('g-2k-armed');
-        slideRow.classList.remove('is-locked');
-        slideText.lastChild.textContent = 'Drag the handle to the end. Stopping short slides it back.';
-        range.disabled = false;
-        state.textContent = `Key turned. Now slide all the way, then press ${confirmLabel}.`;
-        range.focus();
-      };
-      keyBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); keyBtn.setPointerCapture && keyBtn.setPointerCapture(e.pointerId); press(); });
-      keyBtn.addEventListener('pointerup', release);
-      keyBtn.addEventListener('pointercancel', release);
-      keyBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
-      keyBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
-
-      // Second key: the slide. Everything scales with how far it has gone.
       let full = false;
       const setSlide = (v) => {
         const p = v / 100;
-        box.style.setProperty('--p', p.toFixed(3));
-        const scrim = box.parentElement;
-        if (scrim) scrim.style.setProperty('--p', p.toFixed(3));
+        for (const node of [box, box.parentElement]) if (node) node.style.setProperty('--p', p.toFixed(3));
         pct.textContent = `${Math.round(v)}%`;
         box.classList.toggle('is-hot', p >= 0.5);
         box.classList.toggle('is-blazing', p >= 0.85);
       };
-      const go = () => box.querySelector('#g-second-key');
+      const armed = () => turned[0] && turned[1];
+      const refresh = () => {
+        for (const k of keys) {
+          const on = turned[k.n - 1];
+          k.btn.classList.toggle('is-turned', on);
+          k.btn.classList.toggle('is-waiting', on && !armed());
+          k.btn.setAttribute('aria-pressed', String(on));
+          k.btn.setAttribute('aria-label', `${on ? 'Turn back' : 'Turn'} key ${k.n}`);
+          k.name.textContent = on ? `Key ${k.n} turned` : `Key ${k.n}`;
+          k.sub.textContent = on ? 'Press to turn it back' : 'Press to turn';
+        }
+        box.classList.toggle('g-2k-armed', armed());
+        slideRow.classList.toggle('is-locked', !armed());
+        range.disabled = !armed() || full;
+        if (!armed() && Number(range.value)) { range.value = '0'; setSlide(0); }
+        state.textContent = full ? `The slide reached the end. ${confirmLabel} now.`
+          : armed() ? `Both keys turned. Armed: slide all the way to ${confirmLabel}.`
+          : turned[0] || turned[1] ? 'One key is turned. Turn the other key to arm the slide.'
+          : 'Nothing happens until both keys are turned and the slide reaches the very end.';
+      };
+      for (const k of keys) {
+        k.btn.addEventListener('click', () => {
+          if (full) return;
+          turned[k.n - 1] = !turned[k.n - 1];
+          if (turned[k.n - 1]) spark(k.dial.lastChild, 10, 26);
+          refresh();
+          if (armed()) { spark(keys[0].dial.lastChild, 8, 30); spark(keys[1].dial.lastChild, 8, 30); range.focus(); }
+        });
+      }
+
       range.addEventListener('input', () => {
         if (full) return;
         const v = Number(range.value);
         setSlide(v);
+        sparks.style.left = `calc(24px + (100% - 48px) * ${v / 100})`;
+        if (Math.random() < 0.3 + v / 140) spark(sparks, 1 + Math.round(v / 30), 10 + v / 2);
         if (v >= 100) {
           full = true; range.disabled = true;
           box.classList.add('g-2k-open');
-          slideRow.classList.add('is-done');
-          slideText.firstChild.textContent = 'Slid all the way';
-          slideText.lastChild.textContent = 'The second key is done.';
-          state.textContent = `Both keys done. Press ${confirmLabel} to go ahead, or Cancel.`;
+          refresh();
           const r = box.getBoundingClientRect();
           celebrateDanger(r.left + r.width / 2, r.top + r.height / 2);
-          const b = go(); b.disabled = false; b.focus();
+          setTimeout(() => done(true), motion() ? 750 : 120);
         }
       });
-      // Stopping short slides the handle back, so a slide is never left half done.
+      // A pointer drag that stops short slides back. Arrow keys and End move it step by step without
+      // sliding back, so the slide works from the keyboard; leaving it half done still slides it back.
       const settle = () => {
         if (full || range.disabled) return;
         const from = Number(range.value);
@@ -449,23 +447,20 @@
         const back = () => {
           if (full) return;
           const t = Math.min(1, (performance.now() - s0) / 380);
-          const v = from * (1 - (1 - Math.pow(1 - t, 3)));
+          const v = from * Math.pow(1 - t, 3);
           range.value = String(v); setSlide(v);
           if (t < 1) requestAnimationFrame(back);
         };
         requestAnimationFrame(back);
       };
-      // A pointer drag that stops short slides back. Arrow keys and End move it step by step without sliding
-      // back, so the slide works from the keyboard too; leaving the field half done still slides it back.
       range.addEventListener('pointerup', settle);
       range.addEventListener('pointercancel', settle);
       range.addEventListener('blur', settle);
-      setSlide(0); setTurn(0);
       box.classList.add('g-2k');
+      setSlide(0); refresh();
       return [].concat(body || [], el('div', { class: 'g-2k-steps' }, keyRow, slideRow), state);
     }, actions: [
       { label: 'Cancel', value: false },
-      { label: confirmLabel, value: true, kind: 'filled', danger: true, disabled: true, id: 'g-second-key' },
     ] });
   }
 

@@ -94,17 +94,18 @@ test('the bundled fonts ship with their licence texts', () => {
   }
 });
 
-test('the two-key confirmation never asks for a typed word: hold to turn the key, then slide all the way', () => {
+test('the two-key confirmation never asks for a typed word: turn both keys, then slide all the way', () => {
   const kit = read('kit.js');
   const start = kit.indexOf('function confirmTwoKey');
   const body = kit.slice(start, kit.indexOf('function celebrateDanger', start));
   assert.ok(start > 0 && body.length > 500);
-  assert.doesNotMatch(body, /type: 'text'|g-field|word/, 'no text box and no word to type');
-  assert.match(body, /type: 'range'/, 'the second key is a slide');
-  assert.match(body, /HOLD_MS/, 'the first key is held, not clicked');
-  assert.match(body, /disabled: true, id: 'g-second-key'/, 'the go-ahead button waits for both keys');
+  assert.doesNotMatch(body, /type: 'text'|g-field|word:|\.word/, 'no text box and no word to type');
+  assert.match(body, /type: 'range'/, 'the slide is the last step');
+  assert.match(body, /\[1, 2\]\.map/, 'there are two keys to turn');
+  assert.match(body, /range\.disabled = !armed\(\)/, 'the slide stays locked until both keys are turned');
+  assert.match(body, /v >= 100[\s\S]*done\(true\)/, 'only the slide reaching the end goes ahead');
   const css = read('kit.css');
-  for (const cls of ['.g-2k-key', '.g-2k-ring', '.g-2k-fill', '.g-2k-stripes', '.g-2k-range', '.g-2k-burst']) assert.ok(css.includes(cls), `${cls} is styled`);
+  for (const cls of ['.g-2k-key', '.g-2k-ring', '.g-2k-beam', '.g-2k-stamp', '.g-2k-fill', '.g-2k-stripes', '.g-2k-range', '.g-2k-burst']) assert.ok(css.includes(cls), `${cls} is styled`);
   assert.match(css, /calc\(var\(--p, 0\) \* 90px\)/, 'the glow grows with the slide');
   for (const rel of ['preferences.js', 'device.js', 'destinations.js', 'problems.js']) assert.doesNotMatch(read(rel), /confirmTwoKey\(\{[^}]*word:/s, `${rel} passes no word`);
 });

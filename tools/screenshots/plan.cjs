@@ -142,10 +142,11 @@ module.exports = {
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },
     { name: 'preferences-search', run: type('#ws-preferences input[type=search]', 'plug'), wait: 700, after: type('#ws-preferences input[type=search]', '') },
     { name: 'two-key', run: go('preferences', { category: 'general' }) + `[...document.querySelectorAll('#ws-preferences .g-prow button')].find((b) => b.textContent === 'Reset').click();`, wait: 1000 },
-    // The two keys in motion: the key half turned while held, then the slide part way and all the way.
-    { name: 'two-key-turning', run: `document.querySelector('.g-2k-key').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));`, wait: 650 },
-    { name: 'two-key-sliding', run: `await new Promise((r) => setTimeout(r, 900)); { const r = document.querySelector('.g-2k-range'); r.value = '72'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 900 },
-    { name: 'two-key-open', run: `{ const r = document.querySelector('.g-2k-range'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 450, after: escape },
+    // The two keys in motion: one key turned, both turned and the slide part way, then the slide at the end
+    // (the picture is taken before the go-ahead fires, and Escape closes it).
+    { name: 'two-key-turning', run: `document.querySelectorAll('.g-2k-key')[0].click();`, wait: 700 },
+    { name: 'two-key-sliding', run: `document.querySelectorAll('.g-2k-key')[1].click(); { const r = document.querySelector('.g-2k-range'); r.value = '72'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 900 },
+    { name: 'two-key-open', run: `{ const r = document.querySelector('.g-2k-range'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 300, after: escape },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },

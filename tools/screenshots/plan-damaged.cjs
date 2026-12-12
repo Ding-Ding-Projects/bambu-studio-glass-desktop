@@ -20,6 +20,6 @@ module.exports = {
     { run: `for (const t of document.querySelectorAll('.g-toast')) t.remove();` + click('#btn-problems') + click('#ws-problems .g-prob'), wait: 1200 },
     { name: 'problems' },
     { run: press('#ws-problems .g-prob.is-blocking', 'Discard and reset'), wait: 900 },
-    { name: 'problem-reset', run: `document.querySelector('.g-2k-key').dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));`, wait: 1600 },
+    { name: 'problem-reset', run: `for (const k of document.querySelectorAll('.g-2k-key')) k.click();`, wait: 900 },
   ],
 };
