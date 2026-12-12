@@ -37,6 +37,8 @@ Done in this round:
   Seam and Colour painting (app/ui/lib/paint.js) and Text (app/ui/lib/text.js). Painting is
   kept with the plate but not sent to the slicing engines yet. Canvas pages are numbered and
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
+- Board match: every built screen compared with its board and fixed; Prepare's print settings
+  rebuilt to the board. Open gaps are listed in HANDOFF.md under Board match.
 - Look review: tools/screenshots/review.cjs takes every picture at a set size and theme
   (BSG_REVIEW_SIZE, BSG_REVIEW_THEME). Every screen was looked at in light and dark at
   1440x900 and 1040x700; fixes went into app/ui/app.css (notices, Selected card, Preview
