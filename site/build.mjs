@@ -32,6 +32,15 @@ import { ALL as API_REQUESTS, FILE as API_FILE, GROUPS as API_GROUPS, VARIABLES 
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
+// Ways to open a file of the repository in an editor. Each is a plain link: the website starts nothing itself,
+// and a desktop editor opens only if this computer has it and the browser asks first.
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+const EDITORS = [
+  { id: 'vscodedev', label: 'vscode.dev', note: 'VS Code in this browser, nothing to install', icon: 'code', url: (p) => `https://vscode.dev/github/${REPO}${p ? `/blob/main/${encPath(p)}` : ''}` },
+  { id: 'githubdev', label: 'github.dev', note: 'GitHub\'s own editor in this browser', icon: 'globe', url: (p) => `https://github.dev/${REPO}${p ? `/blob/main/${encPath(p)}` : ''}` },
+  { id: 'ghedit', label: 'Suggest a change on GitHub', note: 'Edits a copy and opens a pull request', icon: 'edit', url: (p) => (p ? `${GH}/edit/main/${encPath(p)}` : '') },
+  { id: 'vscode', label: 'VS Code on this computer', note: 'Clones the project; the browser asks first', icon: 'download', url: () => `vscode://vscode.git/clone?url=${encodeURIComponent(`${GH}.git`)}` },
+];
 export const SITE_URL = 'https://ding-ding-projects.github.io/bambu-studio-glass-desktop/';
 const NAME = 'Bambu Studio Glass';
 
@@ -1040,6 +1049,13 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   <p class="cap">Check it with <code>node scripts/wording-lock.mjs</code>. Turn the hook on with <code>git config core.hooksPath scripts/hooks</code>. Change the rules on purpose with <code>node scripts/wording-lock.mjs --update --reason "why"</code>.</p>
 </section>`;
   };
+  const openIn = (path) => `<div class="openin" data-openin>
+    <button type="button" class="btn tone" aria-haspopup="menu" aria-expanded="false" data-openin-btn>${icon('code', 's')}<span>${path ? 'Open in your editor' : 'Open the project in your editor'}</span>${icon('chev', 's')}</button>
+    <div class="openinmenu" role="menu" aria-label="${esc(path ? `Open ${path} in` : 'Open the project in')}" hidden>
+      ${EDITORS.filter((e) => e.url(path)).map((e) => `<a role="menuitem" href="${esc(e.url(path))}" data-ed="${e.id}"${e.id === 'vscode' ? '' : ' rel="noopener" target="_blank"'}>${icon(e.icon, 's')}<span class="w"><b>${esc(e.label)}</b><span class="cap">${esc(e.note)}</span></span></a>`).join('')}
+      <button type="button" role="menuitem" data-ed="clone" data-copy="git clone ${GH}.git" data-done="The clone command is copied. Open the folder in any editor.">${icon('copy', 's')}<span class="w"><b>Copy the clone command</b><span class="cap">For any other editor</span></span></button>
+    </div>
+  </div>`;
   const alist = (root, cur) => `<nav class="card alist" aria-label="Articles" data-scope data-noun="articles">
     <div class="head" style="display:block">${searchBox('Search articles', 'Search articles')}</div>
     ${articles.map((a) => `<a href="${root}${a.file}" data-item data-text="${esc(`${a.title} ${a.cover} ${a.headings.map((h) => h.text).join(' ')}`)}"${a.slug === cur ? ' aria-current="page"' : ''}><strong>${esc(a.title)}</strong><span>${esc(a.cover)}</span></a>`).join('\n    ')}
@@ -1061,6 +1077,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
     </div>
     <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a><a class="btn tone" href="docs/operations.html">${icon('checklist', 's')}<span>Operations card</span></a></p>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
+    <div class="srcrow"><p class="cap">Read or change these files where you write code.</p>${openIn('')}</div>
   </section>
 </div>
 ${pdfCard()}
@@ -1158,7 +1175,7 @@ ${t.html}
     <div class="prose">
 ${a.html}
     </div>
-    <p class="cap">Source: <a href="${GH}/blob/main/${a.path}" rel="noopener"><code>${esc(a.path)}</code></a></p>
+    <div class="srcrow"><p class="cap">Source: <a href="${GH}/blob/main/${a.path}" rel="noopener"><code>${esc(a.path)}</code></a></p>${openIn(a.path)}</div>
     <div class="next"><span class="lbl">Read next</span>${next
         ? `<a class="btn fill" href="../${next.file}">${esc(next.title)}${icon('arrow', 's')}</a>`
         : `<a class="btn fill" href="../roadmap.html">The roadmap${icon('arrow', 's')}</a>`}<a class="btn text" href="../docs.html">${icon('list', 's')}All articles</a></div>

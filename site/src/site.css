@@ -2539,3 +2539,32 @@ html[data-motion=full] .rdtabs.is-tabbed .rdpanel:not([hidden]) { animation: rdi
 @media (max-width:1500px){.trq{grid-template-columns:17rem minmax(0,1fr);grid-template-areas:"head head" "left mid" "left right"}.trqleft{align-self:stretch}.trqlist{max-height:48rem}}
 @media (max-width:900px){.trq{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "left" "mid" "right"}.trqlist{max-height:22rem}.trqhead .trow .btn{flex:1 1 auto}}
 @media (max-width:559.98px){.trqvars,.trqheads{gap:.875rem}.trqh{grid-template-columns:auto minmax(0,1fr) auto}.trqh [data-h=value]{grid-row:2;grid-column:1/-1}.trqh [data-h=del]{grid-row:1;grid-column:3}.trqv{grid-template-columns:minmax(0,1fr) auto auto}.trqv [data-v=key]{grid-column:1/-1}.trqline{grid-template-columns:minmax(0,1fr)}.trqline .combo,.trqline .combo-btn{width:100%}.trqfmt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Open in your editor: a glass menu beside a document's source */
+.srcrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem;margin:.5rem 0 1rem}
+.srcrow>.cap{margin:0;min-width:0;overflow-wrap:anywhere}
+.openin{position:relative;display:inline-flex}
+.openin [data-openin-btn] svg:last-child{transition:transform .35s var(--ease)}
+.openin.open [data-openin-btn] svg:last-child{transform:rotate(180deg)}
+.openinmenu{position:absolute;z-index:45;top:calc(100% + .375rem);right:0;width:min(21rem,calc(100vw - 2rem));display:flex;flex-direction:column;gap:.25rem;padding:.5rem;border-radius:1.25rem;background:var(--dialog);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--edge);box-shadow:0 28px 60px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);transform-origin:top right}
+.openinmenu[hidden]{display:none}
+.openinmenu [role=menuitem]{display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.25rem;padding:.5rem .75rem;border-radius:.875rem;border:1px solid transparent;background:none;color:var(--text);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.openinmenu [role=menuitem] .w{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.openinmenu [role=menuitem] .w .cap{font-size:.75rem;color:var(--muted)}
+.openinmenu [role=menuitem] svg{flex:none;color:var(--acc)}
+.openinmenu [role=menuitem]:hover,.openinmenu [role=menuitem]:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent);outline:none}
+.openinmenu .lastused{flex:none;color:var(--acc)}
+html[data-motion=full] .openin.open .openinmenu{animation:oi-pop .42s var(--ease) both}
+html[data-motion=full] .openin.open [role=menuitem]{animation:oi-item .5s var(--ease) both}
+html[data-motion=full] .openin.open [role=menuitem]:nth-child(2){animation-delay:.04s}
+html[data-motion=full] .openin.open [role=menuitem]:nth-child(3){animation-delay:.08s}
+html[data-motion=full] .openin.open [role=menuitem]:nth-child(4){animation-delay:.12s}
+html[data-motion=full] .openin.open [role=menuitem]:nth-child(5){animation-delay:.16s}
+@keyframes oi-pop{from{opacity:0;transform:translateY(-.5rem) scale(.9);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes oi-item{from{opacity:0;transform:translateX(.75rem)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.openin .openinmenu,.openin [role=menuitem],.openin [data-openin-btn] svg{animation:none!important;transition:none!important}}
+@media (max-width:559.98px){.srcrow{flex-direction:column;align-items:stretch}.openin,.openin [data-openin-btn]{width:100%}.openin [data-openin-btn]{justify-content:center}.openinmenu{left:0;right:auto;width:100%}}
+.openin.open{z-index:60}
+.srcrow:has(.openin.open){position:relative;z-index:60}
+:is(.card,.reader,main,section,article):has(>.srcrow .openin.open),:is(.card,.reader,article,section):has(.openin.open){position:relative;z-index:60}
+/* A menu inside a glass card cannot blur what lies outside the card, so it takes a second layer of its tint and reads clearly. */
+.openinmenu{background:linear-gradient(var(--dialog),var(--dialog)),var(--dialog)}

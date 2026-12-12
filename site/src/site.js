@@ -564,6 +564,55 @@
     });
   }
 
+  // ---------- "Open in your editor" menus beside a document's source. Every choice is a plain link; the last one picked goes first.
+  const ED_KEY = 'bsg-editor';
+  let lastEd = '';
+  try { lastEd = localStorage.getItem(ED_KEY) || ''; } catch { /* private window: no memory of the pick */ }
+  for (const box of $$('[data-openin]')) {
+    const btn = $('[data-openin-btn]', box);
+    const menu = $('.openinmenu', box);
+    if (!btn || !menu) continue;
+    const items = () => $$('[role="menuitem"]', menu);
+    const mine = lastEd && items().find((i) => i.dataset.ed === lastEd);
+    if (mine) {
+      menu.prepend(mine);
+      const tag = document.createElement('span');
+      tag.className = 'chip lastused'; tag.textContent = 'Last used';
+      mine.append(tag);
+    }
+    const close = (focus) => {
+      if (menu.hidden) return;
+      menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open');
+      if (focus) btn.focus();
+    };
+    const open = () => {
+      for (const other of $$('[data-openin].open')) if (other !== box) other.dispatchEvent(new CustomEvent('openin-close'));
+      menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); box.classList.add('open');
+      items()[0]?.focus();
+    };
+    box.addEventListener('openin-close', () => close(false));
+    btn.addEventListener('click', () => (menu.hidden ? open() : close(true)));
+    btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' && menu.hidden) { e.preventDefault(); open(); } });
+    menu.addEventListener('keydown', (e) => {
+      const list = items();
+      const at = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); list[(at + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(at - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === 'Tab') close(false);
+    });
+    for (const it of items()) {
+      it.addEventListener('click', () => {
+        try { localStorage.setItem(ED_KEY, it.dataset.ed); } catch { /* the pick lasts for this page only */ }
+        if (it.dataset.ed === 'vscode') toast('Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.');
+        setTimeout(() => close(false), 0);
+      });
+    }
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) close(false); });
+  }
+
   // ---------- build and release times are written in Eastern time; the hover says so
   for (const t of $$('time[data-local]')) {
     const d = new Date(t.dateTime);

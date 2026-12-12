@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 86 work on the website, 12 work there in part, 40 are described only.
+Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 11 work there in part, 39 are described only.
 
 ## Language and voice
 
@@ -105,7 +105,7 @@ Every feature this project has to account for, one article each: 138 in all. 86 
 | [Minecraft world generator](minecraft-world-generator.md) | Article only | Generates Minecraft worlds with typed settings and a chosen size. |
 | [Local model manager](ollama-suite.md) | Article only | Manages AI models that run on your own PC through Ollama. |
 | [API runner](api-running-machine.md) | Partly here | Sends web requests and keeps them in collections, like a request workbench. |
-| [Open in your editor](external-editor.md) | Article only | Finds the code editors you have and opens a project or a file in the one you choose. |
+| [Open in your editor](external-editor.md) | Partly here | Finds the code editors you have and opens a project or a file in the one you choose. |
 | [Downloads handed to the browser](download-handoff.md) | Works here | A download starts only after you can see what the file is, where it comes from and how big it is. |
 | [Publishing to GitHub from the app](forge-publishing.md) | Article only | The app can publish a repository under an account you choose, with tokens kept in the credential store of the system. |
 | [Progress where it started, recovery where it broke](progress-recovery.md) | Works here | A long job shows its real progress in the window that started it, and a failure offers the fix right there. |
@@ -170,7 +170,7 @@ Every feature this project has to account for, one article each: 138 in all. 86 
 | --- | --- | --- |
 | [A release on every push](release-workflow.md) | Article only | Every push builds and publishes a new release. |
 | [Build times in release notes](release-timing.md) | Works here | Release notes say how long each part of the build took. |
-| [Line counts in releases](release-line-counts.md) | Partly here | Release notes carry the number of lines of code. |
+| [Line counts in releases](release-line-counts.md) | Works here | Release notes carry the number of lines of code. |
 | [A dim sum photo in each release](release-dim-sum-photo.md) | Works here | Each release shows one dim sum photo. |
 | [Dim sum code names](dim-sum-code-names.md) | Works here | Each version carries the name of a dim sum dish. |
 | [Build machines that set themselves up](ci-bootstrap.md) | Article only | The build machines install what they need first and publish only checked outputs. |
@@ -183,7 +183,7 @@ Every feature this project has to account for, one article each: 138 in all. 86 
 | Feature | On the website | What it is |
 | --- | --- | --- |
 | [A README with tabs](tabbed-readme.md) | Works here | The README is split into short tabs instead of one long scroll. |
-| [How long a person would have taken](human-time-estimate.md) | Partly here | The records carry an estimate of how long the work would take a person. |
+| [How long a person would have taken](human-time-estimate.md) | Works here | The records carry an estimate of how long the work would take a person. |
 | [A clean copy of the instructions](sanitized-instruction-copy.md) | Article only | The repository keeps a copy of its working instructions that is safe to publish. |
 | [Wording rules in AGENTS.md](agents-md-vocabulary-block.md) | Works here | AGENTS.md carries the rules for which words may appear in public files. |
 | [A lock on the wording rules](vocabulary-hash-lock.md) | Works here | Builds and pushes check that the wording rules have not been changed quietly. |

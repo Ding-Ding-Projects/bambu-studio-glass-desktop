@@ -108,7 +108,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
 | Local model manager (`ollama-suite`) | Not yet |  |
 | API runner (`api-running-machine`) | Not yet | The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it. |
-| Open in your editor (`external-editor`) | Not yet |  |
+| Open in your editor (`external-editor`) | Not yet | The app does not look for installed editors yet. The website's Docs pages have an Open in your editor menu with vscode.dev, github.dev, GitHub's editor, VS Code and the clone command. |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
 | Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |
 | Progress where it started, recovery where it broke (`progress-recovery`) | Part | Slicing shows its progress where it started and a failure goes to Problems with its fix; not every long job. |
@@ -173,7 +173,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | --- | --- | --- |
 | A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. |
 | Build times in release notes (`release-timing`) | Not yet |  |
-| Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` now writes the count into the release notes, not yet seen on a published release. |
+| Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` writes the count into the release notes, first seen on v0.1.171-ci.171. |
 | A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
 | Dim sum code names (`dim-sum-code-names`) | Not yet |  |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. |
@@ -186,7 +186,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A README with tabs (`tabbed-readme`) | Website | The README starts with a row of links to its sections, kept current by `node site/readme-tabs.mjs`; the website shows the same sections as real tabs. |
-| How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, not yet seen on a published release. |
+| How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, first seen on v0.1.171-ci.171. |
 | A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
 | A lock on the wording rules (`vocabulary-hash-lock`) | Built | `wording-rules.lock.json` locks the wording rules section of AGENTS.md; `scripts/wording-lock.mjs` checks it in the Release workflow, the website build and the optional pre-push hook. |
