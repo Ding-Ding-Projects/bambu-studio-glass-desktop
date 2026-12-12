@@ -214,6 +214,8 @@ test('a capture that screens.json does not list is still shown, and a listed one
     await cp(join(repo, 'design', 'screen-map'), join(copy, 'design', 'screen-map'), { recursive: true });
     await mkdir(join(copy, 'app'));
     await copyFile(join(repo, 'app', 'package.json'), join(copy, 'app', 'package.json'));
+    const machine = join('app', 'tests', 'fixtures', 'slicer-resources', 'profiles', 'BBL', 'machine');
+    await cp(join(repo, machine), join(copy, machine), { recursive: true });
     await mkdir(join(copy, 'tools', 'build-assistant'), { recursive: true });
     await copyFile(join(repo, 'tools', 'build-assistant', 'README.md'), join(copy, 'tools', 'build-assistant', 'README.md'));
     await mkdir(join(copy, 'door-monitor'), { recursive: true });

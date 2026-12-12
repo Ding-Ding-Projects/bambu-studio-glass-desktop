@@ -17,6 +17,7 @@ import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
 import { thumbnail } from './thumbs.mjs';
+import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
 import { PHOTO, REPO } from './release.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -191,7 +192,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = ['webapp', 'eye', 'stack', 'plus', 'x', 'off', 'layers', 'tune', 'paste', 'paint', 'wrapin', 'redo', 'up', 'down', 'edit', 'trash', 'more', 'chev', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book',
+  const JS_ICONS = ['note', 'edit', 'list', 'dockleft', 'dockright', 'dockbottom', 'tab', 'float', 'dash', 'okcircle', 'warn', 'webapp', 'eye', 'stack', 'plus', 'x', 'off', 'layers', 'tune', 'paste', 'paint', 'wrapin', 'redo', 'up', 'down', 'edit', 'trash', 'more', 'chev', 'drag', 'database', 'wsection', 'wheading', 'wbutton', 'wcards', 'wform', 'table', 'desktop', 'tablet', 'phone', 'docker', 'cloud', 'server', 'device', 'json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book',
     // page tab menus name their icons in lists
     'dots', 'pinned', 'closeall', 'max', 'min', 'edit', 'tabgroup', 'unpin', 'dockleft', 'dockright', 'docktop', 'dockbottom', 'tab', 'tabs', 'up', 'down', 'left', 'right', 'x', 'gear',
     // the setup guide draws each step's icon by name
@@ -323,6 +324,49 @@ export async function build(opts = {}) {
     articles.push({ ...a, ...r, file: `docs/${a.slug}.html` });
   }
 
+  // ---------------------------------------------------------------- the phone-size PDF edition
+  // Every docs article and every feature article, from the same rendered text as these pages.
+  const PDF_FILE = 'bambu-studio-glass-docs-mobile.pdf';
+  const pdfLink = (self) => (href) => {
+    if (!href) return null;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return { uri: href };
+    if (href.startsWith('#')) return { dest: `sec.${self}.${href.slice(1)}` };
+    const [path, hash = ''] = href.replace(/^(\.\.\/)+/, '').split('#');
+    const art = /^docs\/([a-z0-9-]+)\.html$/.exec(path);
+    if (art && articles.some((a) => a.slug === art[1])) return { dest: hash ? `sec.${art[1]}.${hash}` : `art.${art[1]}` };
+    const ft = /^features\/([a-z0-9-]+)\.html$/.exec(path) || /^([a-z0-9-]+)\.html$/.exec(path);
+    if (ft && featById.has(ft[1])) return { dest: `feat.${ft[1]}` };
+    return { uri: SITE_URL + path + (hash ? `#${hash}` : '') };
+  };
+  const pdfParts = [
+    { title: 'Docs', items: articles.map((a, n) => ({ kind: 'art', slug: a.slug, title: a.title, note: `Article ${n + 1} of ${articles.length}`, blocks: blocksFromHtml(a.html, pdfLink(a.slug)), next: articles[n + 1] ? { title: articles[n + 1].title, dest: `art.${articles[n + 1].slug}` } : null })) },
+    ...groups.map((g) => ({
+      title: `Features: ${g.title}`,
+      items: g.items.map((f) => ({
+        kind: 'feat', slug: f.id, title: f.title, note: `${g.title} · ${STATES[f.state].label}`,
+        blocks: [
+          { t: 'p', runs: [{ text: f.sum, font: 'B' }] },
+          { t: 'h2', runs: [{ text: 'On this website' }] },
+          { t: 'p', runs: [{ text: f.site || STATES[f.state].long }] },
+          ...(f.checked ? [{ t: 'h2', runs: [{ text: 'How it was checked' }] }, { t: 'p', runs: [{ text: f.checked }] }] : []),
+          ...((f.rel || []).filter((r) => featById.has(r)).length ? [{ t: 'h2', runs: [{ text: 'Related' }] }, ...f.rel.filter((r) => featById.has(r)).map((r) => ({ t: 'li', mark: '\u2022', runs: [{ text: featById.get(r).title, font: 'H', link: { dest: `feat.${r}` } }] }))] : []),
+          { t: 'p', runs: [{ text: 'On the website: ', font: 'H' }, { text: `${f.title}`, font: 'H', link: { uri: `${SITE_URL}features/${f.id}.html` } }] },
+        ],
+      })),
+    })),
+  ];
+  const pdf = makePdf({ title: NAME, sub: 'Docs and features, sized for a phone', version, built: stamp(builtAt, 'hm'), url: SITE_URL, parts: pdfParts });
+  const pdfCheck = { ...checkPdf(pdf.bytes), bytes: pdf.bytes.length, file: PDF_FILE, items: pdfParts.reduce((n, p) => n + p.items.length, 0), partCount: pdfParts.length };
+  pdfCheck.rows = [
+    ['Phone page size, 360 × 780 pt', pdfCheck.size === `0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}`],
+    ['Table of contents taps through', pdfCheck.contentsLinks === pdfCheck.items],
+    [`Every one of its ${pdfCheck.internal} links inside the file lands on a page`, pdfCheck.landed === pdfCheck.internal],
+    [`${articles.length} articles and ${feats.length} feature articles match the source`, pdfCheck.articles === articles.length && pdfCheck.features === feats.length],
+    ['A bookmark for every part and article', pdfCheck.outline === pdfCheck.items + pdfCheck.partCount],
+  ];
+  pdfCheck.rows.push(['Every page opens, with nothing cut off the file', pdfCheck.ok]);
+  if (!pdfCheck.rows.every((r) => r[1])) throw new Error('The PDF edition failed a check: ' + pdfCheck.rows.filter((r) => !r[1]).map((r) => r[0]).join('; '));
+
   // ---------------------------------------------------------------- shared page parts
   const shortCommit = commit ? commit.slice(0, 7) : '';
   const commitLink = (root) => (commit ? `<a href="${GH}/commit/${commit}" rel="noopener"><code>${shortCommit}</code></a>` : 'unknown');
@@ -343,7 +387,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|workspace-core|workspace)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -414,7 +458,7 @@ ${body}
     <footer class="foot cap">
       <span>A website about the app. The app itself runs on Windows; nothing here is the app.</span>
       <span>${provLine()}</span>
-      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${root}activity.html">Activity</a> · <a href="${GH}" rel="noopener">GitHub</a></span>
+      <span>${NAV.map((n) => `<a href="${root}${n.file}">${n.label}</a>`).join(' · ')} · <a href="${root}activity.html">Activity</a> · <a href="${root}workspace.html">Workspace</a> · <a href="${GH}" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </div>
@@ -700,6 +744,47 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   });
 
   // ---------------------------------------------------------------- Docs
+  // The start of a PDF page as the preview shows it: the same blocks, in order, until the page is full.
+  const pdfFirst = (it) => {
+    const txt = (x) => esc((x.runs || []).map((r) => r.text).join('').replace(/\s+/g, ' ').trim());
+    let out = ''; let n = 0;
+    for (const x of it.blocks) {
+      if (n >= 7 || out.length > 900) break;
+      if (x.t === 'h2') out += `<b class="ph">${txt(x)}</b>`;
+      else if (x.t === 'p') out += `<span class="pp">${txt(x).slice(0, 220)}</span>`;
+      else if (x.t === 'li') out += `<span class="pl">${esc(x.mark || '•')} ${txt(x).slice(0, 120)}</span>`;
+      else if (x.t === 'code') out += `<code class="pc">${esc(String(x.text).split('\n').slice(0, 3).join('\n'))}</code>`;
+      else continue;
+      n += 1;
+    }
+    return out;
+  };
+  const pdfCard = () => {
+    const pageOf = (d) => (pdf.dests[d] ? pdf.dests[d].page + 1 : 0);
+    const art = pdfParts[0].items[1] || pdfParts[0].items[0];
+    const ft = pdfParts[1]?.items[0];
+    const mini = (n, kicker, title, body) => `<figure class="pdfpage" aria-label="Page ${n}"><span class="k">${esc(kicker)}</span><strong>${esc(title)}</strong>${body}<span class="pn">${n}</span></figure>`;
+    return `<section class="card pdfed" id="pdf" aria-labelledby="h-pdf">
+  <header class="pdfhead"><div><h2 id="h-pdf">${icon('pdf', 's')}Phone-size PDF edition</h2><p>Every article on this website and every feature article, on pages sized for a phone, with a table of contents, bookmarks and links that work. It is made each time the website is built, from the same text, and adds to the website without replacing it.</p></div>
+    <a class="btn fill" href="${PDF_FILE}" download>${icon('download', 's')}<span>Download the PDF</span></a></header>
+  <div class="pdfgrid">
+    <div class="pdfprev">
+      <div class="pdffile">${icon('file', 's')}<code>${PDF_FILE}</code><span class="grow"></span><span class="chip mute">${PDF_PAGE.w} × ${PDF_PAGE.h} pt</span><span class="chip mute">${pdf.pages} pages</span><span class="chip mute">${bytes(pdfCheck.bytes)}</span></div>
+      <div class="pdfpages">
+        ${mini(1, `${NAME}`, 'Contents', `<ol>${pdfParts.flatMap((p) => p.items).slice(0, 14).map((it) => `<li><span>${esc(it.title)}</span><b>${pageOf(`${it.kind}.${it.slug}`)}</b></li>`).join('')}</ol>`)}
+        ${mini(pageOf(`art.${art.slug}`), art.note, art.title, `<div class="pbody">${pdfFirst(art)}</div><a href="${articles.find((a) => a.slug === art.slug)?.file || 'docs.html'}">${icon('arrow', 's')}<span>Next: ${esc(art.next?.title || 'the roadmap')}</span></a>`)}
+        ${ft ? mini(pageOf(`feat.${ft.slug}`), ft.note, ft.title, `<div class="pbody">${pdfFirst(ft)}</div>`) : ''}
+      </div>
+      <p class="cap">These three are drawn here from the same text as pages ${[1, pageOf(`art.${art.slug}`), ft ? pageOf(`feat.${ft.slug}`) : ''].filter(Boolean).join(', ')} of the PDF. Made ${esc(stamp(builtAt, 'hm'))}, version ${esc(version)}.</p>
+    </div>
+    <div class="pdfchecks" aria-labelledby="h-pdfc">
+      <h3 id="h-pdfc">Checks the build ran on the file</h3>
+      <ul>${pdfCheck.rows.map(([t, ok]) => `<li>${icon(ok ? 'okcircle' : 'error', 's')}<span>${esc(t)}</span><span class="chip ${ok ? 'ok' : 'warn'}">${ok ? 'Passed' : 'Failed'}</span></li>`).join('')}</ul>
+      <p class="cap">The build reads the finished file back: page sizes, every place a link points to, the bookmarks and the count of articles. A failed check stops the build, so this list only ever shows Passed.</p>
+    </div>
+  </div>
+</section>`;
+  };
   const alist = (root, cur) => `<nav class="card alist" aria-label="Articles" data-scope data-noun="articles">
     <div class="head" style="display:block">${searchBox('Search articles', 'Search articles')}</div>
     ${articles.map((a) => `<a href="${root}${a.file}" data-item data-text="${esc(`${a.title} ${a.cover} ${a.headings.map((h) => h.text).join(' ')}`)}"${a.slug === cur ? ' aria-current="page"' : ''}><strong>${esc(a.title)}</strong><span>${esc(a.cover)}</span></a>`).join('\n    ')}
@@ -720,7 +805,8 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
     </div>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
   </section>
-</div>`,
+</div>
+${pdfCard()}`,
   });
   articles.forEach((a, n) => {
     const next = articles[n + 1];
@@ -1369,6 +1455,121 @@ ${history.map(relCard).join('\n')}
 </div>`,
   });
 
+  // ---------------------------------------------------------------- Workspace
+  const WS = createRequire(import.meta.url)('./src/workspace-core.js');
+  // Notes in a bundled rich text editor, the printer preset's G-code editors with starting points
+  // for an empty one, and panels that dock, split, float and close, with the layout saved.
+  // The printer defaults come from the same preset files the app's tests read, so Reset to
+  // defaults and the Printer default starting point always hold the same text.
+  const machineDir = join(repo, 'app', 'tests', 'fixtures', 'slicer-resources', 'profiles', 'BBL', 'machine');
+  const machineFiles = {};
+  for (const f of existsSync(machineDir) ? (await readdir(machineDir)).filter((x) => x.endsWith('.json')).sort() : []) {
+    const j = JSON.parse(await readFile(join(machineDir, f), 'utf8'));
+    machineFiles[j.name || f.replace(/\.json$/, '')] = j;
+  }
+  const WS_FIELDS = WS.GCODE_FIELDS.map((f) => f.key);
+  const wsPrinters = Object.keys(machineFiles).filter((n) => /^Bambu Lab /.test(n)).map((name) => {
+    const r = WS.resolveProfile(name, machineFiles);
+    const values = {}; const from = {};
+    for (const k of WS_FIELDS) { const v = r.values[k]; values[k] = WS.shownGcode(Array.isArray(v) ? v.join('\n') : String(v ?? '')); if (r.from[k]) from[k] = r.from[k]; }
+    return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, values, from };
+  });
+  if (wsPrinters.length < 2) throw new Error('The Workspace page needs the printer presets under app/tests/fixtures/slicer-resources/profiles/BBL/machine');
+  const wsBtn = (attr, ic, label, cls = 'btn tone') => `<button type="button" class="${cls}" ${attr}>${icon(ic, 's')}<span>${esc(label)}</span></button>`;
+  const wsIcon = (attr, ic, label, cls = 'btn icon text') => `<button type="button" class="${cls}" ${attr} aria-label="${esc(label)}" title="${esc(label)}">${icon(ic, 's')}</button>`;
+  const wsPanel = (id, title, ic, body) => `<section class="wspanel" data-panel="${id}" data-title="${esc(title)}" data-icon="${ic}" id="panel-${id}" role="tabpanel" aria-label="${esc(title)}">${body}</section>`;
+  const WS_WHERE = { left: 'Docked left', center: 'Docked in the centre', right: 'Docked right', bottom: 'Docked below the centre' };
+  const wsGroup = (place, label) => `<section class="wsgroup" data-place="${place}" aria-label="${esc(label)}">
+      <div class="wshead"><i class="dot" aria-hidden="true"></i><b data-g-name></b><span data-g-label>${esc(WS_WHERE[place])}</span><span class="grow"></span>${wsIcon('data-gmenu', 'more', `Move the open ${label.toLowerCase()} panel`, 'btn icon text sm')}</div>
+      <div class="wsbar"><div class="wstabs" role="tablist" aria-label="${esc(label)} panels"></div></div>
+      <div class="wsbody"></div>
+      <p class="wsempty" data-grp-empty hidden>${icon('tab', 's')}<span>Drag a tab here, or pick ${place === 'center' ? 'Dock in the centre' : 'a place'} in a panel's ${icon('more', 's')} menu.</span></p>
+    </section>`;
+  const wsPanels = [
+    wsPanel('notes', 'Notes', 'note', `<div class="pnhead"><strong>Notes</strong><span class="chip mute" data-note-count>0 notes</span><span class="grow"></span>${wsBtn('data-new-note', 'plus', 'New note', 'btn fill sm')}</div>
+      <div data-note-search>${searchBox('Search notes', 'Search notes')}</div>
+      <ul class="nlist" data-note-list aria-label="Notes"></ul><p class="pnempty" data-note-empty hidden></p>`),
+    wsPanel('editors', 'G-code editors', 'code', `<div class="pnhead"><strong>G-code editors</strong><span class="grow"></span></div>
+      <p class="pnsub" data-ed-sub></p>
+      <div class="pfield" data-printer><span class="lbl">Printer preset</span>${combo('Printer preset', wsPrinters.map((p) => ({ value: p.id, label: p.name, icon: 'printer' })))}</div>
+      <div data-ed-search>${searchBox('Search editors', 'Search editors')}</div>
+      <ul class="elist" data-ed-list aria-label="G-code editors"></ul><p class="pnempty" data-ed-empty hidden>No editor matches this search.</p>`),
+    wsPanel('note', 'Note', 'edit', `<div class="rte-none" data-rte-none hidden>${icon('note')}<strong>No note open</strong><p>Notes live in this browser only. A new note opens empty and offers starting points.</p>${wsBtn('data-new-note2', 'plus', 'New note', 'btn fill')}</div>
+      <div class="rte-work" data-rte-work>
+        <label class="rtitle"><span class="vh">Note title</span><input type="text" data-note-title maxlength="80" autocomplete="off" placeholder="Untitled note"></label>
+        <p class="pnsub" data-title-count>The title is a plain text box: it never keeps formatting.</p>
+        <div class="rtebar" data-rte-bar role="toolbar" aria-label="Formatting" data-bar="full">
+          <div class="pfield" data-block>${combo('Paragraph style', [{ value: 'p', label: 'Paragraph', icon: 'para' }, { value: 'h1', label: 'Heading 1', icon: 'text' }, { value: 'h2', label: 'Heading 2', icon: 'text' }, { value: 'h3', label: 'Heading 3', icon: 'text' }, { value: 'blockquote', label: 'Quote', icon: 'quote' }])}</div>
+          <span class="rsep" aria-hidden="true"></span>
+          ${wsIcon('data-cmd="bold" aria-pressed="false"', 'bold', 'Bold (Ctrl+B)')}${wsIcon('data-cmd="italic" aria-pressed="false"', 'italic', 'Italic (Ctrl+I)')}${wsIcon('data-cmd="underline" aria-pressed="false"', 'underline', 'Underline (Ctrl+U)')}
+          <span class="rsep" aria-hidden="true"></span>
+          ${wsIcon('data-cmd="insertUnorderedList" aria-pressed="false"', 'bullets', 'Bulleted list')}${wsIcon('data-cmd="insertOrderedList" aria-pressed="false"', 'numlist', 'Numbered list')}${wsIcon('data-cmd="link"', 'link', 'Link (Ctrl+K)')}
+          <span class="rsep full" aria-hidden="true"></span>
+          <span class="full">${wsIcon('data-cmd="removeFormat"', 'clearfmt', 'Clear formatting')}${wsIcon('data-cmd="undo"', 'undo', 'Undo (Ctrl+Z)')}${wsIcon('data-cmd="redo"', 'redo', 'Redo (Ctrl+Y)')}</span>
+        </div>
+        <form class="linkbox" data-linkbox hidden><label class="field">${icon('link', 's')}<span class="vh">Link address</span><input type="text" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>${wsBtn('type="submit"', 'check', 'Add link', 'btn fill sm').replace('type="button" ', '')}${wsBtn('data-link-cancel', 'x', 'Cancel', 'btn text sm')}<p class="pnsub" data-link-msg></p></form>
+        <div class="rte" data-rte contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" spellcheck="true"></div>
+        <div class="rte-starts" data-rte-starts hidden><p class="lbl">${icon('spark', 's')}This note is empty. Start from one of these, or just type.</p><div class="startgrid" data-starts></div></div>
+        <footer class="rtefoot"><span data-rte-stats></span><span data-rte-path>Path: note</span><span class="chip ok" data-saved>Not saved yet</span></footer>
+        <p class="bundled">${icon('lock', 's')}<span>Bundled editor, nothing loaded from another site. Pasted text keeps only headings, lists, bold, italic, underline, links, quotes, code and tables.</span></p>
+      </div>`),
+    wsPanel('gcode', 'G-code', 'code', `<div class="pnhead"><strong data-g-title>G-code</strong><span class="chip mute" data-g-chip>0 lines</span><span class="chip acc" data-g-changed hidden>Changed from the default</span><span class="grow"></span>${wsBtn('data-g-undo disabled', 'undo', 'Undo', 'btn text sm')}${wsBtn('data-g-reset', 'history', 'Reset to defaults', 'btn tone sm')}${wsBtn('data-g-clear', 'trash', 'Clear editor', 'btn text sm')}</div>
+      <p class="pnsub" data-g-desc></p>
+      <div class="gempty" data-g-empty hidden>${icon('info', 's')}<div><strong>This editor is empty</strong><p>The print runs nothing here until you add commands. Pick a starting point below: each one is built only from the printer presets and the pause template, and Undo takes it back.</p></div></div>
+      <div class="startgrid" data-g-starts hidden></div>
+      <label class="gwrap"><span class="vh">G-code</span><textarea class="gcode" data-gcode spellcheck="false" autocomplete="off" wrap="off" rows="10"></textarea></label>
+      <div class="agree" data-g-agree></div>`),
+    wsPanel('settings', 'Note settings', 'tune', `<div class="pnhead"><strong>Note settings</strong></div>
+      <div class="orow"><span id="ws-save">Save as I type</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="ws-save" data-save-type><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="pnsub">Saves two seconds after you stop typing. Ctrl+S saves at once.</p>
+      <div class="pfield" data-spell><span class="lbl">Spelling</span>${combo('Spelling', [{ value: 'device', label: 'Your browser language', icon: 'translate' }, { value: 'en-US', label: 'English (United States)', icon: 'translate' }, { value: 'en-GB', label: 'English (United Kingdom)', icon: 'translate' }, { value: 'yue-HK', label: 'Cantonese (Hong Kong)', icon: 'translate' }, { value: 'off', label: 'Off', icon: 'off' }])}</div>
+      <div class="pfield"><span class="lbl">Toolbar</span><div class="seg ctl" role="group" aria-label="Toolbar" data-bar><button type="button" data-value="full" aria-pressed="true">${icon('tune', 's')}<span>Full</span></button><button type="button" data-value="minimal" aria-pressed="false">${icon('min', 's')}<span>Minimal</span></button></div></div>
+      <div class="pacts">${wsBtn('data-save-now', 'save', 'Save now')}${wsBtn('data-paste-web', 'paste', 'Paste from a web page')}${wsBtn('data-export-html', 'download', 'Export HTML')}${wsBtn('data-export-text', 'download', 'Export text')}${wsBtn('data-note-hist', 'history', 'This note in history', 'btn text')}${wsBtn('data-del-note', 'trash', 'Delete note', 'btn danger')}</div>`),
+    wsPanel('history', 'Local history', 'history', `<div class="pnhead"><strong>Local history</strong><span class="grow"></span></div>
+      <div data-hist-search>${searchBox('Search history', 'Search history')}</div>
+      <ul class="hlist" data-hist-list aria-label="Local history"></ul><p class="pnempty" data-hist-empty hidden></p>`),
+    wsPanel('outline', 'Outline', 'list', `<div class="pnhead"><strong>Outline</strong><span class="grow"></span></div>
+      <p class="pnsub" data-o-stats></p><ol class="olist" data-outline aria-label="Headings in the note"></ol>`),
+  ].join('\n');
+  page({
+    file: 'workspace.html', title: 'Workspace', active: 'workspace', scripts: ['workspace-core.js', 'workspace.js'],
+    desc: 'Notes in a bundled rich text editor, the printer preset G-code editors with starting points for an empty one, and panels that dock, split, float and close. Everything stays in this browser.',
+    body: `${head('Workspace', 'Notes, G-code editors and panels you can move anywhere. Everything here stays in this browser.')}
+<noscript><p class="note">${icon('info', 's')}<span>The workspace is drawn by JavaScript in your browser, and JavaScript is off.</span></p></noscript>
+<div class="wsroot needs-js" data-ws>
+  <section class="card wstool" aria-label="Layout">
+    <div class="pfield"><span class="lbl">Layout</span><div data-layouts></div></div>
+    ${wsBtn('data-save-layout', 'save', 'Save layout', 'btn fill')}${wsBtn('data-del-layout hidden', 'trash', 'Delete layout', 'btn text')}${wsBtn('data-reset-layout', 'history', 'Reset layout', 'btn tone')}
+    <div class="pfield grow" data-tab-search><span class="lbl">Find a panel</span>${searchBox('Find a panel. Enter opens the first match', 'Find a panel')}</div>
+    <div class="pfield"><span class="lbl">Window</span><div class="seg ctl" role="group" aria-label="Window" data-wide><button type="button" data-value="wide" aria-pressed="true">${icon('desktop', 's')}<span>Wide</span></button><button type="button" data-value="narrow" aria-pressed="false">${icon('phone', 's')}<span>Narrow</span></button></div></div>
+    <div class="orow"><span id="ws-targets">Dock targets</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="ws-targets" data-targets><span class="thumb">${icon('check', 's')}</span></button></div>
+    <div class="closed" data-closed hidden><span class="lbl">Closed panels</span><span data-closed-list></span></div>
+  </section>
+  <p class="vh" role="status" aria-live="polite" data-ws-live></p>
+  <div class="ws" data-dock>
+    ${wsGroup('left', 'Left')}
+    <div class="wssplit" data-split="left" role="separator" aria-orientation="vertical" aria-label="Width of the left side" aria-valuemin="220" aria-valuemax="520" aria-valuenow="300" tabindex="0"></div>
+    ${wsGroup('center', 'Centre')}
+    <div class="wssplit" data-split="right" role="separator" aria-orientation="vertical" aria-label="Width of the right side" aria-valuemin="240" aria-valuemax="560" aria-valuenow="320" tabindex="0"></div>
+    ${wsGroup('right', 'Right')}
+    <div class="wssplit h" data-split="bottom" role="separator" aria-orientation="horizontal" aria-label="Height of the bottom" aria-valuemin="140" aria-valuemax="480" aria-valuenow="210" tabindex="0"></div>
+    ${wsGroup('bottom', 'Bottom')}
+    <div class="wsdrop" aria-hidden="true">
+      <span data-drop="left">${icon('dockleft')}<b>Left</b></span><span data-drop="center">${icon('tab')}<b>Centre</b></span><span data-drop="right">${icon('dockright')}<b>Right</b></span><span data-drop="bottom">${icon('dockbottom')}<b>Below</b></span><span data-drop="float">${icon('float')}<b>Float</b></span>
+      <p data-drop-say></p>
+    </div>
+  </div>
+  <div class="wsstore" data-store hidden>${wsPanels}</div>
+  <dialog class="card dlg" data-save-dlg aria-labelledby="h-save-layout"><form method="dialog">
+    <h2 class="ttl2" id="h-save-layout">${icon('save', 's')}Save this layout</h2>
+    <label class="field">${icon('dash', 's')}<span class="vh">Layout name</span><input type="text" maxlength="40" placeholder="Layout name" autocomplete="off"></label>
+    <p class="pnsub" data-save-msg></p>
+    <div class="pacts"><button type="submit" class="btn text" value="cancel">${icon('x', 's')}<span>Cancel</span></button><button type="submit" class="btn fill" value="save">${icon('save', 's')}<span>Save layout</span></button></div>
+  </form></dialog>
+  <script type="application/json" id="ws-printers">${JSON.stringify(wsPrinters).replace(/</g, '\\u003c')}</script>
+</div>`,
+  });
+
   // ---------------------------------------------------------------- 404
   page({
     file: '404.html', title: 'Page not found', active: '', absolute: new URL(SITE_URL).pathname,
@@ -1387,6 +1588,8 @@ ${history.map(relCard).join('\n')}
   const index = [
     ...NAV.map((n) => ({ t: n.label, k: 'Page', u: n.file, i: n.icon })),
     { t: 'Activity: notifications and history of your changes', k: 'Page', u: 'activity.html', i: 'bell', x: 'notification centre history restore export import bulk select prune label' },
+    { t: 'Workspace: notes, G-code editors and panels', k: 'Page', u: 'workspace.html', i: 'dash', x: 'rich text editor notes bold heading paste dock tabs split float layout panels gcode g-code start end layer change pause timelapse empty editor starting point reset defaults' },
+    { t: 'PDF edition of the docs for phones', k: 'Download', u: 'docs.html#pdf', i: 'pdf', x: 'pdf offline phone mobile docs features print bookmarks contents' },
     { t: 'Language: English, Cantonese or both', k: 'Setting', u: 'settings.html#language', i: 'translate', x: 'cantonese both bilingual playful level emoji', s: 1 },
     { t: 'Your own words file', k: 'Setting', u: 'settings.html#words', i: 'edit', x: 'words file json vocabulary replace wording', s: 1 },
     { t: 'School mode', k: 'Setting', u: 'settings.html#school', i: 'school', x: 'english only pin password rename' },
@@ -1428,6 +1631,8 @@ ${history.map(relCard).join('\n')}
   const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
   const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
+  const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
+  const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1470,8 +1675,10 @@ ${history.map(relCard).join('\n')}
     ['webapp-core.js', webappJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
+    ['workspace-core.js', wsCoreJs, 'js'],
+    ['workspace.js', wsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],
@@ -1488,6 +1695,7 @@ ${history.map(relCard).join('\n')}
   if (problems.length) throw new Error('The website would load from another site or call out:\n' + problems.join('\n'));
   await cp(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
   await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
+  await writeFile(join(out, PDF_FILE), pdf.bytes);
   for (const s of shots) {
     await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));

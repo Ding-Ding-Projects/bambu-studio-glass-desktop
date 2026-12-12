@@ -45,6 +45,10 @@
   {
    "id": "activity",
    "name": "9. Notifications, history, language, modes, tabs, narrator, schedule, reminders"
+  },
+  {
+   "id": "workspace",
+   "name": "10. Workspace and the phone-size PDF"
   }
  ],
  "boards": {
@@ -218,6 +222,24 @@
    "title": "9.3 Website: Narrator, schedule and reminders",
    "page": "activity",
    "is_interactive": true
+  },
+  "SiteWorkspace.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "10.1 Website: Workspace: dockable panels, notes and G-code editors",
+   "page": "workspace",
+   "is_interactive": true
+  },
+  "SiteDocsPdf.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "10.2 Website: Docs: the phone-size PDF edition",
+   "page": "workspace",
+   "is_interactive": true
   }
  },
  "order": [
@@ -239,13 +261,15 @@
   "SiteLocks.dc.html",
   "SiteActivity.dc.html",
   "SitePersonal.dc.html",
-  "SiteComfort.dc.html"
+  "SiteComfort.dc.html",
+  "SiteWorkspace.dc.html",
+  "SiteDocsPdf.dc.html"
  ],
  "notes": {
   "t_home": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 1 of 9: Home page: desktop and phone",
+   "text": "Website, page 1 of 10: Home page: desktop and phone",
    "kind": "title1",
    "maxW": 3030,
    "page": "home"
@@ -256,7 +280,7 @@
    "w": 480,
    "page": "home",
    "fill": "purple",
-   "text": "Page 1 of 9 of the website boards.\nOn this page, left to right (2 boards):\n1.1 Home\n1.2 Home on a phone\nEach board has a green note on its right that says what it shows."
+   "text": "Page 1 of 10 of the website boards.\nOn this page, left to right (2 boards):\n1.1 Home\n1.2 Home on a phone\nEach board has a green note on its right that says what it shows."
   },
   "s_Main": {
    "x": 1520,
@@ -277,7 +301,7 @@
   "t_pages": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 2 of 9: Screens, Roadmap and Move map pages",
+   "text": "Website, page 2 of 10: Screens, Roadmap and Move map pages",
    "kind": "title1",
    "maxW": 6160,
    "page": "pages"
@@ -288,7 +312,7 @@
    "w": 480,
    "page": "pages",
    "fill": "purple",
-   "text": "Page 2 of 9 of the website boards.\nOn this page, left to right (3 boards):\n2.1 Screens\n2.2 Roadmap\n2.3 Move map\nEach board has a green note on its right that says what it shows."
+   "text": "Page 2 of 10 of the website boards.\nOn this page, left to right (3 boards):\n2.1 Screens\n2.2 Roadmap\n2.3 Move map\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteScreens": {
    "x": 1520,
@@ -317,7 +341,7 @@
   "t_docs": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 3 of 9: Docs, Download and Changes pages",
+   "text": "Website, page 3 of 10: Docs, Download and Changes pages",
    "kind": "title1",
    "maxW": 6160,
    "page": "docs"
@@ -328,7 +352,7 @@
    "w": 480,
    "page": "docs",
    "fill": "purple",
-   "text": "Page 3 of 9 of the website boards.\nOn this page, left to right (3 boards):\n3.1 Docs\n3.2 Download\n3.3 Changes\nEach board has a green note on its right that says what it shows."
+   "text": "Page 3 of 10 of the website boards.\nOn this page, left to right (3 boards):\n3.1 Docs\n3.2 Download\n3.3 Changes\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteDocs": {
    "x": 1520,
@@ -357,7 +381,7 @@
   "t_settings": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 4 of 9: Settings page and site-wide search",
+   "text": "Website, page 4 of 10: Settings page and site-wide search",
    "kind": "title1",
    "maxW": 4080,
    "page": "settings"
@@ -368,7 +392,7 @@
    "w": 480,
    "page": "settings",
    "fill": "purple",
-   "text": "Page 4 of 9 of the website boards.\nOn this page, left to right (2 boards):\n4.1 Settings\n4.2 Search\nEach board has a green note on its right that says what it shows."
+   "text": "Page 4 of 10 of the website boards.\nOn this page, left to right (2 boards):\n4.1 Settings\n4.2 Search\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteSettings": {
    "x": 1520,
@@ -389,7 +413,7 @@
   "t_problems": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 5 of 9: Page not found",
+   "text": "Website, page 5 of 10: Page not found",
    "kind": "title1",
    "maxW": 2000,
    "page": "problems"
@@ -400,7 +424,7 @@
    "w": 480,
    "page": "problems",
    "fill": "purple",
-   "text": "Page 5 of 9 of the website boards.\nOn this page, left to right (1 board):\n5.1 Page not found\nEach board has a green note on its right that says what it shows."
+   "text": "Page 5 of 10 of the website boards.\nOn this page, left to right (1 board):\n5.1 Page not found\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteNotFound": {
    "x": 1520,
@@ -413,7 +437,7 @@
   "t_features": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 6 of 9: Features list and a feature article",
+   "text": "Website, page 6 of 10: Features list and a feature article",
    "kind": "title1",
    "maxW": 4080,
    "page": "features"
@@ -424,7 +448,7 @@
    "w": 480,
    "page": "features",
    "fill": "purple",
-   "text": "Page 6 of 9 of the website boards.\nOn this page, left to right (2 boards):\n6.1 Features\n6.2 Feature article\nEach board has a green note on its right that says what it shows."
+   "text": "Page 6 of 10 of the website boards.\nOn this page, left to right (2 boards):\n6.1 Features\n6.2 Feature article\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteFeatures": {
    "x": 1520,
@@ -445,7 +469,7 @@
   "t_tools": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 7 of 9: Tools: Base64, file converter, authenticator",
+   "text": "Website, page 7 of 10: Tools: Base64, file converter, authenticator",
    "kind": "title1",
    "maxW": 2000,
    "page": "tools"
@@ -456,7 +480,7 @@
    "w": 480,
    "page": "tools",
    "fill": "purple",
-   "text": "Page 7 of 9 of the website boards.\nOn this page, left to right (1 board):\n7.1 Tools\nEach board has a green note on its right that says what it shows."
+   "text": "Page 7 of 10 of the website boards.\nOn this page, left to right (1 board):\n7.1 Tools\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteTools": {
    "x": 1520,
@@ -469,7 +493,7 @@
   "t_controls": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 8 of 9: Right-click menu, appearance editor, locks",
+   "text": "Website, page 8 of 10: Right-click menu, appearance editor, locks",
    "kind": "title1",
    "maxW": 4080,
    "page": "controls"
@@ -480,7 +504,7 @@
    "w": 480,
    "page": "controls",
    "fill": "purple",
-   "text": "Page 8 of 9 of the website boards.\nOn this page, left to right (2 boards):\n8.1 Right-click menu and appearance editor\n8.2 Locks and confirmation\nEach board has a green note on its right that says what it shows."
+   "text": "Page 8 of 10 of the website boards.\nOn this page, left to right (2 boards):\n8.1 Right-click menu and appearance editor\n8.2 Locks and confirmation\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteContextMenu": {
    "x": 1520,
@@ -501,7 +525,7 @@
   "t_activity": {
    "x": 0,
    "y": -300,
-   "text": "Website, page 9 of 9: Notifications, history, language, modes, tabs, narrator, schedule, reminders",
+   "text": "Website, page 9 of 10: Notifications, history, language, modes, tabs, narrator, schedule, reminders",
    "kind": "title1",
    "maxW": 6160,
    "page": "activity"
@@ -512,7 +536,7 @@
    "w": 480,
    "page": "activity",
    "fill": "purple",
-   "text": "Page 9 of 9 of the website boards.\nOn this page, left to right (3 boards):\n9.1 Activity\n9.2 Language, modes and tabs\n9.3 Narrator, schedule and reminders\nEach board has a green note on its right that says what it shows."
+   "text": "Page 9 of 10 of the website boards.\nOn this page, left to right (3 boards):\n9.1 Activity\n9.2 Language, modes and tabs\n9.3 Narrator, schedule and reminders\nEach board has a green note on its right that says what it shows."
   },
   "s_SiteActivity": {
    "x": 1520,
@@ -537,6 +561,38 @@
    "page": "activity",
    "fill": "green",
    "text": "9.3 Narrator, schedule and reminders. Left card: the narrator. A switch, the narrator language (English, Cantonese or both), the voice from this device in the house dropdown, speed and pitch sliders, and Play a test line. Middle card: settings on a schedule. Pick a setting and its value, the two times, every day or chosen days, and an optional name, then Add the rule. Each rule shows Running now, Waiting or Off, has its own switch and a delete button, and Put the rule back undoes the last delete. Right card: the dim sum surprise and Show one now, the clean-up reminder and Show it now, and quiet hours with their two times. Bottom right: the dim sum surprise as it slides in; Show it now swaps in the clean-up reminder. Rules and times are samples.\nMotion, normal: cards rise in, rules slide in and out of the list, switches glide, and each notice slides in from the right and fades away by itself.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "t_workspace": {
+   "x": 0,
+   "y": -300,
+   "text": "Website, page 10 of 10: Workspace and the phone-size PDF",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "workspace"
+  },
+  "p_workspace": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "page": "workspace",
+   "fill": "purple",
+   "text": "Page 10 of 10 of the website boards.\nOn this page, left to right (2 boards):\n10.1 Workspace: dockable panels, notes and G-code editors\n10.2 Docs: the phone-size PDF edition\nEach board has a green note on its right that says what it shows."
+  },
+  "s_SiteWorkspace": {
+   "x": 1520,
+   "y": 0,
+   "w": 480,
+   "page": "workspace",
+   "fill": "green",
+   "text": "10.1 Workspace: dockable panels, notes and G-code editors. Top: Layout in the house dropdown, Save layout with the shine and Reset layout. Below it: Find a panel with its regex builder, Wide or Narrow, the Dock targets switch, and Drag a tab, which shows the five drop targets (left, centre, right, below and float) while a drag is held. The dock: Notes on the left (tab G-code editors lists the seven editors from the printer preset in the house dropdown; Empty ones in amber), the centre with the Note tab (the bundled rich text editor: paragraph style dropdown, bold, italic, underline, lists, link and clear, undo and redo) and the G-code tab, Outline below, and Note settings on the right. Pick Layer change G-code and the empty editor says so and offers four starting points built only from the presets and the pause template; Apply fills it and Undo takes it back. The right group's menu moves it: Float shows it as a floating panel whose dock icon puts it back. Notes, presets and times are samples.\nMotion, normal: tabs slide their underline, starting point cards rise in, the floating panel lifts out, and the drop targets pulse while a drag is held.\nTweaks: accent colour, theme, motion on or off."
+  },
+  "s_SiteDocsPdf": {
+   "x": 3600,
+   "y": 0,
+   "w": 480,
+   "page": "workspace",
+   "fill": "green",
+   "text": "10.2 Docs: the phone-size PDF edition. The card that sits at the end of the Docs page. Left: the file's name with its page size, page count and size, and three of its pages drawn from the same text (the contents page, an article page with its Next link, and a feature article page). Right: the six checks the build runs on the finished file, each Passed; a failed check stops the build, so nothing else can show. Download the PDF has the shine and shows a saved notice. Figures are those of the build on 12 December 2026.\nMotion, normal: the three pages and the check rows rise in one after another, and the saved notice slides in.\nTweaks: accent colour, theme, motion on or off."
   }
  },
  "designSystems": []

@@ -80,6 +80,28 @@ const ACT = {
   ],
   'bsg-history-labels': { h2: 'Before the demo' },
 };
+// A few notes, one G-code editor emptied and some history, so the Workspace shows what it does.
+const XC = 'bambu-lab-x1-carbon-0-4-nozzle';
+const WSNOTE = '<h1>Print notes for the hinge bracket set</h1><p>Plate 1 holds the eight hinge pins in PLA Basic. Plate 2 holds the brackets in PETG HF, printed at 0.20 mm with three wall loops.</p><p>Use a <strong>glue stick on the textured PEI plate</strong> for PETG HF, then wash it off with warm water.</p><h2>Before plate 2</h2><ul><li>Dry PETG HF at 65 °C for 6 hours.</li><li>Brim of 5 mm on plate 2 only.</li><li>Check the first layer scan before leaving the printer.</li></ul><table><thead><tr><th>Plate</th><th>Ink</th><th>Layer</th><th>Time</th></tr></thead><tbody><tr><td>Plate 1</td><td>PLA Basic</td><td>0.16 mm</td><td>36 min</td></tr><tr><td>Plate 2</td><td>PETG HF</td><td>0.20 mm</td><td>2 h 58 min</td></tr></tbody></table><h2>After printing</h2><p>Bag the spare pins with the brackets.</p>';
+const WS = {
+  'bsg-notes': [
+    { id: 'note0001', title: 'Print notes', html: WSNOTE, edited: T0 - 0.4 * H, versions: [] },
+    { id: 'note0002', title: 'Customer brief', html: '<p>Twelve sets in black, shipped by Friday.</p>', edited: T0 - 50 * H, versions: [] },
+    { id: 'note0003', title: 'Calibration log', html: '<h2>Calibration log</h2><ol><li><strong>Flow:</strong> 0.98 for PETG HF</li></ol>', edited: T0 - 120 * H, versions: [] },
+    { id: 'note0004', title: 'Assembly steps', html: '<ol><li>Lay out the parts from each plate.</li></ol>', edited: T0 - 200 * H, versions: [] },
+  ],
+  'bsg-note-open': 'note0001',
+  'bsg-gcode': { [XC]: { layer_change_gcode: '' } },
+  'bsg-gcode-pick': { printer: XC, field: 'layer_change_gcode' },
+  'bsg-ws-history': [
+    { id: 'h1', at: T0 - 26 * H, what: 'Applied starting point Printer default to Machine start G-code', snap: null },
+    { id: 'h2', at: T0 - 3 * H, what: 'Cleared Layer change G-code', snap: null },
+    { id: 'h3', at: T0 - 0.4 * H, what: 'Saved "Print notes"', snap: null },
+  ],
+};
+const WSFLOAT = { ...WS, 'bsg-ws-layout': { places: { left: { tabs: ['notes', 'editors'], active: 'editors' }, center: { tabs: ['gcode', 'note'], active: 'gcode' }, right: { tabs: ['settings'], active: 'settings' }, bottom: { tabs: ['history'], active: 'history' } }, floats: [{ id: 'outline', x: 560, y: 120, w: 340, h: 280 }], closed: [], sizes: { left: 300, right: 300, bottom: 200 } } };
+// A tab picked up and held over the centre, so the dock targets show.
+const HOLD = (sel) => `(() => { const t = document.querySelector(${JSON.stringify(sel)}); const r = t.getBoundingClientRect(); const ws = document.querySelector('[data-dock]').getBoundingClientRect(); const o = { bubbles: true, pointerId: 3, isPrimary: true, button: 0, buttons: 1 }; t.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: r.left + 20, clientY: r.top + 10 })); document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: r.left + 60, clientY: r.top + 40 })); document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: ws.left + ws.width / 2 + 8, clientY: ws.top + ws.height / 2 + 6 })); })()`;
 const SHOTS = [
   ['home-dark', 'index.html', DESK, 'dark'],
   ['home-light', 'index.html', DESK, 'light'],
@@ -235,6 +257,16 @@ const SHOTS = [
   ['tools-colour-light', 'tools.html', DESK, 'light', [click('[data-tabs] [data-value=colour]'), type('[data-col-in]', 'rebeccapurple')]],
   ['phone-controls-menu-dark', 'features.html', PHONE, 'dark', [ctx('main .card')]],
   ['narrow-tools-colour-light', 'tools.html', NARROW, 'light', [click('[data-tabs] [data-value=colour]')]],
+  ['workspace-dark', 'workspace.html', DESK, 'dark', [], WS],
+  ['workspace-light', 'workspace.html', DESK, 'light', [], WS],
+  ['workspace-blank-editor-dark', 'workspace.html', DESK, 'dark', [click('#tab-gcode')], WS],
+  ['workspace-floating-light', 'workspace.html', DESK, 'light', [], WSFLOAT],
+  ['workspace-dock-targets-dark', 'workspace.html', DESK, 'dark', [HOLD('#tab-history')], WS],
+  ['workspace-move-menu-light', 'workspace.html', DESK, 'light', [click('[data-place=left] [data-gmenu]')], WS],
+  ['phone-workspace-dark', 'workspace.html', PHONE, 'dark', [], WS],
+  ['narrow-workspace-light', 'workspace.html', NARROW, 'light', [click('#tab-gcode')], WS],
+  ['docs-pdf-dark', 'docs.html', DESK, 'dark', [jump('#pdf')]],
+  ['phone-docs-pdf-light', 'docs.html', PHONE, 'light', [jump('#pdf')]],
 ];
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));

@@ -208,5 +208,17 @@
  "wrapin": "format_indent_increase",
  "wsection": "view_agenda",
  "x": "close",
- "zoom": "zoom_in"
+ "zoom": "zoom_in",
+ "bold": "format_bold",
+ "italic": "format_italic",
+ "underline": "format_underlined",
+ "numlist": "format_list_numbered",
+ "bullets": "format_list_bulleted",
+ "float": "picture_in_picture_alt",
+ "pdf": "picture_as_pdf",
+ "note": "sticky_note_2",
+ "dash": "space_dashboard",
+ "para": "format_paragraph",
+ "quote": "format_quote",
+ "clearfmt": "format_clear"
 }
