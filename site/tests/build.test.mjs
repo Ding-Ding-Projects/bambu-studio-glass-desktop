@@ -489,3 +489,17 @@ test('Reset on the Settings page takes two keys and a slide, and nothing is type
   const js = await readFile(join(out, 'site.js'), 'utf8');
   assert.ok(js.includes('v >= 100') && js.includes('armed()'), 'the reset waits for both keys and the very end of the slide');
 });
+
+test('no page stays blank when a script fails or never arrives', async () => {
+  const html = await page('index.html');
+  // the head marks the page so every hidden-until-revealed part shows if the scripts do not run
+  assert.match(html, /classList\.add\('nojs'\)/);
+  assert.match(html, /window\.BSG\.ready/);
+  const css = await readFile(join(out, 'site.css'), 'utf8');
+  assert.match(css, /html\.nojs \.reveal\{opacity:1!important;transform:none!important\}/);
+  const js = await readFile(join(out, 'site.js'), 'utf8');
+  // older Safari has no addEventListener on a media query list
+  assert.match(js, /q\.addEventListener \? q\.addEventListener\('change', fn\) : q\.addListener\?\.\(fn\)/);
+  assert.doesNotMatch(js, /(dark|calm)\.addEventListener/);
+  assert.match(js, /ready: true/);
+});

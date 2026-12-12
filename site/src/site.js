@@ -36,8 +36,10 @@
   }
   root.dataset.js = '1';
   apply(settings);
-  dark.addEventListener('change', () => apply(settings));
-  calm.addEventListener('change', () => apply(settings));
+  // Older Safari has addListener only on a media query list.
+  const watch = (q, fn) => (q.addEventListener ? q.addEventListener('change', fn) : q.addListener?.(fn));
+  watch(dark, () => apply(settings));
+  watch(calm, () => apply(settings));
   const moving = () => root.dataset.motion === 'full';
 
   // ---------- toast
@@ -174,7 +176,7 @@
 
   // ---------- dialogs
   function show(dialog) {
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', ''); }
   }
   for (const d of $$('dialog')) {
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
@@ -451,5 +453,7 @@
   }
 
   // ---------- helpers for page scripts such as tools.js, which load after this file
-  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving });
+  window.BSG = Object.freeze({ $, $$, icon, esc, toast, wireSearch, wireCombo, moving, ready: true,
+    // Scheduled settings lay an override over the saved choice without saving it.
+    reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();
