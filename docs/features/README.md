@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 70 work on the website, 14 work there in part, 54 are described only.
+Every feature this project has to account for, one article each: 138 in all. 72 work on the website, 14 work there in part, 52 are described only.
 
 ## Language and voice
 
@@ -191,8 +191,8 @@ Every feature this project has to account for, one article each: 138 in all. 70 
 | [One Markdown file per feature](feature-docs.md) | Works here | Each feature of the app has its own Markdown article in the repository. |
 | [Request collections](postman-collections.md) | Article only | Projects with a web API keep request collections for it. |
 | [Wiki and website kept current](wiki-pages-sync.md) | Partly here | The wiki and the website are rebuilt from the repository, so they never fall behind it. |
-| [Hand-off record](handoff-record.md) | Article only | HANDOFF.md says where the work stands, for whoever picks it up next. |
-| [Closeout prompt](closeout-prompt.md) | Article only | CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on. |
+| [Hand-off record](handoff-record.md) | Works here | HANDOFF.md says where the work stands, for whoever picks it up next. |
+| [Closeout prompt](closeout-prompt.md) | Works here | CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on. |
 | [Discussions as a running record](discussion-records.md) | Article only | GitHub Discussions keep a running record of the work. |
 | [Project board](project-board.md) | Article only | A project board linked to the repository tracks the work. |
 | [Repository operations card](operational-skill.md) | Article only | A short card that says how to work in this repository. |

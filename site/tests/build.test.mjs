@@ -237,7 +237,7 @@ test('a capture that screens.json does not list is still shown, and a listed one
   const copy = await mkdtemp(join(tmpdir(), 'bsg-repo-'));
   const dir = await mkdtemp(join(tmpdir(), 'bsg-site-'));
   try {
-    for (const f of ['README.md', 'ROADMAP.md']) await copyFile(join(repo, f), join(copy, f));
+    for (const f of ['README.md', 'ROADMAP.md', 'HANDOFF.md', 'CLOSEOUT_PROMPT.md']) await copyFile(join(repo, f), join(copy, f));
     await cp(join(repo, 'docs'), join(copy, 'docs'), { recursive: true });
     await cp(join(repo, 'design', 'screen-map'), join(copy, 'design', 'screen-map'), { recursive: true });
     await mkdir(join(copy, 'app'));

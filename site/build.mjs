@@ -51,6 +51,8 @@ const ARTICLES = [
   { slug: 'build-assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },
   { slug: 'door-monitor', path: 'door-monitor/README.md', cover: 'A web app in Docker that watches the printer doors, and its deployment assistant' },
   { slug: 'move-map', path: 'docs/move-map.md', cover: 'What it takes to move Bambu Studio into this app' },
+  { slug: 'handoff', path: 'HANDOFF.md', cover: 'Where the work stands, for whoever picks it up next' },
+  { slug: 'closeout', path: 'CLOSEOUT_PROMPT.md', cover: 'A ready prompt for carrying the work on in a new session' },
 ];
 
 // What this website does about a feature. Never a claim about the app.

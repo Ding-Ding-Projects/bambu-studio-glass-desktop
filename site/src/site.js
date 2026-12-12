@@ -541,6 +541,21 @@
     });
   }
 
+  // ---------- every code block in an article gets its own Copy button
+  for (const pre of $$('.reader pre')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn text precopy';
+    b.innerHTML = `${icon('copy', 's')}<span>Copy</span>`;
+    b.setAttribute('aria-label', 'Copy this block');
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, '')); toast('Copied the block'); $('span', b).textContent = 'Copied'; setTimeout(() => { $('span', b).textContent = 'Copy'; }, 1800); }
+      catch { toast('Copying is blocked here. Select the text and copy it by hand.', { kind: 'warn' }); }
+    });
+    const wrap = document.createElement('div');
+    wrap.className = 'prewrap';
+    pre.before(wrap); wrap.append(pre, b);
+  }
+
   // ---------- copy buttons
   for (const b of $$('[data-copy]')) {
     b.addEventListener('click', async () => {

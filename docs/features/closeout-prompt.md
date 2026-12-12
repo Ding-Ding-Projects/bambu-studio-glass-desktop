@@ -2,7 +2,7 @@
 
 # Closeout prompt
 
-Repository records · **Article only**. This website describes it and builds nothing for it.
+Repository records · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,13 @@ CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on.
 
 ## On this website
 
-This is a record kept in the repository. The website builds nothing for it.
+CLOSEOUT\_PROMPT.md is read on the Docs page as its own article, with a Copy button on the prompt so it can be pasted straight into a new session.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/closeout.html)
+
+## How it was checked
+
+12 December 2026: the article page built and looked at in Electron's Chromium at 1440 and 390 pixels; Copy put the whole prompt on the clipboard.
 
 ## Related
 

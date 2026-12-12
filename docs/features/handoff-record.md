@@ -2,7 +2,7 @@
 
 # Hand-off record
 
-Repository records · **Article only**. This website describes it and builds nothing for it.
+Repository records · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,13 @@ HANDOFF.md says where the work stands, for whoever picks it up next.
 
 ## On this website
 
-This is a record kept in the repository. The website builds nothing for it.
+HANDOFF.md is read on the Docs page as its own article, rebuilt from the repository on every build, so whoever picks the work up can read where it stands without opening the repository. Every code block in it has a Copy button.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/handoff.html)
+
+## How it was checked
+
+12 December 2026: the article page built and looked at in Electron's Chromium at 1440 and 390 pixels, with nothing cut off; the Copy buttons tried by a click.
 
 ## Related
 

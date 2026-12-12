@@ -1967,9 +1967,11 @@
       "id": "handoff-record",
       "group": "repo",
       "title": "Hand-off record",
-      "state": "article",
+      "state": "here",
       "sum": "HANDOFF.md says where the work stands, for whoever picks it up next.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "HANDOFF.md is read on the Docs page as its own article, rebuilt from the repository on every build, so whoever picks the work up can read where it stands without opening the repository. Every code block in it has a Copy button.",
+      "link": "docs/handoff.html",
+      "checked": "12 December 2026: the article page built and looked at in Electron's Chromium at 1440 and 390 pixels, with nothing cut off; the Copy buttons tried by a click.",
       "rel": [
         "closeout-prompt",
         "roadmap-checklist",
@@ -1980,9 +1982,11 @@
       "id": "closeout-prompt",
       "group": "repo",
       "title": "Closeout prompt",
-      "state": "article",
+      "state": "here",
       "sum": "CLOSEOUT_PROMPT.md holds a ready prompt for carrying the work on.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "CLOSEOUT_PROMPT.md is read on the Docs page as its own article, with a Copy button on the prompt so it can be pasted straight into a new session.",
+      "link": "docs/closeout.html",
+      "checked": "12 December 2026: the article page built and looked at in Electron's Chromium at 1440 and 390 pixels; Copy put the whole prompt on the clipboard.",
       "rel": [
         "handoff-record",
         "public-screenshot-gallery"
