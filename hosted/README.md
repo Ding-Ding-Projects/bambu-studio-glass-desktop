@@ -1,0 +1,108 @@
+# Hosted workspace service
+
+The hosted service serves the shared Glass browser workspace. The public entry is
+the sign-in and first-owner setup UI. The workspace, uploads, downloads, preferences,
+and event stream require an authenticated session. A fresh instance atomically accepts
+one owner. After setup, use that account to sign in.
+
+## Runtime
+
+Run the packaged service with its deployment command. For loopback development, use
+`node hosted/server.cjs` after building the engines and including the sign-in UI
+under `hosted/ui/`. The service defaults to `127.0.0.1:8080`. Its health endpoint
+is `/healthz` and returns an independent service response without user data.
+
+| Variable | Use |
+| --- | --- |
+| `BSG_HOST`, `BSG_PORT` | Listening address and port. |
+| `BSG_DATA_DIR` | Dedicated persistent directory for this instance. |
+| `BSG_MESH_ENGINE` | Mesh engine executable for model previews and compatible walls-only slicing. |
+| `BSG_ENGINE`, `BSG_RESOURCES` | Full slicing executable and directory containing its bundled profiles. |
+| `BSG_TLS_CERT`, `BSG_TLS_KEY` | Certificate and key files for a native HTTPS listener. |
+| `BSG_PUBLIC_ORIGIN` | Exact external origin, without a trailing slash, for a trusted TLS proxy. |
+| `BSG_INTERNAL_PROXY`, `BSG_SECURE_COOKIE` | Both set to `1` for a protected HTTP listener behind that HTTPS proxy. |
+| `BSG_PRINTER_HOSTS` | Comma-separated allowed IPv4 printer addresses. Defaults to none. |
+| `BSG_MONITOR_URLS` | Comma-separated allowed door monitor origins. Defaults to none. |
+
+Restrict access to the intended owner during first setup. When using a trusted TLS
+proxy, restrict the HTTP listener to that proxy. Native HTTPS is required for other
+non-loopback bindings. Serve through a certificate trusted by the browser to preserve
+the normal security and accessibility of browser features.
+
+Use a separate writable data volume for each instance. Keep the volume and its backups
+owner-only. It holds the password digest and salt, encrypted printer and monitor settings,
+the local encryption key used for those settings, workspace preferences and uploaded
+files. Sessions are stored in the process and expire after twelve hours or at restart.
+Session cookies are HTTP-only, strict SameSite and marked Secure on HTTPS. Same-origin
+and CSRF checks apply to state changes. The printer and monitor allowlists constrain only
+this service. Network configuration must still restrict access to the intended devices.
+Uploaded files use scoped references and are attached when downloaded; they are never
+served as executable workspace content.
+
+The hosted service supports local and full slicing, Prepare and Preview, 3MF reading
+and export, user presets, calibration, notes, Base64, supported headless file conversions,
+print history, allowlisted LAN printer operations and configured door monitor operations.
+The file library limits each item to 64 MiB, with an aggregate item cap of 256 per volume.
+File conversions limit input to 12 MiB. Native folder selection, desktop update installation,
+native print-to-PDF, native raster conversions and device sign-in plug-ins require the
+desktop edition. An action that cannot run in the hosted edition returns a reason.
+
+## Verification
+
+Run `node --test hosted/tests/hosted.test.cjs` for loopback authentication, authorization
+and file library checks. Set `BSG_HOST_TEST_MESH_ENGINE` to a built mesh engine to run the
+model fixture through upload, preview and slicing. Set `BSG_ENGINE` and `BSG_RESOURCES`
+alongside it to exercise the full engine. The tests use temporary instance data and
+do not contact any printers or account providers.
+
+## Container deployment
+
+The published image reference is
+`ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-<40-character-source-commit>`.
+Use the full revision tag or the registry digest from the corresponding release.
+The image contains both native engines, the full engine profiles, the browser
+workspace and the licenses. It listens on container port 8080 as UID/GID 10001.
+Each Compose project owns its own `glass_data` volume and can use its own
+published port. The service binds to the one private IPv4 address you select.
+
+From the repository on Windows, double-click `host.bat` to select a mode or
+run one of these commands:
+
+```bat
+host.bat --detached --bind 192.168.42.7 --port 8080
+host.bat --logs --bind 192.168.42.7 --port 8080
+host.bat --check --bind 192.168.42.7 --port 8080
+host.bat --stop --bind 192.168.42.7 --port 8080
+```
+
+Use an IPv4 address assigned to the host. Omitting the address selects it
+automatically when one private address is available. The interactive mode lets you
+choose when more than one exists. `--project NAME` selects a separate instance.
+Use the same name, address and port to check or stop that instance. The detached
+mode returns after verifying HTTPS and the certificate fingerprint against the
+running container. The log viewer shows live status, supports follow or pause,
+refresh and scrollback size, and leaves the service active on exit. The stop mode
+retains the data volume. `--plan` renders the effective Compose configuration
+without pulling or starting anything. Set `GLASS_IMAGE` or use `--image` to pin
+a particular release. Otherwise the launcher uses the current source commit if
+running from the repository. PowerShell 7 is preferred when installed.
+
+On startup Glass preserves an operator-supplied certificate and key if configured.
+With no operator certificate, it makes a separate self-signed certificate for
+the instance under `/data/tls`. The generated certificate covers the selected
+host address and lasts one year. Use a certificate trusted by connecting clients
+for routine browser use. Keep private keys in the volume or a protected read-only
+mount. The launcher prints the live certificate fingerprint, which you may
+compare with the certificate shown by your browser before establishing trust.
+The launcher and container health check pin the certificate without changing
+the host’s browser or trust settings. Open the verified address from the client
+network and finish first-owner setup before granting that network access widely.
+
+Release builders use the reviewed source tree as the context, pass the full
+`VCS_REF` and release `VERSION`, and publish the multi-architecture image with
+its exact source tag. For example, run the command below from an isolated checkout
+of the intended commit. The `BUILD_JOBS` argument defaults to two per architecture.
+
+```text
+docker buildx build --platform linux/amd64,linux/arm64 -f hosted/Dockerfile --build-arg VCS_REF=<full-sha> --build-arg VERSION=<version> -t ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-<full-sha> --push .
+```

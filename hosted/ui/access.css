@@ -11,3 +11,4 @@ option { background: var(--solid); }
 .g-btn { min-height: 48px; height: auto; padding-block: 10px; white-space: normal; }
 #retry { margin-top: 14px; }
 #status { color: var(--danger); }
+header strong { display: inline-flex; align-items: center; gap: 8px; }

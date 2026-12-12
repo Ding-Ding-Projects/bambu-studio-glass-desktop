@@ -167,8 +167,8 @@ function createSelectionStore(file) {
 // One object the main process uses for everything about the full slicing engine.
 // destinations: where a slice can run besides this computer (destinations/index.cjs).
 // Given safeStorage instead, the list is made here and kept in the user data folder.
-function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } = {}) {
-  const found = findSlicer(resourcesPath);
+function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, installation } = {}) {
+  const found = installation ? (isFile(installation.exe) && hasProfiles(installation.resources) ? installation : null) : findSlicer(resourcesPath);
   const base = userDataDir || path.join(os.tmpdir(), 'bambu-studio-glass');
   const store = createSelectionStore(path.join(base, 'slicer-presets.json'));
   if (!destinations && safeStorage) {

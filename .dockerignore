@@ -1,0 +1,18 @@
+# Discard local and generated data from every build context.
+.git
+**/.git
+.agent
+**/.agent
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/build
+**/hosted-data
+**/*.pem
+**/*.key
+**/*.pfx
+**/owner.json
+**/device-key

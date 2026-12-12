@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+services:
+  glass:
+    image: "${GLASS_IMAGE:?Set GLASS_IMAGE to a source revision tag or immutable digest}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    ports:
+      - "${GLASS_BIND:?Select a private IPv4 address}:${GLASS_PORT:-8080}:8080"
+    volumes:
+      - glass_data:/data
+    environment:
+      BSG_TLS_HOST: "${GLASS_BIND}"
+      BSG_ALLOW_OWNER_TARGETS: "${BSG_ALLOW_OWNER_TARGETS:-0}"
+      BSG_PRINTER_HOSTS: "${BSG_PRINTER_HOSTS:-}"
+      BSG_MONITOR_URLS: "${BSG_MONITOR_URLS:-}"
+volumes:
+  glass_data:
