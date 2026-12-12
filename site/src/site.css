@@ -2472,3 +2472,23 @@ html[data-motion=full] .rdtabs.is-tabbed .rdpanel:not([hidden]) { animation: rdi
 /* ---------- Estimate of a person's time, on release cards */
 .reltime .estimate { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--field); border: 1px solid var(--edge); font-weight: 600; }
 .reltime .estimate .i { flex: 0 0 auto; margin-top: 2px; color: var(--acc); }
+
+/* ---------- Door monitor API: the request list */
+.apigrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.apihow, .apivars { display: grid; gap: 12px; align-content: start; }
+.apidl { margin: 0; display: grid; gap: 8px; }
+.apidl div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 4px 12px; }
+.apidl dt, .apidl dd { margin: 0; }
+.apidl dd { color: var(--muted); }
+.apigroup { margin-top: 16px; }
+.apilist { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.apilist li { display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--field); border: 1px solid var(--edge); }
+.apilist li[hidden] { display: none; }
+.apitop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.apimeth { font-weight: 800; letter-spacing: .04em; }
+.apipath { font-size: .9375rem; font-weight: 700; overflow-wrap: anywhere; }
+.apiname { margin: 0; font-size: 1rem; }
+.apicurl { margin: 0; max-height: 12rem; overflow: auto; padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--edge); font-size: .8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.apilist li .row, .apivars .row { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) { .apigrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 559.98px) { .apidl div { grid-template-columns: minmax(0, 1fr); } .apilist li { padding: 10px; } }

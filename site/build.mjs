@@ -27,6 +27,7 @@ import { changedBetween, grouped, linesAt } from './lines.mjs';
 import { humanTime, METHOD as ESTIMATE_METHOD, personHours } from './estimate.mjs';
 import { forWebsite, splitReadme, tabRowStale } from './readme-tabs.mjs';
 import { STATUS_FILE, statusReport } from './status.mjs';
+import { ALL as API_REQUESTS, FILE as API_FILE, GROUPS as API_GROUPS, VARIABLES as API_VARIABLES, collectionText, curl as apiCurl } from '../door-monitor/api/collection.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
@@ -1039,14 +1040,58 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
       <p>These articles are the same files that sit in the repository's <a href="${GH}/tree/main/docs" rel="noopener"><code>docs</code></a> folder. This website renders them when it is built, so they cannot drift apart.</p>
       <ol>${articles.map((a) => `<li><a href="${a.file}">${esc(a.title)}</a>: ${esc(a.cover.charAt(0).toLowerCase() + a.cover.slice(1))}.</li>`).join('')}</ol>
       <p>Every feature also has its own Markdown article in <a href="${GH}/tree/main/${FEATURE_DOCS}" rel="noopener"><code>${FEATURE_DOCS}</code></a>, made from the same list as the <a href="features.html">Features</a> pages; the build stops if the two disagree.</p>
-      <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin.</p>
+      <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin. The door monitor does have one, and every request it answers is on the <a href="api.html">Door monitor API</a> page.</p>
     </div>
-    <p><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a></p>
+    <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a></p>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
   </section>
 </div>
 ${pdfCard()}
 ${wikiCard()}`,
+  });
+
+  // ---------------------------------------------------------------- Door monitor API
+  // Every request of the door monitor's web API, from door-monitor/api/collection.mjs, the same
+  // list that makes the request collection. A test there checks it against the server's routes.
+  const API_ICON = { signin: 'key', state: 'chart', queue: 'list', history: 'history', settings: 'gear' };
+  const apiSetup = 'BASE=http://localhost:8790\nread -rs -p "Monitor password: " MONITOR_PASSWORD; echo';
+  page({
+    file: 'api.html', title: 'Door monitor API', active: 'docs',
+    desc: `All ${API_REQUESTS.length} requests the door monitor's web API answers, with a request collection to import and each request ready to copy for curl.`,
+    body: `<div data-scope data-noun="requests">
+${head('Door monitor API', `The door monitor in <a href="${GH}/tree/main/door-monitor" rel="noopener"><code>door-monitor</code></a> answers ${API_REQUESTS.length} requests. Import them as a collection, or copy any one of them for curl.`,
+      searchBox('Search requests', 'Search requests') + combo('Show', [{ value: '', label: 'Every request', icon: 'layers' }, ...API_GROUPS.map((g) => ({ value: g.id, label: g.name, icon: API_ICON[g.id] }))]))}
+<div class="apigrid">
+  <section class="card apihow reveal" aria-labelledby="api-import">
+    <h2 class="ttl2" id="api-import">${icon('download', 's')}Import the collection</h2>
+    <p>One file holds every request in ${API_GROUPS.length} folders. It is a Postman collection (version 2.1), which Insomnia, Bruno and Hoppscotch import too. After importing, set <code>baseUrl</code> to the monitor's address and <code>monitorPassword</code> to its password.</p>
+    <div class="ctas"><a class="btn fill" href="api/${API_FILE}" download>${icon('download', 's')}<span>Download the collection</span></a><a class="btn tone" href="${GH}/blob/main/door-monitor/api/${API_FILE}" rel="noopener">${icon('open', 's')}<span>See it on GitHub</span></a></div>
+    <p class="cap">Made from <a href="${GH}/blob/main/door-monitor/api/collection.mjs" rel="noopener"><code>door-monitor/api/collection.mjs</code></a>. A test starts a real monitor and sends every request in it, and fails when the server has a route the collection lacks.</p>
+  </section>
+  <section class="card apivars reveal" aria-labelledby="api-vars">
+    <h2 class="ttl2" id="api-vars">${icon('tune', 's')}Variables</h2>
+    <dl class="apidl">${API_VARIABLES.map((v) => `<div><dt><code>${esc(v.key)}</code></dt><dd>${esc(v.description)}${v.value ? ` Starts as <code>${esc(v.value)}</code>.` : ' Starts empty.'}</dd></div>`).join('')}</dl>
+    <p class="cap">Signed-in requests send the password in the <code>x-monitor-password</code> header. For curl, set two shell variables first; the password is read without showing it or keeping it in the shell history.</p>
+    <pre class="apicurl" tabindex="0" aria-label="Shell setup"><code>${esc(apiSetup)}</code></pre>
+    <div class="row"><button type="button" class="btn tone needs-js" data-copy="${esc(apiSetup)}" data-done="The shell setup is copied">${icon('copy', 's')}<span>Copy the shell setup</span></button></div>
+  </section>
+</div>
+<p class="count" data-count role="status">${API_REQUESTS.length} requests</p>
+${API_GROUPS.map((g) => `<section class="card apigroup reveal" data-hide-empty aria-labelledby="api-${g.id}">
+  <h2 class="ttl2" id="api-${g.id}">${icon(API_ICON[g.id], 's')}${esc(g.name)}</h2>
+  <ol class="apilist">${g.requests.map((r) => {
+    const line = apiCurl(r);
+    return `<li data-item data-group="${g.id}" data-text="${esc(`${r.name} ${r.method} ${r.path} ${r.doc}`)}">
+    <div class="apitop"><span class="chip ${r.method === 'GET' ? 'ok' : 'acc'} apimeth">${r.method}</span><code class="apipath">${esc(r.path)}</code><span class="chip ${r.open ? 'mute' : ''}">${icon(r.open ? 'unlock' : 'lock', 's')}${r.open ? 'No sign-in' : 'Signed in'}</span></div>
+    <h3 class="apiname">${esc(r.name)}</h3>
+    <p class="cap">${esc(r.doc)}</p>
+    <pre class="apicurl" tabindex="0" aria-label="${esc(r.name)} as a curl command"><code>${esc(line)}</code></pre>
+    <div class="row"><button type="button" class="btn text needs-js" data-copy="${esc(line)}" data-done="${esc(r.name)} is copied as curl">${icon('copy', 's')}<span>Copy as curl</span></button></div>
+  </li>`;
+  }).join('')}</ol>
+</section>`).join('\n')}
+<div class="card empty" data-empty hidden>${icon('search', 'l')}<p>No request matches this search.</p></div>
+</div>`,
   });
   // ---------------------------------------------------------------- README, as tabs
   // The README split into its opening part and one tab per section, the same split as the row of
@@ -2181,6 +2226,8 @@ ${history.map(relCard).join('\n')}
   await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
   await writeFile(join(out, PDF_FILE), pdf.bytes);
   await writeFile(join(out, WIKI_FILE), wikiZip);
+  await mkdir(join(out, 'api'), { recursive: true });
+  await writeFile(join(out, 'api', API_FILE), collectionText());
   for (const s of shots) {
     await mkdir(posix.dirname(join(out, 'img', s.file)), { recursive: true });
     await cp(join(shotsDir, s.file), join(out, 'img', s.file));

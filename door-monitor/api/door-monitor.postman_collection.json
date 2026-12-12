@@ -1,0 +1,816 @@
+{
+  "info": {
+    "name": "Printer Door Monitor",
+    "description": "The web API of the door monitor in door-monitor/ of Bambu Studio Glass. Set baseUrl and monitorPassword after importing. Requests that work before signing in carry no password. Made by door-monitor/api/collection.mjs; edit that file, not this one.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-monitor-password",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{monitorPassword}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8790",
+      "type": "string",
+      "description": "Where the door monitor runs: http://<its address>:8790."
+    },
+    {
+      "key": "monitorPassword",
+      "value": "",
+      "type": "string",
+      "description": "The password set on the monitor's first start. Sent as the x-monitor-password header."
+    },
+    {
+      "key": "provisionKey",
+      "value": "",
+      "type": "string",
+      "description": "Only for Provision: the key in provision.key in the monitor's data folder. Works from the same computer only."
+    },
+    {
+      "key": "jobId",
+      "value": "",
+      "type": "string",
+      "description": "A queued job's id: 12 letters and digits from 0-9 and a-f, as Read the queue lists them."
+    },
+    {
+      "key": "loginToken",
+      "value": "",
+      "type": "string",
+      "description": "The token at the end of the one-time link that Provision returns."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health and sign-in",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/healthz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            },
+            "description": "Says the monitor is running, with its version and what it can do. Docker's health check calls this.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "session"
+              ]
+            },
+            "description": "Whether a password is set yet and whether this request is signed in.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set the first password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "password"
+              ]
+            },
+            "description": "First start only: the first visitor sets the password. Later, a signed-in request changes it by also sending the current one as \"current\".",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{monitorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Signs in and returns a session cookie for 30 days. Scripts can skip this and send the x-monitor-password header on each request instead.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{monitorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": "Clears the session cookie.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open a one-time sign-in link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login/{{loginToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login",
+                "{{loginToken}}"
+              ]
+            },
+            "description": "A link that Provision returns. It signs one browser in once and then stops working.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-provision-key",
+                "value": "{{provisionKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/provision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "provision"
+              ]
+            },
+            "description": "Sets the password, printer and chime in one step, the way the deployment assistant does. Accepted only from the same computer and only with the provision key.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{monitorPassword}}\",\n  \"printer\": {\n    \"host\": \"192.168.1.50\",\n    \"serial\": \"01P00A000000000\",\n    \"accessCode\": \"12345678\"\n  },\n  \"cooldown\": {\n    \"enabled\": true\n  },\n  \"setupDone\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "State and live updates",
+      "item": [
+        {
+          "name": "Read the whole state",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/state",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "state"
+              ]
+            },
+            "description": "Printer status, settings, chimes, cool down, the last 500 events and the queue."
+          },
+          "response": []
+        },
+        {
+          "name": "Live updates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stream",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stream"
+              ]
+            },
+            "description": "Server-sent events: status, door, queue and cool-down changes as they happen. It stays open."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Print queue",
+      "item": [
+        {
+          "name": "Send a print job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/octet-stream"
+              },
+              {
+                "key": "x-print-params",
+                "value": "",
+                "disabled": true,
+                "description": "Optional print settings as base64 JSON, at most 32 KB."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue?name=Benchy&plate=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Benchy"
+                },
+                {
+                  "key": "plate",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Uploads a sliced 3MF file (up to 1 GB) and puts it at the end of the queue. Answers with the job id and its place.",
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": ""
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read the queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue"
+              ]
+            },
+            "description": "Every job with its state, and whether the queue is paused."
+          },
+          "response": []
+        },
+        {
+          "name": "Pause or wait for a clear plate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "settings"
+              ]
+            },
+            "description": "Pauses or runs the queue, and sets whether it waits for someone to clear the plate between jobs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paused\": false,\n  \"waitForClear\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark the plate clear",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/plate-clear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "plate-clear"
+              ]
+            },
+            "description": "Says the plate is clear, so the next job may start."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel a job",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/{{jobId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "{{jobId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancels a job that is waiting, retrying or failed."
+          },
+          "response": []
+        },
+        {
+          "name": "Try a job again now",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/{{jobId}}/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "{{jobId}}",
+                "retry"
+              ]
+            },
+            "description": "Sends a retrying or failed job again at once, if its file is still there."
+          },
+          "response": []
+        },
+        {
+          "name": "Move a job up",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/{{jobId}}/up",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "{{jobId}}",
+                "up"
+              ]
+            },
+            "description": "Moves a job one place nearer the front."
+          },
+          "response": []
+        },
+        {
+          "name": "Move a job down",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queue/{{jobId}}/down",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queue",
+                "{{jobId}}",
+                "down"
+              ]
+            },
+            "description": "Moves a job one place nearer the back."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        {
+          "name": "Days with history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/history/days",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "history",
+                "days"
+              ]
+            },
+            "description": "Every day that has events, and the kinds of event there are."
+          },
+          "response": []
+        },
+        {
+          "name": "History status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/history/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "history",
+                "status"
+              ]
+            },
+            "description": "How the history is kept: its size, the newest saved change and whether Git is there."
+          },
+          "response": []
+        },
+        {
+          "name": "One day of events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/history?day=2026-12-12&q=door&regex=0&kinds=door,queue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "day",
+                  "value": "2026-12-12"
+                },
+                {
+                  "key": "q",
+                  "value": "door"
+                },
+                {
+                  "key": "regex",
+                  "value": "0"
+                },
+                {
+                  "key": "kinds",
+                  "value": "door,queue"
+                }
+              ]
+            },
+            "description": "Events of one day, filtered by words or a pattern (regex=1) and by kind."
+          },
+          "response": []
+        },
+        {
+          "name": "Export events as JSON lines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/history/export?from=2026-12-01&to=2026-12-12&q=&regex=0&kinds=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "history",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-12"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "regex",
+                  "value": "0"
+                },
+                {
+                  "key": "kinds",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Every event between two days as a JSON lines file, with the same filters."
+          },
+          "response": []
+        },
+        {
+          "name": "Download the history bundle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/history/bundle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "history",
+                "bundle"
+              ]
+            },
+            "description": "The whole history as a Git bundle, to clone or keep. Needs Git in the container."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Change the printer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/printer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "printer"
+              ]
+            },
+            "description": "The printer's address, serial number and LAN access code. Leave accessCode out to keep the saved one.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"host\": \"192.168.1.50\",\n  \"serial\": \"01P00A000000000\",\n  \"accessCode\": \"12345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change the chime",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chime",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chime"
+              ]
+            },
+            "description": "Turns the chime on or off and picks the doors, tunes and per-door tunes. Unknown values are left alone.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"doors\": [\n    \"front\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Turn the cool down on or off",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cooldown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cooldown"
+              ]
+            },
+            "description": "Runs the fans after a print until the bed and chamber are cool. Turning it off stops the fans at once.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark setup done",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/setup-done",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "setup-done"
+              ]
+            },
+            "description": "Ends the first-start screens."
+          },
+          "response": []
+        },
+        {
+          "name": "Play a chime on the printer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "preview"
+              ]
+            },
+            "description": "Plays one tune on the printer's speaker. Refused while it prints or is not connected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"open\": true,\n  \"id\": \"welcome_rise\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

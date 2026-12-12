@@ -122,6 +122,12 @@ npm start
 
 `npm run dist` builds one portable `.exe` for Windows. The package carries the interface kit from `app/ui` and the door monitor's source, so it can build the image anywhere Docker runs. `npm test` runs its tests. `dev/capture.cjs` drives the real window against the Docker engine on the computer it runs on, deploys for real, takes a capture of every state and reports anything cut off or without an icon; the captures in [`docs/screenshots/door-monitor/assistant`](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/tree/main/docs/screenshots/door-monitor/assistant) were taken with it.
 
+## Its web API
+
+Everything the monitor's page does goes through a small web API, and scripts can use it too. Signed-in requests send the password in the `x-monitor-password` header. [`api/door-monitor.postman_collection.json`](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/blob/main/door-monitor/api/door-monitor.postman_collection.json) holds all of its requests as a Postman collection (version 2.1, which Insomnia, Bruno and Hoppscotch import too); set `baseUrl` and `monitorPassword` after importing. The website's Door monitor API page lists the same requests, each ready to copy for curl.
+
+The collection is made from [`api/collection.mjs`](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/blob/main/door-monitor/api/collection.mjs): change that file, then run `node door-monitor/api/collection.mjs`. `server/test/api-collection.test.mjs` fails when the server has a route the collection lacks, and sends every request to a real monitor.
+
 ## Tests
 
 ```

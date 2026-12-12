@@ -192,7 +192,7 @@ Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in al
 | A lock on the wording rules (`vocabulary-hash-lock`) | Not yet |  |
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |
 | One Markdown file per feature (`feature-docs`) | Built | `docs/features`, one article per feature. |
-| Request collections (`postman-collections`) | Not yet |  |
+| Request collections (`postman-collections`) | Built | The door monitor's web API has a request collection in `door-monitor/api`, checked against the running server by a test; the desktop app has no HTTP API. |
 | Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push, and the wiki pages in `docs/wiki` are made from the same files by `site/wiki.mjs`; GitHub's own Wiki tab is turned off for this repository. |
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |

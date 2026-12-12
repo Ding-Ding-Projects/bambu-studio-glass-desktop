@@ -161,7 +161,7 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 ## Records and publishing
 
 - [x] `README.md`, `AGENTS.md`, `HANDOFF.md`, `CLOSEOUT_PROMPT.md`
-- [x] Feature docs by category in `docs/` (API collections: not applicable, no HTTP API)
+- [x] Feature docs by category in `docs/` (API collections: the door monitor's web API has one in `door-monitor/api`, checked against its running server; the desktop app has no HTTP API)
 - [x] Design boards in `design/`, one category per page
 - [ ] Wiki published on GitHub (pages made from the repository by `site/wiki.mjs` in `docs/wiki` and offered on the website; GitHub's Wiki tab is turned off for this repository)
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)

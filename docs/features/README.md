@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 82 work on the website, 11 work there in part, 45 are described only.
+Every feature this project has to account for, one article each: 138 in all. 83 work on the website, 11 work there in part, 44 are described only.
 
 ## Language and voice
 
@@ -189,7 +189,7 @@ Every feature this project has to account for, one article each: 138 in all. 82 
 | [A lock on the wording rules](vocabulary-hash-lock.md) | Article only | Builds and pushes check that the wording rules have not been changed quietly. |
 | [The roadmap is a real checklist](roadmap-checklist.md) | Works here | ROADMAP.md is a checklist that is ticked only when an item is built and checked. |
 | [One Markdown file per feature](feature-docs.md) | Works here | Each feature of the app has its own Markdown article in the repository. |
-| [Request collections](postman-collections.md) | Article only | Projects with a web API keep request collections for it. |
+| [Request collections](postman-collections.md) | Works here | Projects with a web API keep request collections for it. |
 | [Wiki and website kept current](wiki-pages-sync.md) | Works here | The wiki and the website are rebuilt from the repository, so they never fall behind it. |
 | [Hand-off record](handoff-record.md) | Works here | HANDOFF.md says where the work stands, for whoever picks it up next. |
 | [Closeout prompt](closeout-prompt.md) | Works here | CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on. |
