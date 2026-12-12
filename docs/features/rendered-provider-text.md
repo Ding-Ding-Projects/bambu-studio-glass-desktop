@@ -14,6 +14,10 @@ The articles, the roadmap, the move map and every release's notes are Markdown d
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
+## In the desktop app
+
+The desktop app draws release notes with the same safe reader as its Help. Raw HTML stays visible as text, only https links stay links, pictures are named and not loaded, and a list says what was not drawn as written.
+
 ## How it was checked
 
 Tests render release notes holding a script tag, a javascript: link, a heading and a code block, and check the tag comes out as text, the link as its plain label, the heading small with no id and the code block kept. The Changes and Download pages were looked at with the notes open at 1440 and 320 pixels wide, Chromium only.

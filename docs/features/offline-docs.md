@@ -14,6 +14,10 @@ Settings has Read offline. Turn it on and this website's own keeper (sw.js) keep
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#offline)
 
+## In the desktop app
+
+The desktop app carries 147 articles inside it, so Help opens with no connection. They can be searched, read at three text sizes, and their links open inside Help.
+
 ## How it was checked
 
 Tried in Electron's Chromium on a phone-size window: turned on, the 188 files were kept, then the website's server was stopped and Docs and a feature page still opened with their fonts; turned off, the store and the keeper were gone. Safari was not tried.

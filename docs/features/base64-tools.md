@@ -14,6 +14,10 @@ The Tools page encodes and decodes text and files of any size in pieces, with pr
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#base64)
 
+## In the desktop app
+
+The desktop app has a Base64 toolkit too: standard, URL-safe and MIME forms, strict decoding that names the offset of a bad character, a file encoded beside itself, and a round trip check by SHA-256.
+
 ## Settings
 
 Type or drop on the left card, pick the form under Options, and copy or save the result. Earlier results are in the History card below.

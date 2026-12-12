@@ -45,6 +45,11 @@ const PAIRS = [
   ['FeatSchoolMode', 'school-on.png', 'features-1-language-look'],
   ['FeatScheduledSettings', 'schedule.png', 'features-1-language-look'],
   ['FeatAdhdModes', 'focus-prepare.png', 'features-1-language-look'],
+  ['FeatOfflineDocs', 'help.png', 'features-3-records-tools'],
+  ['FeatChangelog', 'whats-new.png', 'features-3-records-tools'],
+  ['FeatRenderedProviderText', 'help-notes.png', 'features-3-records-tools'],
+  ['FeatBase64Tools', 'base64.png', 'features-3-records-tools'],
+  ['FeatFrontProvenance', 'home-provenance.png', 'features-4-evidence-pages-status'],
 ];
 
 class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(s) { Object.assign(this.state, typeof s === 'function' ? s(this.state) : s); } }
@@ -150,4 +155,8 @@ app.whenReady().then(async () => {
   }
   writeFileSync(outJson, `${JSON.stringify({ checked: new Date().toISOString(), items }, null, 1)}\n`);
   app.quit();
+}).catch((err) => {
+  // A missing board or capture ends the run with its reason instead of leaving the window open.
+  console.error(err);
+  app.exit(1);
 });

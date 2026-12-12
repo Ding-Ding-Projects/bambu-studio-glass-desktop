@@ -14,6 +14,10 @@ Every page shows the version, the build time in UTC with seconds, and the commit
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
+## In the desktop app
+
+The desktop app's Home shows the version, when it was updated with seconds, and the build commit under its title, with a link to What is new.
+
 ## When it goes wrong
 
 If the commit is not known when the website is built, the page says unknown instead of guessing.

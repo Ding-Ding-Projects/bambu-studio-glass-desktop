@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T15:01:06.957Z",
+ "checked": "2026-12-12T15:48:39.932Z",
  "items": [
   {
    "board": "Home",
@@ -220,6 +220,61 @@
    "theme": "dark",
    "colour": 91,
    "layout": 14
+  },
+  {
+   "board": "FeatOfflineDocs",
+   "title": "Offline help browser",
+   "boardFile": "design/screen-map/features-3-records-tools/FeatOfflineDocs.dc.html",
+   "kind": "feature",
+   "picture": "feat-offline-docs.png",
+   "capture": "help.png",
+   "theme": "dark",
+   "colour": 93,
+   "layout": 19
+  },
+  {
+   "board": "FeatChangelog",
+   "title": "Changelog viewer",
+   "boardFile": "design/screen-map/features-3-records-tools/FeatChangelog.dc.html",
+   "kind": "feature",
+   "picture": "feat-changelog.png",
+   "capture": "whats-new.png",
+   "theme": "dark",
+   "colour": 94,
+   "layout": 19
+  },
+  {
+   "board": "FeatRenderedProviderText",
+   "title": "Release notes rendered safely",
+   "boardFile": "design/screen-map/features-3-records-tools/FeatRenderedProviderText.dc.html",
+   "kind": "feature",
+   "picture": "feat-rendered-provider-text.png",
+   "capture": "help-notes.png",
+   "theme": "dark",
+   "colour": 95,
+   "layout": 29
+  },
+  {
+   "board": "FeatBase64Tools",
+   "title": "Base64 toolkit",
+   "boardFile": "design/screen-map/features-3-records-tools/FeatBase64Tools.dc.html",
+   "kind": "feature",
+   "picture": "feat-base64tools.png",
+   "capture": "base64.png",
+   "theme": "dark",
+   "colour": 90,
+   "layout": 13
+  },
+  {
+   "board": "FeatFrontProvenance",
+   "title": "Front-screen version provenance",
+   "boardFile": "design/screen-map/features-4-evidence-pages-status/FeatFrontProvenance.dc.html",
+   "kind": "feature",
+   "picture": "feat-front-provenance.png",
+   "capture": "home-provenance.png",
+   "theme": "dark",
+   "colour": 93,
+   "layout": 15
   }
  ]
 }

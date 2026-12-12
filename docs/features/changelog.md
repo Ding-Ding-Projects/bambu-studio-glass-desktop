@@ -14,6 +14,10 @@ The Changes page lists every release read when the website was built: its code n
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
+## In the desktop app
+
+The desktop app has What is new, a changelog of every release made from the repository's history when the copy was built, with change types, dates and commits, filters, and Copy and Export of the view.
+
 ## Settings
 
 Search the releases and their changes with the search box and its regex builder, or show only releases whose changes are listed.

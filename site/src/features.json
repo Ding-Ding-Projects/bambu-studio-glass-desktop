@@ -924,16 +924,17 @@
       "state": "here",
       "sum": "A viewer of every released version with its date, its changes and its commit.",
       "site": "The Changes page lists every release read when the website was built: its code name, date, build time, the commit it was built from and every commit it brought. The Download page shows what changed in the newest release.",
+      "link": "changes.html",
+      "set": "Search the releases and their changes with the search box and its regex builder, or show only releases whose changes are listed.",
+      "wrong": "When a release's commits were not in the list that was read, the page says so and links the release on GitHub instead of showing a short list.",
+      "privacy": "The list is read from GitHub when the website is built. Opening the page calls nothing.",
+      "checked": "A test builds the page from a known list of releases and commits and checks every change, the commit links and the note for a release without its commits. The built page was opened and searched.",
       "rel": [
         "dim-sum-code-names",
         "local-history",
         "exports"
       ],
-      "link": "changes.html",
-      "set": "Search the releases and their changes with the search box and its regex builder, or show only releases whose changes are listed.",
-      "wrong": "When a release's commits were not in the list that was read, the page says so and links the release on GitHub instead of showing a short list.",
-      "privacy": "The list is read from GitHub when the website is built. Opening the page calls nothing.",
-      "checked": "A test builds the page from a known list of releases and commits and checks every change, the commit links and the note for a release without its commits. The built page was opened and searched."
+      "app": "The desktop app has What is new, a changelog of every release made from the repository's history when the copy was built, with change types, dates and commits, filters, and Copy and Export of the view."
     },
     {
       "id": "offline-docs",
@@ -948,7 +949,8 @@
         "feature-articles",
         "rendered-provider-text",
         "regex-search"
-      ]
+      ],
+      "app": "The desktop app carries 147 articles inside it, so Help opens with no connection. They can be searched, read at three text sizes, and their links open inside Help."
     },
     {
       "id": "rendered-provider-text",
@@ -963,7 +965,8 @@
         "offline-docs",
         "changelog",
         "forge-publishing"
-      ]
+      ],
+      "app": "The desktop app draws release notes with the same safe reader as its Help. Raw HTML stays visible as text, only https links stay links, pictures are named and not loaded, and a list says what was not drawn as written."
     },
     {
       "id": "notifications",
@@ -1050,7 +1053,8 @@
         "file-converter",
         "exports",
         "local-history"
-      ]
+      ],
+      "app": "The desktop app has a Base64 toolkit too: standard, URL-safe and MIME forms, strict decoding that names the offset of a bad character, a file encoded beside itself, and a round trip check by SHA-256."
     },
     {
       "id": "quicktype-studio",
@@ -1312,7 +1316,8 @@
       "rel": [
         "completeness-parity",
         "changelog"
-      ]
+      ],
+      "app": "The desktop app's Home shows the version, when it was updated with seconds, and the build commit under its title, with a link to What is new."
     },
     {
       "id": "product-evidence",
