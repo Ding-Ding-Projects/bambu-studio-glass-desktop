@@ -234,13 +234,23 @@
   const addButton = addForm.querySelector('[type=submit]');
   const modelPick = $('pf-model');
   const addError = Kit.el('div', { class: 'g-pf-error', role: 'alert' });
-  addButton.parentElement.before(addError);
+  const addStatus = Kit.el('div', { class: 'g-cap', role: 'status', tabindex: '-1', hidden: true });
+  addButton.parentElement.before(addStatus, addError);
   modelPick.append(Kit.el('option', { value: '', text: 'Detect automatically' }));
   for (const model of Models.names) modelPick.append(Kit.el('option', { value: model, text: model }));
   let editor = null;
-  function useForm(onAdded) {
+  function useForm(onAdded, onSaving) {
     const owner = {
       form: addForm, onAdded, saving: false,
+      setSaving(saving) {
+        owner.saving = saving;
+        addStatus.hidden = !saving;
+        addStatus.textContent = saving ? 'Saving printer…' : '';
+        addForm.setAttribute('aria-busy', String(saving));
+        for (const control of addForm.elements) control.disabled = saving;
+        onSaving(saving);
+        if (saving) addStatus.focus({ preventScroll: true });
+      },
       release() {
         if (editor !== owner) return;
         editor = null;
@@ -257,8 +267,7 @@
     e.preventDefault();
     const owner = editor;
     if (!owner || owner.saving) return;
-    owner.saving = true;
-    addButton.disabled = true;
+    owner.setSaving(true);
     addError.replaceChildren();
     try {
       const result = await api.add({ name: $('pf-name').value, model: modelPick.value, host: $('pf-host').value,
@@ -267,14 +276,18 @@
         if (editor === owner) addError.replaceChildren(...result.errors.map((text) => Kit.el('div', { text })));
         return;
       }
+      if (editor !== owner || !addForm.isConnected) return;
       selected = result.printer.id;
       await refresh();
-      if (editor === owner) owner.onAdded(result.printer, printers.slice());
+      if (!printers.some((p) => p.id === result.printer.id)) throw new Error('Missing saved printer');
+      if (editor === owner && addForm.isConnected) owner.onAdded(result.printer, printers.slice());
     } catch {
       if (editor === owner) addError.textContent = 'Could not confirm the saved printer. Check Device before trying again.';
     } finally {
-      owner.saving = false;
-      addButton.disabled = false;
+      if (editor === owner) {
+        owner.setSaving(false);
+        if (addError.textContent) addButton.focus({ preventScroll: true });
+      }
     }
   });
 
@@ -348,10 +361,16 @@
     ui.showWorkspace('device');
     if (editor) { $('pf-name').focus(); return; }
     let active;
-    await Kit.dialog({ title: 'Add a printer on your network', body: (done) => {
-      active = useForm(() => { done(true); ui.toast('Printer added. Connect to see its status.'); });
+    const keepOpen = (event) => {
+      if (active?.saving && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); }
+    };
+    document.addEventListener('keydown', keepOpen, true);
+    await Kit.dialog({ title: 'Add a printer on your network', body: (done, box) => {
+      active = useForm(() => { done(true); ui.toast('Printer added. Connect to see its status.'); },
+        (saving) => { box.querySelector(':scope > .g-dialog-actions button').disabled = saving; });
       return active.form;
     }, actions: [{ label: 'Cancel', value: null }] });
+    document.removeEventListener('keydown', keepOpen, true);
     active.release();
   }
   let accountDone = null;

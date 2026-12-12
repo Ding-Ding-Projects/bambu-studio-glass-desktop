@@ -225,6 +225,12 @@
           render();
           addBtn.focus();
         }
+        function savingPrinter(saving) {
+          const melody = box.querySelector('#sp-melodies');
+          for (const button of [cancelAdd, cancelBtn, closeBtn, addBtn, melody]) {
+            if (button) button.disabled = saving;
+          }
+        }
         function openAdd() {
           if (busy) return;
           if (editor) { closeAdd(); return; }
@@ -239,7 +245,7 @@
               closeAdd();
               bannerText.textContent = 'Printer saved and selected. Review the job before sending.';
             });
-          });
+          }, savingPrinter);
           addPanel.append(editor.form);
           addPanel.hidden = false;
           addBtn.setAttribute('aria-expanded', 'true');
@@ -338,7 +344,7 @@
 
         function updateActions(stop = review().stop) {
           sendBtn.disabled = busy || !!editor || stop;
-          addBtn.disabled = busy;
+          addBtn.disabled = busy || !!editor?.saving;
           printerSel.disabled = busy || !!editor || !printers.length;
           queueBtn.disabled = busy || !!editor || job.kind !== 'gcode';
         }

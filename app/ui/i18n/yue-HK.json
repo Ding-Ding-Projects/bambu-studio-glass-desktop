@@ -3,6 +3,7 @@
  "version": 1,
  "locale": "yue-HK",
  "strings": {
+  "Saving printer…": "儲存緊打印機…",
   "Use Normal with Lubricate mode or custom start G-code.": "用潤滑模式或者自訂啟動 G-code 時，請揀正常模式。",
   "Custom start G-code needs Normal preparation. Slice again before sending.": "自訂啟動 G-code 要用正常準備模式。請重新切片再傳送。",
   "Print preparation": "打印前準備",
