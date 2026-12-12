@@ -173,7 +173,7 @@ Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in al
 | --- | --- | --- |
 | A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. |
 | Build times in release notes (`release-timing`) | Not yet |  |
-| Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; the release notes on GitHub do not carry the count yet. |
+| Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` now writes the count into the release notes, not yet seen on a published release. |
 | A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
 | Dim sum code names (`dim-sum-code-names`) | Not yet |  |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. |
@@ -186,7 +186,7 @@ Counts: Built 32, Part 38, Not yet 49, Website 11, Not for this app 8, 138 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A README with tabs (`tabbed-readme`) | Website | The README starts with a row of links to its sections, kept current by `node site/readme-tabs.mjs`; the website shows the same sections as real tabs. |
-| How long a person would have taken (`human-time-estimate`) | Not yet |  |
+| How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, not yet seen on a published release. |
 | A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
 | A lock on the wording rules (`vocabulary-hash-lock`) | Not yet |  |

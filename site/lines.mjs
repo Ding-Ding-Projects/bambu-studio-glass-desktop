@@ -54,3 +54,25 @@ export function linesAt(repo, commit) {
 
 // 98765 -> "98,765"
 export const grouped = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+// Code lines added plus code lines taken away between two commits, from git diff --numstat.
+export function countChanged(numstat) {
+  let changed = 0;
+  let files = 0;
+  for (const line of String(numstat || '').split('\n')) {
+    const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(line);
+    if (!m || m[1] === '-' || kindOf(m[3]).group !== 'code') continue;
+    changed += Number(m[1]) + Number(m[2]);
+    files += 1;
+  }
+  return { changed, files };
+}
+
+// The code changed from one commit to another, or null when git cannot read it.
+export function changedBetween(repo, from, to) {
+  if (!/^[0-9a-f]{7,40}$/.test(String(from || '')) || !/^[0-9a-f]{7,40}$/.test(String(to || ''))) return null;
+  try {
+    const out = execFileSync('git', ['-C', repo, 'diff', '--numstat', '--no-renames', from, to], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    return countChanged(out);
+  } catch { return null; }
+}

@@ -43,6 +43,18 @@ try {
 $jobs = gh api "repos/$repo/actions/runs/$env:GITHUB_RUN_ID/jobs?per_page=100" | ConvertFrom-Json
 $started = ($jobs.jobs | ForEach-Object { [datetime]::Parse($_.started_at).ToUniversalTime() } | Sort-Object | Select-Object -First 1)
 
+# 4. Lines of code and the estimate of a person's time (scripts/release-lines.mjs). Any failure
+#    leaves them out of the notes; it never stops the release.
+$linesText = @()
+try {
+  $prevTag = (gh release list -R $repo --limit 20 --exclude-drafts --json tagName | ConvertFrom-Json | Where-Object { $_.tagName -ne $tag } | Select-Object -First 1).tagName
+  $prevCommit = $null
+  if ($prevTag) { $prevCommit = (git rev-parse --verify --quiet "$prevTag^{commit}" 2>$null); if ($LASTEXITCODE -ne 0) { $prevCommit = $null } }
+  if ($prevTag -and $prevCommit) { $linesText = @(node scripts/release-lines.mjs $sha $prevTag $prevCommit) }
+  else { $linesText = @(node scripts/release-lines.mjs $sha) }
+  if ($LASTEXITCODE -ne 0) { $linesText = @() }
+} catch { Write-Host "Line counts unavailable: $($_.Exception.Message)"; $linesText = @() }
+
 function Write-Notes([string]$CompletedText, [string]$DurationText) {
   $n = @("Bambu Studio Glass $version, built from $sha.", '')
   if ($codeName) { $n += @("Code name: $codeName ([photo]($photo), from the [public catalogue](https://github.com/Ding-Ding-Projects/dim-sum-photos)).", '') }
@@ -51,7 +63,10 @@ function Write-Notes([string]$CompletedText, [string]$DurationText) {
     'Signing: unsigned. Windows SmartScreen may show an unknown publisher warning.',
     '',
     'Checks: this workflow runs no tests. Tests are run locally before each push.',
-    '',
+    ''
+  )
+  if ($linesText.Count) { $n += $linesText + @('') }
+  $n += @(
     "Workflow started: $($started.ToString('yyyy-MM-ddTHH:mm:ssZ'))",
     "Workflow completed: $CompletedText",
     "Workflow duration: $DurationText",
@@ -66,12 +81,12 @@ $paths = @($files | ForEach-Object { $_.FullName }) + @((Resolve-Path SHA256SUMS
 gh release create $tag @paths -R $repo --target $sha --title $title --notes-file notes.md
 if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 
-# 4. The tag must point at exactly this commit.
+# 5. The tag must point at exactly this commit.
 $obj = (gh api "repos/$repo/git/ref/tags/$tag" | ConvertFrom-Json).object
 for ($i = 0; $obj.type -eq 'tag' -and $i -lt 5; $i++) { $obj = (gh api "repos/$repo/git/tags/$($obj.sha)" | ConvertFrom-Json).object }
 if ($obj.type -ne 'commit' -or $obj.sha -ne $sha) { throw "Tag $tag points at $($obj.type) $($obj.sha), expected commit $sha" }
 
-# 5. Timing through publication, then read the release back.
+# 6. Timing through publication, then read the release back.
 $completed = (Get-Date).ToUniversalTime()
 $span = $completed - $started
 Write-Notes $completed.ToString('yyyy-MM-ddTHH:mm:ssZ') ('{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($span.TotalHours), $span.Minutes, $span.Seconds)

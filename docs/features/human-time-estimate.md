@@ -2,7 +2,7 @@
 
 # How long a person would have taken
 
-Repository records · **Article only**. This website describes it and builds nothing for it.
+Repository records · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The records carry an estimate of how long the work would take a person.
 
 ## On this website
 
-This is a record kept in the repository. The website builds nothing for it.
+Each release card on Changes and the newest one on Download say how long a person would take to write the code from scratch and to make the changes since the release before, by basic COCOMO from the line counts, with the formula named. The publishing script now writes the same estimate into the release notes on GitHub; that part is marked in part until a published release shows it.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/changes.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: A feature of the website, not of the app. Release cards on the website show a basic COCOMO estimate from the line counts; scripts/release-lines.mjs writes it into the release notes, not yet seen on a published release.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If git cannot count a commit, the card shows no estimate and the release notes leave it out; a release never fails for it.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+12 December 2026: the formula and the wording checked by tests; the estimate read on the Changes page; the lines for the release notes printed by scripts/release-lines.mjs for the current commit.
 
 ## Related
 

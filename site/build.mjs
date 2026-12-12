@@ -23,7 +23,8 @@ import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeat
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
 import { STATES } from './states.mjs';
 import { appChangedSince, filmLength, readRecording } from './recording.mjs';
-import { grouped, linesAt } from './lines.mjs';
+import { changedBetween, grouped, linesAt } from './lines.mjs';
+import { humanTime, METHOD as ESTIMATE_METHOD, personHours } from './estimate.mjs';
 import { forWebsite, splitReadme, tabRowStale } from './readme-tabs.mjs';
 import { STATUS_FILE, statusReport } from './status.mjs';
 
@@ -1168,6 +1169,16 @@ ${a.html}
   };
   const counted = new Map();
   history.slice(0, LINES_RELEASES).forEach((r) => { const c = linesFor(r.commit); if (c) counted.set(r.tag, c); });
+  // Code changed between a release and the one before it, for the estimate of a person's time.
+  const changedFor = (from, to) => {
+    if (!from || !to || typeof from !== 'string' || typeof to !== 'string') return null;
+    const key = `${from}..${to}`;
+    if (opts.lines) return opts.lines[key] || null;
+    if (!(key in lineMemo)) lineMemo[key] = changedBetween(repo, from, to);
+    return lineMemo[key];
+  };
+  const changedRel = new Map();
+  history.slice(0, LINES_RELEASES).forEach((r, n) => { const p = history[n + 1]; const d = p && changedFor(p.commit, r.commit); if (d) changedRel.set(r.tag, d); });
   if (!opts.lines && ownRepo && Object.keys(lineMemo).length !== lineStart) {
     try { await mkdir(join(here, '.cache'), { recursive: true }); await writeFile(lineFile, JSON.stringify(lineMemo)); } catch { /* the counts are only kept for the next build */ }
   }
@@ -1182,6 +1193,8 @@ ${a.html}
     return `<details class="reltime" data-lines data-code="${c.code}">
       <summary>${icon('code', 's')}<span>Lines of code: ${esc(grouped(c.code))}</span>${change ? `<span class="cap">${change}</span>` : ''}</summary>
       <ol class="tbars">${c.langs.map(([lang, n]) => `<li><span class="tname">${esc(lang)}</span><span class="tbar" aria-hidden="true"><i style="width:${Math.max(1, Math.round((n / most) * 100))}%"></i></span><span class="tsec">${esc(grouped(n))}</span></li>`).join('')}</ol>
+      <p class="estimate" data-estimate data-hours="${Math.round(personHours(c.code))}">${icon('user', 's')}<span>A person would take ${esc(humanTime(personHours(c.code)))} to write this code from scratch${changedRel.has(r.tag) && prev ? `, and ${esc(humanTime(personHours(changedRel.get(r.tag).changed)))} for the ${esc(grouped(changedRel.get(r.tag).changed))} lines added or taken away since ${esc(prev.tag)}` : ''}.</span></p>
+      <p class="cap">That is a rough guide from line counts (${esc(ESTIMATE_METHOD)}), not a measure of the work done here.</p>
       <p class="cap">Counted with git at commit <code>${esc(String(r.commit).slice(0, 7))}</code> when this page was built: ${esc(grouped(c.files))} files, code only. Counted apart and left out: design boards ${esc(grouped(g.design))} lines, docs ${esc(grouped(g.docs))}, data and settings ${esc(grouped(g.data))}${g.other ? `, other text ${esc(grouped(g.other))}` : ''}.</p>
     </details>`;
   };

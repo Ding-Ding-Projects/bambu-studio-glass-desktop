@@ -16,7 +16,7 @@ Each of the twelve newest releases on the Changes page, and the newest on Downlo
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: A feature of the website, not of the app. The website counts lines of code at each release commit with git and shows them on Changes and Download; the release notes on GitHub do not carry the count yet.
+From the app's record, docs/app-features.md: A feature of the website, not of the app. The website counts lines of code at each release commit with git and shows them on Changes and Download; scripts/release-lines.mjs now writes the count into the release notes, not yet seen on a published release.
 
 ## Settings
 

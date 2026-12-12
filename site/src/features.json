@@ -1902,9 +1902,12 @@
       "id": "human-time-estimate",
       "group": "repo",
       "title": "How long a person would have taken",
-      "state": "article",
+      "state": "part",
       "sum": "The records carry an estimate of how long the work would take a person.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "Each release card on Changes and the newest one on Download say how long a person would take to write the code from scratch and to make the changes since the release before, by basic COCOMO from the line counts, with the formula named. The publishing script now writes the same estimate into the release notes on GitHub; that part is marked in part until a published release shows it.",
+      "link": "changes.html",
+      "wrong": "If git cannot count a commit, the card shows no estimate and the release notes leave it out; a release never fails for it.",
+      "checked": "12 December 2026: the formula and the wording checked by tests; the estimate read on the Changes page; the lines for the release notes printed by scripts/release-lines.mjs for the current commit.",
       "rel": [
         "release-line-counts",
         "tabbed-readme"
