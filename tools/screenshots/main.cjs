@@ -46,6 +46,8 @@ files.broken = path.join(profile, 'Bracket v2.stl');
 fs.writeFileSync(files.broken, 'this is not a model\n');
 // A project file with plates, a print profile and stored pictures, for the Project screen.
 files.project = require(path.join(appDir, 'tests', 'make-3mf.cjs')).makeProject(path.join(profile, 'Hinge bracket set.3mf'));
+// A sliced file as Bambu Studio writes one, with line types, two Ink slots, fan and temperature changes.
+files.gcode = require(path.join(appDir, 'tests', 'make-gcode.cjs')).writeGcode(path.join(profile, 'Hinge bracket.gcode'), { layers: 60 });
 let nextPick = null;
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 
@@ -65,6 +67,8 @@ app.on('browser-window-created', (_e, win) => {
         nextPick = step.pick ? files[step.pick] : null;
         // A step can change what the stand-in printer reports from then on, such as a print that fails.
         if (step.printer) process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: { ...printerReport, ...step.printer } });
+        // A step can change the window size, to show how a screen copes with a small window.
+        if (step.size) { win.setContentSize(step.size.width, step.size.height); await sleep(500); }
         if (step.run) await run(step.run);
         await sleep(step.wait ?? 1100);
         if (step.name && (!only.length || only.includes(step.name))) {

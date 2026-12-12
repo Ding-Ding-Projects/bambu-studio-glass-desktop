@@ -1,4 +1,4 @@
-// Prepare and Preview: process options, opening files, and the calls into the engine.
+// Prepare: process options, opening files, and the calls into the engine. Preview's own page is previewpage.js.
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
@@ -40,7 +40,8 @@
   });
 
   // ---------- Views ----------
-  let viewer = null, preview = null;
+  let viewer = null;
+  const preview = ui.previewPage.view;
   const no3d = (why, lost = false) => {
     $('ws-prepare').classList.add('no-3d');
     $('scene').hidden = true;
@@ -49,15 +50,11 @@
   };
   try { viewer = new window.PlateViewer($('scene')); } catch (err) { no3d(err.message); }
   $('scene').addEventListener('webglcontextlost', () => no3d('The 3D view stopped while the app was running', true));
-  preview = new window.LayerPreview($('layers'));
   $('btn-reset-view').addEventListener('click', () => viewer && viewer.resetView());
   $('btn-top-view').addEventListener('click', () => viewer && viewer.topView());
-  $('opt-travel').addEventListener('change', (e) => { preview.showTravel = e.target.checked; preview.draw(); });
   ui.onShow('prepare', () => viewer && viewer.draw());
-  ui.onShow('preview', () => preview.draw());
   ui.onPrefs((p) => {
     if (viewer) { viewer.zoomSign = p.invertZoom ? -1 : 1; viewer.draw(); }
-    preview.draw();
   });
 
   function setBusy(on, label) {
@@ -103,49 +100,11 @@
     ui.problems.resolve('file-unreadable', 'gcode');
     state.gcodePath = p;
     preview.bed = Number($('opt-bed').value);
-    preview.set(res);
-    const n = res.layers.length;
-    const slider = $('layer-slider');
-    slider.max = String(Math.max(1, n));
-    slider.value = String(Math.max(1, n));
-    $('btn-export').disabled = false;
-    $('r-fil').textContent = `${fmt(res.filament_mm / 1000, 2)} m`;
-    $('r-time').textContent = res.estimated_seconds >= 3600
-      ? `${Math.floor(res.estimated_seconds / 3600)} h ${Math.round((res.estimated_seconds % 3600) / 60)} min`
-      : `${Math.max(1, Math.round(res.estimated_seconds / 60))} min`;
-    updateLayerReadout();
-    renderLegend();
-    if (res.truncated) toast('This file is very large, so the preview shows its first 1.5 million lines.', { tone: 'warn' });
+    ui.previewPage.show(res, { name: baseName(p) });
+    if (res.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
     if (recent) remember(p);
     if (switchTo) ui.showWorkspace('preview');
     return true;
-  }
-
-  function updateLayerReadout() {
-    const n = preview.data ? preview.data.layers.length : 0;
-    const i = Number($('layer-slider').value) - 1;
-    preview.layer = i;
-    preview.draw();
-    $('r-layer').textContent = `${n ? i + 1 : 0} / ${n}`;
-    $('r-z').textContent = n ? `${fmt(preview.data.layers[i].z, 2)} mm` : '0 mm';
-  }
-  $('layer-slider').addEventListener('input', updateLayerReadout);
-  document.addEventListener('keydown', (e) => {
-    if ($('ws-preview').hidden || e.target.matches('input, select, textarea, button') || document.querySelector('.g-scrim:not([hidden]), .g-pop')) return;
-    const s = $('layer-slider');
-    if (e.key === 'ArrowUp') { s.value = String(Math.min(Number(s.max), Number(s.value) + 1)); updateLayerReadout(); }
-    if (e.key === 'ArrowDown') { s.value = String(Math.max(1, Number(s.value) - 1)); updateLayerReadout(); }
-  });
-
-  function renderLegend() {
-    const box = $('legend-keys');
-    box.textContent = '';
-    box.className = '';
-    const totals = [...preview.totals().entries()].sort((a, b) => b[1] - a[1]);
-    for (const [name, len] of totals) {
-      const sw = Kit.el('i'); sw.style.background = window.featureColor(name);
-      box.appendChild(Kit.el('div', { class: 'g-key' }, sw, Kit.el('b', { text: name }), Kit.el('span', { text: `${fmt(len / 1000, 2)} m` })));
-    }
   }
 
   // ---------- Commands ----------
@@ -233,8 +192,6 @@
     $('opt-speed').value = String(p.speed);
     $('opt-ntemp').value = String(p.nozzleTemp);
     $('opt-btemp').value = String(p.bedTemp);
-    $('opt-travel').checked = p.travelDefault;
-    preview.showTravel = p.travelDefault;
     bedChanged();
   });
   api.engineVersion().then((v) => {

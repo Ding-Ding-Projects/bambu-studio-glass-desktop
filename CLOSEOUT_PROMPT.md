@@ -48,6 +48,12 @@ Done in this round:
   copy). Reading only, through app/project.cjs in the main process; nothing changes the file.
   Tried with a generated sample project only. Not built: changing a project, opening a plate
   from a project in Prepare. Every text button carries an icon (a test checks it).
+  Preview: built to its board. G-code is read in the main process by app/gcode-reader.cjs
+  (speed, width, flow, fan, temperature, Ink slot and time per move, arcs, the file's totals);
+  the page is app/ui/previewpage.js, drawing app/ui/preview.js, wording app/ui/lib/gcodeview.js.
+  Nine Colour by choices, line type list with search and switches, layer and move sliders,
+  Play the build, totals, time per layer chart, Ink by slot. Tests: app/tests/gcode.test.cjs.
+  Not tried with G-code from Bambu Studio itself. Not built: a 3D toolpath view.
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
   Home, Screens, Roadmap, Features, Move map, Docs, Download, Settings and a not-found page from the

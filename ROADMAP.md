@@ -36,6 +36,15 @@ The items above are for the small built-in engine. The full engine is the source
 
 - [x] Prepare workspace with the 3D plate view
 - [x] Preview workspace, layer by layer
+- [x] Preview reads speed, line width, flow, fan, nozzle temperature, Ink slot and time for every move, and arcs, in the main process (`app/gcode-reader.cjs`, `app/tests/gcode.test.cjs`)
+- [x] Preview colours by line type, speed, layer height, line width, flow, fan speed, nozzle temperature, layer time or Ink, with a scale or an Ink key, kept as a preference
+- [x] Preview line type list with search and a switch for each type, only the current layer, the nozzle mark and travel moves
+- [x] Preview layer slider, moves slider, Play the build, zoom and fit, and keys (arrows, Space, plus, minus, 0)
+- [x] Preview totals: print time, Ink, length, Ink cost, colour changes, time per layer chart, Ink by slot, Print plate
+- [ ] Preview tried with G-code from Bambu Studio itself and from the full engine
+- [ ] Preview in 3D: the toolpaths seen from any side
+- [ ] Preview opens the G-code of a sliced plate inside a `.gcode.3mf` project
+- [ ] Print times worked out with acceleration when the file states no total
 - [x] Device workspace (LAN printers and Bambu account)
 - [x] Settings: theme, glass, motion, plugin download, region
 - [x] Glass window: title bar with the command search, accessibility, notices and Preferences, and the workspaces in a rail on the left

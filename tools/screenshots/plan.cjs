@@ -6,6 +6,8 @@ const go = (name, detail) => `window.bsgUi.showWorkspace(${JSON.stringify(name)}
 const pref = (key, value) => `await window.bsgUi.setPref(${JSON.stringify(key)}, ${JSON.stringify(value)});`;
 const type = (sel, text) => `{ const i = document.querySelector(${JSON.stringify(sel)}); i.focus(); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); }`;
 const fill = (sel, value, raw) => `{ const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${raw ? value : JSON.stringify(value)}; i.dispatchEvent(new Event('input', { bubbles: true })); }`;
+const choose = (sel, value) => `{ const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`;
+const layer = (index, move) => `window.bsgUi.previewPage.pause(); window.bsgUi.previewPage.setLayer(${index}, ${move === undefined ? 'undefined' : move});`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
 const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify(sel)}); const r = n.getBoundingClientRect(); n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 120, clientY: r.top + 40 })); }`;
 
@@ -25,6 +27,7 @@ module.exports = {
     { name: 'first-start-ready', run: click('#fs-next') },
     { run: click('#fs-next'), wait: 7000 },
     { name: 'home-empty', run: go('home') },
+    { name: 'preview-empty', run: go('preview') },
     { name: 'problems-empty', run: click('#btn-problems') },
     { name: 'plugin-terms', run: go('home') + `window.bsgUi.cloud.showTerms();`, after: click('#terms-decline') },
     { name: 'project-empty', run: go('project') },
@@ -36,7 +39,17 @@ module.exports = {
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
     { name: 'context-menu', run: rightClick('#card-process'), wait: 600, after: escape },
     { run: click('#btn-slice'), wait: 3500 },
+    { name: 'preview-sliced' },
+    // A sliced file with line types, two Ink slots and fan and temperature changes.
+    { run: click('#btn-open-gcode'), pick: 'gcode', wait: 1800 },
     { name: 'preview' },
+    { name: 'preview-speed', run: choose('#opt-colour', 'speed'), wait: 700 },
+    { name: 'preview-colour-by', run: click('#legend .g-combo-btn'), wait: 600, after: escape },
+    { name: 'preview-ink', run: choose('#opt-colour', 'tool') + layer(50), wait: 700 },
+    { name: 'preview-moves', run: choose('#opt-colour', 'feature') + click('#opt-travel') + layer(22, 150), wait: 700, after: click('#opt-travel') },
+    { name: 'preview-search', run: layer(59) + type('#pv-legend-search input', 'wall'), wait: 700, after: type('#pv-legend-search input', '') },
+    { name: 'preview-narrow', size: { width: 1040, height: 700 }, wait: 700 },
+    { size: { width: 1440, height: 900 }, wait: 400 },
     { name: 'home', run: go('home') },
     { name: 'device-empty', run: go('device') },
     { run: fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1') + fill('#pf-serial', 'PRINTER.serial', true) + fill('#pf-code', 'PRINTER.accessCode', true) + click('#printer-form button[type=submit]'), wait: 1500 },

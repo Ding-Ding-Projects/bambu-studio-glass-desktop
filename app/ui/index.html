@@ -101,27 +101,80 @@
         </div>
       </section>
 
-      <section id="ws-preview" class="g-ws" role="tabpanel" aria-labelledby="tab-preview" hidden>
+      <section id="ws-preview" class="g-ws g-pv is-empty" role="tabpanel" aria-labelledby="tab-preview" hidden>
+        <aside class="g-glass g-panel g-pv-side" id="legend" data-g="panel-l" aria-label="Colours and line types" data-lockable="Line type legend">
+          <div class="g-pv-block">
+            <label class="g-lbl" for="opt-colour">Colour by</label>
+            <select id="opt-colour" aria-label="Colour by"><option value="feature">Line type</option><option value="speed">Speed</option><option value="height">Layer height</option><option value="width">Line width</option><option value="flow">Flow</option><option value="fan">Fan speed</option><option value="temp">Nozzle temperature</option><option value="layertime">Layer time</option><option value="tool">Ink</option></select>
+          </div>
+          <div class="g-pv-scale" id="pv-scale" hidden>
+            <span class="g-pv-ramp" id="pv-ramp"></span>
+            <span class="g-pv-ends"><span id="pv-lo"></span><span id="pv-hi"></span></span>
+          </div>
+          <div class="g-pv-inkkey" id="pv-inkkey" aria-label="Ink colours" hidden></div>
+          <div class="g-pv-head"><h2>Line types</h2><span class="g-cap" id="pv-legend-count" aria-live="polite"></span></div>
+          <div id="pv-legend-search"></div>
+          <div id="legend-keys" class="g-pv-keys g-cap">Slice a plate or open a G-code file.</div>
+          <div class="g-pv-box">
+            <label class="g-pv-opt"><span><b>Only the current layer</b><span class="g-cap">Fades every other layer</span></span><span class="g-switch"><input type="checkbox" id="opt-only" role="switch"><span></span></span></label>
+            <label class="g-pv-opt"><span><b>Show the nozzle</b><span class="g-cap">Marks the current move</span></span><span class="g-switch"><input type="checkbox" id="opt-nozzle" role="switch" checked><span></span></span></label>
+            <label class="g-pv-opt"><span><b>Travel moves</b><span class="g-cap" id="pv-travel-note">Moves made without Ink</span></span><span class="g-switch"><input type="checkbox" id="opt-travel" role="switch"><span></span></span></label>
+          </div>
+        </aside>
         <div class="g-stage g-grow" id="preview-stage" data-g="stage">
-          <canvas id="layers" class="g-gl" aria-label="Layer preview"></canvas>
-          <div class="g-hud g-toolbar" role="toolbar" aria-label="Preview tools" data-g="hud">
-            <button class="g-btn is-text" id="btn-open-gcode" type="button"><span data-icon="folder" data-size="18"></span>Open G-code</button>
+          <canvas id="layers" class="g-gl" aria-label="Layer preview. Scroll to zoom, drag to move, double-click to fit."></canvas>
+          <div class="g-drop" aria-hidden="true"><span data-icon="layers" data-size="40"></span><span>Slice a plate in Prepare, or open or drop a G-code file here.</span></div>
+          <div class="g-hud g-pv-read g-pv-live" data-g="hud" aria-live="polite">
+            <div class="g-pv-big"><strong id="r-layer">0</strong><span class="g-cap" id="r-layer-of">of 0 layers</span></div>
             <span class="g-vsep"></span>
-            <button class="g-btn is-text" id="btn-export" type="button" disabled><span data-icon="download" data-size="18"></span>Export G-code</button>
-            <label class="g-check"><input type="checkbox" id="opt-travel"> Travel moves</label>
-          </div>
-          <div class="g-hud g-legend" id="legend" aria-live="polite" data-g="hud" data-lockable="Line type legend">
-            <div class="g-lbl">Line type</div>
-            <div id="legend-keys" class="g-cap">Slice a plate or open a G-code file.</div>
-          </div>
-          <div class="g-hud g-readings" data-g="hud">
-            <div class="g-reading"><span class="g-cap">Layer</span><b id="r-layer">0 / 0</b></div>
             <div class="g-reading"><span class="g-cap">Height</span><b id="r-z">0 mm</b></div>
-            <div class="g-reading"><span class="g-cap">Ink</span><b id="r-fil">0 m</b></div>
-            <div class="g-reading"><span class="g-cap">Time</span><b id="r-time">0 min</b></div>
-            <input type="range" id="layer-slider" class="g-range" min="1" max="1" value="1" aria-label="Layer">
+            <div class="g-reading"><span class="g-cap">Layer time</span><b id="r-ltime">0 s</b></div>
+            <div class="g-reading"><span class="g-cap">Speed</span><b id="r-speed">None</b></div>
+          </div>
+          <button class="g-btn is-filled g-pv-play g-pv-live" id="btn-play" type="button"><span data-icon="play" data-size="18" id="btn-play-icon"></span><span id="btn-play-label">Play the build</span></button>
+          <div class="g-hud g-pv-done g-swap" id="pv-done" role="status" hidden><span data-icon="check" data-size="18"></span><span id="pv-done-text"></span></div>
+          <div class="g-hud g-pv-layers g-pv-live" data-g="hud">
+            <button class="g-ibtn" id="btn-layer-up" type="button" aria-label="One layer up" title="One layer up"><span class="g-pv-flip" data-icon="chev" data-size="20"></span></button>
+            <div class="g-pv-rail"><input type="range" id="layer-slider" class="g-pv-vrange" min="1" max="1" value="1" aria-label="Layer"></div>
+            <button class="g-ibtn" id="btn-layer-down" type="button" aria-label="One layer down" title="One layer down"><span data-icon="chev" data-size="20"></span></button>
+          </div>
+          <div class="g-hud g-pv-moves g-pv-live" data-g="hud">
+            <div class="g-pv-movetext"><span class="g-lbl">Moves</span><b id="r-moves">0 of 0</b></div>
+            <button class="g-ibtn" id="btn-move-back" type="button" aria-label="Previous move" title="Previous move"><span class="g-pv-back" data-icon="arrow" data-size="20"></span></button>
+            <input type="range" id="move-slider" class="g-range" min="0" max="1" value="1" aria-label="Moves in this layer">
+            <button class="g-ibtn" id="btn-move-next" type="button" aria-label="Next move" title="Next move"><span data-icon="arrow" data-size="20"></span></button>
+          </div>
+          <div class="g-hud g-pv-zoom g-pv-live" data-g="hud">
+            <button class="g-ibtn" id="btn-fit-view" type="button" aria-label="Fit the plate in the view" title="Fit the plate in the view"><span data-icon="max" data-size="20"></span></button>
           </div>
         </div>
+        <aside class="g-glass g-panel g-pv-side" id="pv-totals" data-g="panel-r" aria-label="Time and Ink" data-lockable="Time and Ink panel">
+          <section class="g-pv-hero">
+            <span class="g-pv-herocap">Print time</span>
+            <strong id="r-time">Nothing sliced yet</strong>
+            <span class="g-pv-herosub" id="pv-plate">Slice a plate or open a G-code file.</span>
+          </section>
+          <div class="g-pv-tiles g-pv-data">
+            <div class="g-pv-tile" data-g="tile"><div class="g-cap">Ink</div><strong id="r-grams">0 g</strong></div>
+            <div class="g-pv-tile" data-g="tile"><div class="g-cap">Length</div><strong id="r-fil">0 m</strong></div>
+            <div class="g-pv-tile" data-g="tile"><div class="g-cap">Ink cost</div><strong id="r-cost">Not in the file</strong></div>
+            <div class="g-pv-tile" data-g="tile"><div class="g-cap">Colour changes</div><strong id="r-changes">0</strong></div>
+          </div>
+          <p class="g-cap g-pv-data" id="pv-time-note"></p>
+          <section class="g-pv-chart g-pv-data">
+            <div class="g-pv-head"><h2>Time per layer</h2><span class="g-cap" id="pv-chart-unit"></span></div>
+            <div class="g-cap" id="pv-chart-note"></div>
+            <div class="g-pv-bars" id="pv-bars" role="group" aria-label="Time per layer. Pick a bar to go to its layers."><span class="g-pv-avg" id="pv-avg"></span></div>
+            <div class="g-pv-axis g-cap"><span>Layer 1</span><span id="pv-chart-avg"></span><span id="pv-chart-last"></span></div>
+          </section>
+          <section class="g-pv-inks g-pv-data" id="pv-inks" aria-label="Ink used"></section>
+          <div class="g-spacer"></div>
+          <button class="g-btn is-text" id="btn-open-gcode" type="button"><span data-icon="folder" data-size="18"></span>Open G-code</button>
+          <div class="g-pv-actions">
+            <button class="g-btn is-tonal" id="btn-export" type="button" disabled><span data-icon="download" data-size="18"></span>Export G-code</button>
+            <button class="g-btn is-filled" id="btn-print-plate" type="button" disabled><span data-icon="printer" data-size="18"></span>Print plate</button>
+          </div>
+        </aside>
       </section>
 
       <section id="ws-device" class="g-ws" role="tabpanel" aria-labelledby="tab-device" hidden>
@@ -212,11 +265,13 @@
   <script src="lib/firststart.js"></script>
   <script src="lib/problems.js"></script>
   <script src="lib/project.js"></script>
+  <script src="lib/gcodeview.js"></script>
   <script src="kit.js"></script>
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
   <script src="shell.js"></script>
   <script src="problems.js"></script>
+  <script src="previewpage.js"></script>
   <script src="app.js"></script>
   <script src="device.js"></script>
   <script src="cloud.js"></script>

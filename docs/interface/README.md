@@ -8,7 +8,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, set the process and slice.
-- **Preview:** the sliced G-code layer by layer.
+- **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
@@ -68,6 +68,16 @@ The shield button in the title bar opens the Problems screen and shows how many 
 ![The alarm for a print that stopped with a fault](../screenshots/problem-printer-fault.png)
 
 Not built: Ink runout and other Ink Dispenser problems, which the app does not read yet.
+
+## Preview
+
+Preview shows a sliced plate or an opened G-code file from the top, layer by layer. The main process reads the file (`app/gcode-reader.cjs`): line types from the slicer's comments (Bambu Studio, Orca, PrusaSlicer and Cura names), layer changes from the slicer's marks or from new printing heights, arcs as short straight pieces, and for every move its speed, line width (from the file, or worked out from the flow), flow, fan, nozzle temperature and Ink slot. Times, Ink length, weight and cost come from the totals the slicer wrote into the file when it wrote them; the time is then spread over the layers and line types by the moves. Without a stated total the time comes from the moves, without acceleration, and the page says so. Files over 1.5 million moves keep their totals and draw the first 1.5 million moves.
+
+- **Left panel:** Colour by (line type, speed, layer height, line width, flow, fan speed, nozzle temperature, layer time or Ink, kept as the Colour Preview by preference), a scale from the lowest to the highest value or a key of the Ink slots, the line type list with a search, each type's time and a switch to hide it, and switches for only the current layer, the nozzle mark and travel moves.
+- **Stage:** the layer number, height, layer time and speed of the current move; Play the build, which builds the print layer by layer; a layer slider with one-layer steps; a moves slider with one-move steps; fit. Scroll to zoom, drag to move, double-click to fit. Keys: arrows up and down for layers, left and right for moves, Space to play, plus and minus to zoom, 0 to fit.
+- **Right panel:** print time and what was sliced, Ink, length, Ink cost, colour changes, a time per layer chart (each bar goes to its layers), Ink by slot, Open G-code, Export G-code and Print plate, which goes to Device to send it.
+
+The view fits the printed parts and leaves out the purge line a printer draws at the plate edge. Line type colours follow Bambu Studio's.
 
 ## Project
 

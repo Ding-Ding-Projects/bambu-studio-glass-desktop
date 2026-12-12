@@ -44,6 +44,9 @@
       { key: 'clearRecents', label: 'Clear the recent files list', help: 'Removes the list only. The files stay where they are.', type: 'action', action: 'clearRecents', button: 'Clear' },
     ] },
     { id: 'view', label: '3D view', icon: 'cube', rows: [
+      { key: 'previewColour', label: 'Colour Preview by', help: 'What the lines in Preview are coloured by. Changing it in Preview changes it here too.', type: 'choice', default: 'feature',
+        options: [choice('feature', 'Line type'), choice('speed', 'Speed'), choice('height', 'Layer height'), choice('width', 'Line width'), choice('flow', 'Flow'),
+          choice('fan', 'Fan speed'), choice('temp', 'Nozzle temperature'), choice('layertime', 'Layer time'), choice('tool', 'Ink')] },
       { key: 'travelDefault', label: 'Show travel moves in Preview', help: 'Whether new previews start with travel moves drawn.', type: 'switch', default: false },
       { key: 'invertZoom', label: 'Invert the zoom direction', help: 'Scrolling up zooms out instead of in.', type: 'switch', default: false },
     ] },

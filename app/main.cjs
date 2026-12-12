@@ -13,6 +13,7 @@ const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
 const { registerProjectIpc } = require('./project.cjs');
+const { readGcodeFile } = require('./gcode-reader.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -125,7 +126,8 @@ function registerIpc() {
   registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
   registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT });
 
-  ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
+  // Preview reads G-code in the app itself, so it can show speed, fan, heat and Ink for every move.
+  ipcMain.handle('gcode:read', async (_e, p) => readGcodeFile(checked(p)));
 
   ipcMain.handle('gcode:export', async (_e, p) => {
     const src = checked(p);
