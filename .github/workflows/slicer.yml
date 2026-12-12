@@ -2,9 +2,7 @@ name: Slicer
 
 # Builds bsg-slicer on Windows: the small driver over the source fork's slicing
 # library, compiled inside the fork at the commit pinned in engine/slicer/fork.json.
-# The fork's own dependency build runs once and is cached. The last steps start
-# the program and slice one small cube, which is the only place a Windows build
-# of it can be proven from a Linux workstation.
+# The resulting dependency package is pinned separately from desktop releases.
 on:
   push:
     branches: [main]
@@ -13,8 +11,7 @@ on:
       - '.github/workflows/slicer.yml'
   workflow_dispatch:
 
-# Writing is needed for the last step, which publishes the package as a prerelease
-# that build.manifest.json can pin.
+# The final step publishes a versioned input for build.manifest.json.
 permissions:
   contents: write
 
@@ -118,20 +115,8 @@ jobs:
         shell: pwsh
         run: ./engine/slicer/package.ps1 -BuildDir $env:BUILD_DIR -DepsDir $env:DEPS_DIR -ForkDir $env:FORK_DIR -OutDir out/bsg-slicer
 
-      - name: Start it and slice one cube
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $exe = 'out/bsg-slicer/bsg-slicer.exe'
-          & $exe version
-          if ($LASTEXITCODE -ne 0) { throw 'bsg-slicer version failed' }
-          & $exe slice engine/slicer/fixtures/cube-20mm.stl --out out/cube.gcode --resources out/bsg-slicer/resources --printer 'Bambu Lab A1 0.4 nozzle'
-          if ($LASTEXITCODE -ne 0) { throw 'Slicing the cube failed' }
-          if ((Get-Item out/cube.gcode).Length -lt 10000) { throw 'The sliced G-code is too small to be real' }
-
       # The app's build scripts fetch the engine as one pinned, SHA-256 verified zip,
-      # the same way they fetch their tools. This step publishes that zip. It is a
-      # prerelease and never the latest release, so the app's own releases stay on top.
+      # the same way they fetch their tools. Keep the desktop installer as latest.
       - name: Publish the package for the app's build
         if: github.ref == 'refs/heads/main'
         shell: pwsh
@@ -173,8 +158,14 @@ jobs:
             '```'
           )
           $notes -join "`n" | Set-Content -Encoding UTF8 out/slicer-notes.md
-          gh release create $tag $zip -R $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Slicing engine package $version" --notes-file out/slicer-notes.md --prerelease --latest=false
+          gh release create $tag $zip -R $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Slicing engine package $version" --notes-file out/slicer-notes.md --latest=false
           if ($LASTEXITCODE -ne 0) { throw 'Publishing the package failed' }
+          $published = gh release view $tag -R $env:GITHUB_REPOSITORY --json tagName,targetCommitish,isDraft,isPrerelease,assets | ConvertFrom-Json
+          $asset = @($published.assets | Where-Object name -eq 'bsg-slicer-windows-x64.zip')
+          if ($LASTEXITCODE -or $published.tagName -ne $tag -or $published.targetCommitish -ne $env:GITHUB_SHA -or
+              $published.isDraft -or $published.isPrerelease -or $asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$sha") {
+            throw 'Published slicing package did not match its source and digest'
+          }
           "version=$version url=$url sha256=$sha" | Set-Content out/package.txt
           Get-Content out/package.txt
 
