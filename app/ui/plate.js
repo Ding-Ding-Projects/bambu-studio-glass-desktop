@@ -148,6 +148,7 @@
     const b = bounds(o);
     $('obj-name').textContent = o.name;
     $('obj-size').textContent = `${fmt(b.size[0])} x ${fmt(b.size[1])} x ${fmt(b.size[2])} mm`;
+    $('obj-size').title = $('obj-size').textContent;
     $('obj-volume').textContent = `${fmt((o.volume * o.scale[0] * o.scale[1] * o.scale[2]) / 1000, 2)} cm³`;
     $('obj-tris').textContent = fmt(o.triangles, 0);
   }

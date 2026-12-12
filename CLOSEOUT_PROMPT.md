@@ -37,6 +37,10 @@ Done in this round:
   Seam and Colour painting (app/ui/lib/paint.js) and Text (app/ui/lib/text.js). Painting is
   kept with the plate but not sent to the slicing engines yet. Canvas pages are numbered and
   labelled, the regex builder toggle sits inside each search field, and buttons carry icons.
+- Look review: tools/screenshots/review.cjs takes every picture at a set size and theme
+  (BSG_REVIEW_SIZE, BSG_REVIEW_THEME). Every screen was looked at in light and dark at
+  1440x900 and 1040x700; fixes went into app/ui/app.css (notices, Selected card, Preview
+  line types, Melodies lists, Slice places dialog).
 
 - Interface rebuilt on the glass kit: title bar with command search, left rail, Home (recent
   files), Preferences (nine categories, search, defaults, backup), house dropdowns and search

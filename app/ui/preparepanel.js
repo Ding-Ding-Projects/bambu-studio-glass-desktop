@@ -57,6 +57,7 @@
     $('plate-type-label').textContent = P.plateLabel(state.plate, bed);
     const sel = state.selected;
     $('sel-plate').textContent = sel ? `Plate ${plateNo()}, ${P.plate(state.plate).label}` : `Plate ${plateNo()}`;
+    $('sel-plate').title = $('sel-plate').textContent;
   }
   $('opt-bed').addEventListener('change', () => { if (!isFull()) state.bed = null; renderPlateLabel(); });
 

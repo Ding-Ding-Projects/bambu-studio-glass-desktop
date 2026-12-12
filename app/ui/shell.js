@@ -65,6 +65,7 @@
     }
     $('btn-settings').setAttribute('aria-pressed', String(name === 'preferences'));
     $('btn-problems').setAttribute('aria-pressed', String(name === 'problems'));
+    document.body.dataset.ws = name;
     if (name === 'preview') document.body.dataset.scheme = 'preview'; else delete document.body.dataset.scheme;
     for (const fn of showHooks[name] || []) fn(detail);
     if (prefs.startOn === 'last' && RAIL.includes(name) && prefs.lastWorkspace !== name) api.prefs.set('lastWorkspace', name).then(take);

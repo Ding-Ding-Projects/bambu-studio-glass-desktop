@@ -335,6 +335,12 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-prep-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .g-prep-chips .g-chip { max-width: 100%; }
 .g-prep-chips .g-chip > span { overflow: hidden; text-overflow: ellipsis; }
+/* The plate chip is plain text, so it is a block for its long names to end in an ellipsis. */
+#sel-plate { display: inline-block; line-height: 26px; }
+#object-info .g-num { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#object-info .g-row { gap: 8px; }
+/* Notices sit above the plate bar on Prepare and the Print plate button on Preview, not over them. */
+body[data-ws=prepare] .g-toasts, body[data-ws=preview] .g-toasts { bottom: 100px; }
 .g-prep-ink { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--edge); flex: none; }
 .g-prep-menu { width: 100%; }
 .g-prep-platetype { position: absolute; top: 76px; left: 26px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--muted); pointer-events: none; }
@@ -410,8 +416,17 @@ body[data-density=compact] .g-plist button, body[data-density=compact] .g-opt { 
   .g-prob-parts { grid-template-columns: 1fr; }
   .g-prob-side { width: 280px; }
   .g-pcats { width: 220px; }
-  .g-pv-side { padding: 12px; }
-  .g-prep-objects { width: 210px; padding: 12px; }
+  .g-pv-side { padding: 12px; width: 252px; }
+  /* Narrow: each line type puts its time under its name, so the name has the whole row. */
+  .g-pv-key { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-areas: "dot name sw" "dot time sw"; column-gap: 10px; padding: 4px 4px 4px 8px; }
+  .g-pv-key > i { grid-area: dot; }
+  .g-pv-key > b { grid-area: name; }
+  .g-pv-key > .g-cap { grid-area: time; justify-self: start; white-space: nowrap; }
+  .g-pv-key > .g-switch { grid-area: sw; }
+  .g-pv-box { padding: 6px 10px; }
+  .g-pv-opt { gap: 8px; font-size: 13px; }
+  .g-prep-objects { width: 224px; padding: 12px; }
+  #object-info .g-num { font-size: 12px; }
   .g-prep-settings { width: 284px; }
   .g-prep-plateline { display: none; }
   .g-actions .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -509,6 +524,8 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
 .g-dest-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .g-dest-txt span { font-size: 13px; color: var(--muted); }
 .g-dest-dialog { width: min(920px, 100%) !important; }
+/* On short windows the dialog scrolls instead of squeezing the place editor over the options under it. */
+.g-dest-dialog > * { flex-shrink: 0; }
 .g-dest-split { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 360px; }
 .g-dest-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .g-dest-sidelist { display: flex; flex-direction: column; gap: 6px; overflow: auto; max-height: 300px; }
@@ -729,6 +746,9 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
 .g-mel-kids { display: inline-flex; align-items: center; gap: 8px; height: 40px; cursor: pointer; white-space: nowrap; }
 .g-mel-counts { display: flex; align-items: center; gap: 8px; }
 .g-mel-list, .g-mel-stages { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 6px; padding: 2px 4px 2px 2px; }
+/* On short windows each list keeps at least three rows and its pane scrolls, so the stage list never shrinks to nothing. */
+.g-mel-pane { overflow-y: auto; }
+.g-mel-list, .g-mel-stages { min-height: 148px; flex-shrink: 0; flex-basis: 148px; flex-grow: 1; }
 .g-mel-tune { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid transparent; background: var(--field); transition: border-color .2s ease, background .2s ease, transform .2s ease; animation: g-mel-in .45s cubic-bezier(.2,.9,.25,1.1) both; animation-delay: calc(var(--i, 24) * 22ms); }
 .g-mel-tune:hover { transform: translateX(3px); }
 .g-mel-tune.is-on { border-color: var(--acc); background: var(--sel); }
