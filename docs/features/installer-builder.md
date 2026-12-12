@@ -2,7 +2,7 @@
 
 # Visual installer builder
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A studio for designing Windows installers without writing scripts.
 
 ## On this website
 
-A browser cannot build installers, so this stays in the app.
+The Installer tab on the Tools page plans a Windows installer: the app's name, version, publisher, install folder and app id, who it installs for, the files it puts on the PC, the seven pages of setup with a live preview and your own words, shortcuts, PATH and Start after setup. It checks the plan, then writes the script for Inno Setup 6.3, NSIS 3.10 or WiX Toolset 5, which you build on a Windows PC. The website writes scripts only: it cannot build the installer, and the scripts were not compiled here. Squirrel, 7-Zip, portable zip and MSIX need the files themselves, so the app will make those.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#installer)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, choose Installer and press Start from this app, or add your own files or a folder. Pick a format, press Write the script, then save it next to a folder of the files.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If Write the script stays off, the list above it says what to fix, and pressing a line takes you to that field. If the tool on your PC refuses the script, check that its version matches the one named on the format, and that the files sit in the folder the script names.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Files you add are listed by name and size only: the website never opens or reads them, and nothing is sent anywhere. A licence file you choose is read in this browser to fill the licence text. Saved projects are files on your own device.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests write all three scripts from one plan and read back the app id, every file, the shortcuts, the uninstall steps and the hidden pages, check the warnings and the bad names it refuses, and check the tab reads only names and sizes and sends nothing. Checked on desktop, phone and light theme.
 
 ## Related
 

@@ -547,6 +547,379 @@
     wireDraw($('[data-tool=draw]', page));
     wireWebapp($('[data-tool=webapp]', page));
     wireRequests($('[data-tool=requests]', page));
+    wireInstaller($('[data-tool=installer]', page));
+
+    // ================================================================ Installer studio
+    // An installer project written out as an Inno Setup, NSIS or WiX script. Files are listed by
+    // name and size only: their contents are never read, and nothing leaves this tab.
+    function wireInstaller(panel) {
+      const I = window.BSG_INSTALLER;
+      if (!panel || !I) return;
+      const el = (k) => $(`[data-ins="${k}"]`, panel);
+      let app = {};
+      try { app = JSON.parse($('#ins-app', panel)?.textContent || '{}'); } catch { app = {}; }
+      const st = { m: I.defaults(), page: 'welcome', fmt: 'inno', hist: [], typing: 0, filter: null, ffilter: null, last: null };
+      const kb = (n) => (n == null ? 'size not known' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(2)} GB`);
+
+      // ---------- undo
+      const keep = (label) => {
+        st.hist.push({ label, s: I.save(st.m), page: st.page });
+        if (st.hist.length > 40) st.hist.shift();
+        el('undo').disabled = false;
+        hideOut();
+      };
+      const typed = (label) => {
+        if (!st.typing) keep(label);
+        clearTimeout(st.typing);
+        st.typing = setTimeout(() => { st.typing = 0; }, 900);
+      };
+      el('undo').addEventListener('click', () => {
+        const h = st.hist.pop();
+        if (!h) return;
+        st.m = I.open(h.s); st.page = h.page;
+        el('undo').disabled = !st.hist.length;
+        drawAll();
+        toast('Undone: ' + h.label);
+      });
+      const hideOut = () => { el('done').hidden = true; };
+
+      // ---------- the project fields
+      const FIELDS = ['name', 'version', 'publisher', 'url', 'folder', 'output', 'id', 'source'];
+      for (const k of FIELDS) {
+        el(k).addEventListener('input', () => {
+          typed(`Change the ${k === 'id' ? 'app id' : k}`);
+          const v = el(k).value;
+          if (k === 'name') {
+            const was = st.m.name;
+            if (st.m.folder === was) { st.m.folder = v; el('folder').value = v; }
+            const out = (x) => `${x.replace(/[^A-Za-z0-9._-]+/g, '')}-Setup`;
+            if (st.m.output === out(was)) { st.m.output = out(v); el('output').value = st.m.output; }
+            if (st.m.id === I.guidFrom(was)) { st.m.id = I.guidFrom(v); el('id').value = st.m.id; }
+          }
+          st.m[k] = k === 'id' ? v.trim().toUpperCase() : v;
+          drawPreview(); drawProblems();
+        });
+      }
+      el('newid').addEventListener('click', () => {
+        keep('Make a new app id');
+        const b = new Uint8Array(16);
+        crypto.getRandomValues(b);
+        st.m.id = I.guidFromBytes(b);
+        el('id').value = st.m.id;
+        drawProblems();
+        toast('A new random app id. Keep it once you publish the installer.');
+      });
+      const scope = el('scope');
+      for (const b of $$('button', scope)) b.addEventListener('click', () => {
+        if (st.m.scope === b.dataset.value) return;
+        keep('Change who it installs for');
+        st.m.scope = b.dataset.value;
+        drawScope(); drawPreview(); drawProblems();
+      });
+      const drawScope = () => { for (const b of $$('button', scope)) b.setAttribute('aria-pressed', String(b.dataset.value === st.m.scope)); };
+
+      // ---------- the payload
+      const drawFiles = () => {
+        const list = el('list');
+        const t = I.totals(st.m);
+        el('count').textContent = `${t.count} ${t.count === 1 ? 'file' : 'files'}`;
+        el('sum').textContent = t.count ? `What the installer puts on the PC: ${kb(t.bytes)} in ${t.count} ${t.count === 1 ? 'file' : 'files'}${t.unknown ? `, ${t.unknown} of unknown size` : ''}.` : 'What the installer puts on the PC. Add files or a folder, or start from this app.';
+        const shown = st.m.files.filter((f) => !st.filter || st.filter(f.path));
+        list.innerHTML = shown.slice(0, 400).map((f) => `<div class="tinsfile" role="listitem" data-path="${esc(f.path)}">${icon(f.path === st.m.exe ? 'play' : /\.exe$/i.test(f.path) ? 'windows' : f.path.includes('/') ? 'folder' : 'file', 's')}<span class="w" title="${esc(f.path)}"><b>${esc(f.path.split('/').pop())}</b>${f.path.includes('/') ? `<span class="cap">${esc(f.path.slice(0, f.path.lastIndexOf('/')))}</span>` : ''}</span><span class="cap tinssz">${esc(kb(f.size))}</span><button type="button" class="btn icon text" data-rm aria-label="Remove ${esc(f.path)}" title="Remove">${icon('trash', 's')}</button></div>`).join('') + (shown.length > 400 ? `<p class="cap">${shown.length - 400} more files match. Search to narrow the list.</p>` : '');
+        el('none').hidden = !(st.m.files.length && !shown.length);
+        el('clear').disabled = !st.m.files.length;
+        drawExe();
+      };
+      el('list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-rm]');
+        if (!b) return;
+        const path = b.closest('[data-path]').dataset.path;
+        keep('Remove ' + path);
+        st.m.files = st.m.files.filter((f) => f.path !== path);
+        if (st.m.exe === path) st.m.exe = (st.m.files.find((f) => /\.exe$/i.test(f.path)) || {}).path || '';
+        drawFiles(); drawProblems();
+        toast(`Removed ${path}. Undo puts it back.`);
+      });
+      B.wireSearch($('.search', el('find')), (s) => { st.filter = s.test && s.query ? s.test : null; drawFiles(); });
+      const drawExe = () => {
+        const exes = st.m.files.filter((f) => /\.(exe|bat|cmd)$/i.test(f.path));
+        const box = el('exe');
+        if (!exes.length) { box.innerHTML = `<p class="cap">${icon('info', 's')} Add a program (.exe) to the payload to pick it here.</p>`; return; }
+        const opts = exes.map((f) => ({ id: f.path, label: f.path, icon: 'windows' }));
+        const at = Math.max(0, opts.findIndex((o) => o.id === st.m.exe));
+        box.innerHTML = `<div class="combo">
+  <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Program to start">${icon('windows', 's')}<span>${esc(opts[at].label)}</span>${icon('chev')}</button>
+  <div class="pop" hidden><div class="search" role="search"><div class="filter"><label class="field">${icon('search', 's')}<span class="vh">Filter program options</span><input type="search" placeholder="Filter options" autocomplete="off" spellcheck="false"></label><button type="button" class="rx" aria-pressed="false" aria-label="Search with a pattern (regular expression)" title="Search with a pattern">${icon('regex')}</button></div><div class="rxhelp" hidden></div></div>
+    <div class="opts" role="listbox" aria-label="Program to start">${opts.map((o, n) => `<button type="button" role="option" aria-selected="${n === at}" data-value="${esc(o.id)}" data-label="${esc(o.label)}" data-icon="windows">${icon('windows', 's')}<span>${esc(o.label)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+    <p class="empty" hidden>No option matches.</p></div></div>`;
+        if (!st.m.exe) st.m.exe = opts[0].id;
+        B.wireCombo($('.combo', box), (v) => { if (v === st.m.exe) return; keep('Change the program to start'); st.m.exe = v; drawFiles(); drawProblems(); });
+      };
+      const addList = (list, how) => {
+        if (!list.length) return;
+        keep(how);
+        const n = I.addFiles(st.m, list);
+        drawFiles(); drawProblems();
+        el('note').textContent = `${how}: ${n} new ${n === 1 ? 'file' : 'files'}, ${list.length - n} replaced. Only their names and sizes are used.`;
+      };
+      const fromInput = (input, how) => {
+        const files = [...input.files].map((f) => {
+          const rel = f.webkitRelativePath || f.name;
+          // A picked folder's own name is the first part; the installer starts inside it.
+          return { path: f.webkitRelativePath ? rel.slice(rel.indexOf('/') + 1) : rel, size: f.size };
+        });
+        input.value = '';
+        addList(files, how);
+      };
+      el('addfiles').addEventListener('click', () => el('files').click());
+      el('files').addEventListener('change', () => fromInput(el('files'), 'Add files'));
+      el('adddir').addEventListener('click', () => el('dir').click());
+      el('dir').addEventListener('change', () => fromInput(el('dir'), 'Add a folder'));
+      el('clear').addEventListener('click', () => {
+        if (!st.m.files.length) return;
+        keep('Clear the payload');
+        st.m.files = []; st.m.exe = '';
+        drawFiles(); drawProblems();
+        toast('The payload is empty. Undo puts the files back.');
+      });
+      // A dropped folder is walked by name; files are never opened.
+      const walk = (entry, prefix, out) => new Promise((done) => {
+        if (entry.isFile) { entry.file((f) => { out.push({ path: prefix + f.name, size: f.size }); done(); }, () => done()); return; }
+        if (!entry.isDirectory) { done(); return; }
+        const reader = entry.createReader();
+        const all = [];
+        const more = () => reader.readEntries(async (batch) => {
+          if (!batch.length) { for (const c of all) await walk(c, `${prefix}${entry.name}/`, out); done(); return; }
+          all.push(...batch); more();
+        }, () => done());
+        more();
+      });
+      panel.addEventListener('dragover', (e) => { if (!panel.hidden && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); panel.classList.add('dropping'); } });
+      panel.addEventListener('dragleave', (e) => { if (!panel.contains(e.relatedTarget)) panel.classList.remove('dropping'); });
+      panel.addEventListener('drop', async (e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        e.preventDefault(); e.stopPropagation();
+        panel.classList.remove('dropping');
+        const out = [];
+        const items = [...(e.dataTransfer.items || [])].map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
+        if (items.length) {
+          const one = items.length === 1 && items[0].isDirectory;
+          for (const it of items) {
+            if (one) {
+              // One folder dropped: its contents are the payload, without the folder's own name.
+              const reader = it.createReader();
+              const kids = [];
+              await new Promise((done) => { const more = () => reader.readEntries((b) => { if (!b.length) { done(); return; } kids.push(...b); more(); }, () => done()); more(); });
+              for (const k of kids) await walk(k, '', out);
+            } else await walk(it, '', out);
+          }
+        } else for (const f of e.dataTransfer.files) out.push({ path: f.name, size: f.size });
+        addList(out, 'Drop files');
+      });
+
+      // ---------- the setup flow
+      const pageOf = (id) => I.PAGES.find((p) => p.id === id);
+      const shownPages = () => I.PAGES.filter((p) => st.m.pages[p.id].show);
+      const drawPages = () => {
+        el('pages').innerHTML = I.PAGES.map((p, n) => `<button type="button" role="tab" class="tinspage${st.m.pages[p.id].show ? '' : ' off'}" aria-selected="${p.id === st.page}" data-page="${p.id}">${icon(p.icon, 's')}<span><b>${n + 1}</b> ${esc(p.label)}</span>${st.m.pages[p.id].show ? '' : '<span class="chip mute">Hidden</span>'}</button>`).join('');
+        const n = shownPages().length;
+        el('pagecount').textContent = `${n} of ${I.PAGES.length} pages shown`;
+      };
+      el('pages').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-page]');
+        if (!b) return;
+        st.page = b.dataset.page;
+        drawFlow();
+      });
+      el('pages').addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const ids = I.PAGES.map((p) => p.id);
+        st.page = ids[(ids.indexOf(st.page) + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+        drawFlow();
+        $(`[data-page="${st.page}"]`, el('pages'))?.focus();
+      });
+      const drawPreview = () => {
+        const p = pageOf(st.page);
+        const pg = st.m.pages[p.id];
+        el('pvtitle').textContent = `${st.m.name || 'App'} Setup`;
+        el('pvhead').textContent = I.fill(pg.head, st.m);
+        el('pvtext').textContent = I.fill(pg.text, st.m);
+        const f = el('pvfield');
+        f.hidden = false;
+        if (p.id === 'folder') f.innerHTML = `${icon('folder', 's')}<code>${esc(I.installDirShown(st.m))}</code>`;
+        else if (p.id === 'licence') f.innerHTML = `<pre>${esc((st.m.licence || 'Add the licence text below.').slice(0, 600))}</pre>`;
+        else if (p.id === 'shortcuts') f.innerHTML = `${st.m.options.startMenu ? `${icon('check', 's')}<span>Start menu folder: ${esc(st.m.name)}</span>` : ''}${st.m.options.desktop ? `${icon('check', 's')}<span>A shortcut on the desktop</span>` : ''}` || '<span>No shortcuts</span>';
+        else if (p.id === 'installing') f.innerHTML = '<i class="tinsprog"><b></b></i>';
+        else if (p.id === 'finish' && st.m.options.run && st.m.exe) f.innerHTML = `${icon('check', 's')}<span>Start ${esc(st.m.name)}</span>`;
+        else { f.hidden = true; f.innerHTML = ''; }
+        el('preview').classList.toggle('off', !pg.show);
+        const shown = shownPages();
+        const at = shown.findIndex((x) => x.id === p.id);
+        el('pvback').disabled = at <= 0;
+        $('span', el('pvnext')).textContent = p.id === 'finish' ? 'Finish' : p.id === 'ready' ? 'Install' : 'Next';
+      };
+      const step = (by) => {
+        const shown = shownPages();
+        let at = shown.findIndex((x) => x.id === st.page);
+        if (at < 0) at = 0;
+        const to = shown[Math.max(0, Math.min(shown.length - 1, at + by))];
+        if (to) { st.page = to.id; drawFlow(); }
+      };
+      el('pvback').addEventListener('click', () => step(-1));
+      el('pvnext').addEventListener('click', () => { if (st.page === 'finish') { toast('That is the last page.'); return; } step(1); });
+      const drawEdit = () => {
+        const p = pageOf(st.page);
+        const pg = st.m.pages[p.id];
+        const sw = el('show');
+        sw.setAttribute('aria-checked', String(pg.show));
+        sw.setAttribute('aria-disabled', String(!!p.fixed));
+        el('showcap').textContent = p.fixed ? 'This page always shows: it is where the files are copied.' : 'Hidden pages keep their defaults and are skipped.';
+        if (document.activeElement !== el('phead')) el('phead').value = pg.head;
+        if (document.activeElement !== el('ptext')) el('ptext').value = pg.text;
+        el('licwrap').hidden = p.id !== 'licence';
+        if (document.activeElement !== el('licence')) el('licence').value = st.m.licence;
+      };
+      wireSwitch(el('show'), (on) => {
+        const p = pageOf(st.page);
+        if (p.fixed) return;
+        keep(on ? `Show the ${p.label} page` : `Hide the ${p.label} page`);
+        st.m.pages[p.id].show = on;
+        drawFlow(); drawProblems();
+      });
+      el('phead').addEventListener('input', () => { typed('Change the page title'); st.m.pages[st.page].head = el('phead').value; drawPreview(); drawProblems(); });
+      el('ptext').addEventListener('input', () => { typed('Change the page words'); st.m.pages[st.page].text = el('ptext').value; drawPreview(); drawProblems(); });
+      el('pdefault').addEventListener('click', () => {
+        const p = pageOf(st.page);
+        keep('Put the default words back');
+        st.m.pages[p.id].head = p.head; st.m.pages[p.id].text = p.text;
+        el('phead').value = p.head; el('ptext').value = p.text;
+        drawPreview(); drawProblems();
+      });
+      el('licence').addEventListener('input', () => { typed('Change the licence'); st.m.licence = el('licence').value; drawPreview(); drawProblems(); });
+      el('licopen').addEventListener('click', () => el('licfile').click());
+      el('licfile').addEventListener('change', async () => {
+        const f = el('licfile').files[0];
+        el('licfile').value = '';
+        if (!f) return;
+        if (f.size > 200000) { toast('That licence file is over 200 KB. Pick the plain text licence.', { kind: 'warn' }); return; }
+        keep('Read a licence file');
+        st.m.licence = await f.text();
+        el('licence').value = st.m.licence;
+        drawPreview(); drawProblems();
+        toast(`Read ${f.name} as the licence.`);
+      });
+      const drawFlow = () => { drawPages(); drawPreview(); drawEdit(); };
+
+      // ---------- options
+      for (const b of $$('[data-ins-opt]', panel)) wireSwitch(b, (on) => {
+        const k = b.dataset.insOpt;
+        keep(`${on ? 'Turn on' : 'Turn off'} ${$('#' + b.getAttribute('aria-labelledby'), panel).textContent.toLowerCase()}`);
+        st.m.options[k] = on;
+        drawPreview(); drawProblems();
+      });
+      const drawOpts = () => { for (const b of $$('[data-ins-opt]', panel)) b.setAttribute('aria-checked', String(!!st.m.options[b.dataset.insOpt])); };
+
+      // ---------- formats, problems and the script
+      const fmts = $$('.tinsfmt', el('fmts'));
+      for (const b of fmts) b.addEventListener('click', () => {
+        if (b.getAttribute('aria-disabled') === 'true') { toast(I.FORMATS.find((f) => f.id === b.dataset.value).why); return; }
+        st.fmt = b.dataset.value;
+        for (const x of fmts) x.setAttribute('aria-checked', String(x === b));
+        hideOut(); drawProblems();
+      });
+      B.wireSearch($('.search', el('ffind')), (s) => {
+        let shown = 0;
+        for (const b of fmts) { b.hidden = !!(s.query && s.test && !s.test(b.dataset.x)); if (!b.hidden) shown++; }
+        el('fnone').hidden = shown > 0;
+      });
+      const FIELD_EL = { name: 'name', version: 'version', publisher: 'publisher', url: 'url', folder: 'folder', output: 'output', id: 'id', files: 'addfiles', exe: 'exe', licence: 'licence' };
+      const drawProblems = () => {
+        const all = I.check(st.m, st.fmt);
+        const errs = all.filter((p) => p.level === 'error');
+        const box = el('probs');
+        for (const k of FIELDS) el(k).removeAttribute('aria-invalid');
+        for (const p of errs) if (FIELDS.includes(p.field)) el(p.field).setAttribute('aria-invalid', 'true');
+        box.innerHTML = all.length ? all.slice(0, 8).map((p) => `<button type="button" class="tinsp ${p.level === 'error' ? 'bad' : 'warn'}" data-field="${esc(p.field)}">${icon(p.level === 'error' ? 'warn' : 'info', 's')}<span>${esc(p.text)}</span></button>`).join('') + (all.length > 8 ? `<p class="cap">${all.length - 8} more.</p>` : '') : `<p class="tinsp ok">${icon('check', 's')}<span>Ready to write.</span></p>`;
+        el('write').disabled = errs.length > 0;
+        return errs;
+      };
+      el('probs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-field]');
+        if (!b) return;
+        const f = b.dataset.field;
+        if (f === 'licence') { st.page = 'licence'; drawFlow(); el('licence').focus(); return; }
+        const target = FIELD_EL[f] && el(FIELD_EL[f]);
+        if (target) { (target.matches('input,textarea,button') ? target : $('button', target) || target).focus(); target.scrollIntoView({ block: 'center', behavior: B.moving() ? 'smooth' : 'auto' }); }
+      });
+      el('write').addEventListener('click', () => {
+        const r = I.write(st.m, st.fmt);
+        if (!r.ok) { drawProblems(); toast(r.problems[0].text, { kind: 'warn' }); return; }
+        st.last = r;
+        const show = () => {
+          el('out').textContent = r.text;
+          el('outname').textContent = r.file;
+          el('how').textContent = `${r.format.how} Put the files in a folder named ${st.m.source} next to it${st.m.pages.licence.show ? ', with licence.txt' : ''}.`;
+          $('span', el('dllic')).textContent = st.fmt === 'wix' ? 'Save the licence as licence.rtf' : 'Save licence.txt';
+          el('dllic').parentElement.hidden = !st.m.pages.licence.show;
+          el('done').hidden = false;
+          el('done').scrollIntoView({ block: 'nearest', behavior: B.moving() ? 'smooth' : 'auto' });
+          toast(`${r.format.name} script written: ${r.text.split('\n').length} lines.`);
+        };
+        if (!B.moving()) { show(); return; }
+        const burst = el('burst');
+        burst.hidden = false;
+        burst.classList.remove('go');
+        void burst.offsetWidth;
+        burst.classList.add('go');
+        setTimeout(() => { burst.hidden = true; burst.classList.remove('go'); show(); }, 1100);
+      });
+      el('copy').addEventListener('click', () => st.last && copyText(st.last.text, `The ${st.last.format.name} script is copied.`));
+      el('dl').addEventListener('click', () => st.last && saveBlob(new Blob([st.last.text], { type: 'text/plain' }), st.last.file));
+      el('dllic').addEventListener('click', () => {
+        if (st.fmt === 'wix') {
+          // WiX shows the licence from an RTF file: plain paragraphs with braces and backslashes escaped.
+          const body = st.m.licence.replace(/\\/g, '\\\\').replace(/[{}]/g, (c) => '\\' + c).replace(/[^\x00-\x7f]/g, (c) => `\\u${c.charCodeAt(0) > 32767 ? c.charCodeAt(0) - 65536 : c.charCodeAt(0)}?`).replace(/\r?\n/g, '\\par\n');
+          saveBlob(new Blob([`{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Segoe UI;}}\\fs20\n${body}\n}`], { type: 'application/rtf' }), 'licence.rtf');
+        } else saveBlob(new Blob([st.m.licence.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }), 'licence.txt');
+      });
+
+      // ---------- projects
+      el('app').addEventListener('click', () => {
+        keep('Start from this app');
+        st.m = I.defaults({ name: app.name || 'Bambu Studio Glass', version: app.version || '0.1.0', files: app.files || [] });
+        Object.assign(st.m, { publisher: app.publisher || '', url: app.url || '', folder: app.folder || st.m.folder, output: app.output || st.m.output });
+        st.m.exe = (st.m.files[0] || {}).path || '';
+        drawAll();
+        el('note').textContent = app.from ? `Started from ${app.from}: its portable app is the one file, by name and size. Nothing was downloaded.` : 'Started from this app. No checked release was found, so add the files yourself.';
+      });
+      el('new').addEventListener('click', () => { keep('Start a new project'); st.m = I.defaults(); st.page = 'welcome'; drawAll(); el('note').textContent = 'A new, empty project.'; });
+      el('save').addEventListener('click', () => { saveBlob(new Blob([I.save(st.m)], { type: 'application/json' }), `${st.m.output || 'installer'}.installer.json`); toast('The project is saved. Open it here again to carry on.'); });
+      el('open').addEventListener('click', () => el('openfile').click());
+      el('openfile').addEventListener('change', async () => {
+        const f = el('openfile').files[0];
+        el('openfile').value = '';
+        if (!f) return;
+        if (f.size > 8 * 1048576) { toast('That file is over 8 MB, too big for an installer project.', { kind: 'warn' }); return; }
+        try {
+          const m = I.open(await f.text());
+          keep('Open a project');
+          st.m = m; st.page = 'welcome';
+          drawAll();
+          el('note').textContent = `Opened ${f.name}.`;
+        } catch (err) { toast(err.message, { kind: 'warn' }); }
+      });
+
+      const drawFields = () => { for (const k of FIELDS) if (document.activeElement !== el(k)) el(k).value = st.m[k] || ''; };
+      const drawAll = () => { drawFields(); drawScope(); drawFiles(); drawFlow(); drawOpts(); drawProblems(); hideOut(); };
+      // The first look: this app's own project, so every part shows something real.
+      st.m = I.defaults({ name: app.name || 'Bambu Studio Glass', version: app.version || '0.1.0', files: app.files || [] });
+      Object.assign(st.m, { publisher: app.publisher || '', url: app.url || '', folder: app.folder || st.m.folder, output: app.output || st.m.output });
+      st.m.exe = (st.m.files[0] || {}).path || '';
+      st.m.licence = '';
+      st.m.pages.licence.show = false;
+      drawAll();
+    }
 
     // ================================================================ Requests
     // Reads a request collection or a curl command and writes each request as a command to copy.

@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 11 work there in part, 39 are described only.
+Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 12 work there in part, 38 are described only.
 
 ## Language and voice
 
@@ -98,7 +98,7 @@ Every feature this project has to account for, one article each: 138 in all. 88 
 | [Virtual disk manager](virtual-disk-manager.md) | Article only | Creates, attaches, resizes and converts Windows virtual disk files. |
 | [Packing on a hosted machine](remote-quick-pack.md) | Article only | Packing a folder can run on a hosted build machine, with the files encrypted on your PC first. |
 | [Throwaway test machines](test-vm-manager.md) | Article only | Creates and manages disposable Windows test machines in one click. |
-| [Visual installer builder](installer-builder.md) | Article only | A studio for designing Windows installers without writing scripts. |
+| [Visual installer builder](installer-builder.md) | Partly here | A studio for designing Windows installers without writing scripts. |
 | [Web app builder](docker-app-builder.md) | Partly here | A drag-and-drop studio that builds web apps which run in Docker. |
 | [Minecraft server manager](minecraft-server-manager.md) | Article only | Creates and runs Minecraft servers on this PC, in Docker or over SSH. |
 | [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Article only | Lets server operators approve players for the whitelist. |

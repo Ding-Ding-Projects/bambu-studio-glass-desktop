@@ -435,7 +435,7 @@ export async function build(opts = {}) {
   const xdata = (o) => ` data-x="${esc(JSON.stringify(o))}"`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|requests-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|requests-core|installer-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -1480,9 +1480,15 @@ ${history.map(relCard).join('\n')}
   const dr = (k) => `data-dr="${k}"`;
   const wa = (k) => `data-wa="${k}"`;
   const rq = (k) => `data-rq="${k}"`;
+  const ins = (k) => `data-ins="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
+  const INS = createRequire(import.meta.url)('./src/installer-core.js');
+  // "Start from this app": the app's own name and version, and the portable exe of the newest checked
+  // release as the one file to install (its name and size only; nothing is downloaded).
+  const insPortable = release.state === 'checked' ? (release.others || []).find((o) => /-x64\.exe$/i.test(o.name)) : null;
+  const insApp = { name: NAME, version, publisher: REPO.split('/')[0], url: GH, folder: NAME, output: `${NAME.replace(/[^A-Za-z0-9]+/g, '')}-Setup`, files: insPortable ? [{ path: insPortable.name, size: insPortable.size }] : [], from: insPortable ? release.tag : '' };
   // The script that each generated project runs as app.js. The website never runs it: it sits in tools.html as inert text.
   const WEBAPP_APP = readFileSync(new URL('./src/webapp-app.js', import.meta.url), 'utf8');
   if (/<\/script|<!--/i.test(WEBAPP_APP)) throw new Error('webapp-app.js must not hold </script or <!--');
@@ -1491,10 +1497,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -1837,6 +1843,82 @@ ${history.map(relCard).join('\n')}
     <div class="trow">${tbtn(rq('copy'), 'copy', 'Copy the command', 'btn fill shine')}<span class="cap">Run it in a terminal on a computer that can reach the server.</span></div>
   </section>
   <script type="application/json" id="rq-door">${collectionText().replace(/</g, '\\u003c')}</script>
+</div>
+<div class="tgrid tins" data-tool="installer" hidden>
+  <section class="card tcard tinshead" aria-labelledby="ins-title">
+    <div class="trqtitle"><h2 id="ins-title">Installer studio</h2><p class="cap">Plan a Windows installer: its files, the pages of setup, shortcuts and PATH. The studio writes the script for Inno Setup, NSIS or WiX, and you build it with that tool on a Windows PC. Files you add are listed by name and size only; nothing is read or sent.</p></div>
+    <div class="trow">
+      ${tbtn(ins('app'), 'rocket', 'Start from this app', 'btn fill shine')}
+      ${tbtn(ins('open'), 'upload', 'Open a project', 'btn tone')}<input type="file" accept=".json,application/json" ${ins('openfile')} hidden aria-label="Open an installer project saved by this tab">
+      ${tbtn(ins('save'), 'download', 'Save the project')}
+      ${tbtn(ins('new'), 'plus', 'New project')}
+      ${tbtn(ins('undo') + ' disabled', 'undo', 'Undo')}
+    </div>
+    <div class="tinsgrid">
+      <label class="twafield"><span>App name</span><input type="text" maxlength="120" ${ins('name')} data-info="Shown in setup, the Start menu and Installed apps."></label>
+      <label class="twafield"><span>Version</span><input type="text" maxlength="23" ${ins('version')} spellcheck="false" inputmode="decimal" data-info="Numbers with dots, such as 1.2.0. An MSI keeps the first two numbers at 255 or less."></label>
+      <label class="twafield"><span>Publisher</span><input type="text" maxlength="120" ${ins('publisher')} data-info="Who makes the app, shown in Installed apps. Leave it empty to use the app name."></label>
+      <label class="twafield"><span>Web address</span><input type="url" maxlength="400" ${ins('url')} spellcheck="false" placeholder="https://" data-info="Shown as the support link in Installed apps. It starts with https://."></label>
+      <label class="twafield"><span>Install folder</span><input type="text" maxlength="120" ${ins('folder')} data-info="The folder's name inside Program Files, or inside your own Programs folder when installing for one person."></label>
+      <label class="twafield"><span>Setup file name</span><input type="text" maxlength="80" ${ins('output')} spellcheck="false" data-info="The name of the setup file the tool makes, without .exe or .msi. Letters, numbers, dots, dashes and underscores."></label>
+      <div class="twafield tinsid"><span>App id</span><div class="trow"><input type="text" maxlength="36" ${ins('id')} spellcheck="false" aria-label="App id" data-info="A GUID that tells Windows this is the same app when you install a newer version. Keep it once you publish."><button type="button" class="btn icon text" ${ins('newid')} aria-label="Make a new random id" title="Make a new random id">${icon('swap', 's')}</button></div></div>
+      <div class="twafield"><span>Install for</span><div class="seg" role="group" aria-label="Install for" ${ins('scope')} data-info="Just me installs without asking for an administrator. Everyone puts it in Program Files for every user.">${[['user', 'Just me', 'user'], ['machine', 'Everyone', 'windows']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div></div>
+    </div>
+    <p class="cap trqdrop" ${ins('note')} role="status">Drop files or a folder anywhere on this panel to add them to the payload.</p>
+  </section>
+  <section class="card tcard tinsleft" aria-labelledby="ins-pay">
+    <div class="thead"><h2 id="ins-pay">Payload</h2><span class="chip mute" ${ins('count')}>0 files</span></div>
+    <p class="cap" ${ins('sum')}>What the installer puts on the PC.</p>
+    <div ${ins('find')}>${searchBox('Search the payload', 'Search the payload')}</div>
+    <div class="tinslist" ${ins('list')} role="list" aria-label="Payload files" data-no-info></div>
+    <p class="empty" ${ins('none')} hidden>No payload file matches.</p>
+    <div class="trow">
+      ${tbtn(ins('addfiles'), 'plus', 'Add files', 'btn tone')}<input type="file" multiple ${ins('files')} hidden aria-label="Add files to the payload">
+      ${tbtn(ins('adddir'), 'folder', 'Add a folder')}<input type="file" multiple webkitdirectory ${ins('dir')} hidden aria-label="Add a folder to the payload">
+      ${tbtn(ins('clear'), 'trash', 'Clear', 'btn text danger')}
+    </div>
+    <div class="twafield"><span>Program to start</span><div ${ins('exe')} data-info="The program the shortcuts and Start after setup open."></div></div>
+    <label class="twafield"><span>Folder of the files next to the script</span><input type="text" maxlength="120" ${ins('source')} spellcheck="false" data-info="Where the tool finds the files when it builds the installer, next to the script. Dist is the usual name."></label>
+  </section>
+  <section class="card tcard tinsmid" aria-labelledby="ins-flow">
+    <div class="thead"><h2 id="ins-flow">Setup flow</h2><span class="chip mute" ${ins('pagecount')}>0 pages</span></div>
+    <p class="cap">Press a page to see it and change its words.</p>
+    <div class="tinspages" ${ins('pages')} role="tablist" aria-label="Setup pages" data-no-info></div>
+    <div class="tinswin" ${ins('preview')} aria-live="polite">
+      <div class="tinsbar"><span class="tinsdot"></span><span class="tinsdot"></span><span class="tinsdot"></span><b ${ins('pvtitle')}>Setup</b></div>
+      <div class="tinsbody"><div class="tinsside">${icon('cube', 'l')}</div><div class="tinsmain"><h3 ${ins('pvhead')}></h3><p ${ins('pvtext')}></p><div class="tinsfield" ${ins('pvfield')} hidden></div></div></div>
+      <div class="tinsfoot"><button type="button" class="btn text" ${ins('pvback')}>${icon('back', 's')}<span>Back</span></button><button type="button" class="btn fill" ${ins('pvnext')}>${icon('arrow', 's')}<span>Next</span></button></div>
+    </div>
+    <div class="tinsedit" data-no-info>
+      <div class="orow"><span id="opt-insshow">Show this page</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="opt-insshow" ${ins('show')}><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="cap" ${ins('showcap')}>Hidden pages keep their defaults and are skipped.</p>
+      <label class="twafield"><span>Title</span><input type="text" maxlength="200" ${ins('phead')}></label>
+      <label class="twafield"><span>Words</span><textarea rows="3" maxlength="2000" ${ins('ptext')}></textarea></label>
+      <p class="cap">{name}, {version}, {publisher} and {dir} are filled in. <button type="button" class="btn text" ${ins('pdefault')}>${icon('undo', 's')}<span>Default words</span></button></p>
+      <div ${ins('licwrap')} hidden><label class="twafield"><span>Licence text, saved as licence.txt next to the script</span><textarea rows="5" ${ins('licence')}></textarea></label><div class="trow">${tbtn(ins('licopen'), 'upload', 'Read a licence file')}<input type="file" accept=".txt,.md,text/plain" ${ins('licfile')} hidden aria-label="Read a licence text file"></div></div>
+    </div>
+    <div class="thead"><h3>Shortcuts and options</h3></div>
+    <div class="tinsopts">
+      ${[['desktop', 'Desktop shortcut'], ['startMenu', 'Start menu shortcut'], ['path', 'Add the install folder to PATH'], ['run', 'Start the app after setup']].map(([k, l]) => `<div class="orow"><span id="opt-ins-${k}">${l}</span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="opt-ins-${k}" data-ins-opt="${k}"><span class="thumb">${icon('check', 's')}</span></button></div>`).join('')}
+    </div>
+  </section>
+  <section class="card tcard tinsright" aria-labelledby="ins-out">
+    <div class="thead"><h2 id="ins-out">Output formats</h2></div>
+    <p class="cap">The pinned version of each tool the scripts are written for.</p>
+    <div ${ins('ffind')}>${searchBox('Search the formats', 'Search the formats')}</div>
+    <div class="tinsfmts" ${ins('fmts')} role="radiogroup" aria-label="Output format" data-no-info>${INS.FORMATS.map((f, n) => `<button type="button" class="tinsfmt${f.ready ? '' : ' off'}" role="radio" aria-checked="${n === 0}" data-value="${f.id}"${f.ready ? '' : ' aria-disabled="true"'} data-x="${esc(f.name + ' ' + f.pin)}">${icon(f.ready ? f.icon : 'off', 's')}<span class="w"><b>${esc(f.name)}</b><span class="cap">${esc(f.ready ? f.pin : f.why)}</span></span>${f.ready ? `<span class="chip mute">${esc(f.ext)}</span>` : '<span class="chip mute">App only</span>'}</button>`).join('')}</div>
+    <p class="empty" ${ins('fnone')} hidden>No format matches.</p>
+    <div class="tinsprob" ${ins('probs')} role="status"></div>
+    ${tbtn(ins('write'), 'rocket', 'Write the script', 'btn fill shine big')}
+    <div class="tinsdone" ${ins('done')} hidden>
+      <div class="thead"><h3 ${ins('outname')}>setup.iss</h3><span class="grow"></span>${tbtn(ins('copy'), 'copy', 'Copy')}${tbtn(ins('dl'), 'download', 'Save', 'btn tone')}</div>
+      <pre class="apicurl tinsout" ${ins('out')} tabindex="0" aria-label="The installer script"></pre>
+      <p class="cap" ${ins('how')}></p>
+      <div class="trow">${tbtn(ins('dllic'), 'file', 'Save licence.txt')}</div>
+    </div>
+  </section>
+  <div class="tinsburst" ${ins('burst')} aria-hidden="true" hidden><div class="tinsrocket">${icon('rocket', 'l')}</div><div class="tinsbars"><i></i><i></i><i></i><i></i></div></div>
+  <script type="application/json" id="ins-app">${JSON.stringify(insApp).replace(/</g, '\\u003c')}</script>
 </div>
 </div>`,
   });
@@ -2234,6 +2316,7 @@ ${history.map(relCard).join('\n')}
   const drawJs = await readFile(join(here, 'src', 'draw-core.js'), 'utf8');
   const webappJs = await readFile(join(here, 'src', 'webapp-core.js'), 'utf8');
   const requestsJs = await readFile(join(here, 'src', 'requests-core.js'), 'utf8');
+  const installerJs = await readFile(join(here, 'src', 'installer-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2267,7 +2350,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2291,6 +2374,7 @@ ${history.map(relCard).join('\n')}
     ['draw-core.js', drawJs, 'js'],
     ['webapp-core.js', webappJs, 'js'],
     ['requests-core.js', requestsJs, 'js'],
+    ['installer-core.js', installerJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

@@ -101,7 +101,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Virtual disk manager (`virtual-disk-manager`) | Not yet |  |
 | Packing on a hosted machine (`remote-quick-pack`) | Not yet |  |
 | Throwaway test machines (`test-vm-manager`) | Not yet |  |
-| Visual installer builder (`installer-builder`) | Not yet |  |
+| Visual installer builder (`installer-builder`) | Not yet | The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app. |
 | Web app builder (`docker-app-builder`) | Not yet | The door monitor has a deployment assistant (`door-monitor/`), not a builder. |
 | Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
