@@ -258,7 +258,7 @@
    "w": 480,
    "page": "assistant",
    "fill": "green",
-   "text": "A small desktop app that puts the door monitor into Docker for you: on this computer or on another one over SSH, on the port you choose, from an image it builds from the source it carries or from a published one. It hands the printer over, checks that your network can reach the page and opens it signed in. Use the Design preview switch for ready, deploying and running; Remove asks twice. Design only.\nMotion, dramatic: the two panels slide in, a package travels to Docker while it deploys, the working step pulses, the running banner slides in, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
+   "text": "A small desktop app that puts the door monitor into Docker for you: on this computer or on another one over SSH, on the port you choose, from an image it builds from the source it carries or from a published one. It hands the printer over, checks that your network can reach the page and opens it signed in. Use the Design preview switch for ready, deploying and running. Remove takes two turned keys and a full slide, with motion that rises as the slide goes further; nothing is typed. Design only.\nMotion, dramatic: the two panels slide in, a package travels to Docker while it deploys, the working step pulses, the running banner slides in, the main button glows with a moving sheen.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_DeployDone": {
    "x": 3600,

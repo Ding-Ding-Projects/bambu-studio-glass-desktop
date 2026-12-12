@@ -135,7 +135,7 @@ app.whenReady().then(async () => {
   await until('the deployment', `['Running', 'Failed', 'Stopped'].includes(document.getElementById('status').textContent)`, 900000);
   facts.deployStatus = await text('#status');
   facts.steps = await js(`[...document.querySelectorAll('#steps li')].map((li) => li.className.replace('da-step ', '') + ' ' + li.querySelector('.da-step-name').textContent + ' [' + li.querySelector('em').textContent + ']')`);
-  await shot('09-deployed-celebration-dark', 500);
+  await shot('09-deployed-celebration-dark', 900);
   await quiet(); await shot('10-running-dark', 5500);
   facts.codeCleared = (await js(`document.getElementById('code').value`)) === '';
   facts.handOverOffAfter = (await js(`document.getElementById('hand-over').checked`)) === false;
@@ -196,13 +196,25 @@ app.whenReady().then(async () => {
   await theme('dark');
   await quiet();
 
-  // Remove: two keys, and the data is kept unless asked. Cancelled here.
+  // Remove: two turned keys and a full slide, nothing typed; the data is kept unless asked.
+  // Here it is only shown and cancelled: once with nothing turned, once armed and half slid.
+  const slideTo = (v) => js(`(() => { const r = document.querySelector('.g-dialog .g-2k-range'); r.value = '${v}'; r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await click('#remove');
   await wait(500);
-  await js(`(() => { const i = document.querySelector('.g-dialog .g-twokey input'); i.value = 'REMOVE'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.g-dialog .g-twokey button').click(); })()`);
+  facts.removeTyped = await js(`Boolean(document.querySelector('.g-dialog input[type=text], .g-dialog .g-twokey'))`);
   await quiet(); await shot('18-remove-two-keys-dark', 600);
   facts.removeDataDefault = await js(`document.getElementById('da-remove-data').checked`);
+  facts.slideLockedFirst = await js(`document.querySelector('.g-dialog .g-2k-range').disabled`);
+  await js(`document.querySelectorAll('.g-dialog .g-2k-key')[0].click()`);
+  await shot('18b-remove-one-key-turned-dark', 700);
+  await js(`document.querySelectorAll('.g-dialog .g-2k-key')[1].click()`);
+  facts.slideArmed = await js(`!document.querySelector('.g-dialog .g-2k-range').disabled`);
+  await shot('18c-remove-armed-dark', 900);
+  await slideTo(70);
+  await shot('18d-remove-sliding-dark', 400);
   await js(`[...document.querySelectorAll('.g-dialog button')].find((b) => b.textContent.trim() === 'Cancel').click()`);
+  await wait(400);
+  facts.cancelKeptIt = await js(`document.getElementById('status').textContent`);
 
   // Stop: asks first, keeps the data.
   await click('#stop-monitor');
@@ -218,6 +230,18 @@ app.whenReady().then(async () => {
   facts.secondDeploy = await text('#status');
   facts.secondSteps = await js(`[...document.querySelectorAll('#steps li')].map((li) => li.className.replace('da-step ', '') + ' ' + li.querySelector('.da-step-name').textContent + ' [' + li.querySelector('em').textContent + ']')`);
   await quiet(); await shot('21-deployed-again-dark', 6000);
+
+  // Remove for real: both keys, the full slide, data volume kept.
+  await click('#remove');
+  await wait(500);
+  await js(`document.querySelectorAll('.g-dialog .g-2k-key')[0].click()`);
+  await js(`document.querySelectorAll('.g-dialog .g-2k-key')[1].click()`);
+  await wait(300);
+  await slideTo(100);
+  await shot('22-remove-slid-to-the-end-dark', 250);
+  await until('the removal', `!document.querySelector('.g-dialog') && /Removed|could not be removed/.test([...document.querySelectorAll('.g-toast')].map((t) => t.textContent).join(' '))`, 120000);
+  facts.removeToast = await js(`[...document.querySelectorAll('.g-toast')].map((t) => t.textContent.replace('Dismiss', '').trim()).pop()`);
+  await quiet(); await shot('23-removed-dark', 1200);
 
   // Less motion: the same screen with the system setting on is still complete.
   facts.logHasSecret = await js(`document.getElementById('log').textContent.includes('01P00A000000000')`);

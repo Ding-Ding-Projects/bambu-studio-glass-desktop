@@ -120,7 +120,7 @@ function options(raw) {
 ipcMain.handle('da:info', () => {
   let choices = null;
   try { choices = JSON.parse(fs.readFileSync(prefsPath(), 'utf8')); } catch { /* first run */ }
-  return { source: Boolean(sourceDir()), platform: process.platform, version: app.getVersion(), choices, container: core.CONTAINER, volume: core.VOLUME, defaultPort: core.DEFAULT_PORT, removeWord: core.REMOVE_WORD };
+  return { source: Boolean(sourceDir()), platform: process.platform, version: app.getVersion(), choices, container: core.CONTAINER, volume: core.VOLUME, defaultPort: core.DEFAULT_PORT };
 });
 
 // Choices are remembered on this computer. No password, access code or serial number is kept.
@@ -320,10 +320,18 @@ ipcMain.handle('da:stop', async (_e, raw) => {
   return { ok: r.code === 0, status: await status(o) };
 });
 
-// Removing asks twice in the window. The word is checked here as well, so a page that skipped
-// the question still removes nothing.
-ipcMain.handle('da:remove', async (_e, raw, { word, removeData = false } = {}) => {
-  if (word !== core.REMOVE_WORD) return { ok: false, message: `Type ${core.REMOVE_WORD} to confirm.` };
+// Removing takes two turned keys and a full slide in the window; nothing is typed. When that
+// dialog opens the window asks for a one-time ticket, and removing only goes ahead with it, so a
+// page that skipped the dialog cannot remove. A ticket works once, for two minutes.
+let removeTicket = null;
+ipcMain.handle('da:remove-ticket', () => {
+  removeTicket = { id: require('node:crypto').randomUUID(), until: Date.now() + 120000 };
+  return removeTicket.id;
+});
+ipcMain.handle('da:remove', async (_e, raw, { ticket, removeData = false } = {}) => {
+  const valid = removeTicket && ticket === removeTicket.id && Date.now() < removeTicket.until;
+  removeTicket = null;
+  if (!valid) return { ok: false, message: 'Turn both keys and slide all the way to remove.' };
   const { o, error } = options(raw);
   const source = sourceDir();
   if (error || !source) return { ok: false };

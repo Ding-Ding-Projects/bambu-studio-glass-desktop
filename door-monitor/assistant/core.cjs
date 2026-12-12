@@ -9,7 +9,6 @@ const CONTAINER = 'bsg-door-monitor';
 const VOLUME = 'bsg-door-monitor-data';
 const LOCAL_IMAGE = 'bsg-door-monitor';
 const DEFAULT_PORT = 8790;
-const REMOVE_WORD = 'REMOVE';
 const HEALTH_TRIES = 45; // 45 looks, two seconds apart: 90 seconds
 const SOURCES = ['build', 'pull', 'present'];
 
@@ -190,7 +189,7 @@ function pageFile(pathname, { ui, kit }) {
 }
 
 module.exports = {
-  CONTAINER, VOLUME, LOCAL_IMAGE, DEFAULT_PORT, REMOVE_WORD, HEALTH_TRIES, SOURCES, InputError,
+  CONTAINER, VOLUME, LOCAL_IMAGE, DEFAULT_PORT, HEALTH_TRIES, SOURCES, InputError,
   validTarget, validPort, validImage, validTag, validPassword, normalize, imageName, targetName, envFor, stepsFor,
   commands, provisionRequest, provisionReply, loginPath, redact, lanAddress, urlFor, safeUrl, parseState, problem,
   isSource, findSource, composeFile, pageFile,

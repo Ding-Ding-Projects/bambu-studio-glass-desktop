@@ -75,11 +75,15 @@ test('the dropdown is the house dropdown, not the plain system one', () => {
   assert.match(js, /window\.Kit\.enhance\(document\)/, 'every select becomes the kit dropdown with its filter');
 });
 
-test('removing takes two keys and keeps the data unless asked', () => {
+test('removing takes two turned keys and a full slide, nothing typed, and keeps the data unless asked', () => {
   assert.match(js, /confirmTwoKey\(/);
+  assert.doesNotMatch(js + html, /\bword\b|REMOVE|g-twokey|Unlock/, 'no word to type and no typed confirmation');
+  assert.doesNotMatch(main + js, /[Tt]ype [A-Z]{3,}/, 'nothing asks for a word to be typed');
   assert.match(js, /removeData: keep\.checked/);
   assert.doesNotMatch(js, /id: 'da-remove-data'[^)]*checked/, 'deleting the data volume is off by default');
-  assert.match(main, /word !== core\.REMOVE_WORD/, 'the main process checks the word again');
+  assert.match(main, /ipcMain\.handle\('da:remove-ticket'/, 'the dialog asks the main process for a one-time ticket');
+  assert.match(main, /ticket === removeTicket\.id && Date\.now\(\) < removeTicket\.until/, 'removing needs that ticket, once and in time');
+  assert.match(main, /removeTicket = null;\n  if \(!valid\)/, 'a ticket works once');
 });
 
 test('secrets stay out of the saved choices and the log', () => {

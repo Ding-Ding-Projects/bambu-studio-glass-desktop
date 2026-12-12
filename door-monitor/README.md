@@ -110,7 +110,7 @@ It runs `scripts/host.ps1` with Windows PowerShell.
 - Where the image comes from: built from the source the assistant carries, a published image pulled by name and version, or one already on the host.
 - Port, start, health check, the page's address on your network, and opening it signed in with a link that works once.
 - Handing the printer over: the IP address, serial number and access code go straight into the container and are never written to a log or saved.
-- Once it runs: set a new password, hand over the printer again, show the logs, update, stop, and remove (two keys; deleting the data volume is a separate switch, off by default).
+- Once it runs: set a new password, hand over the printer again, show the logs, update, stop, and remove (turn two keys, then slide all the way; nothing is typed, and the window only removes with a one-time ticket the dialog asked for. Deleting the data volume is a separate switch, off by default).
 
 ```
 cd door-monitor/assistant

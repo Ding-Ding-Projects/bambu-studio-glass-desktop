@@ -121,7 +121,7 @@ function append(text, kind = 'plain') {
   state.shown += line.length;
   while (state.shown > MAX_CHARS && pre.firstChild) { state.shown -= pre.firstChild.textContent.length; pre.firstChild.remove(); }
   showStage();
-  if (atEnd) pre.scrollTop = pre.scrollHeight;
+  if (atEnd || kind === 'command') pre.scrollTop = pre.scrollHeight; // a new command always shows its own output
 }
 
 // ---------- The running card ----------
@@ -317,16 +317,15 @@ async function stopMonitor() {
 }
 async function removeMonitor() {
   const keep = el('input', { type: 'checkbox', id: 'da-remove-data' });
-  const word = state.info.removeWord;
-  const asked = window.Kit.confirmTwoKey({ title: 'Remove the door monitor?', word, confirmLabel: 'Remove', body: [
+  const ticket = await window.da.removeTicket();
+  const asked = window.Kit.confirmTwoKey({ title: 'Remove the door monitor?', confirmLabel: 'Remove', body: [
     el('p', { text: 'The container is stopped and removed. The data volume with the settings, the door log and the history is kept unless you turn on the switch below.' }),
     el('label', { class: 'da-keep' }, el('span', { class: 'g-switch' }, keep, el('span')), el('span', { text: `Also delete the data volume ${state.info.volume}` })),
   ] });
-  dress({ Cancel: 'x', Unlock: 'lock', Remove: 'trash' });
   if (!(await asked)) return;
   if (state.following) await setFollowing(false);
   append(`docker compose down${keep.checked ? ' --volumes' : ''}`, 'command');
-  const r = await window.da.remove(choices(), { word, removeData: keep.checked });
+  const r = await window.da.remove(choices(), { ticket, removeData: keep.checked });
   state.status = r.status || null; drawStatus();
   if (r.ok) { state.steps = []; buildSteps(); setStatus('Removed', ''); $('run-title').textContent = 'Ready'; $('elapsed').textContent = ''; }
   toast(r.ok ? (keep.checked ? 'Removed, with its data.' : 'Removed. Its data volume is kept.') : 'The door monitor could not be removed. The log has the details.', r.ok ? {} : { error: true });

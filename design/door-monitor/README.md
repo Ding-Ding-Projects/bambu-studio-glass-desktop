@@ -11,7 +11,7 @@ The door monitor comes from [`Ding-Ding-Projects/printer-door-monitor`](https://
 - The web app's navigation is a tab rail docked on the left; on a phone it becomes a bottom bar.
 - Every dropdown opens with a filter field and its own regex builder button. Every search field has a regex builder beside it. Every page that lists things has its own search, and the top bar has a command search (Ctrl+Shift+F).
 - The printer's access code is never shown again after it is saved, and no password is ever shown.
-- The deployment assistant is a small desktop app. It deploys only where you tell it to, and it asks you to type REMOVE before it removes anything.
+- The deployment assistant is a small desktop app. It deploys only where you tell it to, and it removes only after two turned keys and a full slide; nothing is typed.
 
 ## What was and was not checked
 
@@ -49,7 +49,7 @@ The door monitor comes from [`Ding-Ding-Projects/printer-door-monitor`](https://
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `DeployAssistant.dc.html`: Deployment assistant | `docker-app-builder` | dramatic: the two panels slide in, a package travels to Docker while it deploys, the working step pulses, the running banner slides in, the main button glows with a moving sheen | accent, theme, motion | A small desktop app that puts the door monitor into Docker for you: on this computer or on another one over SSH, on the port you choose, from an image it builds from the source it carries or from a published one. It hands the printer over, checks that your network can reach the page and opens it signed in. Use the Design preview switch for ready, deploying and running; Remove asks twice. Design only. |
+| `DeployAssistant.dc.html`: Deployment assistant | `docker-app-builder` | dramatic: the two panels slide in, a package travels to Docker while it deploys, the working step pulses, the running banner slides in, the main button glows with a moving sheen | accent, theme, motion | A small desktop app that puts the door monitor into Docker for you: on this computer or on another one over SSH, on the port you choose, from an image it builds from the source it carries or from a published one. It hands the printer over, checks that your network can reach the page and opens it signed in. Use the Design preview switch for ready, deploying and running. Remove takes two turned keys and a full slide, with motion that rises as the slide goes further; nothing is typed. Design only. |
 | `DeployDone.dc.html`: Deployment done | `docker-app-builder` | dramatic: a full-window celebration, the check zooms in, three rings burst outward, confetti falls, the headline shimmers, the main button glows with a moving sheen | accent, theme, motion | The moment the last step passes: the address to open on any device on your network, a button that opens the page signed in with a one-time link, and what was set up. Copy the address changes its label. Design only: the numbers are examples. |
 | `DeployProblem.dc.html`: Deployment problem | `error-page-recovery` | dramatic: the whole panel shakes and pulses with a red alarm glow, the warning mark blinks, Try again glows with a moving sheen | accent, theme, motion | What the assistant shows when a step fails: what went wrong in plain words, what to do about it, which of the seven steps failed, and the exact output. Use the Design preview switch for four problems: Docker not running, the port taken, SSH refused, and no answer from the container. Design only. |
 

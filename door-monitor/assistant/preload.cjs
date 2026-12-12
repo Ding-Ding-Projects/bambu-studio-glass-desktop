@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('da', {
   handOver: (o, printer) => ipcRenderer.invoke('da:hand-over', o, printer),
   logs: (o, on) => ipcRenderer.invoke('da:logs', o, on),
   stop: (o) => ipcRenderer.invoke('da:stop', o),
+  removeTicket: () => ipcRenderer.invoke('da:remove-ticket'),
   remove: (o, how) => ipcRenderer.invoke('da:remove', o, how),
   window: (what) => ipcRenderer.send('da:window', what),
   onSteps: (fn) => ipcRenderer.on('da:steps', (_e, d) => fn(d)),

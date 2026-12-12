@@ -35,6 +35,7 @@ h1,h2,strong{font-family:Manrope,Inter,'Segoe UI',system-ui,sans-serif;letter-sp
 [data-g=cta]{position:relative;overflow:hidden}
 input[type=search]::-webkit-search-cancel-button{display:none}
 button{cursor:pointer}
+.g-ck{display:none;flex:none}[aria-pressed=true]>.g-ck{display:inline-flex}.g-ckslot{opacity:0}[aria-pressed=true]>.g-ckslot{opacity:1}
 @keyframes g-popin{from{opacity:0;transform:translateY(-10px) scale(.94)}}
 @keyframes g-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes g-scan{0%{top:-4%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
@@ -118,7 +119,7 @@ button{cursor:pointer}
 </header>
 <main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 12px 0">
   <section data-g="card" style="padding:12px;border-radius:22px;background:var(--raised);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;align-items:center;gap:10px;height:36px;flex:none"><span aria-hidden="true" style="width:36px;height:36px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3h12v18"></path><path d="M3 21h18"></path><path d="M14.5 12v.5"></path></svg></span><h2 style="margin:0;font-size:16px;font-weight:700;flex:1;min-width:0">Doors</h2><button onClick="{{flip}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px">{{flipLabel}}</button></div>
+    <div style="display:flex;align-items:center;gap:10px;height:36px;flex:none"><span aria-hidden="true" style="width:36px;height:36px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3h12v18"></path><path d="M3 21h18"></path><path d="M14.5 12v.5"></path></svg></span><h2 style="margin:0;font-size:16px;font-weight:700;flex:1;min-width:0">Doors</h2><button onClick="{{flip}}" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;color:var(--acc);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px 0 6px;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>{{flipLabel}}</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <sc-for list="{{doors}}" as="d" hint-placeholder-count="4">
         <div data-g="tile" role="group" aria-label="{{d.aria}}" style="position:relative;height:92px;box-sizing:border-box;border-radius:18px;border:1px solid {{d.line}};background:{{d.bg}};padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
@@ -205,7 +206,7 @@ class Component extends DCLogic {
   rxState(key, b) {
     const q = this.state[key + 'Q'] ?? '';
     const rx = !!this.state[key + 'Rx'];
-    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : b.t.field, rxFg: rx ? b.t.onAccent : b.t.muted,
+    return { q, rx: String(rx), rxOn: rx, rxBg: rx ? b.grad : 'transparent', rxFg: rx ? b.t.onAccent : b.t.muted,
       type: (e) => this.setState({ [key + 'Q']: e.target.value }), flipRx: () => this.setState({ [key + 'Rx']: !rx }) };
   }
   tester(key) {
@@ -230,7 +231,12 @@ class Component extends DCLogic {
   menu(key, items, b) {
     const all = items.concat([['Edit appearance', 'Ctrl+E'], ['Lock this element', 'Ctrl+L']]);
     const ok = this.tester(key);
-    const shown = all.filter((x) => ok(x[0])).map((x) => ({ label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} }));
+    const kinds = [/^(copy|cut|paste)/i, /duplicate|^add|^new|insert|wrap/i, /^open|folder|file manager|^move/i, /^show|^view|compare|preview/i,
+      /restore|reset|refresh|re-run|replay|undo/i, /delete|remove|^clear|unload/i, /edit|rename|label|change/i, /pin/i, /lock/i, /appearance|style/i,
+      /export|print|generate/i, /import/i, /start|home all|raise|lower|split|centre|size/i, /close|minimi|maximi|collapse/i, /report/i, /mute/i];
+    const kindOf = (label) => { const i = kinds.findIndex((r) => r.test(label)); return i < 0 ? kinds.length : i; };
+    const shown = all.filter((x) => ok(x[0])).map((x) => { const k = kindOf(x[0]); const o = { label: x[0], key: (x[1] || '').trim() || ' ', hasKey: !!(x[1] || '').trim(), pick: typeof x[2] === 'function' ? x[2] : () => {} };
+      for (let i = 0; i <= kinds.length; i++) o['k' + i] = i === k ? 'inline-flex' : 'none'; return o; });
     return Object.assign(this.rxState(key, b), { items: shown, none: shown.length === 0, count: shown.length + ' of ' + all.length + ' shown' });
   }
   renderVals() {
