@@ -334,7 +334,7 @@
       oneBar.addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.go === 'all') { savePrefs({ focus: Object.assign({}, prefs.focus, { one: false }) }); toast(sayBoth('Showing the whole page again')); return; }
+        if (b.dataset.go === 'all') { savePrefs({ focus: Object.assign({}, prefs.focus, { one: false }) }); toast(sayBoth('Showing the whole page again. One thing at a time is off in Settings too.'), { el: fixRow('one'), ms: 12000 }); return; }
         oneAt += b.dataset.go === 'next' ? 1 : -1;
         oneThing();
         parts()[oneAt]?.scrollIntoView({ block: 'start', behavior: B.moving() ? 'smooth' : 'auto' });
@@ -411,7 +411,7 @@
       const b = e.target.closest('[data-m]');
       if (!b) return;
       if (b.dataset.m === 'later') put(KEY.mess, { last: Date.now() - 2 * HOUR });
-      if (b.dataset.m === 'off') { savePrefs({ mess: Object.assign({}, prefs.mess, { on: false }) }); toast(sayBoth('Clean-up reminder turned off. You can turn it back on in Settings.')); }
+      if (b.dataset.m === 'off') { savePrefs({ mess: Object.assign({}, prefs.mess, { on: false }) }); toast(sayBoth('Clean-up reminder turned off. You can turn it back on here or in Settings.'), { el: fixRow('mess'), ms: 12000 }); }
       dismiss(messEl);
     });
   }
@@ -502,6 +502,95 @@
       sound: false,
       actions: [{ label: 'Undo', icon: 'undo', run: () => { savePrefs({ name: before, names: [...new Set([n, ...prefs.names].filter((x) => x && x !== before))].slice(0, 5) }); toast(before ? `Back to ${before}.` : `Back to ${SHIPPED_NAME}.`, { kind: 'info' }); } }],
     });
+  }
+
+  // ---------------------------------------------------------------- forms that guide you
+  // Each guided field gets a line under it that checks what is typed while it is typed:
+  // ok (green), a note (blue), something to change (amber) or something that blocks (red).
+  // The buttons keep their own final check; this only says it sooner.
+  const guides = [];
+  function guide(input, check, also = []) {
+    if (!input) return;
+    const host = input.closest('.tf') || input;
+    const hint = document.createElement('span');
+    hint.className = 'ghint';
+    hint.id = `gh-${guides.length}`;
+    hint.setAttribute('aria-live', 'polite');
+    host.after(hint);
+    const prev = input.getAttribute('aria-describedby');
+    input.setAttribute('aria-describedby', prev ? `${prev} ${hint.id}` : hint.id);
+    const run = () => {
+      const r = check(input.value) || { s: '', t: '' };
+      const t = r.t ? say(r.t) : '';
+      if (hint.textContent !== t) hint.textContent = t;
+      hint.dataset.s = r.s || '';
+      if (r.s === 'bad') input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      host.dataset.g = r.s || '';
+    };
+    input.addEventListener('input', run);
+    input.addEventListener('change', run);
+    for (const el of also) el?.addEventListener('click', () => setTimeout(run));
+    for (const el of also) el?.addEventListener('input', run);
+    guides.push(run);
+    run();
+    return run;
+  }
+  const rerunGuides = () => guides.forEach((g) => g());
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  function span(from, to) {
+    const a = Number(from.slice(0, 2)) * 60 + Number(from.slice(3));
+    let b = Number(to.slice(0, 2)) * 60 + Number(to.slice(3));
+    if (b <= a) b += 1440;
+    const m = b - a;
+    return `${Math.floor(m / 60) ? plural(Math.floor(m / 60), 'hour', 'hours') : ''}${m % 60 ? `${Math.floor(m / 60) ? ' and ' : ''}${plural(m % 60, 'minute', 'minutes')}` : ''}`;
+  }
+
+  // ---------------------------------------------------------------- fix it right where it is mentioned
+  // A message that names a setting carries that setting's own control and a Save button, so
+  // nothing needs a trip to Settings. Save writes the same record Settings reads.
+  const lookNow = () => Object.assign({ theme: 'device' }, get('bsg-site-settings') || {});
+  const FIX = {
+    mess: { label: 'Clean-up reminder', ic: 'clock', where: 'surprises', get: () => prefs.mess.on, set: (v) => savePrefs({ mess: Object.assign({}, prefs.mess, { on: v }) }) },
+    one: { label: 'One thing at a time', ic: 'focusmode', where: 'focus', get: () => prefs.focus.one, set: (v) => savePrefs({ focus: Object.assign({}, prefs.focus, { one: v }) }) },
+    low: { label: 'Low stimulation', ic: 'focusmode', where: 'focus', get: () => prefs.focus.low, set: (v) => savePrefs({ focus: Object.assign({}, prefs.focus, { low: v }) }) },
+    sound: { label: 'Action sounds', ic: 'sound', where: 'sounds', get: () => prefs.sound.on, set: (v) => savePrefs({ sound: Object.assign({}, prefs.sound, { on: v }) }) },
+    theme: { label: 'Theme', ic: 'moon', where: '', opts: [['device', 'Device', 'device'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], get: () => lookNow().theme, set: (v) => B.set({ theme: v }) },
+  };
+  function fixRow(key) {
+    const f = FIX[key];
+    if (!f) return null;
+    let want = f.get();
+    const row = document.createElement('div');
+    row.className = 'qfix';
+    row.dataset.qfix = key;
+    const ctl = f.opts
+      ? `<div class="seg qf-ctl" role="group" aria-label="${esc(f.label)}">${f.opts.map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === want}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`
+      : `<button type="button" class="switch qf-ctl" role="switch" aria-checked="${want}" aria-label="${esc(f.label)}"><span class="thumb">${icon('check', 's')}</span></button>`;
+    row.innerHTML = `<span class="qf-l">${icon(f.ic, 's')}<span>${esc(f.label)}</span></span>${ctl}<button type="button" class="btn tone qf-save" disabled>${icon('save', 's')}<span>Save</span></button>${S ? '' : `<a class="btn text qf-go" href="settings.html${f.where ? '#' + f.where : ''}">${icon('gear', 's')}<span>All settings</span></a>`}<span class="cap qf-ok" role="status"></span>`;
+    const save = $('.qf-save', row);
+    const ok = $('.qf-ok', row);
+    const draw = () => {
+      if (f.opts) for (const b of $$('.qf-ctl button', row)) b.setAttribute('aria-pressed', String(b.dataset.value === want));
+      else $('.qf-ctl', row).setAttribute('aria-checked', String(want));
+      save.disabled = want === f.get();
+    };
+    row.addEventListener('click', (e) => {
+      const c = e.target.closest('.qf-ctl');
+      if (c) {
+        want = f.opts ? (e.target.closest('button[data-value]')?.dataset.value ?? want) : !want;
+        ok.textContent = '';
+        draw();
+      }
+      if (e.target.closest('.qf-save') && want !== f.get()) {
+        f.set(want);
+        sound('saved');
+        ok.textContent = say('Saved. Settings shows the same choice.');
+        draw();
+        row.classList.remove('saved'); void row.offsetWidth; row.classList.add('saved');
+      }
+    });
+    paint(row);
+    return row;
   }
 
   // ---------------------------------------------------------------- action sounds
@@ -779,6 +868,7 @@
     drawRules();
     const tz = cap('[data-tz]');
     if (tz) tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'this device';
+    rerunGuides();
   }
 
   if (S) {
@@ -825,6 +915,7 @@
       $('[data-sf-go] span', form).textContent = mode === 'on' ? 'Turn on' : 'Turn off';
       $('[data-sf-secret]', form).value = ''; $('[data-sf-secret2]', form).value = '';
       paint(form);
+      rerunGuides();
       (need || mode === 'off' ? $('[data-sf-secret]', form) : $('[data-sf-go]', form)).focus();
     };
     on('[data-school-switch]', 'click', () => ask(school.on ? 'off' : 'on'));
@@ -908,6 +999,63 @@
       savePrefs({ rules: list });
     });
     on('[data-rule-undo]', 'click', (e) => { if (undoRules) savePrefs({ rules: undoRules }); undoRules = null; e.currentTarget.hidden = true; toast(sayBoth('Rule put back')); });
+    // forms that guide you: checks while typing
+    guide(nm, (v) => {
+      const raw = v.trim();
+      if (!raw) return { s: 'note', t: 'Up to 40 characters. Pick an idea below or type your own.' };
+      const n = cleanName(v);
+      if (/[<>\u0000-\u001f]/.test(v)) return { s: 'warn', t: `Angle brackets and line breaks are left out, so it will read ${n}.` };
+      if (n === prefs.name) return { s: 'note', t: 'That is already the name.' };
+      if (v.trim().length > 40) return { s: 'warn', t: 'Only the first 40 characters are kept.' };
+      return { s: 'ok', t: `${n.length} of 40 characters. Press Use this name or Enter.` };
+    });
+    on('[data-name-ideas]', 'click', (e) => { const b = e.target.closest('[data-idea]'); if (b && nm) { nm.value = b.dataset.idea; nm.dispatchEvent(new Event('input')); nm.focus(); } });
+    const sfKind = cap('[data-sf-kind]');
+    const sfSecret = cap('[data-sf-secret]');
+    const sfAgain = cap('[data-sf-secret2]');
+    const kindNow = () => $('[aria-pressed="true"]', sfKind)?.dataset.value || 'pin';
+    const sfNew = () => form?.dataset.mode === 'on' && !school.lock;
+    guide(sfSecret, (v) => {
+      if (!sfNew()) return v ? { s: 'note', t: 'Press the button to check it.' } : { s: '', t: '' };
+      if (!v) return { s: 'note', t: kindNow() === 'pin' ? 'A PIN is 4 to 8 digits.' : 'A password is at least 6 characters.' };
+      if (kindNow() === 'pin') {
+        if (/\D/.test(v)) return { s: 'bad', t: 'A PIN has digits only. Pick Password for letters.' };
+        if (v.length < 4) return { s: 'warn', t: `${plural(4 - v.length, 'more digit', 'more digits')} to go.` };
+        if (v.length > 8) return { s: 'bad', t: 'A PIN is at most 8 digits.' };
+        if (/^(\d)\1+$/.test(v) || '0123456789'.includes(v) || '9876543210'.includes(v)) return { s: 'warn', t: 'This PIN is easy to guess. It still works.' };
+        return { s: 'ok', t: 'This PIN can be used.' };
+      }
+      if (v.length < 6) return { s: 'warn', t: `${plural(6 - v.length, 'more character', 'more characters')} to go.` };
+      return { s: 'ok', t: v.length < 10 ? 'This password can be used. A longer one is harder to guess.' : 'This password can be used.' };
+    }, [sfKind]);
+    guide(sfAgain, (v) => {
+      if (!sfNew() || !v) return { s: '', t: '' };
+      if (v === sfSecret.value) return { s: 'ok', t: 'Both match.' };
+      if (sfSecret.value.startsWith(v)) return { s: 'note', t: 'So far so good. Keep typing.' };
+      return { s: 'bad', t: 'Not the same as the first one.' };
+    }, [sfSecret]);
+    const rf2 = cap('[data-rule-form]');
+    if (rf2) {
+      const rFrom = $('[data-rule-from]', rf2);
+      const rTo = $('[data-rule-to]', rf2);
+      const rStart = $('[data-rule-start]', rf2);
+      const rEnd = $('[data-rule-end]', rf2);
+      guide(rTo, () => {
+        const a = rFrom.value; const b = rTo.value;
+        if (!HM.test(a) || !HM.test(b)) return { s: 'bad', t: 'Fill in both times.' };
+        if (a === b) return { s: 'note', t: 'The same time twice: the rule runs all day.' };
+        const now = ruleOn({ enabled: true, from: a, to: b, days: 'every', start: '', end: '' }, new Date());
+        return { s: 'ok', t: `Runs ${span(a, b)}${b < a ? ', into the next day' : ''}.${now ? ' It would be in effect right now.' : ''}` };
+      }, [rFrom]);
+      guide(rEnd, () => {
+        const a = rStart.value; const b = rEnd.value;
+        if (!a && !b) return { s: 'note', t: 'No dates: the rule keeps going.' };
+        if (a && b && b < a) return { s: 'bad', t: 'The last date is before the first date.' };
+        const d0 = new Date(); const today = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+        if (b && b < today) return { s: 'warn', t: 'The last date has passed, so the rule would not run.' };
+        return { s: 'ok', t: a && b ? `From ${a} to ${b}.` : a ? `From ${a} on.` : `Until ${b}.` };
+      }, [rStart]);
+    }
     // focus modes
     on('[data-focus-list]', 'click', (e) => { const b = e.target.closest('[data-focus]'); if (b) savePrefs({ focus: Object.assign({}, prefs.focus, { [b.dataset.focus]: !prefs.focus[b.dataset.focus] }) }); });
     // dim sum troll switch: it slides back on, because the surprise cannot be turned off
@@ -936,7 +1084,7 @@
   messCheck();
   dimSumDraw();
   window.BSG_PREFS = Object.freeze({
-    say, sayBoth, word, checkWords, ruleOn, narrate, sound, setName, useWordsFile, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
+    say, sayBoth, word, checkWords, ruleOn, narrate, sound, setName, useWordsFile, fixRow, guide, showDimSum: () => showDimSum(true), showReminder: () => messCheck(true),
     state: () => ({ name: prefs.name, sound: Object.assign({}, prefs.sound), lang: lang(), funEn: prefs.funEn, funYue: prefs.funYue, school: school.on, words: Boolean(words), override: Object.assign({}, override) }),
   });
 })();

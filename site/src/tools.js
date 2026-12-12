@@ -2315,6 +2315,46 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         awsimage: 'The desktop app turns this into an appliance image for Amazon Web Services. To try the site now, run docker compose up -d --build.',
       };
       B.wireCombo($('.combo', el('target')), (v) => { st.target = v; drawFoot(); });
+      // Data folder on the host, with a spot beside it that takes a dropped folder or file.
+      // A browser hands over only the name, never where it sits on the disk, so the path is
+      // filled in as ./name next to the project, and the note under the field says so.
+      const dd = el('datadir');
+      let dropped = null;
+      const P = window.BSG_PREFS;
+      P?.guide(dd, (v) => {
+        let p;
+        try { p = W.dataPath(v); } catch (err) { return { s: 'bad', t: err.message }; }
+        if (dropped && v === dropped.path) return dropped.file ? { s: 'warn', t: `${dropped.name} is a file. Compose mounts a folder here, so check that this is the folder you mean.` } : { s: 'note', t: `Filled from the folder you dropped. A browser does not tell where ${dropped.name} is on the disk, so the path is next to the project; change it if the folder is elsewhere.` };
+        return p === W.DATA_DIR ? { s: 'ok', t: 'The data folder that comes in the ZIP, next to the Compose file.' } : { s: 'ok', t: `Compose reads the data from ${p}. The README says to copy the data folder there.` };
+      });
+      const fill = (name, file) => {
+        const clean = String(name || '').replace(/["'`$:\\/\u0000-\u001f]/g, '').trim();
+        if (!clean) { toast('That name cannot be used in a path. Type the folder path instead.', { kind: 'warn' }); return; }
+        dropped = { name: clean, file, path: `./${clean}` };
+        dd.value = dropped.path;
+        dd.dispatchEvent(new Event('input'));
+        const z = el('pathdrop');
+        z.classList.remove('got'); void z.offsetWidth; z.classList.add('got');
+        toast(`Data folder set to ./${clean}`);
+      };
+      const zone = el('pathdrop');
+      zone.addEventListener('click', () => el('pathpick').click());
+      el('pathpick').addEventListener('change', () => {
+        const f = el('pathpick').files?.[0];
+        if (f) fill((f.webkitRelativePath || f.name).split('/')[0], !f.webkitRelativePath);
+        el('pathpick').value = '';
+      });
+      zone.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); zone.classList.add('over'); } });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('over');
+        const item = e.dataTransfer.items?.[0];
+        const entry = item?.webkitGetAsEntry?.();
+        if (entry) { fill(entry.name, !entry.isDirectory); return; }
+        const f = e.dataTransfer.files?.[0];
+        if (f) fill(f.name, true);
+      });
       let lastZip = null;
       const save = (out) => { lastZip = out; saveBlob(new Blob([X.zip(out.files)], { type: 'application/zip' }), out.name); };
       const drawFoot = () => {
@@ -2330,7 +2370,7 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
       el('make').addEventListener('click', () => {
         const v = st.versions.length + 1;
         let out;
-        try { out = W.project(st.page, st.target, v, null, appJs); X.zip(out.files); } catch (err) { toast(`The project could not be made: ${err.message}`, { kind: 'problem' }); return; }
+        try { out = W.project(st.page, st.target, v, null, appJs, { dataDir: el('datadir').value }); X.zip(out.files); } catch (err) { toast(`The project could not be made: ${err.message}`, { kind: 'problem' }); return; }
         st.versions.push({ v, page: st.page, at: new Date(), target: st.target });
         st.live = v;
         save(out);

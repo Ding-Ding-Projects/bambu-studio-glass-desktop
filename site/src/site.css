@@ -1527,3 +1527,37 @@ html[data-motion=full] .wdrop.in .wdrop-card svg{animation:drop-bob 1.2s ease-in
 .wdrop-card strong{font-size:1.25rem;font-weight:800}
 @keyframes drop-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.wdrop,.wdrop-card,.chip.btnchip{transition:none}}
+/* a setting's own control inside the message that names it (prefs.js fixRow) */
+.toast.has-el{flex-wrap:wrap;padding-bottom:.5rem}
+.toast .qfix{order:9;flex-basis:100%;margin:0 .5rem 0 0}
+.qfix{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.5rem .625rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field)}
+.qfix .qf-l{display:inline-flex;align-items:center;gap:.375rem;font-weight:800;flex:1 1 8rem}
+.qfix .qf-l svg{color:var(--acc)}
+.qfix .seg{flex:0 1 auto}
+.qfix .qf-ok{flex-basis:100%;color:var(--ok)}
+.qfix .qf-ok:empty{display:none}
+html[data-motion=full] .qfix.saved{animation:qf-saved .7s var(--spring)}
+@keyframes qf-saved{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.55)}100%{box-shadow:0 0 0 14px rgba(var(--acc-rgb),0)}}
+/* forms that guide you (prefs.js guide) */
+.ghint{display:block;min-height:1.1rem;margin:.25rem .25rem 0;font-size:.75rem;font-weight:600;line-height:1.35;color:var(--muted);transition:color .2s}
+.ghint:empty{min-height:0;margin:0}
+.ghint[data-s=ok]{color:var(--ok)}.ghint[data-s=note]{color:var(--acc)}.ghint[data-s=warn]{color:var(--warn)}.ghint[data-s=bad]{color:var(--danger)}
+.ghint[data-s]:not([data-s=""])::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.375rem;border-radius:50%;background:currentColor;vertical-align:.05rem}
+html[data-motion=full] .ghint[data-s=bad]{animation:gh-nudge .35s var(--spring)}
+.tf[data-g=bad]{border-color:var(--danger)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)}
+.tf[data-g=ok]{border-color:color-mix(in srgb,var(--ok) 60%,var(--edge))}
+.tf[data-g=warn]{border-color:color-mix(in srgb,var(--warn) 60%,var(--edge))}
+@keyframes gh-nudge{0%,100%{transform:none}30%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+.namectl .ghint,.ctl .ghint{flex-basis:100%}.rgrid .ghint{grid-column:1/-1}
+.twapath{display:flex;gap:.75rem;align-items:flex-start;flex-wrap:wrap;margin-top:.75rem}
+.twapath .tf{flex:1 1 16rem}
+.twapath .ghint{flex-basis:100%;order:3}
+.pathdrop{display:flex;align-items:center;gap:.625rem;flex:0 1 19rem;min-height:3rem;padding:.5rem .875rem;border-radius:1rem;border:2px dashed color-mix(in srgb,var(--acc) 55%,var(--edge));background:rgba(var(--acc-rgb),.06);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .25s var(--spring)}
+.pathdrop svg{width:1.5rem;height:1.5rem;color:var(--acc);flex:none}
+.pathdrop b{display:block;font-size:.8125rem}
+.pathdrop .cap{display:block;font-size:.75rem}
+.pathdrop:hover,.pathdrop.over{background:rgba(var(--acc-rgb),.16);border-color:var(--acc)}
+.pathdrop.over{transform:scale(1.03)}
+html[data-motion=full] .pathdrop.got{animation:pd-got .6s var(--spring)}
+html[data-motion=full] .pathdrop.over svg{animation:drop-bob .9s ease-in-out infinite}
+@keyframes pd-got{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}

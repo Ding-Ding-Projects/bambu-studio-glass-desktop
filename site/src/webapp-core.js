@@ -347,7 +347,21 @@ div.wa-image{height:180px;background:linear-gradient(135deg,#c9e7d4,#cde6f0)}
   };
 
   // The files of the generated project. Pictures kept in the page become files under images/.
-  function project(page, target, version, data, appJs) {
+  // The host folder Compose mounts as the page's data. A path that would break the Compose line,
+  // or that Compose would read as something else, is refused with the reason.
+  const DATA_DIR = './data';
+  function dataPath(v) {
+    const p = String(v ?? '').trim();
+    if (!p) return DATA_DIR;
+    if (p.length > 200) throw new Error('The data folder path is longer than 200 characters.');
+    if (/[\u0000-\u001f"'`$]/.test(p)) throw new Error('The data folder path has a quote, a $ sign or a line break, which Compose cannot take here.');
+    const win = /^[A-Za-z]:[\\/]/.test(p);
+    if (!win && !/^(\.{1,2}(\/|$)|\/|~\/)/.test(p)) throw new Error('A data folder path starts with ./, ../, ~/ or /, or with a drive such as C:\\ on Windows.');
+    if ((win ? p.slice(2) : p).includes(':')) throw new Error('The data folder path has a colon, which Compose reads as the end of the path.');
+    return p;
+  }
+  function project(page, target, version, data, appJs, opts = {}) {
+    const dir = dataPath(opts.dataDir);
     const s = slug(page.name);
     const files = [];
     const pics = {};
@@ -373,10 +387,10 @@ div.wa-image{height:180px;background:linear-gradient(135deg,#c9e7d4,#cde6f0)}
     files.push(
       { name: 'nginx.conf', data: 'server {\n  listen 8080;\n  root /usr/share/nginx/html;\n  index index.html;\n  error_page 404 /404.html;\n  location /data/ { add_header Cache-Control "no-store"; }\n  location = /healthz { access_log off; return 200 "ok\\n"; }\n}\n' },
       { name: 'Dockerfile', data: `FROM nginx:1.27-alpine\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY index.html styles.css app.js 404.html /usr/share/nginx/html/\nCOPY data /usr/share/nginx/html/data\n${n ? 'COPY images /usr/share/nginx/html/images\n' : ''}EXPOSE 8080\nHEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1\n` },
-      { name: 'compose.yaml', data: `services:\n  ${s}:\n    build: .\n    image: ${s}:v${version}\n    ports:\n      - "8080:8080"\n    volumes:\n      - ./data:/usr/share/nginx/html/data:ro\n    restart: unless-stopped\n` },
+      { name: 'compose.yaml', data: `services:\n  ${s}:\n    build: .\n    image: ${s}:v${version}\n    ports:\n      - "8080:8080"\n    volumes:\n      - '${dir}:/usr/share/nginx/html/data:ro'\n    restart: unless-stopped\n` },
       { name: '.dockerignore', data: 'project.json\nREADME.md\n' },
       { name: 'project.json', data: JSON.stringify(Object.assign(clone(page), { version }), null, 1) + '\n' },
-      { name: 'README.md', data: `# ${page.name}\n\nVersion ${version}, made with the web app builder on the Bambu Studio Glass website. Target: ${T.label}.\n\n${RUN[T.id](s)}\n\nThe page reads data/printers.json, data/queue.json and data/ink.json again at the refresh each element sets. Rewrite those files on the server, and the page follows; Compose mounts the data folder so they can change without a rebuild.\n\nproject.json is the page as the builder keeps it. Open it in the builder to change the page and make a new version.\n` },
+      { name: 'README.md', data: `# ${page.name}\n\nVersion ${version}, made with the web app builder on the Bambu Studio Glass website. Target: ${T.label}.\n\n${RUN[T.id](s)}\n\nThe page reads data/printers.json, data/queue.json and data/ink.json again at the refresh each element sets. Rewrite those files on the server, and the page follows; Compose mounts the data folder so they can change without a rebuild.${dir === DATA_DIR ? '' : `\n\nCompose reads the data from ${dir} on the host. Copy the data folder of this ZIP there before you start it.`}\n\nproject.json is the page as the builder keeps it. Open it in the builder to change the page and make a new version.\n` },
     );
     return { name: `${s}-v${version}.zip`, files };
   }
@@ -386,6 +400,6 @@ div.wa-image{height:180px;background:linear-gradient(135deg,#c9e7d4,#cde6f0)}
     return new Uint8Array(Buffer.from(b64, 'base64'));
   }
 
-  return Object.freeze({ ELEMENTS, EL, BREAKPOINTS, TONES, TONE, BINDINGS, BIND, REFRESH, TARGETS, SAMPLE, CSS,
+  return Object.freeze({ ELEMENTS, EL, BREAKPOINTS, TONES, TONE, BINDINGS, BIND, REFRESH, TARGETS, SAMPLE, CSS, DATA_DIR, dataPath,
     make, sample, flatten, find, label, add, remove, duplicate, wrap, move, place, update, styleOf, pasteStyle, check, html, project, safeHref, slug, esc });
 });

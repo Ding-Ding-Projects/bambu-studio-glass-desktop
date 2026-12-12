@@ -602,14 +602,19 @@
       "id": "guided-forms",
       "group": "nav",
       "title": "Forms that guide you",
-      "state": "todo",
+      "state": "here",
       "sum": "Forms offer real choices and sensible starting values, and check what you type as you type it.",
-      "site": "Not built on this website yet. The website has no form.",
+      "site": "Forms on the Settings and Tools pages check what you type while you type it, with a line under each field in plain words: the name field counts characters and says what will be left out, School mode's PIN or password says how many more are needed and whether the two match, a schedule rule says how long it runs and whether it would be in effect now, its dates say when they are the wrong way round, and the web app's data folder says what Compose will read. The name field offers ideas to pick.",
       "rel": [
         "rich-controls",
         "settings-explanations",
         "ollama-suite"
-      ]
+      ],
+      "link": "settings.html#name",
+      "set": "Open Settings or the Web app tab on the Tools page and start typing in a field.",
+      "wrong": "A field with a problem gets a red edge and a red line, and screen readers hear the line too. The buttons keep their own final check.",
+      "privacy": "Everything is checked in this browser. Nothing typed is sent anywhere.",
+      "checked": "In a browser, the lines were checked for the name field with brackets and with an idea, a PIN with a letter, a short PIN, two PINs that differ and match, a short password, a rule past midnight and one all day, dates the wrong way round, and data folder paths that work and that Compose cannot take."
     },
     {
       "id": "info-icon-guidance",
@@ -647,14 +652,19 @@
       "id": "settings-quick-add",
       "group": "nav",
       "title": "Fix it right where it is mentioned",
-      "state": "todo",
+      "state": "here",
       "sum": "When a message tells you to set something in Settings, the field and its Save button are right there.",
-      "site": "Not built on this website yet.",
+      "site": "A message that names a setting carries that setting's own control and a Save button: turning the clean-up reminder off, leaving One thing at a time and switching the theme from the right-click menu each show the switch or the choice right in the notice, with a link to all settings.",
       "rel": [
         "settings-explanations",
         "functional-ui",
         "rich-controls"
-      ]
+      ],
+      "link": "settings.html#surprises",
+      "set": "Turn the clean-up reminder off from its notice, or pick Light theme or Dark theme from the right-click menu. Change the control in the notice and press Save.",
+      "wrong": "Save stays greyed out until the choice differs from the saved one. Hovering over the notice or moving into it keeps it open while you choose.",
+      "privacy": "The choice is saved in this browser, in the same record Settings reads.",
+      "checked": "In a browser, the reminder notice's switch was turned back on and saved, and the theme notice saved Light; Settings showed both."
     },
     {
       "id": "data-folder-choice",
@@ -673,14 +683,19 @@
       "id": "path-drop-helper",
       "group": "nav",
       "title": "Drop a file to fill a path",
-      "state": "todo",
+      "state": "here",
       "sum": "Beside each path field is a spot where you drop a file or folder to fill in the path.",
-      "site": "Not built on this website yet. It is planned to arrive with the file tools.",
+      "site": "The Web app tab has a Data folder on the host field for the Compose file, with a spot beside it: drop a folder or file there, or press it to choose a folder, and the path is filled in. A browser does not tell where the folder is on the disk, so the path is filled in next to the project, and the line under the field says so.",
       "rel": [
         "data-folder-choice",
         "onboarding-wizard",
         "personal-vocabulary"
-      ]
+      ],
+      "link": "tools.html#webapp",
+      "set": "Open Tools, press Web app, and drop a folder on the spot beside Data folder on the host, or type a path. Make version writes it into compose.yaml and the README.",
+      "wrong": "A path Compose cannot take (no ./, ../, ~/, / or drive at the start, a colon, a quote, a $ sign or a line break) is named under the field, and Make version refuses it with the same reason. A dropped file is filled in with a note that Compose mounts a folder there.",
+      "privacy": "Only the folder's name is read. The browser does not hand over where it is, and nothing is sent anywhere.",
+      "checked": "Tests check the paths that are kept and refused and the Compose line and README they make. In a browser, a dropped file filled the path with its note, the window-wide words drop left it alone, and a ZIP made with /srv/farm data had that path in compose.yaml. A real folder dragged from a file manager was not tried here."
     },
     {
       "id": "blank-editors",

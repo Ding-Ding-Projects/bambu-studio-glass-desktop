@@ -147,7 +147,7 @@
     L.push('-');
     L.push({ id: 'search', ic: 'search', label: 'Search this website', run: () => $('[data-open-palette]')?.click() });
     const dark = root.dataset.theme !== 'light';
-    L.push({ ic: dark ? 'sun' : 'moon', label: dark ? 'Light theme' : 'Dark theme', run: () => { B.set({ theme: dark ? 'light' : 'dark' }); toast(dark ? 'Light theme on. Settings keeps the choice.' : 'Dark theme on. Settings keeps the choice.'); } });
+    L.push({ ic: dark ? 'sun' : 'moon', label: dark ? 'Light theme' : 'Dark theme', run: () => { B.set({ theme: dark ? 'light' : 'dark' }); toast(dark ? 'Light theme on. Settings keeps the choice, or pick another one here.' : 'Dark theme on. Settings keeps the choice, or pick another one here.', { el: window.BSG_PREFS?.fixRow('theme'), ms: 12000 }); } });
     return L;
   }
   function openMenu(el, x, y) {

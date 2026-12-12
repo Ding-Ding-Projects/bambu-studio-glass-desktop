@@ -62,6 +62,7 @@
     t.className = `toast k-${kind}`;
     t.setAttribute('role', kind === 'problem' ? 'alert' : 'status');
     t.innerHTML = `<span class="ti">${icon(KIND_ICON[kind])}</span><span class="tt">${esc(text)}</span><span class="ta"></span><button type="button" class="ibtn tx" aria-label="Dismiss this notification" title="Dismiss">${icon('x', 's')}</button>`;
+    if (opts.el) { t.classList.add('has-el'); t.append(opts.el); }
     for (const a of opts.actions || []) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'btn text';

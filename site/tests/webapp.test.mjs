@@ -144,3 +144,24 @@ test('the generated script redraws bound elements from the data files', async ()
   assert.ok(els[0].innerHTML.includes('width:100%;background:#e09b00'));
   assert.ok(els[1].innerHTML.includes('<th scope="col">Job</th>'));
 });
+
+test('the data folder path is checked and lands in the Compose file and README', () => {
+  assert.equal(W.dataPath(''), './data');
+  for (const ok of ['./printdata', '../shared/farm', '/srv/farm data', '~/farm', 'C:\\farm\\data', 'D:/farm']) assert.equal(W.dataPath(ok), ok);
+  const refuse = (v, why) => assert.throws(() => W.dataPath(v), (e) => e.message.includes(why), v);
+  refuse('farm', 'starts with ./');
+  refuse('/a:b', 'colon');
+  refuse("./it's", 'quote');
+  refuse('./$HOME', '$ sign');
+  refuse('./a\nb', 'line break');
+  refuse('/' + 'x'.repeat(200), 'longer than 200');
+  const files = (dir) => Object.fromEntries(W.project(W.sample(), 'local', 2, null, '', { dataDir: dir }).files.map((f) => [f.name, f.data]));
+  const plain = files('');
+  assert.match(plain['compose.yaml'], /- '\.\/data:\/usr\/share\/nginx\/html\/data:ro'/);
+  assert.doesNotMatch(plain['README.md'], /Copy the data folder/);
+  const win = files('C:\\farm\\data');
+  // single quotes in YAML keep backslashes as they are
+  assert.match(win['compose.yaml'], /- 'C:\\farm\\data:\/usr\/share\/nginx\/html\/data:ro'/);
+  assert.match(win['README.md'], /Compose reads the data from C:\\farm\\data on the host/);
+  assert.throws(() => W.project(W.sample(), 'local', 2, null, '', { dataDir: 'farm' }), /starts with/);
+});

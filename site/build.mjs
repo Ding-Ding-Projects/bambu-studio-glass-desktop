@@ -1031,6 +1031,11 @@ ${history.map(relCard).join('\n')}
       ${tbtn(wa('make'), 'rocket', 'Make version 1', 'btn fill shine')}
     </div>
     <p class="cap" ${wa('targetcap')}></p>
+    <div class="twapath">
+      <label class="tf">${icon('folder', 's')}<span>Data folder on the host</span><input type="text" ${wa('datadir')} value="./data" spellcheck="false" autocomplete="off"></label>
+      <button type="button" class="pathdrop" ${wa('pathdrop')}>${icon('upload')}<span><b>Drop a folder or file here</b><span class="cap">or press to choose a folder</span></span></button>
+      <input type="file" webkitdirectory hidden ${wa('pathpick')}>
+    </div>
   </section>
   <section class="card tcard twaright" aria-labelledby="wa-ins">
     <div class="thead"><h2 id="wa-ins">Inspector</h2></div>
@@ -1124,6 +1129,7 @@ ${history.map(relCard).join('\n')}
     ${srow('Name this website shows', 'Every page, the side menu and the browser tab use it instead of <b data-no-words>Bambu Studio Glass</b>. It stays in this browser. The shipped name comes back in one step.', `<div class="ctl namectl"><label class="tf">${icon('label', 's')}<span class="vh">New name</span><input type="text" maxlength="40" autocomplete="off" spellcheck="false" data-name-new placeholder="New name"></label><button type="button" class="btn fill shine" data-name-save>${icon('check', 's')}Use this name</button><button type="button" class="btn text" data-name-ship disabled>${icon('undo', 's')}Put the shipped name back</button></div>`)}
     <p class="namenow"><span class="cap">Now called</span><strong data-name-now data-no-words>Bambu Studio Glass</strong></p>
     <p class="cap wstat" role="status" data-name-state>The shipped name is in use.</p>
+    <div class="namerecent nameideas" data-name-ideas><span class="cap">Ideas:</span>${['Print Room', 'Ink Lab', 'My Printers', 'Layer by Layer'].map((x) => `<button type="button" class="chip btnchip" data-idea="${x}">${icon('spark', 's')}${x}</button>`).join('')}</div>
     <div class="namerecent" data-name-recent hidden></div>
   </section>
   <section class="card rows" id="sounds" aria-labelledby="h-sounds">
