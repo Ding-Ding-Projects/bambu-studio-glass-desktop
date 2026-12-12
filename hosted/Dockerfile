@@ -1,0 +1,91 @@
+# syntax=docker/dockerfile:1
+# SPDX-License-Identifier: AGPL-3.0-only
+FROM ubuntu:24.04 AS engines
+ARG DEBIAN_FRONTEND=noninteractive
+ARG BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates git cmake ninja-build g++ pkg-config python3 \
+      libboost-all-dev libtbb-dev libssl-dev libcurl4-openssl-dev libcereal-dev \
+      libnlopt-cxx-dev libopenvdb-dev libnoise-dev libopencv-dev libocct-data-exchange-dev \
+      libocct-foundation-dev libocct-modeling-algorithms-dev libocct-modeling-data-dev \
+      libcgal-dev libgmp-dev libmpfr-dev libglew-dev libglfw3-dev libpng-dev libexpat1-dev \
+      libgit2-dev libeigen3-dev libdbus-1-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY engine/slicer/fork.json /src/fork.json
+RUN set -eu; \
+    repo="$(python3 -c "import json; print(json.load(open('/src/fork.json'))['repository'])")"; \
+    commit="$(python3 -c "import json; print(json.load(open('/src/fork.json'))['commit'])")"; \
+    git init -q /src/fork; git -C /src/fork remote add origin "$repo"; \
+    git -C /src/fork fetch -q --depth=1 origin "$commit"; \
+    git -C /src/fork checkout -q --detach FETCH_HEAD; \
+    test "$(git -C /src/fork rev-parse HEAD)" = "$commit"
+COPY engine/slicer /src/glass/engine/slicer
+RUN set -eu; \
+    cmake -S /src/fork -B /src/slicer -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DSLIC3R_GUI=OFF -DSLIC3R_STATIC=OFF -DSLIC3R_PCH=OFF -DSLIC3R_ALLOW_MCUT_BOOLEAN=ON -DFLATPAK=ON \
+      -DLIBNOISE_INCLUDE_DIR=/usr/include/libnoise -DLIBNOISE_LIBRARY=/usr/lib/libnoise.so \
+      -DCMAKE_PREFIX_PATH=/src/glass/engine/slicer/dev-linux -DBSG_SLICER_OPENCV_MODULES=ON \
+      -DCMAKE_PROJECT_BambuStudio_INCLUDE=/src/glass/engine/slicer/inject.cmake; \
+    cmake --build /src/slicer --target bsg-slicer --parallel "$BUILD_JOBS"; \
+    install -D -m 0755 /src/slicer/bsg-slicer/bsg-slicer /out/bin/bsg-slicer; \
+    mkdir -p /out/resources /out/notices/source-fork; \
+    cp -R /src/fork/resources/profiles /out/resources/; \
+    cp /src/fork/LICENSE* /out/notices/source-fork/; \
+    /out/bin/bsg-slicer version
+COPY engine/CMakeLists.txt /src/glass/engine/CMakeLists.txt
+COPY engine/src /src/glass/engine/src
+COPY engine/cloud/cloud_host.cpp /src/glass/engine/cloud/cloud_host.cpp
+RUN set -eu; \
+    cmake -S /src/glass/engine -B /src/mesh -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF; \
+    cmake --build /src/mesh --target bsg-engine --parallel "$BUILD_JOBS"; \
+    install -m 0755 /src/mesh/bsg-engine /out/bin/bsg-engine; \
+    /out/bin/bsg-engine version
+
+FROM ubuntu:24.04
+ARG DEBIAN_FRONTEND=noninteractive
+ARG VCS_REF
+ARG VERSION
+LABEL org.opencontainers.image.source="https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop" \
+      org.opencontainers.image.title="Bambu Studio Glass" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.version="${VERSION}"
+RUN printf '%s\n' "$VCS_REF" | grep -Eq '^[0-9a-f]{40}$' && test -n "$VERSION" \
+ && apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates nodejs openssl \
+      libboost-chrono1.83.0t64 libboost-filesystem1.83.0t64 libboost-locale1.83.0t64 libboost-log1.83.0 \
+      libboost-thread1.83.0t64 libtbb12 libtbbmalloc2 libcurl4t64 libssl3t64 libgmp10 libmpfr6 \
+      libnlopt0 libnoise0 libexpat1 libpng16-16t64 libgomp1 libfreeimage3 libassimp5 \
+      libocct-data-exchange-7.6t64 libocct-foundation-7.6t64 libocct-modeling-algorithms-7.6t64 \
+      libocct-modeling-data-7.6t64 libocct-ocaf-7.6t64 libocct-visualization-7.6t64 \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 10001 glass && useradd --uid 10001 --gid glass --home-dir /data --shell /usr/sbin/nologin glass \
+ && install -d -m 0700 -o glass -g glass /data
+WORKDIR /opt/bsg
+COPY --from=engines /out /opt/bsg
+COPY LICENSE NOTICE.md /opt/bsg/notices/
+COPY engine/slicer/fork.json /opt/bsg/notices/
+COPY app/*.cjs app/package.json /opt/bsg/app/
+COPY app/cloud/unzip.cjs /opt/bsg/app/cloud/
+COPY app/printer/*.cjs /opt/bsg/app/printer/
+COPY app/resources /opt/bsg/app/resources
+COPY app/ui /opt/bsg/app/ui
+COPY docs /opt/bsg/docs
+COPY hosted/*.cjs hosted/browser.js /opt/bsg/hosted/
+COPY hosted/ui /opt/bsg/hosted/ui
+COPY --chmod=0755 hosted/entrypoint.sh /usr/local/bin/glass-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/glass-entrypoint \
+ && /opt/bsg/bin/bsg-engine version \
+ && /opt/bsg/bin/bsg-slicer version
+ENV BSG_HOST=0.0.0.0 \
+    BSG_PORT=8080 \
+    BSG_DATA_DIR=/data \
+    BSG_MESH_ENGINE=/opt/bsg/bin/bsg-engine \
+    BSG_ENGINE=/opt/bsg/bin/bsg-slicer \
+    BSG_RESOURCES=/opt/bsg/resources
+USER 10001:10001
+VOLUME ["/data"]
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=4 CMD ["node", "/opt/bsg/hosted/health.cjs"]
+ENTRYPOINT ["/usr/local/bin/glass-entrypoint"]
+CMD ["node", "/opt/bsg/hosted/server.cjs"]

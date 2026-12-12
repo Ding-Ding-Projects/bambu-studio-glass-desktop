@@ -54,3 +54,55 @@ and file library checks. Set `BSG_HOST_TEST_MESH_ENGINE` to a built mesh engine 
 model fixture through upload, preview and slicing. Set `BSG_ENGINE` and `BSG_RESOURCES`
 alongside it to exercise the full engine. The tests use temporary instance data and
 do not contact any printers or account providers.
+
+## Container deployment
+
+The published image reference is
+`ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-<40-character-source-commit>`.
+Use the full revision tag or the registry digest from the corresponding release.
+The image contains both native engines, the full engine profiles, the browser
+workspace and the licenses. It listens on container port 8080 as UID/GID 10001.
+Each Compose project owns its own `glass_data` volume and can use its own
+published port. The service binds to the one private IPv4 address you select.
+
+From the repository on Windows, double-click `host.bat` to select a mode or
+run one of these commands:
+
+```bat
+host.bat --detached --bind 192.168.42.7 --port 8080
+host.bat --logs --bind 192.168.42.7 --port 8080
+host.bat --check --bind 192.168.42.7 --port 8080
+host.bat --stop --bind 192.168.42.7 --port 8080
+```
+
+Use an IPv4 address assigned to the host. Omitting the address selects it
+automatically when one private address is available. The interactive mode lets you
+choose when more than one exists. `--project NAME` selects a separate instance.
+Use the same name, address and port to check or stop that instance. The detached
+mode returns after verifying HTTPS and the certificate fingerprint against the
+running container. The log viewer shows live status, supports follow or pause,
+refresh and scrollback size, and leaves the service active on exit. The stop mode
+retains the data volume. `--plan` renders the effective Compose configuration
+without pulling or starting anything. Set `GLASS_IMAGE` or use `--image` to pin
+a particular release. Otherwise the launcher uses the current source commit if
+running from the repository. PowerShell 7 is preferred when installed.
+
+On startup Glass preserves an operator-supplied certificate and key if configured.
+With no operator certificate, it makes a separate self-signed certificate for
+the instance under `/data/tls`. The generated certificate covers the selected
+host address and lasts one year. Use a certificate trusted by connecting clients
+for routine browser use. Keep private keys in the volume or a protected read-only
+mount. The launcher prints the live certificate fingerprint, which you may
+compare with the certificate shown by your browser before establishing trust.
+The launcher and container health check pin the certificate without changing
+the host’s browser or trust settings. Open the verified address from the client
+network and finish first-owner setup before granting that network access widely.
+
+Release builders use the reviewed source tree as the context, pass the full
+`VCS_REF` and release `VERSION`, and publish the multi-architecture image with
+its exact source tag. For example, run the command below from an isolated checkout
+of the intended commit. The `BUILD_JOBS` argument defaults to two per architecture.
+
+```text
+docker buildx build --platform linux/amd64,linux/arm64 -f hosted/Dockerfile --build-arg VCS_REF=<full-sha> --build-arg VERSION=<version> -t ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-<full-sha> --push .
+```
