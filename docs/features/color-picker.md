@@ -16,7 +16,7 @@ The restyle panel and the own accent colour use a picker with a colour square, h
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The accent colour is a list of choices.
+From the app's record, docs/app-features.md: Partly built in the app. A Colour picker page (tab menu, or double-click an Ink slot in Prepare) sets an Ink slot's colour: a colour field and hue, saturation, brightness and see-through sliders in sRGB or OKLCH (OKLCH shows where sRGB ends), before and after, recent colours, an animated rainbow that holds when motion is reduced, and a translator that reads and writes hex, RGB, HSL, HWB, Lab, OKLCH, CMYK and colour names, checks contrast and finds the nearest Ink. The accent colour is still a list of choices, and the slot colour is not yet saved in the project.
 
 ## Settings
 

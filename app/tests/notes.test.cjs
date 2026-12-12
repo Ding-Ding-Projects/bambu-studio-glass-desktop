@@ -110,7 +110,7 @@ test('the notes page is wired in and builds its text without HTML strings', () =
   assert.match(page, /new DOMParser\(\)\.parseFromString/);
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(read('ui/lib/richdoc.js')));
   assert.match(read('ui/index.html'), /id="ws-notes"[\s\S]*src="lib\/richdoc\.js"[\s\S]*src="notes\.js"/);
-  assert.match(read('ui/shell.js'), /'notes'\]/);
+  assert.match(read('ui/shell.js'), /'notes'[,\]]/);
   assert.match(read('ui/project.js'), /btn-project-notes/);
   assert.match(read('main.cjs'), /registerNotesIpc\(/);
 });

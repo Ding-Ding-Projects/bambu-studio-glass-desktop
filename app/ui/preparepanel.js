@@ -21,7 +21,7 @@
   const state = {
     mode: 'walls-only', vendor: 'BBL',
     printers: [], processes: [], inks: [],
-    printer: '', process: '', choice: '', slots: [''], picked: 0, plate: 'Textured PEI Plate',
+    printer: '', process: '', choice: '', slots: [''], colours: [], picked: 0, plate: 'Textured PEI Plate',
     printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
   };
@@ -191,10 +191,11 @@
     if (ui.plate && ui.plate.inksChanged) ui.plate.inksChanged();
     const box = $('ink-slots');
     box.textContent = '';
-    const list = P.slots(state.slots);
+    const list = P.slots(state.slots, state.colours);
     list.forEach((s, i) => {
-      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: s.preset || s.name,
-        onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
+      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. Double-click to pick its colour.`,
+        onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); },
+        ondblclick: () => { if (ui.colour) ui.colour.open(i); } },
       el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`));
       box.append(b);
     });
@@ -388,7 +389,7 @@
     if (ui.plate) ui.plate.toggleShown(id);
   }
   function renderSelected() {
-    const slot = P.slots(state.slots)[0];
+    const slot = P.slots(state.slots, state.colours)[0];
     const chip = $('sel-ink');
     chip.firstElementChild.style.background = slot.colour;
     chip.lastElementChild.textContent = slot.preset ? `Slot 1, ${slot.name}` : 'Ink slot 1';
@@ -530,7 +531,15 @@
     },
     sliceStart, sliceDone, sliceFailed,
     // The Ink slots set up now, for colour painting: [{ slot, name, short, colour }].
-    inks: () => P.slots(state.slots),
+    inks: () => P.slots(state.slots, state.colours),
+    // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.
+    setColour(i, hex) {
+      if (!(i >= 0 && i < state.slots.length)) return false;
+      state.colours[i] = hex || undefined;
+      renderSlots();
+      document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+      return true;
+    },
     state: () => ({ mode: state.mode, error: state.error || '', printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
   };
 

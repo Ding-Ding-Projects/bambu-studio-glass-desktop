@@ -160,5 +160,5 @@ test('Paint and Text are on the plate', () => {
   assert.match(plate, /Pt\.follow\(o\.paint, part\.source\)/);
   assert.match(plate, /The slicing engines do not use it yet/);
   assert.match(viewer, /POLYGON_OFFSET_FILL/);
-  assert.match(panel, /inks: \(\) => P\.slots\(state\.slots\)/);
+  assert.match(panel, /inks: \(\) => P\.slots\(state\.slots, state\.colours\)/);
 });

@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 32, Part 36, Not yet 53, Website 9, Not for this app 8, 138 in all.
+Counts: Built 32, Part 37, Not yet 52, Website 9, Not for this app 8, 138 in all.
 
 ## Language and voice
 
@@ -36,7 +36,7 @@ Counts: Built 32, Part 36, Not yet 53, Website 9, Not for this app 8, 138 in all
 | Clean-up reminder (`clean-mess-reminder`) | Part | Preferences, Reminders: on or off, every 3 to 8 hours, quiet hours, Show it now; the card never takes focus and offers Done, Remind me in 1 hour and Turn off. No list of today's reminders yet. |
 | Update coming soon (`update-coming-soon`) | Built | The Home update card while a release builds and once it is ready (`app/ui/home.js`). |
 | Appearance editor for any element (`appearance-editor`) | Not yet |  |
-| Colour picker and translator (`color-picker`) | Not yet | The accent colour is a list of choices. |
+| Colour picker and translator (`color-picker`) | Part | A Colour picker page (tab menu, or double-click an Ink slot in Prepare) sets an Ink slot's colour: a colour field and hue, saturation, brightness and see-through sliders in sRGB or OKLCH (OKLCH shows where sRGB ends), before and after, recent colours, an animated rainbow that holds when motion is reduced, and a translator that reads and writes hex, RGB, HSL, HWB, Lab, OKLCH, CMYK and colour names, checks contrast and finds the nearest Ink. The accent colour is still a list of choices, and the slot colour is not yet saved in the project. |
 | Changing the logo (`logo-customization`) | Not yet |  |
 | Menus and panels that stay on screen (`overlay-panels`) | Built | Kit popups, menus and dialogs are placed by their size and stay inside the window (`app/ui/kit.js`). |
 | Collapsible filters and numbers (`collapse-filters`) | Not yet |  |
