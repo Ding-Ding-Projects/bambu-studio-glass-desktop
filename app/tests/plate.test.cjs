@@ -1,0 +1,183 @@
+'use strict';
+// SPDX-License-Identifier: AGPL-3.0-only
+// Prepare's plate: turning, scaling and resting on the plate, arranging several objects, the
+// checks for objects off the plate or overlapping, picking with a ray, the STL file of the
+// plate the main process writes for the engines, and the page's wiring.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const P = require('../ui/lib/plate.js');
+const { writePlate } = require('../plate.cjs');
+
+const UI = path.join(__dirname, '../ui');
+const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
+
+// A box of w x d x h mm, its lowest corner at (ox, oy, oz), as the engine gives a mesh.
+function box(w, d, h, [ox, oy, oz] = [100, 100, 0]) {
+  const v = [];
+  for (const z of [0, h]) for (const y of [0, d]) for (const x of [0, w]) v.push(ox + x, oy + y, oz + z);
+  const f = [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5];
+  return { positions: v, indices: f };
+}
+const item = (over = {}) => P.cleanItem({ x: 128, y: 128, ...over });
+
+test('a model is moved into its own coordinates: middle of the footprint at 0, lowest point at 0', () => {
+  const m = P.localize(box(20, 10, 30, [5, 7, 2]).positions);
+  assert.deepEqual(m.size, [20, 10, 30]);
+  const b = P.localBounds(item(), m.positions);
+  assert.deepEqual(b.min, [-10, -5, 0]);
+  assert.deepEqual(b.max, [10, 5, 30]);
+  assert.equal(P.localize([]).positions.length, 0);
+});
+
+test('turning and scaling: Z turns the footprint, X tips it over and it rests on the plate again', () => {
+  const m = P.localize(box(20, 10, 30).positions).positions;
+  const z90 = P.placed(item({ rot: [0, 0, 90] }), m);
+  near(z90.size[0], 10); near(z90.size[1], 20); near(z90.size[2], 30);
+  const x90 = P.placed(item({ rot: [90, 0, 0] }), m);
+  near(x90.size[1], 30); near(x90.size[2], 10);
+  near(x90.min[2], 0);
+  assert.ok(x90.lift > 0, 'lifted back onto the plate');
+  const big = P.placed(item({ scale: [2, 1, 0.5] }), m);
+  near(big.size[0], 40); near(big.size[1], 10); near(big.size[2], 15);
+  // The normals' matrix undoes the scale and keeps the turn.
+  const n = P.normalMatrix(item({ scale: [2, 2, 2] }));
+  near(n[0], 0.5); near(n[4], 0.5); near(n[8], 0.5);
+  // The WebGL matrix carries the place and the lift.
+  const mat = P.matrix(item({ x: 50, y: 60 }), 3);
+  assert.deepEqual([mat[12], mat[13], mat[14]], [50, 60, 3]);
+});
+
+test('bad places, angles and scales become safe ones', () => {
+  const c = P.cleanItem({ x: 'a', y: 1e9, rot: [270, -190, 'x'], scale: [0, 500, -1] });
+  assert.equal(c.x, 0);
+  assert.equal(c.y, 4000);
+  assert.deepEqual(c.rot, [-90, 170, 0]);
+  assert.deepEqual(c.scale, [P.MIN_SCALE, P.MAX_SCALE, P.MIN_SCALE]);
+  assert.ok(P.isPlain(P.cleanItem({})));
+  assert.ok(!P.isPlain(P.cleanItem({ rot: [0, 0, 5] })));
+  assert.equal(P.angle(360), 0);
+  assert.equal(P.angle(180), 180);
+});
+
+test('Arrange all puts objects in rows with a gap, the group in the middle, none overlapping', () => {
+  const entries = [{ id: 1, w: 80, d: 80 }, { id: 2, w: 60, d: 40 }, { id: 3, w: 100, d: 30 }, { id: 4, w: 30, d: 30 }];
+  const { places, fits } = P.arrange(entries, 256);
+  assert.ok(fits);
+  const boxes = entries.map((e) => ({ id: e.id, min: [places[e.id].x - e.w / 2, places[e.id].y - e.d / 2, 0], max: [places[e.id].x + e.w / 2, places[e.id].y + e.d / 2, 10] }));
+  const c = P.checks(boxes, 256);
+  assert.deepEqual(c.outside, []);
+  assert.deepEqual(c.overlaps, []);
+  const minX = Math.min(...boxes.map((b) => b.min[0])), maxX = Math.max(...boxes.map((b) => b.max[0]));
+  const minY = Math.min(...boxes.map((b) => b.min[1])), maxY = Math.max(...boxes.map((b) => b.max[1]));
+  near((minY + maxY) / 2, 128, 1e-6);
+  assert.ok(Math.abs((minX + maxX) / 2 - 128) < 60, 'the rows sit about the middle');
+  assert.equal(P.arrange([{ id: 1, w: 300, d: 300 }], 256).fits, false);
+});
+
+test('the checks name objects past the edge and pairs that overlap', () => {
+  const boxes = [
+    { id: 1, min: [-5, 10, 0], max: [20, 30, 5] },
+    { id: 2, min: [100, 100, 0], max: [140, 140, 5] },
+    { id: 3, min: [130, 130, 0], max: [150, 150, 5] },
+    { id: 4, min: [200, 200, 0], max: [256, 256, 5] },
+  ];
+  const c = P.checks(boxes, 256);
+  assert.deepEqual(c.outside, [1]);
+  assert.deepEqual(c.overlaps, [[2, 3]]);
+});
+
+test('picking: a ray from above finds the nearest object, and meets the plate where it points', () => {
+  const r = { origin: [50, 50, 500], dir: [0, 0, -1] };
+  const boxes = [{ id: 7, min: [40, 40, 0], max: [60, 60, 20] }, { id: 8, min: [45, 45, 0], max: [55, 55, 80] }];
+  assert.equal(P.pick(r, boxes), 8, 'the taller one is hit first');
+  assert.equal(P.pick({ origin: [0, 0, 500], dir: [0, 0, -1] }, boxes), null);
+  assert.deepEqual(P.hitPlane(r, 0), [50, 50]);
+  assert.equal(P.hitPlane({ origin: [0, 0, 10], dir: [1, 0, 0] }), null);
+  // A ray through the middle of a view comes out of the camera along its line of sight.
+  const id = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const inv = P.invert(id);
+  const ray = P.ray(inv, 0, 0);
+  near(ray.dir[2], 1);
+});
+
+test('the STL file of the plate holds every object, turned, scaled and placed', () => {
+  const a = box(20, 10, 30), b = box(10, 10, 10);
+  const objects = [
+    { positions: P.localize(a.positions).positions, indices: a.indices, item: { x: 60, y: 60, rot: [0, 0, 90], scale: [1, 1, 1] } },
+    { positions: P.localize(b.positions).positions, indices: b.indices, item: { x: 150, y: 120, rot: [0, 0, 0], scale: [2, 2, 2] } },
+  ];
+  const bytes = P.toStl(objects);
+  const dv = new DataView(bytes.buffer);
+  assert.equal(dv.getUint32(80, true), 24);
+  assert.equal(bytes.length, 84 + 24 * 50);
+  const xs = [], zs = [];
+  for (let t = 0; t < 24; t++) for (let v = 0; v < 3; v++) {
+    const o = 84 + t * 50 + 12 + v * 12;
+    xs.push(dv.getFloat32(o, true)); zs.push(dv.getFloat32(o + 8, true));
+  }
+  near(Math.min(...zs), 0, 1e-4);
+  near(Math.max(...zs), 30, 1e-4);
+  near(Math.min(...xs), 55, 1e-4); // the first box turned: 10 mm wide about x = 60
+  near(Math.max(...xs), 160, 1e-4); // the second box doubled: 20 mm wide about x = 150
+});
+
+test('the main process writes the plate only from files the person opened, and says what failed', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-plate-'));
+  const opened = new Set([path.resolve('/models/a.stl'), path.resolve('/models/b.stl')]);
+  const checked = (p) => { const f = path.resolve(String(p)); if (!opened.has(f)) throw new Error('That file was not opened in this window.'); return f; };
+  let reads = 0;
+  const readMesh = async () => { reads += 1; return { ok: true, ...box(10, 10, 10) }; };
+  const out = await writePlate([
+    { path: '/models/a.stl', x: 100, y: 100 },
+    { path: '/models/a.stl', x: 150, y: 100 },
+    { path: '/models/b.stl', x: 120, y: 160, scale: [2, 2, 2] },
+  ], { checked, readMesh, dir });
+  assert.equal(path.basename(out), 'a.stl');
+  assert.equal(path.dirname(out), path.join(dir, 'plate'));
+  assert.equal(reads, 2, 'a model on the plate twice is read once');
+  assert.equal(fs.readFileSync(out).readUInt32LE(80), 36);
+  await assert.rejects(writePlate([{ path: '/etc/passwd' }], { checked, readMesh, dir }), /not opened/);
+  await assert.rejects(writePlate([], { checked, readMesh, dir }), /nothing on the plate/);
+  await assert.rejects(writePlate([{ path: '/models/a.stl' }], { checked, readMesh: async () => ({ ok: false, error: 'bad mesh' }), dir }), /a\.stl could not be read for the plate: bad mesh/);
+});
+
+test('the page: the scripts load in order, the slice goes through the plate, and the tools are wired', () => {
+  const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
+  const at = (f) => html.indexOf(`src="${f}"`);
+  assert.ok(at('lib/plate.js') > 0 && at('lib/plate.js') < at('viewer.js'));
+  assert.ok(at('plate.js') > at('app.js') && at('plate.js') > at('preparepanel.js'));
+  const app = fs.readFileSync(path.join(UI, 'app.js'), 'utf8');
+  assert.match(app, /const layout = ui\.plate\.layout\(\);/);
+  assert.match(app, /if \(layout\.baked\) opts\.plate = layout\.items;/);
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8');
+  assert.match(main, /const \{ plate, \.\.\.opts \} =/);
+  assert.match(main, /model = await writePlate\(plate,/);
+  const page = fs.readFileSync(path.join(UI, 'plate.js'), 'utf8');
+  for (const id of ['tool-move', 'tool-rotate', 'tool-scale', 'btn-add-model', 'btn-arrange', 'btn-undo', 'btn-redo', 'tool-panel', 'sc-lock']) assert.ok(page.includes(`id: '${id}'`), id);
+  const kit = fs.readFileSync(path.join(UI, 'kit.js'), 'utf8');
+  for (const name of ['move', 'rotate', 'scale', 'grid']) assert.match(kit, new RegExp(`\\n    ${name}: '`), `${name} icon`);
+  const panel = fs.readFileSync(path.join(UI, 'preparepanel.js'), 'utf8');
+  assert.match(panel, /label: 'Duplicate', key: 'Ctrl\+D', disabled: !o, run:/);
+  assert.match(panel, /label: 'Delete', key: 'Delete', disabled: !o, run:/);
+});
+
+// The walls-only engine built from engine/ on this machine, when there is one, slices the plate file.
+const engine = process.env.BSG_ENGINE && fs.existsSync(process.env.BSG_ENGINE) ? process.env.BSG_ENGINE : null;
+test('the walls-only engine reads the plate file', { skip: engine ? false : 'set BSG_ENGINE to a built bsg-engine to run this' }, async () => {
+  const { runEngine } = require('../engine.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-plate-engine-'));
+  const a = box(20, 20, 10), b = box(30, 15, 6);
+  const file = path.join(dir, 'plate.stl');
+  fs.writeFileSync(file, P.toStl([
+    { positions: P.localize(a.positions).positions, indices: a.indices, item: { x: 90, y: 128 } },
+    { positions: P.localize(b.positions).positions, indices: b.indices, item: { x: 160, y: 128, rot: [0, 0, 45] } },
+  ]));
+  const info = await runEngine(engine, ['info', file, '--bed', '256']);
+  assert.ok(info.ok, info.error);
+  assert.equal(info.triangles, 24);
+  assert.ok(info.size[0] > 85 && info.size[0] < 100, `both objects across: ${info.size[0]}`);
+  near(info.size[2], 10, 1e-3);
+});

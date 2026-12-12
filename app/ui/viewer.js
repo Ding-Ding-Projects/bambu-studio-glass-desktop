@@ -1,4 +1,5 @@
-// A small WebGL viewer for the plate: bed grid, model, orbit camera.
+// A small WebGL viewer for the plate: bed grid, the objects on it, orbit camera, and picking
+// and dragging objects with the pointer (the rules for that are in lib/plate.js).
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
@@ -26,7 +27,9 @@
     },
   };
 
-  const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 mvp; varying vec3 vn; void main(){ vn=n; gl_Position=mvp*vec4(p,1.0); }`;
+  const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 mvp; uniform mat4 model; uniform mat3 nrm; varying vec3 vn; void main(){ vn=nrm*n; gl_Position=mvp*model*vec4(p,1.0); }`;
+  const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const IDENTITY3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
   const FS = `precision mediump float; varying vec3 vn; uniform vec3 color; uniform float lit;
     void main(){ vec3 L=normalize(vec3(0.4,-0.6,0.9)); float d=max(dot(normalize(vn),L),0.0);
     vec3 c = mix(color, color*(0.35+0.65*d)+vec3(0.08)*pow(d,8.0), lit); gl_FragColor=vec4(c,1.0); }`;
@@ -50,11 +53,14 @@
       this.prog = prog;
       this.loc = {
         p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'),
-        mvp: gl.getUniformLocation(prog, 'mvp'), color: gl.getUniformLocation(prog, 'color'), lit: gl.getUniformLocation(prog, 'lit'),
+        mvp: gl.getUniformLocation(prog, 'mvp'), model: gl.getUniformLocation(prog, 'model'), nrm: gl.getUniformLocation(prog, 'nrm'), color: gl.getUniformLocation(prog, 'color'), lit: gl.getUniformLocation(prog, 'lit'),
       };
       this.bed = 256;
-      this.model = null;
+      this.objects = [];
+      this.meshes = new WeakMap();
       this.modelColor = [0.0, 0.68, 0.26];
+      // hooks: { down(ray, e), move(ray, e), up(ray, e), click(ray, e) } set by the plate script.
+      this.hooks = null;
       this.buildBed();
       this.resetView();
       this.bindInput();
@@ -84,8 +90,8 @@
       return { pb, nb, count };
     }
 
-    // positions: flat x,y,z list; indices: flat triangle list (from the engine)
-    setMesh(positions, indices) {
+    // Unshared triangles with a flat normal each, so the faces read clearly.
+    flat(positions, indices) {
       const tri = indices.length / 3;
       const pos = new Float32Array(tri * 9), nor = new Float32Array(tri * 9);
       for (let t = 0; t < tri; t++) {
@@ -99,18 +105,60 @@
           nor.set([nx, ny, nz], t * 9 + k * 3);
         });
       }
-      this.model = this.upload(pos, nor, tri * 3);
+      return this.upload(pos, nor, tri * 3);
+    }
+
+    // The objects to draw: [{ positions, indices, matrix, normal, color, box }]. A mesh is sent to
+    // the graphics card once and kept while the same positions list is drawn. box (min and max)
+    // draws an outline round an object, for the one that is picked.
+    setObjects(list) {
+      for (const o of this.objects) if (o.box) { this.gl.deleteBuffer(o.box.pb); this.gl.deleteBuffer(o.box.nb); }
+      this.objects = (list || []).map((o) => {
+        let gpu = this.meshes.get(o.positions);
+        if (!gpu) { gpu = this.flat(o.positions, o.indices); this.meshes.set(o.positions, gpu); }
+        return { gpu, matrix: o.matrix || IDENTITY, normal: o.normal || IDENTITY3, color: o.color || this.modelColor, box: o.box ? this.boxLines(o.box) : null };
+      });
       this.draw();
     }
 
-    clearMesh() { this.model = null; this.draw(); }
+    // positions: flat x,y,z list; indices: flat triangle list (from the engine)
+    setMesh(positions, indices) { this.setObjects([{ positions, indices }]); }
+    clearMesh() { this.setObjects([]); }
+
+    boxLines({ min, max }) {
+      const [a, b, c] = min, [d, e, f] = max;
+      const v = [[a, b, c], [d, b, c], [d, e, c], [a, e, c], [a, b, f], [d, b, f], [d, e, f], [a, e, f]];
+      const edges = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
+      const pos = new Float32Array(edges.length * 3);
+      edges.forEach((k, i) => pos.set(v[k], i * 3));
+      const nor = new Float32Array(edges.length * 3);
+      for (let i = 2; i < nor.length; i += 3) nor[i] = 1;
+      return this.upload(pos, nor, edges.length);
+    }
+
+    // The ray from the camera through a point of the window, for picking and dragging.
+    rayAt(clientX, clientY) {
+      if (!this.viewProj || !window.BsgPlate) return null;
+      const r = this.canvas.getBoundingClientRect();
+      const nx = ((clientX - r.left) / r.width) * 2 - 1, ny = 1 - ((clientY - r.top) / r.height) * 2;
+      const inv = window.BsgPlate.invert(this.viewProj);
+      return inv ? window.BsgPlate.ray(inv, nx, ny) : null;
+    }
 
     bindInput() {
       const c = this.canvas;
       let drag = null;
-      c.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 1 || e.button === 2 || e.shiftKey }; c.setPointerCapture(e.pointerId); });
+      c.addEventListener('pointerdown', (e) => {
+        const pan = e.button === 1 || e.button === 2 || e.shiftKey;
+        // A press on an object the plate script lets move drags the object, not the camera.
+        const object = !pan && e.button === 0 && this.hooks && this.hooks.down ? !!this.hooks.down(this.rayAt(e.clientX, e.clientY), e) : false;
+        drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan, object };
+        c.setPointerCapture(e.pointerId);
+        c.classList.toggle('is-moving', object);
+      });
       c.addEventListener('pointermove', (e) => {
         if (!drag) return;
+        if (drag.object) { this.hooks.move(this.rayAt(e.clientX, e.clientY), e); return; }
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
         if (drag.pan) {
           const k = this.dist / 700;
@@ -123,7 +171,15 @@
         }
         this.draw();
       });
-      c.addEventListener('pointerup', () => { drag = null; });
+      c.addEventListener('pointerup', (e) => {
+        if (!drag) return;
+        const still = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4;
+        if (drag.object && this.hooks.up) this.hooks.up(this.rayAt(e.clientX, e.clientY), e, still);
+        else if (still && !drag.pan && this.hooks && this.hooks.click) this.hooks.click(this.rayAt(e.clientX, e.clientY), e);
+        c.classList.remove('is-moving');
+        drag = null;
+      });
+      c.addEventListener('pointercancel', () => { drag = null; c.classList.remove('is-moving'); });
       c.addEventListener('contextmenu', (e) => e.preventDefault());
       c.addEventListener('wheel', (e) => { e.preventDefault(); this.dist = Math.min(this.bed * 6, Math.max(10, this.dist * Math.exp(e.deltaY * 0.001 * (this.zoomSign || 1)))); this.draw(); }, { passive: false });
     }
@@ -144,12 +200,22 @@
       ];
       const up = this.pitch < 0.01 ? [Math.sin(this.yaw), Math.cos(this.yaw), 0] : [0, 0, 1];
       const mvp = M.mul(M.perspective(0.7, w / h, 1, this.bed * 20), M.lookAt(eye, this.target, up));
+      this.viewProj = mvp;
       gl.useProgram(this.prog);
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
+      gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
+      gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);
       const dark = document.body.dataset.theme === 'dark';
       this.drawItem(this.plate, gl.TRIANGLES, dark ? [0.105, 0.118, 0.161] : [0.875, 0.89, 0.925], 0);
       this.drawItem(this.bedLines, gl.LINES, dark ? [0.25, 0.28, 0.37] : [0.72, 0.745, 0.8], 0);
-      if (this.model) this.drawItem(this.model, gl.TRIANGLES, this.modelColor, 1);
+      for (const o of this.objects) {
+        gl.uniformMatrix4fv(this.loc.model, false, o.matrix);
+        gl.uniformMatrix3fv(this.loc.nrm, false, o.normal);
+        this.drawItem(o.gpu, gl.TRIANGLES, o.color, 1);
+      }
+      gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
+      gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);
+      for (const o of this.objects) if (o.box) this.drawItem(o.box, gl.LINES, dark ? [0.62, 0.95, 0.78] : [0.0, 0.45, 0.22], 0);
     }
 
     drawItem(item, mode, color, lit) {

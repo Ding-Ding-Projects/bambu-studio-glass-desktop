@@ -68,10 +68,10 @@
         <div class="g-stage g-grow" id="prepare-stage" data-g="stage">
           <canvas id="scene" class="g-gl" aria-label="3D view of the plate"></canvas>
           <div class="g-hud g-toolbar" role="toolbar" aria-label="Plate tools" data-g="hud">
-            <button class="g-btn is-text" id="btn-open-model" type="button"><span data-icon="folder" data-size="18"></span>Open model</button>
+            <button class="g-btn is-text" id="btn-open-model" type="button" title="Open a model"><span data-icon="folder" data-size="18"></span>Open model</button>
             <span class="g-vsep"></span>
-            <button class="g-btn is-text" id="btn-reset-view" type="button"><span data-icon="undo" data-size="18"></span>Reset view</button>
-            <button class="g-btn is-text" id="btn-top-view" type="button"><span data-icon="eye" data-size="18"></span>Top</button>
+            <button class="g-btn is-text" id="btn-reset-view" type="button" title="Reset the view"><span data-icon="refresh" data-size="18"></span>Reset view</button>
+            <button class="g-btn is-text" id="btn-top-view" type="button" title="Look from the top"><span data-icon="eye" data-size="18"></span>Top</button>
           </div>
           <div class="g-prep-platetype" id="plate-type-label">Textured PEI plate, 256 x 256 mm</div>
           <div class="g-drop" id="drop-hint"><span class="g-float" data-icon="download" data-size="34"></span><span>Drop an STL, OBJ or G-code file here</span></div>
@@ -487,6 +487,7 @@
   <script src="lib/gcodeview.js"></script>
   <script src="lib/prepare.js"></script>
   <script src="kit.js"></script>
+  <script src="lib/plate.js"></script>
   <script src="viewer.js"></script>
   <script src="preview.js"></script>
   <script src="shell.js"></script>
@@ -496,6 +497,7 @@
   <script src="preparepanel.js"></script>
   <script src="destinations.js"></script>
   <script src="app.js"></script>
+  <script src="plate.js"></script>
   <script src="device.js"></script>
   <script src="doorcards.js"></script>
   <script src="lib/sendprint.js"></script>

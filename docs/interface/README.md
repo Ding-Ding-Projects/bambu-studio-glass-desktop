@@ -78,11 +78,16 @@ Prepare is built to the board `design/screen-map/screens/Prepare.dc.html`. Objec
 
 ![Prepare with the full slicing engine](../screenshots/prepare.png)
 
-- **Objects:** the list with a search, each object's size and an eye to hide it in the 3D view. The Selected card gives the size, volume, triangles, Ink slot and plate, with Object actions: Change Ink, hide or show, and look from the top. Centre on plate, Duplicate, Split to parts, Add modifier and Export as STL are listed and switched off until the 3D tools are built (stage 9 of the move map).
+- **Objects:** the list with a search, each object's size and an eye to hide it in the 3D view. The Selected card gives the size, volume, triangles, Ink slot and plate, with Object actions: Change Ink, hide or show, and look from the top. Centre on plate, Duplicate and Delete work; Split to parts, Add modifier and Export as STL are listed and switched off until the rest of the 3D tools are built (stage 9 of the move map).
+- **The plate:** the toolbar over the plate opens a model, adds another model beside the ones already there (up to 64 objects), arranges them all in rows (Arrange all), and undoes or redoes the last 100 changes. Click an object to pick it; drag it to move it. A rail on the left of the plate holds the Move, Rotate and Scale tools (keys M, R and S). Move takes where the object's middle goes in millimetres, with Centre on plate. Rotate takes an angle for each axis, with Turn 90° and Upright again, and the object rests on the plate again afterwards. Scale takes a percentage or a size in millimetres for each axis, with Keep proportions and Back to 100%. An object past the edge of the plate turns red and goes to Problems; objects that overlap are named under the plate. Ctrl+Z, Ctrl+Y, Ctrl+D (duplicate), Delete and the arrow keys (with the Move tool, Shift for 10 mm) work on the plate. When there is more than one object, or an object was moved off its first place, turned or scaled, the app writes the plate as one STL file in its working folder and slices that; the engines centre the whole group on the bed, so the objects keep their places from one another.
 - **Printer:** the printer preset, the plate type, and the bed size and nozzle the preset gives. The chip says which engine slices: the full slicing engine or the walls-only engine.
 - **Ink:** up to four slots. Pick a slot, then the Ink preset loaded in it. "Sync from Ink Dispenser" says that no connected printer has reported its Ink Dispenser yet: the app does not read that report so far.
 - **Process:** the process preset, layer height (the layer heights the printer's presets offer), first layer, sparse infill density, wall loops, supports, nozzle and bed temperature. Under each one a line says where the value comes from: "Default from the process preset", "Default from the Ink preset", or "Changed. Preset value 15%" in the warning colour. "All process settings" lists 24 settings in six groups with a filter; pick one to change it or to go back to the preset value.
 - **Slicing:** "Slice plate" covers the plate with a card that names the four steps as the engine reports them, then the print time, Ink, length and layers, with Open preview, Print plate and Back. With "Show Preview after slicing" on, Preview opens on its own after a moment.
+
+![Two objects on the plate](../screenshots/prepare-plate.png)
+
+![The Scale tool](../screenshots/prepare-scale.png)
 
 ![A changed setting says what the preset value was](../screenshots/prepare-changed.png)
 

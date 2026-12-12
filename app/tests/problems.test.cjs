@@ -106,7 +106,7 @@ test('the window: problems load before the screens that report them, and errors 
   assert.ok(order('sendprint.js') > order('problems.js'), 'Send print reports through the list');
   assert.ok(html.includes('id="ws-problems"') && html.includes('id="btn-problems"'));
   const used = new Set();
-  for (const f of ['app.js', 'device.js', 'sendprint.js', 'cloud.js', 'problems.js']) {
+  for (const f of ['app.js', 'plate.js', 'device.js', 'sendprint.js', 'cloud.js', 'problems.js']) {
     for (const m of ui(f).matchAll(/\breport\('([a-z0-9-]+)'/g)) used.add(m[1]);
   }
   assert.deepStrictEqual([...used].sort(), Object.keys(Problems.KINDS).sort(), 'every kind in the catalogue is reported by real code, and nothing else is');

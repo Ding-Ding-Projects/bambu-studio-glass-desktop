@@ -326,7 +326,7 @@
     for (const o of rows) {
       const on = state.selected === o.id;
       box.append(el('div', { class: `g-prep-obj${on ? ' is-on' : ''}${o.shown ? '' : ' is-hidden'}`, role: 'listitem' },
-        el('button', { type: 'button', class: 'g-prep-objpick', 'aria-pressed': String(on), onclick: () => { state.selected = o.id; renderObjects(); renderSelected(); } },
+        el('button', { type: 'button', class: 'g-prep-objpick', 'aria-pressed': String(on), onclick: () => (ui.plate ? ui.plate.select(o.id) : null) },
           Kit.icon('cube', 20), el('span', { class: 'g-prep-objtext' }, el('b', { text: o.name, title: o.name }), el('small', { text: o.sub }))),
         el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `${o.shown ? 'Hide' : 'Show'} ${o.name}`, 'aria-pressed': String(o.shown), onclick: () => toggleShown(o.id) },
           Kit.icon(o.shown ? 'eye' : 'x', 20))));
@@ -335,11 +335,7 @@
     $('obj-count').textContent = P.countLine(state.objects.length);
   }
   function toggleShown(id) {
-    const o = state.objects.find((x) => x.id === id);
-    if (!o) return;
-    o.shown = !o.shown;
-    if (ui.prepareView) ui.prepareView.showMesh(o.shown);
-    renderObjects();
+    if (ui.plate) ui.plate.toggleShown(id);
   }
   function renderSelected() {
     const slot = P.slots(state.slots)[0];
@@ -356,8 +352,9 @@
       { label: o && o.shown === false ? 'Show in the 3D view' : 'Hide in the 3D view', run: () => o && toggleShown(o.id) },
       { label: 'Look at it from the top', run: () => ui.prepareView && ui.prepareView.topView() },
       { sep: true },
-      { label: 'Centre on plate', key: 'Ctrl+Shift+C', disabled: true },
-      { label: 'Duplicate', key: 'Ctrl+D', disabled: true },
+      { label: 'Centre on plate', key: 'Ctrl+Shift+C', disabled: !o, run: () => ui.plate && ui.plate.centre() },
+      { label: 'Duplicate', key: 'Ctrl+D', disabled: !o, run: () => ui.plate && ui.plate.duplicate() },
+      { label: 'Delete', key: 'Delete', disabled: !o, run: () => ui.plate && ui.plate.remove() },
       { label: 'Split to parts', disabled: true },
       { label: 'Add modifier', disabled: true },
       { label: 'Export as STL', disabled: true },
@@ -440,9 +437,9 @@
   $('btn-prep-print').addEventListener('click', printPlate);
 
   function renderPlateLine() {
-    const n = state.objects.filter((o) => o.shown !== false).length;
+    const n = state.objects.length;
     $('plate-line').textContent = n ? `Plate 1, ${P.countLine(n)}` : 'Plate 1, nothing on it yet';
-    $('plate-sub').textContent = state.lastResult ? `Sliced: ${state.lastResult.time}, ${state.lastResult.grams}` : n ? 'Ready to slice' : 'Open a model to start';
+    $('plate-sub').textContent = state.lastResult ? `Sliced: ${state.lastResult.time}, ${state.lastResult.grams}` : state.plateNote || (n ? 'Ready to slice' : 'Open a model to start');
   }
 
   // ---------- What app.js asks ----------
@@ -458,11 +455,13 @@
       if (ui.melodies) { const m = ui.melodies.serialized(); if (m) opts.overrides.phase_melodies = m; }
       return opts;
     },
-    modelLoaded(info) {
-      state.objects = [{ id: 1, name: info.name, size: info.size, shown: true }];
-      state.selected = 1;
-      state.lastResult = null;
-      $('btn-prep-print').disabled = true;
+    // The objects on the plate, from plate.js: [{ id, name, size, shown }], and the picked one.
+    // changed: the plate is not what was last sliced, so that slice can no longer be printed.
+    setObjects(list, selected, { changed = true, note = '' } = {}) {
+      state.objects = list.map((o) => ({ ...o }));
+      state.selected = selected;
+      state.plateNote = note;
+      if (changed) { state.lastResult = null; $('btn-prep-print').disabled = true; }
       renderObjects();
       renderSelected();
       renderPlateLine();

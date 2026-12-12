@@ -9,7 +9,9 @@
   const Kit = window.Kit;
   const toast = ui.toast;
   // gcodeFrom: which engine made the G-code on show ('full', 'walls-only'), or 'file' for a file that was opened.
-  const state = { modelPath: null, gcodePath: null, gcodeFrom: null, busy: false, mesh: null };
+  // The objects on the plate, with their places, turns and scales, are kept by plate.js.
+  const state = { gcodePath: null, gcodeFrom: null, busy: false };
+  const hasModel = () => !!(ui.plate && ui.plate.count());
 
   // ---------- Process options ----------
   let layerHeight = 0.2;
@@ -35,12 +37,10 @@
   function bedChanged() {
     const bed = Number($('opt-bed').value);
     viewer && viewer.setBed(bed);
+    if (ui.plate) ui.plate.setBed(bed);
     if (preview) { preview.bed = bed; preview.draw(); }
   }
-  $('opt-bed').addEventListener('change', async () => {
-    bedChanged();
-    if (state.modelPath) await loadModel(state.modelPath);
-  });
+  $('opt-bed').addEventListener('change', bedChanged);
 
   // ---------- Views ----------
   let viewer = null;
@@ -53,6 +53,7 @@
   };
   try { viewer = new window.PlateViewer($('scene')); } catch (err) { no3d(err.message); }
   $('scene').addEventListener('webglcontextlost', () => no3d('The 3D view stopped while the app was running', true));
+  ui.plateViewer = viewer;
   $('btn-reset-view').addEventListener('click', () => viewer && viewer.resetView());
   $('btn-top-view').addEventListener('click', () => viewer && viewer.topView());
   ui.onShow('prepare', () => viewer && viewer.draw());
@@ -63,35 +64,24 @@
   function setBusy(on, label) {
     state.busy = on;
     document.body.classList.toggle('g-busy', on);
-    $('btn-slice').disabled = on || !state.modelPath;
+    $('btn-slice').disabled = on || !hasModel();
     $('btn-slice-label').textContent = on && label ? label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
   }
 
-  const fmt = (n, d = 1) => Number(n).toLocaleString(undefined, { maximumFractionDigits: d });
   const baseName = (p) => String(p).split(/[\\/]/).pop();
   const remember = (p) => api.recents.add(p).then(() => document.dispatchEvent(new CustomEvent('bsg:recents'))).catch(() => {});
 
-  async function loadModel(p, { recent = false } = {}) {
+  // add: put the model on the plate beside what is there; otherwise it takes the plate's place.
+  async function loadModel(p, { recent = false, add = false } = {}) {
+    if (add && ui.plate.full()) { toast(`A plate holds up to ${ui.plate.max} objects here.`, { error: true }); return false; }
     setBusy(true, 'Reading model');
     try {
       const res = await api.modelInfo(p, { bed: Number($('opt-bed').value) });
       if (!res.ok) { ui.problems.report('file-unreadable', { key: 'model', name: baseName(p), error: res.error, fileKind: 'model' }); return false; }
       ui.problems.resolve('file-unreadable', 'model');
-      state.modelPath = p;
-      $('project-name').textContent = baseName(p);
-      $('object-empty').hidden = true;
-      $('object-info').hidden = false;
-      $('obj-name').textContent = baseName(p);
-      $('obj-size').textContent = `${fmt(res.size[0])} x ${fmt(res.size[1])} x ${fmt(res.size[2])} mm`;
-      $('obj-volume').textContent = `${fmt(res.volume_mm3 / 1000, 2)} cm³`;
-      $('obj-tris').textContent = fmt(res.triangles, 0);
       $('ws-prepare').classList.remove('is-empty');
-      state.mesh = { positions: res.positions, indices: res.indices };
-      viewer && viewer.setMesh(res.positions, res.indices);
-      ui.preparePanel.modelLoaded({ name: baseName(p), size: res.size });
-      const bed = Number($('opt-bed').value);
-      if (res.size[0] > bed || res.size[1] > bed) ui.problems.report('model-too-big', { name: baseName(p), x: res.size[0], y: res.size[1], bed });
-      else ui.problems.resolve('model-too-big');
+      ui.plate.load({ path: p, name: baseName(p), positions: res.positions, indices: res.indices, size: res.size, volume: res.volume_mm3, triangles: res.triangles }, { add });
+      $('project-name').textContent = ui.plate.title();
       if (recent) remember(p);
       return true;
     } finally {
@@ -120,6 +110,12 @@
     ui.showWorkspace('prepare');
     await loadModel(p, { recent: true });
   }
+  async function addModel() {
+    const p = await api.pickModel();
+    if (!p) return;
+    ui.showWorkspace('prepare');
+    await loadModel(p, { recent: true, add: hasModel() });
+  }
   async function pickGcode() {
     const p = await api.pickGcode();
     if (p) await loadGcode(p, { recent: true });
@@ -131,7 +127,7 @@
   }
   // override: 'local' slices this one plate on this computer; otherwise the chosen place is used.
   async function slice(override) {
-    if (!state.modelPath || state.busy) return;
+    if (!hasModel() || state.busy) return;
     const where = ui.destinations ? ui.destinations.target(typeof override === 'string' ? override : undefined) : null;
     const remote = Boolean(where && where.kind !== 'local');
     setBusy(true, remote ? 'Slicing there' : 'Slicing');
@@ -141,7 +137,11 @@
     try {
       const opts = options();
       if (override === 'local') opts.destination = 'local';
-      const res = await api.slice(state.modelPath, opts);
+      // Several objects, or one that was moved, turned or scaled, go to the engine as one STL file
+      // of the plate that the main process writes; plate.js says which.
+      const layout = ui.plate.layout();
+      if (layout.baked) opts.plate = layout.items;
+      const res = await api.slice(layout.path, opts);
       if (!res.ok) {
         if (res.destination && res.destination.kind && res.destination.kind !== 'local') {
           // A place somewhere else failed: the slice card says where and at which step, and offers the way on.
@@ -177,7 +177,8 @@
 
   ui.addCommand({ label: 'Open a model', context: true, run: pickModel });
   ui.addCommand({ label: 'Open a G-code file', context: true, run: pickGcode });
-  ui.addCommand({ label: 'Slice the plate', when: () => !!state.modelPath && !state.busy, run: () => slice() });
+  ui.addCommand({ label: 'Add a model to the plate', context: true, run: addModel });
+  ui.addCommand({ label: 'Slice the plate', when: () => hasModel() && !state.busy, run: () => slice() });
   ui.addCommand({ label: 'Export the G-code', when: () => !!state.gcodePath, run: exportGcode });
   ui.addCommand({ label: 'Reset the 3D view', run: () => { ui.showWorkspace('prepare'); viewer && viewer.resetView(); } });
   ui.addCommand({ label: 'Look at the plate from the top', run: () => { ui.showWorkspace('prepare'); viewer && viewer.topView(); } });
@@ -193,7 +194,8 @@
       const file = e.dataTransfer.files[0];
       if (!file) return;
       const r = await api.dropped(file);
-      if (r.kind === 'model') { ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true }); }
+      // A model dropped on Prepare joins the plate; dropped anywhere else it opens on its own.
+      if (r.kind === 'model') { const add = ws === prepareWs && hasModel(); ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true, add }); }
       else if (r.kind === 'gcode') await loadGcode(r.path, { recent: true });
       else if (r.kind === 'project') await ui.openProject(r.path);
       else toast('Drop an STL, OBJ, G-code or 3MF project file.', { error: true });
@@ -202,15 +204,17 @@
 
   // ---------- Shared with the other scripts ----------
   ui.slicePlate = () => slice();
-  ui.canSlice = () => !!state.modelPath && !state.busy;
+  ui.canSlice = () => hasModel() && !state.busy;
+  // The plate changed: the Slice button follows whether anything is on it.
+  ui.slicePlateReady = () => { if (!state.busy) setBusy(false); };
   ui.gcodePath = () => state.gcodePath;
   ui.gcodeFrom = () => state.gcodeFrom;
-  // The 3D view for the objects list: hide or show the model, look from the top.
+  // The 3D view for the objects list: look from the top.
   ui.prepareView = {
-    showMesh: (on) => { if (!viewer) return; if (on && state.mesh) viewer.setMesh(state.mesh.positions, state.mesh.indices); else viewer.clearMesh(); },
     topView: () => viewer && viewer.topView(),
   };
   ui.pickModel = pickModel;
+  ui.addModel = addModel;
   ui.pickGcode = pickGcode;
   // First start sets the plate from the printer the person picked.
   ui.setBed = (v) => { $('opt-bed').value = String(v); bedChanged(); };

@@ -8,6 +8,7 @@ const type = (sel, text) => `{ const i = document.querySelector(${JSON.stringify
 const fill = (sel, value, raw) => `{ const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${raw ? value : JSON.stringify(value)}; i.dispatchEvent(new Event('input', { bubbles: true })); }`;
 const choose = (sel, value) => `{ const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`;
 const layer = (index, move) => `window.bsgUi.previewPage.pause(); window.bsgUi.previewPage.setLayer(${index}, ${move === undefined ? 'undefined' : move});`;
+const commit = (sel, value) => `{ const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event('change', { bubbles: true })); }`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
 const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify(sel)}); const r = n.getBoundingClientRect(); n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 120, clientY: r.top + 40 })); }`;
 
@@ -154,6 +155,16 @@ module.exports = {
     { name: 'melody-creator-quick', run: `document.querySelector('#mc-rows tr[data-i="5"]')?.click();` + click('#mc-voice-2'), wait: 900 },
     { name: 'melody-creator-narrow', size: { width: 1040, height: 700 }, wait: 800 },
     { size: { width: 1440, height: 900 }, wait: 400 },
+    // Several objects on the plate and the first 3D tools: a second model added beside the first,
+    // Move, Rotate and Scale with typed values, an object pushed past the edge, then Arrange all.
+    { name: 'prepare-plate', run: go('prepare') + click('#btn-add-model'), pick: 'model2', wait: 1800 },
+    { name: 'prepare-move', run: click('#tool-move'), wait: 900 },
+    { name: 'prepare-rotate', run: click('#tool-rotate') + commit('#rt-z', '30'), wait: 900 },
+    { name: 'prepare-scale', run: click('#tool-scale') + commit('#sc-x', '150'), wait: 900 },
+    { name: 'prepare-off-plate', run: click('#tool-move') + commit('#mv-x', '245'), wait: 1200 },
+    { name: 'prepare-arranged', run: click('#btn-arrange'), wait: 1000 },
+    { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
+    { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },
     { run: go('device'), wait: 500 },
     { printer: { gcode_state: 'FAILED', print_error: 50364419 }, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1800 },
     { name: 'problem-printer-fault', after: `[...document.querySelectorAll('.g-alarm button')].find((b) => b.textContent.trim() === 'Not now').click();` },

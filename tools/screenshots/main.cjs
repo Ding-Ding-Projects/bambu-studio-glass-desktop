@@ -61,6 +61,8 @@ camera.server.listen(6000, '127.0.0.1');
 
 // File dialogs cannot be clicked here, so the next one answers with the file a step names.
 const files = { model: sampleStl(path.join(profile, 'Twisted vase.stl')) };
+// A second, smaller model, put beside the first to show several objects on the plate.
+files.model2 = sampleStl(path.join(profile, 'Hex pot.stl'), { sides: 6, rings: 12, height: 40, radius: 24 });
 // A file that is not a model, to show what the app says when one cannot be read.
 files.broken = path.join(profile, 'Bracket v2.stl');
 fs.writeFileSync(files.broken, 'this is not a model\n');

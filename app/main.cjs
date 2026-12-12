@@ -18,6 +18,7 @@ const { registerProjectIpc } = require('./project.cjs');
 const { registerMelodyIpc } = require('./melodies.cjs');
 const { readGcodeFile } = require('./gcode-reader.cjs');
 const { watchStart } = require('./start-check.cjs');
+const { writePlate } = require('./plate.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
@@ -114,8 +115,20 @@ function registerIpc() {
     return runEngine(enginePath, args);
   });
 
-  ipcMain.handle('model:slice', async (_e, p, opts = {}) => {
-    const model = checked(p);
+  ipcMain.handle('model:slice', async (_e, p, options = {}) => {
+    const { plate, ...opts } = options && typeof options === 'object' ? options : {};
+    let model = checked(p);
+    // Several objects, or one moved, turned or scaled, are written as one STL file of the plate.
+    if (Array.isArray(plate) && plate.length) {
+      try {
+        model = await writePlate(plate, {
+          checked, dir: workDir(),
+          readMesh: (f) => runEngine(enginePath, ['info', f, '--mesh', '--bed', String(Number(opts.bed) || 256)]),
+        });
+      } catch (err) {
+        return { ok: false, error: String(err && err.message || err) };
+      }
+    }
     const out = path.join(workDir(), `${path.basename(model, path.extname(model))}.gcode`);
     // The full slicing engine when it is installed, the small walls-only engine otherwise.
     const res = await slicer.slice(model, out, opts, (m) => win && win.webContents.send('slicer:progress', m))

@@ -95,18 +95,27 @@
 
   // ---------- Reporting, used by the other screens ----------
   let fromReport = false;
+  // The notice each problem raised, taken down as soon as the problem clears, so a fixed problem never lingers on screen.
+  const toasts = new Map();
   function report(kind, detail, { toast = true } = {}) {
     const p = list.report(kind, detail);
     if (toast && !p.alarm) {
       fromReport = true;
       const tone = Problems.severity(p.severity).tone;
-      Kit.toast(`${p.title}. ${p.summary}`, { tone, ms: tone === 'ok' ? 7000 : 10000, action: { label: 'Details', run: () => open(p.id) } });
+      const old = toasts.get(p.id);
+      if (old) old.remove();
+      toasts.set(p.id, Kit.toast(`${p.title}. ${p.summary}`, { tone, ms: tone === 'ok' ? 7000 : 10000, action: { label: 'Details', run: () => open(p.id) } }));
       fromReport = false;
     }
     if (p.alarm) showAlarm(p);
     return p;
   }
-  const resolve = (kind, key, how = 'Cleared') => list.resolve(Problems.idFor(kind, key), how);
+  function resolve(kind, key, how = 'Cleared') {
+    const id = Problems.idFor(kind, key);
+    const t = toasts.get(id);
+    if (t) { t.remove(); toasts.delete(id); }
+    return list.resolve(id, how);
+  }
   function open(id) {
     if (id && list.has(id)) { focus = id; sev = 'all'; search.clear(); }
     ui.showWorkspace('problems');
