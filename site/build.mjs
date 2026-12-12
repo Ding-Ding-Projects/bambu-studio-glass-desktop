@@ -1482,11 +1482,16 @@ ${history.map(relCard).join('\n')}
   const rq = (k) => `data-rq="${k}"`;
   const ins = (k) => `data-ins="${k}"`;
   const mf = (k) => `data-mf="${k}"`;
+  const bp = (k) => `data-bp="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
   const INS = createRequire(import.meta.url)('./src/installer-core.js');
   const MF = createRequire(import.meta.url)('./src/modelfile-core.js');
+  const BP = createRequire(import.meta.url)('./src/buildplan-core.js');
+  // The build steps come from the scripts themselves, so the planner says what they really print.
+  const bpScript = (f) => { const at = join(repo, 'scripts', f); return existsSync(at) ? BP.readPhases(readFileSync(at, 'utf8')) : []; };
+  const bpData = { repo: REPO, phases: { app: bpScript('build.ps1'), installer: bpScript('build-installer.ps1') } };
   // "Start from this app": the app's own name and version, and the portable exe of the newest checked
   // release as the one file to install (its name and size only; nothing is downloaded).
   const insPortable = release.state === 'checked' ? (release.others || []).find((o) => /-x64\.exe$/i.test(o.name)) : null;
@@ -1499,10 +1504,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -1980,6 +1985,45 @@ ${history.map(relCard).join('\n')}
     <div class="tmfcmds" ${mf('cmds')} data-no-info></div>
   </section>
 </div>
+<div class="tgrid tbp" data-tool="build" hidden>
+  <section class="card tcard tbphead" aria-labelledby="bp-title">
+    <div class="trqtitle"><h2 id="bp-title">Build planner</h2><p class="cap">Answer a few questions and get the exact command to build Bambu Studio Glass on your Windows PC, with every step it will take, read from the build scripts themselves. The website runs nothing: you run the command.</p></div>
+    <div class="trow">
+      ${tbtn(bp('reset'), 'undo', 'Start again')}
+      ${tbtn(bp('savebat'), 'download', 'Save as a .bat file', 'btn tone')}
+    </div>
+  </section>
+  <section class="card tcard tbpleft" aria-labelledby="bp-ask">
+    <div class="thead"><h2 id="bp-ask">Your build</h2></div>
+    <ol class="tbpqs" data-no-info>
+      <li class="tbpq" data-bpq="make"><span class="tbpn">1</span><div><h3 id="bp-q-make">What do you want to make?</h3>
+        <div class="seg" role="group" aria-labelledby="bp-q-make" ${bp('make')}>${[['app', 'The app', 'desktop'], ['installer', 'The installer', 'cube'], ['both', 'Both', 'layers']].map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === 'app'}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div></div></li>
+      <li class="tbpq" data-bpq="source"><span class="tbpn">2</span><div><h3 id="bp-q-source">Where is the source?</h3>
+        <div class="seg" role="group" aria-labelledby="bp-q-source" ${bp('source')}>${[['have', 'Already on my PC', 'folder'], ['clone', 'Copy it with git', 'code'], ['zip', 'A source zip', 'file']].map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === 'have'}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div></div></li>
+      <li class="tbpq" data-bpq="shell"><span class="tbpn">3</span><div><h3 id="bp-q-shell">Where will you type it?</h3>
+        <div class="seg" role="group" aria-labelledby="bp-q-shell" ${bp('shell')}>${[['cmd', 'Command Prompt', 'terminal'], ['powershell', 'PowerShell', 'code']].map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === 'cmd'}">${icon(i === 'terminal' ? 'windows' : i, 's')}<span>${l}</span></button>`).join('')}</div></div></li>
+      <li class="tbpq" data-bpq="more"><span class="tbpn">4</span><div><h3>A few choices</h3>
+        ${[['run', 'Start the app after a good build', 'app'], ['silent', 'No questions while it builds', 'all'], ['dirty', 'Build my uncommitted changes too', 'app'], ['publish', 'Publish a GitHub release', 'installer']].map(([k, l, f]) => `<div class="orow" data-bp-for="${f}"><span id="bp-o-${k}">${l}</span><button type="button" class="switch" role="switch" aria-checked="${k === 'run'}" aria-labelledby="bp-o-${k}" data-bp-opt="${k}"><span class="thumb">${icon('check', 's')}</span></button></div>`).join('')}
+      </div></li>
+    </ol>
+  </section>
+  <section class="card tcard tbpmid" aria-labelledby="bp-steps">
+    <div class="thead"><h2 id="bp-steps">What it will do</h2><span class="chip mute" ${bp('stepcount')}>0 steps</span></div>
+    <p class="cap">The steps the scripts print as they go, in order.</p>
+    <ol class="tbpsteps" ${bp('steps')}></ol>
+  </section>
+  <section class="card tcard tbpright" aria-labelledby="bp-cmd">
+    <div class="thead"><h2 id="bp-cmd">Your command</h2></div>
+    <div class="tinsprob" ${bp('probs')} role="status"></div>
+    <div class="tmfcmds tbpcmds" ${bp('cmds')} data-no-info></div>
+    <div class="thead"><h3>Before you start</h3></div>
+    <ul class="tbplist" ${bp('needs')}></ul>
+    <div class="thead"><h3>Good to know</h3></div>
+    <ul class="tbplist" ${bp('notes')}></ul>
+    <p class="cap"><a href="docs/building.html">${icon('book', 's')}<span>Read the Building guide</span></a></p>
+  </section>
+  <script type="application/json" id="bp-data">${JSON.stringify(bpData).replace(/</g, '\\u003c')}</script>
+</div>
 </div>`,
   });
 
@@ -2378,6 +2422,7 @@ ${history.map(relCard).join('\n')}
   const requestsJs = await readFile(join(here, 'src', 'requests-core.js'), 'utf8');
   const installerJs = await readFile(join(here, 'src', 'installer-core.js'), 'utf8');
   const modelfileJs = await readFile(join(here, 'src', 'modelfile-core.js'), 'utf8');
+  const buildplanJs = await readFile(join(here, 'src', 'buildplan-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2411,7 +2456,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2437,6 +2482,7 @@ ${history.map(relCard).join('\n')}
     ['requests-core.js', requestsJs, 'js'],
     ['installer-core.js', installerJs, 'js'],
     ['modelfile-core.js', modelfileJs, 'js'],
+    ['buildplan-core.js', buildplanJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

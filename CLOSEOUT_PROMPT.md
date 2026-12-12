@@ -81,9 +81,12 @@ Done in this round:
   button shows only for a release that passes every check in site/release.mjs. Boards in
   design/website/. Pictures of the built pages in docs/screenshots/website (site/capture.cjs).
   The Features page comes from site/src/features.json: 138 features, each with a state that says
-  what the website does for it (88 work there, 13 in part, 37 described only, none left unbuilt)
+  what the website does for it (88 work there, 15 in part, 35 described only, none left unbuilt)
   and an article page. The build stops if that list and the boards in
-  design/screen-map/features-* disagree. Never take a feature off the list. Next for the
+  design/screen-map/features-* disagree. Never take a feature off the list. The Tools page
+  now ends with the Installer, Models and Build tabs (12 December 2026). Most of the 35 features
+  still described only need a machine, a server or release records the website cannot reach, so
+  read each one's article before building it there. Next for the
   website, in ROADMAP.md: the rest of the tools page (reading a QR code from a picture or the camera, a JSON
   editor, drawing on pictures; Base64 with its history, the file converter in site/src/convert-core.js,
   one-time codes with accounts kept sealed by a passphrase (site/tests/otp-keep.test.mjs), a setup QR code

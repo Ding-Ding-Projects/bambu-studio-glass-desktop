@@ -2726,3 +2726,43 @@ svg.up{transform:rotate(180deg)}
 .tmfp{min-width:0}
 .tmfp .orow>span:first-child{min-width:0;overflow-wrap:anywhere}
 .tmfval input[type=range]{width:0}
+/* ---------- Build planner (Tools, Build tab) */
+.tbp{grid-template-columns:minmax(0,23rem) minmax(0,1fr) minmax(0,26rem);grid-template-areas:"head head head" "left mid right"}
+.tbphead{grid-area:head}.tbpleft{grid-area:left}.tbpmid{grid-area:mid}.tbpright{grid-area:right}
+.tbpqs{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.tbpq{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.625rem;align-items:start;padding:.75rem;border-radius:1.125rem;background:var(--field);border:1px solid var(--edge)}
+.tbpq h3{font-size:.875rem;margin:.25rem 0 .5rem}
+.tbpq .seg{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%;width:100%;border-radius:1.125rem}
+.tbpq .seg button{min-width:0;justify-content:flex-start;flex-direction:row;text-align:left;border-radius:.875rem}
+.tbpq .seg button span{min-width:0}
+.tbpn{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;font-weight:800;font-size:.8125rem;color:var(--on);background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 4px 14px rgba(var(--acc-rgb),.35)}
+.tbpq .orow{padding:.25rem 0;border:0;min-height:2.75rem}
+.tbpq .orow[hidden]{display:none}
+.tbpq .orow>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tbpq .orow.bad>span:first-child{color:var(--danger)}
+.tbpsteps{list-style:none;margin:0;padding:0;display:grid;gap:.25rem;position:relative}
+.tbpscript{display:flex;gap:.5rem;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;font-weight:700;color:var(--muted);margin:.75rem 0 .25rem}
+.tbpscript:first-child{margin-top:0}
+.tbpstep{display:flex;gap:.75rem;align-items:center;padding:.5rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge);position:relative;min-width:0}
+.tbpstep>span:last-child{min-width:0;overflow-wrap:anywhere}
+.tbpdot{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:rgba(var(--acc-rgb),.18);color:var(--acc)}
+.tbpstep.done{border-color:rgba(var(--acc-rgb),.45);background:rgba(var(--acc-rgb),.1)}
+.tbpstep.done .tbpdot{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
+.tbpcmds{display:grid;gap:.5rem}
+.tbpcmd code{font-size:.9375rem;font-weight:700}
+.tbpprob{display:flex;gap:.5rem;align-items:flex-start;margin:0 0 .5rem;padding:.625rem .75rem;border-radius:.875rem;border:1px solid var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--text)}
+.tbpprob svg{color:var(--danger);flex:none;margin-top:.125rem}
+[data-bp=probs][hidden]{display:none}
+.tbplist{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.375rem}
+.tbplist li{display:flex;gap:.5rem;align-items:flex-start;font-size:.8125rem;color:var(--muted)}
+.tbplist li svg{flex:none;margin-top:.125rem;color:var(--acc)}
+.tbpright .cap a{display:inline-flex;gap:.375rem;align-items:center}
+@keyframes tbpin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes tbpcmd{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.55)}100%{box-shadow:0 0 0 14px rgba(var(--acc-rgb),0)}}
+.tbp.bpfresh .tbpstep{animation:tbpin .45s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+.tbp.bpfresh .tbpcmd{animation:tbpin .4s var(--ease) both,tbpcmd .9s var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
+@media (prefers-reduced-motion:reduce){.tbp.bpfresh .tbpstep,.tbp.bpfresh .tbpcmd{animation:none}}
+@media (max-width:1500px){.tbp{grid-template-columns:minmax(0,24rem) minmax(0,1fr);grid-template-areas:"head head" "left right" "left mid"}}
+@media (max-width:900px){.tbp{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "left" "right" "mid"}.tbphead .trow .btn{flex:1 1 auto}}
+.tbpq .seg button{gap:.5rem;padding-inline:.875rem;min-height:2.75rem}
+@media (max-width:559.98px){.tbpq{grid-template-columns:1.75rem minmax(0,1fr);padding:.625rem;gap:.5rem}.tbpn{width:1.75rem;height:1.75rem}.tbpq .seg button span{font-size:.8125rem}}

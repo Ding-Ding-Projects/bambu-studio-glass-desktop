@@ -2,7 +2,7 @@
 
 # Setup wizard in the terminal
 
-Build and install · **Article only**. This website describes it and builds nothing for it.
+Build and install · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,29 +10,29 @@ One command starts a guided setup in the terminal.
 
 ## On this website
 
-The Building article is where setup is described.
+The Build tab on the Tools page asks the setup questions one by one, in numbered steps, and turns the answers into the command to run. The website cannot open a terminal on your PC, so the guided setup inside the terminal comes with the app.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/building.html)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#build)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The build assistant is a guided window, not a terminal setup.
+From the app's record, docs/app-features.md: Partly built in the app. The build assistant is a guided window, not a terminal setup. The website's Tools page asks the same questions and gives the command.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, choose Build and answer the numbered questions. The command and the steps update as you answer.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If an answer cannot work with the scripts, a red note says why and the .bat file is not offered until it is fixed.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Your answers are not saved anywhere and are not sent.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check every answer the questions offer against the commands and steps the scripts would run. Checked on desktop, phone, larger text and light theme.
 
 ## Related
 

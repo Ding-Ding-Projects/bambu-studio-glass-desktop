@@ -549,6 +549,75 @@
     wireRequests($('[data-tool=requests]', page));
     wireInstaller($('[data-tool=installer]', page));
     wireModels($('[data-tool=models]', page));
+    wireBuild($('[data-tool=build]', page));
+
+    // ================================================================ Build planner
+    // Questions about a build turned into the exact command for build.bat or build-installer.bat.
+    // The steps are read from the scripts when the site is built. The page runs nothing.
+    function wireBuild(panel) {
+      const P = window.BSG_BUILDPLAN;
+      if (!panel || !P) return;
+      const el = (k) => $(`[data-bp="${k}"]`, panel);
+      let data = { repo: '', phases: { app: [], installer: [] } };
+      try { data = JSON.parse($('#bp-data', panel).textContent); } catch (e) { /* keep the empty plan */ }
+      let a = P.defaults();
+      let last = null;
+      const segs = ['make', 'source', 'shell'];
+
+      const draw = () => {
+        for (const k of segs) $$('button', el(k)).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === a[k])));
+        $$('[data-bp-opt]', panel).forEach((b) => {
+          b.setAttribute('aria-checked', String(!!a[b.dataset.bpOpt]));
+          const row = b.closest('[data-bp-for]');
+          const f = row.dataset.bpFor;
+          row.hidden = f === 'app' ? a.make === 'installer' : f === 'installer' ? a.make === 'app' : false;
+          if (b.dataset.bpOpt === 'run') row.hidden = a.make !== 'app';
+        });
+        const p = P.plan(a, data.phases, data.repo);
+        last = p;
+        const bad = new Set(p.problems.map((x) => x.field));
+        $$('[data-bp-opt]', panel).forEach((b) => b.closest('.orow').classList.toggle('bad', bad.has(b.dataset.bpOpt)));
+        el('probs').innerHTML = p.problems.map((x) => `<p class="tbpprob">${icon('warn', 's')}<span>${esc(x.text)}</span></p>`).join('');
+        el('probs').hidden = !p.problems.length;
+        el('cmds').innerHTML = p.commands.map((c, n) => `<div class="tmfcmd tbpcmd" style="--i:${n}"><span class="cap">${esc(c.label)}</span><code>${esc(c.text)}</code><button type="button" class="btn icon text" data-cmd="${esc(c.text)}" aria-label="Copy: ${esc(c.text)}" title="Copy">${icon('copy', 's')}</button></div>`).join('');
+        let script = '';
+        el('steps').innerHTML = p.steps.map((s, n) => {
+          const head = s.script !== script ? `<li class="tbpscript">${icon('build', 's')}<span>${esc(s.script)}</span></li>` : '';
+          script = s.script;
+          const done = s.text === 'Done';
+          return `${head}<li class="tbpstep${done ? ' done' : ''}" style="--i:${n}"><span class="tbpdot">${icon(done ? 'check' : 'play', 's')}</span><span>${esc(s.text)}</span></li>`;
+        }).join('');
+        el('stepcount').textContent = `${p.steps.length} step${p.steps.length === 1 ? '' : 's'}`;
+        el('needs').innerHTML = p.needs.map((t) => `<li>${icon('check', 's')}<span>${esc(t)}</span></li>`).join('');
+        el('notes').innerHTML = p.notes.map((t) => `<li>${icon('info', 's')}<span>${esc(t)}</span></li>`).join('');
+        el('savebat').disabled = p.problems.length > 0;
+        if (B.moving()) { panel.classList.remove('bpfresh'); void panel.offsetWidth; panel.classList.add('bpfresh'); }
+      };
+
+      for (const k of segs) {
+        el(k).addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-value]');
+          if (!b || b.dataset.value === a[k]) return;
+          a = P.clean({ ...a, [k]: b.dataset.value });
+          draw();
+        });
+      }
+      $$('[data-bp-opt]', panel).forEach((b) => b.addEventListener('click', () => {
+        a = P.clean({ ...a, [b.dataset.bpOpt]: !a[b.dataset.bpOpt] });
+        draw();
+      }));
+      el('cmds').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-cmd]');
+        if (b) copyText(b.dataset.cmd, 'The command is copied. Run it in the source folder on your Windows PC.');
+      });
+      el('reset').addEventListener('click', () => { a = P.defaults(); draw(); toast('Back to the first answers.'); });
+      el('savebat').addEventListener('click', () => {
+        if (!last || last.problems.length) return;
+        saveBlob(new Blob([P.batch(last)], { type: 'application/x-bat' }), 'build-plan.bat');
+        toast('The .bat file is saved. Put it in the source folder and run it there.');
+      });
+      draw();
+    }
 
     // ================================================================ Model file studio
     // An Ollama Modelfile planned as fields and written out as text. The page never talks to a model
