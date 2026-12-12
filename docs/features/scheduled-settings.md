@@ -1,0 +1,31 @@
+<!-- Made from site/src/features.json by site/feature-docs.mjs. Change the feature there, then run the script. -->
+
+# Settings on a schedule
+
+Language and voice · **Partly here**. Part of it works on this website.
+
+## What it is
+
+Look and language settings that change by themselves at times you choose.
+
+## On this website
+
+Rules switch theme, accent colour, motion, glass, text size or language between two times, every day or on chosen days, between optional dates, across midnight. Your own choices are never changed.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#schedule)
+
+## When it goes wrong
+
+Rules from a web service or Home Assistant need the app; the website has only rules you add here.
+
+## How it was checked
+
+Tests cover past midnight, chosen days, end dates, switched-off rules and refused rules.
+
+## Related
+
+- [Three language modes](language.md): A saved choice between English, playful Hong Kong Cantonese, and both together.
+- [Appearance editor for any element](appearance-editor.md): Any element can be restyled from its right-click menu: text, fill, shape and motion, with undo and reset.
+- [Version history on your device](local-history.md): Changes to what you manage are kept as history on your device, so an earlier state can be brought back.
+
+[This article on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/features/scheduled-settings.html) · [Every feature](README.md)

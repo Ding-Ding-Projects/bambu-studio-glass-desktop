@@ -187,9 +187,18 @@ test('every capture in docs/screenshots is on the Screens page with alt text', a
   }
   assert.ok(files.some((f) => f.startsWith('door-monitor/assistant/')), 'the deployment assistant captures are counted');
   const html = await page('screens.html');
+  // The list holds words only, so a phone decodes no picture until a screen is picked.
+  assert.ok(!/<img\b/.test(html.split('<main')[1] || html), 'the list of screens shows no picture');
+  const slug = (f) => f.replace(/\.png$/, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
   for (const f of files) {
-    // The grid shows the small copy and opens the full capture.
-    assert.ok(new RegExp(`data-full="img/${f}"[^>]*>\\s*<span class="pic"><img src="img/thumbs/${f}"[^>]* alt="[^"]{10,}"`).test(html), f);
+    assert.ok(html.includes(`href="screens/${slug(f)}.html"`), `listed: ${f}`);
+    // One screen per page: its one capture, with alt text, previous, next and the list of every screen.
+    const one = await page(`screens/${slug(f)}.html`);
+    const pics = (one.split('<main')[1] || '').match(/<img\b[^>]*>/g) || [];
+    assert.equal(pics.length, 1, `one picture on the page of ${f}`);
+    assert.match(pics[0], new RegExp(`src="\\.\\./img/${f.replace(/[.]/g, '\\.')}"[^>]* alt="[^"]{10,}"`), f);
+    assert.ok(/rel="prev"/.test(one) && /rel="next"/.test(one), `previous and next on ${f}`);
+    assert.equal((one.match(/<nav class="card alist"[\s\S]*?<\/nav>/)[0].match(/data-item/g) || []).length, files.length, `the list beside ${f} holds every screen`);
     await access(join(out, 'img', f));
     await access(join(out, 'img', 'thumbs', f));
   }
@@ -225,9 +234,11 @@ test('a capture that screens.json does not list is still shown, and a listed one
     await rm(join(shotsDir, 'damaged-settings.png'));
     const r = await build({ repo: copy, out: dir, release: { state: 'none', reason: 'No release has been published yet.' }, commit: 'f'.repeat(40), builtAt: '2026-12-11T23:41:07Z' });
     const html = await readFile(join(dir, 'screens.html'), 'utf8');
-    assert.ok(/<img src="img\/thumbs\/plate-tools-light\.png"[^>]* alt="Screen capture of the app: Plate tools light"/.test(html));
+    assert.ok(html.includes('href="screens/plate-tools-light.html"') && html.includes('Plate tools light'));
     assert.ok(html.includes('light theme'));
-    assert.ok(!html.includes('img/damaged-settings.png'));
+    const one = await readFile(join(dir, 'screens', 'plate-tools-light.html'), 'utf8');
+    assert.ok(/<img src="\.\.\/img\/plate-tools-light\.png"[^>]* alt="Screen capture of the app: Plate tools light"/.test(one));
+    assert.ok(!html.includes('damaged-settings'));
     assert.equal(r.shots, result.shots);
   } finally {
     await rm(copy, { recursive: true, force: true });

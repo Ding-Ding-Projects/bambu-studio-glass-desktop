@@ -31,12 +31,12 @@ test('encode and decode agree, and a picture this file cannot read gives null', 
   assert.equal(thumbnail(Buffer.from('nope')), null);
 });
 
-test('the Screens grid and the guides show small copies and open the full capture', async () => {
+test('the Screens list shows no pictures, each screen page one, and the guides show small copies', async () => {
   const build = await readFile(at('../build.mjs'), 'utf8');
-  assert.match(build, /<img src="img\/\$\{esc\(s\.thumb\)\}" width="\$\{s\.tw\}" height="\$\{s\.th\}"/);
-  assert.match(build, /data-full="img\/\$\{esc\(s\.file\)\}"/);
+  // the list row is words and an icon only
+  const row = build.match(/const shotRow = [^\n]*/)[0];
+  assert.doesNotMatch(row, /<img/);
+  assert.match(build, /<img src="\.\.\/img\/\$\{esc\(s\.file\)\}" width="\$\{s\.w\}" height="\$\{s\.h\}"/);
   const md = await readFile(at('../markdown.mjs'), 'utf8');
   assert.match(md, /class="pic-full" href=/);
-  const css = await readFile(at('../src/site.css'), 'utf8');
-  assert.match(css, /\.shot\{[^}]*content-visibility:auto/);
 });

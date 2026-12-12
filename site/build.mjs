@@ -19,6 +19,8 @@ import { esc, inline, plain, render } from './markdown.mjs';
 import { thumbnail } from './thumbs.mjs';
 import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
 import { PHOTO, REPO } from './release.mjs';
+import { DIR as FEATURE_DOCS, staleFeatureDocs } from './feature-docs.mjs';
+import { STATES } from './states.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GH = `https://github.com/${REPO}`;
@@ -52,12 +54,7 @@ const ARTICLES = [
 ];
 
 // What this website does about a feature. Never a claim about the app.
-export const STATES = {
-  here: { label: 'Works here', icon: 'okcircle', chip: 'ok', long: 'It works on this website.' },
-  part: { label: 'Partly here', icon: 'pending', chip: 'acc', long: 'Part of it works on this website.' },
-  article: { label: 'Article only', icon: 'article', chip: 'mute', long: 'This website describes it and builds nothing for it.' },
-  todo: { label: 'Not built yet', icon: 'construction', chip: 'warn', long: 'It is meant to work on this website and is not built here yet.' },
-};
+export { STATES };
 
 const SIZE_WORD = { S: 'Small: days', M: 'Medium: a week or two', L: 'Large: several weeks', XL: 'Extra large: months' };
 
@@ -236,6 +233,10 @@ export async function build(opts = {}) {
     for (const file of (await readdir(join(boardRoot, dir))).filter((n) => /^Feat[A-Z0-9][A-Za-z0-9]*\.dc\.html$/.test(n))) boards.set(boardId(file), `design/screen-map/${dir}/${file}`);
   }
   checkFeatures(featureList, [...boards.keys()]);
+  if (!opts.features) {
+    const stale = staleFeatureDocs(repo, featureList, STATES);
+    if (stale.length) throw new Error(`${FEATURE_DOCS} is behind src/features.json (${stale.slice(0, 5).join(', ')}${stale.length > 5 ? ` and ${stale.length - 5} more` : ''}). Run: node site/feature-docs.mjs`);
+  }
   const groups = featureList.groups.map((g) => ({ ...g, items: featureList.features.filter((f) => f.group === g.id) })).filter((g) => g.items.length);
   // What School mode leaves out of the website: Cantonese, both languages, the playful levels,
   // the words file and every dim sum part, with their pages, list rows, links and search results.
@@ -573,27 +574,58 @@ ${SHOWCASE.map(show).join('\n')}
   });
 
   // ---------------------------------------------------------------- Screens
+  // One capture per page: the list holds only words, so a phone never decodes more than the one
+  // picture it is looking at. Each screen page has previous, next and the same searchable list.
+  const shotPage = (s) => `screens/${s.file.replace(/\.png$/, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()}.html`;
+  shots.forEach((s) => { s.page = shotPage(s); });
+  if (new Set(shots.map((s) => s.page)).size !== shots.length) throw new Error('two captures would share one screen page');
+  const shotRow = (s, root, cur) => `<a class="frow" href="${root}${s.page}" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}"${cur ? ' aria-current="page"' : ''}>${icon('image')}<span class="w"><strong>${esc(s.title)}</strong><span>${esc(s.meta)}</span></span>${icon('right')}</a>`;
+  const shotList = (root, cur) => surfaces.map((sf) => `    <section class="card fsec" data-hide-empty aria-labelledby="sf-${esc(sf.replace(/\W+/g, '-').toLowerCase())}">
+      <header><span class="ico" aria-hidden="true">${icon('image')}</span><h2 id="sf-${esc(sf.replace(/\W+/g, '-').toLowerCase())}">${esc(sf)}</h2><span class="chip mute">${shots.filter((s) => s.surface === sf).length} screens</span></header>
+${shots.filter((s) => s.surface === sf).map((s) => `      ${shotRow(s, root, s === cur)}`).join('\n')}
+    </section>`).join('\n');
+  const surfaceCombo = () => combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((sf) => ({ value: sf, label: sf, icon: 'image' }))]);
   page({
     file: 'screens.html', title: 'Screens', active: 'screens',
-    desc: 'Real screen captures of the desktop app, the build assistant, the door monitor and its deployment assistant. Nothing on this page is a mockup.',
-    body: `<div data-scope data-noun="captures">
-${head('Screens', 'Real captures of the built app, the build assistant, the door monitor and its deployment assistant. Nothing on this page is a mockup.',
-      searchBox('Search captures', 'Search captures') + combo('Surface', [{ value: '', label: 'Every surface', icon: 'layers' }, ...surfaces.map((s) => ({ value: s, label: s, icon: 'image' }))]))}
-<p class="count" data-count role="status" style="margin:.5rem 0">${shots.length} captures</p>
-<div class="grid3">
-${shots.map((s) => `  <button type="button" class="card shot" data-item data-group="${esc(s.surface)}" data-text="${esc(`${s.title} ${s.surface} ${s.meta}`)}" data-full="img/${esc(s.file)}" data-title="${esc(s.title)}" data-alt="${esc(s.alt)}" data-meta="${esc(s.meta)}" aria-haspopup="dialog">
-    <span class="pic"><img src="img/${esc(s.thumb)}" width="${s.tw}" height="${s.th}" alt="${esc(s.alt)}" loading="lazy" decoding="async"><span class="zoomtag" aria-hidden="true">${icon('zoom', 's')}</span></span>
-    <strong>${esc(s.title)}</strong>
-    <span class="meta"><span class="chip acc">${esc(s.surface)}</span><span class="dim">${esc(s.meta.replace(/ theme$/, ''))}</span></span>
-  </button>`).join('\n')}
+    desc: `${shots.length} real screen captures of the desktop app, the build assistant, the door monitor and its deployment assistant, one per page. Nothing on these pages is a mockup.`,
+    body: `<div data-scope data-noun="screens">
+${head('Screens', 'Real captures of the built app, the build assistant, the door monitor and its deployment assistant, one screen per page. Pick a screen to see it. Nothing here is a mockup.',
+      searchBox('Search screens', 'Search screens') + surfaceCombo())}
+<div class="feat shotlist">
+  <div class="fsecs">
+    <p class="count" data-count role="status">${shots.length} screens</p>
+    <a class="btn fill" href="${lead.page}">${icon('eye', 's')}<span>Start with ${esc(lead.title)}</span></a>
+${shotList('', null)}
+    <p class="empty" data-empty hidden>No screen matches. Clear the search or pick "Every surface".</p>
+  </div>
 </div>
-<p class="empty" data-empty hidden>No capture matches. Clear the search or pick "Every surface".</p>
 </div>`,
-    after: `<dialog id="lightbox" aria-label="Capture viewer">
-  <div class="dhead"><strong tabindex="-1" autofocus></strong><button type="button" class="ibtn" data-prev aria-label="Previous capture" title="Previous capture">${icon('left')}</button><button type="button" class="ibtn" data-next aria-label="Next capture" title="Next capture">${icon('right')}</button><button type="button" class="ibtn" data-close aria-label="Close">${icon('x')}</button></div>
-  <img src="img/${esc(shots[0].file)}" alt="${esc(shots[0].alt)}">
-  <span class="cap"></span>
-</dialog>`,
+  });
+  shots.forEach((s, n) => {
+    const prev = shots[(n - 1 + shots.length) % shots.length];
+    const next = shots[(n + 1) % shots.length];
+    page({
+      file: s.page, title: s.title, active: 'screens',
+      desc: `${s.alt}. ${s.surface}, ${s.meta}. Screen ${n + 1} of ${shots.length}.`.slice(0, 220),
+      body: `${head('Screens', 'One real capture per page. Use previous and next, the arrow keys, or pick another screen from the list.', '', 'p')}
+<div class="docs rev shotview" data-screen-nav>
+  <article class="card reader">
+    <span class="lbl">Screen ${n + 1} of ${shots.length} · ${esc(s.surface)}</span>
+    <h1>${esc(s.title)}</h1>
+    <div class="shotnav"><a class="btn tone" href="../${prev.page}" rel="prev" data-key-prev>${icon('left', 's')}<span>Previous</span></a><a class="btn text" href="../screens.html">${icon('list', 's')}<span>All screens</span></a><a class="btn fill" href="../${next.page}" rel="next" data-key-next><span>Next</span>${icon('right', 's')}</a></div>
+    <figure class="oneshot">
+      <a href="../img/${esc(s.file)}" title="Open the capture at full size"><img src="../img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" decoding="async" fetchpriority="high"></a>
+      <figcaption class="cap">${esc(s.meta)}. Press the picture to open it at full size.</figcaption>
+    </figure>
+    <p class="cap">Next: <a href="../${next.page}">${esc(next.title)}</a></p>
+  </article>
+  <nav class="card alist" aria-label="Every screen" data-scope data-noun="screens">
+    <div class="head" style="display:block">${searchBox('Search screens', 'Search screens')}</div>
+    ${shots.map((x) => `<a href="../${x.page}" data-item data-text="${esc(`${x.title} ${x.surface} ${x.meta}`)}"${x === s ? ' aria-current="page"' : ''}><strong>${esc(x.title)}</strong><span>${esc(x.surface)}</span></a>`).join('\n    ')}
+    <p class="empty" data-empty hidden>No screen matches this search.</p>
+  </nav>
+</div>`,
+    });
   });
 
   // ---------------------------------------------------------------- Roadmap
@@ -683,6 +715,7 @@ ${parts.map(([k, id, t]) => `      <h2 id="${id}">${t}</h2>\n      <p>${esc(f[k]
       <h2 id="board">Its design board</h2>
       <p>${f.board ? `The board that draws this feature is in the repository: <a href="${GH}/blob/main/${f.board}" rel="noopener"><code>${esc(f.board.split('/').pop())}</code></a>. A board shows the design. It is not a capture of something built.` : `It has no board yet. ${esc(f.noBoard || '')}`}</p>
     </div>
+    <p class="cap">This article is also a Markdown file in the repository: <a href="${GH}/blob/main/${FEATURE_DOCS}/${f.id}.md" rel="noopener"><code>${FEATURE_DOCS}/${f.id}.md</code></a>.</p>
     <p class="note">${icon('info')}<span>The state on this page says what this website does. Whether the app has the feature is recorded in the <a href="../roadmap.html">roadmap</a>.</span></p>
     ${sugg.length ? `<section class="suggwrap" aria-label="Suggested articles"><span class="lbl">Suggested articles</span><div class="sugg">${sugg.map((s) => `<a href="${s.id}.html"${schoolAttr(s.id)}><span class="ico" aria-hidden="true">${icon(s.groupIcon)}</span><strong>${esc(s.title)}</strong><span class="t">${esc(s.sum)}</span><span class="st"><i class="dot s-${s.state}" aria-hidden="true"></i>${STATES[s.state].label}</span></a>`).join('')}</div></section>` : ''}
     <div class="next"><span class="lbl">Read next</span><a class="btn fill" href="${next.id}.html">${esc(next.title)}${icon('arrow', 's')}</a><a class="btn text" href="../features.html">${icon('list', 's')}All features</a></div>
@@ -801,6 +834,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
     <div class="prose">
       <p>These articles are the same files that sit in the repository's <a href="${GH}/tree/main/docs" rel="noopener"><code>docs</code></a> folder. This website renders them when it is built, so they cannot drift apart.</p>
       <ol>${articles.map((a) => `<li><a href="${a.file}">${esc(a.title)}</a>: ${esc(a.cover.charAt(0).toLowerCase() + a.cover.slice(1))}.</li>`).join('')}</ol>
+      <p>Every feature also has its own Markdown article in <a href="${GH}/tree/main/${FEATURE_DOCS}" rel="noopener"><code>${FEATURE_DOCS}</code></a>, made from the same list as the <a href="features.html">Features</a> pages; the build stops if the two disagree.</p>
       <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin.</p>
     </div>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
@@ -1602,7 +1636,7 @@ ${history.map(relCard).join('\n')}
     { t: 'One-time codes (authenticator)', k: 'Tool', u: 'tools.html#authenticator', i: 'key', x: 'totp otp authenticator two-factor code otpauth' },
     { t: 'File converter: pictures, tables, STL models, ZIP, GZIP, hex', k: 'Tool', u: 'tools.html#converter', i: 'convert', x: 'convert converter png jpeg webp svg csv tsv json markdown stl zip 3mf gzip hex binary utf-16 latin-1' },
     { t: 'Base64 history: undo, save as JSON or ZIP', k: 'Tool', u: 'tools.html#base64', i: 'history', x: 'base64 history undo export json zip' },
-    ...shots.map((s) => ({ t: s.title, k: 'Screen', u: 'screens.html', i: 'eye', x: `${s.surface} ${s.meta}` })),
+    ...shots.map((s) => ({ t: s.title, k: 'Screen', u: s.page, i: 'eye', x: `${s.surface} ${s.meta}` })),
     ...articles.flatMap((a) => [{ t: a.title, k: 'Article', u: a.file, i: 'book', x: a.cover }, ...a.headings.map((h) => ({ t: `${a.title}: ${h.text}`, k: 'Article', u: `${a.file}#${h.id}`, i: 'book' }))]),
     ...feats.map((f) => ({ t: f.title, k: `Feature, ${STATES[f.state].label.toLowerCase()}`, u: f.file, i: STATES[f.state].icon, x: `${f.groupTitle} ${f.sum}`, ...(SCHOOL_OFF.has(f.id) ? { s: 1 } : {}) })),
     ...roadmap.sections.flatMap((s) => s.items.map((i) => ({ t: cut(plain(i.text)), k: i.done ? 'Roadmap, built' : 'Roadmap, not done', u: 'roadmap.html', i: i.done ? 'okcircle' : 'circle', x: plain(s.title) }))),
@@ -1613,6 +1647,7 @@ ${history.map(relCard).join('\n')}
   await rm(out, { recursive: true, force: true });
   await mkdir(join(out, 'docs'), { recursive: true });
   await mkdir(join(out, 'features'), { recursive: true });
+  await mkdir(join(out, 'screens'), { recursive: true });
   await mkdir(join(out, 'img'), { recursive: true });
   const css = await readFile(join(here, 'src', 'site.css'), 'utf8');
   const js = await readFile(join(here, 'src', 'site.js'), 'utf8');

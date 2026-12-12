@@ -343,29 +343,18 @@
   const more = $('#more');
   for (const b of $$('[data-open-more]')) b.addEventListener('click', () => show(more));
 
-  // ---------- capture viewer on the Screens page
-  const lightbox = $('#lightbox');
-  if (lightbox) {
-    const shots = $$('.shot[data-full]');
-    const img = $('img', lightbox);
-    const title = $('strong', lightbox);
-    const meta = $('.cap', lightbox);
-    let at = 0;
-    const set = (n) => {
-      const vis = shots.filter((s) => !s.hidden);
-      if (!vis.length) return;
-      at = (n + vis.length) % vis.length;
-      const s = vis[at];
-      img.src = s.dataset.full;
-      img.alt = s.dataset.alt;
-      title.textContent = s.dataset.title;
-      meta.textContent = `${s.dataset.meta}. Capture ${at + 1} of ${vis.length}.`;
-      if (moving()) { img.classList.remove('zoom'); void img.offsetWidth; img.classList.add('zoom'); }
-    };
-    for (const s of shots) s.addEventListener('click', () => { set(shots.filter((x) => !x.hidden).indexOf(s)); show(lightbox); });
-    $('[data-prev]', lightbox).addEventListener('click', () => set(at - 1));
-    $('[data-next]', lightbox).addEventListener('click', () => set(at + 1));
-    lightbox.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') set(at - 1); if (e.key === 'ArrowRight') set(at + 1); });
+  // ---------- one screen per page: the arrow keys go to the previous and next screen
+  if ($('[data-screen-nav]')) {
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest('dialog[open], [role=menu], .combo-list'))) return;
+      const to = e.key === 'ArrowLeft' ? $('[data-key-prev]') : e.key === 'ArrowRight' ? $('[data-key-next]') : null;
+      if (to) { e.preventDefault(); location.href = to.href; }
+    });
+    // the picked screen stays in view in the list beside it
+    const cur = $('.alist [aria-current=page]');
+    if (cur && cur.parentElement) cur.parentElement.scrollTop = Math.max(0, cur.offsetTop - cur.parentElement.clientHeight / 2);
   }
 
   // ---------- move map route

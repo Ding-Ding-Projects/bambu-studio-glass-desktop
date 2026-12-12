@@ -1,0 +1,21 @@
+<!-- Made from site/src/features.json by site/feature-docs.mjs. Change the feature there, then run the script. -->
+
+# Status Hub
+
+Status reporting · **Article only**. This website describes it and builds nothing for it.
+
+## What it is
+
+A shared place where each project reports its repository, its release channel and the result of its release checks.
+
+## On this website
+
+That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.
+
+## Related
+
+- [Status in Discord](discord-status-bridge.md): The Status Hub can pass status on to Discord through a bridge.
+- [Alarm messages](panic-webhooks.md): Verified alarm conditions are sent out through destinations that are set in the Status Hub.
+- [Status on a Tidbyt display](tidbyt-displays.md): Status frames for a small pixel display.
+
+[This article on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/features/status-hub.html) · [Every feature](README.md)

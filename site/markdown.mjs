@@ -9,13 +9,16 @@ export const slug = (s) => String(s).toLowerCase().replace(/`/g, '').replace(/[^
 
 /** Text with the Markdown marks removed, for summaries and the search index. */
 export function plain(s) {
+  const held = [];
+  const hold = (t) => { held.push(t); return `\u0000${held.length - 1}\u0000`; };
   return String(s)
+    .replace(/\\([\\`*_[\]<>|#+\-.!()])|`([^`]*)`/g, (_, c, code) => hold(c !== undefined ? c : code))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/`([^`]*)`/g, '$1')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => held[Number(n)]);
 }
 
 /**
@@ -25,7 +28,9 @@ export function inline(text, link) {
   const held = [];
   const hold = (html) => { held.push(html); return `\u0000${held.length - 1}\u0000`; };
   let s = String(text);
-  s = s.replace(/`([^`]+)`/g, (_, code) => hold(`<code>${esc(code)}</code>`));
+  // one pass, left to right: a backslash escape and a code span are read in the order they come,
+  // so an escaped backtick starts no code, and a backslash inside code stays as written
+  s = s.replace(/\\([\\`*_[\]<>|#+\-.!()])|`([^`]+)`/g, (_, c, code) => hold(c !== undefined ? esc(c) : `<code>${esc(code)}</code>`));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => { const l = link(src, true); const img = `<img src="${esc(l.href)}" alt="${esc(alt)}" loading="lazy" decoding="async">`; return hold(l.full ? `<a class="pic-full" href="${esc(l.full)}">${img}</a>` : img); });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
     const to = link(href, false);
