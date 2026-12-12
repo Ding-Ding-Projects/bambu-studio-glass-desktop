@@ -264,7 +264,7 @@
    "w": 480,
    "page": "home",
    "fill": "green",
-   "text": "1.1 Home. The first page of the project website: what the app is, a real capture of it, the four parts with their honest state, and where the roadmap and the move stand. The download button shows only when the newest release passes its checks, and is absent otherwise; use the Design preview switch to see both states. The roadmap count is read from ROADMAP.md.\nMotion, dramatic: the headline shimmers, the capture floats under a scan line, the main button glows with a moving sheen, tiles rise in a stagger, the roadmap bar grows and flows, stage 3 pulses, and the download button zooms in when a release is checked.\nTweaks: accent colour, theme, motion on or off."
+   "text": "1.1 Home. The first page of the project website, written to sell the app honestly: a bold promise, real captures stacked in 3D, four proof numbers read from the repository, four showcase rows (slice, preview, printer farm, melodies) each with its honest state, three reasons to pick it, and a closing call to action. The download button shows only when the newest release passes its checks. Scroll the page to see every section.\nMotion, dramatic: the headline shimmers, an aurora drifts behind the hero, the two captures tilt and float in 3D under a scan line, the floating chips bob, the main button glows with a moving sheen, the proof numbers shimmer, showcase rows rise as they scroll in, and the reason icons pulse.\nTweaks: accent colour, theme, motion on or off."
   },
   "s_SiteHomePhone": {
    "x": 2550,
@@ -272,7 +272,7 @@
    "w": 480,
    "page": "home",
    "fill": "green",
-   "text": "1.2 Home on a phone. The same Home page at phone width: the side rail becomes a bottom bar with four tabs and a More button, the headline and the capture stack, and every target is at least 44 pixels. Press More to see the sheet with all seven sections.\nMotion, normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom.\nTweaks: accent colour, theme, motion on or off."
+   "text": "1.2 Home on a phone. The same Home page at phone width, scrolling: the side rail becomes a bottom bar with four tabs and a More button; the promise, the tilted capture stack, the four proof numbers, the four showcase cards and the closing call to action stack in one column, and every target is at least 44 pixels. Press More to see the sheet with all seven sections.\nMotion, normal: the bar drops in, cards rise, the capture floats under a scan line, the main button glows, and the More sheet springs up from the bottom.\nTweaks: accent colour, theme, motion on or off."
   },
   "t_pages": {
    "x": 0,

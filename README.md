@@ -48,7 +48,7 @@ Every push builds on GitHub Actions and publishes a normal release with the inst
 
 ## Website
 
-The project website is built from this repository by [`site/`](site/README.md) and published on GitHub Pages at <https://ding-ding-projects.github.io/bambu-studio-glass-desktop/>. It shows the pictures above, the roadmap, the move map, the docs, a Features page that says for each of the 136 listed features whether it works on the website yet, a Tools page with Base64 and one-time codes that run in the browser and keep nothing, and, only when the newest release passes every check, a download button. It is a website about the app; it does not run the app.
+The project website is built from this repository by [`site/`](site/README.md) and published on GitHub Pages at <https://ding-ding-projects.github.io/bambu-studio-glass-desktop/>. It shows the pictures above, the roadmap, the move map, the docs, a Features page that says for each of the 138 listed features whether it works on the website yet, a Tools page with Base64 and one-time codes that run in the browser and keep nothing, and, only when the newest release passes every check, a download button. It is a website about the app; it does not run the app.
 
 ![The website's Home page in the dark theme, with a real capture of the app, the release state and the roadmap count](docs/screenshots/website/home-dark.png)
 

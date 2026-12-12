@@ -172,6 +172,49 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .scan{position:absolute;left:0;right:0;top:-4%;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0}
 .shotwrap .chip{position:absolute;left:.875rem;bottom:.875rem;background:var(--dialog);color:var(--text)}
 .ring{position:absolute;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none}
+/* Home: the marketing layout */
+.hero.mk{position:relative;overflow:hidden;padding:2rem 2.25rem;min-height:29rem}
+.hero.mk .words{position:relative;z-index:1}
+.hero.mk h1{font-size:clamp(2rem,3.6vw,2.875rem);line-height:1.1;padding-bottom:.08em;letter-spacing:-.01em}
+.hero.mk p.lead{font-size:1rem;line-height:1.55}
+.hero.mk .chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.hero.mk .ctas .btn{min-height:3.25rem;padding-inline:1.375rem;font-size:.9375rem}
+.trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.125rem}
+.trust li{display:inline-flex;align-items:center;gap:.375rem;font-size:.8125rem;font-weight:700}
+.trust li svg{color:var(--acc)}
+.hero .mkglow{position:absolute;right:-11rem;top:-12rem;width:38rem;height:38rem;border-radius:50%;background:radial-gradient(circle,var(--acc) 0%,transparent 62%);opacity:.22;pointer-events:none}
+.stack{width:30rem;max-width:44%;flex:none;position:relative;aspect-ratio:47/40}
+.stack figure{margin:0;position:absolute;border-radius:1.125rem;overflow:hidden;border:1px solid var(--edge);box-shadow:var(--shadow);aspect-ratio:16/10}
+.stack figure img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+.stack .back{left:8.5%;top:0;width:89%;opacity:.85;transform:perspective(75rem) rotateY(-14deg) rotateX(6deg)}
+.stack .front{left:0;top:29.5%;width:93.5%;box-shadow:0 40px 80px -30px var(--acc),var(--shadow);transform:perspective(75rem) rotateY(-14deg) rotateX(6deg)}
+.stack .ring{left:30%;top:28%;width:42%;aspect-ratio:1}
+.stack .chip.bob{position:absolute;min-height:2.5rem;padding:0 .875rem;background:var(--dialog);box-shadow:var(--shadow);z-index:2}
+.stack .f1{right:-.375rem;top:22%}.stack .f2{left:-.875rem;bottom:.25rem}
+.proof{display:flex;padding:1.125rem .375rem}
+.proof>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem;padding:.25rem 1.125rem;border-left:1px solid var(--edge)}
+.proof>div:first-child{border-left:0}
+.proof strong{font-size:2.5rem;line-height:1.05;font-weight:800;background:linear-gradient(90deg,var(--text) 0%,var(--acc) 35%,var(--acc2) 55%,var(--text) 90%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.proof .pl{font-size:.875rem;font-weight:800}
+.show{display:flex;align-items:center;gap:2rem;padding:1.25rem 1.75rem}
+.show.flip{flex-direction:row-reverse}
+.show figure{margin:0;width:50%;max-width:35rem;flex:none;position:relative;border-radius:1.25rem;overflow:hidden;border:1px solid var(--edge);box-shadow:0 34px 70px -34px var(--acc),var(--shadow);aspect-ratio:56/26}
+.show figure a{display:block;height:100%}
+.show figure img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+.show .words{flex:1;min-width:0;display:flex;flex-direction:column;gap:.625rem;align-items:flex-start}
+.show .kick{font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.show h2,.cta-band h2{font-size:clamp(1.375rem,2.4vw,1.875rem);line-height:1.1;font-weight:800}
+.show p{color:var(--muted);font-size:.9375rem;line-height:1.55}
+.whys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.why{display:flex;flex-direction:column;gap:.5rem;padding:1.25rem}
+.why .ico{width:2.75rem;height:2.75rem;border-radius:.9375rem;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);--tone:var(--acc)}
+.why strong{font-size:1.0625rem;font-weight:800}
+.why .t{font-size:.8125rem;line-height:1.5;color:var(--muted)}
+.mkh{font-size:1.25rem;font-weight:800;padding:.5rem .375rem 0}
+.cta-band{display:flex;align-items:center;gap:1.5rem;padding:1.875rem 2.25rem;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 30%,var(--raised)),var(--raised) 70%)}
+.cta-band .words{flex:1;min-width:0;display:flex;flex-direction:column;gap:.375rem}
+.cta-band p{color:var(--muted)}
+.cta-band .ctas{margin:0}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
 .tile{display:flex;flex-direction:column;gap:.375rem;padding:1rem;text-decoration:none;color:var(--text)}
 .tile .ico{width:2.5rem;height:2.5rem;border-radius:.875rem;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
@@ -421,6 +464,18 @@ dialog::backdrop{background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-b
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes zoom{0%{transform:scale(.3);opacity:0;filter:blur(18px)}60%{transform:scale(1.08);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
 @keyframes toast{from{opacity:0;transform:translateX(48px)}}
+@keyframes tilt{0%,100%{transform:perspective(75rem) rotateY(-14deg) rotateX(6deg) translateY(0)}50%{transform:perspective(75rem) rotateY(-10deg) rotateX(4deg) translateY(-12px)}}
+@keyframes tilt2{0%,100%{transform:perspective(75rem) rotateY(-14deg) rotateX(6deg) translate(0,0)}50%{transform:perspective(75rem) rotateY(-18deg) rotateX(8deg) translate(-8px,10px)}}
+@keyframes mkglow{0%{transform:translate(-10%,-10%) rotate(0)}50%{transform:translate(10%,6%) rotate(180deg)}100%{transform:translate(-10%,-10%) rotate(360deg)}}
+html[data-motion=full] .stack .tilt{animation:tilt 9s ease-in-out infinite}
+html[data-motion=full] .stack .tilt2{animation:tilt2 11s ease-in-out infinite}
+html[data-motion=full] .stack .f1{animation:float 4.6s ease-in-out infinite}
+html[data-motion=full] .stack .f2{animation:float 5.8s ease-in-out .8s infinite}
+html[data-motion=full] .hero .mkglow{animation:mkglow 18s linear infinite}
+html[data-motion=full] .proof strong{animation:shimmer 10s linear infinite}
+html[data-motion=full] .why .halo{animation:halo 1.8s ease-out infinite}
+html[data-motion=full] .show:hover figure{transform:translateY(-6px) scale(1.01)}
+html[data-motion=full] .show figure{transition:transform .5s var(--ease)}
 html[data-motion=full] .aurora .o1{animation:drift1 19s ease-in-out infinite}
 html[data-motion=full] .aurora .o2{animation:drift2 23s ease-in-out infinite}
 html[data-motion=full] .aurora .o3{animation:drift3 27s ease-in-out infinite}
@@ -485,6 +540,15 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 /* ---------- narrower screens */
 @media (max-width:75rem){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{width:19rem}.dl .side{width:20rem}.pv{width:19rem}.alist{width:17rem}.tally{width:17rem}}
 @media (max-width:60rem){
+  .hero.mk{min-height:0}
+  .stack{width:calc(100% - 1rem);max-width:30rem;align-self:center}
+  .stack .f1{right:0}.stack .f2{left:0}
+  .show,.show.flip{flex-direction:column;align-items:stretch}
+  .show figure{width:100%;max-width:none}
+  .proof{flex-wrap:wrap}
+  .proof>div{flex:1 1 45%;border-left:0;padding:.5rem .75rem}
+  .whys{grid-template-columns:1fr}
+  .cta-band{flex-direction:column;align-items:stretch}
   .app{padding:.75rem;gap:.75rem}
   .rail{display:none}
   .top{top:.5rem}

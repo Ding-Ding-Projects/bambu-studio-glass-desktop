@@ -130,20 +130,6 @@ export function parseStages(md) {
   return stages;
 }
 
-function firstList(md, afterHeading) {
-  const lines = md.split('\n');
-  let i = 0;
-  if (afterHeading) {
-    i = lines.findIndex((l) => l.trim() === afterHeading);
-    if (i < 0) return [];
-    i++;
-  }
-  while (i < lines.length && !/^- /.test(lines[i])) { if (afterHeading && /^## /.test(lines[i])) return []; i++; }
-  const items = [];
-  while (i < lines.length && /^- /.test(lines[i])) items.push(lines[i++].slice(2));
-  return items;
-}
-
 function section(md, heading) {
   const lines = md.split('\n');
   const at = lines.findIndex((l) => l.trim() === heading);
@@ -457,39 +443,65 @@ ${after}
 
   // ---------------------------------------------------------------- Home
   const pct = Math.round((roadmap.done / roadmap.total) * 100);
-  const works = firstList(readme).map((t) => `<li>${inline(t, linker('README.md', ''))}</li>`).join('');
-  const status = section(readme, '## Status').split('\n\n')[0];
-  const cta = release.state === 'checked'
-    ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a><a class="btn tone" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a>`
-    : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a><a class="btn tone" href="roadmap.html">${icon('checklist', 's')}<span>Read the roadmap</span></a>`;
   const relChip = release.state === 'checked'
     ? `<span class="chip ok">${icon('check', 's')}Release ${esc(release.tag)} checked</span>`
     : release.state === 'none' ? `<span class="chip mute">${icon('info', 's')}No release to download yet</span>`
     : `<span class="chip warn">${icon('warn', 's')}The release check failed, so no download is offered</span>`;
   const tile = (href, ic, title, text, chip) => `<a class="card tile" href="${href}"><span class="ico">${icon(ic)}</span><strong>${title}</strong><span class="t">${text}</span><span class="chip acc">${chip}</span></a>`;
+  // The Home page sells the app, but every claim beside a picture says how far it is proved.
+  const byFile = (f) => shots.find((s) => s.file === f);
+  const pic = (s, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy" decoding="async">`;
+  const heroBack = byFile('preview-sliced.png'), heroFront = byFile('farm.png') || lead;
+  const SHOWCASE = [
+    ['prepare-sliced.png', 'Slice', 'The real slicing engine, not a stand-in', 'Infill, top and bottom surfaces, supports and your printer\'s own start and end G-code, from Bambu Studio\'s own slicing library.', 'warn', 'Works on Linux; the Windows build is not proved yet', 'docs/slicing.html'],
+    ['preview-sliced.png', 'Preview', 'See every layer before it prints', 'Scrub through every layer, colour by line type, watch the nozzle move, and read the print time, Ink use and time per layer at a glance.', 'ok', 'Built, with real captures', 'screens.html'],
+    ['farm.png', 'Printers', 'Run a whole printer farm from your desk', 'Live status, pause, resume, stop and the light for every printer, with a shared queue. Ink Dispenser slots and Ink are shown for each one.', 'warn', 'Tried on a simulated printer only', 'docs/printers.html'],
+    ['melodies.png', 'Melodies', 'Your printer plays your tune', 'Pick a melody for each stage of a print, or write your own in the Melody creator. Picks carry over to your next project.', 'ok', 'Built, with real captures', 'screens.html'],
+  ].filter(([f]) => byFile(f));
+  const docHref = (h) => (pages.some((p) => p.file === h) || ARTICLES.some((a) => `docs/${a.slug}.html` === h) ? h : 'docs.html');
+  const show = ([f, kick, title, text, tone, chip, href], n) => `<section class="card show reveal${n % 2 ? ' flip' : ''}">
+  <figure class="float"><a href="${docHref(href)}" tabindex="-1">${pic(byFile(f))}</a><span class="scan" aria-hidden="true"></span></figure>
+  <div class="words"><span class="kick">${kick}</span><h2>${title}</h2><p>${text}</p><span class="chip ${tone}">${icon(tone === 'ok' ? 'check' : 'info', 's')}${chip}</span></div>
+</section>`;
+  const proof = (n, label, line) => `<div><strong data-count-to="${n}">${n}</strong><span class="pl">${label}</span><span class="cap">${line}</span></div>`;
+  const why = (ic, title, text) => `<div class="card why reveal"><span class="ico halo" aria-hidden="true">${icon(ic)}</span><strong>${title}</strong><span class="t">${text}</span></div>`;
+  const trust = (t) => `<li>${icon('check', 's')}${t}</li>`;
+  const CTA2 = `<a class="btn tone" href="features.html">${icon('spark', 's')}<span>See what it does</span></a>`;
   page({
     file: 'index.html', title: NAME, active: 'home',
-    desc: 'A port of Bambu Studio to a Windows desktop app with a glass interface and a C++ engine. Work in progress: see the real screens, the roadmap and what is left.',
-    body: `<section class="card hero">
+    desc: 'Slice, send and watch every print from one glass window: Bambu Studio rebuilt as a Windows desktop app. Work in progress, with real captures, the roadmap and what is left.',
+    body: `<section class="card hero mk">
+  <span class="mkglow" aria-hidden="true"></span>
   <div class="words">
-    <span class="chip warn" style="align-self:flex-start">${icon('info', 's')}Work in progress</span>
-    <h1>Bambu Studio Glass</h1>
-    <p class="lead">A port of Bambu Studio to a Windows desktop app with a glass interface and a C++ engine. This is a website about the app, built from the same repository.</p>
-    <div class="ctas">${cta}</div>
+    <div class="chips"><span class="chip acc">${icon('spark', 's')}Free and open source</span><span class="chip">${icon('windows', 's')}For Windows</span><span class="chip warn">${icon('info', 's')}Work in progress</span></div>
+    <h1>Slice, send and watch every print from one glass window</h1>
+    <p class="lead">Bambu Studio Glass is Bambu Studio rebuilt as a Windows desktop app: a modern glass interface, the real slicing engine, and your printers on your own network.</p>
+    <div class="ctas">${release.state === 'checked' ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a>` : `<a class="btn fill" href="screens.html">${icon('eye', 's')}<span>See the screens</span></a>`}${CTA2}</div>
+    <ul class="trust">${trust('No usage statistics')}${trust('Your printers, your network')}${trust('Every picture is a real capture')}</ul>
     <div>${relChip}</div>
     <p class="cap">${provLine()}</p>
   </div>
-  <div class="shotwrap float">
-    <figure><img src="img/${esc(lead.file)}" width="${lead.w}" height="${lead.h}" alt="${esc(lead.alt)}"><span class="scan" aria-hidden="true"></span>
-    <figcaption class="chip">${icon('eye', 's')}A real capture of the app</figcaption></figure>
+  <div class="stack" aria-label="Real captures of the app">
+    <span class="ring" aria-hidden="true"></span>
+    ${heroBack ? `<figure class="back tilt2">${pic(heroBack)}</figure>` : ''}
+    <figure class="front tilt">${pic(heroFront)}<span class="scan" aria-hidden="true"></span></figure>
+    <span class="chip bob f1">${icon('clock', 's')}Print time 28 min</span>
+    <span class="chip bob f2 acc">${icon('printer', 's')}Workshop X1C at 42%</span>
   </div>
 </section>
-<div class="tiles">
-  ${tile('screens.html', 'eye', 'Screens', 'Real captures of the app, the build assistant, the door monitor and its deployment assistant. No mockups.', `${shots.length} captures`)}
-  ${tile('roadmap.html', 'check', 'Roadmap', 'Every item, ticked only when it is built and checked.', `${roadmap.done} of ${roadmap.total} built`)}
-  ${tile('move-map.html', 'branch', 'Move map', 'What it takes to move Bambu Studio into this app, smallest stage first.', `${stages.length} stages`)}
-  ${tile('docs.html', 'book', 'Docs', 'Building, slicing and where a slice runs, the interface, printers, the Bambu account and the door monitor.', `${articles.length} articles`)}
+<section class="card proof reveal" aria-label="The project in numbers">
+  ${proof(roadmap.done, 'roadmap items built', `Ticked only once built and checked, out of ${roadmap.total}.`)}
+  ${proof(tally.here, 'features you can try here', `Of ${feats.length} listed. The Features page says which.`)}
+  ${proof(shots.length, 'real captures', 'Taken from the running app. No mockups.')}
+  ${proof(stages.length, 'stages to move', 'Bambu Studio moves in, smallest stage first.')}
+</section>
+${SHOWCASE.map(show).join('\n')}
+<div class="whys">
+  ${why('palette', 'Modern glass, everywhere', 'Material Design 3 with glass surfaces, light and dark themes, your own accent colour and motion you can turn down.')}
+  ${why('shield', 'Private by default', 'No usage statistics. Bambu Lab\'s network plugin is fetched only if you choose it and agree to its terms.')}
+  ${why('checklist', 'Honest about the state', 'Every roadmap tick means built and checked. Anything not proved yet says so, right next to it.')}
 </div>
+<h2 class="mkh reveal">Where it stands today</h2>
 <div class="duo">
   <a class="card reveal" href="roadmap.html">
     <span class="lbl">Roadmap</span>
@@ -510,9 +522,9 @@ ${after}
   ${sbar()}
   <span class="cap">${tally.part} work in part, ${tally.todo} are not built here yet, and ${tally.article} are described only. The list says which, and never claims more than that.</span>
 </a>
-<section class="card reveal" aria-labelledby="today">
-  <h2 id="today" style="font-size:1.25rem;font-weight:800;margin-bottom:.625rem">What is in the app today</h2>
-  <div class="prose"><ul>${works}</ul>${status ? `<p>${inline(status, linker('README.md', ''))}</p>` : ''}</div>
+<section class="card cta-band reveal">
+  <div class="words"><h2>Ready when you are</h2><p>${release.state === 'checked' ? 'Try the newest checked release, or build it yourself from the repository with one command.' : 'There is no checked release to download yet. You can build it yourself from the repository with one command.'}</p></div>
+  <div class="ctas">${release.state === 'checked' ? `<a class="btn fill" href="download.html">${icon('download', 's')}<span>Download for Windows</span></a>` : ''}<a class="btn tone" href="${docHref('docs/building.html')}">${icon('build', 's')}<span>Build it yourself</span></a></div>
 </section>`,
   });
 
