@@ -82,8 +82,12 @@
       kept: () => 'The file on disk is unchanged. Whatever was open before is still open.',
       recover: (d) => (d.fileKind === 'gcode'
         ? 'Check that it is a G-code file and that nothing is still writing it, then open it again.'
-        : 'Check that it is an STL or OBJ file and that nothing is still writing it, then open it again.'),
-      actions: (d) => [d.fileKind === 'gcode' ? { id: 'open-gcode', label: 'Open a G-code file' } : { id: 'open-model', label: 'Open a model' }],
+        : d.fileKind === 'project'
+          ? 'Check that it is a 3MF project file and that nothing is still writing it, then open it again.'
+          : 'Check that it is an STL or OBJ file and that nothing is still writing it, then open it again.'),
+      actions: (d) => [d.fileKind === 'gcode' ? { id: 'open-gcode', label: 'Open a G-code file' }
+        : d.fileKind === 'project' ? { id: 'open-project', label: 'Open a project' }
+          : { id: 'open-model', label: 'Open a model' }],
     },
     'model-too-big': {
       code: 'BSG-MDL-01', severity: 'needs', where: 'Prepare',

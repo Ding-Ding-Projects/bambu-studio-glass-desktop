@@ -30,9 +30,10 @@
     const pane = el('section', { class: 'g-fs-pane', 'aria-live': 'polite' });
     const bar = el('div');
     const hint = el('p', { class: 'g-cap g-fs-hint', role: 'status' });
-    const back = el('button', { type: 'button', class: 'g-btn is-text', text: 'Back', onclick: () => go(at - 1) });
-    const next = el('button', { type: 'button', class: 'g-btn is-filled', id: 'fs-next', dataset: { g: 'cta' }, onclick: () => (at === FS.STEPS.length - 1 ? finish('home') : go(at + 1)) });
-    const quit = el('button', { type: 'button', class: 'g-btn is-text', id: 'fs-quit', text: rerun ? 'Close without changes' : 'Quit setup', onclick: leave });
+    const back = el('button', { type: 'button', class: 'g-btn is-text', onclick: () => go(at - 1) }, Kit.icon('undo', 18), 'Back');
+    const nextLabel = el('span');
+    const next = el('button', { type: 'button', class: 'g-btn is-filled', id: 'fs-next', dataset: { g: 'cta' }, onclick: () => (at === FS.STEPS.length - 1 ? finish('home') : go(at + 1)) }, Kit.icon('arrow', 18), nextLabel);
+    const quit = el('button', { type: 'button', class: 'g-btn is-text', id: 'fs-quit', onclick: leave }, Kit.icon('x', 18), rerun ? 'Close without changes' : 'Quit setup');
     const box = el('div', { class: 'g-fs-box g-glass', dataset: { g: 'dialog' } },
       el('header', { class: 'g-fs-head' },
         el('span', { class: 'g-logo', 'aria-hidden': 'true' }),
@@ -182,7 +183,7 @@
       bar.parentNode.setAttribute('aria-valuenow', String(at + 1));
       hint.textContent = why || `Step ${at + 1} of ${FS.STEPS.length}`;
       back.hidden = at === 0;
-      next.textContent = at === FS.STEPS.length - 1 ? 'Open Bambu Studio Glass' : 'Next';
+      nextLabel.textContent = at === FS.STEPS.length - 1 ? 'Open Bambu Studio Glass' : 'Next';
       next.disabled = !!why || busy;
       back.disabled = quit.disabled = busy;
     }

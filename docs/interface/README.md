@@ -10,11 +10,12 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 - **Prepare:** open or drop an STL or OBJ, see it on the plate, set the process and slice.
 - **Preview:** the sliced G-code layer by layer.
 - **Device:** printers on your network, with a search, and your Bambu account.
+- **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
 - **Problems:** everything that went wrong and is still open, described below.
 
-Not built yet: the Project screen. The stages are in [the move map](../move-map.md).
+The stages still to build are in [the move map](../move-map.md).
 
 ## The window
 
@@ -67,6 +68,24 @@ The shield button in the title bar opens the Problems screen and shows how many 
 ![The alarm for a print that stopped with a fault](../screenshots/problem-printer-fault.png)
 
 Not built: Ink runout and other Ink Dispenser problems, which the app does not read yet.
+
+## Project
+
+Open a `.3mf` project from the Project tab, from Home, from the recent files list, or by dropping it on the window. The screen shows what is saved in the file.
+
+![The Project screen](../screenshots/project.png)
+
+- **Cover and description:** the title, description, license and designer from the file. The large picture can be any plate picture or any picture stored in the project; the choice is for this session only.
+- **Print profile:** the printer, the process, the layer height and each Ink with its colour, as saved in the file, with the print time and Ink used added up from the sliced plates.
+- **Plates:** a searchable list with each plate's picture, name, parts, print time and Ink. A plate that was not sliced says "Not sliced" and is left out of the totals, and the card says how many were left out.
+- **Bill of materials:** printed parts by plate and Ink by slot, multiplied by "Sets to make" (1 to 999), with "Copy as CSV". Cells that a spreadsheet would run as a formula are written as text.
+- **Files and pictures:** everything stored in the project's `Auxiliaries` folder, with a search, "Show" for pictures and "Save a copy" for any file.
+
+![The bill of materials and the stored files](../screenshots/project-parts.png)
+
+The file is read in the main process by `app/project.cjs`, entry by entry, with size limits and a check of each entry it reads; the window only gets text, numbers and pictures. A file that is not a 3MF project opens a problem on the Problems screen with "Open a project". A part of the project that cannot be read becomes a note on the screen and the rest still opens.
+
+Not built: anything that changes the project (adding a plate, attaching a file, editing the title or description, saving the cover choice, versions) and opening a plate from a project in Prepare. Hardware that is not printed is not listed, because the file does not hold it.
 
 ## Settings on disk
 

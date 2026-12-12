@@ -36,6 +36,8 @@
     return ui.setPref(row.key, value);
   }
 
+  // The icon each action row's button carries.
+  const ACTION_ICON = { runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
   const ACTIONS = {
     async restoreBackup() {
       if (!ui.prefState().hasBackup) { ui.toast('There is no backup yet. One is made the first time a setting is saved.', { tone: 'warn' }); return; }
@@ -101,7 +103,7 @@
       return { node: input, set: (v) => { if (document.activeElement !== input) input.value = String(v); } };
     }
     if (row.type === 'action') {
-      const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, text: row.button, onclick: () => ACTIONS[row.action]() });
+      const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => ACTIONS[row.action]() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
       return { node: b, set() {} };
     }
     const out = el('span', { class: 'g-pval', text: liveText(row) });
@@ -111,7 +113,7 @@
   function rowCard(row) {
     const perr = el('div', { class: 'g-perr', role: 'alert', hidden: true });
     const from = el('span');
-    const reset = el('button', { type: 'button', class: 'g-btn is-text is-small', text: 'Use the default', hidden: true, onclick: () => save(row, row.default) });
+    const reset = el('button', { type: 'button', class: 'g-btn is-text is-small', hidden: true, onclick: () => save(row, row.default) }, Kit.icon('undo', 16), 'Use the default');
     const help = el('p', { class: 'g-phelp', text: liveHelp(row) });
     const c = control(row, perr);
     const card = el('div', { class: 'g-card g-prow', dataset: { g: 'card', key: row.key } },

@@ -64,7 +64,7 @@
     state.busy = on;
     document.body.classList.toggle('g-busy', on);
     $('btn-slice').disabled = on || !state.modelPath;
-    $('btn-slice').textContent = on && label ? label : 'Slice plate';
+    $('btn-slice-label').textContent = on && label ? label : 'Slice plate';
   }
 
   const fmt = (n, d = 1) => Number(n).toLocaleString(undefined, { maximumFractionDigits: d });
@@ -204,7 +204,8 @@
       const r = await api.dropped(file);
       if (r.kind === 'model') { ui.showWorkspace('prepare'); await loadModel(r.path, { recent: true }); }
       else if (r.kind === 'gcode') await loadGcode(r.path, { recent: true });
-      else toast('Drop an STL, OBJ or G-code file.', { error: true });
+      else if (r.kind === 'project') await ui.openProject(r.path);
+      else toast('Drop an STL, OBJ, G-code or 3MF project file.', { error: true });
     });
   }
 
@@ -217,6 +218,7 @@
   // Opens a file the main process has already allowed (a recent file).
   ui.openFile = async (kind, p) => {
     if (kind === 'model') { ui.showWorkspace('prepare'); return loadModel(p, { recent: true }); }
+    if (kind === 'project') return ui.openProject(p);
     return loadGcode(p, { recent: true });
   };
 

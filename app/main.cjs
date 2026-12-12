@@ -12,11 +12,13 @@ const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
 const { registerShellIpc } = require('./shell-ipc.cjs');
+const { registerProjectIpc } = require('./project.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 
 const MODEL_EXT = new Set(['.stl', '.obj']);
 const GCODE_EXT = new Set(['.gcode', '.gco', '.g']);
+const PROJECT_EXT = new Set(['.3mf']);
 // Only files the person picked or dropped may be read.
 const allowed = new Set();
 let win = null;
@@ -98,6 +100,7 @@ function registerIpc() {
     const ext = path.extname(String(p || '')).toLowerCase();
     if (MODEL_EXT.has(ext)) return { kind: 'model', path: allow(p, MODEL_EXT) };
     if (GCODE_EXT.has(ext)) return { kind: 'gcode', path: allow(p, GCODE_EXT) };
+    if (PROJECT_EXT.has(ext)) return { kind: 'project', path: allow(p, PROJECT_EXT) };
     return { kind: 'unsupported', path: null };
   });
 
@@ -119,7 +122,8 @@ function registerIpc() {
   registerSlicerIpc({ ipcMain, slicer });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
-  registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT } });
+  registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
+  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT });
 
   ipcMain.handle('gcode:read', async (_e, p) => runEngine(enginePath, ['gcode', checked(p)]));
 

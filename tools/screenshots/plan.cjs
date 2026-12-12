@@ -27,6 +27,10 @@ module.exports = {
     { name: 'home-empty', run: go('home') },
     { name: 'problems-empty', run: click('#btn-problems') },
     { name: 'plugin-terms', run: go('home') + `window.bsgUi.cloud.showTerms();`, after: click('#terms-decline') },
+    { name: 'project-empty', run: go('project') },
+    { run: click('#btn-open-project'), pick: 'project', wait: 1500 },
+    { name: 'project' },
+    { name: 'project-parts', run: `document.querySelector('#card-project-parts').scrollIntoView({ block: 'start' });`, wait: 500, after: `document.querySelector('.g-project').scrollTo({ top: 0 });` },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
@@ -47,6 +51,7 @@ module.exports = {
     { name: 'home-light', run: go('home') },
     { name: 'prepare-light', run: go('prepare') },
     { name: 'preview-light', run: go('preview') },
+    { name: 'project-light', run: go('project') },
     { run: pref('accent', 'violet'), wait: 300 },
     { name: 'preferences-light-violet', run: go('preferences', { category: 'appearance' }) },
     // The stand-in printer now reports that its print failed, which raises the full-screen alarm.

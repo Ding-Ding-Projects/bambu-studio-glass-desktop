@@ -42,3 +42,18 @@ test('Slice plate is still an important button', () => {
   assert.ok(m, '#btn-slice is on the page');
   assert.ok(/\bis-filled\b/.test(m[0]) || /data-g="cta"/.test(m[0]));
 });
+
+test('every text button in the page markup and the scripts carries an icon', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const ui = path.join(__dirname, '..', 'ui');
+  const html = fs.readFileSync(path.join(ui, 'index.html'), 'utf8');
+  for (const m of html.matchAll(/<button\b[^>]*class="g-btn[^>]*>(.*?)<\/button>/g)) assert.match(m[1], /data-icon=/, `no icon: ${m[0].slice(0, 100)}`);
+  for (const f of fs.readdirSync(ui).filter((n) => n.endsWith('.js'))) {
+    const js = fs.readFileSync(path.join(ui, f), 'utf8');
+    // A button built in one line names its icon on that line; one whose label is a text property has none.
+    for (const m of js.matchAll(/el\('button', \{[^\n]*class: [`'][^\n]*g-btn[^\n]*/g)) {
+      assert.ok(!/\btext: /.test(m[0].split('onclick')[0]), `${f}: a button with only text: ${m[0].slice(0, 110)}`);
+    }
+  }
+});

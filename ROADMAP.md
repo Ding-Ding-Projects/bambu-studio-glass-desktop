@@ -50,7 +50,11 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Problems screen and the damaged-settings alarm: every open problem says what happened, what was kept and how to recover; a blocking one opens as a full-screen alarm; a damaged settings file is restored from the backup or reset with two keys (`app/tests/problems.test.cjs`, pictures `problems.png`, `damaged-settings.png`, `problem-reset.png`, `problem-printer-fault.png`)
 - [ ] Problems seen in the running app for a lost printer, a failed send, a failed slice, a missing engine, a failed plug-in download and a failed sign-in (reported by the code and covered by the catalogue tests; only damaged settings, a refused access code, an unreadable file and a printer fault were walked through in the app)
 - [ ] Ink runout and other Ink Dispenser problems on the Problems screen (drawn on the `Problems` board, not built: the app does not read those reports yet)
-- [ ] Project screen for `.3mf` files (drawn, not built)
+- [x] Project screen, reading only: open a `.3mf` project and see its cover and description, print profile, plates with a search, bill of materials with sets to make and "Copy as CSV", and the stored files and pictures with "Save a copy". Nothing changes the file (`app/project.cjs`, `app/ui/project.js`, `app/tests/project.test.cjs`; tried in the running app with a generated sample project on Linux, not with a project saved by Bambu Studio)
+- [ ] Project screen for `.3mf` files, the parts that change the project: add a plate, attach a file, edit the title and description, keep the cover choice, versions (drawn, not built)
+- [ ] Open a plate from a `.3mf` project in Prepare (needs the model read from the project; not built)
+- [ ] Project screen tried with projects saved by Bambu Studio itself, including large ones
+- [x] Every text button carries an icon, in the page, the dialogs, the notices and the build assistant (`app/tests/shine.test.cjs` checks the page and the scripts)
 - [x] First-start terms dialog
 - [x] Fresh screenshots of Prepare and Preview for the README (`npm run shots` retakes every picture in `docs/screenshots` from the running app)
 - [x] "Ink Dispenser" for the AMS and "Ink" for filament everywhere in the interface. `app/tests/wording.test.cjs` fails if either old word shows up in interface text; setting keys and code identifiers keep their real names

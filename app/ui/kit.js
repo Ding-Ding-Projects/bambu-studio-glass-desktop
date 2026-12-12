@@ -48,6 +48,7 @@
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>',
     disk: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18"></path>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="2"></rect>',
+    pause: '<path d="M9 5v14M15 5v14"></path>',
     box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"></path><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"></path>',
     hammer: '<path d="M14 4l6 6-3 3-6-6z"></path><path d="M12.5 8.5L4 17l3 3 8.5-8.5"></path>',
     wrench: '<path d="M15 4a5 5 0 0 0-4.6 7L4 17.4 6.6 20l6.4-6.4A5 5 0 0 0 20 9l-3 3-3-1-1-3 3-3z"></path>',
@@ -269,8 +270,8 @@
     if (!box) { box = el('div', { id: 'toasts', class: 'g-toasts', 'aria-live': 'polite' }); document.body.append(box); }
     const t = el('div', { class: `g-toast is-${tone}`, role: tone === 'danger' ? 'alert' : 'status', dataset: { g: 'toast' } },
       el('span', {}, icon(tone === 'ok' ? 'check' : 'warn', 18)), el('span', { text }), el('span', { class: 'g-spacer' }),
-      action ? el('button', { type: 'button', class: 'g-btn is-text', text: action.label, onclick: () => { t.remove(); action.run(); } }) : null,
-      el('button', { type: 'button', class: 'g-btn is-text', text: 'Dismiss', onclick: () => t.remove() }));
+      action ? el('button', { type: 'button', class: 'g-btn is-text', onclick: () => { t.remove(); action.run(); } }, icon(action.icon || 'arrow', 18), action.label) : null,
+      el('button', { type: 'button', class: 'g-btn is-text', onclick: () => t.remove() }, icon('x', 18), 'Dismiss'));
     box.append(t);
     if (ms > 0) setTimeout(() => t.remove(), ms);
     for (const fn of toastListeners) fn({ text, tone, at: Date.now() });
@@ -301,7 +302,9 @@
       for (const part of [].concat(content || [])) box.append(typeof part === 'string' ? el('p', { text: part }) : part);
       const row = el('div', { class: 'g-dialog-actions' });
       for (const a of actions || []) {
-        const b = el('button', { type: 'button', class: `g-btn is-${a.kind || 'text'}${a.danger ? ' is-danger' : ''}`, text: a.label, disabled: a.disabled, id: a.id, onclick: () => done(a.value) });
+        // Every button carries an icon: the one the action names, or a tick for the main action, a warning for a destructive one and a cross for the way out.
+        const b = el('button', { type: 'button', class: `g-btn is-${a.kind || 'text'}${a.danger ? ' is-danger' : ''}`, disabled: a.disabled, id: a.id, onclick: () => done(a.value) },
+          icon(a.icon || (a.danger ? 'warn' : a.kind && a.kind !== 'text' ? 'check' : 'x'), 18), a.label);
         if (a.cta) b.dataset.g = 'cta';
         row.append(b);
       }
@@ -324,7 +327,7 @@
   function confirmTwoKey({ title, body, word, confirmLabel }) {
     return dialog({ title, dismissValue: false, body: (done, box) => {
       const input = el('input', { class: 'g-field', 'aria-label': `Type ${word} to unlock`, placeholder: word, autocomplete: 'off', spellcheck: 'false', 'data-autofocus': true });
-      const unlock = el('button', { type: 'button', class: 'g-btn is-tonal', text: 'Unlock', disabled: true });
+      const unlock = el('button', { type: 'button', class: 'g-btn is-tonal', disabled: true }, icon('lock', 18), 'Unlock');
       const state = el('p', { class: 'g-cap', 'aria-live': 'polite', text: `First key: type ${word} and press Unlock. Second key: press ${confirmLabel}.` });
       input.addEventListener('input', () => { unlock.disabled = input.value.trim() !== word; });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !unlock.disabled) unlock.click(); });

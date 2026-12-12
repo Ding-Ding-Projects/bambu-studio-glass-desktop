@@ -55,7 +55,7 @@
     const chip = $('d-state');
     chip.textContent = on ? text(s.state) : 'Offline';
     chip.className = 'g-chip' + (!on ? '' : s.state === 'FAILED' ? ' is-danger' : s.state === 'PAUSE' ? ' is-warn' : ' is-ok');
-    $('d-connect').textContent = on ? 'Disconnect' : 'Connect';
+    $('d-connect-label').textContent = on ? 'Disconnect' : 'Connect';
     $('d-job').textContent = s.job || 'None';
     $('d-pct').textContent = `${fmt(s.percent)}%`;
     $('d-bar').style.width = `${Math.max(0, Math.min(100, s.percent || 0))}%`;

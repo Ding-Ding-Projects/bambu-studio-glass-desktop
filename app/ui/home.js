@@ -107,6 +107,7 @@
     el('div', { class: 'g-quick' },
       tile('cube', 'Open a model', 'An STL or OBJ file, onto the plate', () => ui.pickModel()),
       tile('layers', 'Open a G-code file', 'Look at it layer by layer', () => ui.pickGcode()),
+      tile('box', 'Open a project', 'A 3MF file: plates, parts and pictures', () => ui.pickProject()),
       tile('printer', 'Add a printer', 'One that is on your network', () => ui.showWorkspace('device'))),
     el('div', { class: 'g-home-cols' },
       el('div', { class: 'g-card', id: 'card-recents', dataset: { g: 'card', lockable: 'Recent files card' } },
@@ -120,7 +121,7 @@
         el('div', { class: 'g-card', dataset: { g: 'card' } },
           el('div', { class: 'g-card-head' }, el('h2', { text: 'Bambu account' })),
           accountLine,
-          el('div', { class: 'g-ctl' }, el('button', { type: 'button', class: 'g-btn is-tonal', text: 'Open account', onclick: () => ui.showWorkspace('device') }))),
+          el('div', { class: 'g-ctl' }, el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => ui.showWorkspace('device') }, Kit.icon('user', 18), 'Open account'))),
         el('div', { class: 'g-card', dataset: { g: 'card' } },
           el('div', { class: 'g-card-head' }, el('h2', { text: 'This build' })),
           buildLine)))));

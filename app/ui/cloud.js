@@ -23,22 +23,22 @@
     const btn = $('btn-cloud');
     if (!st.termsAccepted) {
       $('cloud-state').textContent = 'Bambu Lab services are off. Agree to the terms to use your Bambu account.';
-      btn.textContent = 'Review terms'; btn.disabled = false; btn.dataset.action = 'terms';
+      $('btn-cloud-label').textContent = 'Review terms'; btn.disabled = false; btn.dataset.action = 'terms';
     } else if (st.account && st.account.signedIn) {
       $('cloud-state').textContent = `Signed in${st.account.name ? ' as ' + st.account.name : ''}.`;
-      btn.textContent = 'Sign out'; btn.disabled = false; btn.dataset.action = 'signout';
+      $('btn-cloud-label').textContent = 'Sign out'; btn.disabled = false; btn.dataset.action = 'signout';
     } else if (p.state === 'ready') {
       $('cloud-state').textContent = 'Sign in to see your cloud printers.';
-      btn.textContent = 'Sign in'; btn.disabled = false; btn.dataset.action = 'signin';
+      $('btn-cloud-label').textContent = 'Sign in'; btn.disabled = false; btn.dataset.action = 'signin';
     } else if (p.state === 'error') {
       $('cloud-state').textContent = p.error || PLUGIN_TEXT.error;
-      btn.textContent = 'Try again'; btn.disabled = false; btn.dataset.action = 'download';
+      $('btn-cloud-label').textContent = 'Try again'; btn.disabled = false; btn.dataset.action = 'download';
     } else if (!st.autoPlugin && !p.version) {
       $('cloud-state').textContent = 'Automatic download is off.';
-      btn.textContent = 'Download plug-in'; btn.disabled = false; btn.dataset.action = 'download';
+      $('btn-cloud-label').textContent = 'Download plug-in'; btn.disabled = false; btn.dataset.action = 'download';
     } else {
       $('cloud-state').textContent = PLUGIN_TEXT[p.state] || PLUGIN_TEXT.checking;
-      btn.textContent = 'Sign in'; btn.disabled = true; btn.dataset.action = '';
+      $('btn-cloud-label').textContent = 'Sign in'; btn.disabled = true; btn.dataset.action = '';
     }
     for (const fn of listeners) fn(st);
   }

@@ -20,12 +20,18 @@
   const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
   // ---------- What each action does ----------
+  // The icon each action's button carries.
+  const ACTION_ICON = {
+    'restore-settings': 'history', 'reset-settings': 'trash', 'go-device': 'printer', 'go-prepare': 'cube', 'go-preview': 'layers',
+    'open-model': 'folder', 'open-gcode': 'folder', 'open-project': 'folder', 'check-engine': 'wrench', 'retry-plugin': 'download',
+  };
   const RUN = {
     'go-prepare': () => ui.showWorkspace('prepare'),
     'go-preview': () => ui.showWorkspace('preview'),
     'go-device': (p) => { if (p.detail.printerId && ui.selectPrinter) ui.selectPrinter(p.detail.printerId); ui.showWorkspace('device'); },
     'open-model': () => ui.pickModel(),
     'open-gcode': () => ui.pickGcode(),
+    'open-project': () => ui.pickProject(),
     'retry-plugin': () => { api.cloud.downloadNow(); ui.showWorkspace('device'); },
     'check-engine': async () => {
       const v = await api.engineVersion();
@@ -72,7 +78,7 @@
     alarmOpen = true;
     // The choice that changes nothing comes first when the only other one is destructive.
     const safe = { label: 'Not now', value: null };
-    const acts = p.actions.map((a, i) => ({ label: a.label, value: a.id, kind: a.danger ? 'tonal' : 'filled', danger: !!a.danger, cta: i === 0 && !a.danger }));
+    const acts = p.actions.map((a, i) => ({ label: a.label, value: a.id, icon: ACTION_ICON[a.id], kind: a.danger ? 'tonal' : 'filled', danger: !!a.danger, cta: i === 0 && !a.danger }));
     const first = acts.filter((a) => !a.danger);
     const last = acts.filter((a) => a.danger);
     const picked = await Kit.alarm({
@@ -137,14 +143,14 @@
     const s = Problems.severity(p.severity);
     const acts = el('div', { class: 'g-prob-actions' });
     p.actions.forEach((a, i) => {
-      const b = el('button', { type: 'button', class: `g-btn ${a.danger ? 'is-tonal is-danger' : i === 0 ? 'is-filled' : 'is-tonal'}`, text: a.label, onclick: (e) => { e.stopPropagation(); act(p, a); } });
+      const b = el('button', { type: 'button', class: `g-btn ${a.danger ? 'is-tonal is-danger' : i === 0 ? 'is-filled' : 'is-tonal'}`, onclick: (e) => { e.stopPropagation(); act(p, a); } }, Kit.icon(ACTION_ICON[a.id] || 'arrow', 18), a.label);
       if (i === 0 && !a.danger) b.dataset.g = 'cta';
       acts.append(b);
     });
     if (p.severity === 'blocking') {
-      acts.append(el('button', { type: 'button', class: 'g-btn is-text', text: 'Show as alarm', onclick: (e) => { e.stopPropagation(); showAlarm(p); } }));
+      acts.append(el('button', { type: 'button', class: 'g-btn is-text', onclick: (e) => { e.stopPropagation(); showAlarm(p); } }, Kit.icon('warn', 18), 'Show as alarm'));
     } else {
-      acts.append(el('button', { type: 'button', class: 'g-btn is-text', text: 'Dismiss', onclick: (e) => { e.stopPropagation(); list.resolve(p.id, 'Dismissed'); } }));
+      acts.append(el('button', { type: 'button', class: 'g-btn is-text', onclick: (e) => { e.stopPropagation(); list.resolve(p.id, 'Dismissed'); } }, Kit.icon('x', 18), 'Dismiss'));
     }
     return el('article', { class: `g-card g-prob is-${p.severity}`, tabindex: '0', 'aria-current': String(p.id === focus), dataset: { g: 'card', problem: p.id },
       onclick: () => { focus = p.id; render(); },

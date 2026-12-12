@@ -42,7 +42,12 @@ Done in this round:
   open problem says what happened, what was kept and how to recover, with a code and a session
   event log; blocking ones open as a full-screen alarm; damaged settings are restored from the
   backup or reset with two keys. Pictures of it come from tools/screenshots/plan-damaged.cjs
-  (set BSG_SHOTS_PLAN). Not built: Project screen, Ink runout problems.
+  (set BSG_SHOTS_PLAN). Not built: Ink runout problems.
+  Project screen (rail tab): opens a .3mf project and shows its cover and description, print
+  profile, plates, bill of materials (sets to make, Copy as CSV) and stored files (Save a
+  copy). Reading only, through app/project.cjs in the main process; nothing changes the file.
+  Tried with a generated sample project only. Not built: changing a project, opening a plate
+  from a project in Prepare. Every text button carries an icon (a test checks it).
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
   Home, Screens, Roadmap, Move map, Docs, Download, Settings and a not-found page from the

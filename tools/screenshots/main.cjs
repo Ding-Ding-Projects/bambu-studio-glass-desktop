@@ -44,6 +44,8 @@ const files = { model: sampleStl(path.join(profile, 'Twisted vase.stl')) };
 // A file that is not a model, to show what the app says when one cannot be read.
 files.broken = path.join(profile, 'Bracket v2.stl');
 fs.writeFileSync(files.broken, 'this is not a model\n');
+// A project file with plates, a print profile and stored pictures, for the Project screen.
+files.project = require(path.join(appDir, 'tests', 'make-3mf.cjs')).makeProject(path.join(profile, 'Hinge bracket set.3mf'));
 let nextPick = null;
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 

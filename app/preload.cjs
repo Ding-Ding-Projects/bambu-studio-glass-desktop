@@ -13,6 +13,12 @@ contextBridge.exposeInMainWorld('bsg', {
   slice: (p, opts) => ipcRenderer.invoke('model:slice', p, opts),
   readGcode: (p) => ipcRenderer.invoke('gcode:read', p),
   exportGcode: (p) => ipcRenderer.invoke('gcode:export', p),
+  project: {
+    pick: () => ipcRenderer.invoke('project:pick'),
+    read: (p) => ipcRenderer.invoke('project:read', p),
+    picture: (p, entry) => ipcRenderer.invoke('project:picture', p, entry),
+    saveFile: (p, entry) => ipcRenderer.invoke('project:save-file', p, entry),
+  },
   slicer: {
     state: () => ipcRenderer.invoke('slicer:state'),
     profiles: (query) => ipcRenderer.invoke('slicer:profiles', query),

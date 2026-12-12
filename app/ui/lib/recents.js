@@ -7,8 +7,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const KINDS = { '.stl': 'model', '.obj': 'model', '.gcode': 'gcode', '.gco': 'gcode', '.g': 'gcode' };
-  const KIND_LABEL = { model: 'Model', gcode: 'G-code' };
+  const KINDS = { '.stl': 'model', '.obj': 'model', '.gcode': 'gcode', '.gco': 'gcode', '.g': 'gcode', '.3mf': 'project' };
+  const KIND_LABEL = { model: 'Model', gcode: 'G-code', project: 'Project' };
   const DAY = 24 * 60 * 60 * 1000;
   const MAX = 200;
 
