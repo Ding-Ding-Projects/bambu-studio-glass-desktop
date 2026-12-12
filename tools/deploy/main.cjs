@@ -67,7 +67,7 @@ async function operation(execute,db,action,raw) {
       await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',ps],{timeout:900000});
       return await ctx.run('aws',['--version']);
     }
-    if (['remove','update','restart','discardImport','stop','start'].includes(action)) job.atomic = true;
+    if (['remove','update','restart','discardImport','purgeRetained','stop','start'].includes(action)) job.atomic = true;
     return await execute(action,raw,ctx);
   } finally {
     job = null;

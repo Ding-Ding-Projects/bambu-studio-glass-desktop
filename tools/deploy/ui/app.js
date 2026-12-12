@@ -97,7 +97,7 @@ function list() {
   for (const p of inventory.instances) {
     if (filter && !filter.test(p.name + ' ' + p.target)) continue;
     const item = el('button',{type:'button','aria-current':String(p.id === selected?.id)},
-      icon(targets[p.target]),el('span',{},p.name,el('small',{text:text(p.target) + ' · v' + p.version + ' · ' + p.commit.slice(0,8)})));
+      icon(targets[p.target]),el('span',{},p.name,el('small',{text:p.retired ? text('retained') : text(p.target) + ' · v' + p.version + ' · ' + p.commit.slice(0,8)})));
     item.onclick = () => { selected = p; render(); };
     $('instances').append(item);
   }
@@ -220,31 +220,33 @@ const confirmAction = (key,body) => Kit.confirm({title:text(key),body,confirmLab
 function manage(p) {
   $('title').textContent = p.name;
   const options = {id:p.id,account:p.account};
-  main.append(note('unknown'),summary(p));
+  main.append(p.retired ? note('retained',true) : note('unknown'),summary(p));
   if (cloud(p)) {
-    main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,Import:p.task,EFS:p.outputs?.Data,ECR:p.outputs?.Registry}),approvals(p,options));
+    main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,Import:p.task,EFS:p.outputs?.Data,ECR:p.outputs?.Registry}));
+    if (!p.retired) main.append(approvals(p,options));
   }
   if (vm(p)) main.append(card(note('pairHint'),fields(field('ip',null,options),field('pin',null,options))));
   const action = async key => {
     if (key === 'duplicate') return start(p);
-    if (['remove','discardImport','stop','restart','update'].includes(key)) {
+    if (['remove','discardImport','stop','restart','update','purgeRetained'].includes(key)) {
       const label = key === 'remove' ? cloud(p) ? 'removeCloud' : 'removeLocal' : key === 'update' ? 'updateHint' : key;
-      const subject = key === 'discardImport' ? p.upload.bucket + '/' + p.upload.key : p.id;
+      const subject = key === 'discardImport' ? p.upload.bucket + '/' + p.upload.key :
+        p.target === 'ami' ? [p.id,p.ami || '-',p.snapshot || '-'].join(' / ') : p.id;
       if (!await confirmAction(key,[p.name,subject,text(label)].join('\n'))) return;
-      options.confirm = p.id;
+      options.confirm = key === 'purgeRetained' ? subject : p.id;
     }
     const r = await request(key,options);
     await refresh();
-    if (key === 'remove') start();
+    if ((key === 'remove' && !r.retired) || key === 'purgeRetained') start();
     else render();
-    status('logs' in r ? r.logs || text('noLogs') : r.url ? text('ready') + ' · ' + r.url : text('done'),'ok');
+    status('logs' in r ? r.logs || text('noLogs') : r.retained || (r.url ? text('ready') + ' · ' + r.url : text('done')),'ok');
   };
-  const keys = ['check','open','copy','start','stop','restart','logs','duplicate','remove'];
+  const keys = p.retired ? ['verifyRetained','purgeRetained'] : ['check','open','copy','start','stop','restart','logs','duplicate','remove'];
   if (vm(p)) keys.unshift('pair');
   if (p.upload) keys.push('discardImport');
   if (p.canUpdate) keys.push('update');
   for (const key of keys) actions.append(button(key,({remove:'x',open:'globe',check:'check',duplicate:'plus',logs:'layers'})[key] || 'gear',
-    () => action(key),key === 'check' ? 'is-filled' : ['discardImport','remove'].includes(key) ? 'danger' : ''));
+    () => action(key),key === 'check' ? 'is-filled' : ['discardImport','remove','purgeRetained'].includes(key) ? 'danger' : ''));
 }
 function render() {
   main.replaceChildren(); actions.replaceChildren(); status(); list();

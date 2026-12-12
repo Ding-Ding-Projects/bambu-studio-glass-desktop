@@ -7,7 +7,7 @@ const {compose} = require('./compose.cjs');
 const {provider,signIn} = require('./aws.cjs');
 const {addresses} = require('./runtime.cjs');
 
-const operations = ['check','start','stop','restart','remove','update','logs','open','copy','pair','discardImport'];
+const operations = ['check','start','stop','restart','remove','update','logs','open','copy','pair','discardImport','verifyRetained','purgeRetained'];
 const sensitive = /(?:authorization|password|cookie|private.key|bearer|access.code|secret|token|credential|https?:\/\/|[a-z0-9_+=/-]{36})/i;
 function upgrade(record,ctx) {
   const valid = value => /^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(value);
@@ -65,6 +65,10 @@ function manager(db) {
     check(operations.includes(action),'Unknown management action.');
     const p = db.list().find(item => item.id === raw.id);
     check(p,'Choose a managed instance.');
+    if (p.retired || ['verifyRetained','purgeRetained'].includes(action)) {
+      check(p.target === 'ami' && p.retired === true && ['verifyRetained','purgeRetained'].includes(action),
+        'Choose a retired appliance with retained resources.');
+    }
     // Validate persisted input again before passing a host, URL or profile to a process.
     const [subnetA,subnetB,privateA,privateB] = p.subnets || [];
     plan({...p,subnetA,subnetB,privateA,privateB},p.commit);
@@ -74,13 +78,14 @@ function manager(db) {
     const result = await service(p,ctx).act(['open','copy'].includes(action) ? 'check' : action,raw);
     if (action === 'update') p.version = ctx.version;
     if (action === 'logs') return {logs:logSummary(result)};
-    if (action === 'remove') db.save(p,true);
+    if (action === 'verifyRetained') return {retained:result};
+    if ((action === 'remove' && !p.retired) || action === 'purgeRetained') db.save(p,true);
     else db.save(p);
     if (action === 'open' || action === 'copy') {
       check(result && result.startsWith('https://'),'Verify the endpoint first.');
       await ctx.share(action,result);
     }
-    return {url:result,id:p.id,pin:p.pin};
+    return {url:result,id:p.id,pin:p.pin,retired:p.retired && action !== 'purgeRetained'};
   };
 }
 module.exports = {manager,logSummary,upgrade};

@@ -1,6 +1,9 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  retained:['Stack removed. Retained AMI and snapshot storage may still incur charges.','堆疊已移除。保留嘅 AMI 同快照儲存空間可能繼續收費。'],
+  verifyRetained:['Check retained resources','核對保留資源'],
+  purgeRetained:['Permanently deregister this AMI and delete its snapshot','永久取消登記呢個 AMI 並刪除快照'],
   devicesHint:['Optional. Separate approved private addresses with commas. Empty lists allow no devices.','選填。用逗號分隔獲准嘅私人位址。留空即係唔准連接任何裝置。'],
   printerHosts:['Printer IPv4 addresses','打印機 IPv4 位址'],monitorUrls:['HTTPS door monitor origins','門口監察器 HTTPS 來源位址'],
   new:['New deployment','新增部署'], instances:['Instances','執行個體'], search:['Find an instance','搜尋執行個體'],

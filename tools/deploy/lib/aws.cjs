@@ -6,6 +6,7 @@ const { stack } = require('./stack.cjs');
 const { image } = require('./compose.cjs');
 const { check, profile, region } = require('./plan.cjs');
 const { verify, waitFor } = require('./runtime.cjs');
+const { retained,inspectRetained,purgeRetained } = require('./retention.cjs');
 
 async function signIn(action, raw, run) {
   if (action === 'profiles') return (await run('aws',['configure','list-profiles'])).split(/\r?\n/).filter(Boolean);
@@ -147,9 +148,15 @@ function provider(p,ctx) {
       throw e;
     }
   }
-  async function act(action) {
+  async function act(action,raw = {}) {
     if (action === 'update') return deploy(true);
     await identity();
+    if (action === 'purgeRetained') return purgeRetained(p,raw,ctx,cli);
+    if (action === 'verifyRetained') {
+      const {image,snapshot} = await inspectRetained(p,cli);
+      return [image?.ImageId,snapshot?.SnapshotId].filter(Boolean).join(' · ');
+    }
+    check(!p.retired,'This stack was already removed.');
     const s = await owned();
     const o = Object.fromEntries((s.Outputs || []).map(x => [x.OutputKey,x.OutputValue]));
     if (action === 'logs') {
@@ -176,8 +183,14 @@ function provider(p,ctx) {
     }
     if (action === 'remove') {
       check(!p.upload,'Confirm removal of the temporary upload first.');
+      if (retained(p)) await inspectRetained(p,cli);
       await cf('delete-stack');
       await cli('cloudformation','wait',['stack-delete-complete','--stack-name',p.stack]);
+      if (retained(p)) {
+        p.retired = true;
+        ctx.save(p);
+        await inspectRetained(p,cli);
+      }
       return;
     }
     check(['start','stop','restart'].includes(action),'Unsupported cloud action.');
