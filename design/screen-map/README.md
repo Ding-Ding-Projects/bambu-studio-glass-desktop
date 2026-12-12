@@ -51,7 +51,7 @@ The four boards one folder up (`Main`, `Preview`, `Settings`, `BuildAssistant`) 
 
 ### Bambu Studio Glass desktop: full screen map
 
-Folder: `screens/`. 104 links to boards on other canvases are switched off.
+Folder: `screens/`. 106 links to boards on other canvases are switched off.
 
 #### 1. Move map (`map`)
 
@@ -69,7 +69,7 @@ Folder: `screens/`. 104 links to boards on other canvases are switched off.
 
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
-| `Prepare.dc.html`: Prepare workspace | `Prepare` | dramatic: models float over the plate, the selection outline marches, and Slice plate runs a flowing progress bar, a scanning layer line and ticking steps, then a success burst with confetti and the time, grams and layers | accent, theme, motion | The main workspace: the object list with its search, the build plate with floating models and glass toolbars, and the printer, ink and process presets with the key settings beside it. Try Slice plate for the slicing moment, change layer height, infill, walls or supports and slice again to see the result follow, pick objects and plates, and open the right-click menu. The 3D stage is a drawing; no engine or WebGL scene behind it is built yet. |
+| `Prepare.dc.html`: Prepare workspace | `Prepare` | dramatic: models float over the plate, the selection outline marches, the Properties dock widens smoothly for All process settings while its rows rise in one after another, and Slice plate runs a flowing progress bar, a scanning layer line and ticking steps, then a success burst with confetti and the time, grams and layers | accent, theme, motion | The main workspace: the object list with its search, the build plate with floating models and glass toolbars, and a Properties dock beside the 3D view. The dock shows the printer, ink and process presets with the key settings; All process settings opens every process setting inside the dock, with its own search, while the 3D view stays in view and simply narrows. The separate Parameters page stays for the full editor. Try Slice plate for the slicing moment, change layer height, infill, walls or supports and slice again to see the result follow, switch the dock to All process settings and search it, pick objects and plates, and open the right-click menu. The 3D stage is a drawing; no engine or WebGL scene behind it is built yet. |
 | `Parameters.dc.html`: Process parameter editor | `Parameters` | normal: rows rise in a stagger, changed markers pop and pulse, difference chips slide in, estimate bars grow and the saved toast slides in | accent, theme, motion | The full parameter editor for process, ink and printer presets: sections with their own filter, one search across every parameter, and each setting as a slider, stepper, switch or dropdown with a one-line explanation and where its default comes from. Change a value to see its changed marker and reset button, then compare against another preset in the strip below. Values and estimates are sample data; the editor is not built yet. |
 
 #### 4. Preview (`preview`)
