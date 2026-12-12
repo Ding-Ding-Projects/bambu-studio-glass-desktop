@@ -136,8 +136,8 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] Deployment assistant (`door-monitor/assistant`): this computer or a Docker host over SSH, Docker check, build from the carried source or pull, start, health, reach, open signed in, update, stop, remove, logs (run on Linux against a local Docker engine and a stand-in printer; the SSH path, pulling a published image and Windows were not tried; captures in `docs/screenshots/door-monitor/assistant`)
 - [ ] Deployment assistant shipped as one portable `.exe` in the releases
 - [ ] Image published to a registry
-- [ ] Door chime card and its Door monitor section on the Device page (needs a live G-code command over the LAN route)
-- [ ] Queue button in Send print that hands a job to the door monitor
+- [x] Door chime card and its Door monitor section on the Device page (12 December 2026: the chime plays through a G-code line over the LAN route while this app is open and the printer is idle; picks are kept between starts; the Door monitor section connects to a running door monitor, keeps its password encrypted, opens it, copies the password, sets a new one, turns cool down on and off, shows the queue and forgets it. Tested against the real door monitor server and a stand-in printer; not on a real printer. Pictures: `device-door`, `device-door-chime`, `device-door-monitor`, `device-queued`)
+- [x] Queue button in Send print that hands a job to the door monitor (12 December 2026: the Queue button sits beside Send on the Device page, because the Send print window is not built yet; it wraps the sliced G-code in a .3mf and hands it to the door monitor queue, tested against the real door monitor server. Move it into Send print when that window is built)
 - [ ] Door readings, chimes, cool down and the print queue confirmed on a real printer (the source project has not confirmed them either)
 
 ## Records and publishing

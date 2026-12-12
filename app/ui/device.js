@@ -45,6 +45,7 @@
   }
 
   function renderDetail() {
+    document.dispatchEvent(new CustomEvent('bsg:device-detail'));   // the door cards follow the chosen printer
     const p = printers.find((x) => x.id === selected);
     $('device-empty').hidden = !!p;
     $('device-detail').hidden = !p;
@@ -166,6 +167,7 @@
 
   // Shared with Home and Preferences.
   ui.printers = () => ({ list: printers, connected: [...connected] });
+  ui.selectedPrinter = () => printers.find((x) => x.id === selected) || null;
   ui.selectPrinter = (id) => { selected = id; renderList(); renderDetail(); };
   ui.forgetPrinters = async () => {
     for (const p of [...printers]) { leaving.add(p.id); await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id); }

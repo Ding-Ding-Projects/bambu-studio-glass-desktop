@@ -151,6 +151,25 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 4px; }
 .g-dgrid .g-reading { padding: 10px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--field); }
 
+/* Door chime and door monitor cards: side by side when there is room, one under the other when not. */
+.g-door-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; gap: 14px; max-width: 900px; }
+#dm-form .g-row > .g-field { width: auto; flex: 1; max-width: 240px; text-align: left; }
+.g-door-row .g-dcard { max-width: none; }
+.g-door-card { display: flex; flex-direction: column; gap: 12px; }
+.g-door-card .g-card-head { flex-wrap: wrap; }
+.g-door-ic { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); }
+.g-door-field { display: flex; flex-direction: column; gap: 4px; }
+.g-door-pick { display: flex; gap: 10px; align-items: center; }
+.g-door-pick .g-combo { flex: 1; min-width: 0; }
+.g-door-stack { display: flex; flex-direction: column; gap: 10px; }
+.g-door-line { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--field); }
+.g-door-line > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.g-door-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--edge); background: var(--sel); animation: g-slide-r .5s cubic-bezier(.2,.8,.2,1) both; }
+.g-door-banner > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.g-door-pulse { width: 12px; height: 12px; flex: none; border-radius: 6px; background: var(--ok); --tone: var(--ok); animation: g-halo 1.8s ease-out infinite; }
+.g-door-banner.is-down .g-door-pulse { background: var(--warn); --tone: var(--warn); }
+.g-door-card.is-ringing .g-door-ic { animation: g-nudge .5s ease-in-out 3; }
+
 /* ---------- Preferences ---------- */
 .g-pcats { width: 280px; flex: none; }
 .g-pcat { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 16px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; text-align: left; width: 100%; }

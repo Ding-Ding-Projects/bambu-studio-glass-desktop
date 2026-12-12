@@ -8,6 +8,7 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { MqttClient } = require('./mqtt.cjs');
 const { FtpsUploader } = require('./ftps.cjs');
+const { readDoors } = require('../door.cjs');
 
 const SERIAL_RE = /^[0-9A-Z]{8,20}$/;
 const CODE_RE = /^[0-9A-Za-z]{6,12}$/;
@@ -54,6 +55,14 @@ function mergeStatus(prev, report) {
     if (ch) next.light = ch.mode === 'on';
   }
   if (p.print_error !== undefined) next.error = Number(p.print_error);
+  // Doors: a partial report may say nothing about them, so unknown doors keep their last state.
+  const d = readDoors(p);
+  if (d.supported !== null) next.doorsSupported = d.supported;
+  if (Object.values(d.doors).some((v) => v !== null)) {
+    const doors = { ...(prev.doors || { front: null, top: null, left: null, right: null }) };
+    for (const [k, v] of Object.entries(d.doors)) if (v !== null) doors[k] = v;
+    next.doors = doors;
+  }
   next.updatedAt = Date.now();
   return next;
 }
@@ -64,6 +73,8 @@ function commandPayload(kind, seq, opts = {}) {
     case 'pushall': return { pushing: { sequence_id: s, command: 'pushall' } };
     case 'pause': case 'resume': case 'stop': return { print: { sequence_id: s, command: kind } };
     case 'light': return { system: { sequence_id: s, command: 'ledctrl', led_node: 'chamber_light', led_mode: opts.on ? 'on' : 'off', led_on_time: 500, led_off_time: 500, loop_times: 0, interval_time: 0 } };
+    // One or more live G-code lines, used for the door chime.
+    case 'gcode-line': return { print: { sequence_id: s, command: 'gcode_line', param: String(opts.gcode || '') } };
     case 'print-gcode': return { print: { sequence_id: s, command: 'gcode_file', param: `/sdcard/${opts.name}` } };
     case 'print-3mf': return { print: {
       sequence_id: s, command: 'project_file', param: `Metadata/plate_${opts.plate || 1}.gcode`,

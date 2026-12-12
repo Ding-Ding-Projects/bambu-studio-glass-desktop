@@ -100,8 +100,13 @@ Done in this round:
   SSH (not run). door-monitor/assistant is the deployment assistant window (this computer or
   SSH, Docker check, build or pull, start, health, hand over the printer, open signed in,
   password, logs, update, stop, remove); run on Linux against a local Docker engine and a
-  stand-in printer only. Captures in docs/screenshots/door-monitor(/assistant). Not built:
-  Door chime card and Door monitor section on the Device page, Queue button in Send print.
+  stand-in printer only. Captures in docs/screenshots/door-monitor(/assistant). The app's Door chime
+  card, Door monitor section and Queue button (beside Send, as the Send print window is not
+  built) are on the Device page (app/door.cjs, app/door-monitor.cjs, app/ui/doorcards.js),
+  tested against the real door monitor server, not a real printer.
+- Setup started the app with --squirrel-firstrun and the old handler quit on it, so setup
+  looked like it did nothing. Fixed in app/squirrel.cjs; the Release workflow now opens the
+  packaged app (as setup does, and plain) with BSG_START_CHECK before publishing.
 
 Not proved yet: any GitHub Actions run (not visible from the last environment), the scripts
 on a real Windows machine, Bambu Lab's real plugin download and sign-in, a real printer, the door monitor's

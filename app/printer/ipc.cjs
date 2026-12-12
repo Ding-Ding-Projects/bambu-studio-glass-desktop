@@ -5,11 +5,48 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { LanPrinter, validatePrinter } = require('./bambu-lan.cjs');
+const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
+
+// The door chime picks, kept for every printer and every project. Off until the person turns it on.
+const CHIME_DEFAULTS = { enabled: false, open: 'ding_dong', close: 'dong_ding' };
+function cleanChime(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  return {
+    enabled: typeof r.enabled === 'boolean' ? r.enabled : CHIME_DEFAULTS.enabled,
+    open: OPEN_CHIMES.some((c) => c.id === r.open) ? r.open : CHIME_DEFAULTS.open,
+    close: CLOSE_CHIMES.some((c) => c.id === r.close) ? r.close : CHIME_DEFAULTS.close,
+  };
+}
+// What a door change plays: the newest change wins when several doors move in one report.
+function chimeForEdges(edges, settings, gcodeState) {
+  if (!settings.enabled || !edges.length || !mayPlay(gcodeState)) return null;
+  const last = edges[edges.length - 1];
+  const chime = findChime(last.open ? OPEN_CHIMES : CLOSE_CHIMES, last.open ? settings.open : settings.close);
+  return chime.notes.length ? chime : null;
+}
 
 function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
+  const chimeFile = path.join(app.getPath('userData'), 'door-chime.json');
+  const trackers = new Map();
+  const lastChime = new Map();
+  const readChime = () => { try { return cleanChime(JSON.parse(fs.readFileSync(chimeFile, 'utf8'))); } catch { return cleanChime(null); } };
+  const writeChime = (v) => { fs.mkdirSync(path.dirname(chimeFile), { recursive: true }); fs.writeFileSync(chimeFile, JSON.stringify(v, null, 2)); };
+  // Plays the door chime on a door change, while the app is connected and the printer is not printing.
+  function onDoors(id, pr, status) {
+    if (!trackers.has(id)) trackers.set(id, new DoorTracker());
+    const edges = trackers.get(id).observe(status.doors || {});
+    if (!edges.length) return;
+    emit('printer:door', { id, edges });
+    const chime = chimeForEdges(edges, readChime(), status.state);
+    if (!chime) return;
+    const now = Date.now();
+    if (now - (lastChime.get(id) || 0) < 2000) return;   // a door that bounces rings once
+    lastChime.set(id, now);
+    try { pr.send('gcode-line', { gcode: chimeGcode(chime) }); } catch { /* the connection dropped; nothing to play on */ }
+  }
 
   const load = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; } };
   const save = (list) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(list, null, 2)); };
@@ -53,7 +90,8 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!code) return { ok: false, error: 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
     const pr = new LanPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
     pr.on('trusted', (fp) => { const list = load(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
-    pr.on('status', (s) => emit('printer:status', { id, status: s }));
+    trackers.delete(id);
+    pr.on('status', (s) => { emit('printer:status', { id, status: s }); onDoors(id, pr, s); });
     pr.on('error', (e) => emit('printer:error', { id, error: e.message }));
     try { await pr.connect(); } catch (e) { return { ok: false, error: e.message }; }
     live.set(id, pr);
@@ -66,6 +104,24 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!['pause', 'resume', 'stop', 'light', 'pushall'].includes(kind)) return { ok: false, error: 'Unknown command' };
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
     try { pr.send(kind, { on: !!opts?.on }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
+  });
+
+  ipcMain.handle('door:chime-get', () => ({
+    settings: readChime(),
+    open: OPEN_CHIMES.map(({ id, name }) => ({ id, name })),
+    close: CLOSE_CHIMES.map(({ id, name }) => ({ id, name })),
+  }));
+  ipcMain.handle('door:chime-set', (_e, patch) => {
+    const next = cleanChime({ ...readChime(), ...(patch && typeof patch === 'object' ? patch : {}) });
+    writeChime(next);
+    return { ok: true, settings: next };
+  });
+  ipcMain.handle('door:chime-preview', (_e, id, open, chimeId) => {
+    const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first.' };
+    const chime = findChime(open ? OPEN_CHIMES : CLOSE_CHIMES, chimeId);
+    if (!chime.notes.length) return { ok: false, error: 'Silent plays nothing.' };
+    if (!mayPlay(pr.status.state)) return { ok: false, error: 'The printer is printing. A chime never plays during a print.' };
+    try { pr.send('gcode-line', { gcode: chimeGcode(chime) }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
   });
 
   ipcMain.handle('printer:pick-file', async () => {
@@ -86,4 +142,4 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   app.on('before-quit', () => { for (const pr of live.values()) pr.disconnect(); });
 }
 
-module.exports = { registerPrinterIpc };
+module.exports = { registerPrinterIpc, cleanChime, chimeForEdges, CHIME_DEFAULTS };

@@ -299,9 +299,66 @@
             <div class="g-ctl">
               <button class="g-btn is-tonal" id="d-send-plate" type="button" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
               <button class="g-btn is-tonal" id="d-send-file" type="button" disabled><span data-icon="folder" data-size="18"></span>Choose .gcode or .3mf</button>
+              <button class="g-btn is-tonal" id="d-queue-plate" type="button" disabled hidden title="Hands the sliced plate to the door monitor, which prints it when the printer is free"><span data-icon="clock" data-size="18"></span>Queue</button>
               <label class="g-check"><input type="checkbox" id="d-start" checked> Start printing after upload</label>
             </div>
             <p class="g-cap" id="d-upload"></p>
+          </div>
+          <div class="g-door-row">
+            <section class="g-card g-dcard g-door-card" id="card-door-chime" data-g="card" aria-labelledby="dc-title">
+              <div class="g-card-head">
+                <span class="g-door-ic" data-icon="bell" data-size="20"></span>
+                <h2 id="dc-title">Door chime</h2>
+                <span class="g-spacer"></span>
+                <span class="g-cap">Play a chime on the printer</span>
+                <span class="g-switch"><input type="checkbox" id="dc-on" role="switch" aria-label="Play a chime when the door moves"><span></span></span>
+              </div>
+              <p class="g-cap">This works while the desktop app is open and connected to the printer on your network. For chimes around the clock, set up the door monitor beside it.</p>
+              <div class="g-door-field">
+                <span class="g-cap">When the door opens</span>
+                <div class="g-door-pick"><select id="dc-open" aria-label="Chime when the door opens"></select><button class="g-btn is-tonal" id="dc-preview-open" type="button" disabled><span data-icon="play" data-size="18"></span>Preview</button></div>
+              </div>
+              <div class="g-door-field">
+                <span class="g-cap">When the door closes</span>
+                <div class="g-door-pick"><select id="dc-close" aria-label="Chime when the door closes"></select><button class="g-btn is-tonal" id="dc-preview-close" type="button" disabled><span data-icon="play" data-size="18"></span>Preview</button></div>
+              </div>
+              <p class="g-cap" id="dc-note">A chime never plays during a print. Default: off, Ding-dong and Dong-ding.</p>
+            </section>
+            <section class="g-card g-dcard g-door-card" id="card-door-monitor" data-g="card" aria-labelledby="dm-title">
+              <div class="g-card-head">
+                <span class="g-door-ic" data-icon="shield" data-size="20"></span>
+                <h2 id="dm-title">Door monitor</h2>
+                <span class="g-spacer"></span>
+                <span class="g-chip" id="dm-chip">Not set up</span>
+              </div>
+              <p class="g-cap">A small web app that watches the four doors all day, keeps a log, plays the chimes, cools the printer after a print and holds a print queue. It runs in Docker on your own network.</p>
+              <div id="dm-off" class="g-door-stack">
+                <div class="g-ctl"><button class="g-btn is-filled" id="dm-setup" type="button"><span data-icon="spark" data-size="18"></span>Set up the door monitor</button></div>
+                <p class="g-cap">Opens the guide to the deployment assistant. It needs Docker on this computer or on one you reach over SSH.</p>
+                <form id="dm-form" class="g-door-stack" autocomplete="off">
+                  <b>Already running? Connect to it</b>
+                  <label class="g-row">Address<input class="g-field" id="dm-url-in" placeholder="192.168.1.20:8790" required></label>
+                  <label class="g-row">Page password<input class="g-field" id="dm-pw-in" type="password" placeholder="8 characters or more" required></label>
+                  <div class="g-ctl"><button class="g-btn is-tonal" id="dm-connect" type="submit"><span data-icon="plug" data-size="18"></span>Connect</button></div>
+                </form>
+              </div>
+              <div id="dm-on" class="g-door-stack" hidden>
+                <div class="g-door-banner" id="dm-banner"><span class="g-door-pulse" aria-hidden="true"></span><div><b id="dm-url">Running</b><span class="g-cap" id="dm-where"></span></div></div>
+                <div class="g-ctl">
+                  <button class="g-btn is-filled" id="dm-open" type="button"><span data-icon="globe" data-size="18"></span>Open</button>
+                  <button class="g-btn is-tonal" id="dm-copy" type="button"><span data-icon="copy" data-size="18"></span><span id="dm-copy-label">Copy the password</span></button>
+                  <button class="g-btn is-tonal" id="dm-password" type="button"><span data-icon="lock" data-size="18"></span>Set a new password</button>
+                  <button class="g-btn is-text" id="dm-guide" type="button"><span data-icon="info" data-size="18"></span>Open the deployment assistant guide</button>
+                </div>
+                <label class="g-door-line"><span><b>Cool down after each print</b><span class="g-cap">Fans at full speed until the bed and the chamber are at 40 °C or below, 5 minutes at most. Default: off.</span></span><span class="g-switch"><input type="checkbox" id="dm-cool" role="switch"><span></span></span></label>
+                <div class="g-door-line"><span><b>Queue</b><span class="g-cap" id="dm-queue-line">Nothing is waiting.</span></span><span class="g-chip" id="dm-queue-chip">Empty</span></div>
+                <div class="g-ctl">
+                  <button class="g-btn is-text" id="dm-refresh" type="button"><span data-icon="refresh" data-size="18"></span>Refresh</button>
+                  <button class="g-btn is-text is-danger" id="dm-forget" type="button"><span data-icon="trash" data-size="18"></span>Forget this door monitor</button>
+                </div>
+              </div>
+              <p class="g-cap">The page password is kept by the desktop app in the operating system's protected storage, never in a file in the project.</p>
+            </section>
           </div>
         </div>
       </section>
@@ -346,6 +403,7 @@
   <script src="preparepanel.js"></script>
   <script src="app.js"></script>
   <script src="device.js"></script>
+  <script src="doorcards.js"></script>
   <script src="cloud.js"></script>
   <script src="preferences.js"></script>
   <script src="project.js"></script>

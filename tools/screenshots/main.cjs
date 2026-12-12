@@ -57,6 +57,28 @@ fs.writeFileSync(files.broken, 'this is not a model\n');
 files.project = require(path.join(appDir, 'tests', 'make-3mf.cjs')).makeProject(path.join(profile, 'Hinge bracket set.3mf'));
 // A sliced file as Bambu Studio writes one, with line types, two Ink slots, fan and temperature changes.
 files.gcode = require(path.join(appDir, 'tests', 'make-gcode.cjs')).writeGcode(path.join(profile, 'Hinge bracket.gcode'), { layers: 60 });
+// A real door monitor from door-monitor/ on this machine, when a plan asks for one and its packages
+// are installed, so the Door monitor card has something to connect to.
+const monitorDir = path.resolve(__dirname, '..', '..', 'door-monitor', 'server');
+const MONITOR = { url: 'http://127.0.0.1:18790/', password: 'shots-page-pass' };
+let monitorChild = null;
+async function startMonitor() {
+  if (!plan.doorMonitor || !fs.existsSync(path.join(monitorDir, 'node_modules', 'mqtt'))) return;
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-shots-door-'));
+  monitorChild = require('node:child_process').spawn(process.execPath, ['src/server.mjs'], {
+    cwd: monitorDir, stdio: 'ignore', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', PORT: '18790', DATA_DIR: data },
+  });
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(MONITOR.url + 'healthz')).ok) break; } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  // First run: the first visitor sets the page password. Then one job waits in the queue.
+  await fetch(MONITOR.url + 'api/password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: MONITOR.password }) });
+  const { gcodeTo3mf } = require(path.join(appDir, 'door-monitor.cjs'));
+  await fetch(MONITOR.url + 'api/queue?name=' + encodeURIComponent('Cable clips.3mf') + '&plate=1', { method: 'POST', headers: { 'x-monitor-password': MONITOR.password }, body: gcodeTo3mf('; cable clips\nG28\n') });
+}
+const monitorReady = startMonitor().catch((e) => console.error(`door monitor: ${e.message}`));
+process.on('exit', () => { if (monitorChild) monitorChild.kill(); });
 let nextPick = null;
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 
@@ -68,7 +90,8 @@ app.on('browser-window-created', (_e, win) => {
   win.webContents.once('did-finish-load', async () => {
     try {
       fs.mkdirSync(outDir, { recursive: true });
-      const vars = `const PRINTER = ${JSON.stringify({ name: 'Workshop X1C', host: '127.0.0.1', serial: fake.SERIAL, accessCode: fake.CODE })};`;
+      await monitorReady;
+      const vars = `const PRINTER = ${JSON.stringify({ name: 'Workshop X1C', host: '127.0.0.1', serial: fake.SERIAL, accessCode: fake.CODE })}; const MONITOR = ${JSON.stringify(MONITOR)};`;
       const run = (code) => win.webContents.executeJavaScript(`(async () => { ${vars} ${code} })()`, true);
       win.setContentSize(plan.size.width, plan.size.height);
       await sleep(1200);

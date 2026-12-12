@@ -15,6 +15,8 @@ module.exports = {
   size: { width: 1440, height: 900 },
   // Prepare shows the full slicing engine's presets, served here by the stand-in in app/tests.
   fullEngine: true,
+  // The Door monitor card connects to a real door monitor started by main.cjs.
+  doorMonitor: true,
   // The stand-in's small preset set holds X1 Carbon processes and Inks, so start on that printer.
   seed: { 'slicer-presets.json': JSON.stringify({ vendor: 'BBL', printer: 'Bambu Lab X1 Carbon 0.4 nozzle' }) },
   steps: [
@@ -69,6 +71,13 @@ module.exports = {
     { run: click('#d-connect'), wait: 2500 },
     { name: 'device' },
     { name: 'device-account', run: `document.querySelector('#cloud-card').scrollIntoView({ block: 'end' });` },
+    // The Door chime card and the Door monitor card before the monitor is connected.
+    { name: 'device-door', run: `document.querySelector('#card-door-chime').scrollIntoView({ block: 'end' });`, wait: 900 },
+    { name: 'device-door-chime', run: click('#card-door-chime .g-combo-btn'), wait: 700, after: escape },
+    { run: click('#dc-on') + fill('#dm-url-in', '127.0.0.1:18790') + fill('#dm-pw-in', 'MONITOR.password', true) + click('#dm-connect'), wait: 2500 },
+    { name: 'device-door-monitor', run: `document.querySelector('#card-door-monitor').scrollIntoView({ block: 'end' });`, wait: 900 },
+    // The sliced plate from Preview goes to the door monitor's queue.
+    { name: 'device-queued', run: click('#d-queue-plate') + `document.querySelector('#d-queue-plate').scrollIntoView({ block: 'start' });`, wait: 2200 },
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },
     { name: 'preferences-search', run: type('#ws-preferences input[type=search]', 'plug'), wait: 700, after: type('#ws-preferences input[type=search]', '') },
     { name: 'two-key', run: go('preferences', { category: 'general' }) + `[...document.querySelectorAll('#ws-preferences .g-prow button')].find((b) => b.textContent === 'Reset').click();`, wait: 1000, after: escape },
