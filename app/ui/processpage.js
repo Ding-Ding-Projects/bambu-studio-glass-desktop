@@ -14,7 +14,7 @@
   const root = $('ws-process');
   const S = () => ui.prepareSettings;
 
-  const GROUPS = [...new Set(P.SETTINGS.map((d) => d.group))];
+  const GROUPS = [...new Set(P.PROCESS_ROWS.map((d) => d.group))];
   let tab = 'process';            // process, ink or printer
   let group = GROUPS[0];
   let compareName = '';
@@ -76,8 +76,9 @@
 
   // ---------- Reading what Prepare holds ----------
   const info = () => (S() ? S().info() : { full: false, values: {}, preset: {} });
-  const changedIn = (g, inf = info()) => P.SETTINGS.filter((d) => d.group === g && P.provenance(d, inf.values[d.key], inf.preset[d.key]).changed).length;
-  const changedAll = (inf = info()) => Object.keys(P.overrides(inf.values, inf.preset)).length;
+  const changedIn = (g, inf = info()) => P.PROCESS_ROWS.filter((d) => d.group === g && P.provenance(d, inf.values[d.key], inf.preset[d.key]).changed).length;
+  const changedAll = (inf = info()) => Object.keys(P.overrides(inf.values, inf.preset)).length
+    + Number(inf.values.startupMode !== inf.preset.startupMode);
   const presetName = (inf) => inf.processLabel || inf.process || 'the process preset';
 
   // ---------- Sections on the left ----------
@@ -92,7 +93,7 @@
     sections.textContent = '';
     for (const s of sectionList()) {
       if (!m.test(s.label)) continue;
-      const total = tab === 'process' ? P.SETTINGS.filter((d) => d.group === s.id).length : tab === 'ink' ? 2 : machineRows(inf).length;
+      const total = tab === 'process' ? P.PROCESS_ROWS.filter((d) => d.group === s.id).length : tab === 'ink' ? 2 : machineRows(inf).length;
       const ch = tab === 'process' ? changedIn(s.id, inf) : tab === 'ink' ? inkChanged() : 0;
       const on = s.id === group;
       sections.append(el('button', { type: 'button', class: `g-ps-sec${on ? ' is-on' : ''}`, 'aria-current': on ? 'true' : 'false', dataset: { g: on ? 'cta' : '' },
@@ -106,11 +107,14 @@
   // ---------- One setting card ----------
   function control(def, value) {
     if (def.kind === 'choice') {
-      const sel = el('select', { 'aria-label': def.label }, ...def.choices.map((c) => el('option', { value: c.value, text: c.label })));
+      const preparation = def === P.STARTUP ? info() : null;
+      const sel = el('select', { 'aria-label': def.label, disabled: preparation && (preparation.slicing || preparation.startupModes.length === 1) },
+        ...def.choices.map((c) => el('option', { value: c.value, text: c.label, disabled: preparation && !preparation.startupModes.includes(c.value) })));
       sel.value = P.normal(def, value) || def.choices[0].value;
       sel.addEventListener('change', () => S().change(def.key, sel.value));
+      const box = el('div', { class: 'g-ps-ctl is-choice' }, sel);
       Kit.dropdown(sel);
-      return el('div', { class: 'g-ps-ctl is-choice' }, sel.closest('.g-combo') || sel);
+      return box;
     }
     if (def.kind === 'switch') {
       const on = P.normal(def, value) === '1';
@@ -140,7 +144,7 @@
         el('h3', {}, p.changed ? el('i', { class: 'g-pdot', dataset: { from: 'you' }, 'aria-hidden': 'true' }) : null, def.label),
         control(def, value),
         roundBtn({ class: 'g-ibtn g-ps-round g-ps-reset', disabled: !p.changed, onclick: () => S().reset(def.key) }, 'undo', `Reset ${def.label.toLowerCase()} to the preset value`)),
-      el('p', { class: 'g-ps-help', text: P.HELP[def.key] || '' }),
+      el('p', { class: 'g-ps-help', text: def === P.STARTUP ? P.startupHelp(value, inf.startupModes) : P.HELP[def.key] || '' }),
       el('p', { class: 'g-ps-from', text: from }));
     card.style.setProperty('--i', String(i));
     return card;
@@ -237,7 +241,7 @@
     else if (tab === 'ink') { mainTitle.textContent = `Heat for slot ${inf.picked + 1}`; cards = heatCards(inf); }
     else if (tab === 'printer') { mainTitle.textContent = 'Machine'; cards = machineCards(inf); }
     else {
-      const defs = P.SETTINGS.filter((d) => (searching ? m.test(`${d.label} ${d.group} ${P.HELP[d.key] || ''}`) : d.group === group));
+      const defs = P.PROCESS_ROWS.filter((d) => (searching ? m.test(`${d.label} ${d.group} ${d.help || P.HELP[d.key] || ''}`) : d.group === group));
       mainTitle.textContent = searching ? 'Search results' : group;
       cards = defs.map((d, i) => settingCard(d, inf, i));
     }
@@ -263,6 +267,7 @@
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done('__save'); } });
         return [
           el('p', { text: `Keeps ${n === 1 ? 'the 1 value' : `the ${n} values`} you changed on top of ${inf.base || 'this preset'}, for this printer. It shows in the process list as yours.` }),
+          el('p', { class: 'g-cap' }, el('strong', { text: P.STARTUP.label }), ' · ', el('span', { text: P.display(P.STARTUP, inf.values.startupMode) })),
           el('label', { class: 'g-ps-namef' }, el('span', { class: 'g-ps-eyebrow', text: 'Preset name' }), input),
           err];
       },
@@ -356,7 +361,7 @@
     chips.textContent = '';
     if (!inf.full) { differ.textContent = '0 differ'; return; }
     const base = compareSet || inf.preset;
-    const diffs = P.SETTINGS.filter((d) => {
+    const diffs = P.PROCESS_ROWS.filter((d) => {
       const mine = P.normal(d, inf.values[d.key]);
       const theirs = P.normal(d, base[d.key]);
       return mine !== '' && theirs !== '' && mine !== theirs;

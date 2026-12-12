@@ -63,10 +63,11 @@
     return { kind, plates: [], plate: 1, sum };
   }
 
-  async function open({ path, from = 'file', printerId = null, plate = 1 } = {}) {
+  async function open({ path, from = 'file', startupMode, printerId = null, plate = 1 } = {}) {
     if (!api) return null;
     if (!path) { ui.toast('Slice a plate first, or choose a .gcode or .3mf file on Device.'); return null; }
     const dev = ui.device;
+    const preparation = S.preparation(from, startupMode);
     const isOn = (id) => !!(dev && dev.isConnected(id));
     let printers = await api.list();
     const job = await jobFacts(path, plate);
@@ -74,7 +75,7 @@
       || (printers.find((p) => isOn(p.id)) || printers[0] || {}).id || null;
     const st = {
       printerId: pickFirst(), plate: job.plate, job: S.jobNameFrom(path),
-      start: true, levelling: true, flowCali: false, timelapse: false, useAms: true, picks: null, mapQ: '',
+      start: true, levelling: !preparation.fast, flowCali: false, timelapse: false, useAms: true, picks: null, mapQ: '',
     };
     const printer = () => printers.find((p) => p.id === st.printerId) || null;
     const plateFacts = () => (job.kind === '3mf' ? job.plates.find((p) => p.index === st.plate) || null : null);
@@ -160,8 +161,13 @@
             el('button', { type: 'button', class: 'g-btn is-tonal', id: 'sp-melodies', 'aria-label': 'Change melodies', title: why, onclick: () => { done(null); ui.melodies.open(); } }, Kit.icon('edit', 18), 'Change'));
         };
         for (const [k, s] of Object.entries(sw)) s.input.addEventListener('change', () => { st[k] = s.input.checked; render(); });
+        const P = window.BsgPrepare;
+        const preparationNote = preparation.startupMode ? el('div', { class: 'g-preparation', id: 'sp-preparation' },
+          el('div', {}, el('strong', { text: P.STARTUP.label }), ' · ', el('span', { text: P.display(P.STARTUP, preparation.startupMode) })),
+          el('p', { class: 'g-cap', text: P.startupHelp(preparation.startupMode, P.STARTUP.choices) }),
+          el('p', { class: 'g-cap', text: 'Set when sliced. To change preparation, return to Prepare and export the plate again.' })) : null;
         const optsCard = el('section', { class: 'g-sp-block', 'aria-label': 'Before the print starts' },
-          eyebrow('Before the print starts'),
+          eyebrow('Before the print starts'), preparationNote,
           el('div', { class: 'g-sp-opts' }, ...Object.values(sw).map((s) => s.row), melodyRow()), swNote);
         const printerCard = el('section', { class: 'g-sp-block', 'aria-label': 'Printer' },
           eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), addBtn), printerNote, addPanel,
@@ -220,6 +226,12 @@
           render();
           addBtn.focus();
         }
+        function savingPrinter(saving) {
+          const melody = box.querySelector('#sp-melodies');
+          for (const button of [cancelAdd, cancelBtn, closeBtn, addBtn, melody]) {
+            if (button) button.disabled = saving;
+          }
+        }
         function openAdd() {
           if (busy) return;
           if (editor) { closeAdd(); return; }
@@ -234,7 +246,7 @@
               closeAdd();
               bannerText.textContent = 'Printer saved and selected. Review the job before sending.';
             });
-          });
+          }, savingPrinter);
           addPanel.append(editor.form);
           addPanel.hidden = false;
           addBtn.setAttribute('aria-expanded', 'true');
@@ -333,7 +345,7 @@
 
         function updateActions(stop = review().stop) {
           sendBtn.disabled = busy || !!editor || stop;
-          addBtn.disabled = busy;
+          addBtn.disabled = busy || !!editor?.saving;
           printerSel.disabled = busy || !!editor || !printers.length;
           queueBtn.disabled = busy || !!editor || job.kind !== 'gcode';
         }
@@ -350,9 +362,14 @@
             : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
           printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
           const three = job.kind === '3mf';
-          for (const k of ['levelling', 'flowCali', 'timelapse', 'useAms']) sw[k].input.disabled = !three || !st.start;
+          for (const k of ['levelling', 'flowCali', 'timelapse', 'useAms']) {
+            const locked = preparation.fast && (k === 'levelling' || k === 'flowCali');
+            if (locked) sw[k].input.checked = st[k] = false;
+            sw[k].input.disabled = !three || !st.start || locked;
+          }
           for (const [k, s2] of Object.entries(sw)) {
-            s2.row.querySelector('.g-sp-from').textContent = st[k] === DEFAULTS[k] ? 'Default from the printer profile' : 'Changed for this print';
+            const locked = preparation.fast && (k === 'levelling' || k === 'flowCali');
+            s2.row.querySelector('.g-sp-from').textContent = locked ? 'Off for this preparation mode' : st[k] === DEFAULTS[k] ? 'Default from the printer profile' : 'Changed for this print';
             s2.row.classList.toggle('is-changed', st[k] !== DEFAULTS[k]);
           }
           swNote.hidden = three && st.start;
@@ -390,7 +407,7 @@
           const three = job.kind === '3mf';
           const opts = {
             start: st.start, plate: st.plate, name: st.job,
-            levelling: three ? st.levelling : true, flowCali: three && st.flowCali, timelapse: three && st.timelapse,
+            ...S.setupOptions(preparation, three, st), timelapse: three && st.timelapse,
             useAms: three && st.useAms, amsMapping: three && st.useAms ? S.mappingArray(inks(), st.picks) : undefined,
             // For Print history: the plate's Ink, weight and time as the file says.
             record: { inks: inks().map((i) => ({ name: i.name || i.type || 'Ink', colour: i.colour })), grams: (plateFacts() || job.sum || {}).grams, seconds: (plateFacts() || job.sum || {}).seconds },
@@ -460,5 +477,5 @@
   }
 
   ui.sendPrint = { open };
-  if (ui.addCommand) ui.addCommand({ label: 'Send print job', run: () => open({ path: ui.gcodePath(), from: ui.gcodeFrom ? ui.gcodeFrom() : 'file' }) });
+  if (ui.addCommand) ui.addCommand({ label: 'Send print job', run: () => open({ path: ui.gcodePath(), startupMode: ui.gcodeMode?.(ui.gcodePath()), from: ui.gcodeFrom ? ui.gcodeFrom() : 'file' }) });
 })();

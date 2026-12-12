@@ -141,3 +141,18 @@ test('Quick add is inline, localized and has no network or upload action', () =>
     assert.match(words[text], /[㐀-鿿]/);
   }
 });
+
+test('a pending save locks dismissal until the shared Device form reports success or an error', () => {
+  const device = fs.readFileSync(path.join(__dirname, '../ui/device.js'), 'utf8');
+  const send = fs.readFileSync(path.join(__dirname, '../ui/sendprint.js'), 'utf8');
+  const submit = device.slice(device.indexOf("addForm.addEventListener('submit'"), device.indexOf('async function connect(id)'));
+  assert.match(submit, /owner\.saving\) return/);
+  assert.match(submit, /owner\.setSaving\(true\)[\s\S]*await api\.add[\s\S]*finally[\s\S]*owner\.setSaving\(false\)/);
+  assert.match(submit, /editor === owner && addForm\.isConnected/);
+  assert.match(device, /addForm\.setAttribute\('aria-busy', String\(saving\)\)/);
+  assert.match(device, /active\?\.saving && event\.key === 'Escape'/);
+  assert.match(device, /role: 'alert'/);
+  assert.match(send, /if \(!editor \|\| editor\.saving\) return/);
+  assert.match(send, /\[cancelAdd, cancelBtn, closeBtn, addBtn, melody\][\s\S]*button\.disabled = saving/);
+  assert.match(send, /\}, savingPrinter\)/);
+});

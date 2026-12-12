@@ -8,6 +8,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { STARTUP } = require('./ui/lib/prepare.js');
+
 const MAX_PRESETS = 200;
 const MAX_VALUES = 400;
 const MAX_TEXT = 200;
@@ -57,10 +59,11 @@ function createUserPresets(file) {
   function list() { return { ok: true, ...copy() }; }
 
   // Saving under a name already used on the same printer replaces that one, as Save does in the source app.
-  function save({ name, printer, base, values } = {}) {
+  function save({ name, printer, base, values, startupMode = 'normal' } = {}) {
     try {
       const d = load();
-      const entry = { name: cleanName(name), printer: cleanName(printer), base: cleanName(base), values: cleanValues(values), saved: new Date().toISOString() };
+      if (!STARTUP.choices.some((c) => c.value === startupMode)) throw new Error('Unknown print preparation mode.');
+      const entry = { startupMode, name: cleanName(name), printer: cleanName(printer), base: cleanName(base), values: cleanValues(values), saved: new Date().toISOString() };
       const at = d.presets.findIndex((p) => p.printer === entry.printer && p.name === entry.name);
       if (at < 0 && d.presets.length >= MAX_PRESETS) return { ok: false, error: `You already have ${MAX_PRESETS} presets of your own. Remove one first.` };
       if (at >= 0) d.presets[at] = entry; else d.presets.push(entry);
