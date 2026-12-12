@@ -184,7 +184,7 @@ export async function build(opts = {}) {
   const icons = JSON.parse(await readFile(join(here, 'src', 'icons.json'), 'utf8'));
   // icons the script draws by name at run time (search results, list options)
   const cut = (t) => (t.length > 110 ? t.slice(0, 107).trimEnd() + '…' : t);
-  const JS_ICONS = ['convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
+  const JS_ICONS = ['json', 'array', 'decimal', 'integer', 'off', 'schema', 'convert', 'cube', 'stack', 'translate', 'play', 'code', 'grid', 'article', 'folder', 'binary', 'text', 'undo', 'download', 'history', 'save', 'copy', 'blur', 'bolt', 'calc', 'clock', 'dialpad', 'lock', 'key', 'timer', 'shieldlock', 'qr', 'moon', 'motion', 'newtab', 'password', 'sound', 'sun', 'support', 'target', ...NAV.map((n) => n.icon), 'voice', 'tune', 'spark', 'file', 'book', 'branch', 'check', 'eye', 'filter', 'layers', 'image', 'checklist', 'okcircle', 'circle',
     // the Activity page's kind and action chips name their icons in tables, not in icon() calls
     'doneall', 'info', 'warn', 'error', 'edit', 'plus', 'reset', 'undo', 'upload', 'trash', 'time',
     // and the export dialog's format cards name theirs in exports-core.js
@@ -300,7 +300,7 @@ export async function build(opts = {}) {
 </div>`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';var V=/^(--[a-z0-9]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -770,11 +770,12 @@ ${history.map(relCard).join('\n')}
   const b64 = (k) => `data-b64="${k}"`;
   const otp = (k) => `data-otp="${k}"`;
   const cv = (k) => `data-cv="${k}"`;
+  const ty = (k) => `data-ty="${k}"`;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'tools.js'],
-    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, and a colour picker that translates any colour. Nothing you type or drop here leaves this device.',
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'tools.js'],
+    desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, and a JSON editor that writes types in nine languages. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -894,6 +895,58 @@ ${history.map(relCard).join('\n')}
     <div class="row" data-col-contrast></div>
     <div class="trow">${tbtn('data-col-accent', 'palette', 'Use it as the website accent', 'btn tone')}</div>
     <p class="note">${icon('info', 's')}<span>Hex, RGB, HSL, HWB, OKLCH, OKLab, CMYK and the 148 colour names of CSS are read and written. CMYK here is the plain device sum, not a print profile.</span></p>
+  </section>
+</div>
+<div class="tgrid ttypes" data-tool="types" hidden>
+  <section class="card tcard tysrc" data-ty-drop aria-labelledby="ty-src">
+    <div class="thead"><h2 id="ty-src">Source</h2><span class="chip mute" ${ty('size')}>0 bytes</span><span class="grow"></span>${tbtn(ty('pick'), 'upload', 'Open a file', 'btn tone')}<input type="file" ${ty('file')} hidden accept=".json,.ts,.d.ts,.graphql,.gql,application/json,text/plain" aria-label="Open a file to read types from"></div>
+    <div class="seg" role="group" aria-label="What the source is" ${ty('kind')}>${tbtn('data-value="json" aria-pressed="true"', 'json', 'JSON', '')}${tbtn('data-value="schema" aria-pressed="false"', 'schema', 'JSON Schema', '')}${tbtn('data-value="typescript" aria-pressed="false"', 'code', 'TypeScript', '')}${tbtn('data-value="graphql" aria-pressed="false"', 'graph', 'GraphQL', '')}</div>
+    <p class="cap" ${ty('cap')}>print-job.json. Generates on this computer as you type, no network.</p>
+    <div class="tybar" ${ty('jsonbar')}>
+      <div class="seg" role="group" aria-label="View" ${ty('view')}>${tbtn('data-value="tree" aria-pressed="true"', 'tree', 'Tree', '')}${tbtn('data-value="code" aria-pressed="false"', 'code', 'Code', '')}${tbtn('data-value="split" aria-pressed="false"', 'split', 'Split', '')}${tbtn('data-value="table" aria-pressed="false"', 'table', 'Table', '')}</div>
+      <div class="tyfind" ${ty('find')}>${searchBox('Filter by JSONPath', 'Filter by JSONPath, key or value, like plates[*].ink')}</div>
+    </div>
+    <div class="tylock" ${ty('lockrow')}>
+      <div class="orow"><span id="opt-tylock">Lock the current shape<small class="cap">Edits that change a type are flagged.</small></span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="opt-tylock" ${ty('lock')}><span class="thumb">${icon('check', 's')}</span></button></div>
+    </div>
+    <div class="tysel" ${ty('selrow')}>
+      <code class="typath" ${ty('path')}>$</code>
+      <div ${ty('kindbox')}>${combo('Type of the selected value', [{ value: 'string', label: 'string', icon: 'text' }, { value: 'number', label: 'number', icon: 'decimal' }, { value: 'integer', label: 'integer', icon: 'integer' }, { value: 'boolean', label: 'boolean', icon: 'check' }, { value: 'null', label: 'null', icon: 'off' }])}</div>
+      <label class="tyval"><span class="vh">Value of the selected node</span><input class="tin mono" type="text" ${ty('value')} autocomplete="off" spellcheck="false" placeholder="Value"></label>
+    </div>
+    <div class="terr tybad" ${ty('bad')} role="alert" hidden>${icon('lock')}<span ${ty('badtext')}></span>${tbtn(ty('fix'), 'undo', 'Change it back', 'btn tone')}</div>
+    <div class="tyviews" ${ty('views')}>
+      <div class="tytree" ${ty('tree')} role="tree" aria-label="The document as a tree"></div>
+      <div class="tyedit" ${ty('editor')}>
+        <pre class="tygut" ${ty('gutter')} aria-hidden="true">1</pre>
+        <label class="vh" for="ty-text">Source text</label>
+        <textarea class="tytext" id="ty-text" ${ty('text')} spellcheck="false" autocomplete="off" wrap="off"></textarea>
+      </div>
+      <div class="tytable" ${ty('table')} hidden></div>
+    </div>
+    <p class="empty tynone" ${ty('none')} hidden>No node matches this JSONPath.</p>
+    <div class="terr" ${ty('error')} role="alert" hidden>${icon('error')}<span ${ty('errtext')}></span>${tbtn(ty('showerr'), 'target', 'Show me')}</div>
+    <div class="tyhist">
+      <div class="thead"><h3>History</h3><span class="chip mute" ${ty('histcount')}>Nothing yet</span><span class="grow"></span>${tbtn(ty('undo') + ' disabled', 'undo', 'Undo')}</div>
+      <ol class="tyhlist" ${ty('hist')} aria-label="Edits, newest first"></ol>
+    </div>
+    <div class="dropveil" aria-hidden="true">${icon('upload')}<span>Drop the file to read its types</span></div>
+  </section>
+  <section class="card tcard tyout" aria-labelledby="ty-out">
+    <div class="thead"><h2 id="ty-out">Generated types</h2><span class="chip mute" ${ty('status')} role="status">Waiting</span></div>
+    <p class="cap" ${ty('gencap')}>From the whole document.</p>
+    <div class="orow" ${ty('lang')}><span>Language</span>${combo('Language', [['typescript', 'TypeScript'], ['python', 'Python'], ['rust', 'Rust'], ['csharp', 'C#'], ['go', 'Go'], ['kotlin', 'Kotlin'], ['swift', 'Swift'], ['java', 'Java'], ['schema', 'JSON Schema']].map(([value, label]) => ({ value, label, icon: value === 'schema' ? 'schema' : 'code' })))}</div>
+    ${sw('tyjust', 'Just types, no serializers', false)}
+    ${sw('tynode', 'From the selected node', false)}
+    <label class="tfield"><span>Name of the top type</span><input class="tin" type="text" ${ty('name')} value="PrintJob" autocomplete="off" spellcheck="false"></label>
+    <div class="tycode" ${ty('code')} tabindex="0" aria-label="Generated code"></div>
+    <p class="cap tmeta" ${ty('lines')}></p>
+    <div class="tyinf">
+      <div class="thead"><h3>Inferred types</h3><span class="cap">Matches the code above</span></div>
+      <ul class="tyclasses" ${ty('classes')}></ul>
+    </div>
+    <div class="trow">${tbtn(ty('copy') + ' disabled', 'copy', 'Copy code', 'btn fill shine')}${tbtn(ty('save') + ' disabled', 'save', 'Save as file', 'btn tone')}</div>
+    <p class="cap">Every option has its own control here, with its default shown. Nothing you type is sent anywhere.</p>
   </section>
 </div>
 </div>`,
@@ -1117,6 +1170,7 @@ ${history.map(relCard).join('\n')}
   const controlsCoreJs = await readFile(join(here, 'src', 'controls-core.js'), 'utf8');
   const qrCoreJs = await readFile(join(here, 'src', 'qr-core.js'), 'utf8');
   const qrReadJs = await readFile(join(here, 'src', 'qr-read.js'), 'utf8');
+  const typesJs = await readFile(join(here, 'src', 'types-core.js'), 'utf8');
   const yue = JSON.parse(await readFile(join(here, 'src', 'yue.json'), 'utf8'));
   // Dim sum photos: fetched at build time from the public catalogue's own release assets into
   // site/.cache/dimsum (see fetch-dimsum.mjs). Never committed, never made up.
@@ -1154,6 +1208,7 @@ ${history.map(relCard).join('\n')}
     ['controls-core.js', controlsCoreJs, 'js'],
     ['qr-core.js', qrCoreJs, 'js'],
     ['qr-read.js', qrReadJs, 'js'],
+    ['types-core.js', typesJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
     ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],

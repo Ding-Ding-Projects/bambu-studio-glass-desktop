@@ -543,6 +543,7 @@
     const base64Api = wireBase64($('[data-tool=base64]', page));
     wireConverter($('[data-tool=converter]', page), base64Api);
     wireCodes($('[data-tool=authenticator]', page));
+    wireTypes($('[data-tool=types]', page));
 
     // ================================================================ Base64
     function wireBase64(panel) {
@@ -1686,6 +1687,410 @@ ${t.id === 'jpeg' ? `<p class="cap">JPEG has no see-through parts, so they becom
         toast('Saved the list without secrets');
       });
       draw();
+    }
+
+    // ================================================================ Types
+    function wireTypes(panel) {
+      const T = window.BSG_TYPES;
+      if (!panel || !T) return;
+      const el = (k) => $(`[data-ty="${k}"]`, panel);
+      const SAMPLE = {
+        json: '{\n  "project": "Hinge bracket set.3mf",\n  "printer": "X1 Carbon, workshop",\n  "layerHeight": 0.16,\n  "supports": false,\n  "plates": [\n    { "index": 1, "ink": "PLA Basic", "minutes": 134, "grams": 38.6 },\n    { "index": 2, "ink": "PETG HF", "minutes": 52, "grams": 14.2 }\n  ]\n}\n',
+        schema: '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "title": "PrintJob",\n  "type": "object",\n  "required": ["project", "printer", "layerHeight", "supports", "plates"],\n  "properties": {\n    "project": { "type": "string" },\n    "printer": { "type": "string" },\n    "layerHeight": { "type": "number" },\n    "supports": { "type": "boolean" },\n    "plates": { "type": "array", "items": { "$ref": "#/$defs/Plate" } }\n  },\n  "$defs": {\n    "Plate": {\n      "type": "object",\n      "required": ["index", "ink", "minutes", "grams"],\n      "properties": {\n        "index": { "type": "integer" },\n        "ink": { "type": "string" },\n        "minutes": { "type": "integer" },\n        "grams": { "type": "number" },\n        "note": { "type": ["string", "null"] }\n      }\n    }\n  }\n}\n',
+        typescript: 'export interface PrintJob {\n  project: string;\n  printer: string;\n  layerHeight: number;\n  supports: boolean;\n  plates: Plate[];\n}\n\nexport interface Plate {\n  index: number;\n  ink: string;\n  minutes: number;\n  grams: number;\n  note?: string | null;\n}\n',
+        graphql: '"""One print job and its plates."""\ntype PrintJob {\n  project: String!\n  printer: String!\n  layerHeight: Float!\n  supports: Boolean!\n  plates: [Plate!]!\n}\n\ntype Plate {\n  index: Int!\n  ink: String!\n  minutes: Int!\n  grams: Float!\n  note: String\n}\n',
+      };
+      const FILE = { json: 'print-job.json', schema: 'print-job.schema.json', typescript: 'print-job.ts', graphql: 'print-job.graphql' };
+      const KIND_LABEL = { json: 'JSON', schema: 'JSON Schema', typescript: 'TypeScript', graphql: 'GraphQL' };
+      const KIND_ICON = { object: 'json', array: 'array', string: 'text', number: 'decimal', integer: 'integer', boolean: 'check', null: 'off' };
+      const LANG = Object.fromEntries(T.LANGS.map((l) => [l.id, l]));
+      const st = {
+        kind: 'json', texts: Object.assign({}, SAMPLE), files: Object.assign({}, FILE), doc: null, view: 'tree', sel: '$.layerHeight',
+        closed: new Set(), test: null, lock: false, kept: null, lockDoc: null, hist: [], lang: 'typescript', just: false, node: false,
+        name: 'PrintJob', err: null, out: null, timer: 0, editTimer: 0, editStart: null,
+      };
+      const text = el('text'), gutter = el('gutter'), tree = el('tree'), table = el('table'), codeBox = el('code');
+      const bytes = (s) => new TextEncoder().encode(s).length;
+      const sizeText = (n) => (n < 1024 ? `${n} bytes` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`);
+      const kindOf = (v) => (v === null ? 'null' : v instanceof T.Float ? 'number' : Array.isArray(v) ? 'array' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'number') : typeof v === 'object' ? 'object' : typeof v);
+      const show = (v) => {
+        const k = kindOf(v);
+        if (k === 'object') return `{${Object.keys(v).length} keys}`;
+        if (k === 'array') return `[${v.length} item${v.length === 1 ? '' : 's'}]`;
+        return T.writeJson(v, 0);
+      };
+      const cellText = (v) => (v === undefined ? '' : typeof v === 'string' ? v : T.writeJson(v, 0));
+      const short = (s) => (s.length > 28 ? s.slice(0, 27) + '…' : s);
+
+      // ---------- the house combo, set from code
+      const setCombo = (box, value, label, lead) => {
+        const combo = $('.combo', box);
+        const btn = $('.combo-btn', combo);
+        let pick = null;
+        for (const o of $$('.opts button', combo)) { const on = o.dataset.value === value; o.setAttribute('aria-selected', String(on)); if (on) pick = o; }
+        $('span', btn).textContent = label || (pick ? pick.dataset.label : value);
+        const svg = $('svg', btn);
+        const name = pick ? pick.dataset.icon : lead;
+        if (svg && name) svg.outerHTML = icon(name, 's');
+      };
+      const disableCombo = (box, off) => { const b = $('.combo-btn', box); b.disabled = off; b.setAttribute('aria-disabled', String(off)); };
+
+      // ---------- history
+      const drawHist = () => {
+        const list = el('hist');
+        list.innerHTML = st.hist.slice().reverse().slice(0, 30).map((h, n) => `<li class="${n === 0 ? 'now' : ''}">${icon(n === 0 ? 'history' : 'undo', 's')}<span>${esc(h.label)}</span><span class="cap">${esc(KIND_LABEL[h.kind])}</span></li>`).join('');
+        el('histcount').textContent = st.hist.length > 1 ? `${st.hist.length - 1} edit${st.hist.length === 2 ? '' : 's'}` : 'Nothing yet';
+        el('undo').disabled = st.hist.length < 2;
+      };
+      const remember = (label) => {
+        const last = st.hist[st.hist.length - 1];
+        if (last && last.kind === st.kind && last.text === st.texts[st.kind]) return;
+        st.hist.push({ label, kind: st.kind, text: st.texts[st.kind] });
+        if (st.hist.length > 60) st.hist.splice(1, 1);
+        drawHist();
+      };
+
+      // ---------- the code editor
+      const drawGutter = () => {
+        const count = Math.min(text.value.split('\n').length, 20000);
+        const bad = st.err && st.err.line;
+        let html = '';
+        for (let n = 1; n <= count; n++) html += n === bad ? `<b>${n}</b>\n` : n + '\n';
+        gutter.innerHTML = html;
+        gutter.scrollTop = text.scrollTop;
+      };
+      text.addEventListener('scroll', () => { gutter.scrollTop = text.scrollTop; });
+
+      // ---------- read the source
+      const parse = () => {
+        st.err = null;
+        if (st.kind !== 'json') return;
+        try { st.doc = T.readJson(st.texts.json); }
+        catch (e) { st.err = e; }
+      };
+      const changes = () => (st.lock && st.kept && st.doc ? T.shapeChanges(st.kept, st.doc) : []);
+
+      // ---------- the tree
+      const drawTree = () => {
+        if (!st.doc) { tree.innerHTML = ''; return; }
+        const all = T.nodes(st.doc);
+        const bad = new Set(changes().map((c) => c.path));
+        const filtering = Boolean(st.test);
+        const rows = [];
+        for (const n of all) {
+          if (filtering) {
+            if (n.path === '$') continue;
+            if (!(st.test(n.path) || st.test(T.pattern(n.path)) || st.test(n.key) || (!n.kids && st.test(show(n.value))))) continue;
+          } else {
+            let p = n.parent, hidden = false;
+            while (p) { if (st.closed.has(p)) { hidden = true; break; } p = all.find((x) => x.path === p).parent; }
+            if (hidden) continue;
+          }
+          rows.push(n);
+          if (rows.length >= 600) break;
+        }
+        el('none').hidden = rows.length > 0;
+        tree.innerHTML = rows.map((n) => {
+          const box = n.kind === 'object' || n.kind === 'array';
+          const open = box && !st.closed.has(n.path);
+          return `<div class="tyrow${n.path === st.sel ? ' on' : ''}${bad.has(n.path) ? ' warn' : ''}${box ? ' box' : ''}" role="treeitem" tabindex="${n.path === st.sel ? 0 : -1}" aria-level="${n.depth + 1}" aria-selected="${n.path === st.sel}"${box ? ` aria-expanded="${open}"` : ''} data-path="${esc(n.path)}" style="--ind:${filtering ? 0 : n.depth}">` +
+            `<span class="tw" aria-hidden="true">${box ? icon('chev', 's') : ''}</span>${icon(KIND_ICON[n.kind] || 'text', 's')}<span class="k">${esc(filtering ? n.path : n.key)}</span>` +
+            `<span class="v">${esc(short(show(n.value)))}</span><span class="t">${n.kind}</span></div>`;
+        }).join('') + (rows.length >= 600 ? '<p class="cap">The first 600 rows are shown. Filter by JSONPath to find the rest.</p>' : '');
+      };
+      const select = (path, focus) => {
+        st.sel = path;
+        drawTree();
+        drawSel();
+        if (st.node) generate();
+        if (focus) { const r = $(`.tyrow[data-path="${CSS.escape(path)}"]`, tree); if (r) r.focus(); }
+      };
+      tree.addEventListener('click', (e) => {
+        const row = e.target.closest('.tyrow');
+        if (!row) return;
+        const path = row.dataset.path;
+        if (row.classList.contains('box') && (e.target.closest('.tw') || path === st.sel)) {
+          if (st.closed.has(path)) st.closed.delete(path); else st.closed.add(path);
+        }
+        select(path, true);
+      });
+      tree.addEventListener('keydown', (e) => {
+        const row = e.target.closest('.tyrow');
+        if (!row) return;
+        const rows = $$('.tyrow', tree);
+        const at = rows.indexOf(row);
+        const path = row.dataset.path;
+        const go = (r) => { if (r) { e.preventDefault(); select(r.dataset.path, true); } };
+        if (e.key === 'ArrowDown') go(rows[at + 1]);
+        else if (e.key === 'ArrowUp') go(rows[at - 1]);
+        else if (e.key === 'Home') go(rows[0]);
+        else if (e.key === 'End') go(rows[rows.length - 1]);
+        else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && row.classList.contains('box')) {
+          e.preventDefault();
+          if (e.key === 'ArrowRight') st.closed.delete(path); else st.closed.add(path);
+          select(path, true);
+        } else if (e.key === 'Enter') { e.preventDefault(); el('value').focus(); }
+      });
+
+      // ---------- the selected node
+      const drawSel = () => {
+        if (!st.doc) return;
+        let v = T.getAt(st.doc, st.sel);
+        if (v === undefined) { st.sel = '$'; v = st.doc; }
+        const k = kindOf(v);
+        const box = k === 'object' || k === 'array';
+        el('path').textContent = st.sel;
+        setCombo(el('kindbox'), box ? '' : k, box ? k : '', KIND_ICON[k]);
+        disableCombo(el('kindbox'), box);
+        const input = el('value');
+        input.disabled = box;
+        input.value = box ? show(v) : cellText(v);
+      };
+      const commit = (label) => {
+        st.texts.json = T.writeJson(st.doc) + '\n';
+        text.value = st.texts.json;
+        remember(label);
+        refresh();
+      };
+      const nameOf = (path) => { const parts = T.parsePath(path); const last = parts[parts.length - 1]; return last === undefined ? '$' : String(last); };
+      B.wireCombo($('.combo', el('kindbox')), (kind) => {
+        const v = T.getAt(st.doc, st.sel);
+        if (v === undefined || kindOf(v) === kind) return;
+        st.doc = T.setAt(st.doc, st.sel, T.convert(v, kind));
+        commit(`${nameOf(st.sel)} made ${kind}`);
+      });
+      el('value').addEventListener('change', () => {
+        const v = T.getAt(st.doc, st.sel);
+        if (v === undefined || typeof v === 'object' && v !== null && !(v instanceof T.Float)) return;
+        const typed = el('value').value;
+        const next = kindOf(v) === 'string' ? typed : T.typedValue(typed, 'json');
+        st.doc = T.setAt(st.doc, st.sel, next);
+        commit(`${nameOf(st.sel)} ${short(typed)}`);
+      });
+      el('value').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el('value').dispatchEvent(new Event('change')); } });
+
+      // ---------- the table
+      const firstList = () => T.nodes(st.doc).find((n) => n.kind === 'array' && n.value.length && n.value.every((x) => x && typeof x === 'object' && !Array.isArray(x) && !(x instanceof T.Float)));
+      const drawTable = () => {
+        const list = st.doc && firstList();
+        if (!list) { table.innerHTML = `<p class="empty">${icon('table', 'l')}<span>There is no list of objects here to show as a table.</span></p>`; return; }
+        const cols = [];
+        for (const row of list.value) for (const k of Object.keys(row)) if (!cols.includes(k) && cols.length < 8) cols.push(k);
+        const bad = new Set(changes().map((c) => c.path));
+        const rows = list.value.slice(0, 200);
+        table.innerHTML = `<div class="tyscroll"><table><thead><tr><th scope="col">#</th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+          rows.map((row, i) => `<tr><th scope="row">${i + 1}</th>${cols.map((c) => {
+            const p = `${list.path}[${i}]${/^[A-Za-z_$][\w$]*$/.test(c) ? '.' + c : `[${JSON.stringify(c)}]`}`;
+            const v = row[c];
+            return `<td${bad.has(p) ? ' class="warn"' : ''}><input class="mono" type="text" value="${esc(cellText(v))}" data-cell="${esc(p)}" aria-label="${esc(c)}, row ${i + 1}" spellcheck="false"${v !== null && typeof v === 'object' && !(v instanceof T.Float) ? ' readonly' : ''}></td>`;
+          }).join('')}</tr>`).join('') + '</tbody></table></div>' +
+          `<p class="cap">Table view lists the ${esc(nameOf(list.path) === '$' ? 'top' : nameOf(list.path))} array${list.value.length > 200 ? ', first 200 rows' : ''}. Click a cell to edit in place.</p>`;
+      };
+      table.addEventListener('change', (e) => {
+        const cell = e.target.closest('[data-cell]');
+        if (!cell || cell.readOnly) return;
+        const v = T.getAt(st.doc, cell.dataset.cell);
+        const next = typeof v === 'string' ? cell.value : T.typedValue(cell.value, 'json');
+        st.doc = T.setAt(st.doc, cell.dataset.cell, next);
+        st.sel = cell.dataset.cell;
+        commit(`${nameOf(cell.dataset.cell)} ${short(cell.value)}`);
+      });
+
+      // ---------- shape lock
+      const drawLock = () => {
+        const list = changes();
+        el('bad').hidden = list.length === 0;
+        if (list.length) el('badtext').textContent = `Shape lock: ${list[0].path} must stay ${list[0].was}, it is now ${list[0].now}.${list.length > 1 ? ` ${list.length - 1} more change${list.length === 2 ? 's' : ''} the shape too.` : ''}`;
+      };
+      wireSwitch(el('lock'), (on) => {
+        st.lock = on;
+        st.kept = on && st.doc ? T.shapeMap(st.doc) : null;
+        st.lockDoc = on ? st.doc : null;
+        toast(on ? 'The shape is locked. Edits that change a type are flagged.' : 'The shape lock is off');
+        refresh();
+      });
+      el('fix').addEventListener('click', () => {
+        for (const c of changes()) {
+          const was = st.lockDoc ? T.getAt(st.lockDoc, c.path) : undefined;
+          const value = T.getAt(st.doc, c.path);
+          const back = was !== undefined && (kindOf(was) === c.was || (c.was === 'number' && kindOf(was) === 'integer')) ? was : T.convert(value, c.was);
+          st.doc = T.setAt(st.doc, c.path, back);
+        }
+        commit('Changed the shape back');
+      });
+
+      // ---------- generating
+      const HL = new Set(('export interface type class struct enum pub fn impl use import from package func return const let var val data public private protected static final record def if else for in while true false null None nil self this new async using namespace partial get set where match as is extends implements throws throw try catch typealias init override open object fun Codable mod crate dyn readonly unknown any number string boolean long double int bool float str List Optional Vec Option String Box Any Long Double Boolean Int Float Map Dict func map interface').split(' '));
+      const hl = (line) => esc(line).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;|'[^']*')|(\/\/.*$|#(?!\[).*$)|(@[A-Za-z]+|#\[[^\]]*\])|\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (m, str, com, ann, word) => {
+        if (str) return `<span class="s">${str}</span>`;
+        if (com) return `<span class="c">${com}</span>`;
+        if (ann) return `<span class="a">${ann}</span>`;
+        if (word && HL.has(word)) return `<span class="k">${word}</span>`;
+        if (word && /^[A-Z]/.test(word)) return `<span class="ty">${word}</span>`;
+        return m;
+      });
+      const generate = () => {
+        const status = el('status');
+        try {
+          let model;
+          const top = el('name').value.trim() || 'Root';
+          if (st.kind === 'json') {
+            if (st.err || !st.doc) throw st.err || new Error('Nothing to read yet.');
+            const fromNode = st.node && st.sel !== '$';
+            const value = fromNode ? T.getAt(st.doc, st.sel) : st.doc;
+            let nm = top;
+            if (fromNode) { const parts = T.parsePath(st.sel); const keys = parts.filter((p) => typeof p === 'string'); const last = parts[parts.length - 1]; nm = T.pascal(typeof last === 'number' ? T.singular(keys[keys.length - 1] || 'item') : last); }
+            model = T.fromJson(value, nm);
+            el('gencap').textContent = fromNode ? `From ${st.sel}, read as ${nm}.` : 'From the whole document.';
+          } else {
+            model = T.read(st.texts[st.kind], st.kind, top);
+            el('gencap').textContent = `From the ${KIND_LABEL[st.kind]} source.`;
+          }
+          const out = T.generate(model, { lang: st.lang, just: st.just });
+          st.out = out;
+          const lines = out.code.replace(/\n$/, '').split('\n');
+          codeBox.innerHTML = `<ol>${lines.map((l, n) => `<li style="--d:${Math.min(n, 40) * 0.018}s"><code>${hl(l) || ' '}</code></li>`).join('')}</ol>`;
+          codeBox.classList.remove('stale');
+          el('lines').textContent = `${lines.length} line${lines.length === 1 ? '' : 's'} of ${LANG[st.lang].label}${st.just ? ', types only' : ', with code to read and write JSON'}.`;
+          el('classes').innerHTML = out.classes.length
+            ? out.classes.map((c) => `<li>${icon('types', 's')}<strong>${esc(c.name)}</strong><span>${esc(c.fields.join(', ') || 'no fields')}</span></li>`).join('')
+            : `<li>${icon('info', 's')}<span>No classes. The top type is a plain value.</span></li>`;
+          setChip(status, 'ok', icon('check', 's'), `${out.classes.length} type${out.classes.length === 1 ? '' : 's'}`);
+          el('copy').disabled = el('save').disabled = false;
+        } catch (e) {
+          st.out = null;
+          codeBox.classList.add('stale');
+          setChip(status, 'bad', icon('error', 's'), 'Needs a fix');
+          el('lines').textContent = 'The code above is from the last source that could be read.';
+          el('copy').disabled = el('save').disabled = !codeBox.textContent;
+        }
+      };
+
+      // ---------- one pass over everything
+      const drawError = () => {
+        const box = el('error');
+        const e = st.err;
+        box.hidden = !e;
+        if (e) el('errtext').textContent = e.line ? `Line ${e.line}, character ${e.column}: ${e.message}` : e.message;
+        el('showerr').hidden = !(e && e.offset >= 0);
+      };
+      const refresh = () => {
+        const json = st.kind === 'json';
+        const view = json ? st.view : 'code';
+        el('jsonbar').hidden = el('lockrow').hidden = el('selrow').hidden = !json;
+        el('views').dataset.view = view;
+        tree.hidden = !(view === 'tree' || view === 'split');
+        el('editor').hidden = !(view === 'code' || view === 'split');
+        table.hidden = view !== 'table';
+        el('none').hidden = true;
+        const t = st.texts[st.kind];
+        el('size').textContent = sizeText(bytes(t));
+        el('cap').textContent = `${st.files[st.kind]}, ${sizeText(bytes(t))}. Generates on this computer as you type, no network.`;
+        const nodeSw = $('[data-opt=tynode]', panel);
+        nodeSw.setAttribute('aria-disabled', String(!json));
+        if (json) {
+          if (!tree.hidden) drawTree();
+          if (!table.hidden) drawTable();
+          drawSel();
+          drawLock();
+        } else el('bad').hidden = true;
+        drawError();
+        drawGutter();
+        generate();
+      };
+      const fromText = () => {
+        st.texts[st.kind] = text.value;
+        parse();
+        refresh();
+        if (!st.editStart) st.editStart = st.texts[st.kind];
+        clearTimeout(st.editTimer);
+        st.editTimer = setTimeout(() => { st.editStart = null; if (!st.err) remember(`Edited the ${KIND_LABEL[st.kind]} text`); }, 900);
+      };
+      text.addEventListener('input', () => { clearTimeout(st.timer); st.timer = setTimeout(fromText, 120); drawGutter(); });
+      text.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        const a = text.selectionStart;
+        text.setRangeText('  ', a, text.selectionEnd, 'end');
+        text.dispatchEvent(new Event('input'));
+      });
+      el('showerr').addEventListener('click', () => {
+        if (!st.err || st.err.offset < 0) return;
+        if (st.kind === 'json' && st.view !== 'code' && st.view !== 'split') setView('code');
+        text.focus();
+        text.setSelectionRange(st.err.offset, Math.min(st.err.offset + 1, text.value.length));
+      });
+
+      // ---------- switches, kind and view
+      const segPick = (box, value) => { for (const b of $$('button', box)) b.setAttribute('aria-pressed', String(b.dataset.value === value)); };
+      const setView = (v) => { st.view = v; segPick(el('view'), v); refresh(); };
+      el('view').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) setView(b.dataset.value); });
+      const setKind = (k) => {
+        st.kind = k;
+        segPick(el('kind'), k);
+        text.value = st.texts[k];
+        parse();
+        refresh();
+        remember(`Opened the ${KIND_LABEL[k]} source`);
+      };
+      el('kind').addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b && b.dataset.value !== st.kind) setKind(b.dataset.value); });
+      B.wireSearch($('.search', el('find')), ({ q, test }) => { st.test = q ? test : null; if (!tree.hidden) drawTree(); });
+      B.wireCombo($('.combo', el('lang')), (v) => { st.lang = v; generate(); });
+      wireSwitch($('[data-opt=tyjust]', panel), (on) => { st.just = on; generate(); });
+      wireSwitch($('[data-opt=tynode]', panel), (on) => { st.node = on; generate(); });
+      el('name').addEventListener('input', () => { clearTimeout(st.timer); st.timer = setTimeout(generate, 150); });
+      el('undo').addEventListener('click', () => {
+        if (st.hist.length < 2) return;
+        const gone = st.hist.pop();
+        const back = st.hist[st.hist.length - 1];
+        st.kind = back.kind;
+        st.texts[back.kind] = back.text;
+        segPick(el('kind'), back.kind);
+        text.value = back.text;
+        parse();
+        drawHist();
+        refresh();
+        toast(`Undid: ${gone.label}`);
+      });
+      el('copy').addEventListener('click', () => { if (st.out) copyText(st.out.code, 'Copied to the clipboard.'); });
+      el('save').addEventListener('click', () => {
+        if (!st.out) return;
+        const top = el('name').value.trim() || 'Root';
+        const l = LANG[st.lang];
+        const base = ['python', 'rust', 'go'].includes(st.lang) ? T.snake(top) : ['typescript', 'schema'].includes(st.lang) ? T.snake(top).replace(/_/g, '-') : T.pascal(top);
+        saveBlob(new Blob([st.out.code], { type: st.lang === 'schema' ? 'application/schema+json' : 'text/plain' }), `${base}.${l.ext}`);
+        toast(`Saved ${base}.${l.ext}`);
+      });
+
+      // ---------- opening a file
+      const openFile = async (file) => {
+        if (!file) return;
+        if (file.size > 5 * 1048576) { toast('That file is over 5 MB. Open a smaller one.'); return; }
+        const body = await file.text();
+        const name = file.name || 'source';
+        let kind = /\.(graphql|gql)$/i.test(name) ? 'graphql' : /\.tsx?$/i.test(name) ? 'typescript' : 'json';
+        if (kind === 'json') { try { const v = JSON.parse(body); if (v && typeof v === 'object' && ('$schema' in v || ('properties' in v && 'type' in v))) kind = 'schema'; } catch { /* shown as an error */ } }
+        st.texts[kind] = body;
+        st.files[kind] = name;
+        st.closed.clear();
+        st.sel = '$';
+        const base = name.replace(/\.(schema\.json|d\.ts|json|tsx?|graphql|gql)$/i, '');
+        el('name').value = T.pascal(base) || 'Root';
+        setKind(kind);
+        toast(`Opened ${name}`);
+      };
+      el('pick').addEventListener('click', () => el('file').click());
+      el('file').addEventListener('change', () => { openFile(el('file').files[0]); el('file').value = ''; });
+      const card = $('[data-ty-drop]', panel);
+      card.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); card.classList.add('over'); } });
+      card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('over'); });
+      card.addEventListener('drop', (e) => { e.preventDefault(); card.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
+
+      text.value = st.texts.json;
+      parse();
+      st.hist.push({ label: 'Opened the sample print job', kind: 'json', text: st.texts.json });
+      drawHist();
+      refresh();
     }
   }
 

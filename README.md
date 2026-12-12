@@ -97,6 +97,9 @@ These pictures were taken from the built pages by `site/capture.cjs`, in the des
 | ![Adding an account: the QR code of its setup address for a phone to scan, the code typed back, and the error when it does not match](docs/screenshots/website/tools-codes-check-light.png) | ![The accounts kept in this browser, sealed with a passphrase, with Lock now and Stop keeping](docs/screenshots/website/tools-codes-kept-dark.png) |
 | ![The kept accounts locked in the light theme, after a wrong passphrase that changed nothing](docs/screenshots/website/tools-codes-locked-light.png) | ![A setup QR code read from a picture: the address filled in, its account named and its QR drawn again](docs/screenshots/website/tools-codes-read-light.png) |
 | ![The camera reading a QR code inside the glowing frame, saying the code is a web address and not a setup address](docs/screenshots/website/tools-codes-camera-dark.png) | ![The camera view on a phone in the dark theme](docs/screenshots/website/phone-codes-camera-dark.png) |
+| ![The Types tab: the sample print job as a tree with its layer height selected, and the TypeScript it makes](docs/screenshots/website/tools-types-dark.png) | ![Split view in the light theme, tree beside the JSON text, writing Rust with serde](docs/screenshots/website/tools-types-split-light.png) |
+| ![The shape lock flagging layer height turned from a number into text, with Change it back, and the Python it makes](docs/screenshots/website/tools-types-lock-dark.png) | ![A GraphQL source read into Kotlin data classes](docs/screenshots/website/tools-types-graphql-light.png) |
+| ![Go types made from the selected plate only](docs/screenshots/website/tools-types-node-dark.png) | ![The table view of the plates on a phone in the dark theme](docs/screenshots/website/phone-types-table-dark.png) |
 
 </details>
 

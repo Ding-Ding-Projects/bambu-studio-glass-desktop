@@ -101,6 +101,12 @@ const SHOTS = [
   ['tools-codes-read-light', 'tools.html#authenticator', DESK, 'light', [give('[data-otp=file]', 'setup-code.png', QRPIC, true), "new Promise((ok) => setTimeout(ok, 700))", jump('[data-otp=qr]')]],
   ['tools-codes-camera-dark', 'tools.html#authenticator', DESK, 'dark', [FAKECAM, click('[data-otp=camera]'), "new Promise((ok) => setTimeout(ok, 1500))", jump('[data-otp=cam]')]],
   ['phone-codes-camera-dark', 'tools.html#authenticator', PHONE, 'dark', [FAKECAM, click('[data-otp=camera]'), "new Promise((ok) => setTimeout(ok, 1500))", jump('[data-otp=cam]')]],
+  ['tools-types-dark', 'tools.html#types', DESK, 'dark', ["new Promise((ok) => setTimeout(ok, 900))", jump('[data-tool=types]')]],
+  ['tools-types-split-light', 'tools.html#types', DESK, 'light', [click('[data-ty=view] [data-value=split]'), click('[data-ty=lang] .combo-btn'), click('[data-ty=lang] [data-value=rust]'), "new Promise((ok) => setTimeout(ok, 900))", jump('[data-tool=types]')]],
+  ['tools-types-lock-dark', 'tools.html#types', DESK, 'dark', [click('[data-ty=lock]'), click('[data-ty=kindbox] .combo-btn'), click('[data-ty=kindbox] [data-value=string]'), click('[data-ty=lang] .combo-btn'), click('[data-ty=lang] [data-value=python]'), "new Promise((ok) => setTimeout(ok, 900))", jump('[data-tool=types]')]],
+  ['tools-types-graphql-light', 'tools.html#types', DESK, 'light', [click('[data-ty=kind] [data-value=graphql]'), click('[data-ty=lang] .combo-btn'), click('[data-ty=lang] [data-value=kotlin]'), "new Promise((ok) => setTimeout(ok, 900))", jump('[data-tool=types]')]],
+  ['tools-types-node-dark', 'tools.html#types', DESK, 'dark', [click('.tyrow[data-path="$.plates[0]"]'), click('[data-opt=tynode]'), click('[data-ty=lang] .combo-btn'), click('[data-ty=lang] [data-value=go]'), "new Promise((ok) => setTimeout(ok, 900))", jump('[data-tool=types]')]],
+  ['phone-types-table-dark', 'tools.html#types', PHONE, 'dark', [click('[data-ty=view] [data-value=table]'), "new Promise((ok) => setTimeout(ok, 900))", jump('[data-ty=views]')]],
   ['phone-codes-check-dark', 'tools.html#authenticator', PHONE, 'dark', [type('[data-otp=secret]', 'JBSWY3DPEHPK3PXP'), type('[data-otp=name]', 'Print farm'), click('[data-otp=add]'), jump('[data-otp=qr]')]],
   ['move-map-dark', 'move-map.html', DESK, 'dark', [click('.stop:nth-child(3)')]],
   ['docs-article-dark', 'docs/building.html', DESK, 'dark'],
@@ -218,7 +224,7 @@ app.whenReady().then(async () => {
       width: innerWidth, height: innerHeight, theme: document.documentElement.dataset.theme, motion: document.documentElement.dataset.motion,
       fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).filter((v, i, a) => a.indexOf(v) === i),
       clipped: [...document.querySelectorAll('.chip, .tab, .tabbar a, h1, h2, .ttl')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 8),
-      offscreen: [...document.querySelectorAll('main *, dialog[open] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tablewrap, pre, .aurora, .pvbox .o'); }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 8),
+      offscreen: [...document.querySelectorAll('main *, dialog[open] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tablewrap, .tyscroll, pre, .aurora, .pvbox .o'); }).map((e) => (e.className || e.tagName).toString().slice(0, 30)).slice(0, 8),
     })`);
     const image = await win.webContents.capturePage();
     writeFileSync(join(out, name + '.png'), image.toPNG());
