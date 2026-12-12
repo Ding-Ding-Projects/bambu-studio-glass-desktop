@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { findEngine, runEngine, sliceArgs } = require('./engine.cjs');
 const { createSlicer, registerSlicerIpc } = require('./slicer.cjs');
+const { registerProfileIpc } = require('./profiles.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
 const { registerCloudIpc } = require('./cloud/ipc.cjs');
@@ -121,6 +122,7 @@ function registerIpc() {
   });
 
   registerSlicerIpc({ ipcMain, slicer });
+  registerProfileIpc({ ipcMain, slicer });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow });
   registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });

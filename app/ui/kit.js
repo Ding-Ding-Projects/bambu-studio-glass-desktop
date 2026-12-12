@@ -56,6 +56,10 @@
     sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>',
     moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>',
     auto: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 7l5 2.5M12 12l7 0M12 17l5-2.5"></path>',
+    more: '<circle cx="6" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="18" cy="12" r="1.4"></circle>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 4v4h4"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 20v-4h-4"></path>',
+    minus: '<path d="M5 12h14"></path>',
+    tune: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>',
   };
 
   function icon(name, size = 20) {
@@ -102,7 +106,8 @@
     layer().append(node);
     const vw = window.innerWidth, vh = window.innerHeight;
     if (width) node.style.width = `${Math.min(width, vw - 16)}px`;
-    const size = node.getBoundingClientRect();
+    // Layout size, not the drawn one: the opening animation scales the pop while it is measured.
+    const size = { width: node.offsetWidth, height: node.offsetHeight };
     let left, top;
     if (rect) {
       left = rect.left; top = rect.bottom + 4;

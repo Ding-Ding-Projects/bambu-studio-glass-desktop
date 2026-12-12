@@ -454,7 +454,7 @@ test('the Colour by list, the saved preference and the library name the same col
 
 test('Preview has every part its design shows', () => {
   const ids = ['legend', 'opt-colour', 'pv-scale', 'pv-ramp', 'pv-lo', 'pv-hi', 'pv-inkkey', 'pv-legend-count', 'pv-legend-search', 'legend-keys',
-    'opt-only', 'opt-nozzle', 'opt-travel', 'preview-stage', 'layers', 'r-layer', 'r-layer-of', 'r-z', 'r-ltime', 'r-speed',
+    'opt-only', 'opt-show-nozzle', 'opt-travel', 'preview-stage', 'layers', 'r-layer', 'r-layer-of', 'r-z', 'r-ltime', 'r-speed',
     'btn-play', 'pv-done', 'btn-layer-up', 'layer-slider', 'btn-layer-down', 'r-moves', 'btn-move-back', 'move-slider', 'btn-move-next',
     'btn-fit-view', 'pv-totals', 'r-time', 'pv-plate', 'r-grams', 'r-fil', 'r-cost', 'r-changes', 'pv-bars', 'pv-avg', 'pv-chart-note',
     'pv-inks', 'btn-open-gcode', 'btn-export', 'btn-print-plate'];

@@ -7,7 +7,7 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 ## Screens
 
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
-- **Prepare:** open or drop an STL or OBJ, see it on the plate, set the process and slice.
+- **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
 - **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account.
 - **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
@@ -68,6 +68,28 @@ The shield button in the title bar opens the Problems screen and shows how many 
 ![The alarm for a print that stopped with a fault](../screenshots/problem-printer-fault.png)
 
 Not built: Ink runout and other Ink Dispenser problems, which the app does not read yet.
+
+## Prepare
+
+Prepare is built to the board `design/screen-map/screens/Prepare.dc.html`. Objects on the left, the plate in the middle, print settings on the right.
+
+![Prepare with the full slicing engine](../screenshots/prepare.png)
+
+- **Objects:** the list with a search, each object's size and an eye to hide it in the 3D view. The Selected card gives the size, volume, triangles, Ink slot and plate, with Object actions: Change Ink, hide or show, and look from the top. Centre on plate, Duplicate, Split to parts, Add modifier and Export as STL are listed and switched off until the 3D tools are built (stage 9 of the move map).
+- **Printer:** the printer preset, the plate type, and the bed size and nozzle the preset gives. The chip says which engine slices: the full slicing engine or the walls-only engine.
+- **Ink:** up to four slots. Pick a slot, then the Ink preset loaded in it. "Sync from Ink Dispenser" says that no connected printer has reported its Ink Dispenser yet: the app does not read that report so far.
+- **Process:** the process preset, layer height (the layer heights the printer's presets offer), first layer, sparse infill density, wall loops, supports, nozzle and bed temperature. Under each one a line says where the value comes from: "Default from the process preset", "Default from the Ink preset", or "Changed. Preset value 15%" in the warning colour. "All process settings" lists 24 settings in six groups with a filter; pick one to change it or to go back to the preset value.
+- **Slicing:** "Slice plate" covers the plate with a card that names the four steps as the engine reports them, then the print time, Ink, length and layers, with Open preview, Print plate and Back. With "Show Preview after slicing" on, Preview opens on its own after a moment.
+
+![A changed setting says what the preset value was](../screenshots/prepare-changed.png)
+
+The preset values come from the preset files themselves, read in the main process by `app/profiles.cjs` (inherited presets followed, only the settings Prepare shows sent to the window). Only changed settings go to the engine, as `--set key=value`; the nozzle and bed temperatures of several Ink slots go as one list. With only the walls-only engine, the panel keeps that engine's own fields (bed size, nozzle, layer height, first layer, speed, temperatures) and says what it leaves out.
+
+The pictures use a stand-in for the full engine (`app/tests/stand-in-slicer.cjs`) and a small copy of Bambu Lab's presets (`app/tests/fixtures/slicer-resources`), so the sliced numbers in them are from a sample file. Settings sent to the real engine were checked to arrive as `--set`; how the real engine takes a list of temperatures for several Inks was not tried here.
+
+![Slicing](../screenshots/prepare-slicing.png)
+
+Not built: several objects on one plate, moving, turning and scaling objects, the 3D tools in Object actions, more than one plate, reading the Ink Dispenser from a printer.
 
 ## Preview
 

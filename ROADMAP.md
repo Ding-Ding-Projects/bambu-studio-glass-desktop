@@ -63,6 +63,10 @@ The items above are for the small built-in engine. The full engine is the source
 - [ ] Ink runout and other Ink Dispenser problems on the Problems screen (drawn on the `Problems` board, not built: the app does not read those reports yet)
 - [x] Project screen, reading only: open a `.3mf` project and see its cover and description, print profile, plates with a search, bill of materials with sets to make and "Copy as CSV", and the stored files and pictures with "Save a copy". Nothing changes the file (`app/project.cjs`, `app/ui/project.js`, `app/tests/project.test.cjs`; tried in the running app with a generated sample project on Linux, not with a project saved by Bambu Studio)
 - [ ] Project screen for `.3mf` files, the parts that change the project: add a plate, attach a file, edit the title and description, keep the cover choice, versions (drawn, not built)
+- [x] Prepare to its board: objects list with a search and hide, Selected card with Object actions, printer, plate type, Ink slot and process presets of the full engine, where each value comes from, wall loops, infill, supports, temperatures per Ink, "All process settings" (24 settings), the slicing card with its steps and result (`app/profiles.cjs`, `app/ui/preparepanel.js`, `app/ui/lib/prepare.js`, `app/tests/prepare.test.cjs`; tried in the running app with a stand-in engine and a small copy of the presets, not with the real full engine)
+- [ ] Prepare tried with the real full engine on Windows, including temperatures for several Inks
+- [ ] Prepare: several objects on a plate, move, turn and scale, more than one plate
+- [ ] Sync from Ink Dispenser in Prepare (needs the printer's Ink Dispenser report read; the button only says so for now)
 - [ ] Open a plate from a `.3mf` project in Prepare (needs the model read from the project; not built)
 - [ ] Project screen tried with projects saved by Bambu Studio itself, including large ones
 - [x] Every text button carries an icon, in the page, the dialogs, the notices and the build assistant (`app/tests/shine.test.cjs` checks the page and the scripts)

@@ -8,7 +8,8 @@
   const ui = window.bsgUi;
   const Kit = window.Kit;
   const toast = ui.toast;
-  const state = { modelPath: null, gcodePath: null, busy: false };
+  // gcodeFrom: which engine made the G-code on show ('full', 'walls-only'), or 'file' for a file that was opened.
+  const state = { modelPath: null, gcodePath: null, gcodeFrom: null, busy: false, mesh: null };
 
   // ---------- Process options ----------
   let layerHeight = 0.2;
@@ -22,12 +23,14 @@
     if (hit) layerHeight = Number(v);
   }
   $('opt-layer').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setLayer(b.dataset.v); });
+  // The walls-only engine's options; the panel adds the full engine's presets and changed settings.
   function options() {
-    return {
-      layerHeight, firstLayer: $('opt-first').value, speed: $('opt-speed').value,
+    const pressed = $('opt-layer').querySelector('[aria-pressed=true]');
+    return ui.preparePanel.sliceOptions({
+      layerHeight: pressed ? Number(pressed.dataset.v) : layerHeight, firstLayer: $('opt-first').value, speed: $('opt-speed').value,
       nozzleTemp: $('opt-ntemp').value, bedTemp: $('opt-btemp').value,
       nozzle: $('opt-nozzle').value, bed: Number($('opt-bed').value),
-    };
+    });
   }
   function bedChanged() {
     const bed = Number($('opt-bed').value);
@@ -83,7 +86,9 @@
       $('obj-volume').textContent = `${fmt(res.volume_mm3 / 1000, 2)} cm³`;
       $('obj-tris').textContent = fmt(res.triangles, 0);
       $('ws-prepare').classList.remove('is-empty');
+      state.mesh = { positions: res.positions, indices: res.indices };
       viewer && viewer.setMesh(res.positions, res.indices);
+      ui.preparePanel.modelLoaded({ name: baseName(p), size: res.size });
       const bed = Number($('opt-bed').value);
       if (res.size[0] > bed || res.size[1] > bed) ui.problems.report('model-too-big', { name: baseName(p), x: res.size[0], y: res.size[1], bed });
       else ui.problems.resolve('model-too-big');
@@ -94,17 +99,18 @@
     }
   }
 
-  async function loadGcode(p, { switchTo = true, recent = false } = {}) {
+  async function loadGcode(p, { switchTo = true, recent = false, from = 'file' } = {}) {
     const res = await api.readGcode(p);
-    if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return false; }
+    if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return null; }
     ui.problems.resolve('file-unreadable', 'gcode');
     state.gcodePath = p;
+    state.gcodeFrom = from;
     preview.bed = Number($('opt-bed').value);
     ui.previewPage.show(res, { name: baseName(p) });
     if (res.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
     if (recent) remember(p);
     if (switchTo) ui.showWorkspace('preview');
-    return true;
+    return res;
   }
 
   // ---------- Commands ----------
@@ -126,15 +132,24 @@
   async function slice() {
     if (!state.modelPath || state.busy) return;
     setBusy(true, 'Slicing');
+    ui.preparePanel.sliceStart();
+    let data = null;
     try {
       const res = await api.slice(state.modelPath, options());
       if (!res.ok) { ui.problems.report('slice-failed', { error: res.error }); return; }
       ui.problems.resolve('slice-failed');
       if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
       else ui.problems.resolve('open-contours');
-      const shown = await loadGcode(res.gcode, { switchTo: ui.prefs().previewAfterSlice });
-      if (shown) { Kit.celebrate(); if (!ui.prefs().previewAfterSlice) toast('Sliced. Open Preview to see the layers.'); }
+      const mode = res.mode === 'full' ? 'full' : 'walls-only';
+      data = await loadGcode(res.gcode, { switchTo: false, from: mode });
+      if (data) {
+        ui.preparePanel.sliceDone(data, { mode });
+        Kit.celebrate();
+        // With Show Preview after slicing on, the result card stays a moment, then Preview opens.
+        if (ui.prefs().previewAfterSlice) setTimeout(() => { $('slice-card').hidden = true; ui.showWorkspace('preview'); }, 1400);
+      }
     } finally {
+      if (!data) ui.preparePanel.sliceFailed();
       setBusy(false);
     }
   }
@@ -170,6 +185,12 @@
 
   // ---------- Shared with the other scripts ----------
   ui.gcodePath = () => state.gcodePath;
+  ui.gcodeFrom = () => state.gcodeFrom;
+  // The 3D view for the objects list: hide or show the model, look from the top.
+  ui.prepareView = {
+    showMesh: (on) => { if (!viewer) return; if (on && state.mesh) viewer.setMesh(state.mesh.positions, state.mesh.indices); else viewer.clearMesh(); },
+    topView: () => viewer && viewer.topView(),
+  };
   ui.pickModel = pickModel;
   ui.pickGcode = pickGcode;
   // First start sets the plate from the printer the person picked.

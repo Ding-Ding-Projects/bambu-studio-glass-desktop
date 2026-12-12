@@ -13,6 +13,10 @@ const rightClick = (sel) => `{ const n = document.querySelector(${JSON.stringify
 
 module.exports = {
   size: { width: 1440, height: 900 },
+  // Prepare shows the full slicing engine's presets, served here by the stand-in in app/tests.
+  fullEngine: true,
+  // The stand-in's small preset set holds X1 Carbon processes and Inks, so start on that printer.
+  seed: { 'slicer-presets.json': JSON.stringify({ vendor: 'BBL', printer: 'Bambu Lab X1 Carbon 0.4 nozzle' }) },
   steps: [
     { run: pref('theme', 'dark'), wait: 500 },
     // First start, walked from a new profile. The terms box is ticked here only because this is
@@ -38,8 +42,15 @@ module.exports = {
     { name: 'prepare' },
     { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
     { name: 'context-menu', run: rightClick('#card-process'), wait: 600, after: escape },
-    { run: click('#btn-slice'), wait: 3500 },
-    { name: 'preview-sliced' },
+    // Two settings changed from the process preset, so the panel marks them.
+    { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },
+    { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 700, after: escape },
+    { name: 'prepare-ink', run: click('#ink-slots .is-add') + `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 1200 },
+    // The slice card, half way and then with the result.
+    { run: pref('previewAfterSlice', false), wait: 300 },
+    { name: 'prepare-slicing', run: click('#btn-slice'), wait: 700 },
+    { name: 'prepare-sliced', wait: 2200 },
+    { run: click('#btn-res-back') + pref('previewAfterSlice', true), wait: 400 },
     // A sliced file with line types, two Ink slots and fan and temperature changes.
     { run: click('#btn-open-gcode'), pick: 'gcode', wait: 1800 },
     { name: 'preview' },
@@ -49,6 +60,8 @@ module.exports = {
     { name: 'preview-moves', run: choose('#opt-colour', 'feature') + click('#opt-travel') + layer(22, 150), wait: 700, after: click('#opt-travel') },
     { name: 'preview-search', run: layer(59) + type('#pv-legend-search input', 'wall'), wait: 700, after: type('#pv-legend-search input', '') },
     { name: 'preview-narrow', size: { width: 1040, height: 700 }, wait: 700 },
+    { name: 'prepare-narrow', run: go('prepare'), wait: 900 },
+    { run: go('preview'), wait: 300 },
     { size: { width: 1440, height: 900 }, wait: 400 },
     { name: 'home', run: go('home') },
     { name: 'device-empty', run: go('device') },

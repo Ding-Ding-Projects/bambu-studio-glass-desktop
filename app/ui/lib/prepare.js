@@ -1,0 +1,222 @@
+// Prepare's own arithmetic and wording: the process settings it shows, which of them
+// were changed from the chosen presets, the plate types, the Ink slots, the object list
+// and the slice result. Shared by the page and the tests. It never touches a file.
+// SPDX-License-Identifier: AGPL-3.0-only
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BsgPrepare = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // The plate types the slicing library knows, with the Ink setting that holds each one's bed heat.
+  const PLATES = [
+    { value: 'Textured PEI Plate', label: 'Textured PEI plate', temp: 'textured_plate_temp' },
+    { value: 'Cool Plate', label: 'Cool plate', temp: 'cool_plate_temp' },
+    { value: 'Engineering Plate', label: 'Engineering plate', temp: 'eng_plate_temp' },
+    { value: 'High Temp Plate', label: 'High temp plate', temp: 'hot_plate_temp' },
+    { value: 'Supertack Plate', label: 'Cool plate SuperTack', temp: 'supertack_plate_temp' },
+  ];
+  const plate = (value) => PLATES.find((p) => p.value === value) || PLATES[0];
+
+  // Every process setting Prepare can change. key is the slicing library's own name.
+  const choice = (...pairs) => pairs.map(([value, label]) => ({ value, label }));
+  const SETTINGS = [
+    { key: 'layer_height', label: 'Layer height', group: 'Quality', kind: 'number', unit: 'mm', min: 0.04, max: 0.6, step: 0.02 },
+    { key: 'initial_layer_print_height', label: 'First layer height', group: 'Quality', kind: 'number', unit: 'mm', min: 0.04, max: 1, step: 0.02 },
+    { key: 'line_width', label: 'Line width', group: 'Quality', kind: 'number', unit: 'mm', min: 0.1, max: 2, step: 0.01 },
+    { key: 'seam_position', label: 'Seam position', group: 'Quality', kind: 'choice',
+      choices: choice(['nearest', 'Nearest'], ['aligned', 'Aligned'], ['back', 'Back'], ['random', 'Random']) },
+    { key: 'ironing_type', label: 'Ironing', group: 'Quality', kind: 'choice',
+      choices: choice(['no ironing', 'No ironing'], ['top', 'Top surfaces'], ['topmost', 'Topmost surface'], ['solid', 'All solid layers']) },
+    { key: 'wall_loops', label: 'Wall loops', group: 'Strength', kind: 'int', min: 0, max: 20, step: 1 },
+    { key: 'top_shell_layers', label: 'Top shell layers', group: 'Strength', kind: 'int', min: 0, max: 50, step: 1 },
+    { key: 'bottom_shell_layers', label: 'Bottom shell layers', group: 'Strength', kind: 'int', min: 0, max: 50, step: 1 },
+    { key: 'sparse_infill_density', label: 'Sparse infill density', group: 'Strength', kind: 'percent', unit: '%', min: 0, max: 100, step: 1 },
+    { key: 'sparse_infill_pattern', label: 'Sparse infill pattern', group: 'Strength', kind: 'choice',
+      choices: choice(['grid', 'Grid'], ['gyroid', 'Gyroid'], ['cubic', 'Cubic'], ['zig-zag', 'Rectilinear'], ['crosshatch', 'Cross hatch'],
+        ['honeycomb', 'Honeycomb'], ['adaptivecubic', 'Adaptive cubic'], ['triangles', 'Triangles'], ['tri-hexagon', 'Tri-hexagon'],
+        ['lightning', 'Lightning'], ['line', 'Line'], ['concentric', 'Concentric'], ['3dhoneycomb', '3D honeycomb']) },
+    { key: 'outer_wall_speed', label: 'Outer wall speed', group: 'Speed', kind: 'number', unit: 'mm/s', min: 1, max: 1000, step: 5 },
+    { key: 'inner_wall_speed', label: 'Inner wall speed', group: 'Speed', kind: 'number', unit: 'mm/s', min: 1, max: 1000, step: 5 },
+    { key: 'sparse_infill_speed', label: 'Sparse infill speed', group: 'Speed', kind: 'number', unit: 'mm/s', min: 1, max: 1000, step: 5 },
+    { key: 'initial_layer_speed', label: 'First layer speed', group: 'Speed', kind: 'number', unit: 'mm/s', min: 1, max: 500, step: 5 },
+    { key: 'travel_speed', label: 'Travel speed', group: 'Speed', kind: 'number', unit: 'mm/s', min: 1, max: 1000, step: 10 },
+    { key: 'enable_support', label: 'Supports', group: 'Support', kind: 'switch' },
+    { key: 'support_type', label: 'Support type', group: 'Support', kind: 'choice',
+      choices: choice(['normal(auto)', 'Normal (auto)'], ['tree(auto)', 'Tree (auto)'], ['normal(manual)', 'Normal (manual)'], ['tree(manual)', 'Tree (manual)']) },
+    { key: 'support_threshold_angle', label: 'Support angle', group: 'Support', kind: 'int', unit: '°', min: 0, max: 90, step: 1 },
+    { key: 'brim_type', label: 'Brim', group: 'Adhesion', kind: 'choice',
+      choices: choice(['auto_brim', 'Auto'], ['outer_only', 'Outer brim only'], ['inner_only', 'Inner brim only'], ['outer_and_inner', 'Outer and inner'],
+        ['brim_ears', 'Painted'], ['no_brim', 'No brim']) },
+    { key: 'brim_width', label: 'Brim width', group: 'Adhesion', kind: 'number', unit: 'mm', min: 0, max: 50, step: 0.5 },
+    { key: 'skirt_loops', label: 'Skirt loops', group: 'Adhesion', kind: 'int', min: 0, max: 20, step: 1 },
+    { key: 'print_sequence', label: 'Print sequence', group: 'Others', kind: 'choice', choices: choice(['by layer', 'By layer'], ['by object', 'By object']) },
+    { key: 'spiral_mode', label: 'Spiral vase', group: 'Others', kind: 'switch' },
+    { key: 'enable_prime_tower', label: 'Prime tower', group: 'Others', kind: 'switch' },
+  ];
+  const setting = (key) => SETTINGS.find((s) => s.key === key) || null;
+
+  // The settings the Process card shows itself; the rest sit behind All process settings.
+  const ON_CARD = ['layer_height', 'initial_layer_print_height', 'sparse_infill_density', 'wall_loops', 'enable_support'];
+
+  // Presets keep one value per nozzle kind; the first is the one for a standard nozzle.
+  const first = (v) => (Array.isArray(v) ? v[0] : v);
+
+  const trimNum = (n) => String(Number(Number(n).toFixed(4)));
+
+  // One value in the form the slicing library writes it, so two forms of the same value compare equal.
+  function normal(def, v) {
+    v = first(v);
+    if (v === undefined || v === null || v === '') return '';
+    if (!def) return String(v);
+    if (def.kind === 'switch') return v === true || v === '1' || v === 1 || v === 'true' ? '1' : '0';
+    if (def.kind === 'percent') { const n = parseFloat(String(v)); return Number.isFinite(n) ? `${trimNum(n)}%` : ''; }
+    if (def.kind === 'number' || def.kind === 'int') { const n = parseFloat(String(v)); return Number.isFinite(n) ? trimNum(n) : ''; }
+    return String(v);
+  }
+
+  // How one value reads to a person: 15%, 2, On, Tree (auto), 0.2 mm.
+  function display(def, v) {
+    const n = normal(def, v);
+    if (n === '') return 'Not set';
+    if (!def) return n;
+    if (def.kind === 'switch') return n === '1' ? 'On' : 'Off';
+    if (def.kind === 'choice') { const c = def.choices.find((x) => x.value === n); return c ? c.label : n; }
+    if (def.kind === 'percent') return n;
+    return def.unit ? `${n} ${def.unit}`.replace(' °', '°') : n;
+  }
+
+  // Where a value comes from, in words, under each setting.
+  function provenance(def, value, preset, source = 'the process preset') {
+    const p = normal(def, preset);
+    const v = normal(def, value);
+    if (p === '') return { changed: false, text: 'Set here' };
+    if (v === p || v === '') return { changed: false, text: `Default from ${source}` };
+    return { changed: true, text: `Changed. Preset value ${display(def, preset)}` };
+  }
+
+  // Only the settings that differ from the preset go to the slicing engine.
+  function overrides(values, preset) {
+    const out = {};
+    for (const [key, value] of Object.entries(values || {})) {
+      const def = setting(key);
+      if (!def) continue;
+      const v = normal(def, value);
+      if (v !== '' && v !== normal(def, preset && preset[key])) out[key] = v;
+    }
+    return out;
+  }
+
+  // A clamp for numbers typed into a field.
+  function clampValue(def, v) {
+    if (!def || (def.kind !== 'number' && def.kind !== 'int' && def.kind !== 'percent')) return v;
+    let n = parseFloat(String(v));
+    if (!Number.isFinite(n)) return null;
+    n = Math.min(def.max, Math.max(def.min, n));
+    if (def.kind === 'int') n = Math.round(n);
+    return def.kind === 'percent' ? `${trimNum(n)}%` : trimNum(n);
+  }
+
+  // The bed of a printer preset, from its printable area corners ("256x256").
+  function bedSize(area) {
+    const pts = (Array.isArray(area) ? area : []).map((p) => String(p).split('x').map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
+    if (!pts.length) return null;
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    return { x: Math.max(...xs) - Math.min(...xs), y: Math.max(...ys) - Math.min(...ys) };
+  }
+
+  // The line over the plate: TEXTURED PEI PLATE, 256 X 256 MM (upper case comes from the style).
+  function plateLabel(plateValue, bed) {
+    const name = plate(plateValue).label;
+    if (!bed) return name;
+    return `${name}, ${trimNum(bed.x)} x ${trimNum(bed.y)} mm`;
+  }
+
+  // Printer presets grouped by model, the default one first in its model.
+  // "Bambu Lab X1 Carbon 0.4 nozzle" reads as "X1 Carbon, 0.4 mm nozzle" in a narrow panel.
+  function printerLabel(name) {
+    const m = /^(?:Bambu Lab\s+)?(.*?)\s+(\d+(?:\.\d+)?)\s+nozzle$/i.exec(String(name || '').trim());
+    return m ? `${m[1]}, ${m[2]} mm nozzle` : String(name || '');
+  }
+  function printerOptions(printers) {
+    return (printers || []).map((p) => ({ value: p.name, label: printerLabel(p.name), model: p.model || '' }))
+      .sort((a, b) => a.model.localeCompare(b.model) || a.label.localeCompare(b.label));
+  }
+
+  // Process presets, thinnest layers first, as the source app lists them.
+  function processOptions(processes) {
+    return (processes || []).map((p) => ({ value: p.name, label: p.name, layer: Number(p.layer_height) || 0 }))
+      .sort((a, b) => a.layer - b.layer || a.label.localeCompare(b.label));
+  }
+
+  // The layer heights the segmented control offers: the chosen printer's process presets, or the house set.
+  function layerChoices(processes) {
+    const set = new Set((processes || []).map((p) => Number(p.layer_height)).filter((n) => n > 0 && n < 1));
+    const list = [...set].sort((a, b) => a - b);
+    return list.length ? list.slice(0, 8) : [0.08, 0.12, 0.16, 0.2, 0.28];
+  }
+
+  // The process preset for a layer height on this printer: the Standard one when there are several.
+  function processForLayer(processes, layer) {
+    const fits = (processes || []).filter((p) => Math.abs(Number(p.layer_height) - Number(layer)) < 1e-6);
+    if (!fits.length) return null;
+    return (fits.find((p) => /standard/i.test(p.name)) || fits[0]).name;
+  }
+
+  // Slot colours when no Ink Dispenser has said what is loaded, the same ones Preview uses for slots.
+  const SLOT_COLOURS = ['#2e9e5b', '#d9d9de', '#3d7be0', '#e0a03d', '#c04a4a', '#8a5bd1', '#2bb3b3', '#d85c9e'];
+  const shortInk = (name) => String(name || '').replace(/\s*@.*$/, '').trim();
+  function slots(inks, colours = []) {
+    const list = Array.isArray(inks) && inks.length ? inks : [''];
+    return list.slice(0, 16).map((name, i) => ({
+      slot: i + 1, preset: name, name: shortInk(name) || `Slot ${i + 1}`,
+      short: shortInk(name).replace(/^(?:Bambu|Generic)\s+/i, '') || `Slot ${i + 1}`, colour: colours[i] || SLOT_COLOURS[i % SLOT_COLOURS.length],
+    }));
+  }
+
+  // The objects list: name, size line and whether it shows in the 3D view.
+  function objectRows(objects, matcher) {
+    const test = matcher || (() => true);
+    return (objects || []).filter((o) => test(o.name)).map((o) => ({
+      id: o.id, name: o.name, shown: o.shown !== false,
+      sub: o.size ? `${trimNum(o.size[0].toFixed(1))} x ${trimNum(o.size[1].toFixed(1))} x ${trimNum(o.size[2].toFixed(1))} mm` : '',
+    }));
+  }
+  const countLine = (n) => (n === 1 ? '1 object' : `${n} objects`);
+
+  // The steps the slice card ticks off, from the engine's progress words.
+  const STEPS = [
+    { id: 'read', label: 'Reading the model', match: /load|read|mesh|model/i },
+    { id: 'walls', label: 'Making walls and infill', match: /slic|perimeter|wall|infill|surface/i },
+    { id: 'support', label: 'Placing supports', match: /support/i },
+    { id: 'gcode', label: 'Writing G-code', match: /g-?code|export|writ/i },
+  ];
+  function stepIndex(text, percent) {
+    for (let i = STEPS.length - 1; i >= 0; i -= 1) if (STEPS[i].match.test(String(text || ''))) return i;
+    if (percent >= 90) return 3;
+    if (percent >= 60) return 2;
+    if (percent >= 15) return 1;
+    return 0;
+  }
+
+  // The slice result card: time, Ink weight and length, layers, from the G-code Preview read.
+  function result(summary, layers) {
+    if (!summary) return null;
+    return { time: summary.time, grams: summary.ink, metres: summary.length, layers: String(layers || 0) };
+  }
+
+  // The small walls-only engine's options, which stay as they were.
+  function wallsOnlyOptions(v) {
+    return {
+      layerHeight: Number(v.layerHeight), firstLayer: v.firstLayer, speed: v.speed,
+      nozzleTemp: v.nozzleTemp, bedTemp: v.bedTemp, nozzle: v.nozzle, bed: Number(v.bed),
+    };
+  }
+
+  return {
+    PLATES, SETTINGS, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize,
+    plateLabel, printerOptions, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    result, wallsOnlyOptions,
+  };
+});

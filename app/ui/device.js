@@ -138,7 +138,8 @@
     if (!r.ok) ui.problems.report('send-failed', { key: id, printerId: id, name: byId(id).name, file: baseName(path), error: r.error });
     else ui.problems.resolve('send-failed', id);
   }
-  $('d-send-plate').addEventListener('click', () => send(ui.gcodePath(), { experimental: true }));
+  // Only G-code from the small walls-only engine gets the warning; the full engine and opened files do not.
+  $('d-send-plate').addEventListener('click', () => send(ui.gcodePath(), { experimental: ui.gcodeFrom && ui.gcodeFrom() === 'walls-only' }));
   $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) send(p, { experimental: false }); });
 
   api.onStatus(({ id, status }) => {

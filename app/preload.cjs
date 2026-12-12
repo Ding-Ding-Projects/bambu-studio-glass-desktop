@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('bsg', {
     select: (sel) => ipcRenderer.invoke('slicer:select', sel),
     onProgress: (fn) => ipcRenderer.on('slicer:progress', (_e, m) => fn(m)),
   },
+  // What a printer, process or Ink preset holds, for Prepare's defaults and its changed marks.
+  presets: {
+    settings: (query) => ipcRenderer.invoke('presets:settings', query),
+  },
   // Places a slice can run besides this computer. Slicing itself stays on
   // slice(path, { destination }); progress keeps coming through slicer.onProgress.
   destinations: {

@@ -16,6 +16,15 @@ const outDir = path.resolve(process.env.BSG_SHOTS_OUT || (self >= 0 && process.a
 const plan = require(path.join(__dirname, path.basename(process.env.BSG_SHOTS_PLAN || 'plan.cjs')));
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-shots-'));
+// A plan can ask for the full slicing engine; the stand-in from the tests answers in its place.
+if (plan.fullEngine && process.platform !== 'win32') {
+  const wrapper = path.join(profile, 'bsg-slicer');
+  fs.writeFileSync(wrapper, `#!/bin/sh\nELECTRON_RUN_AS_NODE=1 exec ${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(appDir, 'tests', 'stand-in-slicer.cjs'))} "$@"\n`, { mode: 0o755 });
+  process.env.BSG_SLICER = wrapper;
+  process.env.BSG_SLICER_RESOURCES = path.join(appDir, 'tests', 'fixtures', 'slicer-resources');
+} else {
+  delete process.env.BSG_SLICER;
+}
 app.setPath('userData', profile);
 // A plan can put files into the profile before the app starts, to show how it copes with them.
 for (const [name, text] of Object.entries(plan.seed || {})) fs.writeFileSync(path.join(profile, path.basename(name)), text);

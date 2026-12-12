@@ -54,6 +54,12 @@ Done in this round:
   Nine Colour by choices, line type list with search and switches, layer and move sliders,
   Play the build, totals, time per layer chart, Ink by slot. Tests: app/tests/gcode.test.cjs.
   Not tried with G-code from Bambu Studio itself. Not built: a 3D toolpath view.
+  Prepare: built to its board. Objects list, Selected card with Object actions, printer,
+  plate type, Ink slot and process presets of the full engine (values read from the preset
+  files by app/profiles.cjs), where each value comes from, All process settings, the slicing
+  card with steps and result. Panel app/ui/preparepanel.js, logic app/ui/lib/prepare.js,
+  tests app/tests/prepare.test.cjs with a stand-in engine. Not tried with the real full
+  engine. Not built: several objects, the 3D tools, Sync from Ink Dispenser.
 
 - Project website: site/ (plain Node.js build, no package, fonts shipped in site/fonts) makes
   Home, Screens, Roadmap, Features, Tools, Move map, Docs, Download, Settings and a not-found page from the

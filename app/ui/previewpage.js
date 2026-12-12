@@ -211,7 +211,7 @@
       $(id).classList.toggle('is-long', text.length > 8);
     }
     $('pv-time-note').textContent = [s.timeNote, s.inkNote].filter(Boolean).join('. ') + '.';
-    $('pv-travel-note').textContent = `Moves made without Ink, ${View.travelRow(state.data).time}`;
+    $('pv-travel-note').textContent = `Moves without Ink, ${View.travelRow(state.data).time.replace(/ /g, '\u00a0')}`;
     const box = $('pv-inks');
     box.textContent = '';
     s.inks.forEach((ink, n) => {
@@ -249,7 +249,7 @@
   });
 
   $('opt-only').addEventListener('change', (e) => { view.onlyCurrent = e.target.checked; view.draw(); });
-  $('opt-nozzle').addEventListener('change', (e) => { view.showNozzle = e.target.checked; view.draw(); });
+  $('opt-show-nozzle').addEventListener('change', (e) => { view.showNozzle = e.target.checked; view.draw(); });
   $('opt-travel').addEventListener('change', (e) => { view.showTravel = e.target.checked; view.draw(); });
 
   document.addEventListener('keydown', (e) => {
