@@ -172,6 +172,7 @@ function readProject(file) {
       printer: String(settings.printer_settings_id || settings.printer_model || ''),
       process: String(settings.print_settings_id || ''),
       layerHeight: num(settings.layer_height),
+      plateType: String(settings.curr_bed_type || ''),
       inks, plates, files, notes,
       objectCount: objectNames.size,
       totals: { seconds: known.reduce((a, p) => a + p.seconds, 0), grams: known.reduce((a, p) => a + (p.grams || 0), 0), platesWithEstimate: known.length },

@@ -18,11 +18,37 @@
     const input = el('input', { type: 'checkbox', id, role: 'switch' });
     input.checked = checked;
     const row = el('label', { class: 'g-sp-opt' },
-      el('span', { class: 'g-sp-opt-txt' }, el('b', { text: title }), el('span', { class: 'g-cap', text: note })),
+      el('span', { class: 'g-sp-opt-txt' }, el('b', { text: title }), el('span', { class: 'g-cap', text: note }), el('span', { class: 'g-sp-from', text: 'Default from the printer profile' })),
       el('span', { class: 'g-switch' }, input, el('span')));
     return { row, input };
   };
-  const fact = (label, value, id) => el('div', { class: 'g-sp-fact' }, el('span', { class: 'g-cap', text: label }), el('b', { id, text: value || 'Unknown' }));
+  const fact = (label, value, id) => el('div', { class: 'g-sp-fact' }, el('span', { text: label }), el('b', { id, text: value || 'Unknown' }));
+
+  // A drawn plate seen from above at an angle, with one block for each Ink, for jobs that carry no picture.
+  function isoPlate(colours) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs, style) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (style) Object.assign(n.style, style); return n; };
+    const T = [140, 46], R = [262, 106], L = [18, 106];
+    const at = (u, v, z = 0) => [T[0] + u * (R[0] - T[0]) + v * (L[0] - T[0]), T[1] + u * (R[1] - T[1]) + v * (L[1] - T[1]) - z];
+    const pts = (...p) => p.map((q) => q.join(',')).join(' ');
+    const svg = mk('svg', { viewBox: '0 0 280 200', class: 'g-sp-isosvg' });
+    svg.append(mk('polygon', { points: pts(at(0, 0), at(1, 0), at(1, 1), at(0, 1)), class: 'g-sp-isoplate' }));
+    for (let i = 1; i < 8; i += 1) {
+      const f = i / 8;
+      svg.append(mk('line', { x1: at(f, 0)[0], y1: at(f, 0)[1], x2: at(f, 1)[0], y2: at(f, 1)[1], class: 'g-sp-isogrid' }));
+      svg.append(mk('line', { x1: at(0, f)[0], y1: at(0, f)[1], x2: at(1, f)[0], y2: at(1, f)[1], class: 'g-sp-isogrid' }));
+    }
+    const step = 0.62 / colours.length;
+    colours.forEach((c, n) => {
+      const u0 = 0.2 + n * step, u1 = u0 + step * 0.78, v0 = 0.3, v1 = 0.66, h = 34 + ((n * 17) % 22);
+      const g = mk('g', { class: 'g-sp-isoblock' }, { '--n': String(n) });
+      g.append(mk('polygon', { points: pts(at(u1, v0), at(u1, v1), at(u1, v1, h), at(u1, v0, h)) }, { fill: `color-mix(in srgb, ${c} 62%, #000)` }));
+      g.append(mk('polygon', { points: pts(at(u0, v1), at(u1, v1), at(u1, v1, h), at(u0, v1, h)) }, { fill: `color-mix(in srgb, ${c} 80%, #000)` }));
+      g.append(mk('polygon', { points: pts(at(u0, v0, h), at(u1, v0, h), at(u1, v1, h), at(u0, v1, h)) }, { fill: `color-mix(in srgb, ${c} 78%, #fff)` }));
+      svg.append(g);
+    });
+    return svg;
+  }
 
   async function jobFacts(path, plate) {
     const kind = S.kindOf(path);
@@ -30,7 +56,7 @@
       try {
         const r = await window.bsg.project.read(path);
         const plates = r && Array.isArray(r.plates) ? r.plates.filter((p) => p.sliced) : [];
-        return { kind, plates, plate: plates.some((p) => p.index === plate) ? plate : (plates[0] ? plates[0].index : 1) };
+        return { kind, plates, plateType: (r && r.plateType) || '', plate: plates.some((p) => p.index === plate) ? plate : (plates[0] ? plates[0].index : 1) };
       } catch { return { kind, plates: [], plate: plate || 1 }; }
     }
     const sum = path === ui.gcodePath() && ui.previewPage && ui.previewPage.summary ? ui.previewPage.summary() : null;
@@ -63,29 +89,46 @@
       body: (done, box) => {
         box.classList.add('g-sp-dialog');
         const jobLine = el('p', { class: 'g-sp-jobline' });
-        // ---------- Left: the job ----------
+        // ---------- Head: the icon, the title and the job line, with a way out ----------
+        const titleEl = box.querySelector(':scope > h2');
+        const closeBtn = el('button', { type: 'button', class: 'g-btn is-text g-sp-close', 'aria-label': 'Close', title: 'Close', onclick: () => done(null) }, Kit.icon('x', 20));
+        const head = el('div', { class: 'g-sp-head' }, el('span', { class: 'g-sp-headic', 'aria-hidden': 'true' }, Kit.icon('upload', 26)),
+          el('div', { class: 'g-sp-headtxt' }, titleEl, jobLine), closeBtn);
+        const eyebrow = (text, attrs = {}) => el('span', { class: 'g-sp-eyebrow', text, ...attrs });
+
+        // ---------- Left: the plate, the job name and its facts ----------
+        const stage = el('div', { class: 'g-sp-stage', 'aria-hidden': 'true' });
+        const stageTag = el('span', { class: 'g-sp-stagetag' });
         const plateRow = el('div', { class: 'g-seg g-sp-plates', role: 'group', 'aria-label': 'Plate' });
+        const plateHead = eyebrow('Plate');
         const nameIn = el('input', { class: 'g-field', id: 'sp-job', value: st.job, maxlength: '60', spellcheck: 'false', 'aria-describedby': 'sp-job-note', title: 'The file gets this name on the printer.' });
         nameIn.addEventListener('input', () => { st.job = nameIn.value; });
         const facts = el('div', { class: 'g-sp-facts' });
-        const jobCard = el('section', { class: 'g-sp-card', 'aria-label': 'The job' },
-          el('div', { class: 'g-sp-cardhead' }, Kit.icon('layers', 20), el('h3', { text: 'The job' })),
-          plateRow,
-          el('div', { class: 'g-dest-field' }, el('label', { for: 'sp-job', text: 'Job name' }), nameIn,
-            el('span', { class: 'g-sr', id: 'sp-job-note', text: 'The file gets this name on the printer.' })),
+        const jobCard = el('section', { class: 'g-sp-col g-sp-jobcol', 'aria-label': 'The job' },
+          el('div', { class: 'g-sp-stagewrap' }, stage, stageTag),
+          plateHead, plateRow,
+          el('label', { class: 'g-sp-eyebrow', for: 'sp-job', text: 'Job name' }), nameIn,
+          el('span', { class: 'g-sr', id: 'sp-job-note', text: 'The file gets this name on the printer.' }),
           facts);
 
-        // ---------- Right: the printer and the options ----------
+        // ---------- Right: the printer, the route, the slots and the options ----------
         const printerSel = el('select', { id: 'sp-printer', 'aria-label': 'Printer' });
-        const printerNote = el('p', { class: 'g-sp-note', id: 'sp-printer-note' });
-        const route = el('div', { class: 'g-sp-route' }, Kit.icon('globe', 18),
-          el('span', {}, el('b', { text: 'LAN direct. ' }), 'Straight to the printer on this network. The file stays on your network.'));
+        const printerNote = el('span', { class: 'g-chip g-sp-note', id: 'sp-printer-note' });
+        const routeNode = (icon, cls = '') => el('span', { class: `g-sp-node ${cls}` }, Kit.icon(icon, 18));
+        const route = el('div', { class: 'g-sp-routerow' },
+          el('div', { class: 'g-seg g-sp-routes', role: 'group', 'aria-label': 'Connection route' },
+            el('button', { type: 'button', 'aria-pressed': 'true', text: 'LAN direct' }),
+            el('button', { type: 'button', 'aria-pressed': 'false', disabled: true, title: 'Cloud printers come in a later stage', text: 'Cloud relay' })),
+          el('div', { class: 'g-sp-path', 'aria-hidden': 'true' },
+            routeNode('disk'), el('i', { class: 'g-sp-dash' }), routeNode('plug'), el('i', { class: 'g-sp-dash' }), routeNode('printer', 'is-end')));
+        const routeNote = el('p', { class: 'g-cap g-sp-routenote', text: 'Straight to the printer on this network. The file stays on your network.' });
         const mapList = el('div', { class: 'g-sp-maps', role: 'list', 'aria-label': 'Ink to Ink Dispenser slot' });
         const mapFind = Kit.search({ label: 'Inks on this plate', placeholder: 'Search Inks', onChange: () => renderMaps() });
         const mapNote = el('p', { class: 'g-cap g-sp-mapnote' });
-        const mapCard = el('section', { class: 'g-sp-card', 'aria-label': 'Ink to Ink Dispenser slot' },
-          el('div', { class: 'g-sp-cardhead' }, Kit.icon('box', 20), el('h3', { text: 'Ink to Ink Dispenser slot' })),
-          mapFind.el, mapList, mapNote);
+        const mapCard = el('section', { class: 'g-sp-block', 'aria-label': 'Ink to Ink Dispenser slot' },
+          el('div', { class: 'g-sp-blockhead' }, eyebrow('Ink to Ink Dispenser slot'), el('div', { class: 'g-sp-mapfind' }, mapFind.el)),
+          mapList, mapNote);
+        const DEFAULTS = { ...st };
         const sw = {
           levelling: swRow('sp-level', 'Bed levelling', 'Probes the plate before printing.', st.levelling),
           flowCali: swRow('sp-flow', 'Flow calibration', 'Tunes the flow for this Ink first.', st.flowCali),
@@ -95,23 +138,23 @@
         };
         const swNote = el('p', { class: 'g-cap', id: 'sp-sw-note' });
         // The melodies are in the G-code already; changing them means slicing again.
-        // Sits at the left of the action row so it adds no height to the dialog.
         const melodyRow = () => {
           if (!ui.melodies) return null;
           const n = Object.keys(ui.melodies.picks()).length;
           const why = 'The tunes go into the G-code when the plate is sliced, so changing them means slicing again.';
-          return el('div', { class: 'g-sp-mel', title: why }, Kit.icon('music', 18),
-            el('span', { class: 'g-sp-mel-txt' }, el('b', { text: 'Melodies' }),
-              el('span', { class: 'g-cap', text: n ? `${n} ${n === 1 ? 'stage tune' : 'stage tunes'} picked` : 'Usual tunes' })),
-            el('button', { type: 'button', class: 'g-btn is-text', id: 'sp-melodies', 'aria-label': 'Change melodies', title: why, onclick: () => { done(null); ui.melodies.open(); } }, Kit.icon('edit', 18), 'Change'));
+          return el('div', { class: 'g-sp-opt g-sp-mel', title: why },
+            el('span', { class: 'g-sp-opt-txt' }, el('b', {}, Kit.icon('music', 16), 'Melodies'),
+              el('span', { class: 'g-cap', text: n ? `${n} ${n === 1 ? 'stage tune' : 'stage tunes'} picked` : 'Usual tunes' }),
+              el('span', { class: 'g-sp-from', text: 'Set when the plate is sliced' })),
+            el('button', { type: 'button', class: 'g-btn is-tonal', id: 'sp-melodies', 'aria-label': 'Change melodies', title: why, onclick: () => { done(null); ui.melodies.open(); } }, Kit.icon('edit', 18), 'Change'));
         };
         for (const [k, s] of Object.entries(sw)) s.input.addEventListener('change', () => { st[k] = s.input.checked; render(); });
-        const optsCard = el('section', { class: 'g-sp-card', 'aria-label': 'Before the print starts' },
-          el('div', { class: 'g-sp-cardhead' }, Kit.icon('gear', 20), el('h3', { text: 'Before the print starts' })),
-          el('div', { class: 'g-sp-opts' }, ...Object.values(sw).map((s) => s.row)), swNote);
-        const printerCard = el('section', { class: 'g-sp-card', 'aria-label': 'Printer' },
-          el('div', { class: 'g-sp-cardhead' }, Kit.icon('printer', 20), el('h3', { text: 'Printer' })),
-          printerSel, printerNote, el('span', { class: 'g-cap', text: 'Connection route' }), route);
+        const optsCard = el('section', { class: 'g-sp-block', 'aria-label': 'Before the print starts' },
+          eyebrow('Before the print starts'),
+          el('div', { class: 'g-sp-opts' }, ...Object.values(sw).map((s) => s.row), melodyRow()), swNote);
+        const printerCard = el('section', { class: 'g-sp-block', 'aria-label': 'Printer' },
+          eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), printerNote),
+          eyebrow('Connection route'), route, routeNote);
 
         // ---------- Banner and actions ----------
         const bannerText = el('span');
@@ -121,13 +164,13 @@
         const queueBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'sp-queue', hidden: true,
           title: 'Hands the plate to the door monitor, which prints it when the printer is free' }, Kit.icon('clock', 18), 'Queue');
         const sendBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'sp-send', 'data-g': 'cta' }, Kit.icon('upload', 18), 'Send');
-        const actions = el('div', { class: 'g-dialog-actions g-sp-actions' }, melodyRow(), cancelBtn, queueBtn, sendBtn);
+        const actions = el('div', { class: 'g-sp-foot' }, bannerEl, el('div', { class: 'g-sp-actions' }, cancelBtn, queueBtn, sendBtn));
 
         const form = el('div', { class: 'g-sp-form' },
           el('div', { class: 'g-sp-split' },
-            el('div', { class: 'g-sp-col' }, jobCard, mapCard),
-            el('div', { class: 'g-sp-col' }, printerCard, optsCard)),
-          bannerEl, actions);
+            jobCard,
+            el('div', { class: 'g-sp-col' }, printerCard, mapCard, optsCard)),
+          actions);
 
         // ---------- Sending and sent ----------
         const bar = el('div');
@@ -165,19 +208,31 @@
           const inkCount = pf ? pf.inks.length : sum && sum.inks ? sum.inks.length : 0;
           jobLine.textContent = [S.baseName(path) + (job.kind === '3mf' ? `, plate ${st.plate}` : ''), [S.fmtTime(seconds), S.fmtGrams(grams)].filter(Boolean).join(', ')].filter(Boolean).join(': ');
           plateRow.textContent = '';
-          plateRow.hidden = job.kind !== '3mf' || job.plates.length < 2;
+          plateRow.hidden = plateHead.hidden = job.kind !== '3mf' || job.plates.length < 2;
           for (const p of job.plates) {
             plateRow.append(el('button', { type: 'button', 'aria-pressed': String(p.index === st.plate),
               onclick: () => { st.plate = p.index; st.picks = null; render(); } }, `Plate ${p.index}`));
           }
-          const four = [
+          renderStage(pf, sum);
+          const rows = [
             fact('Print time', S.fmtTime(seconds)),
             fact('Ink', [S.fmtGrams(grams), inkCount ? `${inkCount} ${inkCount === 1 ? 'colour' : 'colours'}` : ''].filter(Boolean).join(', ')),
             fact('File', job.kind === '3mf' ? 'Print project (.3mf)' : 'G-code (.gcode)'),
           ];
-          if (pf) four.push(fact('Plate', pf.name || `Plate ${pf.index}`));
-          else if (sum && sum.nozzle) four.push(fact('Sliced for', `${sum.nozzle} mm nozzle`));
-          facts.replaceChildren(...four);
+          if (job.plateType) rows.push(fact('Build plate', job.plateType.replace(/ Plate$/i, '')));
+          if (pf && pf.name) rows.push(fact('Plate', pf.name));
+          else if (sum && sum.nozzle) rows.push(fact('Sliced for', `${sum.nozzle} mm nozzle`));
+          facts.replaceChildren(...rows);
+        }
+
+        // The plate's own picture when the project carries one, else a drawn plate with a block for each Ink.
+        function renderStage(pf, sum) {
+          stage.textContent = '';
+          const parts = pf ? pf.objects.reduce((a, o) => a + (o.count || 1), 0) : 0;
+          stageTag.textContent = job.kind === '3mf' ? `Plate ${st.plate}${parts ? `: ${parts} ${parts === 1 ? 'part' : 'parts'}` : ''}` : 'G-code';
+          if (pf && pf.thumb) { stage.append(el('img', { src: pf.thumb, alt: '' })); return; }
+          const colours = (pf ? pf.inks : (sum && sum.inks) || []).map((i) => i.colour).filter(Boolean).slice(0, 4);
+          stage.append(isoPlate(colours.length ? colours : ['var(--acc)']));
         }
 
         function renderMaps() {
@@ -197,10 +252,13 @@
             sel.append(el('option', { value: '', text: tr.length ? 'Pick a slot' : 'No slots read yet' }));
             for (const t of tr) sel.append(el('option', { value: String(t.index), text: S.trayLabel(t), disabled: t.empty, selected: st.picks[n] === t.index }));
             sel.addEventListener('change', () => { st.picks[n] = sel.value === '' ? null : Number(sel.value); render(); });
+            const ok = st.useAms && st.picks[n] !== null && st.picks[n] !== undefined;
             mapList.append(el('div', { class: 'g-sp-map', role: 'listitem' },
               el('span', { class: 'g-sp-swatch', style: { background: ink.colour || 'var(--field)' } }),
-              el('span', { class: 'g-sp-mapname' }, el('b', { text: `Ink ${ink.slot}` }), el('span', { class: 'g-cap', text: [what, S.fmtGrams(ink.grams)].filter(Boolean).join(', ') })),
-              sel));
+              el('span', { class: 'g-sp-mapname' }, el('b', { text: what }), el('span', { class: 'g-cap', text: `Ink ${ink.slot}${ink.grams ? `, uses ${S.fmtGrams(ink.grams)} on this plate` : ''}` })),
+              el('span', { class: 'g-sp-arrow', 'aria-hidden': 'true' }, Kit.icon('arrow', 18)),
+              sel,
+              el('span', { class: `g-sp-ok${ok ? ' is-on' : ''}`, 'aria-hidden': 'true' }, Kit.icon(ok ? 'check' : 'minus', 18))));
           });
           if (list.length && !shown) mapList.append(el('p', { class: 'g-none', text: 'No Ink on this plate matches the search.' }));
           Kit.enhance(mapList);
@@ -218,9 +276,15 @@
           const noz = p && p.status && p.status.nozzleDiameter;
           printerNote.textContent = !p ? 'Add a printer on Device first.'
             : !on ? 'Not connected. Send connects first.'
-            : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}.`;
+            : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
+          printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
           const three = job.kind === '3mf';
           for (const k of ['levelling', 'flowCali', 'timelapse', 'useAms']) sw[k].input.disabled = !three || !st.start;
+          for (const [k, s2] of Object.entries(sw)) {
+            s2.row.querySelector('.g-sp-from').textContent = st[k] === DEFAULTS[k] ? 'Default from the printer profile' : 'Changed for this print';
+            s2.row.classList.toggle('is-changed', st[k] !== DEFAULTS[k]);
+          }
+          swNote.hidden = three && st.start;
           swNote.textContent = three ? (st.start ? 'Defaults come from the printer profile. Change them for this print only.' : 'These run only when the print starts.')
             : 'A G-code file runs as it is, so these do not apply. Send a .3mf print project to choose them.';
           renderMaps();
@@ -243,7 +307,7 @@
             bannerText.textContent = `Connecting to ${p.name}`;
             const ok = dev ? await dev.connect(p.id) : false;
             printers = await api.list();
-            fillPrinters(); Kit.enhance(printerCard);
+            fillPrinters(); Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
             if (!ok) { render(); bannerEl.className = 'g-sp-banner is-danger'; bannerText.textContent = `Could not connect to ${p.name}. Problems has the details.`; return; }
             // Give the printer a moment to report its Ink Dispenser before checking the slots again.
             await new Promise((r) => setTimeout(r, 1200));
@@ -305,9 +369,9 @@
 
         fillPrinters();
         render();
-        Kit.enhance(printerCard);
+        Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
         setTimeout(() => { (sendBtn.disabled ? cancelBtn : sendBtn).focus({ preventScroll: true }); box.scrollTop = 0; }, 0);
-        return [jobLine, form, sending, sent];
+        return [head, form, sending, sent];
       },
     }).finally(() => { onUpload = null; });
   }
