@@ -111,4 +111,13 @@ function plateMeshBuffer(objects, Plate) {
   return out;
 }
 
-module.exports = { cleanPlateName, requiresFullSlice, plateSliceArgs, plateMeshBuffer };
+function sliceProtocolMatches(result, opts = {}) {
+  const args = plateSliceArgs(opts);
+  if (!args.length && !requiresFullSlice(opts)) return true;
+  return result?.plate_protocol === 1 &&
+    (!opts.positionedPlate || result.positioned_plate === true) &&
+    result.startup_mode === (opts.startupMode ?? 'normal') &&
+    result.plate_name === cleanPlateName(opts.plateSettings?.name);
+}
+
+module.exports = { sliceProtocolMatches, cleanPlateName, requiresFullSlice, plateSliceArgs, plateMeshBuffer };

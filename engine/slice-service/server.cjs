@@ -11,9 +11,12 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const packagedPlateModule = path.join(__dirname, 'plate-slice.cjs');
+const { plateSliceArgs, requiresFullSlice, sliceProtocolMatches } =
+  require(fs.existsSync(packagedPlateModule) ? packagedPlateModule : '../../app/plate-slice.cjs');
 
 const API = 1;
-const MODEL_EXT = ['.stl', '.obj'];
+const MODEL_EXT = ['.stl', '.obj', '.bsgp'];
 const ID = /^[a-f0-9]{24}$/;
 const DEFAULT_PRINTER = 'Bambu Lab A1 0.4 nozzle';
 const DEFAULT_VENDOR = 'BBL';
@@ -60,7 +63,7 @@ function jobArgs({ resources, model, out, dataDir, settings }) {
     args.push('--set', `${key}=${text}`);
     count += 1;
   }
-  return args;
+  return args.concat(plateSliceArgs(s));
 }
 
 // A slice whose print time is not a real, believable number is not handed over
@@ -258,6 +261,9 @@ function createService(options = {}) {
     if (!jobs.has(id)) return; // removed while it ran
     job.finished = Date.now();
     // A result whose print time is not a real number is not handed over as a sliced file.
+    if (res.ok && !sliceProtocolMatches(res, job.settings)) {
+      res.ok = false; res.code = 'plate-protocol'; res.error = 'The slicing engine did not confirm the applied plate settings.';
+    }
     if (res.ok && !saneResult(res)) { res.ok = false; res.code = 'bad-result'; res.error = 'The slicing engine gave a result that cannot be right. Try again.'; }
     if (res.ok && fs.existsSync(out)) {
       job.sha256 = await sha256File(out);
@@ -334,15 +340,23 @@ function createService(options = {}) {
     return res;
   }
 
-  function receiveModel(req, res) {
+  async function receiveModel(req, res) {
     let settings;
     try {
       settings = JSON.parse(Buffer.from(String(req.headers['x-bsg-job'] || ''), 'base64url').toString('utf8'));
     } catch { settings = null; }
     if (!settings || typeof settings !== 'object') { fail(res, 400, 'bad-job', 'The job settings could not be read.'); req.resume(); return; }
+    try { plateSliceArgs(settings); } catch (err) {
+      fail(res, 400, 'plate-settings', err.message); req.resume(); return;
+    }
     const name = safeFileName(settings.name);
     const ext = path.extname(name).toLowerCase();
     if (!MODEL_EXT.includes(ext)) { fail(res, 415, 'bad-model', `Only ${MODEL_EXT.join(' and ')} models can be sliced.`); req.resume(); return; }
+    if (ext === '.bsgp') settings.positionedPlate = true;
+    if ((requiresFullSlice(settings) || plateSliceArgs(settings).length) && (await engine())?.plate_protocol !== 1) {
+      fail(res, 409, 'plate-protocol', 'Update the slicing engine to accept positioned models or plate settings.');
+      req.resume(); return;
+    }
     const length = Number(req.headers['content-length']);
     if (!Number.isFinite(length) || length <= 0) { fail(res, 411, 'no-length', 'The model is empty or its size was not given.'); req.resume(); return; }
     if (length > maxBytes) { fail(res, 413, 'too-large', `The model is larger than ${Math.round(maxBytes / 1048576)} MB.`); req.resume(); return; }
@@ -378,6 +392,9 @@ function createService(options = {}) {
           printer: cleanName(settings.printer) || undefined, process: cleanName(settings.process) || undefined,
           inks: Array.isArray(settings.inks) ? settings.inks.filter(cleanName).slice(0, 32) : [],
           overrides: settings.overrides && typeof settings.overrides === 'object' ? settings.overrides : {},
+          plateSettings: settings.plateSettings,
+          positionedPlate: settings.positionedPlate === true,
+          startupMode: settings.startupMode,
         },
       };
       jobs.set(id, job); save(job); waiting.push(id);
@@ -400,10 +417,10 @@ function createService(options = {}) {
     if (p === '/v1/info' && req.method === 'GET') {
       const e = await engine();
       send(res, 200, {
-        ok: true, name: 'bsg-slice-service', api: API, engine: e && e.ok ? { version: e.engine_version, fork: e.fork_commit, mode: e.mode } : null,
+        ok: true, name: 'bsg-slice-service', api: API, engine: e && e.ok ? { version: e.engine_version, fork: e.fork_commit, mode: e.mode, plateProtocol: e.plate_protocol || 0 } : null,
         engineError: e && e.ok ? null : String((e && e.error) || 'The slicing engine did not answer.'),
         queue: { slicing: pumping, waiting: waiting.length, parallel }, keepHours: keepMs / 3600000,
-        maxMb: Math.round(maxBytes / 1048576), models: MODEL_EXT,
+        maxMb: Math.round(maxBytes / 1048576), models: e?.plate_protocol === 1 ? MODEL_EXT : MODEL_EXT.slice(0, 2),
       });
       return;
     }
@@ -412,7 +429,7 @@ function createService(options = {}) {
       send(res, r && r.ok ? 200 : 502, r && typeof r === 'object' ? r : { ok: false, error: 'The slicing engine did not answer.' });
       return;
     }
-    if (p === '/v1/jobs' && req.method === 'POST') { receiveModel(req, res); return; }
+    if (p === '/v1/jobs' && req.method === 'POST') { await receiveModel(req, res); return; }
     if (p === '/v1/jobs' && req.method === 'GET') {
       const list = [...jobs.values()].sort((a, b) => b.created - a.created).map(view);
       send(res, 200, { ok: true, jobs: list, queue: { slicing: pumping, waiting: waiting.length, parallel } });

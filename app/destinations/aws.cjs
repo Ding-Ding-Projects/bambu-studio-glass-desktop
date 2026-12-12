@@ -18,7 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const {
-  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult,
+  DEFAULT_WAIT_MS, sleep, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult, sliceProtocolMatches,
 } = require('./job.cjs');
 
 const DEFAULT_EXE = 'C:\\bsg\\bsg-slicer.exe';
@@ -186,6 +186,7 @@ async function slice(dest, modelPath, outPath, sliceSettings, onProgress, { wait
     if (!res) return end(give('slice', 'run-failed', `The engine on the AWS server gave no answer (the command ${status === 'Failed' ? 'failed' : 'ended'}). Check that the engine is in ${conf.exe}.`));
     if (!res.ok) return end(give('slice', res.code || 'slice-failed', res.error || 'The model could not be sliced.', { canRetry: res.code !== 'bad-model' }));
     if (!saneResult(res)) return end(give('slice', 'bad-result', 'The slicing engine gave a result that cannot be right. Try again.'));
+    if (!sliceProtocolMatches(res, sliceSettings)) return end(give('slice', 'plate-protocol', 'Update this destination’s slicing engine so it can confirm the plate settings.'));
     const sha = fs.existsSync(path.join(back, 'sha.txt')) ? fs.readFileSync(path.join(back, 'sha.txt'), 'utf8').replace(/^\uFEFF/, '').trim() : '';
     discard(outPath);
     r = await aws(['s3', 'cp', `${prefix}out.gcode`, partOf(outPath), '--only-show-errors'], conf, { tools, timeoutMs: waitMs, signal });

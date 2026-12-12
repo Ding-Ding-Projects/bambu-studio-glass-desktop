@@ -35,7 +35,7 @@ inline std::string profile_digest(const std::string &code)
     std::ostringstream stream;
     stream << std::hex << std::setfill('0');
     for (auto word : words)
-        stream << std::setw(8) << word;
+        stream << std::setw(2 * sizeof(word)) << static_cast<unsigned>(word);
     return stream.str();
 }
 
@@ -52,6 +52,8 @@ inline std::vector<std::string> modes(const std::string &printer, const DynamicP
     } else if (printer == "Bambu Lab P1S 0.4 nozzle" && profile_digest(profile_start(config)) == "8ca48aff67258eb6ac8335f53a10999df0037828") {
         supported.emplace_back("express");
     }
+    if (printer == "Bambu Lab H2C 0.4 nozzle" && profile_digest(profile_start(config)) == "289bc15d4d7a91bfce141cee0abbe3f358d80c81")
+        supported.emplace_back("express");
     return supported;
 }
 
@@ -63,6 +65,17 @@ inline void replace_stage(std::string &code, const std::string &from, const std:
         code.find(to, last + to.size()) != std::string::npos)
         throw std::runtime_error("the reviewed startup stage boundaries could not be verified");
     code.replace(first, last - first, replacement);
+}
+
+// Keep specific factory protection blocks eligible in every mode. The stock
+// express branches also omit some detection routines used for safe operation.
+inline void keep_protection(std::string &code, const std::string &stage)
+{
+    const std::string condition = "{if !express_print_mode}\n";
+    const auto position = code.find(condition + stage);
+    if (position == std::string::npos || code.find(condition + stage, position + condition.size()) != std::string::npos)
+        throw std::runtime_error("the reviewed printer protection block could not be verified");
+    code.replace(position, condition.size(), "{if 1 == 1}\n");
 }
 
 inline void apply(DynamicPrintConfig &config, const std::string &printer, const std::string &mode)
@@ -78,10 +91,21 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
         throw std::runtime_error("turn off Lubricate mode before selecting a quick startup");
     config.set_key_value("express_print_mode", new ConfigOptionBool(true));
 
+    std::string code = profile_start(config);
+    if (printer == "Bambu Lab A1 0.4 nozzle") {
+        keep_protection(code, "M1002 judge_flag build_plate_detect_flag\n");
+    } else if (printer == "Bambu Lab X1 Carbon 0.4 nozzle") {
+        keep_protection(code, ";===== check scanner clarity ===========================\n");
+        keep_protection(code, ";=========== laser and rgb calibration ===========\n");
+    } else if (printer == "Bambu Lab H2C 0.4 nozzle") {
+        keep_protection(code, "M972 S24 P0 T2000 ; live-view camera foolproof\n");
+        keep_protection(code, "M1002 gcode_claim_action : 74 ; Heatbed surface foreign object detection\n");
+        keep_protection(code, ";===== detection start =====\n");
+    }
+
     if (mode == "super-express") {
         // Work on the hash-pinned A1 source template prior to placeholder expansion.
         // Keep the load/flush, runout and tangle commands and the factory shutdown.
-        std::string code = profile_start(config);
         replace_stage(code, ";M1002 set_flag extrude_cali_flag=1\n", ";===== auto extrude cali end",
                       "; Super Express: optional flow calibration omitted.\n");
         replace_stage(code, ";===== bed leveling ==================================\n", ";===== home after wipe mouth end",
@@ -90,7 +114,6 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
         replace_stage(code, "G1 X108.000 Y-0.500 F30000\n", ";========turn off light and wait extrude temperature",
                       "; Super Express: separate purge line omitted.\n"
                       "M109 S{nozzle_temperature_initial_layer[initial_extruder]}\n");
-        config.set_key_value("machine_start_gcode", new ConfigOptionString(code));
         const auto *melodies = config.option<ConfigOptionString>("phase_melodies");
         auto assignments = parse_phase_melodies(melodies ? melodies->value : "");
         for (const auto &phase : print_phases())
@@ -98,6 +121,7 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
                 assignments[phase.id] = "silent";
         config.set_key_value("phase_melodies", new ConfigOptionString(serialize_phase_melodies(assignments)));
     }
+    config.set_key_value("machine_start_gcode", new ConfigOptionString(code));
 }
 
 } // namespace bsg_startup

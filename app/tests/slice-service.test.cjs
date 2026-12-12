@@ -22,11 +22,11 @@ const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 // The stand-in engine. It understands "version", "profiles" and "--args-file",
 // and the first word of the model decides how the slice ends.
-const FAKE = `
+const FAKE = (modern) => `
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 const say = (o) => process.stdout.write('a line before the answer\\n' + JSON.stringify(o) + '\\n');
-if (args[0] === 'version') { say({ ok: true, engine_version: '02.09.02.65', fork_commit: 'test', mode: 'full' }); return; }
+if (args[0] === 'version') { say({ ok: true, engine_version: '02.09.02.65', fork_commit: 'test', mode: 'full', plate_protocol: ${modern ? 1 : 0} }); return; }
 if (args[0] === 'profiles') {
   const i = args.indexOf('--printer');
   if (i < 0) { say({ ok: true, printers: [{ name: 'Test Printer 0.4 nozzle', default_process: 'Fine', default_filaments: ['Test Ink'] }] }); return; }
@@ -45,17 +45,18 @@ const finish = () => {
   fs.writeFileSync(out, '; sliced for ' + opt('--printer') + '\\n; ' + sets.join(' ') + '\\n' + model.toUpperCase() + '\\n');
   const odd = model.startsWith('ODD');
   say({ ok: true, gcode: out, printer: opt('--printer'), process: opt('--process') || 'Fine', filaments: ['Test Ink'],
-    estimated_seconds: odd ? 6273455255191552 : 1231.9, estimated_time: odd ? '-2147483648s' : '20m 31s', filament_g: 3.72, layers: 100, mode: 'full' });
+    estimated_seconds: odd ? 6273455255191552 : 1231.9, estimated_time: odd ? '-2147483648s' : '20m 31s', filament_g: 3.72, layers: 100, mode: 'full', plate_protocol: ${modern ? 1 : 0},
+    positioned_plate: words[1].endsWith('.bsgp'), startup_mode: opt('--startup-mode') || 'normal', plate_name: opt('--plate-name'), plate_settings: opt('--plate-settings') });
 };
 if (model.startsWith('HANG')) setTimeout(() => {}, 60000);
 else if (model.startsWith('SLOW')) setTimeout(finish, 600);
 else finish();
 `;
 
-async function start(options = {}) {
+async function start({ modern = false, ...options } = {}) {
   const dir = tmp();
   const fake = path.join(dir, 'fake-slicer.cjs');
-  fs.writeFileSync(fake, FAKE);
+  fs.writeFileSync(fake, FAKE(modern));
   const svc = service.createService({
     dataDir: path.join(dir, 'data'), slicerCommand: [process.execPath, fake], resources: path.join(dir, 'res'),
     key: 'test-key-0123456789', parallel: 2, ...options,
@@ -387,4 +388,33 @@ test('shared destination helpers: failures, settings, argument files and the che
   fs.writeFileSync(partOf(out), 'good');
   const ok = await finishDownload(out, sha('good').toUpperCase());
   assert.deepEqual([ok.ok, ok.bytes, fs.readFileSync(out, 'utf8')], [true, 4, 'good']);
+});
+
+test('positioned plate settings reach the full service or fail before upload on an older engine', async () => {
+  for (const modern of [false, true]) {
+    const { svc, dir, model, dest } = await start({ modern });
+    try {
+      const plateSettings = { name: 'Plate 2 試', printSequence: 'by layer', firstLayerSequence: [2, 1], spiralMode: false };
+      const settings = jobSettings({ inks: ['Test A', 'Test B'] }, { startupMode: 'express', positionedPlate: true, plateSettings });
+      const out = path.join(dir, 'from-server.gcode');
+      const result = await viaService.slice(dest, model('positioned.bsgp', 'plate'), out, settings, undefined, { pollMs: 25 });
+      assert.equal(result.ok, modern);
+      if (!modern) {
+        assert.equal(result.code, 'plate-protocol');
+        assert.equal(fs.existsSync(out), false);
+      } else {
+        assert.equal(result.plate_protocol, 1);
+        assert.equal(result.positioned_plate, true);
+        assert.equal(result.startup_mode, 'express');
+        assert.equal(result.plate_name, plateSettings.name);
+        assert.deepEqual(JSON.parse(result.plate_settings), {
+          printSequence: 'by layer', spiralMode: false, firstLayerSequence: [2, 1],
+        });
+        assert.ok(fs.existsSync(out));
+      }
+    } finally {
+      await svc.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
 });

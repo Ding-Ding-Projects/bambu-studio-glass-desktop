@@ -300,6 +300,19 @@ int cmd_version()
                  {"plate_protocol", 1}});
 }
 
+std::vector<std::string> supported_bed_types(const Preset &printer)
+{
+    const auto *definition = print_config_def.get("curr_bed_type");
+    const auto *model = PresetUtils::system_printer_model(printer);
+    std::vector<std::string> supported;
+    for (size_t i = 0; i < definition->enum_values.size(); ++i) {
+        if (!model || std::find(model->not_support_bed_types.begin(), model->not_support_bed_types.end(),
+                                definition->enum_labels[i]) == model->not_support_bed_types.end())
+            supported.push_back(definition->enum_values[i]);
+    }
+    return supported;
+}
+
 int cmd_profiles(const Args &args)
 {
     std::string error;
@@ -323,6 +336,8 @@ int cmd_profiles(const Args &args)
         if (!select_printer(bundle, args.get("printer"), error))
             return fail(error, "unknown-preset");
         out["printer"] = bundle.printers.get_edited_preset().name;
+        out["bed_types"] = supported_bed_types(bundle.printers.get_edited_preset());
+        out["tool_count"] = std::max(1, bundle.get_printer_extruder_count());
         out["startup_modes"] = bsg_startup::modes(bundle.printers.get_edited_preset().name,
                                                    bundle.printers.get_edited_preset().config);
         json processes = json::array();
@@ -413,6 +428,8 @@ int cmd_slice(const Args &args)
     std::vector<std::string> filament_names = args.all("filament");
     if (filament_names.empty())
         filament_names.push_back(bundle.filaments.get_edited_preset().name);
+    if (filament_names.size() > 32)
+        return fail("the full slicer supports up to 32 Ink slots", "bad-arguments");
     for (const std::string &name : filament_names) {
         const Preset *preset = bundle.filaments.find_preset(name, false);
         if (preset == nullptr || preset->is_default)
@@ -438,9 +455,6 @@ int cmd_slice(const Args &args)
                 // keep the library's default plate
             }
         }
-
-    if (filament_names.size() > 32)
-        return fail("the full slicer supports up to 32 Ink slots", "bad-arguments");
 
     // Single settings on top of the presets, for example --set layer_height=0.16
     for (const std::string &pair : args.all("set")) {
@@ -475,7 +489,14 @@ int cmd_slice(const Args &args)
             const std::string text = args.get("plate-settings");
             if (text.size() > 12000)
                 return fail("plate settings are too large", "bad-plate-settings");
-            bsg_plate::apply_settings(config, json::parse(text), filament_count, std::max(1, bundle.get_printer_extruder_count()));
+            const json settings = json::parse(text);
+            if (settings.contains("bedType")) {
+                const auto beds = supported_bed_types(bundle.printers.get_edited_preset());
+                const auto bed = settings.at("bedType").get<std::string>();
+                if (std::find(beds.begin(), beds.end(), bed) == beds.end())
+                    return fail("the selected printer preset does not support this build plate", "bad-plate-settings");
+            }
+            bsg_plate::apply_settings(config, settings, filament_count, std::max(1, bundle.get_printer_extruder_count()));
         }
     } catch (const std::exception &e) {
         return fail(e.what(), "bad-plate-settings");
@@ -487,9 +508,10 @@ int cmd_slice(const Args &args)
     }
 
     progress(3, "Loading model");
+    const bool positioned = fs::path(model_path).extension() == ".bsgp";
     Model model;
     try {
-        if (fs::path(model_path).extension() == ".bsgp")
+        if (positioned)
             model = bsg_plate::read_model(model_path, config, filament_count);
         else {
             model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
@@ -554,6 +576,7 @@ int cmd_slice(const Args &args)
                      {"plate_protocol", 1},
                      {"startup_mode", startup_mode},
                      {"plate_name", plate_name},
+                     {"positioned_plate", positioned},
                      {"engine", "libslic3r"},
                      {"printer", printer_name},
                      {"process", bundle.prints.get_edited_preset().name},

@@ -16,7 +16,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const {
-  DEFAULT_WAIT_MS, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult,
+  DEFAULT_WAIT_MS, failure, partOf, finishDownload, discard, progress, argsFileText, saneResult, sliceProtocolMatches,
 } = require('./job.cjs');
 
 const JOBS = '.bsg-jobs';
@@ -284,6 +284,7 @@ async function slice(dest, modelPath, outPath, sliceSettings, onProgress, { wait
     }
     if (!res.ok) return end(give('slice', res.code || 'slice-failed', res.error || 'The model could not be sliced.', { canRetry: false }));
     if (!saneResult(res)) return end(give('slice', 'bad-result', 'The slicing engine gave a result that cannot be right. Try again.'));
+    if (!sliceProtocolMatches(res, sliceSettings)) return end(give('slice', 'plate-protocol', 'Update this destination’s slicing engine so it can confirm the plate settings.'));
 
     progress(onProgress, 'download', 82, 'Downloading the sliced file');
     r = await run(sshExe, sshArgs(cmd.hash), { timeoutMs: SHORT_MS, signal });

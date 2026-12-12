@@ -83,8 +83,7 @@ inline void apply_settings(DynamicPrintConfig &config, const json &settings, uns
         }
     }
 
-    const auto *sequence = config.option<ConfigOptionEnum<PrintSequence>>("print_sequence");
-    if (count && sequence && sequence->value == PrintSequence::ByObject)
+    if (count && config.has("print_sequence") && config.opt_enum<PrintSequence>("print_sequence") == PrintSequence::ByObject)
         throw std::runtime_error("other-layer Ink sequences require By layer printing");
 
     if (!first.empty())
@@ -179,6 +178,7 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
         object->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
         auto *part = object->add_volume(TriangleMesh(std::move(mesh)), ModelVolumeType::MODEL_PART, false);
         part->name = name;
+        part->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
         object->add_instance();
     }
     if (in.peek() != std::char_traits<char>::eof())

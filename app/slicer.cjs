@@ -9,7 +9,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { plateSliceArgs, requiresFullSlice } = require('./plate-slice.cjs');
+const { plateSliceArgs, requiresFullSlice, sliceProtocolMatches } = require('./plate-slice.cjs');
 
 const exeName = process.platform === 'win32' ? 'bsg-slicer.exe' : 'bsg-slicer';
 const DEFAULT_PRINTER = 'Bambu Lab A1 0.4 nozzle';
@@ -215,7 +215,7 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations } 
     }
     const args = sliceArgs(found.resources, modelPath, outPath, sel, { ...opts, dataDir });
     const result = await runSlicer(found.exe, args, { onProgress });
-    if (result.ok && protocolRequired && result.plate_protocol !== 1) {
+    if (result.ok && !sliceProtocolMatches(result, opts)) {
       return { ok: false, code: 'plate-protocol', error: 'The slicing engine did not confirm the applied plate settings.' };
     }
     return result;

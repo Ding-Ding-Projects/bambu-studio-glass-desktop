@@ -53,6 +53,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && mkdir -p /data && chown slicer /data
 COPY --from=engine /out /opt/bsg
 COPY engine/slice-service /opt/bsg/service
+COPY app/plate-slice.cjs /opt/bsg/service/plate-slice.cjs
 COPY app/ui/kit.css app/ui/kit.js /opt/bsg/service/web/kit/
 COPY app/ui/lib/match.js /opt/bsg/service/web/kit/lib/
 COPY app/ui/fonts /opt/bsg/service/web/kit/fonts
