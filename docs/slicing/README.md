@@ -9,6 +9,8 @@ The app has two engines. Both are separate programs that the app starts and read
 
 The answer to a slice says which one ran: `mode` is `full` or `walls-only`.
 
+A slice can also be sent to another place (a slice service, a Docker host or Windows machine over SSH, a Windows server on AWS, or GitHub Actions), sliced there and fetched back. See [Slicing somewhere else](destinations.md).
+
 ## Full engine
 
 `bsg-slicer` is a small driver over the slicing library of [Ding-Ding-Projects/BambuStudio](https://github.com/Ding-Ding-Projects/BambuStudio), built at the commit pinned in `engine/slicer/fork.json`. The fork's own command-line program cannot be built without the fork's old interface, so the driver links the slicing library alone. Its commands, its build and its license are in [`engine/slicer/README.md`](../../engine/slicer/README.md).

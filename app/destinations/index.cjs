@@ -50,6 +50,7 @@ function defaultTransports() {
   const http = require('./http.cjs');
   const ssh = require('./ssh.cjs');
   const github = require('./github.cjs');
+  const amazon = require('./aws.cjs');
   return {
     'docker-service': {
       slice: http.slice, check: http.check,
@@ -57,6 +58,7 @@ function defaultTransports() {
     },
     'docker-ssh': { slice: ssh.slice, check: ssh.check, validate: (d) => { const s = ssh.settings(d); return s.ok ? null : s.error; } },
     'windows-vm': { slice: ssh.slice, check: ssh.check, validate: (d) => { const s = ssh.settings(d); return s.ok ? null : s.error; } },
+    aws: { slice: amazon.slice, check: amazon.check, validate: (d) => { const s = amazon.settings(d); return s.ok ? null : s.error; } },
     'github-actions': {
       slice: github.slice, check: github.check, setUp: github.setUp, signIn: github.signIn, signInState: github.signInState,
       validate: (d) => (d.settings.repo === undefined || /^[A-Za-z0-9._-]{1,100}$/.test(d.settings.repo) ? null
