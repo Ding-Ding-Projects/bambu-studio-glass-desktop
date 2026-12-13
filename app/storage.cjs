@@ -24,6 +24,7 @@ const GITIGNORE = [
   '!/project-notes/',
   `/${POINTER}`,
   '/locks.json',
+  '/authenticator.json',
   '*.lock',
   '*.tmp',
   '',
@@ -35,6 +36,7 @@ const SECRETS = {
   'door-monitor.json': 'door monitor keys',
   'settings.json': 'the cloud sign-in',
   'locks.json': 'lock PINs, passwords and authenticator secrets',
+  'authenticator.json': 'authenticator secrets',
 };
 // Plain names for the app's own files, used in commit messages.
 const NAMES = {
@@ -43,7 +45,7 @@ const NAMES = {
   'print-history.json': 'print history', 'calibration.json': 'calibration results', 'destinations.json': 'slice places',
   'recents.json': 'recent files', 'editors.json': 'outside editors', 'door-monitor.json': 'the door monitor',
   'door-chime.json': 'the door chime', 'settings.json': 'cloud settings', 'slicer-presets.json': 'engine presets',
-  'updates.json': 'update settings', 'release-notes.json': 'release notes', 'locks.json': 'locks',
+  'updates.json': 'update settings', 'release-notes.json': 'release notes', 'locks.json': 'locks', 'authenticator.json': 'authenticator',
 };
 // Copied when the profile moves, but never part of the history and never verified: Chromium's
 // own caches, which it rebuilds, and files that only mean something while the app runs.
@@ -91,7 +93,7 @@ function trackedFiles(dir) {
   try { top = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
   if (fs.existsSync(path.join(dir, '.gitignore'))) out.push('.gitignore');
   for (const e of top) {
-    if (e.isFile() && /\.json$/i.test(e.name) && e.name !== POINTER && e.name !== 'locks.json' && !/\.(lock|tmp)$/i.test(e.name)) {
+    if (e.isFile() && /\.json$/i.test(e.name) && e.name !== POINTER && e.name !== 'locks.json' && e.name !== 'authenticator.json' && !/\.(lock|tmp)$/i.test(e.name)) {
       try { if (fs.statSync(path.join(dir, e.name)).size <= MAX_TRACKED) out.push(e.name); } catch { /* gone */ }
     }
   }

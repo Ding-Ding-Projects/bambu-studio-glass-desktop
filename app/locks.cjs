@@ -34,15 +34,15 @@ function unbase32(text) {
   for (const ch of s) { value = (value << 5) | B32.indexOf(ch); bits += 5; if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; } }
   return Buffer.from(out);
 }
-function hotp(key, counter, digits = 6) {
+function hotp(key, counter, digits = 6, algorithm = 'sha1') {
   const msg = Buffer.alloc(8);
   msg.writeBigUInt64BE(BigInt(counter));
-  const h = crypto.createHmac('sha1', key).update(msg).digest();
+  const h = crypto.createHmac(algorithm, key).update(msg).digest();
   const o = h[h.length - 1] & 15;
   const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
   return String(n % 10 ** digits).padStart(digits, '0');
 }
-const totp = (key, unixSeconds, digits = 6, period = 30) => hotp(key, Math.floor(unixSeconds / period), digits);
+const totp = (key, unixSeconds, digits = 6, period = 30, algorithm = 'sha1') => hotp(key, Math.floor(unixSeconds / period), digits, algorithm);
 // A code from the step before or after counts too, for a clock that is a little off.
 function codeMatches(key, code, unixSeconds) {
   const c = String(code || '').replace(/\s/g, '');

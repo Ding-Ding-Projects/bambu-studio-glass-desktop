@@ -73,7 +73,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -165,6 +165,7 @@
     { label: 'Change logo', icon: 'image', run: () => showWorkspace('logo') },
     { label: 'Where your data lives', icon: 'disk', run: () => showWorkspace('storage') },
     { label: 'Locks', icon: 'lock', run: () => showWorkspace('locks') },
+    { label: 'Authenticator', icon: 'key', run: () => showWorkspace('authenticator') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 

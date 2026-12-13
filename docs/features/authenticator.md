@@ -16,7 +16,7 @@ The Tools page makes time-based one-time codes from a setup address or a base32 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. The Authenticator page keeps time-based codes (RFC 6238; SHA-1, SHA-256 or SHA-512, 6 to 8 digits, any period from 10 to 300 seconds) for any account, added from a pasted otpauth link or a typed base32 secret. It has search, groups, move up, rename, the code in large flipping digits with a countdown ring, Copy (the clipboard clears after 30 seconds), a peek at the next code and a check of this computer's clock that warns when it is 15 seconds or more off. Secrets are sealed by the system store and never reach the window. The list exports without secrets, or with them after the two-key confirmation; removing an entry asks for it too. Reading a QR picture, the clipboard picture or the camera is not built yet.
 
 ## Settings
 

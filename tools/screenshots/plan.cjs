@@ -295,6 +295,19 @@ module.exports = {
     { name: 'locks-locked', run: click('#lk-lock'), wait: 1600 },
     { name: 'locks-card', run: escape + go('prepare'), wait: 1200 },
     { run: totpNow + `await window.bsg.locks.open('card-printer', { password: 'glass-sample-pw', code: await __totp(window.__secret) }); await window.bsg.locks.remove('card-printer'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    // Authenticator: five sample entries with well-known example secrets (never a real account),
+    // the code page with the next code peeked, a refused secret, and the clock warning. The entries
+    // are removed afterwards.
+    { run: `for (const e of [
+        { name: 'Printer cloud account', account: 'you@example.com', group: 'Printing', secret: 'JBSWY3DPEHPK3PXP' },
+        { name: 'Workshop NAS', account: 'admin', group: 'Printing', secret: 'GEZDGNBVGY3TQOJQ', algorithm: 'SHA-256' },
+        { name: 'Code host', account: 'you', group: 'Work', secret: 'MFRGGZDFMZTWQ2LK', algorithm: 'SHA-512', digits: 8 },
+        { name: 'Team chat', account: 'you@example.com', group: 'Work', secret: 'NBSWY3DPO5XXE3DE', period: 60 },
+        { name: 'Home router', account: 'admin', group: 'Home', secret: 'KRUGS4ZANFZSAYJA', algorithm: 'SHA-256' }]) await window.bsg.authenticator.add(e);`, wait: 200 },
+    { name: 'authenticator', run: go('authenticator') + `const p = document.querySelector('#ws-authenticator input[aria-label="Peek at the next code"]'); p.checked = true; p.dispatchEvent(new Event('change'));`, wait: 1600 },
+    { name: 'authenticator-refused', run: `document.querySelectorAll('#ws-authenticator .g-au-way')[1].click();` + fill('#ws-authenticator input[aria-label="Name"]', 'Old forum') + fill('#ws-authenticator input[aria-label="Secret"]', 'not-a-secret') + `document.querySelector('#ws-authenticator .g-au-add .g-btn.is-filled').click();`, wait: 900 },
+    { name: 'authenticator-clock', run: `document.querySelectorAll('#ws-authenticator .g-au-pick')[2].click(); window.bsgUi.authenticator.skew(41);`, wait: 1200 },
+    { run: `for (const e of window.bsgUi.authenticator.state().entries) await window.bsg.authenticator.remove(e.id); await window.bsgUi.authenticator.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
     // Change logo: the Spool preset on Accent glass with the safe area, before it is applied.
     { name: 'logo', run: go('logo') + `document.querySelector('#ws-logo button[aria-label="Use the Spool logo"]').click(); document.querySelectorAll('#ws-logo .g-lg-swatch')[1].click();`, wait: 1200 },
     // A refused animated picture: the drop area shakes and says nothing was applied.

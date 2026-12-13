@@ -219,6 +219,16 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
   // Where your data lives: the profile folder (a Git repository) and the save folder.
+  authenticator: {
+    list: () => ipcRenderer.invoke('auth:list'),
+    add: (raw) => ipcRenderer.invoke('auth:add', raw),
+    update: (id, raw) => ipcRenderer.invoke('auth:update', id, raw),
+    move: (id, by) => ipcRenderer.invoke('auth:move', id, by),
+    remove: (id) => ipcRenderer.invoke('auth:remove', id),
+    copy: (id) => ipcRenderer.invoke('auth:copy', id),
+    exportList: (opts) => ipcRenderer.invoke('auth:export', opts),
+    checkClock: () => ipcRenderer.invoke('auth:clock'),
+  },
   locks: {
     list: () => ipcRenderer.invoke('locks:list'),
     pairStart: (label) => ipcRenderer.invoke('locks:pair-start', label),
