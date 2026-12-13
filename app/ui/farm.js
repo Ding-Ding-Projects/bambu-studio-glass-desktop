@@ -53,7 +53,7 @@
 
   // The little print volume on each tile: the part grows with the progress, tinted by the state.
   function scene(r) {
-    const box = el('div', { class: 'g-farm-scene', 'aria-hidden': 'true' });
+    const box = el('div', { class: 'g-farm-scene', 'aria-hidden': r.connected ? 'true' : undefined });
     if (!r.connected) box.append(el('span', { class: 'g-farm-scene-note' }, Kit.icon('plug', 22), el('b', { text: 'Not reachable' }),
       el('button', { class: 'g-btn is-tonal g-farm-connect', type: 'button', 'aria-label': `Connect ${r.name}`, onclick: async (e) => { e.currentTarget.disabled = true; await ui.device.connect(r.id); render(); } }, Kit.icon('plug', 16), 'Connect')));
     else if (r.pct === null) box.append(el('span', { class: 'g-farm-scene-note' }, Kit.icon('cube', 22), el('b', { text: r.state === 'Needs attention' ? 'Check the printer' : 'Plate clear' })));
@@ -129,15 +129,20 @@
     return t;
   }
 
+  // On small screens the visible labels repeat the semantic table headers.
+  // Use the same English source strings so the wording service translates each only once.
+  const field = (label, content) => el('td', {},
+    el('span', { class: 'g-farm-field-label', 'aria-hidden': 'true', text: label }), content);
+
   function line(r) {
     const on = sel.has(r.id);
     return el('tr', { class: on ? 'is-sel' : '' },
       el('td', {}, el('button', { class: 'g-farm-check', type: 'button', role: 'checkbox', 'aria-checked': String(on), 'aria-label': `Select ${r.name}`, onclick: () => flip(r.id) }, on ? Kit.icon('check', 16) : null)),
       el('td', {}, el('b', { text: r.name }), el('div', { class: 'g-cap', text: r.model })),
-      el('td', {}, el('span', { class: 'g-chip' + (r.tone ? ` is-${r.tone}` : ''), text: r.state })),
-      el('td', { text: r.job }),
-      el('td', { text: r.pct === null ? '' : `${r.pct}%` }),
-      el('td', { text: r.leftText }),
+      field('State', el('span', { class: 'g-chip' + (r.tone ? ` is-${r.tone}` : ''), text: r.state })),
+      field('Job', el('span', { text: r.job })),
+      field('Progress', el('span', { text: r.pct === null ? 'N/A' : `${r.pct}%` })),
+      field('Time left', el('span', { text: r.leftText || 'N/A' })),
       el('td', {}, el('button', { class: 'g-btn is-text', type: 'button', 'aria-label': `Open ${r.name} in Device`, onclick: () => openDevice(r.id) }, Kit.icon('printer', 18), 'Open')));
   }
 
