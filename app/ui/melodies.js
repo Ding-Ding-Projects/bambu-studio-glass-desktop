@@ -275,7 +275,15 @@
           undoBtn.hidden = !undo;
           statusEl.textContent = status;
         }
-        const renderAll = () => { renderList(); renderStages(); renderFoot(); };
+        // A pick takes effect at once: the next slice plays what is shown, with no separate
+        // Keep step to forget (a picked tune used to wait, unused, until Keep picks was pressed).
+        let keeping = null;
+        const renderAll = () => {
+          renderList(); renderStages(); renderFoot();
+          if (!keeping && M.serialize(draft) !== M.serialize(kept)) {
+            keeping = keep().catch(() => setStatus('The picks could not be kept. Try again.')).finally(() => { keeping = null; renderStages(); renderFoot(); });
+          }
+        };
 
         themeSel.addEventListener('change', renderFoot);
         themeBtn.addEventListener('click', () => {

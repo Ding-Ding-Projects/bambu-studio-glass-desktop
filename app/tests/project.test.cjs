@@ -281,3 +281,20 @@ test('plainText turns the HTML spaces and marks a model site leaves in a descrip
   assert.ok(!/&[a-z]+;/.test(s), s);
   assert.strictEqual(s, 'Grow\n\nFold & store... at 20°C');
 });
+
+test('plates without a saved picture can be drawn from their own models', () => {
+  const os = require('node:os');
+  const { makeProject } = require('./make-3mf.cjs');
+  const { plateShapes } = require('../project-meshes.cjs');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-shapes-')), 'p.3mf');
+  makeProject(file);
+  const plates = plateShapes(file);
+  assert.ok(plates.length >= 1);
+  const drawn = plates.filter((p) => p.tris.length);
+  assert.ok(drawn.length >= 1, 'at least one plate has triangles to draw');
+  for (const p of drawn) {
+    assert.equal(p.tris.length % 7, 0);
+    assert.ok(p.box[2] > p.box[0] && p.box[3] > p.box[1]);
+    for (let i = 6; i < p.tris.length; i += 7) assert.ok(p.tris[i] >= 0 && p.tris[i] <= 1);
+  }
+});

@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('bsg', {
     versions: (p) => ipcRenderer.invoke('projectHistory:list', p),
     saveLayout: (layout, options) => ipcRenderer.invoke('project:save-layout', layout, options),
     toPrepare: (p, bed) => ipcRenderer.invoke('project:to-prepare', p, bed),
+    plateShapes: (p) => ipcRenderer.invoke('project:plate-shapes', p),
     saveVersion: (p, n) => ipcRenderer.invoke('projectHistory:save', p, n),
   },
   slicer: {

@@ -227,7 +227,76 @@ function projectToStl(file, dir, fallbackBed) {
   } finally { zip.close(); }
 }
 
+// A plate picture for projects that carry none (Glass-saved files, for one): each plate's
+// triangles turned to a three-quarter view, shaded by how much they face the light, farthest
+// first. At most maxTris triangles per plate; a denser plate keeps every nth triangle.
+// Returns [{ index, tris: [x1,y1,x2,y2,x3,y3,shade, ...], box: [minX, minY, maxX, maxY] }].
+function plateShapes(file, maxTris = 40000) {
+  const zip = openZip(file);
+  try {
+    const main = '3D/3dmodel.model';
+    if (!zip.has(main)) return [];
+    const objects = new Map();
+    const mainXml = zip.read(main, { maxBytes: MAX_PART }).toString('utf8');
+    readObjects(mainXml, main, objects);
+    const parts = new Set();
+    for (const o of objects.values()) for (const c of o.comps || []) if (c.part !== main) parts.add(c.part);
+    for (const p of parts) if (zip.has(p)) readObjects(zip.read(p, { maxBytes: MAX_PART }).toString('utf8'), p, objects);
+    const items = [];
+    const build = mainXml.match(/<build\b[^>]*>([\s\S]*?)<\/build>/);
+    if (build) for (const x of build[1].matchAll(/<item\b([^>]*?)\/?>/g)) { const a = attrsOf(x[1]); items.push({ id: a.objectid, m: matrix(a.transform) }); }
+    const byId = new Map();
+    for (const it of items) { if (!byId.has(it.id)) byId.set(it.id, []); byId.get(it.id).push(it); }
+    let plates = [];
+    if (zip.has('Metadata/model_settings.config')) {
+      const cfg = parseXml(zip.read('Metadata/model_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'));
+      const kids = (n, tag) => (n.children || []).filter((c) => c.tag === tag);
+      const meta = (n) => Object.fromEntries(kids(n, 'metadata').map((c) => [c.attrs.key, c.attrs.value]));
+      const root = kids(cfg, 'config')[0] || cfg;
+      plates = kids(root, 'plate').map((p, i) => ({ index: Number(meta(p).plater_id) || i + 1,
+        instances: kids(p, 'model_instance').map((x) => { const mm = meta(x); return { id: String(mm.object_id), n: Number(mm.instance_id) || 0 }; }) }));
+    }
+    if (!plates.length) plates = [{ index: 1, instances: items.map((it) => ({ id: it.id, n: byId.get(it.id).indexOf(it) })) }];
+    const c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
+    const out = [];
+    for (const p of plates.slice(0, 36)) {
+      const pts = [];
+      for (const inst of p.instances.slice(0, 64)) {
+        const it = byId.get(inst.id)?.[inst.n] || byId.get(inst.id)?.[0];
+        if (it) flatten(objects, main + '#' + inst.id, it.m, pts);
+      }
+      const total = pts.length / 9;
+      if (!total) { out.push({ index: p.index, tris: [], box: [0, 0, 0, 0] }); continue; }
+      const step = Math.max(1, Math.ceil(total / maxTris));
+      const faces = [];
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (let t = 0; t < total; t += step) {
+        const o = t * 9;
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = pts.slice(o, o + 9);
+        // Normal for shading: light from above and slightly in front.
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const shade = Math.max(0, Math.min(1, 0.35 + 0.65 * Math.abs((nz * 0.8 - ny * 0.45 - nx * 0.35) / len)));
+        const proj = (x, y, z) => [(x - y) * c, -(x + y) * s - z];
+        const a = proj(ax, ay, az), b = proj(bx, by, bz), d = proj(cx, cy, cz);
+        for (const [x, y] of [a, b, d]) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+        faces.push({ depth: (ax + bx + cx) + (ay + by + cy) - 0.2 * (az + bz + cz), v: [...a, ...b, ...d, Math.round(shade * 100) / 100] });
+      }
+      // Farthest first, so nearer faces paint over them.
+      faces.sort((f, g) => g.depth - f.depth);
+      const tris = [];
+      for (const f of faces) for (const n of f.v) tris.push(Math.round(n * 100) / 100);
+      out.push({ index: p.index, tris, box: [minX, minY, maxX, maxY] });
+    }
+    return out;
+  } finally { zip.close(); }
+}
+
 function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
+  ipcMain.handle('project:plate-shapes', async (_e, p) => {
+    try { return { ok: true, plates: plateShapes(checked(p)) }; } catch (e) { return { ok: false, error: e.message }; }
+  });
   const STL = new Set(['.stl']);
   ipcMain.handle('project:to-prepare', async (_e, p, bed) => {
     try {
@@ -241,4 +310,4 @@ function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
   });
 }
 
-module.exports = { projectToStl, registerProjectMeshIpc, combine, matrix };
+module.exports = { projectToStl, plateShapes, registerProjectMeshIpc, combine, matrix };

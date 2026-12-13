@@ -33,7 +33,7 @@
       return false;
     }
     ui.problems.resolve('file-unreadable', 'project', 'Fixed');
-    project = r; sets = 1; tab = 'plates'; pictures = new Map();
+    project = r; sets = 1; tab = 'plates'; pictures = new Map(); shapes = null;
     cover = firstCover();
     if (recent) { try { await api.recents.add(path); document.dispatchEvent(new CustomEvent('bsg:recents')); } catch { /* the list is a convenience */ } }
     render();
@@ -94,6 +94,37 @@
   }
 
   // ---------- Plates ----------
+  // A plate with no saved picture is drawn from its own models (main process: plateShapes),
+  // read once per project file and kept while the page is open.
+  let shapes = null;
+  function shapesFor() {
+    if (!shapes) shapes = (api.project?.plateShapes ? api.project.plateShapes(project.path) : Promise.resolve(null)).catch(() => null);
+    return shapes;
+  }
+  function drawnPlate(p) {
+    const holder = el('span', { class: 'g-plate-nopic' }, Kit.icon('cube', 30), el('small', { text: 'Drawing this plate…' }));
+    shapesFor().then((r) => {
+      const plate = r && r.ok && r.plates.find((x) => x.index === p.index);
+      if (!plate || !plate.tris.length) { holder.lastChild.textContent = plate ? 'This plate is empty' : 'No picture saved for this plate'; return; }
+      const W = 480, H = 300;
+      const cv = el('canvas', { width: W, height: H, role: 'img', 'aria-label': `Plate ${p.index}, drawn from its models` });
+      const g = cv.getContext('2d');
+      const [x0, y0, x1, y1] = plate.box;
+      const k = Math.min((W - 24) / Math.max(1, x1 - x0), (H - 24) / Math.max(1, y1 - y0));
+      const ox = (W - (x1 - x0) * k) / 2 - x0 * k, oy = (H - (y1 - y0) * k) / 2 - y0 * k;
+      const t = plate.tris;
+      for (let i = 0; i < t.length; i += 7) {
+        g.beginPath();
+        g.moveTo(t[i] * k + ox, t[i + 1] * k + oy); g.lineTo(t[i + 2] * k + ox, t[i + 3] * k + oy); g.lineTo(t[i + 4] * k + ox, t[i + 5] * k + oy);
+        g.closePath();
+        // Filling and outlining in the same colour closes the hairline seams between triangles.
+        g.fillStyle = g.strokeStyle = `hsl(152 38% ${Math.round(18 + 52 * t[i + 6])}%)`;
+        g.fill(); g.stroke();
+      }
+      holder.replaceWith(cv);
+    });
+    return holder;
+  }
   function platesCard() {
     const count = el('span', { class: 'g-cap', 'aria-live': 'polite' });
     const list = el('div', { class: 'g-plate-list' });
@@ -112,7 +143,7 @@
             p.seconds === null
               ? el('span', { class: 'g-chip is-warn g-plate-time' }, Kit.icon('clock', 14), 'Not sliced')
               : el('span', { class: 'g-chip g-plate-time' }, Kit.icon('clock', 14), P.duration(p.seconds))),
-          el('div', { class: 'g-plate-pic' }, p.thumb ? el('img', { src: p.thumb, alt: `Plate ${p.index} from above` }) : el('span', { class: 'g-plate-nopic' }, Kit.icon('cube', 30), el('small', { text: 'No picture saved for this plate' }))),
+          el('div', { class: 'g-plate-pic' }, p.thumb ? el('img', { src: p.thumb, alt: `Plate ${p.index} from above` }) : drawnPlate(p)),
           el('div', { class: 'g-plate-facts' },
             p.inks.length ? p.inks.map((k) => el('span', { class: 'g-plate-ink' }, dot(k.colour), P.inkText(k))) : el('span', { class: 'g-plate-ink is-none', text: 'No Ink use saved' }),
             p.supportUsed ? chip('Supports') : null,
@@ -236,7 +267,7 @@
         const r = await api.project.read(project.path);
         if (original !== project) return;
         if (!r.ok) { Kit.toast(r.error || 'The project could not be read again.', { error: true }); return; }
-        project = r;
+        project = r; shapes = null;
         if (all().length > before) { Kit.toast(`The file has changed, so it is kept as version ${all()[0].n}.`); render(); }
         else Kit.toast(all().length ? `The file is the same as version ${all()[0].n}, so no new version was needed.` : 'No versions are kept for this file.');
       } finally { btn.disabled = false; }
@@ -370,7 +401,7 @@
   ui.projectPage = {
     snapshotProject: () => ({ project, cover, sets, tab, pictures }),
     restoreProject(saved) {
-      project = saved?.project || null;
+      project = saved?.project || null; shapes = null;
       cover = saved?.cover || null;
       sets = saved?.sets || 1;
       tab = saved?.tab || 'plates';

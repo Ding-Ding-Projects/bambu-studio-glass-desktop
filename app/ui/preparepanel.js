@@ -404,6 +404,42 @@
     return { printer: live.find(hasTrays) || null, connected: live.length > 0 };
   }
   let syncing = false;
+  function applySync(slots) {
+    return editing(async () => {
+      state.slots = slots.map((s) => s.preset || state.slots[0]);
+      state.colours = slots.map((s) => s.colour || undefined);
+      state.picked = 0;
+      await loadInkSets();
+      $('opt-ink').value = state.slots[0];
+      renderSlots();
+      renderTemps();
+      document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+      save();
+    });
+  }
+  // Sync by itself: whenever a connected printer reports its Ink Dispenser, and again when that
+  // report or the printer preset changes. Quiet unless the Inks actually change.
+  let autoKey = '';
+  async function autoSync() {
+    if (!isFull() || !state.inks.length || syncing || writes > 0 || state.slicing) return;
+    const p = (ui.device?.connectedPrinters?.() || []).find((x) => Array.isArray(x.status?.trays) && x.status.trays.length);
+    if (!p) return;
+    const slots = P.syncFromTrays(p.status.trays, state.inks.map((f) => f.name), state.printer);
+    if (!slots) return;
+    const key = `${p.id}|${state.printer}|${JSON.stringify(slots.map((s) => [s.preset, s.colour]))}`;
+    if (key === autoKey) return;
+    autoKey = key;
+    const same = slots.length === state.slots.length &&
+      slots.every((s, i) => (s.preset || state.slots[0]) === state.slots[i] && (s.colour || undefined) === state.colours[i]);
+    if (same) return;
+    syncing = true;
+    try {
+      await applySync(slots);
+      Kit.toast(`Inks synced from the Ink Dispenser on ${p.name || 'the printer'}.`, { ms: 3500 });
+    } finally { syncing = false; }
+  }
+  document.addEventListener('bsg:printers', () => { autoSync().catch(() => {}); });
+  document.addEventListener('bsg:presets', () => { autoSync().catch(() => {}); });
   $('btn-sync-ink').addEventListener('click', async () => {
     if (syncing) return;
     const button = $('btn-sync-ink');
@@ -419,17 +455,7 @@
       }
       const slots = P.syncFromTrays(printer.status.trays, state.inks.map((f) => f.name), state.printer);
       if (!slots) { Kit.toast(`${printer.name || 'The printer'} has no loaded Ink this printer preset knows.`, { tone: 'warn' }); return; }
-      await editing(async () => {
-        state.slots = slots.map((s) => s.preset || state.slots[0]);
-        state.colours = slots.map((s) => s.colour || undefined);
-        state.picked = 0;
-        await loadInkSets();
-        $('opt-ink').value = state.slots[0];
-        renderSlots();
-        renderTemps();
-        document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
-        save();
-      });
+      await applySync(slots);
       const unknown = slots.filter((s) => !s.preset).length;
       Kit.toast(`Synced ${slots.length === 1 ? 'one Ink' : `${slots.length} Inks`} from ${printer.name || 'the printer'}.${unknown ? ` ${unknown} had no matching preset and kept the first Ink.` : ''}`, { ms: 5000 });
     } finally {
@@ -853,6 +879,7 @@
     await choosePrinter(start, { keep: savedPrinter ? sel : {}, persist: savedPrinter || !!prefs?.firstStartDone });
     document.dispatchEvent(new CustomEvent('bsg:presets'));
     await followConnected();
+    await autoSync();
   }).catch((err) => {
     // Something in the presets went wrong: keep the walls-only fields working and say so.
     state.error = String(err && err.message || err);
