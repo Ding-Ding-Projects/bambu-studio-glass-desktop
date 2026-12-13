@@ -2,7 +2,29 @@
 
 Ticked items are built and checked. Unticked items are not done, or not proved yet; the note says which.
 
-## Engine (C++)
+## Glass workspace and hosted editions
+
+The [move map](docs/move-map.md) separates the 11 original porting stages from the [desktop feature inventory](docs/app-features.md). The earlier handoff listed work in nine stages. That list was not a completion count.
+
+- [x] H2C selection across setup, Prepare, Device, Quick add and Multi-device. Verify O1C, O1C2, the 31B prefix, four nozzle sizes, the 330 × 320 mm bed and two tool envelopes.
+- [x] Keep **Quick add printer** beside the Send printer selector with saved printers and with an empty list. Cancel leaves the job intact. Saving selects the new printer without starting it.
+- [x] Open independent projects and workspace tabs. Restore closed pages, split groups and translated labels across resizes. Check a switch during a slice and preserve the other project's result.
+- [x] Show simultaneous plates, editable names and six actions per plate. Checked the four-plate layout, the 36-plate limit, narrow controls, lock, arrange, undo, switching and the saved 3MF layout.
+- [x] Pass plate surface, print and Ink ordering, tool groups and positioned objects to the full engine. Block assignments that exceed tool reach.
+- [x] Show Discover and the two Home rows with real covers, regional settings, offline states and a separate file review. Verified 20 model covers and eight MakerLab thumbnails.
+- [x] Keep Normal as default. Enable Express on reviewed presets and Super Express on the reviewed A1 0.4 mm profile. Verify the actual G-code and require a new slice after a mode change. Save the choice only through a process preset.
+- [ ] Review more independent startup templates. H2C supports Express. Its nozzle initialization cannot be removed separately for Super Express.
+- [x] Use the emerald printer icon on the desktop, installer and hosted UI. Verify the ten embedded sizes and both installed shortcuts.
+- [x] Transfer a browser layout and G-code to desktop. Queue a download for one exact slice. Reopen the 3MF with H2C settings and read the 100-layer G-code without counting startup moves as a layer.
+- [x] Build and publish native amd64 and arm64 Docker images. Start the shared authenticated workspace by Compose over SSH, check its certificate over the LAN, and exercise detached and interactive host modes.
+- [x] Deploy a second isolated instance with the published Glass Deploy tool. Restrict first registration to one workstation, verify the restriction from two clients, retain its volume and certificate on restart, and remove only that test instance.
+- [x] Boot both candidate architectures in QEMU. Verify both HTTPS services, certificate identity, anonymous access rejection and the signed-in owner's network setup page. See [x86-64 job](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/actions/runs/49052396648/job/150884289399) and [ARM64 job](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/actions/runs/49065396944/job/150932786390).
+- [ ] Verify both architectures on one release, download and reassemble its tagged disks and OVA, and check an appliance over the intended LAN. Read [the delivery record](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2) for checks completed after this source was frozen.
+- [ ] Test a physical Pi and x86 removable medium, native VirtualBox and VMware import, interactive Tailscale sign-in and a second tailnet client. Only the selected test media may be erased.
+- [ ] Verify both AWS destinations against an approved account, chosen exposure and a confirmed cost plan. No live resources were requested.
+- [ ] Finish matching the remaining design boards, including Preferences and Problems. The current captures show actual builds. The new hosted and desktop states still need dedicated design boards.
+
+## Small built-in engine (C++)
 
 - [x] Read binary and ASCII STL, and OBJ
 - [x] Slice into layers and write G-code walls
@@ -11,8 +33,8 @@ Ticked items are built and checked. Unticked items are not done, or not proved y
 - [ ] Top and bottom surfaces
 - [ ] Supports
 - [ ] Bambu Lab printer start and end G-code and Ink settings
-- [ ] Print melodies in the G-code (`M1006` lines for each print stage), with Express print mode and Lubricate mode from the source fork (see `docs/move-map.md`)
-- [ ] Multi-plate and `.3mf` project files
+- [ ] Retain the original target for melodies, Express and Lubricate in the small engine. Advanced startup currently uses the full engine.
+- [ ] Multi-plate and 3MF handling in the small engine. The workspace and full-engine route handle these separately.
 
 ## Full slicing engine (the source fork's own, `engine/slicer/`)
 
@@ -24,14 +46,14 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Named process and Ink presets, one to three Inks, and single settings changed on top (`--set`), with a clear error for a wrong name or value (checked on Linux)
 - [x] The app slices with the full engine when it is present, reports its progress, remembers the chosen presets, and Preview reads its G-code (`app/slicer.cjs`, `app/tests/slicer.test.cjs`, and one run of the real window on Linux, see `docs/slicing/README.md`)
 - [x] Windows build in GitHub Actions (`slicer.yml`): builds, slices a cube on the runner and publishes `bsg-slicer-<fork commit>-r<run>` (runs 3 and 4 green)
-- [x] Shipped inside the Windows releases: `build.manifest.json` pins `bsg-slicer-c97a7f6e-r4`; the Release run for v0.1.0-ci.50 fetched it, checked it, and sliced the test cube with it from inside the packaged app (20m 30s, 3.7 g of Ink)
-- [ ] Printer, process and Ink pickers in the window (the calls exist as `window.bsg.slicer`; the screen is not built)
+- [x] Ship the full Windows engine. `build.manifest.json` pins `bsg-slicer-c97a7f6e-r8`. Both native versions passed 16 slicing checks, including H2C grouping and the A1 startup sequence.
+- [x] Select printer, process and Ink presets in the window. Verified selections in the installed Windows app, a restored H2C layout and the hosted workspace.
 - [x] Slice somewhere else and fetch the result back: a slice service in Docker with its own drag-and-drop page, a Docker host or a Windows machine over SSH, a Windows server on AWS, and GitHub Actions with files sealed on this computer (`app/destinations/`, `docs/slicing/destinations.md`; every route tested end to end against stand-ins, none against the real service)
 - [ ] Screens for those places: the list and its settings, the guided GitHub sign-in and set up, sending, slicing and downloading in Prepare, failures with Try again and Slice on this computer, and the drumroll when GitHub Actions is turned off for an account (calls exist as `window.bsg.destinations`. Built in `app/ui/destinations.js` on 12 December 2026: the list, the settings, a real failure and the drumroll with a sample answer were checked in pictures; the GitHub sign-in, the set up and a far slice were never run from the screens, so this stays open)
-- [ ] Supports switched on from the window (the engine slices with `enable_support=1`; no control in the window yet)
+- [ ] Support controls are wired to `enable_support` in Prepare. Confirm printed support placement with representative models.
 - [ ] Other vendors' profiles (only Bambu Lab's were tried)
-- [ ] `.gcode.3mf` output with thumbnails, and multi-plate projects
-- [ ] Print melodies, Express print mode and Lubricate mode from the source fork
+- [ ] Write complete `.gcode.3mf` output with thumbnails. Multi-plate layout copies already work. The current printable export is G-code.
+- [ ] Complete Lubricate mode and test print melodies on hardware. Express and Super Express have separate profile checks above.
 - [ ] A print on a real printer from G-code made by the full engine
 
 ## Interface
@@ -43,8 +65,8 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Preview line type list with search and a switch for each type, only the current layer, the nozzle mark and travel moves
 - [x] Preview layer slider, moves slider, Play the build, zoom and fit, and keys (arrows, Space, plus, minus, 0)
 - [x] Preview totals: print time, Ink, length, Ink cost, colour changes, time per layer chart, Ink by slot, Print plate
-- [ ] Preview tried with G-code from Bambu Studio itself and from the full engine
-- [ ] Preview in 3D: the toolpaths seen from any side
+- [ ] Verify third-party G-code from Bambu Studio itself. Full engine files have been checked in Preview, including H2C output with 100 layers.
+- [x] Inspect a 3D stack in Preview. The [H2C example](docs/screenshots/preview-h2c-100.png) opens from a transferred G-code file and shows the correct final layer.
 - [ ] Preview opens the G-code of a sliced plate inside a `.gcode.3mf` project
 - [ ] Print times worked out with acceleration when the file states no total
 - [x] Device workspace (LAN printers and Bambu account)
@@ -61,32 +83,32 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] First start in six steps: welcome, region, the app's terms (the box is ticked only by the person), printers owned, plug-in or own network only, summary. Nothing is saved before the last step (`app/tests/firststart.test.cjs`)
 - [x] Problems screen and the damaged-settings alarm: every open problem says what happened, what was kept and how to recover; a blocking one opens as a full-screen alarm; a damaged settings file is restored from the backup or reset with two keys (`app/tests/problems.test.cjs`, pictures `problems.png`, `damaged-settings.png`, `problem-reset.png`, `problem-printer-fault.png`)
 - [ ] Problems seen in the running app for a lost printer, a failed send, a failed slice, a missing engine, a failed plug-in download and a failed sign-in (reported by the code and covered by the catalogue tests; only damaged settings, a refused access code, an unreadable file and a printer fault were walked through in the app)
-- [ ] Ink runout and other Ink Dispenser problems on the Problems screen (drawn on the `Problems` board, not built: the app does not read those reports yet)
+- [ ] Bring all Ink runout and tray warnings into Problems. Device and Send already read tray reports.
 - [x] Project screen, reading only: open a `.3mf` project and see its cover and description, print profile, plates with a search, bill of materials with sets to make and "Copy as CSV", and the stored files and pictures with "Save a copy". Nothing changes the file (`app/project.cjs`, `app/ui/project.js`, `app/tests/project.test.cjs`; tried in the running app with a generated sample project on Linux, not with a project saved by Bambu Studio)
 - [ ] Project screen for `.3mf` files, the parts that change the project: add a plate, attach a file, edit the title and description, keep the cover choice, versions (drawn, not built)
 - [x] Prepare to its board: objects list with a search and hide, Selected card with Object actions, printer, plate type, Ink slot and process presets of the full engine, where each value comes from, wall loops, infill, supports, temperatures per Ink, "All process settings" (24 settings, shown in the right dock beside the 3D view as the board's Properties dock, with the full page kept), the slicing card with its steps and result (`app/profiles.cjs`, `app/ui/preparepanel.js`, `app/ui/lib/prepare.js`, `app/tests/prepare.test.cjs`; tried in the running app with a stand-in engine and a small copy of the presets, not with the real full engine)
 - [ ] Process presets of your own: Save as on Process settings keeps the values you changed on top of the printer's process preset, for that printer, shown in the process lists as yours and remembered as the pick (12 December 2026: `app/userpresets.cjs`, tests in `app/tests/userpresets.test.cjs`; tried in the running app with the stand-in engine, which got the base preset and the kept values. Not built yet: renaming or removing one of your own; not tried with the real full engine)
 - [ ] Compare to preset time and Ink bars: Estimate both on Process settings slices the plate twice on this computer, with your values and with the chosen preset, each into a file of its own, and draws the two bars with time and grams as the board shows (12 December 2026; tried in the running app with the stand-in engine. Not tried with the real full engine)
 - [ ] Project versions: the Project page's Versions tab keeps a copy and a summary each time a 3MF opens with new bytes (up to 30 per file, in the app's data folder), says what changed between versions, and saves an older one as a copy without touching the project file (12 December 2026: `app/project-history.cjs`, tests in `app/tests/project-history.test.cjs`; tried in the running app. Not built yet: Open in Prepare for a version)
-- [ ] Open a project in Prepare: Open in Prepare, Open plate and Add a plate on the Project page bring the 3MF's plates into Prepare, one STL per object instance with the file's turns and scales (12 December 2026: `app/project-meshes.cjs`, tests in `app/tests/project-meshes.test.cjs`; tried in the running app with the stand-in engine. Not yet: the saved place on the plate, the profile, Ink and painting from the file)
-- [ ] Prepare tried with the real full engine on Windows, including temperatures for several Inks
+- [ ] Restore all original 3MF profiles, Ink and painted details. Glass layout copies preserve the plates, positions and supported presets. Large third-party projects need broader coverage.
+- [ ] Prepare used the full Windows engine for A1 and H2C. Check temperatures on a physical multi-Ink setup.
 - [x] Prepare: several objects on a plate, move, turn and scale, more than one plate (12 December 2026: several objects on one plate, Add model, Arrange all, Undo and Redo, and the Move, Rotate and Scale tools with typed values and dragging on the plate are built; `app/ui/plate.js`, rules in `app/ui/lib/plate.js`, the plate written as one STL by `app/plate.cjs`, tests in `app/tests/plate.test.cjs`, pictures `prepare-plate`, `prepare-move`, `prepare-rotate`, `prepare-scale`, `prepare-off-plate`, `prepare-arranged`, `prepare-plate-narrow`. The walls-only engine read a written plate; the full engine was not run with one. Then Lay on face, Auto orient (the biggest flat side goes down) and Measure, pictures `prepare-lay-flat` and `prepare-measure`. Then more than one plate: the plate strip with Add plate, Delete plate with Undo, Move to plate in Object actions, the plate shown now is the one sliced, picture `prepare-plates`. Tried in the running app with the walls-only engine; not with the full engine)
 - [x] Prepare: Cut (12 December 2026: the Cut tool, key C, cuts the picked object flat at a height into a top and a bottom part, each closed again with a flat face, holes kept; keep either part, and the top part can be turned over onto its cut face; Undo brings the whole object back. `app/ui/lib/cut.js`, tests in `app/tests/cut.test.cjs`, pictures `prepare-cut` and `prepare-cut-done`. The parts go to the engines inside the plate's STL file. Tried in the running app with the walls-only engine; not with the full engine. Not built: cutting along a slanted plane, connectors (pins and dowels) and Split to objects)
 - [x] Prepare: Supports, Seam and Colour painting, and Text (12 December 2026: the Paint tool, key P, paints Supports here or No supports, Seam here or No seam, and an Ink slot per face with a brush from 0.5 to 40 mm; Shift rubs out; Clear this painting has Undo; painting follows the parts after a Cut. The Text tool, key T, adds a word or line of up to 60 characters as its own object in a picked font, size and depth, bold or italic, and can update it later. `app/ui/lib/paint.js`, `app/ui/lib/text.js`, tests in `app/tests/paint.test.cjs`, pictures `prepare-paint`, `prepare-paint-colour` and `prepare-text`. Text goes to the engines inside the plate's STL file. The painting is kept with the plate but is not sent to the slicing engines yet: that needs a 3MF plate writer, which the engine work owns. Tried in the running app with the walls-only engine; not with the full engine)
 - [ ] Prepare: send Supports, Seam and Colour painting to the full engine in a 3MF plate (needs the engine work)
-- [ ] Sync from Ink Dispenser in Prepare (needs the printer's Ink Dispenser report read; the button only says so for now)
-- [ ] Open a plate from a `.3mf` project in Prepare (needs the model read from the project; not built)
+- [ ] Complete Sync from Ink Dispenser in Prepare. Device and Send read tray data, but Prepare still shows connection guidance.
+- [x] Open a plate from a 3MF project in Prepare. Verified the four-plate layout and a single-plate copy downloaded from hosted Glass.
 - [ ] Project screen tried with projects saved by Bambu Studio itself, including large ones
 - [x] Every text button carries an icon, in the page, the dialogs, the notices and the build assistant (`app/tests/shine.test.cjs` checks the page and the scripts)
 - [x] First-start terms dialog
 - [x] Fresh screenshots of Prepare and Preview for the README (`npm run shots` retakes every picture in `docs/screenshots` from the running app)
 - [x] Look review of every screen in light and dark at 1440 by 900 and 1040 by 700 (12 December 2026: `tools/screenshots/review.cjs` takes all the pictures at one size and theme. Fixed: notices covered Slice plate and Print plate; the Selected card size wrapped and the plate chip cut mid-word on narrow windows; Preview's line type names and times were cut on narrow windows; the Melodies stage list shrank to nothing on short windows; the Slice places editor ran over the options under it on short windows. Seen on Linux only)
 - [x] "Ink Dispenser" for the AMS and "Ink" for filament everywhere in the interface. `app/tests/wording.test.cjs` fails if either old word shows up in interface text; setting keys and code identifiers keep their real names
-- [ ] Screens and required features drawn in `design/screen-map` built (designs only so far; stages in `docs/move-map.md`)
+- [ ] Finish all applicable design and feature entries. The current inventory is 38 built, 39 partial, 40 unbuilt, 14 website and 8 inapplicable.
 - [ ] Melody list in Send print and the Melody creator dialog (in the source fork only so far; drawn as `Melodies` and `MelodyCreator` in `design/screen-map/screens`, not built; 12 December 2026: the melody list is built as the Melodies dialog, opened from Prepare's Melodies card, from Send print and from the command search, with all 312 tunes of the source fork for its 19 stages read by `tools/melodies/build-catalog.mjs`; the picks go to the full engine as `phase_melodies`. Seen with the stand-in slicer only: the real engine was not run with picks and no printer has played them. Later that day the Melody creator was built as its own page (`app/ui/melodycreator.js`, rules in `app/ui/lib/melody-model.js` ported from the fork's `MelodyModel`): up to 256 steps of three voices, the fork's seven presets, quick notation, a preview on this computer, Save and Open of the fork's JSON file, the G-code block and Play on printer. Tried with the stand-in only; Play on printer has not been tried on a real printer, and Save and Open were not tried through their file dialogs. The fork's Add to start or end G-code is not built: it writes into the printer preset's G-code, the app has no preset editor, and `app/slicer.cjs`, which the engine work owns, caps an override at 2000 characters. Later still the melody list became its own page, as on its board, and Escape leaves it. On 12 December 2026 Add to start G-code and Add to end G-code were built: the tune is kept per printer preset and put into each slice for that printer where the fork's slicing library plays a creator block; tried with the shape of the engine's output only, not with a real slice or printer)
 - [ ] Keep the chosen melodies for the next project, with Import and Export of the choices (asked by the owner; drawn on `Melodies`, not built; 12 December 2026: built. Kept picks are saved with the app's settings in `melody-picks.json`, and Import, Export and Undo import use a small JSON file (`bambu-studio-glass-melodies`, version 1). The tests cover the file format; Import and Export were not tried through the file dialogs)
 - [ ] Melody creator: a checklist of which print stages have a melody, with Set a melody on each, and Random, which gives a stage a different tune at every slice and never repeats the last one (asked by the owner; drawn on `MelodyCreator`; 12 December 2026: built in the app with tests and pictures, the stage list, Set a melody, Random and Preview next slice. Not tried with the real engine or a printer, so not ticked)
-- [ ] Build assistant: carry the source inside the exe so one click builds with nothing to clone (asked by the owner; 12 December 2026: the exe carries its commit's source as one checked archive, and the release run checks it is inside and is that commit. Not yet opened as a Windows exe, so not ticked)
+- [x] Build with no checkout. The published 0.1.254 assistant verified 1,426 bundled files, built the desktop and produced a local installer without publishing.
 - [ ] Sound and voice in the app: a display name, action sounds with a visible signal for each, the spoken narrator and the clean-up reminder every 3 hours with quiet hours (boards in `design/screen-map/features-1-language-look`; 12 December 2026: built in Preferences, General, Sound and voice and Reminders, with `app/ui/lib/voice.js`, `app/ui/voice.js`, tests in `app/tests/voice.test.cjs` and pictures. No sound or speech was heard: the picture machine has no speakers or voices, so not ticked)
 - [ ] Every interface text available in every required language mode (12 December 2026: English, Cantonese and bilingual modes built in Preferences, Language and region, with `app/ui/lib/wording.js`, `app/ui/wording.js`, the wording file `app/ui/i18n/yue-HK.json`, tests in `app/tests/wording.test.cjs` and pictures. About 340 texts have Cantonese, so not every text yet: not ticked)
 - [ ] Accessibility review of every screen
@@ -115,10 +137,10 @@ The items above are for the small built-in engine. The full engine is the source
 
 - [x] Terms on first start; nothing from Bambu Lab is used before they are agreed
 - [x] Background plugin download from Bambu Lab's servers, with a notice instead of a dialog, and a setting to turn it off
-- [x] Plugin checks: Bambu Lab HTTPS hosts only, safe unzip, Authenticode signature from Bambu Lab on Windows
+- [x] Limit plugin downloads to reviewed HTTPS hosts. Require all seven binaries and verify each file's hash and its own trusted Authenticode signing certificate before use.
 - [x] No usage statistics from the app; plugin tracking turned off and its files removed
 - [x] Sign-in with Bambu Lab's page, handed to the plugin in the C++ host (tested with a fake plugin)
-- [ ] Download proved end to end against Bambu Lab's real server
+- [x] Download and verify the official US 02.09.02.50 plugin in temporary staging. Signed files and the cached copy passed. This check did not sign in or load the plugin.
 - [ ] Sign-in proved with a real Bambu Lab account
 - [ ] Cloud printer list and cloud printing
 - [ ] Plugin signature check on systems other than Windows
@@ -131,12 +153,12 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Build assistant app with Build, Build and run, Build installer, Stop, Copy log, Open output folder
 - [x] Build assistant carries its source with a SHA-256 per file
 - [x] Build assistant window on the glass interface kit: icons on every button, the shiny highlight on Build, a strip of the build steps with their times, a failure notice, dark, light and system themes (pictures taken on Linux with a stand-in for the build scripts; not run on Windows, no real build run through it)
-- [ ] Build assistant's new window tried on Windows with a real build
+- [x] Use the portable Windows build assistant for a real desktop build and installer. The two actions took 26 and 86 seconds on the test host.
 - [x] Release workflow on every push: normal release, exact commit check, timing, code name, hashes, evidence upload
 - [x] Every package and tool installs in full with no extra step: `npm ci` also downloads the desktop runtime binary, `npm start` and every `npm run dist*` repair a missing or outdated install first, and the build scripts fetch every pinned tool on every run and stop if a package is missing (`scripts/ensure-deps.cjs`; checked on Linux, the PowerShell lines have not been run on Windows)
 - [ ] `build.bat` and `build-installer.bat` proved on a fresh Windows machine
-- [ ] Release workflow proved green on GitHub, and a downloaded release checked
-- [ ] Build assistant proved as a single exe from a real release
+- [x] Verify normal releases from main, download release 257 and check all eight files, the update feed and the packaged program identity.
+- [x] Launch the build assistant from a published single executable. No extra application folder or checkout was needed.
 - [ ] Squirrel delta packages in releases
 - [ ] Fresh-runner bootstrap test that proves the workflow dependency list is complete
 - [ ] Self-hosted runner check before falling back to GitHub-hosted runners
@@ -161,9 +183,9 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 ## Records and publishing
 
 - [x] `README.md`, `AGENTS.md`, `HANDOFF.md`, `CLOSEOUT_PROMPT.md`
-- [x] Feature docs by category in `docs/` (API collections: the door monitor's web API has one in `door-monitor/api`, checked against its running server; the desktop app has no HTTP API)
-- [x] Design boards in `design/`, one category per page
-- [ ] Wiki published on GitHub (pages made from the repository by `site/wiki.mjs` in `docs/wiki` and offered on the website; GitHub's Wiki tab is turned off for this repository)
+- [x] Document features by category and provide the [API collection index](docs/api/README.md) for hosted Glass and the door monitor.
+- [x] Retain the existing design boards in `design/`, one category per page. New board coverage is tracked separately.
+- [ ] Publish the 22 prepared wiki files through GitHub Wiki. Wiki is enabled but its repository is unavailable. The guide and phone PDF carry the articles.
 - [x] Project website, with the repository's About link pointing to it (`site/`, published by `.github/workflows/pages.yml`; Home and Download were opened at the published address on 11 December 2026, in Chromium only)
 - [x] Website: a Features page that lists every feature (138 now) with a state each, one article per feature, and a build check that stops when the list and the feature boards disagree (`site/src/features.json`; 21 work on the website, 15 in part, checked on the built pages on 12 December 2026 in Chromium only)
 - [x] Website: tools page (Base64, file converter, authenticator codes, QR, colour values). Base64, the file converter, one-time codes with reading a QR code, and the colour translator are built and listed below
@@ -210,4 +232,4 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] Website: each release's notes drawn by the website's own Markdown renderer, folded under it on the Changes page and under the newest one on the Download page; raw HTML stays text and only https links stay links (`releaseNotes` in `site/release.mjs`; tested, and looked at on the built pages at 1440 and 320 pixels on 12 December 2026, Chromium only)
 - [x] Website: Reset on the Settings page asks for two turned keys and a full slide, with nothing to type, and the motion grows with the slide (checked on the built Settings page at three widths on 12 December 2026 in Chromium only)
 - [ ] Website: the notice on the Download page for when the build service is switched off for the account, with its drumroll
-- [ ] Hosted and appliance delivery forms. Decided on 12 December 2026 for one form: the door monitor runs as a Docker web app on the network, because it has to keep watching the printer while this desktop app is closed (see "Door monitor" below). The other forms are not applicable so far: the desktop app itself drives a local printer, so a server form of it would have nothing to run; to be decided with a written reason per form.
+- [ ] Complete all hosted delivery checks above. The full workspace now runs as a Docker service and on appliance media alongside the earlier independent door monitor. Windows-only integrations use desktop Glass.

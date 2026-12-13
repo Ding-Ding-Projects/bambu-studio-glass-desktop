@@ -1,6 +1,40 @@
 # Handoff
 
-## Where it stands
+## Working build and delivery checks
+
+Updated 2026-12-13 00:06 EST. The [current delivery record](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2) and [progress discussion](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/discussions/3) carry run-specific results after this revision. See the [porting map](docs/move-map.md) for what you can use now.
+
+### Start with a project
+
+1. In Prepare, select the H2C printer and nozzle. Use the pencil above each plate, its side controls or the compact Plate actions menu. Each project has its own tab, layout, undo history and slice result. The [workspace guide](docs/interface/workspace-tabs.md) explains the two tab strips and queues.
+2. In Discover or under Home's recent files, review network access, open a model or MakerLab tool, then review a compatible file before importing it. The hosted workspace retains the review when the official page needs a separate tab.
+3. Choose preparation before slicing. Normal is the default. The reviewed A1 0.4 mm profile supports Super Express. H2C supports Express and retains its coupled initialization. [The preparation article](docs/slicing/plate-settings.md) lists the restrictions and native results. Quick add in Send selects a saved printer without sending the job.
+4. For native desktop functions, choose **Continue on desktop** in the hosted Device account card or command palette. A 3MF copy preserves the supported layout. G-code opens in Preview. A download can follow the exact active slice and be cancelled independently.
+
+### Checked
+
+| Area | Evidence |
+| --- | --- |
+| Desktop | `63a246e` built with `build.bat /s --with-tests`. Both C++ tests and 589 app tests passed. The real Preview displayed 100 of 100 layers for a transferred H2C slice. The file reader now distinguishes a profile field from a layer marker. |
+| Hosted | The authenticated service passed 35 checks with native engines. The Docker package passed 16 Linux slicing cases, including tool clearance. The ARM64 and amd64 image indexes were checked by digest. |
+| Accounts | The official US plugin archive passed the seven-file verifier and cached verification on Windows. Trust is file-specific. No real Bambu account, printer or external device was used. |
+| Deployment | A separate SSH instance from the published 0.1.257 tool was checked over HTTPS, restricted to a chosen first client, restarted with the same certificate and data volume, then removed with its data retained. The primary instance stayed healthy. |
+| Installer | Release 257 was downloaded and all eight hashes checked. Its update package, ten icon sizes and installed shortcuts were checked. The existing installation updated through the supported updater. The published Build Assistant from release 254 built the desktop and the installer from verified bundled files. |
+| Interface | 216 desktop/hosted layout checks for Prepare, Discover and Send, 144 for hosted transfer controls, 432 for the deployment tool and 396 for the guide. The guide matrix identifies its own source. Eight inspected examples are listed in `docs/capture-inventory.json`. |
+| Guide | Both live hosts served the same eight image hashes at `4bea6d3`. The site suite passed 286 with four conditional skips. Release 257's 360 × 780 point PDF had 866 valid internal links. All 22 wiki files are generated, but the GitHub wiki repository was unavailable. |
+| Appliance | The x86-64 job in [run 4](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/actions/runs/49052396648/job/150884289399) passed separately. ARM64 [run 7](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/actions/runs/49065396944) passed after moving first boot to a separate runner. The Pi kernel and initramfs extracted from the checked disk matched the signed base media. This does not verify Pi firmware. |
+
+The browser saved the 3MF and G-code into isolated test folders. The downloaded G-code matched the hosted bytes. The desktop read both files and re-sliced the layout. A browser downloads panel opened a second target after each export, preventing final single-target browser receipts. Those processes and loopback ports were closed. Some test profiles remain on the verification computer, so complete browser profile removal is unverified.
+
+### Remaining delivery checks
+
+- Use one final main revision for the tagged Windows release, both container architectures and the two appliance images. Check all parts of each download and verify the LAN endpoints on the booted guest. Record each result against its own SHA in issue 2. Never reuse a rehearsal as evidence of a later release.
+- Keep sign-in, real printing, paid infrastructure and physical removable-media checks separate. No owner consent or hardware result can be inferred from a local fixture.
+- The broader desktop inventory has 38 built, 39 partial, 40 unbuilt, 14 website entries and eight inapplicable entries. Open items include cloud printing, automatic LAN discovery, Ink synchronization, painted face output, full sliced-project editing, hardware calibration, Preferences and Problems design coverage. See the complete [roadmap](ROADMAP.md).
+
+## Earlier implementation notes
+
+The entries below document earlier revisions and the checks available at the time. The current status above supersedes their present-tense limitations.
 
 - Engine and Prepare work for walls-only slicing with the small engine (`engine/`).
 - Preview (stage 5 of `docs/move-map.md`): built to the board `design/screen-map/screens/Preview.dc.html`. The window now reads G-code itself in the main process (`app/gcode-reader.cjs`, behind the same `gcode:read` call) instead of through the small engine's `gcode` command, because Preview needs what that reader does not give: speed, line width, flow, fan, nozzle temperature, Ink slot and time for every move, arcs, and the totals the slicer wrote in the file. No engine file was changed. The page is `app/ui/previewpage.js` with the drawing in `app/ui/preview.js` and the wording and colours in `app/ui/lib/gcodeview.js`: Colour by (line type, speed, layer height, line width, flow, fan speed, nozzle temperature, layer time, Ink, saved as the `previewColour` preference), a scale or an Ink key, the line type list with search and a switch for each, only the current layer, the nozzle mark, travel moves, the readings, a vertical layer slider, a moves slider, Play the build, zoom and fit, and on the right the print time, Ink, length, Ink cost, colour changes, a time per layer chart whose bars go to their layers, Ink by slot, Export G-code and Print plate (goes to Device). Tests: `app/tests/gcode.test.cjs` (includes a check against the small engine's own reader on a sliced box). Tried in the running app with the sample from `app/tests/make-gcode.cjs` and with the small engine's output; not tried with files from Bambu Studio itself or from the full engine. Times are the slicer's own total when the file states one and are spread over the layers by the moves; without one they come from the moves without acceleration. Not built: a 3D view of the toolpaths (Preview draws from the top), opening the G-code of a sliced plate inside a `.gcode.3mf` project.
@@ -50,22 +84,22 @@
 - Melody creator closer to its board (12 December 2026, 15:56 Eastern): the title and its line share one row, the voice chips and the tick length sit on one row above a taller piano roll, the stage rows are compact with Set a melody and Random stacked on the right, and the step table fits without cutting the last column. The visible tick label is now Tick length; preview only stays in its tooltip and screen reader text. No feature was removed.
 - Early closeout for the full build task (12 December 2026, 16:02 Eastern): nothing is parked; all work is on main. The Preferences likeness pass was not started (only its board and screen pictures were taken, nothing changed). The merged local branch launch-fix and its linked worktree were removed after proving it is an ancestor of main. CLOSEOUT_PROMPT.md has the state and the next steps.
 
-## Next
+## Recheck a candidate
 
-1. Check the first Release workflow run on GitHub, download the release and check its hashes and that it is a normal release.
-2. Run `build.bat --run` and `build-installer.bat --no-publish` on a fresh Windows machine; fix what breaks.
-3. Try the plugin download and sign-in with a real Bambu Lab account; try LAN mode on a real printer.
-4. Open a few projects and sliced files saved by Bambu Studio itself on the Project and Preview screens and fix what differs from the samples. Next stages: sending painting to the engine in a 3MF plate (engine work), the 136 required features (stage 10), the rest of Device and sending (stage 6: cloud printers, which need the owner to sign in to their Bambu account and accept Bambu Lab's terms themselves), and trying the slice destination screens against a real place (a GitHub account first). The three Send print pictures (`send-print`, `send-print-slot`, `send-print-sent`), the two Ink Dispenser pictures (`device-ink`, `device-ink-search`), the camera picture (`device-camera`), the three Multi-device pictures (`farm`, `farm-selected`, `farm-list`), the fifteen plate pictures (`prepare-plate`, `prepare-move`, `prepare-rotate`, `prepare-scale`, `prepare-off-plate`, `prepare-arranged`, `prepare-plate-narrow`, `prepare-lay-flat`, `prepare-measure`, `prepare-plates`, `prepare-cut`, `prepare-cut-done`, `prepare-paint`, `prepare-paint-colour`, `prepare-text`), the eight melody pictures (`prepare-melodies`, `melodies`, `melodies-picked`, `melodies-theme`, `melody-creator`, `melody-creator-playing`, `melody-creator-quick`, `melody-creator-narrow`), the four slice place pictures (`prepare-where`, `prepare-places`, `prepare-place-failed`, `prepare-drumroll`) and the four door pictures (`device-door`, `device-door-chime`, `device-door-monitor`, `device-queued`) have no entry in `site/src/screens.json` yet. Prepare's seven new pictures (`prepare-changed`, `prepare-all-settings`, `prepare-ink`, `prepare-slicing`, `prepare-sliced`, `prepare-narrow`, `prepare-walls-only`) and Preview's eight new pictures (`preview-empty`, `preview-sliced`, `preview-speed`, `preview-colour-by`, `preview-ink`, `preview-moves`, `preview-search`, `preview-narrow`) have no entry in `site/src/screens.json` yet. On 12 December 2026 `site/src/screens.json` was given a title and alt text for every one of the 40 pictures at the top of `docs/screenshots`, written after looking at each picture (project, problems, first start, full engine preview, plug-in terms, build assistant), and the stale titles of `damaged-settings.png` and `build-assistant-light.png` were corrected. A new picture needs a new entry there.
-5. Full engine: done up to the window. `slicer.yml` is green, `bsg-slicer-c97a7f6e-r4` is pinned, and the Release run for v0.1.0-ci.50 sliced the test cube with it from inside the packaged app. To move to a newer package, copy the block its release notes print into `build.manifest.json` and its tag and SHA-256 into `app/destinations/engine-release.json`. Next, build the printer, process and Ink pickers on `window.bsg.slicer` and drop the walls-only texts when `mode` is `full`.
-6. Door monitor: run `door-monitor/host.bat` and the deployment assistant on Windows, deploy over SSH to a Docker host, build the portable `.exe` (`npm run dist` in `door-monitor/assistant`), and try the door sensor and the chime on a real printer.
-7. Continue down `ROADMAP.md`: cloud printing, automatic updates.
+1. Inspect `git status --short --untracked-files=all` and compare the source with the main branch. Keep file hashes, executable hashes and exact release tags together.
+2. Run `build.bat /s --with-tests` and the C++ tests. Use `build-installer.bat /s --no-publish` for an installer rehearsal. The current Windows installation is separate from a fresh-machine test.
+3. Use the checks below and the [operations card](docs/operations.md). Confirm both authenticated setup and a rejected second client. A successful API check does not authorize a print.
+4. Run `node site/wiki.mjs --check`, `node site/feature-docs.mjs --check` and `node site/readme-tabs.mjs --check`. Inspect the real generated guide, release PDF and all changed screenshots.
+5. For an appliance release, follow [the boot and checksum procedure](docs/building/appliance.md). Reserve physical media and account-specific checks for an explicitly chosen target.
 
 ## Local checks
 
 ```
-cmake -S engine -B build && cmake --build build && ctest --test-dir build
+build.bat /s --with-tests
+ctest --test-dir build -C Release --output-on-failure
 cd app && npm ci && BSG_ENGINE=../build/bsg-engine npm test
 cd tools/build-assistant && npm ci && npm test
+node --test hosted/tests/*.test.cjs tools/deploy/tests/*.test.cjs
 node --test site/tests/*.test.mjs
 cd door-monitor/server && npm ci && npm test
 cd door-monitor/assistant && npm ci && npm test
