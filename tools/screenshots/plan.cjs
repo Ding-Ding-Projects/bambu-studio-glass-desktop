@@ -233,6 +233,8 @@ module.exports = {
     { name: 'types-lock', run: `window.bsgUi.types.set({ view: 'tree', lock: true, sel: '$.layerHeight' }); window.bsgUi.types.set({ change: ['$.layerHeight', '0.16', 'layerHeight to string'] });`, wait: 1200 },
     { name: 'types-python', run: `window.bsgUi.types.undo(); window.bsgUi.types.set({ lock: false, lang: 'python', just: false, fromNode: true, sel: '$.plates' });`, wait: 1200 },
     // Project notes, seeded with a few notes for the open project; the newest one opens.
+    // Notes belong to a project, so the project's own tab comes first (a G-code tab may be in front).
+    { run: `await window.bsgUi.sessions.items().find((d) => /^Hinge bracket set/.test(d.label))?.run();`, wait: 900 },
     { name: 'notes', run: go('notes') + `const api = window.bsg.notes; const p = window.bsgUi.project().path;
       const para = (t) => ({ t: 'p', runs: [{ text: t }] });
       for (const t of ['Shipping checklist', 'Assembly steps', 'Calibration log', 'Customer brief']) await api.create(p, { blocks: [{ t: 'h1', runs: [{ text: t }] }, para('Kept with this project.')] });
@@ -305,6 +307,7 @@ module.exports = {
     { size: { width: 1440, height: 900 }, wait: 400 },
     // Several objects on the plate and the first 3D tools: a second model added beside the first,
     // Move, Rotate and Scale with typed values, an object pushed past the edge, then Arrange all.
+    { run: `await window.bsgUi.sessions.items().find((d) => /Twisted vase/.test(d.label))?.run();`, wait: 900 },
     { name: 'prepare-plate', run: go('prepare') + click('#btn-add-model'), pick: 'model2', wait: 1800 },
     { name: 'prepare-move', run: click('#tool-move'), wait: 900 },
     { name: 'prepare-rotate', run: click('#tool-rotate') + commit('#rt-z', '30'), wait: 900 },

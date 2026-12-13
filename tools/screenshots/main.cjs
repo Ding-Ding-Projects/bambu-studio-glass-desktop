@@ -3,7 +3,7 @@
 // On Linux without a display: xvfb-run -a electron --no-sandbox ../tools/screenshots/main.cjs
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
-const { app, dialog } = require('electron');
+const { app, dialog, safeStorage } = require('electron');
 // Pictures show times on the Eastern clock, as the owner reads them, whatever zone this machine is in.
 process.env.TZ = process.env.BSG_SHOTS_TZ || 'America/Toronto';
 const fs = require('node:fs');
@@ -144,6 +144,14 @@ async function startMonitor() {
 const monitorReady = startMonitor().catch((e) => console.error(`door monitor: ${e.message}`));
 process.on('exit', () => { if (monitorChild) monitorChild.kill(); });
 let nextPick = null;
+let failedAt = '';
+// A Linux machine with no key store gives Electron only its plain text fallback, which the app
+// rightly refuses for access codes. The pictures only save the stand-in printer's made-up code,
+// so here alone the fallback is reported as a key store.
+if (process.platform === 'linux' && typeof safeStorage.getSelectedStorageBackend === 'function') {
+  const backend = safeStorage.getSelectedStorageBackend.bind(safeStorage);
+  safeStorage.getSelectedStorageBackend = () => (backend() === 'basic_text' ? 'screenshots_stand_in' : backend());
+}
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,7 +167,9 @@ app.on('browser-window-created', (_e, win) => {
       const run = (code) => win.webContents.executeJavaScript(`(async () => { ${vars} ${code} })()`, true);
       win.setContentSize(plan.size.width, plan.size.height);
       await sleep(1200);
-      for (const step of plan.steps) {
+      for (const [at, step] of plan.steps.entries()) {
+        // A failing step names itself, so a broken run says where it stopped.
+        failedAt = step.name || `the unnamed step after ${plan.steps.slice(0, at).reverse().find((x) => x.name)?.name || 'the start'}`;
         nextPick = step.pick ? files[step.pick] : null;
         // A step can change what the stand-in printer reports from then on, such as a print that fails.
         if (step.printer) process.env.FAKE_PRINTER_REPORT = JSON.stringify({ print: { ...printerReport, ...step.printer } });
@@ -189,6 +199,7 @@ app.on('browser-window-created', (_e, win) => {
       await sleep(300);
       process.exit(0);
     } catch (e) {
+      console.error(`stopped at ${failedAt}`);
       console.error(e);
       app.exit(1);
     }
