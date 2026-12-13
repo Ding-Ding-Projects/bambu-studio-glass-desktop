@@ -53,6 +53,10 @@ Check the printed HTTPS address and certificate on the intended private network.
 
 The [appliance guide](docs/building/appliance.md) covers x86-64 and Raspberry Pi media, boot checks and the separate Tailscale sign-in service. Use only files listed in the matching release manifest. Cloud deployment and removable-media writing require separate confirmation.
 
+To move from the browser to desktop, choose **Device → More → Bambu account → Continue on desktop**, or search for **Continue on desktop** in the command palette. Download a 3MF to keep editing the layout. Download G-code to inspect a finished slice, or queue its download while the engine runs. Open the file in Glass on Windows. The host keeps the original project and the account session.
+
+![H2C G-code from hosted Glass open in desktop Preview at layer 100 of 100](docs/screenshots/preview-h2c-100.png)
+
 ## Releases
 
 [Windows releases](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/releases) include the installer, update feed, full package, portable desktop, build and deployment assistants, phone PDF and checksums. The builds are unsigned, so Windows may warn about an unknown publisher. Match the source revision and SHA-256 before installation.

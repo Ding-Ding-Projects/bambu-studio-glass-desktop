@@ -13,10 +13,10 @@ const required = [
   'send-super-express', 'send-quick-add', 'discover-offline', 'preview-native-cube'
 ];
 
-function verify(records, article) {
+function verify(records, article, group = required) {
   const visible = article.replace(/<!--[\s\S]*?-->/g, '');
   const source = new Set(), build = new Set();
-  for (const id of required) {
+  for (const id of group) {
     const matches = records.filter(r => r.id === id && r.active === true);
     assert.equal(matches.length, 1, id);
     const r = matches[0], file = id + '.png';
@@ -43,6 +43,13 @@ function verify(records, article) {
 
 test('the current workspace, review and send views have inspected and linked source records', () => {
   verify(photos, readme);
+});
+
+test('the hosted transfer example has its own verified desktop build and 100-layer picture', () => {
+  const group = ['preview-h2c-100'];
+  verify(photos, readme, group);
+  assert.throws(() => verify(photos.filter(r => r.id !== group[0]), readme, group));
+  assert.throws(() => verify(photos.map(r => r.id === group[0] ? { ...r, captureSha256: '0'.repeat(64) } : r), readme, group));
 });
 
 test('a similar name, hidden image or changed digest cannot stand in for a required view', () => {

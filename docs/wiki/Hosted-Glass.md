@@ -49,6 +49,27 @@ File conversions limit input to 12 MiB. Native folder selection, desktop update 
 native print-to-PDF, native raster conversions and device sign-in plug-ins require the
 desktop edition. An action that cannot run in the hosted edition returns a reason.
 
+## Continue on a Windows computer
+
+Open **Device → More → Bambu account → Continue on desktop**. You can also search for
+**Continue on desktop** in the command palette. Check the active project name before
+downloading a copy.
+
+- For an editable layout, use **Download 3MF layout**. Open the downloaded project in
+  desktop Glass and choose **Open in Prepare**. Review the printer, Ink and plate
+  settings against the available local profiles. The undo history stays in the browser.
+- For the finished toolpaths, use **Download G-code**. Open that file in Preview.
+  It cannot restore editable geometry. Changing preparation requires a new slice.
+- If the selected project is slicing, **Queue G-code download** adds the download
+  behind that exact slice. The control shows its position and lets you cancel the
+  download while the slice continues. A failed slice can be retried. Editing the
+  project, switching tabs or skipping that slice cancels the pending download.
+
+These actions use the signed-in workspace. **Get Glass for Windows** opens the
+official releases page separately. The download does not transfer a login, printer
+access code or Bambu account. Review any service terms on the desktop computer.
+No file is sent to a printer by opening or exporting it.
+
 ## Verification
 
 Run `node --test hosted/tests/hosted.test.cjs` for loopback authentication, authorization

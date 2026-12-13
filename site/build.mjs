@@ -896,7 +896,7 @@ ${Object.entries(STATES).map(([k, v]) => `    <div class="trow"><span><i class="
       <div class="tablewrap"><table class="cliptable"><thead><tr><th scope="col">Page</th>${m.widths.map((w) => `<th scope="col">${w} px</th>`).join('')}</tr></thead><tbody>
 ${m.pages.map((p) => `        <tr><th scope="row"><code>${esc(p)}</code></th>${m.widths.map((w) => cell(p, w)).join('')}</tr>`).join('\n')}
       </tbody></table></div>
-      <p>The check is <a href="${GH}/blob/main/site/clip-matrix.cjs" rel="noopener"><code>site/clip-matrix.cjs</code></a>, and its last result is <a href="${GH}/blob/main/site/src/clipping.json" rel="noopener"><code>site/src/clipping.json</code></a>. A test fails when a page is missing from it or a mix has a fault.</p>`;
+      <p>${m.method ? esc(m.method) + '. ' : ''}${/^[0-9a-f]{40}$/.test(m.revision) ? `Checked build <a href="${GH}/commit/${m.revision}" rel="noopener"><code>${m.revision.slice(0, 7)}</code></a>. ` : ''}<a href="${GH}/blob/main/site/clip-matrix.cjs" rel="noopener">Measurement rules</a> · <a href="${GH}/blob/main/site/src/clipping.json" rel="noopener">All recorded results</a>. A missing page or a layout fault fails the local coverage check.</p>`;
   }
 
   // A feature board that board-shots.cjs paired with the app screen that shows the feature built.
