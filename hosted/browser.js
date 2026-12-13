@@ -3,6 +3,7 @@
   'use strict';
 
   let sessionRequest;
+  const reviewedGcode = new Map();
   const ready = () => {
     if (!sessionRequest) sessionRequest = fetch('/api/session').then((r) => r.json()).catch((error) => {
       sessionRequest = null;
@@ -121,8 +122,17 @@
   pickGcode: () => call('gcode:pick'),
   modelInfo: (p, opts) => call('model:info', p, opts),
   slice: (p, opts) => call('model:slice', p, opts),
-  readGcode: (p) => call('gcode:read', p),
-  exportGcode: (p) => call('gcode:export', p),
+    readGcode: async (ref) => {
+      const request = {};
+      reviewedGcode.set(ref, request);
+      if (reviewedGcode.size > 512) reviewedGcode.delete(reviewedGcode.keys().next().value);
+      const result = await call('gcode:read', ref);
+      if (reviewedGcode.get(ref) === request) {
+        if (result?.ok && result.exportId) reviewedGcode.set(ref, result.exportId);
+        else reviewedGcode.delete(ref);
+      }
+      return result;
+    },
   melodies: {
     get: () => call('melodies:get'),
     set: (picks) => call('melodies:set', picks),
@@ -240,7 +250,7 @@
     list: () => call('printer:list'),
     add: (p) => call('printer:add', p),
     remove: (id) => call('printer:remove', id),
-    connect: (id) => call('printer:connect', id),
+    connect: (id, binding) => binding === undefined ? call('printer:connect', id) : call('printer:connect', id, binding),
     disconnect: (id) => call('printer:disconnect', id),
     command: (id, kind, opts) => call('printer:command', id, kind, opts),
     playMelody: (id, melody) => call('printer:melody-play', id, melody),
@@ -331,13 +341,27 @@
       if (!/\.(stl|obj|3mf|gcode|gco|g)$/i.test(file?.name || '')) return { kind: 'unsupported', path: null };
       return upload(file);
     },
-    exportGcode: async (ref, stillCurrent) => {
-      const result = await call('gcode:export', ref);
-      if (stillCurrent && !stillCurrent()) return { ok: false, stale: true };
-      // Check the service reply before clicking the file link. Checking the
-      // return value in the queue would be too late to stop a wrong download.
-      if (result?.ok && (!ref || result.path !== ref)) return { ok: false, error: 'The output reference changed.' };
-      return downloadResult(result);
+    exportGcode: async (ref, review, stillCurrent) => {
+      if (typeof review === 'function') { stillCurrent = review; review = null; }
+      const exportId = review ?? reviewedGcode.get(ref);
+      const current = () => reviewedGcode.get(ref) === exportId && (!stillCurrent || stillCurrent());
+      const stale = () => ({ ok: false, stale: true });
+      if (typeof exportId !== 'string' || !current()) return stale();
+      const result = await call('gcode:export', ref, exportId);
+      if (!current()) return stale();
+      if (!result?.ok) return result;
+      if (result.path !== ref || !/^[0-9a-f-]{36}$/.test(result.ticket)) return stale();
+      try {
+        const response = await fetch('/api/gcode-download/' + encodeURIComponent(result.ticket), { cache: 'no-store' });
+        if (response.status === 401) location.replace('/sign-in');
+        if (!response.ok) return { ok: false, error: 'The reviewed G-code is unavailable. Open the preview again.' };
+        const bytes = await response.blob();
+        if (!current()) return stale();
+        const url = URL.createObjectURL(bytes);
+        saveLink(url, result.name);
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        return { ok: true, path: ref, name: result.name };
+      } catch { return { ok: false, error: 'The reviewed G-code download was interrupted.' }; }
     },
     setZoom: (value) => { const n = Number(value); if (Number.isFinite(n)) document.documentElement.style.zoom = String(Math.max(.75, Math.min(2, n))); },
     minimize: () => {},

@@ -30,7 +30,7 @@ class FtpsUploader {
   async _cmd(c, ok) {
     this.ctrl.write(c + '\r\n');
     const r = await this._reply();
-    if (ok && !ok.includes(Math.floor(r.code / 100))) throw new Error(`Printer storage said: ${r.text}`);
+    if (ok && !ok.includes(Math.floor(r.code / 100))) throw new Error(`Printer storage rejected the command (FTP ${r.code}).`);
     return r;
   }
 
@@ -58,10 +58,12 @@ class FtpsUploader {
       this.controlFingerprint = peer?.fingerprint256;
     }
     const hello = await this._reply();
-    if (hello.code !== 220) throw new Error(`Unexpected greeting: ${hello.text}`);
+    if (hello.code !== 220) throw new Error('Unexpected greeting from printer storage.');
+    o.assertDestination?.();
     await this._cmd(`USER ${o.user}`, [2, 3]);
+    o.assertDestination?.();
     const pass = await this._cmd(`PASS ${o.password}`);
-    if (pass.code !== 230) throw new Error(pass.code === 530 ? 'The printer refused the access code' : `Sign-in to printer storage failed: ${pass.text}`);
+    if (pass.code !== 230) throw new Error(pass.code === 530 ? 'The printer refused the access code' : 'Sign-in to printer storage failed.');
     await this._cmd('PBSZ 0', [2]);
     await this._cmd('PROT P', [2]);
     await this._cmd('TYPE I', [2]);
@@ -72,7 +74,7 @@ class FtpsUploader {
     if (!this.controlFingerprint) throw new Error('The printer storage control connection was not authenticated');
     const pasv = await this._cmd('PASV', [2]);
     const m = pasv.text.match(/(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/);
-    if (!m) throw new Error(`Could not read the data port: ${pasv.text}`);
+    if (!m) throw new Error('Could not read the printer storage data port.');
     const port = Number(m[5]) * 256 + Number(m[6]);
     const controlSession = this.session;
     const data = tls.connect({ host: this.opts.host, port, servername: this.opts.servername, session: controlSession, rejectUnauthorized: false, checkServerIdentity: () => undefined });
@@ -90,12 +92,22 @@ class FtpsUploader {
       data.once('close', () => rej(new Error('Printer data connection closed')));
     });
     this.uploading = true;
+    let storeRequested = false;
+    let storeRejected = false;
     try {
       // Both the transfer socket and the control channel must be ready before writing.
+      this.opts.assertDestination?.();
+      this.opts.beforeUpload?.();
+      storeRequested = true;
       const accepted = this._cmd(`STOR ${remoteName}`).then((start) => {
-        if (start.code !== 150 && start.code !== 125) throw new Error(`Printer storage refused the file: ${start.text}`);
+        if (start.code !== 150 && start.code !== 125) {
+          storeRejected = start.code >= 400;
+          throw new Error(`Printer storage rejected the file (FTP ${start.code}).`);
+        }
       });
       await Promise.all([opened, accepted]);
+      this.opts.assertDestination?.();
+      this.opts.beforeUpload?.();
       // Large uploads may take longer than the control timeout. Watch data activity instead.
       this.ctrl.setTimeout(0);
       const total = fs.statSync(localPath).size;
@@ -115,10 +127,13 @@ class FtpsUploader {
       });
       this.ctrl.setTimeout(15000);
       const done = await this._reply();
-      if (done.code !== 226) throw new Error(`Upload did not finish: ${done.text}`);
+      if (done.code !== 226) throw new Error(`Upload did not finish (FTP ${done.code}).`);
       return { bytes: sent };
     } catch (error) {
       this.ctrl.destroy();
+      if (storeRequested && !storeRejected) {
+        throw Object.assign(new Error('Upload completion is unknown. Check printer storage before sending again.'), { code: 'upload-uncertain' });
+      }
       throw error;
     } finally {
       this.ctrl.setTimeout(15000);

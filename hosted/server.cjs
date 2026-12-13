@@ -9,6 +9,7 @@ const path = require('node:path');
 const { isIPv4 } = require('node:net');
 const { pipeline } = require('node:stream/promises');
 const { createAuth, fail } = require('./auth.cjs');
+const { createGcodeDownload } = require('./gcode-download.cjs');
 const { createFiles, MAX_BYTES, reference } = require('./files.cjs');
 const { createServices } = require('./services.cjs');
 const root = path.resolve(__dirname, '..');
@@ -121,10 +122,11 @@ async function createServer(options = {}) {
     for (const upload of pendingUploads.values()) if (upload.session === ended) upload.abort();
   } });
   const files = createFiles(fileDir);
+  const gcodeDownload = createGcodeDownload(files);
   const streams = new Map();
   let activeUploads = 0;
   let activeActions = 0;
-  const services = createServices({ ...options, dataDir, files, emit(channel, payload) {
+  const services = createServices({ ...options, dataDir, files, gcodeDownload, emit(channel, payload) {
     for (const [res, req] of streams) {
       if (!auth.session(req) || res.writableLength > 1024 * 1024) res.end();
       else res.write('data: ' + JSON.stringify({ channel, payload }) + '\n\n');
@@ -238,6 +240,16 @@ async function createServer(options = {}) {
         throw error;
       } finally { unwatch(); activeUploads -= 1; }
     }
+    if (method === 'GET' && pathname.startsWith('/api/gcode-download/')) {
+      const authorize = () => {
+        if (auth.session(req) !== current || res.destroyed) throw fail(401, 'Sign in to continue.');
+      };
+      return gcodeDownload.take(pathname.slice('/api/gcode-download/'.length), current, authorize, (name, bytes) => {
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': bytes.length,
+          'Content-Disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(name).replace(/[()]/g, c => '%' + c.charCodeAt(0).toString(16)) });
+        return pipeline([bytes], res);
+      });
+    }
     if (method === 'GET' && pathname.startsWith('/api/files/')) {
       const file = await files.get(pathname.slice(11));
       res.writeHead(200, { 'Content-Type': 'application/octet-stream',
@@ -251,7 +263,9 @@ async function createServer(options = {}) {
         const input = await readJson(req, 32 * 1024 * 1024);
         requireLiveRequest(req, res, current);
         if (!Array.isArray(input?.args) || typeof input.action !== 'string' || input.args.length > 8) throw fail(400, 'Invalid action input.');
-        return json(res, 200, { result: await services.invoke(input.action, input.args) });
+        return json(res, 200, { result: await services.invoke(input.action, input.args, {
+          session: current, authorize: () => requireLiveRequest(req, res, current),
+        }) });
       } finally { activeActions -= 1; }
     }
     if (method !== 'GET' || pathname.startsWith('/api/')) throw fail(404, 'Page not found.');
