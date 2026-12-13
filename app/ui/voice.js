@@ -151,7 +151,8 @@
           act('off', 'x', 'Turn off', async () => {
             closeMess();
             await ui.setPref('messReminder', false);
-            Kit.toast('The clean-up reminder is off. It can come back under Preferences, Reminders.', { action: { label: 'Turn back on', icon: 'undo', run: () => ui.setPref('messReminder', true) } });
+            // The notice carries the Clean-up reminder switch, so it can be turned back on right here.
+            ui.settingToast('The clean-up reminder is off.', 'messReminder');
           })));
     document.body.append(messCard);
     requestAnimationFrame(() => messCard && messCard.classList.add('is-in'));

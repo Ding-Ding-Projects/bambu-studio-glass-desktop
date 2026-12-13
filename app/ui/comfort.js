@@ -390,7 +390,7 @@
       el('p', { class: 'g-cap', text: s.then }),
       el('div', { class: 'g-one-acts' },
         el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, disabled: busy, onclick: s.run }, Kit.icon(s.icon, 18), s.button),
-        el('button', { type: 'button', class: 'g-btn is-text', onclick: () => ui.setPref('focusOne', false) }, Kit.icon('eye', 18), 'Show everything')),
+        el('button', { type: 'button', class: 'g-btn is-text', onclick: async () => { const r = await ui.setPref('focusOne', false); if (r && r.ok) ui.settingToast('One thing at a time is off. The side panels are back.', 'focusOne'); } }, Kit.icon('eye', 18), 'Show everything')),
       el('p', { class: 'g-cap g-one-note', text: 'Other panels come back when this mode is off.' }));
   }
   for (const id of ['btn-slice', 'btn-prep-print']) new MutationObserver(drawOne).observe($(id), { attributes: true, attributeFilter: ['disabled'] });

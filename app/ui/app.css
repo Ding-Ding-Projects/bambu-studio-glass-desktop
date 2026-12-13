@@ -2982,3 +2982,19 @@ button.g-cp-cmp:focus-visible { outline: 2px solid var(--acc); }
 @keyframes g-ed-fly { 0% { transform: translate(0, 0) scale(.6) rotate(-8deg); opacity: 0 } 25% { opacity: 1 } 100% { transform: translate(calc(100cqw - 120px), -20px) scale(.4) rotate(12deg); opacity: 0 } }
 .g-ed-stage { container-type: inline-size; }
 @media (max-width: 1000px) { .g-ed { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } }
+
+/* ---------- Quick add: a setting's own control inside a notice ---------- */
+.g-qa { display: flex; flex-direction: column; gap: 4px; }
+.g-qa-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-qa-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+.g-qa select { min-width: 150px; }
+.g-qa .g-field { height: 36px; min-width: 160px; }
+.g-qa .g-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.g-qa-note { font-weight: 600; }
+.g-qa.is-saved .g-qa-note { color: var(--ok); }
+.g-qa.is-saved .g-qa-save { background: var(--ok); }
+.bsg-anim .g-qa.is-saved .g-qa-save { animation: g-qa-pop .6s var(--ease); }
+.bsg-anim .g-qa.is-shake { animation: g-qa-shake .45s; }
+.g-qa.is-shake .g-qa-note { color: var(--danger); }
+@keyframes g-qa-pop { 40% { transform: scale(1.12); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok) 30%, transparent); } }
+@keyframes g-qa-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }

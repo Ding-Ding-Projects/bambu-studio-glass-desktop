@@ -185,6 +185,8 @@ body[data-theme=light] .g-scrim { background: rgba(60,70,100,.32); }
 .g-toast > span:first-child { display: inline-flex; color: var(--ok); }
 .g-toast.is-danger > span:first-child { color: var(--danger); } .g-toast.is-warn > span:first-child { color: var(--warn); }
 .g-toast .g-btn { height: 40px; padding: 0 12px; }
+.g-toast.has-extra { flex-wrap: wrap; padding-bottom: 10px; max-width: 520px; }
+.g-toast-extra { flex-basis: 100%; min-width: 0; padding: 0 8px 0 28px; }
 
 /* Alarm and celebration */
 .g-alarm { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--danger) 34%, transparent), rgba(4,6,12,.86) 70%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

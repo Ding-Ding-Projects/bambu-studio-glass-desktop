@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 38, Part 40, Not yet 39, Website 14, Not for this app 8, 139 in all.
+Counts: Built 38, Part 41, Not yet 38, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -60,7 +60,7 @@ Counts: Built 38, Part 40, Not yet 39, Website 14, Not for this app 8, 139 in al
 | Forms that guide you (`guided-forms`) | Part | Number fields with limits and steps, presets as choices; not every form checks as you type. |
 | An info button above every control (`info-icon-guidance`) | Not yet |  |
 | Settings that explain themselves (`settings-explanations`) | Built | Every Preferences row says what it does and where its value comes from (`app/ui/lib/prefs.js`). |
-| Fix it right where it is mentioned (`settings-quick-add`) | Not yet |  |
+| Fix it right where it is mentioned (`settings-quick-add`) | Part | Turning off the clean-up reminder, leaving One thing at a time and switching the theme from a menu each show a notice that carries that setting's own control, Save and All settings, through the same checks as Preferences. Pointers inside other screens, such as a printer's access code from its camera card, are not built yet. |
 | Choosing where data is kept (`data-folder-choice`) | Not yet | Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting. |
 | Drop a file to fill a path (`path-drop-helper`) | Part | Preferences, Projects and files has two folder boxes, Project folder (where Open project starts and attached files are saved first) and G-code output folder (where Export G-code saves first). Each has a clear button, Browse and a spot beside it: drop a folder, or a file to use its folder, or press it to browse. The main process checks that the folder is there and writable before it is kept, and the line under the box says In use, Not set or what is wrong. Other path boxes in the app (Convert's result folder) do not have the spot yet. |
 | Starting points for an empty editor (`blank-editors`) | Part | A Machine G-code page (tab menu or command) lists the printer preset's G-code fields with line counts and search. An empty field offers starting points built only from the presets: the printer default (the same lines Reset to defaults writes), the same field from another printer, a pause at a layer template for per layer fields, and a plain comment. It has Undo (Ctrl+Z), Reset to defaults, Clear editor and a local history. Edits are kept per printer on this computer and go with every slice on that printer. A field longer than 2000 characters cannot go with a slice yet, and the page says so; other editors (notes, JSON) do not have starting points yet. |

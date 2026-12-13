@@ -16,7 +16,7 @@ A message that names a setting carries that setting's own control and a Save but
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Turning off the clean-up reminder, leaving One thing at a time and switching the theme from a menu each show a notice that carries that setting's own control, Save and All settings, through the same checks as Preferences. Pointers inside other screens, such as a printer's access code from its camera card, are not built yet.
 
 ## Settings
 

@@ -269,6 +269,10 @@ module.exports = {
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },
+    // Quick add: the clean-up reminder notice carries its own switch and Save.
+    { run: pref('messReminder', false), wait: 300 },
+    { name: 'quick-add', run: go('home') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); window.bsgUi.settingToast('The clean-up reminder is off.', 'messReminder');`, wait: 1200 },
+    { run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + pref('messReminder', true), wait: 300 },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },

@@ -289,7 +289,8 @@
 
   // ---------- Toasts: never block the window ----------
   const toastListeners = [];
-  function toast(text, { tone = 'ok', error = false, ms = 5000, action } = {}) {
+  // extra: an element shown on a line of its own under the text, such as a setting's own control.
+  function toast(text, { tone = 'ok', error = false, ms = 5000, action, extra } = {}) {
     if (error) tone = 'danger';
     let box = document.getElementById('toasts');
     if (!box) { box = el('div', { id: 'toasts', class: 'g-toasts', 'aria-live': 'polite' }); document.body.append(box); }
@@ -297,6 +298,7 @@
       el('span', {}, icon(tone === 'ok' ? 'check' : 'warn', 18)), el('span', { text }), el('span', { class: 'g-spacer' }),
       action ? el('button', { type: 'button', class: 'g-btn is-text', onclick: () => { t.remove(); action.run(); } }, icon(action.icon || 'arrow', 18), action.label) : null,
       el('button', { type: 'button', class: 'g-btn is-text', onclick: () => t.remove() }, icon('x', 18), 'Dismiss'));
+    if (extra) { t.classList.add('has-extra'); t.append(el('div', { class: 'g-toast-extra' }, extra)); }
     box.append(t);
     if (ms > 0) setTimeout(() => t.remove(), ms);
     for (const fn of toastListeners) fn({ text, tone, at: Date.now() });

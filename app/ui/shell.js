@@ -212,7 +212,7 @@
       { label: 'Make the interface larger', disabled: at >= SCALES.length - 1, run: () => setPref('scale', SCALES[at + 1]) },
       { label: 'Make the interface smaller', disabled: at <= 0, run: () => setPref('scale', SCALES[at - 1]) },
       { label: prefs.glass === 'off' ? 'Turn glass back on' : 'Use solid panels, no blur', run: () => setPref('glass', prefs.glass === 'off' ? 'full' : 'off') },
-      { label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => setPref('theme', document.body.dataset.theme === 'dark' ? 'light' : 'dark') },
+      { label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => switchTheme() },
       { sep: true },
       { label: 'Open appearance preferences', run: () => showWorkspace('preferences', { category: 'appearance' }) },
     ]);
@@ -236,6 +236,12 @@
     popAt($('btn-notices'), 'notices', items);
   });
 
+  // The theme switched from a menu: the notice carries the Theme setting to change it back or pick another.
+  async function switchTheme() {
+    const r = await setPref('theme', document.body.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (r && r.ok) settingToast(`The theme is ${Prefs.rowFor('theme').options.find((o) => o.value === prefs.theme)?.label.toLowerCase() || prefs.theme} now.`, 'theme');
+  }
+
   // ---------- Right-click menu ----------
   async function toggleLock(node) {
     const set = new Set(prefs.locked);
@@ -250,6 +256,7 @@
     const items = [{ label: 'Search or run a command', key: 'Ctrl+Shift+F', run: openPalette }];
     for (const c of commands) if (c.context && (!c.when || c.when())) items.push({ label: typeof c.label === 'function' ? c.label() : c.label, key: c.key, run: c.run });
     items.push({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
+    items.push({ label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => switchTheme() });
     items.push({ sep: true });
     items.push({ label: 'Edit appearance', run: () => showWorkspace('preferences', { category: 'appearance' }) });
     items.push(lockable
@@ -259,6 +266,50 @@
   });
 
   // ---------- Shared with the other scripts ----------
+  // ---------- Quick add: a message that names a setting carries that setting's control ----------
+  // The control writes the same key the Preferences row does, through the same checks.
+  function settingToast(text, key, { tone = 'ok', ms = 15000 } = {}) {
+    const row = Prefs.rowFor(key);
+    if (!row || !['switch', 'choice', 'text'].includes(row.type)) return Kit.toast(text, { tone, ms });
+    const id = 'qa-' + key.replace(/[^a-z0-9]/gi, '-');
+    let input;
+    if (row.type === 'switch') {
+      input = Kit.el('input', { type: 'checkbox', role: 'switch', id, 'aria-label': row.label });
+      input.checked = !!prefs[key];
+    } else if (row.type === 'choice') {
+      input = Kit.el('select', { id, 'aria-label': row.label }, ...row.options.map((o) => Kit.el('option', { value: o.value, text: o.label })));
+      input.value = String(prefs[key]);
+    } else {
+      input = Kit.el('input', { class: 'g-field', id, 'aria-label': row.label, maxlength: String(row.max || 80) });
+      input.value = String(prefs[key] ?? '');
+    }
+    const note = Kit.el('span', { class: 'g-cap g-qa-note', 'aria-live': 'polite', text: 'Saving writes the same setting Preferences shows.' });
+    const save = Kit.el('button', { type: 'button', class: 'g-btn is-filled g-qa-save', dataset: { g: 'cta' } }, Kit.icon('check', 16), 'Save');
+    const all = Kit.el('button', { type: 'button', class: 'g-btn is-text' }, Kit.icon('gear', 16), 'All settings');
+    const control = row.type === 'switch' ? Kit.el('label', { class: 'g-switch' }, input, Kit.el('span')) : input;
+    const box = Kit.el('div', { class: 'g-qa' },
+      Kit.el('div', { class: 'g-qa-row' }, Kit.el('label', { class: 'g-qa-label', for: id, text: row.label }), control, save, all), note);
+    const t = Kit.toast(text, { tone, ms, extra: box });
+    if (row.type === 'choice') Kit.dropdown(input);
+    save.addEventListener('click', async () => {
+      const value = row.type === 'switch' ? input.checked : input.value;
+      save.disabled = true;
+      const r = await api.prefs.set(key, value);
+      take(r);
+      save.disabled = false;
+      if (r && r.ok) {
+        note.textContent = 'Saved. Preferences shows the same value.';
+        box.classList.add('is-saved');
+        setTimeout(() => t.remove(), 1800);
+      } else {
+        note.textContent = (r && r.error) || 'Not saved.';
+        box.classList.remove('is-shake'); void box.offsetWidth; box.classList.add('is-shake');
+      }
+    });
+    all.addEventListener('click', () => { t.remove(); showWorkspace('preferences', { category: row.category }); });
+    return t;
+  }
+
   const ui = window.bsgUi = {
     toast: Kit.toast,
     showWorkspace,
@@ -269,6 +320,7 @@
     inForce: () => now,
     prefState: () => prefState,
     setPref,
+    settingToast,
     takePrefs: take,
     onPrefs: (fn) => prefListeners.push(fn),
     addCommand,
