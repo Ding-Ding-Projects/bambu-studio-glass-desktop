@@ -10,11 +10,13 @@ The build picks a machine that is available at that moment.
 
 ## On this website
 
-This is about how releases are made. The website builds nothing for it.
+The Workflows tab on the Tools page lists the kind of machine every job asks for, with the jobs that use each kind, and which jobs run once on each of several machines. Picking whichever machine is free at that moment is not built in the project yet, so each job's choice is fixed in its workflow file.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#workflows)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page lists the fixed machine each job asks for.
 
 ## Settings
 

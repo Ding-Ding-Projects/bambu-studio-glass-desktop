@@ -598,6 +598,126 @@
     wireAlarms($('[data-tool=alarms]', page));
     wireDiscord($('[data-tool=discord]', page));
     wireDisplay($('[data-tool=display]', page));
+    wireWorkflows($('[data-tool=workflows]', page));
+
+    // ================================================================ Workflows
+    // What a push, a run by hand or a finished release starts on the build machines, read from the
+    // repository's workflow files when the site was built. Nothing here starts a run.
+    function wireWorkflows(panel) {
+      const W = window.BSG_WORKFLOWS;
+      if (!panel || !W) return;
+      const el = (k) => $(`[data-wf="${k}"]`, panel);
+      let data = { workflows: [], deps: [] };
+      try { data = JSON.parse(($('#wf-data', panel) || {}).textContent || '{}'); } catch { data = { workflows: [], deps: [] }; }
+      const hand = data.workflows.filter((w) => w.on.dispatch);
+      const after = [...new Set(data.workflows.flatMap((w) => (w.on.after ? w.on.after.workflows : [])))];
+      const st = { kind: 'push', branch: 'main', files: ['site/src/site.css'], which: hand[0] ? hand[0].name : '', inputs: {}, all: false, filter: null, plan: [] };
+      const defaults = (w) => Object.fromEntries(((w && w.on.dispatch && w.on.dispatch.inputs) || []).map((i) => [i.id, i.type === 'choice' ? (i.default || i.options[0] || '') : i.default]));
+      st.inputs = defaults(hand[0]);
+      const mins = (m) => (m >= 60 && m % 60 === 0 ? `${m / 60} h` : m > 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+      const machineText = (j) => j.machines.map((m) => `${m.os}${m.arch ? ', ' + m.arch : ''}`).join(' and ');
+      const installs = (w, j) => data.deps.filter((d) => d.workflow === w.name && d.job === j.id);
+      const event = () => (st.kind === 'push' ? { kind: 'push', branch: st.branch, files: st.files }
+        : st.kind === 'dispatch' ? { kind: 'dispatch', workflow: st.which, branch: st.branch, inputs: st.inputs }
+          : { kind: 'after', workflow: after[0] || '', branch: st.branch });
+      const skipWhy = (p, j) => {
+        if (!p.started) return 'The workflow does not start.';
+        if (j.blockedBy.length) return `It waits for ${j.blockedBy.join(', ')}, which does not run.`;
+        const no = j.conditions.filter((c) => c.known && !c.ok).map((c) => c.text);
+        return no.length ? `It runs ${no.join(', and ')}.` : 'It does not run.';
+      };
+      const jobHtml = (p, j) => {
+        const deps = installs(p.workflow, j);
+        const unknown = j.conditions.filter((c) => !c.known);
+        return `<details class="twfjob ${j.runs ? 'twfrun' : 'twfskip'}"><summary>
+          <span class="twfji">${j.runs ? icon('check', 's') : icon('cancel', 's')}</span>
+          <span class="twfjn"><b>${esc(j.name)}</b><span class="cap">${esc(j.runs ? (j.machines.length > 1 ? 'Once on each: ' : 'On ') + machineText(j) : skipWhy(p, j))}</span></span>
+          <span class="chip ${j.runs ? 'mute' : 'warn'}">${icon('timer', 's')}<span>${esc(mins(j.timeout == null ? W.DEFAULT_TIMEOUT : j.timeout))}<span class="twfam"> at most</span></span></span>${icon('chev', 's twfchev')}</summary>
+          <div class="twfjbody">
+            ${j.conditions.length ? `<p class="cap">${icon('filter', 's')}<span>Runs ${esc(j.conditions.map((c) => c.text).join(', and '))}.${unknown.length ? ' Part of its condition is only decided when it runs.' : ''}</span></p>` : ''}
+            ${j.needs.length ? `<p class="cap">${icon('steps', 's')}<span>Starts after ${esc(j.needs.join(' and '))} finished.</span></p>` : ''}
+            ${j.environment ? `<p class="cap">${icon('lock', 's')}<span>Publishes through the ${esc(j.environment)} environment.</span></p>` : ''}
+            <p class="cap">${icon('server', 's')}<span>Machine: ${esc(j.runsOn.join(', '))}${j.timeout == null ? '. No time limit is set, so GitHub stops it after 6 hours.' : '.'}</span></p>
+            ${deps.length ? `<h4>What it installs first</h4><ul class="twfdeps">${deps.map((d) => `<li><b>${esc(d.needs)}</b><span class="cap">${esc(d.from)}</span></li>`).join('')}</ul>` : ''}
+            <h4>${j.steps.length} steps</h4><ol class="twfsteps">${j.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+          </div></details>`;
+      };
+      const draw = () => {
+        st.plan = W.plan(data.workflows, event());
+        const list = el('list');
+        const shown = st.plan.filter((p) => st.all || p.started);
+        let started = 0, jobs = 0, n = 0;
+        for (const p of st.plan) if (p.started) { started++; jobs += p.layers.flat().filter((j) => j.runs).length; }
+        list.innerHTML = shown.map((p, i) => {
+          const all = p.layers.flat();
+          const x = [p.workflow.name, p.workflow.file, ...all.flatMap((j) => [j.id, j.name, ...j.runsOn, ...j.steps])].join(' ');
+          return `<li class="twfw ${p.started ? 'twfon' : 'twfoff'}" style="--i:${i}" data-x="${esc(x)}">
+            <div class="twfwhead"><span class="tdpic">${p.started ? icon('rocket', 's') : icon('off', 's')}</span><div><strong>${esc(p.workflow.name)}</strong><span class="cap mono">${esc(p.workflow.file)}</span><span class="cap">${esc(p.why)}</span></div>
+            <span class="chip ${p.started ? 'ok' : 'mute'}">${p.started ? `${all.filter((j) => j.runs).length} of ${all.length} ${all.length === 1 ? 'job' : 'jobs'}` : 'Does not start'}</span></div>
+            ${p.started ? `<p class="cap twfq">${icon('hourglass', 's')}<span>${esc(W.queueText(p.workflow.concurrency))}</span></p>` : ''}
+            <ol class="twflayers">${p.layers.map((layer, k) => `<li><span class="twfn" aria-hidden="true">${k + 1}</span><div class="twfjobs">${layer.map((j) => jobHtml(p, j)).join('')}</div></li>`).join('')}</ol>
+          </li>`;
+        }).join('');
+        for (const li of $$(':scope > li', list)) { const hide = !!(st.filter && !st.filter(li.dataset.x)); li.hidden = hide; if (!hide) n++; }
+        el('none').hidden = !(shown.length > 0 && n === 0);
+        el('count').textContent = `${started} of ${data.workflows.length} workflows start, ${jobs} ${jobs === 1 ? 'job' : 'jobs'}`;
+        el('count').className = 'chip ' + (started ? 'ok' : 'mute');
+        list.classList.remove('land');
+        if (B.moving()) { void list.offsetWidth; list.classList.add('land'); }
+      };
+      const summary = () => {
+        const ev = event();
+        const head = ev.kind === 'push' ? `A push to ${ev.branch} changing ${ev.files.join(', ') || 'no files'}` : ev.kind === 'dispatch' ? `${ev.workflow} run by hand on ${ev.branch}` : `${ev.workflow} finished on ${ev.branch}`;
+        const lines = [head + ':'];
+        for (const p of st.plan) {
+          if (!p.started) { lines.push(`- ${p.workflow.name}: does not start. ${p.why}`); continue; }
+          lines.push(`- ${p.workflow.name}: starts. ${W.queueText(p.workflow.concurrency)}`);
+          p.layers.forEach((layer, k) => layer.forEach((j) => lines.push(`  ${k + 1}. ${j.name}: ${j.runs ? 'runs on ' + j.runsOn.join(', ') + ', ' + mins(j.timeout == null ? W.DEFAULT_TIMEOUT : j.timeout) + ' at most' : 'skipped. ' + skipWhy(p, j)}`)));
+        }
+        return lines.join('\n');
+      };
+      const drawInputs = () => {
+        const w = hand.find((x) => x.name === st.which);
+        const box = el('inputs');
+        const ins = (w && w.on.dispatch.inputs) || [];
+        box.innerHTML = ins.map((i) => i.type === 'choice'
+          ? `<div class="twfin"><span class="twfil" id="wfi-${esc(i.id)}">${esc(i.id)}</span><div class="seg ctl" role="group" aria-labelledby="wfi-${esc(i.id)}">${i.options.map((o) => `<button type="button" data-in="${esc(i.id)}" data-value="${esc(o)}" aria-pressed="${o === st.inputs[i.id]}">${icon('tune', 's')}<span>${esc(o)}</span></button>`).join('')}</div><span class="cap">${esc(i.description)}</span></div>`
+          : `<label class="tfield twfin"><span>${esc(i.id)}${i.required ? '' : ' (optional)'}</span><input class="tin mono" type="text" data-in="${esc(i.id)}" value="${esc(st.inputs[i.id] || '')}" autocomplete="off" spellcheck="false" data-no-info><span class="cap">${esc(i.description)}</span></label>`).join('') || '<p class="cap">This workflow asks nothing when you run it.</p>';
+      };
+      el('inputs').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-in]');
+        if (!b) return;
+        st.inputs[b.dataset.in] = b.dataset.value;
+        for (const x of $$(`button[data-in="${b.dataset.in}"]`, el('inputs'))) x.setAttribute('aria-pressed', String(x === b));
+        draw();
+      });
+      el('inputs').addEventListener('input', (e) => { const f = e.target.closest('input[data-in]'); if (f) { st.inputs[f.dataset.in] = f.value.trim(); draw(); } });
+      el('kind').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-value]');
+        if (!b) return;
+        st.kind = b.dataset.value;
+        for (const x of $$('button', el('kind'))) x.setAttribute('aria-pressed', String(x === b));
+        el('pushbox').hidden = st.kind !== 'push';
+        el('handbox').hidden = st.kind !== 'dispatch';
+        el('afterbox').hidden = st.kind !== 'after';
+        draw();
+      });
+      el('branch').addEventListener('input', () => { st.branch = el('branch').value.trim().replace(/^refs\/heads\//, '') || 'main'; draw(); });
+      const readFiles = () => { st.files = el('files').value.split('\n').map((s) => s.trim().replace(/^\.?\//, '')).filter(Boolean); draw(); };
+      el('files').addEventListener('input', readFiles);
+      for (const b of $$('[data-wf=sample]', panel)) b.addEventListener('click', () => { el('files').value = b.dataset.file; readFiles(); });
+      const which = $('.combo', el('which'));
+      if (which) B.wireCombo(which, (v) => { st.which = v; st.inputs = defaults(hand.find((x) => x.name === v)); drawInputs(); draw(); });
+      wireSwitch(el('all'), (on) => { st.all = on; draw(); });
+      B.wireSearch($('.search', el('find')), (s) => { st.filter = s.query && s.test ? s.test : null; draw(); });
+      el('copy').addEventListener('click', () => copyText(summary(), 'The summary is copied'));
+      el('json').addEventListener('click', () => {
+        const out = { event: event(), workflows: st.plan.map((p) => ({ name: p.workflow.name, file: p.workflow.file, starts: p.started, why: p.why, queue: W.queueText(p.workflow.concurrency), jobs: p.layers.flatMap((layer, k) => layer.map((j) => ({ order: k + 1, id: j.id, name: j.name, runs: j.runs, machines: j.runsOn, timeoutMinutes: j.timeout == null ? W.DEFAULT_TIMEOUT : j.timeout, steps: j.steps }))) })) };
+        saveBlob(new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json' }), 'workflow-plan.json');
+      });
+      drawInputs();
+      draw();
+    }
 
     // ================================================================ Alarms
     // The fixed alarm message, the destinations in dispatch order and a simulated dispatch through the

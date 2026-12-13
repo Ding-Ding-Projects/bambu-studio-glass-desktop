@@ -172,13 +172,13 @@ Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in al
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. |
+| A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. |
 | Build times in release notes (`release-timing`) | Not yet |  |
 | Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` writes the count into the release notes, first seen on v0.1.171-ci.171. |
 | A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
 | Dim sum code names (`dim-sum-code-names`) | Not yet |  |
-| Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. |
-| Choosing a build machine (`runner-selection`) | Not yet |  |
+| Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. The website's Tools page lists what each job installs first and its steps. |
+| Choosing a build machine (`runner-selection`) | Not yet | The website's Tools page lists the fixed machine each job asks for. |
 | Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  |
 | A drumroll when the build service is turned off (`ci-disabled-drumroll`) | Website |  |
 

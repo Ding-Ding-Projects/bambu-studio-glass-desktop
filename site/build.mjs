@@ -1495,6 +1495,7 @@ ${history.map(relCard).join('\n')}
   const al = (k) => `data-al="${k}"`;
   const dc = (k) => `data-dc="${k}"`;
   const dy = (k) => `data-dy="${k}"`;
+  const wf = (k) => `data-wf="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
@@ -1518,6 +1519,15 @@ ${history.map(relCard).join('\n')}
   const icSheet = [128, 64, 48, 32, 24, 16].filter((n) => icFrames.some((f) => f.size === n));
   const SO = createRequire(import.meta.url)('./src/statusout-core.js');
   const DY = createRequire(import.meta.url)('./src/display-core.js');
+  const WF = createRequire(import.meta.url)('./src/workflows-core.js');
+  // The release machinery, read from the workflow files of this checkout with the site's own YAML reader.
+  const wfDir = join(repo, '.github', 'workflows');
+  const wfList = existsSync(wfDir) ? (await readdir(wfDir)).filter((f) => /\.ya?ml$/.test(f)).sort().map((f) => WF.fromWorkflow(f, WF.parseYaml(readFileSync(join(wfDir, f), 'utf8')))) : [];
+  const wfDeps = existsSync(join(wfDir, 'DEPENDENCIES.md')) ? WF.dependencies(readFileSync(join(wfDir, 'DEPENDENCIES.md'), 'utf8')) : [];
+  const wfJobs = wfList.reduce((n, w) => n + w.jobs.length, 0);
+  const wfHand = wfList.filter((w) => w.on.dispatch);
+  const wfAfter = [...new Set(wfList.flatMap((w) => (w.on.after ? w.on.after.workflows : [])))];
+  const wfLabels = [...new Set(wfList.flatMap((w) => w.jobs.flatMap((j) => j.runsOn)))].sort();
   const dpData = DP.fromManifest(existsSync(join(repo, 'build.manifest.json')) ? JSON.parse(readFileSync(join(repo, 'build.manifest.json'), 'utf8')) : null);
   // The build steps come from the scripts themselves, so the planner says what they really print.
   const bpScript = (f) => { const at = join(repo, 'scripts', f); return existsSync(at) ? BP.readPhases(readFileSync(at, 'utf8')) : []; };
@@ -1534,10 +1544,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'statusout-core.js', 'display-core.js', 'queue-core.js', 'savedir-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'statusout-core.js', 'display-core.js', 'queue-core.js', 'savedir-core.js', 'workflows-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
@@ -2210,6 +2220,40 @@ ${history.map(relCard).join('\n')}
   </section>
   <script type="application/json" id="dy-data">${statusText.replace(/</g, '\\u003c').trim()}</script>
 </div>
+<div class="tgrid twf" data-tool="workflows" hidden>
+  <section class="card tcard twfhead" aria-labelledby="wf-title">
+    <div class="trqtitle"><h2 id="wf-title">Release workflows</h2><p class="cap">What a push or a run by hand starts on the project's build machines, read from the workflow files in .github/workflows when this site was built. Pick what happens to see which workflows and jobs start, in which order, on which machine, with which time limit, and what each job installs first. Nothing here starts a run.</p></div>
+    <div class="chip mute twfscope">${icon('rocket', 's')}<span>${wfList.length} workflows, ${wfJobs} jobs</span></div>
+  </section>
+  <section class="card tcard twfevent" aria-labelledby="wf-ev">
+    <div class="thead"><h2 id="wf-ev">What happens</h2></div>
+    <div class="seg ctl" role="group" aria-label="What happens" ${wf('kind')}>${[['push', 'A push', 'commit'], ['dispatch', 'By hand', 'play'], ['after', `After ${wfAfter[0] || 'a run'}`, 'doneall']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>
+    <label class="tfield"><span>Branch</span><input class="tin mono" type="text" ${wf('branch')} value="main" autocomplete="off" spellcheck="false" data-info="The branch the push lands on, or the branch a run by hand uses."></label>
+    <div class="twfpush" ${wf('pushbox')}>
+      <label class="tfield"><span>Changed files, one a line</span><textarea class="tin mono" rows="4" ${wf('files')} spellcheck="false" autocomplete="off" placeholder="site/src/site.css" data-info="Some workflows start only when a file they watch changes.">site/src/site.css</textarea></label>
+      <div class="trow twfsamples">${[['site/src/site.css', 'A website change', 'globe'], ['engine/slicer/fork.json', 'A slicer change', 'cube'], ['docs/README.md', 'A docs change', 'article']].map(([f, l, i]) => tbtn(`${wf('sample')} data-file="${esc(f)}"`, i, l, 'btn text')).join('')}</div>
+    </div>
+    <div class="twfhand" ${wf('handbox')} hidden>
+      <div ${wf('which')}>${wfHand.length ? combo('Workflow', wfHand.map((w) => ({ value: w.name, label: w.name, icon: 'play' }))) : '<p class="cap">No workflow can be run by hand.</p>'}</div>
+      <div class="twfinputs" ${wf('inputs')}></div>
+    </div>
+    <p class="cap twfafter" ${wf('afterbox')} hidden>${esc(wfAfter.join(', ') || 'No workflow')} has just finished on this branch. Some workflows start again after it.</p>
+    <div class="thead twfsum"><h3>What starts</h3><span class="chip mute" ${wf('count')}>0 workflows</span></div>
+    <div class="trow">${tbtn(wf('copy'), 'copy', 'Copy summary')}${tbtn(wf('json'), 'download', 'Save as JSON', 'btn fill shine')}</div>
+  </section>
+  <section class="card tcard twfplan" aria-labelledby="wf-plan">
+    <div class="thead"><h2 id="wf-plan">Workflows and jobs</h2><div class="orow twfall"><span id="opt-wfall">Show the ones that do not start</span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="opt-wfall" ${wf('all')}><span class="thumb">${icon('check', 's')}</span></button></div></div>
+    <div ${wf('find')}>${searchBox('Filter the workflows, jobs and steps', 'Filter jobs, steps or machines')}</div>
+    <ol class="twflist" ${wf('list')} data-no-info aria-live="polite"></ol>
+    <p class="cap" ${wf('none')} hidden>Nothing matches this filter.</p>
+  </section>
+  <section class="card tcard twfmach" aria-labelledby="wf-mach">
+    <div class="thead"><h2 id="wf-mach">Machines</h2><span class="chip mute">${wfLabels.length} kinds</span></div>
+    <p class="cap">Each job names the kind of machine it needs. GitHub hands it the next free machine of that kind, set up from scratch, and each job installs what it needs before it builds. A job that names a list runs once on each.</p>
+    <ul class="ticgatelist twfmlist" ${wf('machines')} data-no-info>${wfLabels.map((l) => { const m = WF.machine(l); const users = wfList.flatMap((w) => w.jobs.filter((j) => j.runsOn.includes(l)).map((j) => `${w.name}: ${j.name}`)); return `<li class="ok"><span class="tdpic">${icon(m.family === 'windows' ? 'windows' : 'server', 's')}</span><div><strong>${esc(m.os)}${m.arch ? ', ' + m.arch : ''}</strong><span class="cap mono">${esc(l)}</span><span class="cap">${esc(users.join('; '))}</span></div><span class="chip mute">${users.length} ${users.length === 1 ? 'job' : 'jobs'}</span></li>`; }).join('')}</ul>
+  </section>
+  <script type="application/json" id="wf-data">${JSON.stringify({ workflows: wfList, deps: wfDeps }).replace(/</g, '\\u003c')}</script>
+</div>
 <div class="tgrid tic" data-tool="icon" hidden>
   <section class="card tcard tichead" aria-labelledby="ic-title">
     <div class="trqtitle"><h2 id="ic-title">Original logo and packaged icon</h2><p class="cap">The app's own mark, a glass printer, and the icon file Windows shows for it. Every frame below is read from the glass.ico that ships with the app. Pack your own picture into an icon the same way the packaging script does; it is drawn in this browser and never sent.</p></div>
@@ -2670,6 +2714,7 @@ ${history.map(relCard).join('\n')}
   const displayJs = await readFile(join(here, 'src', 'display-core.js'), 'utf8');
   const queueJs = await readFile(join(here, 'src', 'queue-core.js'), 'utf8');
   const saveDirJs = await readFile(join(here, 'src', 'savedir-core.js'), 'utf8');
+  const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2703,7 +2748,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2736,6 +2781,7 @@ ${history.map(relCard).join('\n')}
     ['display-core.js', displayJs, 'js'],
     ['queue-core.js', queueJs, 'js'],
     ['savedir-core.js', saveDirJs, 'js'],
+    ['workflows-core.js', workflowsJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],
