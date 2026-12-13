@@ -140,6 +140,33 @@
     refresh();
   };
 
+  // Restoring a collapsed named group can make dockview pick an adjacent panel.
+  // Select the saved view in each pane after those groups exist, focusing the last pane last.
+  window.BsgTabStrip.restoreSelection = (api, layout) => {
+    if (!layout?.grid?.root) return;
+    const views = new Map();
+    const pending = [layout.grid.root];
+    while (pending.length) {
+      const node = pending.pop();
+      if (node?.type === 'branch' && Array.isArray(node.data)) {
+        for (const child of node.data) pending.push(child);
+      } else if (node?.type === 'leaf' && node.data?.activeView) views.set(node.data.id, node.data.activeView);
+    }
+    if (Array.isArray(layout.floatingGroups)) for (const item of layout.floatingGroups) {
+      if (item?.data?.activeView) views.set(item.data.id, item.data.activeView);
+    }
+    const focusedId = views.get(layout.activeGroup);
+    const focus = (focusedId && api.getPanel(focusedId)) || api.activePanel;
+    let changed = false;
+    for (const group of api.groups) {
+      const id = views.get(group.id);
+      if (!id || group.activePanel?.id === id) continue;
+      const panel = group.panels.find((p) => p.id === id);
+      if (panel) { panel.api.setActive(); changed = true; }
+    }
+    if (changed && focus && api.activePanel !== focus) focus.api.setActive();
+  };
+
   window.BsgWorkspaceTabs = function ({ ui, ids, pages, commands, showWorkspace }) {
     const main = document.querySelector('.g-main');
     const parking = el('div', { hidden: true });
@@ -266,6 +293,7 @@
         createDefaultLayout: (api) => ids.forEach((id) => add(api, id)),
       });
       const api = dock.api;
+      if (!dock.compact?.isCompact) window.BsgTabStrip.restoreSelection(api, dock.layouts.read()?.layout);
       let known;
       try { known = JSON.parse(localStorage.getItem(knownKey)); } catch { /* Storage is optional. */ }
       restored = Array.isArray(known);
