@@ -118,5 +118,34 @@
     return { settings, region: a.region, network: a.network };
   }
 
-  return { STEPS, REGIONS, MODELS, NETWORK, blank, fromSaved, cleanOwned, toggleOwned, bedFor, firstPreset, blocked, reachable, summary, outcome };
+  // The browser has no native account plug-in. Drafts describe setup progress only.
+  // An acceptance is never restored from storage or interpreted from a completed step.
+  const hostedIds = ['welcome', 'terms', 'printers', 'ready'];
+  function hostedSteps(t) {
+    return [
+      { id: 'welcome', title: t('Welcome', '歡迎'), sub: t('Language and storage', '語言同儲存位置') },
+      { id: 'terms', title: t('Terms', '條款'), sub: t('Review how Glass works', '了解 Glass 點樣運作') },
+      { id: 'printers', title: t('Printers', '打印機'), sub: t('Optional model selection', '自選打印機型號') },
+      { id: 'ready', title: t('Review', '核對'), sub: t('Save and start', '儲存並開始') }
+    ];
+  }
+  function hostedDraft(value = {}) {
+    return {
+      step: hostedIds.includes(value?.step) ? value.step : 'welcome',
+      language: ['en', 'yue', 'both'].includes(value?.language) ? value.language : 'en',
+      owned: cleanOwned(value?.owned)
+    };
+  }
+  function hostedStart(draft) {
+    const safe = hostedDraft(draft);
+    const resume = hostedIds.indexOf(safe.step);
+    return { at: Math.min(1, resume), resume, language: safe.language,
+      answers: { ...blank(), owned: safe.owned, network: 'lan' } };
+  }
+  function hostedSettings(answers, language) {
+    if (answers.accepted !== true) return [];
+    return [['language', hostedDraft({ language }).language], ...outcome(answers).settings];
+  }
+  return { STEPS, REGIONS, MODELS, NETWORK, blank, fromSaved, cleanOwned, toggleOwned, bedFor, firstPreset, blocked, reachable, summary, outcome,
+    hostedSteps, hostedDraft, hostedStart, hostedSettings };
 });
