@@ -2,7 +2,7 @@
 
 # School mode
 
-Language and voice · **Partly here**. Part of it works on this website.
+Language and voice · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,7 @@ One switch, which you can rename, that keeps playful extras out of the way while
 
 ## On this website
 
-One switch, renamable, shared by every tab of this website and live. While on, Cantonese, both languages, the playful levels, your words file and every dim sum part are left out, not greyed. Turning it off asks for its PIN or password.
+One switch, renamable, shared by every open tab of this website: turning it on or off in one tab sends a ripple down every other open page at once. While on, Cantonese, both languages, the playful levels, your words file and every dim sum part are left out, not greyed. A searchable list shows each part it leaves out and whether it is left out now. Turning it off asks for its PIN, password or security key.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#school)
 
@@ -20,19 +20,19 @@ The desktop app has School mode with a name of its own and a PIN or password to 
 
 ## Settings
 
-What can be set is named under On this website. The look, motion and text size on the Settings page apply here as on every page.
+Settings, School mode: the switch, Lock kind (PIN, Password or Security key), Rename it, and the What it leaves out list.
 
 ## When it goes wrong
 
-A hardware key is not offered on the website. The switch is kept per browser, not shared with the app.
+If the security key is not offered, this browser or address cannot use one; pick a PIN or password. If the key is refused, it is not the key that was set. It is a comfort lock: clearing this browser's site data for this website turns it off. The switch is kept per browser, not shared with the desktop app.
 
 ## Privacy
 
-This website has no analytics and no sign-in, and loads no script, font or picture from another site. Anything it keeps for this stays in this browser.
+The PIN or password is kept only as a salted hash, and a security key only as its public half and id, all in this browser. The key signs a fresh random challenge that is checked here; nothing is sent anywhere.
 
 ## How it was checked
 
-A capture shows Settings with it on; a test checks the parts it leaves out.
+Tests check the key's signed answer and refuse a wrong challenge, address, key, signature or a missing touch. In Chromium with a virtual security key, it was turned on with the key, turned off with it, a second open tab followed with its ripple, and a removed key was refused, at 1440, 390 and 320 pixels wide.
 
 ## Related
 

@@ -2321,7 +2321,7 @@ ${history.map(relCard).join('\n')}
   const psw = (attr, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}><span class="thumb">${icon('check', 's')}</span></button>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
-    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js', 'livechart.js'],
+    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js', 'livechart.js', 'seckey-core.js'],
     desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum, reminders and reading offline. They are kept in this browser only.',
     body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
@@ -2418,12 +2418,26 @@ ${history.map(relCard).join('\n')}
   </section>
   <section class="card rows" id="school" aria-labelledby="h-school">
     <h2 class="ttl2" id="h-school">${icon('school', 's')}<span data-school-name>School mode</span></h2>
-    ${srow('School mode', 'Keeps English only and leaves out Cantonese, the playful levels, your words file and every dim sum part until it is turned off with its PIN or password.', psw('data-school-switch', 'School mode', false))}
+    ${srow('School mode', 'Keeps English only and leaves out Cantonese, the playful levels, your words file and every dim sum part until it is turned off with its PIN, password or security key.', psw('data-school-switch', 'School mode', false))}
     <p class="cap" role="status" data-school-state>Off.</p>
+    <div class="sleft" data-scope data-noun="parts">
+      <div class="head"><h3 class="ttl3">${icon('hide', 's')}What it leaves out</h3>${searchBox('Search what it leaves out', 'Search what it leaves out')}<span class="cap" data-count></span></div>
+      <ul class="sllist">${[
+        ['translate', 'Cantonese and both languages', 'Settings, Language and voice: every page shows English only.'],
+        ['smile', 'Playful levels', 'Settings, Language and voice: messages use the plainest wording.'],
+        ['book', 'Your words file', 'Settings, Your own words: the website shows its own wording; your file is kept.'],
+        ['user', 'A name of your own', 'Settings, A name of your own: the shipped name shows; yours comes back after.'],
+        ['voice', 'The narrator in Cantonese', 'Settings, Narrator: the narrator speaks English only.'],
+        ['star', 'The dim sum surprise', 'Settings, Dim sum and reminders, and the dish photos on the Changes page.'],
+        ['tag', 'Release code names', 'Changes: each release shows its plain name.'],
+        ['grid', `${SCHOOL_OFF.size} feature pages about these extras`, 'Features: left out of the list, the search and the counts.'],
+      ].map(([ic, t, d]) => `<li data-item data-text="${esc(t)} ${esc(d)}">${icon(ic, 's')}<div><b>${esc(t)}</b><span class="cap">${esc(d)}</span></div><span class="chip ok slin">${icon('okcircle', 's')}In use</span><span class="chip mute slout">${icon('hide', 's')}Left out now</span></li>`).join('')}</ul>
+      <p class="cap" data-empty hidden>Nothing it leaves out matches that search.</p>
+    </div>
     <div class="sform" data-school-form hidden>
       <p class="cap" data-sf-msg role="status"></p>
-      ${pseg('sf-kind', 'Lock kind', [['pin', 'PIN', 'dialpad'], ['password', 'Password', 'password']], 'data-sf-kind')}
-      <label class="tf">${icon('key', 's')}<span class="vh">PIN or password</span><input type="password" autocomplete="new-password" inputmode="numeric" data-sf-secret placeholder="PIN or password"></label>
+      ${pseg('sf-kind', 'Lock kind', [['pin', 'PIN', 'dialpad'], ['password', 'Password', 'password'], ['key', 'Security key', 'key']], 'data-sf-kind')}
+      <label class="tf" data-sf-one>${icon('key', 's')}<span class="vh">PIN or password</span><input type="password" autocomplete="new-password" inputmode="numeric" data-sf-secret placeholder="PIN or password"></label>
       <label class="tf" data-sf-again>${icon('key', 's')}<span class="vh">Type it again</span><input type="password" autocomplete="new-password" data-sf-secret2 placeholder="Type it again"></label>
       <div class="row"><button type="button" class="btn fill" data-sf-go>${icon('check', 's')}<span>Turn on</span></button><button type="button" class="btn text" data-sf-cancel>${icon('x', 's')}Cancel</button></div>
     </div>
@@ -2722,6 +2736,7 @@ ${history.map(relCard).join('\n')}
   const displayJs = await readFile(join(here, 'src', 'display-core.js'), 'utf8');
   const queueJs = await readFile(join(here, 'src', 'queue-core.js'), 'utf8');
   const saveDirJs = await readFile(join(here, 'src', 'savedir-core.js'), 'utf8');
+  const secKeyJs = await readFile(join(here, 'src', 'seckey-core.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
@@ -2756,7 +2771,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2789,6 +2804,7 @@ ${history.map(relCard).join('\n')}
     ['display-core.js', displayJs, 'js'],
     ['queue-core.js', queueJs, 'js'],
     ['savedir-core.js', saveDirJs, 'js'],
+    ['seckey-core.js', secKeyJs, 'js'],
     ['workflows-core.js', workflowsJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],

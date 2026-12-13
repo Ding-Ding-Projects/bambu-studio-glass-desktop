@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 92 work on the website, 21 work there in part, 26 are described only.
+Every feature this project has to account for, one article each: 139 in all. 93 work on the website, 20 work there in part, 26 are described only.
 
 ## Language and voice
 
@@ -13,7 +13,7 @@ Every feature this project has to account for, one article each: 139 in all. 92 
 | [Playful levels and the emoji switch](funny-emoji.md) | Partly here | Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages. |
 | [Your own words file](personal-vocabulary.md) | Works here | A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones. |
 | [Drop a words file onto the window](vocabulary-drop-apply.md) | Works here | Dropping a words file anywhere on the window checks it and applies it at once. |
-| [School mode](school-mode.md) | Partly here | One switch, which you can rename, that keeps playful extras out of the way while it is on. |
+| [School mode](school-mode.md) | Works here | One switch, which you can rename, that keeps playful extras out of the way while it is on. |
 | [Spoken narrator](narration.md) | Works here | A voice that reads events aloud, off until you turn it on, in English, Cantonese or both. |
 | [Action sounds](action-sound-effects.md) | Works here | Short sounds for a few meaningful actions, with one switch that turns them all off. |
 | [Settings on a schedule](scheduled-settings.md) | Works here | Look and language settings that change by themselves at times you choose. |

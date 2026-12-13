@@ -15,6 +15,8 @@
   const DATA = window.BSG_WORDS || { yue: {}, patterns: [], voice: {}, voicePatterns: [] };
   const DISH = window.BSG_DIMSUM || { dishes: [] };
   const { SET_OPTS, HM, YMD, LIMIT, checkWords, validRule, ruleOn, weekBars, forceNow } = window.BSG_CORE;
+  // the security key lock, loaded on the Settings page only
+  const SK = () => window.BSG_SECKEY;
   const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const KEY = { prefs: 'bsg-site-prefs', school: 'bsg-school', words: 'bsg-words', mess: 'bsg-mess', drawn: 'bsg-dimsum-drawn', momentum: 'bsg-momentum', visited: 'bsg-visited' };
   const SHIPPED_SCHOOL = 'School mode';
@@ -68,7 +70,15 @@
   }
   let school = loadSchool();
   const schoolName = () => school.name.trim() || SHIPPED_SCHOOL;
-  const saveSchool = (patch) => { school = Object.assign({}, school, patch, { unreadable: false }); put(KEY.school, { on: school.on, name: school.name, lock: school.lock }); refresh(); };
+  const saveSchool = (patch) => { const was = school.on; school = Object.assign({}, school, patch, { unreadable: false }); put(KEY.school, { on: school.on, name: school.name, lock: school.lock }); if (was !== school.on) schoolWave(); refresh(); };
+  // Turning it on or off here or in another tab sends a ripple down the page as the rows come back in.
+  let waveTimer = 0;
+  function schoolWave() {
+    if (root.dataset.motion !== 'full') return;
+    clearTimeout(waveTimer);
+    root.classList.remove('schoolwave'); void root.offsetWidth; root.classList.add('schoolwave');
+    waveTimer = setTimeout(() => root.classList.remove('schoolwave'), 1600);
+  }
 
   // ---------------------------------------------------------------- your own words file
   // Schema 1: {"schemaVersion": 1, "entries": {"ordinary words": "your words", ...}}
@@ -711,7 +721,7 @@
     syncSettings();
   }
   addEventListener('storage', (e) => {
-    if (e.key === KEY.school) { const was = school.on; school = loadSchool(); if (was !== school.on) { lastSchool = !school.on; } refresh(); }
+    if (e.key === KEY.school) { const was = school.on; school = loadSchool(); if (was !== school.on) { lastSchool = !school.on; schoolWave(); } refresh(); }
     if (e.key === KEY.prefs) { prefs = loadPrefs(); refresh(); }
     if (e.key === KEY.words) { loadWords(); refresh(); }
   });
@@ -947,27 +957,44 @@
       form.hidden = false;
       form.dataset.mode = mode;
       const need = mode === 'on' && !school.lock;
+      const keyOff = mode === 'off' && school.lock?.kind === 'key';
       $('[data-sf-kind]', form).hidden = !need;
-      $('[data-sf-again]', form).hidden = !need;
+      const kb = $('[data-sf-kind] [data-value="key"]', form);
+      if (kb) kb.hidden = !SK()?.can();
+      if (need && kb?.hidden && kb.getAttribute('aria-pressed') === 'true') seg($('[data-sf-kind]', form), 'pin');
       $('[data-sf-msg]', form).textContent = mode === 'on'
-        ? (need ? 'Choose a PIN or a password. You need it to turn this off again.' : 'Turns it on with the lock you set before.')
-        : 'Type the PIN or password to turn it off.';
-      $('[data-sf-go] span', form).textContent = mode === 'on' ? 'Turn on' : 'Turn off';
+        ? (need ? (SK()?.can() ? 'Choose a PIN, a password or a security key. You need it to turn this off again.' : 'Choose a PIN or a password. You need it to turn this off again.') : 'Turns it on with the lock you set before.')
+        : keyOff ? 'Touch or use the security key you set to turn it off.' : 'Type the PIN or password to turn it off.';
+      $('[data-sf-go] span', form).textContent = mode === 'on' ? 'Turn on' : keyOff ? 'Use the security key' : 'Turn off';
       $('[data-sf-secret]', form).value = ''; $('[data-sf-secret2]', form).value = '';
+      sfFields(need ? sfKind() : keyOff ? 'key' : 'pin', need, mode === 'off');
       paint(form);
       rerunGuides();
-      (need || mode === 'off' ? $('[data-sf-secret]', form) : $('[data-sf-go]', form)).focus();
+      ((need && sfKind() !== 'key') || (mode === 'off' && !keyOff) ? $('[data-sf-secret]', form) : $('[data-sf-go]', form)).focus();
+    };
+    const sfKind = () => $('[data-sf-kind] [aria-pressed="true"]', form)?.dataset.value || 'pin';
+    // A security key needs no typed secret, so its fields go away while it is picked.
+    const sfFields = (kind, need, off) => {
+      $('[data-sf-one]', form).hidden = kind === 'key' || (!need && !off);
+      $('[data-sf-again]', form).hidden = kind === 'key' || !need;
     };
     on('[data-school-switch]', 'click', () => ask(school.on ? 'off' : 'on'));
-    on('[data-sf-kind]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; seg(e.currentTarget, b.dataset.value); const i = $('[data-sf-secret]', form); i.inputMode = b.dataset.value === 'pin' ? 'numeric' : 'text'; });
+    on('[data-sf-kind]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; seg(e.currentTarget, b.dataset.value); const i = $('[data-sf-secret]', form); i.inputMode = b.dataset.value === 'pin' ? 'numeric' : 'text'; sfFields(b.dataset.value, true, false); });
     on('[data-sf-cancel]', 'click', () => { form.hidden = true; delete form.dataset.mode; cap('[data-school-switch]')?.focus(); });
     on('[data-sf-go]', 'click', async () => {
       const msg = $('[data-sf-msg]', form);
       const secret = $('[data-sf-secret]', form).value;
       try {
         if (form.dataset.mode === 'on') {
-          if (!school.lock) {
-            const kind = $('[data-sf-kind] [aria-pressed="true"]', form)?.dataset.value || 'pin';
+          if (!school.lock && sfKind() === 'key') {
+            if (!SK()?.can()) throw new Error('This browser cannot use a security key here.');
+            msg.textContent = say('Touch or use your security key now.'); delete msg.dataset.state;
+            let cred;
+            try { cred = await navigator.credentials.create(SK().createOptions(schoolName(), crypto.getRandomValues(new Uint8Array(32)), crypto.getRandomValues(new Uint8Array(16)))); }
+            catch (err) { throw new Error(err && err.name === 'NotAllowedError' ? 'The security key was not used, or the request was cancelled. Nothing changed.' : `The browser could not set the security key (${err && err.message || err}). Nothing changed.`); }
+            saveSchool({ on: true, lock: SK().lockFrom(cred) });
+          } else if (!school.lock) {
+            const kind = sfKind();
             if (kind === 'pin' && !/^\d{4,8}$/.test(secret)) throw new Error('A PIN is 4 to 8 digits.');
             if (kind === 'password' && secret.length < 6) throw new Error('A password is at least 6 characters.');
             if (secret !== $('[data-sf-secret2]', form).value) throw new Error('The two do not match.');
@@ -976,7 +1003,16 @@
           } else saveSchool({ on: true });
           toast(sayBoth(`${schoolName()} is on`));
         } else {
-          if (!school.lock || (await digest(secret, school.lock.salt)) === school.lock.hash) { saveSchool({ on: false }); toast(sayBoth(`${schoolName()} is off`)); }
+          if (school.lock?.kind === 'key') {
+            if (!SK()?.can()) throw new Error('This browser cannot use a security key here. Clearing this browser’s site data for this website turns it off.');
+            const challenge = crypto.getRandomValues(new Uint8Array(32));
+            msg.textContent = say('Touch or use your security key now.'); delete msg.dataset.state;
+            let answer;
+            try { answer = await navigator.credentials.get(SK().getOptions(school.lock, challenge)); }
+            catch (err) { throw new Error(err && err.name === 'NotAllowedError' ? 'The security key was not used, or it is not the one that was set. It stays on.' : `The browser could not ask the security key (${err && err.message || err}). It stays on.`); }
+            if (!(await SK().verify(school.lock, answer, challenge, location.origin))) throw new Error('That key’s answer did not match the key that was set. It stays on.');
+            saveSchool({ on: false }); toast(sayBoth(`${schoolName()} is off`));
+          } else if (!school.lock || (await digest(secret, school.lock.salt)) === school.lock.hash) { saveSchool({ on: false }); toast(sayBoth(`${schoolName()} is off`)); }
           else throw new Error('That is not the PIN or password that was set.');
         }
         form.hidden = true; delete form.dataset.mode;
@@ -1090,10 +1126,10 @@
       return { s: 'ok', t: `${n.length} of 40 characters. Press Use this name or Enter.` };
     });
     on('[data-name-ideas]', 'click', (e) => { const b = e.target.closest('[data-idea]'); if (b && nm) { nm.value = b.dataset.idea; nm.dispatchEvent(new Event('input')); nm.focus(); } });
-    const sfKind = cap('[data-sf-kind]');
+    const sfKindEl = cap('[data-sf-kind]');
     const sfSecret = cap('[data-sf-secret]');
     const sfAgain = cap('[data-sf-secret2]');
-    const kindNow = () => $('[aria-pressed="true"]', sfKind)?.dataset.value || 'pin';
+    const kindNow = () => $('[aria-pressed="true"]', sfKindEl)?.dataset.value || 'pin';
     const sfNew = () => form?.dataset.mode === 'on' && !school.lock;
     guide(sfSecret, (v) => {
       if (!sfNew()) return v ? { s: 'note', t: 'Press the button to check it.' } : { s: '', t: '' };
@@ -1107,7 +1143,7 @@
       }
       if (v.length < 6) return { s: 'warn', t: `${plural(6 - v.length, 'more character', 'more characters')} to go.` };
       return { s: 'ok', t: v.length < 10 ? 'This password can be used. A longer one is harder to guess.' : 'This password can be used.' };
-    }, [sfKind]);
+    }, [sfKindEl]);
     guide(sfAgain, (v) => {
       if (!sfNew() || !v) return { s: '', t: '' };
       if (v === sfSecret.value) return { s: 'ok', t: 'Both match.' };
