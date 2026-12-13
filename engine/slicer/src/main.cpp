@@ -559,6 +559,8 @@ int cmd_slice(const Args &args)
         print.set_plate_origin(Vec3d(0.0, 0.0, 0.0));
         print.set_plate_name(plate_name);
         print.apply(model, config);
+        if (positioned && plate_settings.contains("inkGrouping"))
+            bsg_plate::validate_tool_areas(model, print, tool_count, false);
 
         std::vector<StringObjectException> warnings;
         StringObjectException err = print.validate(&warnings);
@@ -573,6 +575,8 @@ int cmd_slice(const Args &args)
         Model::setPrintSpeedTable(config, print.config());
 
         print.process();
+        if (positioned)
+            bsg_plate::validate_tool_areas(model, print, tool_count, true);
 
         boost::system::error_code ec;
         fs::path out(out_path);

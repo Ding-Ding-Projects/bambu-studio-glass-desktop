@@ -6,12 +6,13 @@
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
+#include <set>
 
 #include <boost/nowide/fstream.hpp>
 #include "nlohmann/json.hpp"
 #include "libslic3r/BuildVolume.hpp"
 #include "libslic3r/Model.hpp"
-#include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/Print.hpp"
 
 namespace bsg_plate {
 
@@ -185,6 +186,51 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
     if (in.peek() != std::char_traits<char>::eof())
         throw std::runtime_error("unexpected data after positioned plate geometry");
     return model;
+}
+
+// The positioned import leaves the sole volume and instance at identity. Keep the
+// model coordinates exactly as written when checking the chosen print tool.
+inline void validate_tool_areas(const Model &model, const Print &print, size_t tools, bool resolved)
+{
+    if (tools < 2)
+        return;
+
+    const auto &config = print.config();
+    const auto &areas = config.extruder_printable_area.values;
+    const auto &heights = config.extruder_printable_height.values;
+    if (areas.size() != tools || heights.size() != tools)
+        throw std::runtime_error("the selected printer does not specify all tool travel areas");
+    std::vector<BuildVolume> tool_areas;
+    tool_areas.reserve(tools);
+    for (size_t i = 0; i < tools; ++i) {
+        // The preset coordinates are already in bed space. Apply no extra offset.
+        const double limit = heights[i] > 0 ? heights[i] : config.printable_height.value;
+        tool_areas.emplace_back(areas[i], limit, std::vector<Slic3r::Pointfs>{}, std::vector<double>{});
+        if (!tool_areas.back().valid())
+            throw std::runtime_error("the selected printer has an invalid tool travel area");
+    }
+
+    const auto map = print.get_filament_maps();
+    const auto group = resolved ? print.get_nozzle_group_result() : nullptr;
+    for (const ModelObject *object : model.objects) {
+        const int filament = object->config.extruder() - 1;
+        std::set<int> assigned;
+        if (group) {
+            // Dynamic Auto grouping can use more than one tool for the same Ink.
+            for (const auto &nozzle : group->get_nozzles_for_filament(filament))
+                assigned.insert(nozzle.extruder_id);
+        }
+        if (assigned.empty() && filament >= 0 && size_t(filament) < map.size())
+            assigned.insert(map[filament] - 1);
+        for (int tool : assigned) {
+            if (tool < 0 || size_t(tool) >= tools)
+                throw std::runtime_error("no physical tool was resolved for " + object->name);
+            if (tool_areas[tool].object_state(object->volumes.front()->mesh().its, Transform3f::Identity(), false) != BuildVolume::ObjectState::Inside)
+                throw std::runtime_error(object->name + " is outside the printable area or height of tool " + std::to_string(tool + 1));
+        }
+        if (assigned.empty())
+            throw std::runtime_error("no physical tool was resolved for " + object->name);
+    }
 }
 
 } // namespace bsg_plate
