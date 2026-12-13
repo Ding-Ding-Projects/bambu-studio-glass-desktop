@@ -184,6 +184,7 @@ function configure() {
   } else {
     main.append(note('network'),fields(field('ip',p.target === 'local' ? inventory.addresses : null),field('port')));
     if (p.target === 'ssh') main.append(fields(field('user')));
+    main.append(card(field('setupClient',null,p,'192.168.1.10'),note('setupHint')));
     main.append(card(note('devicesHint'),fields(field('printerHosts',null,p,'192.168.1.20'),
       field('monitorUrls',null,p,'https://192.168.1.21:8790'))));
   }
@@ -198,6 +199,7 @@ function summary(p) {
   return details({name:p.name,selected:text(p.target),revision:'v' + p.version + ' · ' + p.commit,
     software:p.build ? text('build') : p.digest || text('release'),
     ip:p.ip,port:p.port,user:p.user,printerHosts:p.printerHosts,monitorUrls:p.monitorUrls,
+    setupClient:['local','ssh'].includes(p.target) ? p.setupClient || text('setupOpen') : undefined,
     allowOwnerTargets:p.target === 'ecs' ? text(p.allowOwnerTargets ? 'enabled' : 'disabled') : undefined,
     bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,

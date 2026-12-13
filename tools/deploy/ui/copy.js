@@ -1,6 +1,9 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  setupClient:['First owner’s client IPv4 address (optional)','首位擁有人嘅客戶端 IPv4 位址（選填）'],
+  setupHint:['Enter one private IPv4 address to limit first registration to that computer. Leave blank only on a trusted network. Anyone who can reach Glass can then register first and become the owner. Glass checks the direct connection, so avoid proxies and shared addresses. Later sign-ins are unaffected.','輸入一個私人 IPv4 位址，就只有嗰部電腦可以首次登記。只喺可信任嘅網絡先好留空，因為任何連到 Glass 嘅人都可以搶先登記做擁有人。Glass 會核對直接連線嘅位址，請避免使用代理伺服器或共用位址。之後登入唔受影響。'],
+  setupOpen:['Trusted network. Any reachable client can register first and become the owner.','可信任網絡。任何連到 Glass 嘅人都可以搶先登記做擁有人。'],
   exposureMode:['Network exposure','網絡開放範圍'],
   compareGuest:['Match the address and SHA-256 fingerprint to this guest’s console before pairing.','配對前請核對呢部客體主控台上嘅位址同 SHA-256 憑證指紋。'],
   tailnetHint:['Sign in to Glass as the owner first. Then open network sign-in in the same browser. When the console shows a tailnet address, verify it with its own certificate.','先用擁有人身分登入 Glass，再用同一個瀏覽器開啟網絡登入。主控台顯示私人網絡位址後，用佢專屬嘅憑證驗證。'],

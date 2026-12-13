@@ -54,9 +54,13 @@ function plan(raw, commit) {
   const name = string(raw,'name', /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,47}$/u);
   const id = 'glass-' + randomUUID().replaceAll('-', '').slice(0, 24);
   const p = {id,name,target,commit, build: raw.build === true};
+  const setupClient = raw.setupClient === undefined ? '' : raw.setupClient;
+  check(setupClient === '' || (['local','ssh'].includes(target) && typeof setupClient === 'string' && lan(setupClient)),
+    'Enter one private IPv4 address for first registration on a local or SSH host.');
   check(!raw.allowOwnerTargets || target === 'ecs','Owner device approval is available only on private ECS deployments.');
   if (!p.build && raw.digest) p.digest = string(raw,'digest', /^sha256:[a-f0-9]{64}$/);
   if (target === 'local' || target === 'ssh') {
+    p.setupClient = setupClient;
     Object.assign(p,approvedDevices(raw));
     p.port = Number(raw.port);
     check(Number.isInteger(p.port) && p.port >= 1024 && p.port <= 65535, 'Choose port 1024 to 65535.');

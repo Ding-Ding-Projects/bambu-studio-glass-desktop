@@ -53,6 +53,7 @@ function compose(p, ctx) {
     await docker(['compose','--project-name',p.id,'-f',path.join(source,'compose.yaml'),'-f',override,
       'up','--no-build','--pull','never','-d','glass'], {
       cwd:source,env:{GLASS_BIND:p.ip,GLASS_PORT:String(p.port),GLASS_IMAGE:id,
+        GLASS_SETUP_CLIENT:p.setupClient ?? '',
         BSG_PRINTER_HOSTS:p.printerHosts || '',BSG_MONITOR_URLS:p.monitorUrls || ''},timeout:300000
     });
     const c = await inspect(false);

@@ -13,7 +13,7 @@ test('Compose checks the running image, pins TLS, restores a failed update and p
   const old = 'a'.repeat(40);
   const next = 'b'.repeat(40);
   const p = plan({target:'ssh',user:'glass',ip:'10.0.0.2',name:'Example',port:8787,
-    printerHosts:'10.0.0.7',monitorUrls:'https://10.0.0.8:8790'},old);
+    setupClient:'10.0.0.9',printerHosts:'10.0.0.7',monitorUrls:'https://10.0.0.8:8790'},old);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(),'glass-compose-'));
   fs.mkdirSync(path.join(temp,'app'));
   fs.writeFileSync(path.join(temp,'app/package.json'),'{"version":"0.1.0"}');
@@ -49,6 +49,7 @@ test('Compose checks the running image, pins TLS, restores a failed update and p
         case 'compose': {
           assert.equal(opts.env.GLASS_PORT,'8787');
           assert.equal(opts.env.GLASS_BIND,p.ip);
+          assert.equal(opts.env.GLASS_SETUP_CLIENT,'10.0.0.9');
           assert.equal(opts.env.BSG_PRINTER_HOSTS,'10.0.0.7');
           assert.equal(opts.env.BSG_MONITOR_URLS,'https://10.0.0.8:8790/');
           assert.ok(args.includes('--no-build'));
@@ -72,6 +73,8 @@ test('Compose checks the running image, pins TLS, restores a failed update and p
   assert.match(saved.pin,/^([A-F0-9]{2}:){31}[A-F0-9]{2}$/);
   await assert.rejects(service.act('update'),/restored and verified/);
   assert.equal(saved.commit,old);
+  assert.equal(saved.setupClient,'10.0.0.9');
+  assert.equal(commands.filter(c => c === 'compose').length,3);
   assert.equal(saved.container,state.Id);
   assert.deepEqual(revisions,[old,next,old]);
   await service.act('remove');

@@ -11,6 +11,19 @@ const {envFor,store} = require('../lib/runtime.cjs');
 const {compose,image,connection} = require('../lib/compose.cjs');
 const commit = 'a'.repeat(40);
 const local = {target:'local',name:'Glass',ip:'10.1.2.3',port:'8080'};
+test('First registration accepts exactly one private client or an explicit trusted network',() => {
+  for (const target of ['local','ssh']) {
+    const input = {...local,target,user:'operator'};
+    assert.equal(plan(input,commit).setupClient,'');
+    for (const setupClient of ['','10.1.2.4','172.16.42.3','172.31.1.5','192.168.0.20'])
+      assert.equal(plan({...input,setupClient},commit).setupClient,setupClient);
+    for (const setupClient of [null,false,[],42,'0.0.0.0','127.0.0.1','169.254.0.1','172.15.0.1','172.32.0.1',
+      '192.168.1.999','10.0.0.1/32','10.0.0.1,10.0.0.2','10.0.0.1:8080','::1','localhost','8.8.8.8','10.0.0.1\n'])
+      assert.throws(() => plan({...input,setupClient},commit),/first registration/);
+  }
+  for (const target of ['ecs','ami','virtualbox','vmware','usb','pi'])
+    assert.throws(() => plan({...local,target,setupClient:'10.0.0.1'},commit),/first registration/);
+});
 test('Private, rooted, traversing, reserved and alternate stream names stay out', () => {
   for (const name of ['.env','../file','a//b','/root','stuff/.agent/file','BUILDER.md','etc/key.pem',
     'f:a','a\\b','con.txt','folder/FILE.','folder/.env.local','a/.ssh/a']) assert.equal(allowed(name),false,name);

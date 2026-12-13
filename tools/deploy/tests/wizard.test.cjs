@@ -62,6 +62,36 @@ test('Refreshing removable media cannot silently select a disk or start a write'
   assert.equal(read('settings.disk'),undefined);
   assert.deepEqual(calls,['inventory','disks']);
 });
+test('Local and SSH review shows the first-owner address or trusted network warning in all languages',async () => {
+  const {read,byId,calls} = await wizard();
+  for (const language of ['en','yue','both']) {
+    byId('language').value = language;
+    byId('language').onchange();
+    for (const target of ['local','ssh']) {
+      read("settings = {...fresh(),target:'" + target + "'}; stage = 1; render()");
+      const box = byId('content').children.find(c => c.children[0]?.children?.[0] === read("text('setupClient')"));
+      const hint = box.children[1].text;
+      if (language !== 'yue') assert.match(hint,/Anyone who can reach Glass/);
+      if (language !== 'en') assert.match(hint,/任何連到 Glass 嘅人/);
+      const input = box.children[0].children[1];
+      assert.equal(input.value,'');
+      const open = read('summary(settings)').children.map(child => child.text);
+      assert.ok(open.includes(read("text('setupOpen')")));
+      input.value = '192.168.42.10';
+      input.oninput();
+      await byId('actions').children[1].onclick();
+      assert.equal(read('stage'),2);
+      assert.ok(byId('content').children[1].children.some(child => child.text === input.value));
+      read('start(review)');
+      assert.equal(read('settings.setupClient'),undefined);
+    }
+  }
+  for (const target of ['ecs','ami','virtualbox','vmware','usb','pi']) {
+    read("settings = {...fresh(),target:'" + target + "',arn:'reviewed'}; stage = 1; render()");
+    assert.ok(!JSON.stringify(byId('content')).includes(read("text('setupClient')")));
+  }
+  assert.deepEqual(calls,['inventory',...Array(6).fill('review')]);
+});
 test('Private ECS displays a separate device confirmation and clears approvals on exposure or duplication',async () => {
   const {read,byId,calls} = await wizard();
   read("settings = {...fresh(),target:'ecs',arn:'reviewed',allowOwnerTargets:true,printerHosts:'10.0.0.2'}; stage=1; render()");
