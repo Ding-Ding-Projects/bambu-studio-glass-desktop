@@ -10,11 +10,13 @@
 //              [--process <preset>] [--filament <preset>]... [--set key=value]...
 //              [--vendor BBL] [--data-dir <dir>] [--plate-name <name>]
 //              [--plate-settings <json>] [--startup-mode <mode>]
+//              [--export-3mf <path>]   also write the print file Bambu Studio sends (.gcode.3mf)
 //
 // It links only the slicing library (libslic3r) of the fork, never its interface.
 
 #include <algorithm>
 #include <cstdio>
+#include <memory>
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -590,9 +592,69 @@ int cmd_slice(const Args &args)
             layers = std::max(layers, object->layer_count());
         const auto &normal = result.print_statistics.modes[static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Normal)];
 
+        // The print file Bambu Studio sends to a printer: the sliced plate with its slice info
+        // (Inks, model, nozzles), written by the same library call and the same save options
+        // (Plater::send_gcode: Silence | SkipModel | WithGcode | SkipAuxiliary). Newer printers
+        // read the Inks from it and will not start a bare G-code wrapper.
+        std::string package;
+        const std::string package_path = args.get("export-3mf");
+        if (!package_path.empty()) {
+            auto plate = std::make_unique<PlateData>();
+            plate->plate_index = 0;
+            plate->plate_name = plate_name;
+            plate->gcode_file = written;
+            plate->is_sliced_valid = true;
+            plate->gcode_prediction = std::to_string((int) normal.time);
+            plate->toolpath_outside = result.toolpath_outside;
+            plate->timelapse_warning_code = result.timelapse_warning_code;
+            plate->is_label_object_enabled = result.label_object_enabled;
+            plate->limit_filament_maps = result.limit_filament_maps;
+            plate->layer_filaments = result.layer_filaments;
+            plate->filament_change_sequence = result.filament_change_sequence;
+            plate->nozzle_change_sequence = result.nozzle_change_sequence;
+            plate->optimal_assignment = result.optimal_assignment;
+            plate->pause_printing = result.pause_printing;
+            if (stats.total_weight != 0.0) {
+                char weight[32];
+                std::snprintf(weight, sizeof(weight), "%.2f", stats.total_weight);
+                plate->gcode_weight = weight;
+            }
+            plate->is_support_used = print.is_support_used();
+            plate->support_material_on_wipe_tower = print.support_material_on_wipe_tower();
+            if (const auto *maps = config.option<ConfigOptionInts>("filament_map"))
+                plate->filament_maps = maps->values;
+            for (size_t o = 0; o < model.objects.size(); ++o)
+                for (size_t i = 0; i < model.objects[o]->instances.size(); ++i)
+                    plate->objects_and_instances.emplace_back((int) o, (int) i);
+            plate->parse_filament_info(&result);
+            plate->printer_model_id = bundle.printers.get_edited_preset().get_printer_type(&bundle);
+            if (const auto *nozzles = config.option<ConfigOptionFloatsNullable>("nozzle_diameter"))
+                plate->nozzle_diameters = nozzles->serialize();
+            const auto *colours = config.option<ConfigOptionStrings>("filament_colour");
+            const auto *ids = config.option<ConfigOptionStrings>("filament_ids");
+            for (auto &info : plate->slice_filaments_info) {
+                std::string shown;
+                info.type = config.get_filament_type(shown, info.id);
+                info.filament_id = ids ? ids->get_at(info.id) : "";
+                info.color = colours ? colours->get_at(info.id) : "#FFFFFF";
+            }
+
+            StoreParams store;
+            store.path = package_path.c_str();
+            store.model = &model;
+            store.plate_data_list = {plate.get()};
+            store.export_plate_idx = 0;
+            store.config = &config;
+            store.strategy = SaveStrategy::Silence | SaveStrategy::SkipModel | SaveStrategy::WithGcode | SaveStrategy::SkipAuxiliary | SaveStrategy::Zip64;
+            if (!store_bbs_3mf(store))
+                return emit({{"ok", false}, {"code", "export-3mf-failed"}, {"error", "the sliced plate could not be written as a print file"}, {"warnings", warning_texts}});
+            package = package_path;
+        }
+
         progress(100, "Done");
         return emit({{"ok", true},
                      {"gcode", written},
+                     {"package", package},
                      {"mode", "full"},
                      {"plate_protocol", 1},
                      {"startup_mode", startup_mode},
