@@ -1,0 +1,559 @@
+{
+  "info": {
+    "name": "Bambu Studio Glass hosted API",
+    "description": "Local fixture workflow. Default run sends only Health and Session and setup state. See hosted/api/README.md. Individual opt-ins are required for all other examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "glassBaseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string",
+      "description": "Literal loopback URL of the local Glass instance. HTTPS requires a certificate trusted by Postman."
+    },
+    {
+      "key": "glassAuthenticatedReads",
+      "value": "false",
+      "type": "string",
+      "description": "Opt in to the authenticated read-only examples. Set the local CSRF value first."
+    },
+    {
+      "key": "glassAllowRegistration",
+      "value": "false",
+      "type": "string",
+      "description": "Enable only for the selected fresh instance and only when sending the registration request manually."
+    },
+    {
+      "key": "glassAllowLogin",
+      "value": "false",
+      "type": "string",
+      "description": "Enable only to send a manual sign-in request."
+    },
+    {
+      "key": "glassAllowWrites",
+      "value": "false",
+      "type": "string",
+      "description": "Enable only while sending the example write you intend. Logout, upload and save layout are writes."
+    },
+    {
+      "key": "glassAllowEvents",
+      "value": "false",
+      "type": "string",
+      "description": "Enable only for a manual event stream. Stop the request to disconnect."
+    },
+    {
+      "key": "glassFileRef",
+      "value": "",
+      "type": "string",
+      "description": "Opaque path value returned by a file upload or save. Use the reference returned by this instance."
+    },
+    {
+      "key": "glassUploadName",
+      "value": "",
+      "type": "string",
+      "description": "Local fixture file name, such as example.txt."
+    },
+    {
+      "key": "glassUploadText",
+      "value": "",
+      "type": "string",
+      "description": "Content of a small disposable local fixture."
+    },
+    {
+      "key": "glassProfileName",
+      "value": "",
+      "type": "string",
+      "description": "Exact printer profile name returned by List slicing profiles."
+    }
+  ],
+  "item": [
+    {
+      "name": "Public checks",
+      "item": [
+        {
+          "name": "Health",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{glassRequestOrigin}}/healthz",
+            "description": "Expect 200 with a service status and no account data."
+          }
+        },
+        {
+          "name": "Session and setup state",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{glassRequestOrigin}}/api/session",
+            "description": "Expect 200. Inspect setup state or the current session. An authenticated response contains the CSRF value for this session."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual session lifecycle",
+      "item": [
+        {
+          "name": "Register the first owner",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/register",
+            "description": "Expect 200 after first setup or 409 when an owner exists. Requires explicit registration opt-in and local values. Run this request individually.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{glassAuthBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sign in as the owner",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/login",
+            "description": "Expect 200 with a session cookie, or 401 for an invalid sign-in. Requires explicit sign-in opt-in and local values. Run individually.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{glassAuthBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Owner-only session check",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{glassRequestOrigin}}/api/session/owner",
+            "description": "Expect 204 with an authenticated session or 401 without one. The response has no body. Requires the session cookie from this instance."
+          }
+        },
+        {
+          "name": "Sign out of this instance",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/logout",
+            "description": "Expect 204. The instance revokes the session cookie. Run individually. Requires the session cookie from this instance."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files and live events",
+      "item": [
+        {
+          "name": "Observe authenticated events",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/events",
+            "description": "Manually open an authenticated text/event-stream. Stop it when finished. Leave this disabled when running the collection. Requires the session cookie from this instance."
+          }
+        },
+        {
+          "name": "Upload a small text fixture",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/files?name={{glassEncodedName}}",
+            "description": "Sends raw octets. Expect 201, with an opaque path for the new file. Run individually. Requires the session cookie from this instance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{glassUploadText}}"
+            }
+          }
+        },
+        {
+          "name": "Download a known fixture",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{glassRequestOrigin}}/api/files/{{glassEncodedRef}}",
+            "description": "Expects an attachment for a scoped file reference returned by this instance. Requires the session cookie from this instance."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspace actions",
+      "item": [
+        {
+          "name": "Read engine and selection state",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/actions",
+            "description": "Read the mode, available engine and current selection. POST carrying an action can describe a read. Requires the session cookie from this instance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"slicer:state\",\n  \"args\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List slicing profiles",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/actions",
+            "description": "List available Bambu profiles. An instance without the full engine reports that the list is unavailable. Requires the session cookie from this instance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"slicer:profiles\",\n  \"args\": [\n    {\n      \"vendor\": \"BBL\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Read printer preset settings",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/actions",
+            "description": "Read settings for an exact printer preset name. Requires glassProfileName. Requires the session cookie from this instance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{glassPresetBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Save a new empty plate layout",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{glassRequestOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{glassEphemeralCsrf}}"
+              }
+            ],
+            "url": "{{glassRequestOrigin}}/api/actions",
+            "description": "Create a separate 3MF with a named empty plate. The response provides its opaque path. Run individually. Requires the session cookie from this instance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"project:save-layout\",\n  \"args\": [\n    {\n      \"title\": \"API fixture copy\",\n      \"bed\": {\n        \"width\": 256,\n        \"depth\": 256\n      },\n      \"activePlate\": 1,\n      \"plates\": [\n        {\n          \"name\": \"Plate 1\",\n          \"settings\": {},\n          \"objects\": []\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const rules = {",
+          "  \"Health\": {",
+          "    \"allow\": \"\",",
+          "    \"csrf\": false,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Session and setup state\": {",
+          "    \"allow\": \"\",",
+          "    \"csrf\": false,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Register the first owner\": {",
+          "    \"allow\": \"glassAllowRegistration\",",
+          "    \"csrf\": false,",
+          "    \"sign\": true,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Sign in as the owner\": {",
+          "    \"allow\": \"glassAllowLogin\",",
+          "    \"csrf\": false,",
+          "    \"sign\": true,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Owner-only session check\": {",
+          "    \"allow\": \"glassAuthenticatedReads\",",
+          "    \"csrf\": false,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Sign out of this instance\": {",
+          "    \"allow\": \"glassAllowWrites\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Observe authenticated events\": {",
+          "    \"allow\": \"glassAllowEvents\",",
+          "    \"csrf\": false,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Upload a small text fixture\": {",
+          "    \"allow\": \"glassAllowWrites\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": true,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Download a known fixture\": {",
+          "    \"allow\": \"glassAuthenticatedReads\",",
+          "    \"csrf\": false,",
+          "    \"sign\": false,",
+          "    \"fileRef\": true,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Read engine and selection state\": {",
+          "    \"allow\": \"glassAuthenticatedReads\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"List slicing profiles\": {",
+          "    \"allow\": \"glassAuthenticatedReads\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  },",
+          "  \"Read printer preset settings\": {",
+          "    \"allow\": \"glassAuthenticatedReads\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": true",
+          "  },",
+          "  \"Save a new empty plate layout\": {",
+          "    \"allow\": \"glassAllowWrites\",",
+          "    \"csrf\": true,",
+          "    \"sign\": false,",
+          "    \"fileRef\": false,",
+          "    \"uploads\": false,",
+          "    \"profile\": false",
+          "  }",
+          "};",
+          "for (const key of ['glassRequestOrigin', 'glassAuthBody', 'glassEncodedName', 'glassEncodedRef', 'glassEphemeralCsrf', 'glassPresetBody']) pm.variables.unset(key);",
+          "const rule = rules[pm.info.requestName];",
+          "const base = pm.variables.get('glassBaseUrl');",
+          "const match = /^https?:\\/\\/127\\.0\\.0\\.1(?::([1-9][0-9]{0,4}))?$/.exec(base || '');",
+          "const skip = () => pm.execution.skipRequest();",
+          "if (!rule || !match || Number(match[1]) > 65535 || (rule.allow && pm.variables.get(rule.allow) !== 'true')) { skip(); return; }",
+          "if (rule.csrf) {",
+          "  const csrf = pm.variables.get('glassCsrf');",
+          "  if (!/^[a-f0-9]{64}$/.test(csrf || '')) { skip(); return; }",
+          "  pm.variables.set('glassEphemeralCsrf', csrf);",
+          "}",
+          "if (rule.sign) {",
+          "  const username = pm.variables.get('glassUsername');",
+          "  const password = pm.variables.get('glassPassword');",
+          "  if (typeof username !== 'string' || !/^[\\p{L}\\p{N}][\\p{L}\\p{N}._@+-]{0,127}$/u.test(username.trim()) || typeof password !== 'string' || password.length < (pm.info.requestName === 'Register the first owner' ? 12 : 1) || password.length > 256) { skip(); return; }",
+          "  pm.variables.set('glassAuthBody', JSON.stringify({ username, password }));",
+          "}",
+          "if (rule.uploads) {",
+          "  const name = pm.variables.get('glassUploadName');",
+          "  const body = pm.variables.get('glassUploadText');",
+          "  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\\.txt$/.test(name || '') || typeof body !== 'string' || !body || body.length > 4096) { skip(); return; }",
+          "  pm.variables.set('glassEncodedName', encodeURIComponent(name));",
+          "}",
+          "if (rule.fileRef) {",
+          "  const reference = pm.variables.get('glassFileRef');",
+          "  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\\/[^\\/\\\\\\x00-\\x1f]{1,120}$/.test(reference || '')) { skip(); return; }",
+          "  pm.variables.set('glassEncodedRef', encodeURIComponent(reference));",
+          "}",
+          "if (rule.profile) {",
+          "  const profile = pm.variables.get('glassProfileName');",
+          "  if (typeof profile !== 'string' || !profile.trim() || profile.length > 200 || /[\\x00-\\x1f]/.test(profile)) { skip(); return; }",
+          "  pm.variables.set('glassPresetBody', JSON.stringify({ action: 'presets:settings', args: [{ vendor: 'BBL', kind: 'printer', name: profile }] }));",
+          "}",
+          "pm.variables.set('glassRequestOrigin', base);"
+        ]
+      }
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  }
+}

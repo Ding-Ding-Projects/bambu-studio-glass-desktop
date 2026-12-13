@@ -1,0 +1,19 @@
+{
+  "info": {
+    "name": "Bambu Studio Glass HTTP API collections",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection index. Import each linked collection individually. This master contains no runnable requests and does not activate either API."
+  },
+  "item": [
+    {
+      "name": "Hosted Glass API",
+      "description": "Import ../../hosted/api/hosted-glass.postman_collection.json. See ../../hosted/api/README.md for the local workflow.",
+      "item": []
+    },
+    {
+      "name": "Printer Door Monitor API",
+      "description": "Import ../../door-monitor/api/door-monitor.postman_collection.json. It uses its own authentication and operational setup.",
+      "item": []
+    }
+  ]
+}
