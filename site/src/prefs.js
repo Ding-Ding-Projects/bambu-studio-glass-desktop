@@ -14,7 +14,7 @@
   const root = document.documentElement;
   const DATA = window.BSG_WORDS || { yue: {}, patterns: [], voice: {}, voicePatterns: [] };
   const DISH = window.BSG_DIMSUM || { dishes: [] };
-  const { SET_OPTS, HM, YMD, LIMIT, checkWords, validRule, ruleOn } = window.BSG_CORE;
+  const { SET_OPTS, HM, YMD, LIMIT, checkWords, validRule, ruleOn, weekBars, forceNow } = window.BSG_CORE;
   const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const KEY = { prefs: 'bsg-site-prefs', school: 'bsg-school', words: 'bsg-words', mess: 'bsg-mess', drawn: 'bsg-dimsum-drawn', momentum: 'bsg-momentum', visited: 'bsg-visited' };
   const SHIPPED_SCHOOL = 'School mode';
@@ -715,7 +715,7 @@
     if (e.key === KEY.prefs) { prefs = loadPrefs(); refresh(); }
     if (e.key === KEY.words) { loadWords(); refresh(); }
   });
-  setInterval(() => { const r = schedule(); if (r.changed) paintAll(); tickClock(); messCheck(); }, 30000);
+  setInterval(() => { const r = schedule(); if (r.changed) paintAll(); tickClock(); messCheck(); if (S) drawWeek(new Date()); }, 30000);
 
   // ---------------------------------------------------------------- the Settings page
   const S = $('[data-prefs]') ? true : false;
@@ -771,6 +771,32 @@
     const dates = r.start || r.end ? `, ${r.start || 'any date'} to ${r.end || 'any date'}` : '';
     return { head: r.label || `${o.label}: ${val}`, line: `${o.label} ${val}, ${days}, ${span}${dates}` };
   }
+  // The week as seven lanes, Monday first, as in the app: one band and colour per switched-on rule,
+  // matching the number on its row, and a line for now on today's lane.
+  function drawWeek(now) {
+    const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const box = cap('[data-rule-week]');
+    const force = cap('[data-rule-force]');
+    if (force) { force.textContent = forceNow(prefs.rules, now, { school: school.on }); paint(force); }
+    if (!box) return;
+    const shown = prefs.rules.filter((r) => r.enabled !== false).length;
+    box.hidden = !prefs.rules.length;
+    if (!prefs.rules.length) { box.innerHTML = ''; delete box.dataset.key; return; }
+    const band = shown > 4 ? 3 : shown > 2 ? 4 : 6;
+    const pct = (m) => `${((m / 1440) * 100).toFixed(3)}%`;
+    const nowM = now.getHours() * 60 + now.getMinutes();
+    const key = JSON.stringify([prefs.rules, now.getDay(), nowM]);
+    if (box.dataset.key === key) return;
+    const first = !box.dataset.key;
+    box.dataset.key = key;
+    box.setAttribute('aria-label', `The week, Monday first, with ${shown} ${shown === 1 ? 'rule' : 'rules'} switched on`);
+    box.innerHTML = `<span></span><div class="rwhours" aria-hidden="true">${['00:00', '06:00', '12:00', '18:00', '24:00'].map((h) => `<span>${h}</span>`).join('')}</div>` +
+      weekBars(prefs.rules).map(({ day, bars }) => `<b aria-hidden="true">${DAYN[day]}</b><div class="rwlane${day === now.getDay() ? ' is-today' : ''}" style="height:${Math.max(14, 4 + shown * (band + 1))}px" aria-hidden="true">${bars.map((b) => {
+        const r = prefs.rules[b.i];
+        return `<i class="rwbar rc${b.i % 6}" title="${esc(`${b.i + 1}. ${ruleText(r).line}`)}" style="left:${pct(b.x)};width:${b.y - b.x < 9 ? '0.6%' : pct(b.y - b.x)};top:${2 + b.k * (band + 1)}px;height:${band}px"></i>`;
+      }).join('')}${day === now.getDay() ? `<i class="rwnow" style="left:${pct(nowM)}"></i>` : ''}</div>`).join('');
+    box.classList.toggle('is-new', first);
+  }
   function drawRules() {
     const host = cap('[data-rules]');
     if (!host) return;
@@ -779,11 +805,12 @@
       const t = ruleText(r);
       const on = ruleOn(r, now);
       return `<li class="rule${on ? ' is-on' : ''}" data-id="${esc(r.id)}"><button type="button" class="switch" role="switch" aria-checked="${r.enabled !== false}" data-r="toggle" aria-label="Use this rule"><span class="thumb">${icon('check')}</span></button>
-        <div><strong data-no-words>${esc(t.head)}</strong><span class="cap">${esc(t.line)}</span>${on ? `<span class="chip ok">${icon('okcircle', 's')}In effect now</span>` : ''}</div>
+        <div><span class="rhead"><span class="rk rc${n % 6}" aria-hidden="true">${n + 1}</span><strong data-no-words>${esc(t.head)}</strong></span><span class="cap">${esc(t.line)}</span>${on ? `<span class="chip ok">${icon('okcircle', 's')}In effect now</span>` : ''}</div>
         <div class="combo rval" data-r-value></div>
         <span class="rbtns"><button type="button" class="ibtn" data-r="edit" aria-label="Change this rule in the form" title="Change this rule in the form">${icon('edit')}</button><button type="button" class="ibtn" data-r="up" aria-label="Move up"${n === 0 ? ' disabled' : ''}>${icon('up')}</button><button type="button" class="ibtn" data-r="down" aria-label="Move down"${n === prefs.rules.length - 1 ? ' disabled' : ''}>${icon('down')}</button><button type="button" class="ibtn" data-r="del" aria-label="Remove this rule">${icon('trash')}</button></span></li>`;
     }).join('') : `<li class="empty cap">No rule yet. Settings stay as you set them above.</li>`;
     paint(host);
+    drawWeek(now);
     // each row carries the real control for the value it shows, with the same list of values as the form
     for (const li of $$('li[data-id]', host)) {
       const r = prefs.rules.find((x) => x.id === li.dataset.id);

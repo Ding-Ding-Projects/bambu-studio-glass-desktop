@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 90 work on the website, 22 work there in part, 27 are described only.
+Every feature this project has to account for, one article each: 139 in all. 91 work on the website, 21 work there in part, 27 are described only.
 
 ## Language and voice
 
@@ -16,7 +16,7 @@ Every feature this project has to account for, one article each: 139 in all. 90 
 | [School mode](school-mode.md) | Partly here | One switch, which you can rename, that keeps playful extras out of the way while it is on. |
 | [Spoken narrator](narration.md) | Works here | A voice that reads events aloud, off until you turn it on, in English, Cantonese or both. |
 | [Action sounds](action-sound-effects.md) | Works here | Short sounds for a few meaningful actions, with one switch that turns them all off. |
-| [Settings on a schedule](scheduled-settings.md) | Partly here | Look and language settings that change by themselves at times you choose. |
+| [Settings on a schedule](scheduled-settings.md) | Works here | Look and language settings that change by themselves at times you choose. |
 | [Renaming the app](display-name.md) | Works here | You can change the name the app shows you, and put the original back in one step. |
 | [Five focus modes](adhd-modes.md) | Works here | Five separate switches made for people with ADHD: Focus, Low stimulation, Time awareness, One thing at a time and Momentum. |
 | [Dim sum surprise](dim-sum.md) | Works here | One start in ten shows a single dim sum dish with its English and Cantonese names and its picture, then goes away by itself. |

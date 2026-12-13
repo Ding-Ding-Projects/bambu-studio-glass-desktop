@@ -2,7 +2,7 @@
 
 # Settings on a schedule
 
-Language and voice · **Partly here**. Part of it works on this website.
+Language and voice · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,7 +10,7 @@ Look and language settings that change by themselves at times you choose.
 
 ## On this website
 
-Rules switch theme, accent colour, motion, glass, text size or language between two times, every day or on chosen days, between optional dates, across midnight. Your own choices are never changed.
+Rules switch theme, accent colour, motion, glass, text size or language between two times, every day or on chosen days, between optional dates, across midnight. A week chart, Monday first, draws each switched-on rule in its own colour with a line for now, and a line says what the rules set right now. Your own choices are never changed.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#schedule)
 
@@ -24,7 +24,7 @@ What can be set is named under On this website. The look, motion and text size o
 
 ## When it goes wrong
 
-Rules from a web service or Home Assistant need the app; the website has only rules you add here.
+If a rule does not seem to work, check its switch, its days and dates, and whether a later rule sets the same thing. Schedules read from a web service or Home Assistant are drawn on a design board only; neither the website nor the app has them.
 
 ## Privacy
 
@@ -32,7 +32,7 @@ This website has no analytics and no sign-in, and loads no script, font or pictu
 
 ## How it was checked
 
-Tests cover past midnight, chosen days, end dates, switched-off rules and refused rules.
+Tests cover past midnight, chosen days, end dates, switched-off rules, refused rules, the week chart's bars and the in-force line. The chart was looked at in pictures at 1440, 390 and 320 pixels wide in Chromium.
 
 ## Related
 

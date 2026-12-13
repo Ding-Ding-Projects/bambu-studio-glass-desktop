@@ -116,5 +116,32 @@
     return (onDay(r, now) && t >= r.from) || (onDay(r, y) && t < r.to);
   }
 
-  (typeof window !== 'undefined' ? window : globalThis).BSG_CORE = Object.freeze({ SET_OPTS, HM, YMD, LIMIT, strictParse, checkWords, validRule, ruleOn });
+  // The week as seven lanes, Monday first. Each switched-on rule keeps its own band and colour number
+  // (its place in the list), and a rule that runs past midnight finishes on the next day's lane.
+  const WEEK = [1, 2, 3, 4, 5, 6, 0];
+  const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  function weekBars(rules) {
+    const shown = rules.map((r, i) => ({ r, i })).filter(({ r }) => r.enabled !== false);
+    return WEEK.map((d) => {
+      const bars = [];
+      shown.forEach(({ r, i }, k) => {
+        const on = (day) => r.days === 'every' || r.days.includes(day);
+        const a = mins(r.from), b = mins(r.to);
+        if (a === b) { if (on(d)) bars.push({ i, k, x: 0, y: 1440 }); }
+        else if (a < b) { if (on(d)) bars.push({ i, k, x: a, y: b }); }
+        else { if (on(d)) bars.push({ i, k, x: a, y: 1440 }); if (on((d + 6) % 7)) bars.push({ i, k, x: 0, y: b }); }
+      });
+      return { day: d, bars };
+    });
+  }
+  // What the rules set right now, later rules winning, as "Setting: value" parts.
+  function forceNow(rules, now = new Date(), opts = {}) {
+    const o = {};
+    for (const r of rules) if (ruleOn(r, now)) o[r.setting] = r.value;
+    if (opts.school) delete o.lang;
+    const parts = Object.keys(SET_OPTS).filter((k) => k in o).map((k) => `${SET_OPTS[k].label}: ${SET_OPTS[k].values.find(([v]) => v === o[k])[1]}`);
+    return parts.length ? `In force now: ${parts.join(', ')}. Your saved settings stay as they are.` : 'No rule is in force now. Your saved settings are in use.';
+  }
+
+  (typeof window !== 'undefined' ? window : globalThis).BSG_CORE = Object.freeze({ SET_OPTS, HM, YMD, LIMIT, strictParse, checkWords, validRule, ruleOn, weekBars, forceNow });
 })();
