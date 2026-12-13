@@ -932,6 +932,84 @@ ${head('Project board', 'The roadmap as a board linked to this repository. Cards
     });
   }
 
+  // ---------------------------------------------------------------- Instruction mirror
+  // The repository's working instructions in the copy that is safe to publish. An invented private
+  // source shows how details are generalized; AGENTS.md and README.md are the real public files; the
+  // leak scan runs in the browser over the mirror and, by choice, every published instruction file
+  // or the latest commit messages (src/mirror-core.js, src/mirror.js).
+  {
+    await import('./src/mirror-core.js');
+    const MR = globalThis.BSG_MIRROR;
+    const PUBLISHED = ['AGENTS.md', 'README.md', 'docs/operations.md', 'CLOSEOUT_PROMPT.md', 'HANDOFF.md'];
+    const files = {};
+    for (const f of PUBLISHED) { try { files[f] = await read(f); } catch { /* a file that is not there is not scanned */ } }
+    let commits = [];
+    try {
+      commits = execFileSync('git', ['-C', repo, 'log', '-50', '--format=%H%x01%B%x00'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+        .split('\0').map((s) => s.replace(/^\n/, '')).filter((s) => s.includes('\x01')).map((s) => { const [h, b] = s.split('\x01'); return { name: `commit ${h.slice(0, 7)}`, text: b.trim() }; });
+    } catch { commits = []; }
+    const san = MR.sanitize(MR.SAMPLE, MR.SAMPLE_WORDS);
+    // The build's own leak scan of the same surfaces: a published file that holds a private detail stops it.
+    const own = MR.scan(Object.entries(files).map(([name, text]) => ({ name, text })).concat(commits), []);
+    if (own.state !== 'clear') throw new Error(`Instruction mirror: the leak scan found ${own.findings.length} detail(s), first ${own.findings[0].name} line ${own.findings[0].line} (${own.findings[0].kind})`);
+    const data = { files, commits, lock: { file: wordingLock.lock.file, section: wordingLock.lock.section, sha256: wordingLock.lock.sha256, changes: wordingLock.lock.changes || [] } };
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    const targets = [['sample', 'eye', 'Sample'], ['AGENTS.md', 'file', 'AGENTS.md'], ['README.md', 'article', 'README.md']];
+    const genN = (text) => MR.fileRows(text).filter((r) => r.rules.length).length;
+    const kindsHtml = MR.KINDS.map((k) => `<li data-item data-kind="${k.id}" data-text="${esc(k.label)}"><i class="mrdot" aria-hidden="true"></i><span class="w"><strong>${esc(k.label)}</strong><span class="cap" data-kind-state>${k.id === 'words' ? (san.omitted ? 'Omitted' : 'None') : `${san.counts[k.id]} generalized`}</span></span></li>`).join('');
+    page({
+      file: 'mirror.html', title: 'Instruction mirror', active: 'docs', scripts: ['mirror-core.js', 'mirror.js'],
+      desc: 'The repository\'s working instructions in the copy that is safe to publish: details generalized instead of deleted, the private word list left out, and a leak scan before every push.',
+      body: `<div class="mirror" data-mirror>
+${head('Instruction mirror', 'The repository keeps a copy of its working instructions that is safe to publish. Details are generalized, not deleted, and a private word list is left out entirely. Change the shared rules first, then refresh this mirror in the same task.',
+        `<div class="seg mrtarget needs-js" role="group" aria-label="Mirror to show">${targets.map(([v, ic, l], n) => `<button type="button" data-value="${esc(v)}" aria-pressed="${n === 0}">${icon(ic, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`)}
+<section class="card mrbanner">
+  <span class="mric" aria-hidden="true">${icon('shield')}</span>
+  <div><strong>Sanitized mirror of the shared instructions</strong><span class="cap">The shared rules stay private. The mirror keeps every rule with each detail put in its place as a placeholder, and the website build stops when a published instruction file or a recent commit message holds a private detail.</span></div>
+  <span class="chip mute mrlock" data-mr-lock>${icon('lock', 's')}<span>Wording lock: checking</span></span>
+  <div class="mrhlrow"><span id="mr-hl">Highlight generalized</span><button type="button" class="switch needs-js" role="switch" aria-checked="true" aria-labelledby="mr-hl" data-mr-hl><span class="thumb">${icon('check', 's')}</span></button></div>
+</section>
+<div class="mrgrid mrhl" data-mr-grid>
+  <section class="card mrpanel mrsrc" data-scope data-noun="lines" aria-labelledby="mr-src">
+    <header class="mrph"><span class="mric s" aria-hidden="true">${icon('lock', 's')}</span><div><h2 id="mr-src">Shared rules, private source</h2><p class="cap">Never published. Invented sample values. What you type here stays in this tab and is never saved.</p></div></header>
+    <div class="head mrq">${searchBox('Search the private source', 'Search the source')}</div>
+    <ol class="mrlines" data-mr-src>${MR.linesHtml(MR.sourceRows(MR.SAMPLE, MR.SAMPLE_WORDS))}</ol>
+    <label class="mredit" data-mr-editbox hidden><span class="vh">The private source</span><textarea rows="13" spellcheck="false" data-mr-text>${esc(MR.SAMPLE)}</textarea></label>
+    <p class="empty" data-empty hidden>No line matches this search.</p>
+    <div class="mrbtns"><button type="button" class="btn tone needs-js" data-mr-edit aria-pressed="false">${icon('edit', 's')}<span>Edit the sample</span></button><button type="button" class="btn text needs-js" data-mr-reset>${icon('reset', 's')}<span>Back to the invented sample</span></button></div>
+  </section>
+  <section class="card mrpanel mrmir" data-scope data-noun="lines" aria-labelledby="mr-mir">
+    <header class="mrph"><span class="mric s" aria-hidden="true">${icon('globe', 's')}</span><div><h2 id="mr-mir" data-mr-name>Sample, sanitized mirror</h2><p class="cap" data-mr-sub>Made from the private source on the left as you type. Public repository: the label is kept at the top of the mirror.</p></div><span class="chip mute" data-mr-state role="status">Not scanned</span></header>
+    <div class="head mrq">${searchBox('Search the mirror', 'Search the mirror')}</div>
+    <ol class="mrlines" data-mr-mir>${MR.linesHtml(san.lines)}</ol>
+    <p class="empty" data-empty hidden>No line matches this search.</p>
+    <p class="note mrnote">${icon('eye', 's')}<span data-mr-foot>The private word list is omitted entirely from any mirror in a public repository: ${san.omitted} line${san.omitted === 1 ? '' : 's'} left out here.</span></p>
+    <p class="cap" data-mr-files>AGENTS.md has ${genN(files['AGENTS.md'] || '')} lines that generalize on purpose; README.md has ${genN(files['README.md'] || '')}.</p>
+  </section>
+  <aside class="card mrscan" data-scope data-noun="detail kinds" aria-labelledby="mr-scan">
+    <header><h2 id="mr-scan">${icon('bug', 's')} Leak scan</h2><p class="cap">Checks the mirror before it is pushed. It runs in this browser; nothing is sent.</p></header>
+    <div class="combo needs-js mrscope" data-mr-scope>
+      <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="What to scan">${icon('file', 's')}<span>This mirror only</span>${icon('chev')}</button>
+      <div class="pop" hidden>
+        ${searchBox('Filter what to scan', 'Filter options')}
+        <div class="opts" role="listbox" aria-label="What to scan">${[['mirror', 'file', 'This mirror only'], ['files', 'folder', `This mirror and ${Object.keys(files).length} published instruction files`], ['commits', 'commit', `This mirror and the last ${commits.length} commit messages`]].map(([v, ic, l], n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${v}" data-label="${esc(l)}" data-icon="${ic}">${icon(ic, 's')}<span>${esc(l)}</span>${icon('check', 's tick')}</button>`).join('')}</div>
+        <p class="empty" hidden>No option matches.</p>
+      </div>
+    </div>
+    <div class="head mrq">${searchBox('Filter detail kinds', 'Filter detail kinds')}</div>
+    <ul class="mrkinds">${kindsHtml}</ul>
+    <p class="empty" data-empty hidden>No detail kind matches this filter.</p>
+    <label class="mrwords"><span class="lbl">Your own private words</span><input type="text" data-mr-words autocomplete="off" spellcheck="false" placeholder="Words, separated by commas"><span class="cap">Checked against what is scanned. Kept in this tab only, never saved.</span></label>
+    <div class="mrres" data-mr-res role="status"><span class="mric s" aria-hidden="true" data-mr-resic>${icon('shield', 's')}</span><span data-mr-restext>Not scanned yet. Scope: this mirror only.</span></div>
+    <ol class="mrfind" data-mr-find hidden></ol>
+    <div class="mrbtns col"><button type="button" class="btn fill needs-js" data-mr-run>${icon('play', 's')}<span>Run leak scan</span></button><button type="button" class="btn tone needs-js" data-mr-sim>${icon('flag', 's')}<span>Simulate a missed detail</span></button></div>
+  </aside>
+</div>
+<script type="application/json" id="mr-data">${json}</script>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Features
   page({
     file: 'features.html', title: 'Features', active: 'features', scripts: ['exports-core.js', 'activity.js', 'lists.js'],
@@ -1126,7 +1204,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   const lockCard = () => {
     const changes = (wordingLock.lock.changes || []).slice().reverse();
     return `<section class="card wordlock reveal" id="wording-lock" aria-labelledby="h-lock">
-  <header class="pdfhead"><div><h2 id="h-lock">${icon('shieldlock', 's')}Wording rules lock</h2><p>The section of <a href="docs/agents.html">AGENTS.md</a> that says which words may appear in public files is locked by its SHA-256 in <a href="${GH}/blob/main/${LOCK_FILE}" rel="noopener"><code>${LOCK_FILE}</code></a>. This website's build, the Release workflow and an optional pre-push hook all stop when the section changes without a lock update, and every update keeps its reason.</p></div>
+  <header class="pdfhead"><div><h2 id="h-lock">${icon('shieldlock', 's')}Wording rules lock</h2><p>The section of <a href="docs/agents.html">AGENTS.md</a> that says which words may appear in public files is locked by its SHA-256 in <a href="${GH}/blob/main/${LOCK_FILE}" rel="noopener"><code>${LOCK_FILE}</code></a>. This website's build, the Release workflow and an optional pre-push hook all stop when the section changes without a lock update, and every update keeps its reason. The <a href="mirror.html">Instruction mirror</a> works the same SHA-256 out in your browser.</p></div>
     <span class="chip ok lockstate">${icon('lock', 's')}<span>Lock holds</span></span></header>
   <div class="lockhash"><span class="lbl">Locked SHA-256 of "${esc(wordingLock.lock.section)}"</span><code>${esc(wordingLock.actual)}</code><button type="button" class="btn text needs-js" data-copy="${esc(wordingLock.actual)}" data-done="The SHA-256 is copied">${icon('copy', 's')}<span>Copy</span></button></div>
   <ol class="lockhist">${changes.map((c) => `<li><span class="chip mute">${icon('calendar', 's')}${esc(c.date)}</span><span>${esc(c.reason)}</span><code>${esc(c.sha256.slice(0, 12))}</code></li>`).join('')}</ol>
@@ -1159,7 +1237,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
       <p>Every feature also has its own Markdown article in <a href="${GH}/tree/main/${FEATURE_DOCS}" rel="noopener"><code>${FEATURE_DOCS}</code></a>, made from the same list as the <a href="features.html">Features</a> pages; the build stops if the two disagree.</p>
       <p>The app has no HTTP API of its own. It talks to printers over MQTT and FTPS, and to Bambu Lab through Bambu Lab's plugin. The door monitor does have one, and every request it answers is on the <a href="api.html">Door monitor API</a> page.</p>
     </div>
-    <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a><a class="btn tone" href="docs/operations.html">${icon('checklist', 's')}<span>Operations card</span></a></p>
+    <p class="row"><a class="btn tone" href="readme.html">${icon('tabs', 's')}<span>Read the README in tabs</span></a><a class="btn tone" href="api.html">${icon('server', 's')}<span>Door monitor API</span></a><a class="btn tone" href="mirror.html">${icon('shield', 's')}<span>Instruction mirror</span></a><a class="btn tone" href="docs/operations.html">${icon('checklist', 's')}<span>Operations card</span></a></p>
     <div class="next"><span class="lbl">Read first</span><a class="btn fill" href="${articles[0].file}">${esc(articles[0].title)}${icon('arrow', 's')}</a></div>
     <div class="srcrow"><p class="cap">Read or change these files where you write code.</p>${openIn('')}</div>
   </section>
@@ -2922,6 +3000,8 @@ ${history.map(relCard).join('\n')}
   const secKeyJs = await readFile(join(here, 'src', 'seckey-core.js'), 'utf8');
   const wordLockJs = await readFile(join(here, 'src', 'wordlock-core.js'), 'utf8');
   const boardJs = await readFile(join(here, 'src', 'board.js'), 'utf8');
+  const mirrorCoreJs = await readFile(join(here, 'src', 'mirror-core.js'), 'utf8');
+  const mirrorJs = await readFile(join(here, 'src', 'mirror.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -2958,7 +3038,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3007,6 +3087,8 @@ ${history.map(relCard).join('\n')}
     ['seckey-core.js', secKeyJs, 'js'],
     ['wordlock-core.js', wordLockJs, 'js'],
     ['board.js', boardJs, 'js'],
+    ['mirror-core.js', mirrorCoreJs, 'js'],
+    ['mirror.js', mirrorJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3020,7 +3102,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

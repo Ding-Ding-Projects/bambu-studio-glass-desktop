@@ -3318,3 +3318,69 @@ html[data-motion=full] .pbcard:hover{transform:translateY(-2px);box-shadow:0 .5r
 @media (max-width:56rem){.pbcols{grid-template-columns:minmax(0,1fr)}.pbcards{max-height:28rem}}
 @media (max-width:30rem){.pbrepo{grid-template-columns:auto minmax(0,1fr)}.pbrepo .pblink{grid-column:1/-1;justify-self:start}.pbcol{padding:.75rem}.pbside{grid-template-columns:minmax(0,1fr)}}
 .pbproof .chip>span{min-width:0;overflow-wrap:anywhere}
+/* Instruction mirror (mirror.html): the private source, its sanitized mirror and the leak scan */
+.mirror{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.mrtarget{flex-wrap:wrap;max-width:100%}
+.mrbanner{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.75rem 1rem;padding:1rem 1.25rem}
+.mrbanner strong{display:block;font-size:1.0625rem;font-weight:800}
+.mric{width:2.75rem;height:2.75rem;border-radius:.875rem;display:grid;place-items:center;background:rgba(var(--acc-rgb),.16);color:var(--acc);flex:none}
+.mric.s{width:2.25rem;height:2.25rem;border-radius:.75rem}
+.mrhlrow{display:flex;align-items:center;gap:.625rem;font-weight:700;font-size:.875rem}
+.mrgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,20rem);gap:1rem;align-items:start}
+.mrpanel,.mrscan{display:grid;grid-template-columns:minmax(0,1fr);gap:.625rem;padding:1rem;min-width:0}
+.mrph{display:flex;align-items:flex-start;gap:.75rem}
+.mrph>div{flex:1;min-width:0}
+.mrph h2,.mrscan h2{margin:0;font-size:1.0625rem;font-weight:800;display:flex;align-items:center;gap:.375rem;overflow-wrap:anywhere}
+.mrph p,.mrscan header p{margin:.2rem 0 0}
+.mrq{gap:.5rem}
+.mrq>div:first-child{min-width:0;flex:1}
+.mrlines{list-style:none;margin:0;padding:.375rem 0;border-radius:1rem;background:var(--field);border:1px solid var(--edge);font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.8125rem;line-height:1.55;max-height:30rem;overflow:auto}
+.mrlines li{display:grid;grid-template-columns:2.25rem minmax(0,1fr);align-items:start;column-gap:.5rem;padding:.125rem .75rem .125rem 0}
+.mrlines li[data-h] .lt{font-weight:800}
+.mrlines .ln{text-align:right;color:var(--muted);opacity:.7;user-select:none}
+.mrlines .lt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.mrlines .mrrule{grid-column:2;justify-self:start;margin:.125rem 0 .25rem;font-family:Inter,sans-serif;font-size:.6875rem;font-weight:700;color:var(--muted);padding:.0625rem .5rem;border-radius:1rem;border:1px solid var(--edge)}
+.mrlines mark{background:transparent;color:inherit;border-radius:.375rem}
+.mrhl .mrlines mark.mrgen{background:rgba(var(--acc-rgb),.18);color:var(--acc);padding:0 .25rem;font-weight:700}
+.mrhl .mrlines mark.mrdet{color:var(--warn);border-bottom:2px dashed var(--warn);border-radius:0}
+.mrhl .mrlines li[data-gen] .mrrule{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.mrlines li[data-bad]{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.mrlines li[data-bad] .lt{color:var(--danger);font-weight:700}
+.mrdim .mrlines{opacity:.55}
+.mredit textarea{width:100%;min-height:18rem;resize:vertical;border-radius:1rem;border:1px solid var(--edge);background:var(--field);color:var(--text);padding:.75rem;font:.8125rem/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
+.mrbtns{display:flex;flex-wrap:wrap;gap:.5rem}
+.mrbtns.col{display:grid;grid-template-columns:minmax(0,1fr)}
+.mrbtns.col .btn{justify-content:center}
+.mrnote{margin:0}
+.mrkinds{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.mrkinds li{display:flex;align-items:center;gap:.625rem;padding:.5rem .625rem;border-radius:.875rem;background:var(--field)}
+.mrkinds .w{display:grid;min-width:0}
+.mrkinds strong{font-size:.875rem}
+.mrdot{width:.625rem;height:.625rem;border-radius:50%;background:var(--acc);flex:none}
+.mrkinds li[data-kind=words] .mrdot{background:var(--warn)}
+.mrkinds li.ok .mrdot{background:var(--ok)}
+.mrkinds li.bad .mrdot{background:var(--danger)}
+.mrkinds li.bad [data-kind-state]{color:var(--danger);font-weight:700}
+.mrwords{display:grid;gap:.25rem}
+.mrwords input{min-height:2.5rem;border-radius:1.25rem;border:1px solid var(--edge);background:var(--field);color:var(--text);padding:0 .875rem;font:inherit;min-width:0}
+.mrres{display:flex;align-items:center;gap:.625rem;padding:.75rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field);font-size:.875rem}
+.mrres>span:last-child{min-width:0;overflow-wrap:anywhere}
+.mrres.ok{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);border-color:transparent}
+.mrres.ok .mric{background:rgba(255,255,255,.22);color:var(--on)}
+.mrres.bad{border-color:var(--danger);color:var(--text)}
+.mrres.bad .mric{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.mrfind{list-style:none;margin:0;padding:0;display:grid;gap:.375rem;font-size:.8125rem}
+.mrfind li{display:flex;align-items:flex-start;gap:.5rem;min-width:0}
+.mrfind li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.mrfind code{overflow-wrap:anywhere}
+html[data-motion=full] .mrshake{animation:shake .6s cubic-bezier(.36,.07,.19,.97)}
+html[data-motion=full] .mrpass{animation:pop .5s var(--spring,cubic-bezier(.3,1.6,.5,1))}
+html[data-motion=full] .mralarm{animation:badgepop .45s var(--spring,cubic-bezier(.3,1.6,.5,1))}
+html[data-motion=full] .mrlines li[data-bad]{animation:mrflash 1.2s ease-out}
+@keyframes mrflash{0%{background:color-mix(in srgb,var(--danger) 55%,transparent)}100%{background:color-mix(in srgb,var(--danger) 14%,transparent)}}
+html[data-motion=full] .mrgrid .mrpanel,html[data-motion=full] .mrgrid .mrscan{animation:wspop .7s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-motion=full] .mrgrid .mrmir{animation-delay:.08s}
+html[data-motion=full] .mrgrid .mrscan{animation-delay:.16s}
+@media (max-width:75rem){.mrgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mrscan{grid-column:1/-1}}
+@media (max-width:56rem){.mrgrid{grid-template-columns:minmax(0,1fr)}.mrbanner{grid-template-columns:auto minmax(0,1fr)}.mrbanner .mrlock,.mrbanner .mrhlrow{grid-column:1/-1;justify-self:start}}
+@media (max-width:30rem){.mrbanner,.mrpanel,.mrscan{padding:.875rem}.mrlines li{grid-template-columns:1.75rem minmax(0,1fr)}.mrtarget button{flex:1 1 auto}}

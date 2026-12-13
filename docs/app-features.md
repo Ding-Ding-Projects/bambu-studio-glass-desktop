@@ -188,7 +188,7 @@ Counts: Built 40, Part 46, Not yet 31, Website 14, Not for this app 8, 139 in al
 | --- | --- | --- |
 | A README with tabs (`tabbed-readme`) | Website | The README starts with a row of links to its sections, kept current by `node site/readme-tabs.mjs`; the website shows the same sections as real tabs. |
 | How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, first seen on v0.1.171-ci.171. |
-| A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  |
+| A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  The website shows the sanitized instruction mirror: an invented private source beside its generalized copy, the real AGENTS.md and README.md, the wording rules lock checked in the browser and a leak scan with a simulated missed detail (Instruction mirror page). |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
 | A lock on the wording rules (`vocabulary-hash-lock`) | Built | `wording-rules.lock.json` locks the wording rules section of AGENTS.md; `scripts/wording-lock.mjs` checks it in the Release workflow, the website build and the optional pre-push hook. |
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |

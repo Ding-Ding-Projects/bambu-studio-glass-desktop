@@ -1997,9 +1997,14 @@
       "id": "sanitized-instruction-copy",
       "group": "repo",
       "title": "A clean copy of the instructions",
-      "state": "article",
+      "state": "here",
       "sum": "The repository keeps a copy of its working instructions that is safe to publish.",
-      "site": "This is a record kept in the repository. The website builds nothing for it.",
+      "site": "The Instruction mirror page shows how the repository keeps a copy of its working instructions that is safe to publish. An invented private source sits beside its sanitized mirror, made as you type: machines, accounts, hosts, paths, addresses and credentials become placeholders, every rule is kept, and the private word list is left out entirely. The real AGENTS.md and README.md show beside it, with the lines that generalize on purpose marked. The wording rules lock is worked out again in the browser with SHA-256 and compared with wording-rules.lock.json. The leak scan checks the mirror, and by choice every published instruction file or the last 50 commit messages, for each kind of detail and for your own private words, and Simulate a missed detail shows a push being held back.",
+      "link": "mirror.html",
+      "set": "Docs, Instruction mirror: Sample, AGENTS.md and README.md, Highlight generalized, Edit the sample and Back to the invented sample, the search with the pattern switch on each panel, What to scan, Filter detail kinds, Your own private words, Run leak scan and Simulate a missed detail.",
+      "wrong": "The private source on the page is an invented sample, never the real shared rules, which stay private. The scan looks for known shapes of detail and the words you give it, so a private detail with no known shape can still slip past it. The website build runs the same scan over the published instruction files and the latest commit messages and stops when one holds a detail.",
+      "privacy": "What you type into the sample and your own private words stay in this tab: nothing is saved and nothing is sent. The published files and commit messages on the page are already public.",
+      "checked": "Tests check the sanitized sample, each kind of detail, that public no-reply addresses pass, that the browser cuts and hashes the wording rules section the same way as the lock script, and that every published instruction file passes the scan. In Chromium, editing the sample, adding a private word, the three scan choices, Simulate a missed detail and the lock check all worked, at 1440, 390 and 320 pixels wide.",
       "rel": [
         "agents-md-vocabulary-block",
         "tabbed-readme"

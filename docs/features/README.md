@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 96 work on the website, 18 work there in part, 25 are described only.
+Every feature this project has to account for, one article each: 139 in all. 97 work on the website, 18 work there in part, 24 are described only.
 
 ## Language and voice
 
@@ -185,7 +185,7 @@ Every feature this project has to account for, one article each: 139 in all. 96 
 | --- | --- | --- |
 | [A README with tabs](tabbed-readme.md) | Works here | The README is split into short tabs instead of one long scroll. |
 | [How long a person would have taken](human-time-estimate.md) | Works here | The records carry an estimate of how long the work would take a person. |
-| [A clean copy of the instructions](sanitized-instruction-copy.md) | Article only | The repository keeps a copy of its working instructions that is safe to publish. |
+| [A clean copy of the instructions](sanitized-instruction-copy.md) | Works here | The repository keeps a copy of its working instructions that is safe to publish. |
 | [Wording rules in AGENTS.md](agents-md-vocabulary-block.md) | Works here | AGENTS.md carries the rules for which words may appear in public files. |
 | [A lock on the wording rules](vocabulary-hash-lock.md) | Works here | Builds and pushes check that the wording rules have not been changed quietly. |
 | [The roadmap is a real checklist](roadmap-checklist.md) | Works here | ROADMAP.md is a checklist that is ticked only when an item is built and checked. |

@@ -2,7 +2,7 @@
 
 # A clean copy of the instructions
 
-Repository records · **Article only**. This website describes it and builds nothing for it.
+Repository records · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The repository keeps a copy of its working instructions that is safe to publish.
 
 ## On this website
 
-This is a record kept in the repository. The website builds nothing for it.
+The Instruction mirror page shows how the repository keeps a copy of its working instructions that is safe to publish. An invented private source sits beside its sanitized mirror, made as you type: machines, accounts, hosts, paths, addresses and credentials become placeholders, every rule is kept, and the private word list is left out entirely. The real AGENTS.md and README.md show beside it, with the lines that generalize on purpose marked. The wording rules lock is worked out again in the browser with SHA-256 and compared with wording-rules.lock.json. The leak scan checks the mirror, and by choice every published instruction file or the last 50 commit messages, for each kind of detail and for your own private words, and Simulate a missed detail shows a push being held back.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/mirror.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website shows the sanitized instruction mirror: an invented private source beside its generalized copy, the real AGENTS.md and README.md, the wording rules lock checked in the browser and a leak scan with a simulated missed detail (Instruction mirror page).
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Docs, Instruction mirror: Sample, AGENTS.md and README.md, Highlight generalized, Edit the sample and Back to the invented sample, the search with the pattern switch on each panel, What to scan, Filter detail kinds, Your own private words, Run leak scan and Simulate a missed detail.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The private source on the page is an invented sample, never the real shared rules, which stay private. The scan looks for known shapes of detail and the words you give it, so a private detail with no known shape can still slip past it. The website build runs the same scan over the published instruction files and the latest commit messages and stops when one holds a detail.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+What you type into the sample and your own private words stay in this tab: nothing is saved and nothing is sent. The published files and commit messages on the page are already public.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check the sanitized sample, each kind of detail, that public no-reply addresses pass, that the browser cuts and hashes the wording rules section the same way as the lock script, and that every published instruction file passes the scan. In Chromium, editing the sample, adding a private word, the three scan choices, Simulate a missed detail and the lock check all worked, at 1440, 390 and 320 pixels wide.
 
 ## Related
 
