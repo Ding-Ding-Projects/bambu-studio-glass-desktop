@@ -42,7 +42,7 @@ case "$arch" in
         signer=843938DF228D22F7B3742BC0D94AA3F0EFE21092 ;;
     *) usage >&2; exit 2 ;;
 esac
-for command in curl docker gpg gpgv gzip python3 qemu-img sha256sum virt-customize virt-resize xz; do
+for command in curl docker gpg gpgv gzip python3 qemu-img sha256sum virt-cat virt-customize virt-resize xz; do
     command -v "$command" >/dev/null || { echo "Required build tool unavailable: $command" >&2; exit 1; }
 done
 (cd "$root/tailscale-login" && sha256sum --check --strict SHA256SUMS.txt)
@@ -70,13 +70,16 @@ fi
 download "$url/$media" "$media"
 printf '%s  %s\n' "$hash" "$media" | sha256sum --check --strict
 
+ubuntu=ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 golang=golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
 tailscale=tailscale/tailscale@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
 tag=$(basename "$scratch" | tr '[:upper:]' '[:lower:]' | sed 's/^\.//')
 login="glass-appliance/tailscale-login:$tag"
 app_local="glass-appliance/app:$tag"
 tailscale_local="glass-appliance/tailscale:$tag"
+resolver=
 cleanup() {
+    if [[ -n $resolver ]]; then docker rm -f "$resolver" >/dev/null 2>&1 || true; fi
     docker image rm "$login" "$app_local" "$tailscale_local" >/dev/null 2>&1 || true
     rm -rf -- "$scratch"
 }
@@ -116,13 +119,34 @@ else
     mv -f -- expanded.raw appliance.raw
 fi
 
-# Install against this guest's own package database. A minimal container may
-# resolve a different set of dependencies than the cloud and Pi images.
-# Finish the network-dependent pass before introducing application payloads.
-virt-customize --network --format raw -a appliance.raw \
+# Resolve using the guest's package inventory, a native build clock and signed
+# Ubuntu indexes. Neither guestfs networking nor a guest clock is needed.
+virt-cat --format raw -a appliance.raw /var/lib/dpkg/status > guest.status
+test -s guest.status
+resolver=$(docker create --platform "$platform" "$ubuntu" bash -euc '
+    . /etc/os-release
+    test "$VERSION_CODENAME" = noble
+    mkdir -p /packages/partial
+    apt-get -o Acquire::Retries=2 update --error-on=any
+    apt-get -y --no-install-recommends --download-only \
+        -o Dir::State::status=/guest.status -o Dir::Cache::archives=/packages \
+        install docker.io nginx curl openssl ca-certificates python3 iproute2 kmod
+    cd /packages
+    sha256sum -- *.deb > SHA256SUMS
+')
+docker cp guest.status "$resolver:/guest.status"
+docker start -a "$resolver"
+test "$(docker inspect --format '{{.State.ExitCode}}' "$resolver")" = 0
+docker cp "$resolver:/packages" packages
+docker rm "$resolver" >/dev/null
+resolver=
+(cd packages && sha256sum --check --strict SHA256SUMS)
+date +%s > packages/build-epoch
+virt-customize --no-network --format raw -a appliance.raw \
+    --copy-in packages:/tmp \
     --upload "$root/guest/provision.sh:/tmp/glass-provision.sh" \
     --run-command '/bin/bash /tmp/glass-provision.sh' \
-    --delete /tmp/glass-provision.sh
+    --delete /tmp/glass-provision.sh --delete /tmp/packages
 virt-customize --no-network --format raw -a appliance.raw \
     --mkdir /opt/glass-appliance --copy-in payload:/opt/glass-appliance \
     --upload "$root/guest/start.sh:/opt/glass-appliance/start.sh" \

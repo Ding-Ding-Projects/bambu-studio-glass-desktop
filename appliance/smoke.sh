@@ -31,10 +31,13 @@ pid=
 cleanup() {
     status=$?
     if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
-    if ((status != 0)) && [[ -f $scratch/serial.log ]]; then
-        grep -aE 'BSG_APPLIANCE_(ERROR|STEP)|glass-appliance.service|docker.service|Kernel panic|VFS:|failed to mount' "$scratch/serial.log" |
-            tail -n 50 | tr -cd '\11\12\15\40-\176' >&2 || true
-        tail -n 14 "$scratch/serial.log" | tr -cd '\11\12\15\40-\176' >&2
+    if ((status != 0)); then
+        for log in "$scratch"/serial*.log; do
+            [[ -s $log ]] || continue
+            grep -aE 'BSG_APPLIANCE_(ERROR|STEP)|glass-appliance.service|docker.service|Kernel panic|VFS:|failed to mount|systemd-networkd|usb[0-9]:|eth[0-9]:' "$log" |
+                tail -n 50 | tr -cd '\11\12\15\40-\176' >&2 || true
+            tail -n 16 "$log" | tr -cd '\11\12\15\40-\176' >&2
+        done
     fi
     rm -rf -- "$scratch"
 }
@@ -71,23 +74,28 @@ else
         cp -- "$scratch/vmlinuz" "$scratch/Image"
     fi
     boot_args=$(< "$scratch/cmdline")
-    qemu-system-aarch64 -machine raspi4b -m 2048 -smp 4 "${common[@]}" \
+    # The Pi device tree can route serial0 to either the mini UART or PL011.
+    qemu-system-aarch64 -machine raspi4b -m 2048 -smp 4 "${common[@]}" -serial "file:$scratch/serial-aux.log" \
         -drive "if=sd,format=raw,file=$scratch/disk.raw" \
         -kernel "$scratch/Image" -initrd "$scratch/initrd.img" -dtb "$scratch/board.dtb" \
-        -append "$boot_args console=ttyAMA0,115200" -device usb-net,netdev=lan &
+        -append "$boot_args earlycon=pl011,mmio32,0xfe201000 console=ttyS0,115200 console=ttyAMA0,115200" \
+        -device usb-net,netdev=lan &
 fi
 pid=$!
 
 for ((attempt=0; attempt<240; attempt++)); do
     kill -0 "$pid" 2>/dev/null || { echo 'QEMU stopped before appliance readiness.' >&2; exit 1; }
-    if grep -aEq 'TLS certificate SHA-256: [0-9A-F:]{95}' "$scratch/serial.log" 2>/dev/null; then break; fi
-    if grep -aq 'BSG_APPLIANCE_ERROR' "$scratch/serial.log" 2>/dev/null; then echo 'Guest startup reported a failure.' >&2; exit 1; fi
+    for log in "$scratch"/serial*.log; do
+        [[ -s $log ]] || continue
+        if grep -aEq 'TLS certificate SHA-256: [0-9A-F:]{95}' "$log"; then break 2; fi
+        if grep -aq 'BSG_APPLIANCE_ERROR\|Kernel panic' "$log"; then echo 'Guest startup reported a failure.' >&2; exit 1; fi
+    done
     sleep 5
 done
 if ((attempt == 240)); then echo 'Appliance readiness timed out.' >&2; exit 1; fi
 
-guest=$(sed -n 's/.*Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | tail -1)
-fingerprint=$(sed -n 's/.*TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | tail -1)
+guest=$(sed -n 's/.*Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$log" | tail -1)
+fingerprint=$(sed -n 's/.*TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$log" | tail -1)
 [[ $guest =~ ^[0-9]+(\.[0-9]+){3}$ && $fingerprint =~ ^[0-9A-F]{2}(:[0-9A-F]{2}){31}$ ]]
 for port in "$app_port" "$login_port"; do
     timeout 10 openssl s_client -connect "127.0.0.1:$port" -showcerts </dev/null 2>/dev/null |
