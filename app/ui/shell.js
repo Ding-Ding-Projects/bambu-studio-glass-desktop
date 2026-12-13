@@ -164,12 +164,44 @@
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
+  // Compact navigation delegates to the same controls as the wide layout, so
+  // closing a tab, changing languages or signing out has a single owner.
+  const compact = matchMedia('(max-width: 820px)');
+  function compactMenu(opener, controls, title) {
+    const items = controls.filter(Boolean).map(control => ({
+      label: control.getAttribute('aria-label') || control.title || control.textContent.trim(),
+      icon: control.querySelector('[data-icon]')?.dataset.icon || (control.id === 'btn-sign-out' ? 'x' : 'grid'),
+      disabled: control.disabled,
+      run: () => control.click(),
+    }));
+    const choices = Kit.choiceList({ label: title, role: 'menu', items, onPick(item) {
+      Kit.closePop();
+      item.run();
+    } });
+    Kit.showPop(choices.el, {
+      rect: opener.getBoundingClientRect(), width: 340, owner: opener,
+      onClose() { opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true }); },
+    });
+    opener.setAttribute('aria-expanded', 'true');
+    choices.search.focus();
+  }
+  $('btn-workspaces').addEventListener('click', (event) => {
+    compactMenu(event.currentTarget, [...document.querySelectorAll('.g-rail button')], event.currentTarget.getAttribute('aria-label'));
+  });
+  $('btn-window-actions').addEventListener('click', (event) => {
+    const buttons = ['btn-a11y', 'btn-problems', 'btn-settings', 'btn-sign-out'];
+    if (!api.hosted) buttons.push('win-min', 'win-max', 'win-close');
+    compactMenu(event.currentTarget, buttons.map($), event.currentTarget.getAttribute('aria-label'));
+  });
+  compact.addEventListener('change', () => Kit.closePop());
+
   // ---------- Accessibility menu ----------
   const SCALES = Prefs.rowFor('scale').options.map((o) => o.value);
   function popAt(button, label, items) {
     const list = Kit.choiceList({ label, role: 'menu', items, onPick: (it) => { Kit.closePop(); it.run && it.run(); } });
-    const rect = button.getBoundingClientRect();
-    Kit.showPop(list.el, { rect, width: 340, owner: button });
+    const owner = compact.matches && !button.offsetWidth ? $('btn-window-actions') : button;
+    const rect = owner.getBoundingClientRect();
+    Kit.showPop(list.el, { rect, width: 340, owner });
     list.search.focus();
   }
   $('btn-a11y').addEventListener('click', () => {
@@ -188,7 +220,7 @@
   // ---------- Notices: every toast is kept in a list behind the bell ----------
   const notices = [];
   let unseen = 0;
-  const clock = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
+  const clock = (t) => new Date(t).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' });
   Kit.onToast((n) => {
     notices.unshift(n);
     if (notices.length > 200) notices.pop();
