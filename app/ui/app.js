@@ -120,8 +120,9 @@
 
   // ---------- Commands ----------
   async function pickModel() {
-    const p = await api.pickModel();
+    const p = await api.pickModel({ projects: true });
     if (!p) return;
+    if (/\.3mf$/i.test(p)) { await ui.openProject(p); return; }
     ui.showWorkspace('prepare');
     await ui.openFile('model', p);
   }

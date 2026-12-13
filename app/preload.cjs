@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('bsg', {
   discoverOpen: url => ipcRenderer.invoke('discover:open', url),
   onDiscoverImport: fn => ipcRenderer.on('discover:import', (_event, data) => fn(data)),
   engineVersion: () => ipcRenderer.invoke('engine:version'),
-  pickModel: () => ipcRenderer.invoke('model:pick'),
+  pickModel: (options) => ipcRenderer.invoke('model:pick', options),
   pickGcode: () => ipcRenderer.invoke('gcode:pick'),
   dropped: (file) => ipcRenderer.invoke('file:dropped', webUtils.getPathForFile(file)),
   modelInfo: (p, opts) => ipcRenderer.invoke('model:info', p, opts),

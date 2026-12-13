@@ -46,8 +46,11 @@ if ($publish) {
     $remoteHead = (& git rev-parse "origin/$default").Trim()
   } finally { Pop-Location }
   if ($remoteHead -ne $src.Commit) { Stop-Build "HEAD is not the pushed $default" "HEAD $($src.Commit), origin/$default $remoteHead. Push first, then run again." }
-  & gh release view $tag 2>$null | Out-Null
-  if ($LASTEXITCODE -eq 0) { Stop-Build "Release $tag already exists" 'Make a new commit, or use --no-publish.' }
+  # "release not found" is the answer we want. Windows PowerShell 5.1 turns a native command's
+  # error output into a stopping error, so read only the exit code here.
+  $prevPref = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { & gh release view $tag *> $null; $tagExists = $LASTEXITCODE -eq 0 } finally { $ErrorActionPreference = $prevPref }
+  if ($tagExists) { Stop-Build "Release $tag already exists" 'Make a new commit, or use --no-publish.' }
   Write-Note "Will publish $tag from $($src.Commit)"
 } else { Write-Note '--no-publish: the installer is built but not published.' }
 

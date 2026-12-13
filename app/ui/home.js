@@ -243,7 +243,7 @@
         el('div', { class: 'g-hm-title' }, el('h1', { class: 'g-hero', text: 'Pick up where you left off' }), headLine),
         el('div', { class: 'g-hm-find' }, recentSearch.el)),
       el('div', { class: 'g-quick g-hm-quick' },
-        tile('cube', 'Open a model', 'STL or OBJ, onto the plate', () => ui.pickModel(), true),
+        tile('cube', 'Open a model', 'STL, OBJ or 3MF project', () => ui.pickModel(), true),
         tile('box', 'Open a project', 'Any .3mf file, with its plates', () => ui.pickProject()),
         tile('layers', 'Open a G-code file', 'Look at it layer by layer', () => ui.pickGcode()),
         tile('printer', 'Add a printer', 'One on your network', () => (ui.device && ui.device.openAdd ? ui.device.openAdd() : ui.showWorkspace('device')))),

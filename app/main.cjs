@@ -105,13 +105,19 @@ function registerIpc() {
     return { ...res, path: enginePath };
   });
 
-  ipcMain.handle('model:pick', async () => {
+  // With projects: true the picker also takes 3MF projects, which open as a project.
+  ipcMain.handle('model:pick', async (_event, options) => {
+    const projects = !!(options && options.projects);
     const r = await dialog.showOpenDialog(win, {
-      title: 'Open a model',
+      title: projects ? 'Open a model or 3MF project' : 'Open a model',
       properties: ['openFile'],
-      filters: [{ name: 'Models', extensions: ['stl', 'obj'] }],
+      filters: projects
+        ? [{ name: 'Models and 3MF projects', extensions: ['stl', 'obj', '3mf'] }, { name: 'Models', extensions: ['stl', 'obj'] }, { name: '3MF projects', extensions: ['3mf'] }]
+        : [{ name: 'Models', extensions: ['stl', 'obj'] }],
     });
-    return r.canceled ? null : allow(r.filePaths[0], MODEL_EXT);
+    if (r.canceled) return null;
+    const file = r.filePaths[0];
+    return projects && PROJECT_EXT.has(path.extname(file).toLowerCase()) ? allow(file, PROJECT_EXT) : allow(file, MODEL_EXT);
   });
 
   ipcMain.handle('gcode:pick', async () => {
