@@ -1,0 +1,249 @@
+/* Device, Multi-device and Send share the same touch size and keep their desktop actions.
+   SPDX-License-Identifier: AGPL-3.0-only */
+.g-farm-field-label { display: none; }
+
+@media (max-width: 1100px) {
+  :is(#ws-device, #ws-farm, .g-sp-dialog) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    scroll-padding: 12px;
+  }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) :is(button, .g-field, .g-search-box input, input[type=range]) {
+    min-height: 48px;
+    min-width: 48px;
+    max-width: 100%;
+  }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) button {
+    height: auto;
+    white-space: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) :is(.g-btn, .g-combo-btn, .g-seg button) { padding-block: 8px; }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) :is(.g-ibtn, .g-rx, .g-farm-check, .g-sp-close) { width: 48px; height: 48px; }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) .g-search-line { height: 54px; }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) .g-switch input { inset-block: -8px; height: 48px; }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) :is(.g-pill, .g-chip, .g-hudchip) {
+    max-width: 100%;
+    height: auto;
+    padding-block: 6px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  :is(#ws-device, #ws-farm, .g-sp-dialog) :is(.g-combo-btn > span:first-child, .g-farm-jobname, .g-farm-name b,
+    .g-farm-ink span, .g-farm-qtext b, .g-dv-jobtext h2, .g-dv-jobtext .g-cap, .g-dv-ink .g-ink-slot b,
+    .g-ink-note, .g-ink-slothead small, .g-sp-opt-txt .g-cap, .g-sp-from, .g-sp-mapname .g-cap, .g-sp-fact b) {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  /* Device uses one vertical flow so the camera, the job and the last Ink slot remain in reach. */
+  #device-panel { scroll-padding-block: 12px; }
+  #dv-top { height: auto; flex-wrap: wrap; padding: 12px; gap: 8px; }
+  #dv-top .g-dv-light { min-height: 48px; white-space: normal; }
+  #dv-top .g-dv-light label { display: inline-flex; align-items: center; min-height: 48px; }
+  #device-detail { height: auto; min-height: 0; flex-direction: column; }
+  #device-detail > * { flex: none; width: 100%; min-width: 0; }
+  #device-detail .g-dv-head { flex-wrap: wrap; }
+  #device-detail .g-dv-head h2 { flex: 1 1 140px; }
+  #device-detail .g-dv-note { flex: 1 1 200px; min-width: 0; }
+  #card-camera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 0;
+    gap: 10px;
+    align-items: center;
+  }
+  #card-camera .g-cam-view {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: min-content;
+  }
+  #cam-empty { position: relative; min-height: 100%; box-sizing: border-box; padding: 20px 12px; }
+  #card-camera .g-dv-hud, #card-camera .g-dv-hudrow {
+    position: static;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  #card-camera .g-dv-hudrow { grid-column: 1 / -1; align-items: center; }
+  #card-camera .g-dv-hud.is-br { flex: 1 1 auto; justify-content: flex-end; }
+  #card-camera .g-dv-hud.is-bl { flex: 1 1 180px; }
+  #card-camera .g-cam-note { overflow: visible; line-height: 1.4; white-space: normal; }
+  #card-camera .g-hudchip { color: var(--text); background: var(--field); }
+  #card-camera .g-cam-foot .g-btn { color: var(--acc); background: var(--sel); }
+  #card-camera .g-cam-foot .g-btn:disabled:not([hidden]) { display: inline-flex; }
+  #card-dispenser { flex: none; min-height: 0; }
+  #dis-slots.g-ink-slots {
+    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+    min-height: 0;
+    overflow: visible;
+    align-content: start;
+  }
+  #dis-slots .g-ink-slot { min-height: 110px; height: auto; }
+  #device-panel .g-door-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+  #device-panel .g-door-card { min-width: 0; }
+  #device-panel .g-door-pick { flex-wrap: wrap; }
+  #device-panel .g-door-pick .g-combo { flex-basis: 160px; }
+  #dm-form .g-row { flex-wrap: wrap; gap: 6px; }
+  #dm-form .g-row > .g-field { flex: 1 1 170px; max-width: 100%; min-width: 0; }
+  #dv-speed-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 4px; }
+  #dv-speed .g-dv-fan { height: auto; min-height: 48px; }
+
+  /* Keep the queue after the last result, without a second scroll region. */
+  #ws-farm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+    align-content: start;
+  }
+  #ws-farm .g-farm-main, #farm-queue, #farm-q-list { min-width: 0; overflow: visible; }
+  #farm-queue, #farm-q-list { flex: none; }
+  #farm-q-list { grid-template-columns: minmax(0, 1fr); }
+  #ws-farm :is(.g-farm-selbar, .g-farm-title .g-cap, .g-farm-name, .g-farm-state, .g-farm-pctrow,
+    .g-farm-qtext, .g-farm-qhead, .g-farm-m-acts) { flex-wrap: wrap; }
+  #ws-farm .g-farm-find { max-width: none; min-width: 0; }
+  #ws-farm .g-farm-selchip { padding-block: 8px; }
+  #farm-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 246px), 1fr)); }
+  #ws-farm .g-farm-scene { height: auto; min-height: 118px; }
+  #ws-farm .g-farm-scene-note { position: relative; inset: auto; padding: 8px 8px 30px; text-align: center; }
+  #ws-farm .g-farm-scene-note > .g-btn { min-height: 48px; }
+  #ws-farm .g-farm-qtext { overflow: visible; }
+  #ws-farm :is(.g-farm-qtext small, .g-farm-left, .g-farm-count, .g-farm-temps) { white-space: normal; }
+
+  /* Ink assignment and job options can grow with translated labels. */
+  .g-sp-dialog .g-sp-routerow, .g-sp-dialog .g-sp-actions, .g-sp-dialog .g-sp-blockhead,
+  .g-sp-dialog .g-sp-fact, .g-sp-dialog .g-dialog-actions { flex-wrap: wrap; }
+  .g-sp-dialog .g-sp-plates, .g-sp-dialog .g-sp-routes {
+    display: grid;
+    gap: 4px;
+    max-width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
+  }
+  .g-sp-dialog .g-sp-routes { flex: 1 1 252px; }
+  .g-sp-dialog .g-sp-path { min-width: 148px; }
+  .g-sp-dialog .g-sp-maps { max-height: none; overflow: visible; }
+  .g-sp-dialog .g-sp-map { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 44%) auto; gap: 8px; }
+  .g-sp-dialog .g-sp-opt { height: auto; min-height: 82px; padding: 12px; }
+  .g-sp-dialog .g-sp-opt-txt b { flex-wrap: wrap; }
+  .g-sp-dialog .g-sp-stagetag { max-width: calc(100% - 24px); }
+  .g-sp-dialog .g-sp-fact > span { max-width: 100%; }
+}
+
+@media (max-width: 840px) {
+  /* Keep the original column headings for assistive technology. Localized inline labels
+     are visual copies, so a screen reader only hears each header once. */
+  #farm-table { padding: 0; overflow: visible; }
+  #farm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #farm-table table, #farm-rows { display: block; }
+  #farm-rows tr {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--edge);
+  }
+  #farm-rows tr:last-child { border-bottom: 0; }
+  #farm-rows td {
+    display: grid;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    gap: 8px;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    padding: 4px 0;
+    border: 0;
+    min-width: 0;
+  }
+  #farm-rows td:first-child, #farm-rows td:nth-child(2) { grid-column: auto; display: block; }
+  #farm-rows td:last-child { display: flex; justify-content: flex-end; }
+  #farm-rows .g-farm-field-label { display: inline; color: var(--muted); }
+  #farm-rows td > .g-chip { justify-self: start; }
+}
+
+@media (max-width: 600px) {
+  #dv-top .g-dv-pick { flex: 1 1 100%; }
+  #dv-top .g-dv-light { flex-basis: 100%; justify-content: space-between; }
+  #dv-top .g-dv-sep, #dv-top > .g-spacer, #ws-farm .g-spacer { display: none; }
+  #dv-top #d-add { flex: 1 1 140px; }
+  #card-camera { grid-template-columns: minmax(0, 1fr); }
+  #card-camera .g-cam-view { grid-row: auto; aspect-ratio: auto; min-height: 170px; }
+  #card-camera .g-cam-view.is-live { aspect-ratio: 16 / 9; }
+  #card-camera .g-dv-hud.is-br { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); width: 100%; }
+  #card-camera .g-dv-hud.is-tr { justify-self: start; }
+  #dv-job { padding: 14px; }
+  #dv-job .g-dv-jobhead { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px 12px; }
+  #dv-job .g-dv-pct { grid-column: 2; }
+  #dv-job .g-dv-jobfoot > button { flex: 1 1 120px; }
+  #device-detail .g-dv-trow {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding-block: 12px;
+  }
+  #device-detail .g-dv-tread { width: auto; }
+  #device-detail .g-dv-tread :is(b, small) { white-space: normal; }
+  #device-detail .g-dv-spark { grid-column: 1 / -1; width: 100%; }
+  #device-detail .g-dv-step, #device-detail .g-dv-trow > .g-pill { grid-column: 1 / -1; justify-self: center; }
+  #device-detail .g-dv-tgt { width: auto; min-width: 62px; }
+  #dv-speed .g-dv-fan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; }
+  #dv-speed .g-dv-fan label { width: auto; }
+  #dv-fan { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; }
+  #dv-fan-text { grid-column: 3; grid-row: 1; }
+  #dis-slots.g-ink-slots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 122px), 1fr)); }
+  #device-panel .g-door-pick > button, #device-panel .g-door-card .g-ctl > button { flex: 1 1 120px; }
+  #device-panel .g-door-line { flex-wrap: wrap; }
+  #device-panel .g-door-line > span:first-child { flex-basis: 130px; }
+
+  #ws-farm .g-farm-head, #ws-farm .g-farm-selbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  #ws-farm .g-farm-head { padding: 12px; }
+  #ws-farm :is(.g-farm-title, .g-farm-view, #farm-search) { grid-column: 1 / -1; }
+  #ws-farm .g-farm-head .g-combo { width: 100%; min-width: 0; }
+  #ws-farm .g-farm-head .g-combo-btn { height: 100%; }
+  #ws-farm .g-farm-selbar > button { justify-content: center; padding-inline: 10px; }
+  #ws-farm .g-farm-grid { grid-template-columns: minmax(0, 1fr); }
+  #ws-farm .g-farm-m-acts .g-btn { flex: 1 1 118px; white-space: normal; }
+  #ws-farm .g-farm-qactions > button { flex: 1 1 100%; }
+
+  .g-sp-dialog .g-sp-head { gap: 8px; }
+  .g-sp-dialog .g-sp-headtxt h2 { font-size: 20px; }
+  .g-sp-dialog .g-sp-headic { width: 40px; height: 40px; }
+  .g-sp-dialog .g-sp-stagewrap { height: 156px; }
+  .g-sp-dialog .g-sp-opts { grid-template-columns: minmax(0, 1fr); }
+  .g-sp-dialog .g-sp-actions > button, .g-sp-dialog .g-dialog-actions > button { flex: 1 1 104px; }
+  .g-sp-dialog .g-sp-actions { width: 100%; }
+  .g-sp-dialog .g-sp-blockhead > * { flex: 1 1 100%; min-width: 0; }
+  .g-sp-dialog .g-sp-map {
+    grid-template-columns: 28px minmax(0, 1fr) 22px;
+    grid-template-areas: 'swatch label status' 'arrow pick pick';
+    border-block-start: 1px solid var(--edge);
+    padding-block: 12px;
+  }
+  .g-sp-dialog .g-sp-swatch { grid-area: swatch; }
+  .g-sp-dialog .g-sp-mapname { grid-area: label; }
+  .g-sp-dialog .g-sp-ok { grid-area: status; }
+  .g-sp-dialog .g-sp-arrow { grid-area: arrow; justify-self: center; }
+  .g-sp-dialog .g-sp-map .g-combo { grid-area: pick; min-width: 0; }
+  .g-sp-dialog .g-sp-mel { flex-wrap: wrap; }
+}

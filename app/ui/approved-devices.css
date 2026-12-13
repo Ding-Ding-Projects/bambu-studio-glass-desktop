@@ -26,3 +26,15 @@
   body.bsg-anim #targets-body, body.bsg-anim #target-summary { animation: target-appear 150ms ease-out; }
   @keyframes target-appear { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 }
+
+@media (max-width: 600px) {
+  #targets-body { padding: 8px 10px 12px; }
+  #targets-body .g-btn { padding-inline: 12px; }
+  #targets-body .g-target-kind .g-btn { flex: 1 1 104px; }
+  #targets-body .g-target-actions .g-btn { flex: 1 1 120px; }
+  #targets-body .g-target-list li { gap: 6px; }
+  #targets-body .g-target-list li > div { flex-basis: 100%; min-width: 0; }
+  #target-address { font-size: 16px; text-align: start; }
+  #target-review, #targets-toggle { width: 100%; justify-content: center; }
+  #target-summary .g-target-consent { padding-block: 6px; }
+}

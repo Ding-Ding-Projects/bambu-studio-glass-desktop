@@ -28,3 +28,16 @@
 .g-preparation .g-combo { min-width: 0; width: 100%; }
 .g-preparation .g-combo-btn { min-height: 48px; }
 #sp-preparation { border: 1px solid var(--edge); }
+
+@media (max-width: 1100px) {
+  #printer-form :is(.g-field, .g-btn, .g-combo-btn), #sp-add-cancel { min-height: 48px; height: auto; }
+  #printer-form .g-combo-btn > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+  #printer-form :is(.g-btn, .g-combo-btn) { padding-block: 8px; }
+  #printer-form .g-cap { overflow-wrap: anywhere; }
+}
+@media (max-width: 600px) {
+  #printer-form .g-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #printer-form .g-field { font-size: 16px; text-align: start; }
+  #printer-form .g-ctl .g-btn, #sp-add-printer { width: 100%; justify-content: center; }
+  #sp-add-panel .g-sp-addhead > strong { flex: 1 1 120px; min-width: 0; }
+}
