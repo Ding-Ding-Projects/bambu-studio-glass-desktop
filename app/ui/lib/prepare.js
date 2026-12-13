@@ -223,6 +223,74 @@
       .sort((a, b) => a.model.localeCompare(b.model) || a.label.localeCompare(b.label));
   }
 
+  // A printer preset split into its model and nozzle, so each can be picked on its own.
+  function splitPreset(name) {
+    const m = /^(?:Bambu Lab\s+)?(.*?)\s+(\d+(?:\.\d+)?)\s+nozzle$/i.exec(String(name || '').trim());
+    return m ? { model: m[1], nozzle: Number(m[2]) } : { model: String(name || ''), nozzle: 0 };
+  }
+  // Models in the order the preset list shows them, each with its nozzles, smallest first.
+  function machineGroups(printers) {
+    const groups = new Map();
+    for (const o of printerOptions(printers)) {
+      const { model, nozzle } = splitPreset(o.value);
+      if (!groups.has(model)) groups.set(model, { model, nozzles: [] });
+      groups.get(model).nozzles.push({ nozzle, preset: o.value });
+    }
+    for (const g of groups.values()) g.nozzles.sort((a, b) => a.nozzle - b.nozzle);
+    return [...groups.values()];
+  }
+  // The preset for a model and nozzle. A nozzle the model lacks falls back to 0.4 mm, then the first.
+  function presetFor(groups, model, nozzle) {
+    const g = (groups || []).find((x) => x.model === model);
+    if (!g || !g.nozzles.length) return '';
+    const hit = g.nozzles.find((n) => n.nozzle === Number(nozzle)) || g.nozzles.find((n) => n.nozzle === 0.4) || g.nozzles[0];
+    return hit.preset;
+  }
+  // The preset for a connected printer: its model from the serial or status, its reported
+  // nozzle, or the current nozzle when the printer has not said yet.
+  function presetForPrinter(groups, printer, current, Models) {
+    if (!Models || !printer) return '';
+    const model = Models.forPrinter(printer);
+    if (model === 'Other model') return '';
+    const g = (groups || []).find((x) => Models.known(x.model) === model);
+    if (!g) return '';
+    const reported = Number(printer.status && printer.status.nozzleDiameter);
+    const nozzle = reported > 0 ? reported : splitPreset(current).nozzle;
+    return presetFor(groups, g.model, nozzle);
+  }
+
+  // The Ink preset for one Ink Dispenser tray: the brand line it reports ("PETG Basic" becomes
+  // "Bambu PETG Basic"), then a Generic preset of its type, then any preset of that type.
+  // Presets made for another printer are skipped when one for this printer exists.
+  function inkPresetFor(tray, names, printer) {
+    if (!tray || tray.empty) return '';
+    const list = (names || []).map(String);
+    const lower = (s) => String(s || '').trim().toLowerCase();
+    const model = splitPreset(printer).model;
+    const fits = list.filter((n) => !model || !/@/.test(n) || lower(n).includes(lower(model)));
+    const pool = fits.length ? fits : list;
+    const base = (n) => lower(n.split('@')[0]);
+    const brand = lower(tray.name);
+    const type = lower(tray.type);
+    const tests = [
+      (n) => brand && (base(n) === brand || base(n) === 'bambu ' + brand),
+      (n) => brand && base(n).includes(brand),
+      (n) => type && base(n) === 'generic ' + type,
+      (n) => type && new RegExp(`(^|\\s)${type.replace(/[^a-z0-9]/g, '\\$&')}(\\s|$)`).test(base(n)),
+    ];
+    for (const test of tests) { const hit = pool.find(test); if (hit) return hit; }
+    return '';
+  }
+  // Ink slots from what the printer reports: each loaded Dispenser tray in order, or the
+  // outside spool when no Dispenser tray is loaded. null when nothing usable is reported.
+  function syncFromTrays(trays, names, printer) {
+    const all = (Array.isArray(trays) ? trays : []).filter((t) => !t.empty);
+    const ams = all.filter((t) => t.index !== 254);
+    const use = ams.length ? ams : all;
+    const slots = use.map((t) => ({ preset: inkPresetFor(t, names, printer), colour: t.colour || '', tray: t }));
+    return slots.length && slots.some((s) => s.preset) ? slots : null;
+  }
+
   // Process presets, thinnest layers first, as the source app lists them.
   function processOptions(processes) {
     return (processes || []).map((p) => ({ value: p.name, label: p.name, layer: Number(p.layer_height) || 0 }))
@@ -296,7 +364,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

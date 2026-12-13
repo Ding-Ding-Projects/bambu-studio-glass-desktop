@@ -119,6 +119,13 @@
         stageSel.addEventListener('change', () => { f.stage = stageSel.value; renderList(); renderStages(); });
         seasonSel.addEventListener('change', () => { f.season = seasonSel.value; renderList(); });
         kids.addEventListener('change', () => { f.children = kids.checked; renderList(); });
+        // Unused stages: those still on their usual tune, with no pick waiting or kept.
+        const unused = el('input', { type: 'checkbox', id: 'mel-unused', role: 'switch' });
+        unused.checked = !!f.unused;
+        unused.addEventListener('change', () => { f.unused = unused.checked; renderList(); });
+        // One click: every stage takes the first tune the current filters show for it, and is kept.
+        const applyAllBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'mel-apply-all', dataset: { g: 'cta' },
+          title: 'Each stage takes the first tune shown for it, and the picks are kept' }, Kit.icon('check', 18), 'Use for every stage');
         const headCard = el('header', { class: 'g-card g-mel-head', dataset: { g: 'card' } },
           el('div', { class: 'g-mel-title' }, el('h1', { text: 'Melodies' }),
             el('p', { class: 'g-cap', text: 'Choose the tune the printer plays at each print stage. Pick a stage, then a tune for it.' })),
@@ -127,7 +134,9 @@
           el('div', { class: 'g-mel-filter' }, stageSel),
           el('div', { class: 'g-mel-filter' }, seasonSel),
           count,
-          el('label', { class: 'g-mel-kids' }, el('span', { text: "Children's songs only" }), el('span', { class: 'g-switch' }, kids, el('span'))));
+          applyAllBtn,
+          el('label', { class: 'g-mel-kids' }, el('span', { text: "Children's songs only" }), el('span', { class: 'g-switch' }, kids, el('span'))),
+          el('label', { class: 'g-mel-kids' }, el('span', { text: 'Unused stages only' }), el('span', { class: 'g-switch' }, unused, el('span'))));
         const finder = el('section', { class: 'g-card g-mel-find', 'aria-label': 'Find a tune', dataset: { g: 'card' } },
           list, none);
 
@@ -183,9 +192,13 @@
           renderAll();
         }
 
-        function renderList() {
+        function shownTunes() {
           const m = search.matcher();
           const hits = M.filter({ stage: f.stage, season: f.season, children: f.children, test: (s) => m.test(s) });
+          return f.unused ? hits.filter((t) => !draft[t.stage] && !kept[t.stage]) : hits;
+        }
+        function renderList() {
+          const hits = shownTunes();
           count.textContent = `${hits.length} of ${C.tunes.length} shown`;
           none.hidden = hits.length > 0;
           list.textContent = '';
@@ -235,6 +248,13 @@
                 onclick: async () => { random = await api.randomSet(M.setRandom(random, r.id, !rnd)); setStatus(rnd ? `Random off for ${r.name}.` : `${r.name} picks a new tune at every slice.`); changed(); renderAll(); } }, Kit.icon('shuffle', 18)),
               el('button', { type: 'button', class: 'g-ibtn', 'aria-label': `Use the usual tune for ${r.name}`, disabled: !picked, onclick: () => { delete draft[r.id]; setStatus(`${r.name} goes back to its usual tune.`); renderAll(); } }, Kit.icon('undo', 18)));
             stageList.append(row);
+          }
+          // The stage picker marks stages that already have a tune picked, with that tune beside them.
+          for (const o of stageSel.options) {
+            if (!o.value) continue;
+            const pick = draft[o.value] || kept[o.value];
+            if (pick) { o.dataset.mark = '1'; o.dataset.icon = 'music'; o.dataset.hint = M.tuneName(pick); }
+            else { delete o.dataset.mark; delete o.dataset.icon; delete o.dataset.hint; }
           }
           const n = changeCount();
           pend.textContent = n ? `${n} waiting` : 'Nothing waiting';
@@ -295,6 +315,18 @@
           draft = { ...kept };
           renderCard();
         }
+        applyAllBtn.addEventListener('click', async () => {
+          const hits = shownTunes();
+          const first = {};
+          for (const t of hits) if (!(t.stage in first)) first[t.stage] = t.id;
+          const stages = Object.keys(first);
+          if (!stages.length) { setStatus('No tune is shown. Change the filters, then try again.'); return; }
+          for (const s of stages) { if (first[s] === usual(s)) delete draft[s]; else draft[s] = first[s]; }
+          await keep(); undo = null;
+          setStatus(`${stages.length === 1 ? 'One stage' : `${stages.length} stages`} now use the tunes shown, and the picks are kept.`);
+          ui.toast(`Melodies applied to ${stages.length === 1 ? 'one stage' : `${stages.length} stages`} and kept.`);
+          renderAll();
+        });
         saveBtn.addEventListener('click', async () => { await keep(); undo = null; setStatus('Kept. New projects start with these picks.'); ui.toast('Melody picks kept for your next project.'); renderAll(); });
         sliceBtn.addEventListener('click', async () => {
           const n = changeCount();

@@ -168,6 +168,10 @@ textarea.g-field { height: auto; padding: 10px; resize: vertical; line-height: 1
 .g-opt { min-height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; text-align: left; width: 100%; }
 .g-opt > span:first-child { flex: 1; min-width: 0; }
 .g-opt:hover, .g-opt.is-active { background: var(--sel); }
+.g-opt-hint { flex: 0 1 auto; min-width: 0; max-width: 55%; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-opt.is-marked { box-shadow: inset 3px 0 0 var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.g-opt.is-marked .g-opt-hint { color: var(--acc); }
+.g-opt.is-marked:hover, .g-opt.is-marked.is-active { background: color-mix(in srgb, var(--acc) 18%, var(--sel)); }
 .g-opt[aria-pressed=true], .g-opt[aria-selected=true] { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); }
 .g-opt.is-danger { color: var(--danger); }
 .g-none { padding: 12px; font-size: 13px; color: var(--muted); }

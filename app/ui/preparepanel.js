@@ -160,8 +160,51 @@
     if (!r || !r.ok) { setMode('walls-only'); return false; }
     state.printers = r.printers || [];
     fill($('opt-printer'), P.printerOptions(state.printers), state.printer);
+    showPrinter();
     return true;
   }
+  // The printer and nozzle pickers both drive the one preset list underneath.
+  const groups = () => P.machineGroups(state.printers);
+  function showPrinter() {
+    if (state.printer) $('opt-printer').value = state.printer;
+    const all = groups();
+    const { model, nozzle } = P.splitPreset(state.printer);
+    fill($('opt-machine'), all.map((g) => ({ value: g.model, label: g.model })), model, 'No printer presets');
+    const g = all.find((x) => x.model === $('opt-machine').value);
+    fill($('opt-machine-nozzle'), (g ? g.nozzles : []).map((n) => ({ value: String(n.nozzle), label: `${n.nozzle} mm nozzle` })),
+      String(nozzle), 'No nozzles');
+  }
+  function pickMachine() {
+    const name = P.presetFor(groups(), $('opt-machine').value, Number($('opt-machine-nozzle').value) || P.splitPreset(state.printer).nozzle);
+    if (name && name !== state.printer) editing(() => choosePrinter(name));
+    else showPrinter();
+  }
+  $('opt-machine').addEventListener('change', pickMachine);
+  $('opt-machine-nozzle').addEventListener('change', pickMachine);
+
+  // Prepare follows the connected printer: its model, and its nozzle once the printer reports it.
+  // A different connected printer or nozzle switches again; a manual pick stays until then.
+  let followKey = '';
+  let following = false;
+  async function followConnected() {
+    if (!isFull() || !state.printers.length || state.slicing || writes > 0 || following) return;
+    const live = ui.device?.connectedPrinters?.() || [];
+    const p = live[0];
+    const note = $('printer-follow');
+    if (!p) { followKey = ''; note.hidden = true; return; }
+    const name = P.presetForPrinter(groups(), p, state.printer, window.BsgPrinterModels);
+    const key = `${p.id}|${name}`;
+    if (!name || key === followKey) return;
+    followKey = key;
+    note.hidden = false;
+    note.textContent = `Following ${p.name || p.serial}, the connected printer.`;
+    if (name === state.printer) return;
+    following = true;
+    try { await editing(() => choosePrinter(name)); }
+    catch { followKey = ''; }
+    finally { following = false; }
+  }
+  document.addEventListener('bsg:printers', () => { followConnected().catch(() => {}); });
   async function choosePrinter(name, { keep = {}, persist = true } = {}) {
     const r = await api.slicer.profiles({ vendor: state.vendor, printer: name });
     if (!r || !r.ok) { Kit.toast(r && r.error ? r.error : 'The printer presets could not be read.', { error: true }); return; }
@@ -172,7 +215,7 @@
     if (currentStartup() !== previousMode) invalidateStartup();
     state.processes = r.processes || [];
     state.inks = r.filaments || [];
-    $('opt-printer').value = state.printer;
+    showPrinter();
     const own = state.mine.selected[state.printer];
     const ownOk = own && minePresets().some((u) => u.name === own);
     fill($('opt-process'), processChoices(), ownOk ? MINE + own : keep.process || r.default_process, 'No process presets for this printer');
@@ -278,7 +321,7 @@
       Object.assign(state, { printer, process, choice: process, slots: [...inks], picked: 0, colours: [],
         printerSet, baseSet, processSet: { ...baseSet, startupMode: 'normal' }, values, inkSets, temps: inks.map(() => ({})),
         processes: profiles.processes, inks: profiles.filaments, offeredModes: profiles.startup_modes, lastResult: null });
-      $('opt-printer').value = printer;
+      showPrinter();
       fill($('opt-process'), processChoices(), process);
       fill($('opt-ink'), state.inks.map(({ name }) => ({ value: name, label: name })), inks[0]);
       checkStartupSupport();
@@ -330,10 +373,54 @@
     }
     renderSelected();
   }
-  $('btn-sync-ink').addEventListener('click', () => {
-    Kit.toast('No connected printer has reported its Ink Dispenser yet. Connect one on the Device page, then sync.', {
-      tone: 'warn', action: { label: 'Open Device', icon: 'printer', run: () => ui.showWorkspace('device') },
-    });
+  // Sync reads the connected printer's Ink Dispenser. With none connected, it connects the
+  // saved printers first and waits a few seconds for a report.
+  async function reportingPrinter() {
+    const hasTrays = (p) => Array.isArray(p?.status?.trays) && p.status.trays.length > 0;
+    let live = ui.device?.connectedPrinters?.() || [];
+    if (!live.length && ui.device?.connect) {
+      const saved = ui.printers?.().list || [];
+      await Promise.all(saved.map((p) => ui.device.connect(p.id).catch(() => false)));
+      live = ui.device.connectedPrinters();
+    }
+    for (let i = 0; i < 16 && live.length && !live.some(hasTrays); i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      live = ui.device.connectedPrinters();
+    }
+    return { printer: live.find(hasTrays) || null, connected: live.length > 0 };
+  }
+  let syncing = false;
+  $('btn-sync-ink').addEventListener('click', async () => {
+    if (syncing) return;
+    const button = $('btn-sync-ink');
+    syncing = true; button.disabled = true; button.setAttribute('aria-busy', 'true');
+    try {
+      const { printer, connected } = await reportingPrinter();
+      if (!printer) {
+        Kit.toast(connected ? 'The connected printer has not reported its Ink Dispenser yet. Try again in a moment.'
+          : 'No printer could be connected. Check that it is on and on this network, then sync again.', {
+          tone: 'warn', action: { label: 'Open Device', icon: 'printer', run: () => ui.showWorkspace('device') },
+        });
+        return;
+      }
+      const slots = P.syncFromTrays(printer.status.trays, state.inks.map((f) => f.name), state.printer);
+      if (!slots) { Kit.toast(`${printer.name || 'The printer'} has no loaded Ink this printer preset knows.`, { tone: 'warn' }); return; }
+      await editing(async () => {
+        state.slots = slots.map((s) => s.preset || state.slots[0]);
+        state.colours = slots.map((s) => s.colour || undefined);
+        state.picked = 0;
+        await loadInkSets();
+        $('opt-ink').value = state.slots[0];
+        renderSlots();
+        renderTemps();
+        document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+        save();
+      });
+      const unknown = slots.filter((s) => !s.preset).length;
+      Kit.toast(`Synced ${slots.length === 1 ? 'one Ink' : `${slots.length} Inks`} from ${printer.name || 'the printer'}.${unknown ? ` ${unknown} had no matching preset and kept the first Ink.` : ''}`, { ms: 5000 });
+    } finally {
+      syncing = false; button.disabled = false; button.removeAttribute('aria-busy');
+    }
   });
 
   // ---------- Process card ----------
@@ -670,7 +757,7 @@
       $('printer-note').textContent = saved.note;
       $('opt-plate').value = state.plate;
       if (isFull()) {
-        $('opt-printer').value = state.printer;
+        showPrinter();
         fill($('opt-process'), processChoices(), state.choice);
         fill($('opt-ink'), state.inks.map(({ name }) => ({ value: name, label: name })), state.slots[state.picked]);
         renderLayerChoices();
@@ -751,6 +838,7 @@
     // A provisional choice must not become the saved printer if first start is abandoned.
     await choosePrinter(start, { keep: savedPrinter ? sel : {}, persist: savedPrinter || !!prefs?.firstStartDone });
     document.dispatchEvent(new CustomEvent('bsg:presets'));
+    await followConnected();
   }).catch((err) => {
     // Something in the presets went wrong: keep the walls-only fields working and say so.
     state.error = String(err && err.message || err);

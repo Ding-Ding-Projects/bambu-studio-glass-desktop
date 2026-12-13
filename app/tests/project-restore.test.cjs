@@ -19,7 +19,7 @@ function fixture() {
   const activate = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', {
     state, P, $: () => ({}), isFull: () => true, fill: noop, processChoices: noop,
     renderLayerChoices: noop, renderSlots: noop, renderProcess: noop, renderTemps: noop,
-    applyPrinterSet: noop, checkStartupSupport: noop,
+    applyPrinterSet: noop, checkStartupSupport: noop, showPrinter: noop,
     api: { slicer: { profiles: async () => ({ ok: true, printer, processes: [{ name: process }], filaments: [{ name: ink }] }) } },
     presetSettings: async kind => ({
       printer: { printable_area: ['0x0', '330x0', '330x320', '0x320'] },

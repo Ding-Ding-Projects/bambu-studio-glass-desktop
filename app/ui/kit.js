@@ -200,11 +200,13 @@
       for (const it of items) {
         if (it.sep) { if (m.empty && !lastWasSep) { opts.append(el('div', { class: 'g-sep', role: 'separator' })); lastWasSep = true; } continue; }
         if (!m.test(it.label)) continue;
-        const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : ''), role: role === 'listbox' ? 'option' : 'menuitem',
+        const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : '') + (it.marked ? ' is-marked' : ''), role: role === 'listbox' ? 'option' : 'menuitem',
           'aria-selected': role === 'listbox' ? String(!!it.selected) : undefined, disabled: it.disabled,
+          'aria-description': it.hint || undefined,
           onclick: () => onPick(it) },
           it.icon ? icon(it.icon, 18) : null,
-          el('span', { text: it.label }), it.key ? el('span', { class: 'g-kbd', text: it.key }) : null);
+          el('span', { text: it.label }), it.hint ? el('span', { class: 'g-opt-hint', text: it.hint }) : null,
+          it.key ? el('span', { class: 'g-kbd', text: it.key }) : null);
         opts.append(b); shown.push(b); lastWasSep = false;
       }
       if (!shown.length) opts.append(el('div', { class: 'g-none', text: 'Nothing matches this filter.' }));
@@ -263,7 +265,9 @@
     new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
     select.addEventListener('change', refresh);
     function open() {
-      const items = [...select.options].map((o) => ({ label: o.textContent, value: o.value, selected: o.selected, disabled: o.disabled }));
+      // An option may carry data-icon, data-hint (a short note beside it) and data-mark="1" (highlighted).
+      const items = [...select.options].map((o) => ({ label: o.textContent, value: o.value, selected: o.selected, disabled: o.disabled,
+        icon: o.dataset.icon || null, hint: o.dataset.hint || '', marked: o.dataset.mark === '1' }));
       const list = choiceList({ label, items, onPick: (it) => {
         closePop();
         if (select.value !== it.value) { select.value = it.value; select.dispatchEvent(new Event('change', { bubbles: true })); }

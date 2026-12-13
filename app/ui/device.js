@@ -187,7 +187,7 @@
     const box = $('dis-slots');
     if (!on || !window.BsgSend) {
       $('dis-chip').textContent = ''; $('dis-air').textContent = 'Not connected'; $('dis-air').className = 'g-pill is-muted';
-      $('dis-search').hidden = true; box.textContent = ''; box.hidden = true;
+      $('dis-search').hidden = true; box.textContent = ''; box.hidden = true; delete box.dataset.drawn;
       $('dis-note').textContent = 'Connect the printer to see its Ink Dispenser.';
       $('dis-note').classList.remove('g-sr');
       return;
@@ -206,8 +206,14 @@
     $('dis-search').hidden = v.rows.length < 1;
     const m = disSearch.matcher();
     const shown = v.rows.filter((r) => m.test(r.search));
-    box.textContent = '';
     box.hidden = !v.rows.length;
+    // Status arrives every second or so. Rebuild the tiles only when what they show changes,
+    // so the grid does not flash, replay its entry motion or lose its scroll position.
+    const drawn = JSON.stringify([p.id, s.activeTray ?? null, v.rows.length, shown.map((r) =>
+      [r.index, r.empty, r.name, r.title, r.colour, r.colourText, r.remain, r.label])]);
+    if (box.dataset.drawn === drawn) return;
+    box.dataset.drawn = drawn;
+    box.textContent = '';
     shown.forEach((r, i) => {
       const inUse = s.activeTray !== null && s.activeTray !== undefined && r.index === s.activeTray && !r.empty;
       const fill = r.remain === null ? null : Kit.el('i', { style: { width: `${r.remain}%` } });
@@ -408,7 +414,8 @@
   });
 
   // Connect one printer; Send print uses this too, so a printer connected there shows as connected here.
-  async function connect(id, binding = byId(id).binding, onConnected) {
+  const heldOff = new Set();
+  async function connect(id, binding = byId(id).binding, onConnected, { quiet = false } = {}) {
     if (!id) return false;
     if (!onConnected && connected.has(id) && byId(id).binding === binding) return true;
     if (id === selected) { $('d-connect').disabled = true; $('d-state-text').textContent = 'Connecting'; }
@@ -418,6 +425,7 @@
     finally { $('d-connect').disabled = false; }
     if (r?.ok !== true) {
       const p = byId(id);
+      if (quiet) { renderDetail(); return false; }
       ui.problems.report('printer-connect', { key: id, printerId: id, name: p?.name, host: p?.host,
         error: r?.error || 'Cannot connect. Check the printer and try again.' });
       renderDetail();
@@ -433,10 +441,12 @@
     const id = selected; if (!id) return;
     if (connected.has(id)) {
       leaving.add(id);
+      heldOff.add(id);
       await api.disconnect(id);
       connected.delete(id); leaving.delete(id); lastState.delete(id);
       renderList(); renderDetail(); changed(); return;
     }
+    heldOff.delete(id);
     await connect(id);
   });
 
@@ -573,6 +583,8 @@
     openAccount,
     remove: removePrinter,
     isConnected: (id) => connected.has(id),
+    // Connected printers, the one open on Device first.
+    connectedPrinters: () => printers.filter((p) => connected.has(p.id)).sort((a, b) => (b.id === selected) - (a.id === selected)),
     connect,
     select: (id) => { if (printers.some((p) => p.id === id)) { selected = id; renderList(); renderDetail(); } },
   };
@@ -611,5 +623,50 @@
   ui.addCommand({ label: 'Add a printer on your network', context: true, run: openAdd });
   ui.addCommand({ label: 'Bambu account', run: openAccount });
 
-  refresh();
+  // Quick printer pick in the title bar: switches the printer Device shows, connects it, and
+  // Prepare follows it. "Add a printer" opens the add form.
+  const barPick = $('bar-printer-pick');
+  if (barPick) {
+    const ADD = '__add__';
+    function renderBar() {
+      const box = $('bar-printer');
+      box.hidden = !listAvailable;
+      const sig = JSON.stringify([selected, printers.map((p) => [p.id, p.name, connected.has(p.id), p.status?.state || ''])]);
+      if (barPick.dataset.sig === sig) return;
+      barPick.dataset.sig = sig;
+      const opts = printers.map((p) => Kit.el('option', { value: p.id, text: window.BsgSend.printerLine(p, connected.has(p.id)).label }));
+      barPick.replaceChildren(...(opts.length ? opts : [Kit.el('option', { value: '', text: 'No printer yet' })]),
+        Kit.el('option', { value: ADD, text: 'Add a printer…' }));
+      barPick.value = selected || '';
+      const on = !!selected && connected.has(selected);
+      $('bar-printer-dot').classList.toggle('is-on', on);
+      box.title = selected ? `${byId(selected)?.name || 'Printer'}, ${on ? 'connected' : 'not connected'}` : 'No printer yet';
+    }
+    barPick.addEventListener('change', async () => {
+      const id = barPick.value;
+      if (id === ADD) { barPick.value = selected || ''; ui.showWorkspace('device'); openAdd(); return; }
+      if (!id || !printers.some((p) => p.id === id)) return;
+      selected = id; renderList(); renderDetail(); changed();
+      if (!connected.has(id)) { heldOff.delete(id); await connect(id); }
+    });
+    document.addEventListener('bsg:printers', renderBar);
+    if (window.Kit.dropdown) window.Kit.dropdown(barPick);
+  }
+
+  // Saved printers connect by themselves. One that cannot be reached is retried quietly every
+  // 30 seconds; a printer the person disconnected stays off until they connect it again.
+  const tried = new Map();
+  function autoConnect() {
+    if (!listAvailable) return;
+    const now = Date.now();
+    for (const p of printers) {
+      if (connected.has(p.id) || leaving.has(p.id) || heldOff.has(p.id) || now - (tried.get(p.id) || 0) < 30000) continue;
+      const quiet = tried.has(p.id);
+      tried.set(p.id, now);
+      connect(p.id, undefined, undefined, { quiet }).catch(() => {});
+    }
+  }
+  refresh().then(autoConnect);
+  if (typeof setInterval === 'function') setInterval(autoConnect, 30000);
+  document.addEventListener('bsg:printers', () => { if (printers.some((p) => !tried.has(p.id))) autoConnect(); });
 })();

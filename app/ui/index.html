@@ -28,6 +28,9 @@
     <span class="g-logo" aria-hidden="true"></span>
     <strong class="g-appname">Bambu Studio Glass</strong>
     <span class="g-chip" id="project-name">No model open</span>
+    <label class="g-bar-printer" id="bar-printer" hidden><span class="g-dot" id="bar-printer-dot" aria-hidden="true"></span><span class="g-sr">Printer</span>
+      <select id="bar-printer-pick" aria-label="Printer"></select>
+    </label>
     <span class="g-spacer"></span>
     <button class="g-palette" id="btn-palette" type="button" aria-label="Search or run a command" aria-keyshortcuts="Control+Shift+F">
       <span data-icon="search" data-size="18"></span><span class="g-palette-text">Search or run a command</span><span class="g-kbd">Ctrl+Shift+F</span>
@@ -130,9 +133,18 @@
         <aside class="g-glass g-panel g-prep-settings" id="prep-settings" data-g="panel-r" aria-label="Print settings">
           <div class="g-card" id="card-printer" data-g="card" data-lockable="Printer card">
             <div class="g-card-head"><h2>Printer</h2><span class="g-chip g-prep-engine" id="engine-chip"><span class="g-dot"></span><span>Checking the engine</span></span></div>
-            <label class="g-row only-full"><span class="g-sr">Printer preset</span>
-              <select id="opt-printer" aria-label="Printer preset"><option value="">Loading printers</option></select>
+            <label class="g-row only-full" hidden><span class="g-sr">Printer preset</span>
+              <select id="opt-printer" aria-label="Printer preset" tabindex="-1"><option value="">Loading printers</option></select>
             </label>
+            <div class="g-prep-machine only-full">
+              <label class="g-row"><span class="g-sr">Printer</span>
+                <select id="opt-machine" aria-label="Printer"><option value="">Loading printers</option></select>
+              </label>
+              <label class="g-row"><span class="g-sr">Nozzle</span>
+                <select id="opt-machine-nozzle" aria-label="Nozzle"><option value="">Nozzle</option></select>
+              </label>
+            </div>
+            <p class="g-cap only-full" id="printer-follow" hidden></p>
             <label class="g-row"><span class="g-sr">Plate type</span>
               <select id="opt-plate" aria-label="Plate type"></select>
             </label>

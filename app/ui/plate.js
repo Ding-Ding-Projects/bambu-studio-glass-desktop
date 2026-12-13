@@ -556,9 +556,13 @@
     saveButton.disabled = saving || !state.all.length;
     saveButton.setAttribute('aria-busy', String(saving));
   }
-  async function saveProjectCopy() {
+  // Each project tab remembers the file its first save went to, so Save writes there again.
+  const saveTargets = new Map();
+  const targetKey = (owner) => owner?.id || 'default';
+  async function saveProjectCopy({ saveAs = false } = {}) {
     if (saving) return { ok: false, busy: true };
     const owner = ui.sessions?.owner?.();
+    const target = saveAs ? null : saveTargets.get(targetKey(owner));
     const notify = (event, message, options) => {
       const notice = Kit.toast(message, options);
       if (window.bsg?.hosted) ui.transferNotice?.(owner, 'layout', event, message, notice);
@@ -573,7 +577,14 @@
     saving = true;
     updateSave();
     try {
-      const result = await api.saveLayout(copyLayout());
+      const result = target ? await api.saveLayout(copyLayout(), { target: target.handle }) : await api.saveLayout(copyLayout());
+      if (result?.ok && result.target) saveTargets.set(targetKey(owner), { handle: result.target, name: result.name });
+      if (result?.ok && result.replaced) {
+        const stale = owner && (ui.sessions.current() !== owner.id || !ui.sessions.valid(owner));
+        if (stale) notify('stale', `Saved ${result.name} with the earlier layout. Newer edits were not included.`, { tone: 'warn' });
+        else Kit.toast(`Saved ${result.name}.`, { ms: 4000 });
+        return stale ? { ...result, stale: true } : result;
+      }
       if (result?.canceled || result?.cancelled) {
         notify('cancelled', 'Save cancelled. Your open project is unchanged.', { tone: 'warn' });
         return result;
@@ -598,7 +609,8 @@
       updateSave();
     }
   }
-  saveButton.addEventListener('click', saveProjectCopy);
+  saveButton.addEventListener('click', () => saveProjectCopy());
+  const saveProjectAs = () => saveProjectCopy({ saveAs: true });
 
   // ---------- The plate toolbar ----------
   const toolbar = document.querySelector('#prepare-stage .g-toolbar');
@@ -1294,8 +1306,8 @@
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     let done = true;
-    if (ctrl && k === 's' && !e.shiftKey && !e.altKey) {
-      if (!e.repeat) saveProjectCopy();
+    if (ctrl && k === 's' && !e.altKey) {
+      if (!e.repeat) saveProjectCopy({ saveAs: e.shiftKey });
     } else if (ui.sessions?.busy?.()) return;
     else if (ctrl && k === 'z' && !e.shiftKey) undo();
     else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) redo();
@@ -1320,7 +1332,9 @@
   });
 
   ui.addCommand({ label: () => window.BsgTabText('Save project copy', '儲存專案副本'), key: 'Ctrl+S',
-    when: () => !!state.all.length && !saving, run: saveProjectCopy });
+    when: () => !!state.all.length && !saving, run: () => saveProjectCopy() });
+  ui.addCommand({ label: () => window.BsgTabText('Save project as', '專案另存為'), key: 'Ctrl+Shift+S',
+    when: () => !!state.all.length && !saving, run: saveProjectAs });
   ui.addCommand({ label: 'Arrange all objects on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); arrangeAll(); } });
   ui.addCommand({ label: 'Move the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('move'); } });
   ui.addCommand({ label: 'Rotate the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('rotate'); } });

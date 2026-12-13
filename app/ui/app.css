@@ -4,7 +4,12 @@
 /* ---------- Title bar ---------- */
 #titlebar .g-logo { width: 34px; height: 34px; background: url("brand/glass-64.png") center / contain no-repeat; animation: none; }
 .g-bar { position: relative; z-index: 2; margin: 10px 10px 0; height: 56px; flex: none; border-radius: 22px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; -webkit-app-region: drag; user-select: none; }
-.g-bar button, .g-bar a, .g-bar input { -webkit-app-region: no-drag; }
+.g-bar button, .g-bar a, .g-bar input, .g-bar select, .g-bar-printer { -webkit-app-region: no-drag; }
+.g-bar-printer { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: min(26vw, 280px); padding-left: 12px; border-radius: 999px; background: var(--field); border: 1px solid var(--edge); }
+.g-bar-printer select { min-width: 0; height: 34px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; }
+.g-bar-printer .g-combo { min-width: 0; }
+.g-bar-printer .g-combo-btn { height: 34px; min-height: 34px; border: 0; background: transparent; font-size: 13px; }
+@media (max-width: 900px) { .g-bar-printer { max-width: 40vw; } }
 .g-appname { font-size: 15px; font-weight: 800; white-space: nowrap; }
 .g-bar > .g-chip { max-width: 220px; color: var(--muted); }
 .g-palette { flex: 0 1 340px; min-width: 150px; height: 40px; margin-left: 6px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border-radius: 20px; border: 1px solid var(--edge); background: var(--field); color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -2019,6 +2024,14 @@ body.bsg-anim .g-cal-savedico i + i { animation-delay: .7s; }
 .g-pd-val { font-size: 14px; font-weight: 800; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
 .g-pd-chev { display: inline-flex; color: var(--muted); transform: rotate(-90deg); transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
 .g-pd-row.is-open .g-pd-chev { transform: rotate(0deg); color: var(--acc); }
+/* A row with a quick toggle: the name opens the full control, the switch flips it in place. */
+.g-pd-rowwrap { display: flex; align-items: center; gap: 4px; border-radius: 12px; padding-right: 8px; transition: background .2s ease; }
+.g-pd-rowwrap > .g-pd-row { flex: 1; min-width: 0; background: transparent; }
+.g-pd-rowwrap:hover { background: color-mix(in srgb, var(--acc) 8%, var(--field)); }
+.g-pd-rowwrap.is-changed { background: var(--sel); }
+.g-pd-rowwrap.is-open { background: color-mix(in srgb, var(--acc) 16%, var(--field)); }
+.g-pd-quick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.g-pd-rowwrap.is-changed .g-pd-quick .g-pd-val { color: var(--acc); }
 /* An opened setting shows the Process settings page's own card, as a name over its control. */
 .g-pd .g-ps-set { margin: 2px 0 6px; padding: 8px 10px 10px 12px; border-radius: 14px; }
 .g-pd .g-ps-sethead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; min-height: 0; }

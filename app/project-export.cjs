@@ -226,4 +226,16 @@ async function writeNewProject(destination, bytes) {
   } finally { await fs.rm(temporary, { force: true }); }
 }
 
-module.exports = { exportProject, readGlassLayout, layoutFilename, layoutMatrix, writeNewProject, MAX_XML };
+// Saving again over a 3MF this app wrote: write beside it, then swap it in, so a failed
+// write never leaves half a project behind.
+async function replaceSavedProject(destination, bytes) {
+  const temporary = path.join(path.dirname(destination), '.glass-' + randomUUID() + '.tmp');
+  try {
+    await fs.writeFile(temporary, bytes, { mode: 0o600, flag: 'wx' });
+    await fs.rename(temporary, destination);
+  } catch {
+    throw new Error('The 3MF could not be saved again in the same place. Use Save as to pick another file.');
+  } finally { await fs.rm(temporary, { force: true }); }
+}
+
+module.exports = { exportProject, readGlassLayout, layoutFilename, layoutMatrix, writeNewProject, replaceSavedProject, MAX_XML };

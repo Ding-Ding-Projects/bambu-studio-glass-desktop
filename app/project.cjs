@@ -6,7 +6,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { openZip } = require('./cloud/unzip.cjs');
-const { exportProject, readGlassLayout, layoutFilename, writeNewProject } = require('./project-export.cjs');
+const { randomUUID } = require('node:crypto');
+const { exportProject, readGlassLayout, layoutFilename, writeNewProject, replaceSavedProject } = require('./project-export.cjs');
 
 const PICTURE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp' };
 const MAX_CONFIG = 16 * 1024 * 1024;
@@ -211,11 +212,19 @@ function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, hist
     return r.canceled ? null : allow(r.filePaths[0], ext);
   });
   let savingLayout = false;
-  ipcMain.handle('project:save-layout', guarded(async (_event, input) => {
+  // Files this app wrote through the save dialog in this run. The page gets a handle, never a
+  // path it could point at another file, so Save can only replace a file the person chose here.
+  const savedTargets = new Map();
+  ipcMain.handle('project:save-layout', guarded(async (_event, input, options = {}) => {
     if (savingLayout) return { ok: false, error: 'Wait for the current 3MF save to finish.' };
     savingLayout = true;
     try {
       const bytes = await exportProject(input, { meshFor });
+      const target = typeof options?.target === 'string' && !options.saveAs ? savedTargets.get(options.target) : null;
+      if (target) {
+        await replaceSavedProject(target, bytes);
+        return { ok: true, path: allow(target, ext), name: path.basename(target), target: options.target, replaced: true };
+      }
       const defaultName = layoutFilename(input.title);
       const dir = folder();
       const result = await dialog.showSaveDialog(getWin(), {
@@ -226,7 +235,9 @@ function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, hist
       if (result.canceled || !result.filePath) return { ok: false, canceled: true };
       const destination = /\.3mf$/i.test(result.filePath) ? result.filePath : result.filePath + '.3mf';
       await writeNewProject(destination, bytes);
-      return { ok: true, path: allow(destination, ext), name: path.basename(destination) };
+      const handle = randomUUID();
+      savedTargets.set(handle, destination);
+      return { ok: true, path: allow(destination, ext), name: path.basename(destination), target: handle };
     } finally { savingLayout = false; }
   }));
   ipcMain.handle('project:read', guarded(async (_e, p) => {

@@ -81,10 +81,35 @@
     el('span', { class: 'g-pd-val', text: P.display(def, shownValue(def, inf)) }),
     el('span', { class: 'g-pd-chev', 'aria-hidden': 'true' }, Kit.icon('chev', 16)));
     btn.style.setProperty('--i', String(i));
-    if (!on) return [btn];
+    const toggle = quickToggle(def, inf);
+    let head = btn;
+    if (toggle) {
+      btn.querySelector('.g-pd-val').remove();
+      btn.querySelector('.g-pd-chev').remove();
+      head = el('div', { class: `g-pd-rowwrap${changed ? ' is-changed' : ''}${on ? ' is-open' : ''}` }, btn, toggle);
+      head.style.setProperty('--i', String(i));
+    }
+    if (!on) return [head];
     const edit = C().card(def, i);
     edit.classList.add('g-pd-edit');
-    return [btn, edit];
+    return [head, edit];
+  }
+  // Quick toggles: on/off settings, and choices with an "off" value, switch right in the row.
+  // Turning a choice back on restores the last value it had in this session.
+  const QUICK = { ironing_type: { off: 'no ironing', on: 'top' }, brim_type: { off: 'no_brim', on: 'auto_brim' } };
+  const lastOn = {};
+  function quickToggle(def, inf) {
+    const q = def.kind === 'switch' ? { off: '0', on: '1' } : QUICK[def.key];
+    if (!q || !inf.full) return null;
+    const now = P.normal(def, shownValue(def, inf)) || (def.kind === 'switch' ? '0' : q.off);
+    const isOn = now !== q.off;
+    if (isOn && def.kind !== 'switch') lastOn[def.key] = now;
+    const box = el('input', { type: 'checkbox', role: 'switch', 'aria-label': `${def.label}: ${isOn ? 'on' : 'off'}` });
+    box.checked = isOn;
+    box.addEventListener('change', () => S().change(def.key, box.checked ? (lastOn[def.key] || q.on) : q.off));
+    return el('label', { class: 'g-pd-quick', title: isOn ? `Turn off ${def.label.toLowerCase()}` : `Turn on ${def.label.toLowerCase()}` },
+      el('span', { class: 'g-pd-val', text: def.kind === 'switch' ? (isOn ? 'On' : 'Off') : P.display(def, now) }),
+      el('span', { class: 'g-switch' }, box, el('span')));
   }
   function render() {
     if (!S()) return;
