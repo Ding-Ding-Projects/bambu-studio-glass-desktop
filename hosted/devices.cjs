@@ -2,7 +2,8 @@
 'use strict';
 
 const fs = require('node:fs');
-const { createCipheriv, createDecipheriv, randomBytes } = require('node:crypto');
+const { randomBytes } = require('node:crypto');
+const { createDeviceVault } = require('./device-vault.cjs');
 const { isIP } = require('node:net');
 const { networkInterfaces } = require('node:os');
 const path = require('node:path');
@@ -182,42 +183,12 @@ function assertPrintTarget(printer, id, verified) {
   return printer;
 }
 
-function vault(dataDir) {
-  const filename = path.join(dataDir, 'device-key');
-  let key;
-  function loadKey() {
-    if (key) return key;
-    try {
-      fs.writeFileSync(filename, randomBytes(32), { flag: 'wx', mode: 0o600 });
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-    }
-    key = fs.readFileSync(filename);
-    if (key.byteLength !== 32) { key = null; throw new Error('The device key is invalid.'); }
-    return key;
-  }
-  return {
-    isEncryptionAvailable: () => Boolean(loadKey()),
-    encryptString(text) {
-      const nonce = randomBytes(12);
-      const cipher = createCipheriv('aes-256-gcm', loadKey(), nonce);
-      const encrypted = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
-      return Buffer.concat([nonce, cipher.getAuthTag(), encrypted]);
-    },
-    decryptString(data) {
-      const decipher = createDecipheriv('aes-256-gcm', loadKey(), data.subarray(0, 12));
-      decipher.setAuthTag(data.subarray(12, 28));
-      return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString('utf8');
-    },
-  };
-}
-
 function createDevices(options) {
   const jobs = options.printJobs;
   const { dataDir, files, emit } = options;
   const targets = deviceTargets(options);
   const monitorFetch = options.monitorFetch || fetch;
-  const safeStorage = vault(dataDir);
+  const { storage: safeStorage, printerStore } = createDeviceVault(dataDir);
   const history = createPrintHistory(path.join(dataDir, 'print-history.json'), { onChange: () => emit('history:changed') });
   const monitor = createDoorMonitor({
     userDataDir: dataDir, safeStorage,
@@ -236,7 +207,7 @@ function createDevices(options) {
   const bindPrinters = options.bindPrinters || registerPrinterIpc;
   bindPrinters({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, (...args) => handler(null, ...args)) },
-    safeStorage, history, printJobs: options.printJobs,
+    safeStorage, printerStore, createPrinter: options.createPrinter, history, printJobs: options.printJobs,
     beforePrint(id, connection) {
       let ready;
       try { ready = assertPrintTarget(printer(id), id, sending?.verified); }
