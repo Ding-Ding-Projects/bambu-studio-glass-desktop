@@ -3443,3 +3443,18 @@ html[data-motion=full] .drgrid>.drdetail{animation-delay:.16s}
 .drlist .head>div:first-child{flex:1 1 100%}
 .drpin{font-size:.6875rem}
 .drcov .drbtns .btn{flex:1 1 100%;justify-content:center}
+/* Single-file editions */
+.edgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.75rem}
+.edfiles{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;grid-column:1/-1}
+.edfiles li{display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:1rem;background:rgba(var(--acc-rgb),.06);border:1px solid var(--edge);min-width:0;flex-wrap:wrap}
+.edfiles .w{flex:1 1 16rem;min-width:0;display:grid;gap:.125rem}
+.edfiles strong{font-size:.9375rem}
+.edfiles code{font-size:.75rem;overflow-wrap:anywhere}
+.edfiles .cap{font-size:.8125rem;color:var(--muted)}
+.edic{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.875rem;background:rgba(var(--acc-rgb),.16);color:var(--acc)}
+.edprev{display:grid;gap:.5rem;min-width:0;align-content:start}
+.edpre{margin:0;max-height:20rem;overflow:auto;padding:.875rem 1rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);font-size:.75rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-motion=full] .edfiles li{animation:wspop .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0) * 90ms)}
+html[data-motion=full] .edfiles li:hover .edic{transform:rotate(-8deg) scale(1.12);transition:transform .35s var(--spring,cubic-bezier(.3,1.6,.5,1))}
+@media (max-width:56rem){.edgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:30rem){.edfiles li{padding:.625rem}.edfiles li .btn{flex:1 1 100%;justify-content:center}}

@@ -2200,9 +2200,14 @@
       "id": "single-file-editions",
       "group": "other",
       "title": "Single-file editions",
-      "state": "article",
+      "state": "here",
       "sum": "The shared rules also come as single files.",
-      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "site": "The Docs page offers this project's docs as single files, made from the same source files every time the website is built: one Markdown file and one web page that needs no other files, each holding every docs article and every feature article with its contents, beside the phone-size PDF. Links between articles become links inside the file, and links to anything else point at the repository or this website. The build reads both files back and stops if an article is missing, a link inside the file lands nowhere, a link points at a file left behind, or the web page runs a script.",
+      "link": "docs.html#single-file",
+      "set": "Docs, Single-file editions: Download the Markdown, Download for each of the three files, and Open the one-page edition.",
+      "wrong": "This website builds single-file editions of this project's own docs, agent rules included. The shared rule book this rule comes from is kept elsewhere and is not on this website. Pictures in the one-page edition load from this website, so they show only when you are online.",
+      "privacy": "The files are made from the public repository when the website is built. Downloading them sends nothing.",
+      "checked": "Tests check that headings move down outside code blocks only, that links between articles become links inside the file and others point outside, that the checks catch a link that lands nowhere, and that the built files hold every docs and feature article. Both files were opened and read at 1440, 390 and 320 pixels wide.",
       "rel": [
         "readme-prompt-banner",
         "project-profile"

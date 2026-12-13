@@ -2,7 +2,7 @@
 
 # Single-file editions
 
-Shared rules and other projects · **Article only**. This website describes it and builds nothing for it.
+Shared rules and other projects · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The shared rules also come as single files.
 
 ## On this website
 
-This belongs to the shared rule book, not to this project. It is listed so that the list is complete.
+The Docs page offers this project's docs as single files, made from the same source files every time the website is built: one Markdown file and one web page that needs no other files, each holding every docs article and every feature article with its contents, beside the phone-size PDF. Links between articles become links inside the file, and links to anything else point at the repository or this website. The build reads both files back and stops if an article is missing, a link inside the file lands nowhere, a link points at a file left behind, or the web page runs a script.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html#single-file)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Nothing to build in the app. A rule for the shared rule book, not this app.
+From the app's record, docs/app-features.md: Nothing to build in the app. A rule for the shared rule book, not this app. The website makes this project's docs as one Markdown file and one self-contained web page, beside the phone PDF, on the Docs page; the shared rule book itself is not here.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Docs, Single-file editions: Download the Markdown, Download for each of the three files, and Open the one-page edition.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+This website builds single-file editions of this project's own docs, agent rules included. The shared rule book this rule comes from is kept elsewhere and is not on this website. Pictures in the one-page edition load from this website, so they show only when you are online.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+The files are made from the public repository when the website is built. Downloading them sends nothing.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check that headings move down outside code blocks only, that links between articles become links inside the file and others point outside, that the checks catch a link that lands nowhere, and that the built files hold every docs and feature article. Both files were opened and read at 1440, 390 and 320 pixels wide.
 
 ## Related
 

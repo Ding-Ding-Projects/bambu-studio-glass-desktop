@@ -82,5 +82,6 @@ test('the Docs page offers the PDF with its real size, pages and passed checks',
   const c = checkPdf(bytes);
   assert.ok(html.includes(`${c.pages} pages`));
   assert.ok(html.includes(`${Math.round(bytes.length / 1024)} KB`));
-  assert.equal((html.match(/class="chip ok[^"]*">Passed/g) || []).length, 6);
+  const card = html.slice(html.indexOf('id="pdf"'), html.indexOf('</section>', html.indexOf('id="pdf"')));
+  assert.equal((card.match(/class="chip ok[^"]*">Passed/g) || []).length, 6);
 });

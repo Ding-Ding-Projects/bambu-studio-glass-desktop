@@ -19,6 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
 import { thumbnail } from './thumbs.mjs';
 import { blocksFromHtml, checkPdf, makePdf, PAGE as PDF_PAGE } from './pdf.mjs';
+import { HTML_FILE as ED_HTML, makeEditions, MD_FILE as ED_MD } from './editions.mjs';
 import { PHOTO, REPO, spell } from './release.mjs';
 import { APP_RECORD, DIR as FEATURE_DOCS, featureParts, repoAppRecord, staleFeatureDocs } from './feature-docs.mjs';
 import { DIR as WIKI_DIR, PAGES as WIKI_PAGES, staleWiki, wikiPages } from './wiki.mjs';
@@ -409,6 +410,22 @@ export async function build(opts = {}) {
       })),
     })),
   ];
+  // ---------------------------------------------------------------- single-file editions
+  // The same articles and feature articles as one Markdown file and one HTML file (editions.mjs).
+  const edSources = [
+    ...await Promise.all(articles.map(async (a) => ({ path: a.path, anchor: `art-${a.slug}`, md: await read(a.path) }))),
+    ...groups.flatMap((g) => g.items).filter((f) => existsSync(join(repo, FEATURE_DOCS, `${f.id}.md`)))
+      .map((f) => ({ path: `${FEATURE_DOCS}/${f.id}.md`, anchor: `feat-${f.id}`, md: readFileSync(join(repo, FEATURE_DOCS, `${f.id}.md`), 'utf8') })),
+  ];
+  const editions = makeEditions(edSources, {
+    gh: GH, site: SITE_URL, title: `${NAME}: the docs in one file`,
+    sub: `Every article and every feature article of the website, version ${version}.`,
+    made: `Made ${stamp(builtAt, 'hm')}${commit ? ` from commit ${commit.slice(0, 7)}` : ''}.`,
+    toc: [{ title: 'Docs', items: articles.map((a) => ({ anchor: `art-${a.slug}`, title: a.title })) },
+      ...groups.map((g) => ({ title: `Features: ${g.title}`, items: g.items.filter((f) => edSources.some((x) => x.anchor === `feat-${f.id}`)).map((f) => ({ anchor: `feat-${f.id}`, title: f.title })) }))],
+    picture: (abs) => { const m = /^docs\/screenshots\/(.+\.png)$/.exec(abs); return m ? `${SITE_URL}img/${m[1]}` : /\.(png|jpe?g|gif|svg|webp)$/i.test(abs) ? `https://raw.githubusercontent.com/${REPO}/main/${abs}` : null; },
+  });
+  if (!editions.checks.ok) throw new Error(`Single-file editions: ${editions.checks.rows.filter(([, ok]) => !ok).map(([t]) => t).join('; ')}${editions.checks.mdRelative.length ? ` (${editions.checks.mdRelative[0].slice(0, 120)})` : ''}`);
   const pdf = makePdf({ title: NAME, sub: 'Docs and features, sized for a phone', version, built: stamp(builtAt, 'hm'), url: SITE_URL, parts: pdfParts });
   const pdfCheck = { ...checkPdf(pdf.bytes), bytes: pdf.bytes.length, file: PDF_FILE, items: pdfParts.reduce((n, p) => n + p.items.length, 0), partCount: pdfParts.length };
   pdfCheck.rows = [
@@ -1289,6 +1306,27 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   </div>
 </section>`;
   };
+  const editionsCard = () => {
+    const files = [
+      { file: ED_MD, href: `editions/${ED_MD}`, kind: 'Markdown', icon: 'text', size: Buffer.byteLength(editions.md), note: 'Reads anywhere Markdown does, such as GitHub, an editor or a notes app. Each article starts with its own anchor, so the contents link straight to it.' },
+      { file: ED_HTML, href: `editions/${ED_HTML}`, kind: 'One web page', icon: 'globe', size: Buffer.byteLength(editions.html), note: 'Opens in any browser with no other files, light or dark to match the system, and prints one article to a page. It runs no script.' },
+      { file: PDF_FILE, href: PDF_FILE, kind: 'Phone PDF', icon: 'pdf', size: pdfCheck.bytes, note: 'The phone-size edition above, with bookmarks.' },
+    ];
+    const preview = editions.md.split('\n').slice(0, 18).join('\n');
+    return `<section class="card pdfed edcard" id="single-file" aria-labelledby="h-ed">
+  <header class="pdfhead"><div><h2 id="h-ed">${icon('file', 's')}Single-file editions</h2><p>All ${edSources.length} articles in one file: the ${articles.length} docs articles and ${edSources.length - articles.length} feature articles, made from the same source files every time the website is built. Links between articles become links inside the file; links to anything else point at the repository or this website.</p></div>
+    <a class="btn fill" href="editions/${ED_MD}" download>${icon('download', 's')}<span>Download the Markdown</span></a></header>
+  <div class="edgrid">
+    <ul class="edfiles">${files.map((f, n) => `<li style="--d:${n}"><span class="edic" aria-hidden="true">${icon(f.icon, 's')}</span><span class="w"><strong>${esc(f.kind)}</strong><code>${esc(f.file)}</code><span class="cap">${esc(f.note)}</span></span><span class="chip mute">${bytes(f.size)}</span><a class="btn tone" href="${f.href}" download aria-label="Download ${esc(f.kind)}, ${esc(f.file)}">${icon('download', 's')}<span>Download</span></a></li>`).join('')}</ul>
+    <div class="edprev"><span class="lbl">The start of the Markdown file</span><pre class="edpre"><code>${esc(preview)}</code></pre><p class="row"><a class="btn text" href="editions/${ED_HTML}">${icon('eye', 's')}<span>Open the one-page edition</span></a></p></div>
+    <div class="pdfchecks" aria-labelledby="h-edc">
+      <h3 id="h-edc">Checks the build ran on both files</h3>
+      <ul>${editions.checks.rows.map(([t, ok]) => `<li>${icon(ok ? 'okcircle' : 'error', 's')}<span>${esc(t)}</span><span class="chip ${ok ? 'ok' : 'warn'}">${ok ? 'Passed' : 'Failed'}</span></li>`).join('')}</ul>
+      <p class="cap">The one-page edition loads nothing when it is opened: its ${editions.checks.pictures} pictures are links to this website. A failed check stops the build.</p>
+    </div>
+  </div>
+</section>`;
+  };
   const wikiCard = () => {
     const artOf = (w) => articles.find((a) => a.path === w.path);
     return `<section class="card wikied" id="wiki" aria-labelledby="h-wiki">
@@ -1343,6 +1381,7 @@ ${stages.map((s) => `  <li class="card reveal"><span class="n" aria-hidden="true
   </section>
 </div>
 ${pdfCard()}
+${editionsCard()}
 ${wikiCard()}
 ${lockCard()}`,
   });
@@ -3154,7 +3193,7 @@ ${history.map(relCard).join('\n')}
   const publicWords = wlBox.BSG_WORDLOCK.encodePublic(publicPages);
   const publicWordsJs = `window.BSG_PUBLIC=${JSON.stringify(publicWords)};\n`;
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
-  const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'public-words.js', 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
+  const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'public-words.js', 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE, `editions/${ED_MD}`, `editions/${ED_HTML}`];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
   for (const f of fontFiles) OFFLINE_BYTES += (await stat(join(here, f))).size;
   for (const p of pages) if (p.html.includes('__OFFLINE_FILES__')) p.html = p.html.replace('__OFFLINE_FILES__', String(OFFLINE_KEEP.length)).replace('__OFFLINE_MB__', (OFFLINE_BYTES / 1048576).toFixed(1));
@@ -3224,6 +3263,9 @@ ${history.map(relCard).join('\n')}
   await cp(join(here, 'src', 'LICENSE-material-symbols.txt'), join(out, 'LICENSE-material-symbols.txt'));
   await writeFile(join(out, PDF_FILE), pdf.bytes);
   await writeFile(join(out, WIKI_FILE), wikiZip);
+  await mkdir(join(out, 'editions'), { recursive: true });
+  await writeFile(join(out, 'editions', ED_MD), editions.md);
+  await writeFile(join(out, 'editions', ED_HTML), editions.html);
   await mkdir(join(out, 'api'), { recursive: true });
   await writeFile(join(out, 'api', API_FILE), collectionText());
   for (const s of shots) {
