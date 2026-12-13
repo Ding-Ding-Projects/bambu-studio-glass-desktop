@@ -139,7 +139,7 @@ Counts: Built 38, Part 42, Not yet 37, Website 14, Not for this app 8, 139 in al
 | Fonts that ship with the website (`vendored-fonts`) | Built | The fonts are in `app/ui/fonts`; nothing loads from a font service. |
 | A real picture when a link is shared (`shared-link-embed`) | Website |  |
 | Website linked from the repository (`homepage-link`) | Website |  |
-| Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Not yet |  |
+| Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Not yet |  The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock). |
 | Website as a desktop app for private repositories (`private-pages-app`) | Not for this app | The repository is public, so its website is hosted. |
 | PDF edition for phones (`pages-pdf-edition`) | Website |  |
 

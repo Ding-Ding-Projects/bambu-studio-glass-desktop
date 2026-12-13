@@ -18,7 +18,7 @@
   // the security key lock, loaded on the Settings page only
   const SK = () => window.BSG_SECKEY;
   const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const KEY = { prefs: 'bsg-site-prefs', school: 'bsg-school', words: 'bsg-words', mess: 'bsg-mess', drawn: 'bsg-dimsum-drawn', momentum: 'bsg-momentum', visited: 'bsg-visited' };
+  const KEY = { prefs: 'bsg-site-prefs', school: 'bsg-school', words: 'bsg-words', wlock: 'bsg-words-lock', wopen: 'bsg-words-open', mess: 'bsg-mess', drawn: 'bsg-dimsum-drawn', momentum: 'bsg-momentum', visited: 'bsg-visited' };
   const SHIPPED_SCHOOL = 'School mode';
   const HOUR = 3600000;
   const LANGS = ['en', 'yue', 'both'];
@@ -104,7 +104,15 @@
     if (found[0] && found[0] !== found[0].toLowerCase()) return to.charAt(0).toUpperCase() + to.slice(1);
     return to;
   };
-  const useWords = (s) => (words && !school.on ? s.replace(words.re, (m) => (Object.prototype.hasOwnProperty.call(words.exact, m) ? words.exact[m] : fitCase(m, words.lower.get(m.toLowerCase()) ?? m))) : s);
+  // Words behind a lock: with a lock set, the words file shows only in a tab signed in to it.
+  // The lock is kept like School mode's (a salted digest, or a security key's public half); the
+  // tab's sign-in is a tag in sessionStorage, so it ends when the tab closes.
+  const loadWlock = () => { const l = get(KEY.wlock); return l && typeof l === 'object' && !Array.isArray(l) && ['pin', 'password', 'key'].includes(l.kind) ? l : null; };
+  let wlock = loadWlock();
+  const wlTag = (l) => (l ? String(l.kind === 'key' ? l.id : l.salt) : '');
+  const wordsOpen = () => !wlock || get(KEY.wopen, sessionStorage) === wlTag(wlock);
+  let wlDraw = () => {};
+  const useWords = (s) => (words && !school.on && wordsOpen() ? s.replace(words.re, (m) => (Object.prototype.hasOwnProperty.call(words.exact, m) ? words.exact[m] : fitCase(m, words.lower.get(m.toLowerCase()) ?? m))) : s);
 
   // ---------------------------------------------------------------- wording: language, playful level, words
   const lang = () => (school.on ? 'en' : (override.lang || prefs.lang));
@@ -724,6 +732,7 @@
     if (e.key === KEY.school) { const was = school.on; school = loadSchool(); if (was !== school.on) { lastSchool = !school.on; schoolWave(); } refresh(); }
     if (e.key === KEY.prefs) { prefs = loadPrefs(); refresh(); }
     if (e.key === KEY.words) { loadWords(); refresh(); }
+    if (e.key === KEY.wlock) { wlock = loadWlock(); refresh(); }
   });
   setInterval(() => { const r = schedule(); if (r.changed) paintAll(); tickClock(); messCheck(); if (S) drawWeek(new Date()); }, 30000);
 
@@ -846,7 +855,8 @@
     // words
     const ws = cap('[data-words-status]');
     if (ws) {
-      ws.textContent = words ? 'Your words file is in use on every page of this website in this browser.'
+      ws.textContent = words && !wordsOpen() ? 'Your words file is kept behind a lock. Sign in under Words behind a lock to use it in this tab.'
+        : words ? (wlock ? 'Your words file is in use in this tab, which is signed in to it.' : 'Your words file is in use on every page of this website in this browser.')
         : wordsNote === 'corrupt' ? 'The saved words could not be read, so they were cleared and the website shows its own wording.'
         : 'No words file yet. The website shows its own wording.';
       ws.dataset.state = words ? 'loaded' : wordsNote === 'corrupt' ? 'bad' : 'empty';
@@ -918,6 +928,7 @@
     drawRules();
     const tz = cap('[data-tz]');
     if (tz) tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'this device';
+    wlDraw();
     rerunGuides();
   }
 
@@ -1026,6 +1037,230 @@
       toast(sayBoth(`Renamed to ${v}`));
     });
     on('[data-school-unname]', 'click', () => { saveSchool({ name: '' }); toast(sayBoth('The shipped name is back')); });
+    // ------------------------------------------------ Words behind a lock
+    const WL = () => window.BSG_WORDLOCK;
+    const wlSec = cap('#words-lock');
+    if (wlSec) {
+      const SAMPLE = { plate: 'baking tray', Slice: 'Cook', printer: 'Bertha', print: 'bake' };
+      let pub = null;
+      const PUB = () => { if (!pub && WL() && window.BSG_PUBLIC) { try { pub = WL().decodePublic(window.BSG_PUBLIC); } catch { pub = null; } } return pub; };
+      const wlForm = cap('[data-wl-form]');
+      const frameT = $$('[data-wl-t]', wlSec).map((el) => ({ el, o: el.textContent }));
+      let view = 'out';
+      let leak = null; // { word, plain } while a leak is simulated
+      let lastScan = null;
+      const entries = () => (words ? words.exact : SAMPLE);
+      const visible = () => wordsOpen();
+      const swapWith = (map, s) => {
+        const keys = Object.keys(map).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        if (!keys.length) return s;
+        const lower = new Map(Object.entries(map).map(([k, v]) => [k.toLowerCase(), v]));
+        return s.replace(new RegExp(`(?<![\\p{L}\\p{N}_])(?:${keys.join('|')})(?![\\p{L}\\p{N}_])`, 'giu'), (m) => (Object.prototype.hasOwnProperty.call(map, m) ? map[m] : fitCase(m, lower.get(m.toLowerCase()) ?? m)));
+      };
+      const rows = () => { const P = PUB(); return P ? WL().classify(P, entries()) : Object.entries(entries()).map(([plain, mine]) => ({ plain, mine, pub: { on: false, page: null, how: 'none' }, onlyYours: true })); };
+      const pageName = (i) => { const P = PUB(); return P && P.pages[i] ? P.pages[i][1] : ''; };
+      function drawFrame() {
+        const mine = view === 'in' && visible();
+        for (const { el, o } of frameT) {
+          let next = mine ? swapWith(entries(), o) : o;
+          const lk = leak && !mine && o.includes(leak.plain) && el === frameT.find((f) => f.o.includes(leak.plain))?.el;
+          if (lk) next = o.replace(leak.plain, leak.word);
+          const was = el.dataset.shown || o;
+          if (lk) el.innerHTML = esc(o).replace(esc(leak.plain), `<mark class="wlleak">${esc(leak.word)}</mark>`);
+          else if (el.textContent !== next || el.querySelector('mark')) el.textContent = next;
+          if (was !== next && root.dataset.motion === 'full') { el.classList.remove('wlswap'); void el.offsetWidth; el.classList.add('wlswap'); }
+          el.dataset.shown = next;
+        }
+        const who = cap('[data-wl-who]');
+        if (who) { who.className = `chip wlwho ${mine ? 'ok' : 'mute'}`; who.innerHTML = `${icon(mine ? 'unlock' : 'lock', 's')}<span>${mine ? 'Signed in, your words on' : 'Signed out'}</span>`; }
+        const note = cap('[data-wl-note]');
+        if (note) note.textContent = leak && !mine ? `Pretend copy: one of your words, ${leak.word}, was put on this signed-out page to try the gate.`
+          : mine ? (words ? 'Signed in: your words file is used on this page.' : 'Signed in: the sample words are used, as your file would be.')
+          : view === 'in' ? 'Locked: sign in to your words to see this page with them.' : 'Signed out: the website’s own words.';
+        wlSec.querySelector('[data-wl-frame]').classList.toggle('mine', mine);
+        wlSec.querySelector('[data-wl-frame]').classList.toggle('leaky', Boolean(leak) && !mine);
+      }
+      function drawList() {
+        const ul = cap('[data-wl-list]');
+        if (!ul) return;
+        const show = visible();
+        ul.innerHTML = rows().map((r, n) => {
+          const chip = !show ? `<span class="chip mute">${icon('lock', 's')}Locked</span>`
+            : r.onlyYours ? `<span class="chip acc">${icon('user', 's')}Only yours</span>`
+            : `<span class="chip mute" title="${esc(r.pub.page != null ? `First on: ${pageName(r.pub.page)}` : 'The website uses these words too')}">${icon('eye', 's')}Also on the website</span>`;
+          return `<li data-item data-text="${esc(r.plain)}${show ? ' ' + esc(r.mine) : ''}" style="--d:${Math.min(n, 12)}"><b>${esc(r.plain)}</b>${icon('right', 's')}<span class="wlmine${show ? '' : ' hid'}">${show ? esc(r.mine) : '••••'}</span>${chip}</li>`;
+        }).join('');
+        const src = cap('[data-wl-source]');
+        if (src) src.textContent = words ? `${Object.keys(words.exact).length} words from your words file. Only yours means no signed-out page uses it.` : 'Sample words, made up for this page. Add your own words file under Your own words.';
+        document.dispatchEvent(new Event('bsg:lists'));
+      }
+      function drawPages() {
+        const ul = cap('[data-wl-pages]');
+        const P = PUB();
+        if (!ul || !P) { if (ul) ul.innerHTML = '<li class="cap">The list of signed-out pages could not be read on this page.</li>'; return; }
+        const bad = lastScan && lastScan.state === 'blocked' ? lastScan.rows.filter((r) => r.hits.length) : [];
+        const head = bad.map((r) => `<li data-item data-text="${esc(r.name)}" class="bad">${icon('warn', 's')}<span>${esc(r.name)}</span><span class="chip bad">${icon('error', 's')}${esc(r.hits[0].word)}</span></li>`).join('');
+        const st = lastScan ? `<span class="chip ok">${icon('okcircle', 's')}Clear</span>` : `<span class="chip mute">${icon('time', 's')}Not scanned</span>`;
+        ul.innerHTML = head + P.pages.map(([f, t]) => `<li data-item data-text="${esc(t)} ${esc(f)}">${icon(f.startsWith('screens/') ? 'eye' : f.startsWith('features/') ? 'grid' : f.startsWith('docs/') ? 'book' : 'file', 's')}<span><b>${esc(t)}</b><span class="cap">${esc(f)}</span></span>${st}</li>`).join('');
+        document.dispatchEvent(new Event('bsg:lists'));
+      }
+      // This page as a signed-out visitor sees it: every text node's own words, before any words
+      // file or language change, leaving out this section's word list and sample (the signed-in view).
+      function signedOutText() {
+        const parts = [titleOrig];
+        const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (tw.nextNode()) {
+          const t = tw.currentNode; const p = t.parentElement;
+          if (!p || SKIP.has(p.tagName) || p.closest('[data-wl-list], [data-wl-frame], [data-wl-pages], [data-wl-gatemsg], [data-wl-status], [data-wl-msg], .toasts, .bi')) continue;
+          parts.push(orig.has(t) ? orig.get(t) : t.data);
+        }
+        return parts.join(' ');
+      }
+      function scan(withLeak) {
+        const P = PUB();
+        const rs = rows();
+        const only = rs.filter((r) => r.onlyYours).map((r) => r.mine);
+        const surfaces = [{ name: 'This page, as a signed-out visitor sees it', text: signedOutText() }];
+        if (withLeak) surfaces.push({ name: 'Sending a print (pretend copy)', text: frameT.map((f) => f.o).join(' ').replace(withLeak.plain, withLeak.word) });
+        const g = WL().gate(surfaces, only);
+        const onPublic = P ? only.filter((w) => WL().findPublic(P, w).on) : [];
+        lastScan = { state: g.bad || onPublic.length ? 'blocked' : 'clear', rows: g.rows, pages: P ? P.pages.length : 0, only: only.length };
+        const chip = cap('[data-wl-gatechip]');
+        const box = cap('[data-wl-gate]');
+        const blocked = lastScan.state === 'blocked';
+        if (chip) { chip.className = `chip ${blocked ? 'bad' : 'ok'}`; chip.innerHTML = `${icon(blocked ? 'error' : 'verified', 's')}<span>${blocked ? 'Blocked' : 'Clear'}</span>`; }
+        const msg = cap('[data-wl-gatemsg]');
+        if (msg) {
+          const hit = g.rows.find((r) => r.hits.length);
+          msg.textContent = blocked ? `Blocked: ${hit ? `${hit.hits[0].word} reached ${hit.name.toLowerCase()}` : 'a word only you use is on a signed-out page'}. A release would stop here until it is taken out.`
+            : `Clear: ${lastScan.pages} signed-out pages and this page as a signed-out visitor sees it use none of the ${plural(only.length, 'word', 'words')} only you use.`;
+          msg.dataset.state = blocked ? 'bad' : 'loaded';
+        }
+        if (box && root.dataset.motion === 'full') { box.classList.remove('wlpass', 'wlblock'); void box.offsetWidth; box.classList.add(blocked ? 'wlblock' : 'wlpass'); }
+        if (box) box.classList.toggle('blocked', blocked);
+        drawPages();
+        return lastScan;
+      }
+      wlDraw = () => {
+        const open = wordsOpen();
+        const chip = cap('[data-wl-chip]');
+        if (chip) { chip.className = `chip wlstate ${!wlock ? 'mute' : open ? 'ok' : 'acc'}`; chip.innerHTML = `${icon(!wlock ? 'unlock' : open ? 'unlock' : 'lock', 's')}<span>${!wlock ? 'No lock' : open ? 'Signed in, this tab' : 'Locked'}</span>`; }
+        sw(cap('[data-wl-switch]'), Boolean(wlock));
+        const si = cap('[data-wl-signin]'); if (si) si.hidden = !wlock || open;
+        const so = cap('[data-wl-signout]'); if (so) so.hidden = !wlock || !open;
+        const st = cap('[data-wl-status]');
+        if (st) {
+          st.textContent = !wlock ? 'No lock. Your words file, if you add one, shows in every tab of this browser.'
+            : open ? `Locked with a ${wlock.kind === 'key' ? 'security key' : wlock.kind === 'pin' ? 'PIN' : 'password'}. This tab is signed in until it closes or you sign out; other tabs show the website’s own words.`
+            : `Locked with a ${wlock.kind === 'key' ? 'security key' : wlock.kind === 'pin' ? 'PIN' : 'password'}. This tab shows the website’s own words until you sign in.`;
+          st.dataset.state = wlock ? (open ? 'loaded' : 'empty') : 'empty';
+        }
+        seg(cap('[data-wl-view]'), view);
+        drawFrame(); drawList();
+        if (!cap('[data-wl-pages] li')) drawPages();
+      };
+      const wlSay = (t, bad) => { const m = $('[data-wl-msg]', wlForm); m.textContent = say(t); if (bad) m.dataset.state = 'bad'; else delete m.dataset.state; };
+      const wlKind = () => $('[data-wl-kind] [aria-pressed="true"]', wlForm)?.dataset.value || 'pin';
+      const wlFields = (kind, mode) => {
+        $('[data-wl-kind]', wlForm).hidden = mode !== 'set';
+        $('[data-wl-one]', wlForm).hidden = kind === 'key';
+        $('[data-wl-again]', wlForm).hidden = kind === 'key' || mode !== 'set';
+      };
+      const wlAsk = (mode) => {
+        wlForm.hidden = false; wlForm.dataset.mode = mode;
+        const kb = $('[data-wl-kind] [data-value="key"]', wlForm);
+        if (kb) kb.hidden = !SK()?.can();
+        if (kb?.hidden && wlKind() === 'key') seg($('[data-wl-kind]', wlForm), 'pin');
+        const kind = mode === 'set' ? wlKind() : wlock?.kind;
+        wlFields(kind, mode);
+        wlSay(mode === 'set' ? 'Choose a PIN, a password or a security key. You need it to sign in to your words in a tab.'
+          : kind === 'key' ? `Touch or use the security key you set to ${mode === 'in' ? 'sign in' : 'remove the lock'}.`
+          : `Type the ${kind === 'pin' ? 'PIN' : 'password'} to ${mode === 'in' ? 'sign in to your words in this tab' : 'remove the lock'}.`);
+        $('[data-wl-go] span', wlForm).textContent = mode === 'set' ? 'Set the lock' : kind === 'key' ? 'Use the security key' : mode === 'in' ? 'Sign in' : 'Remove the lock';
+        $('[data-wl-secret]', wlForm).value = ''; $('[data-wl-secret2]', wlForm).value = '';
+        $('[data-wl-secret]', wlForm).inputMode = kind === 'pin' ? 'numeric' : 'text';
+        paint(wlForm);
+        (kind === 'key' ? $('[data-wl-go]', wlForm) : $('[data-wl-secret]', wlForm)).focus();
+      };
+      const signIn = () => { put(KEY.wopen, wlTag(wlock), sessionStorage); refresh(); };
+      const signOut = () => { try { sessionStorage.removeItem(KEY.wopen); } catch { /* nothing kept */ } refresh(); };
+      async function wlCheck() {
+        if (wlock.kind === 'key') {
+          if (!SK()?.can()) throw new Error('This browser cannot use a security key here.');
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          wlSay('Touch or use your security key now.');
+          let answer;
+          try { answer = await navigator.credentials.get(SK().getOptions(wlock, challenge)); }
+          catch (err) { throw new Error(err && err.name === 'NotAllowedError' ? 'The security key was not used, or it is not the one that was set.' : `The browser could not ask the security key (${err && err.message || err}).`); }
+          if (!(await SK().verify(wlock, answer, challenge, location.origin))) throw new Error('That key’s answer did not match the key that was set.');
+          return;
+        }
+        if ((await digest($('[data-wl-secret]', wlForm).value, wlock.salt)) !== wlock.hash) throw new Error(`That is not the ${wlock.kind === 'pin' ? 'PIN' : 'password'} that was set.`);
+      }
+      on('[data-wl-switch]', 'click', () => wlAsk(wlock ? 'off' : 'set'));
+      on('[data-wl-signin]', 'click', () => wlAsk('in'));
+      on('[data-wl-signout]', 'click', () => { signOut(); toast(sayBoth('Signed out of your words in this tab')); });
+      on('[data-wl-kind]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (!b) return; seg(e.currentTarget, b.dataset.value); $('[data-wl-secret]', wlForm).inputMode = b.dataset.value === 'pin' ? 'numeric' : 'text'; wlFields(b.dataset.value, 'set'); });
+      on('[data-wl-cancel]', 'click', () => { wlForm.hidden = true; delete wlForm.dataset.mode; });
+      on('[data-wl-view]', 'click', (e) => {
+        const b = e.target.closest('button[data-value]'); if (!b) return;
+        view = b.dataset.value;
+        if (view === 'in' && !wordsOpen()) wlAsk('in');
+        wlDraw();
+      });
+      on('[data-wl-go]', 'click', async () => {
+        const mode = wlForm.dataset.mode;
+        try {
+          if (mode === 'set') {
+            const kind = wlKind();
+            if (kind === 'key') {
+              if (!SK()?.can()) throw new Error('This browser cannot use a security key here.');
+              wlSay('Touch or use your security key now.');
+              let cred;
+              try { cred = await navigator.credentials.create(SK().createOptions('Words behind a lock', crypto.getRandomValues(new Uint8Array(32)), crypto.getRandomValues(new Uint8Array(16)))); }
+              catch (err) { throw new Error(err && err.name === 'NotAllowedError' ? 'The security key was not used, or the request was cancelled. Nothing changed.' : `The browser could not set the security key (${err && err.message || err}). Nothing changed.`); }
+              wlock = SK().lockFrom(cred);
+            } else {
+              const secret = $('[data-wl-secret]', wlForm).value;
+              if (kind === 'pin' && !/^\d{4,8}$/.test(secret)) throw new Error('A PIN is 4 to 8 digits.');
+              if (kind === 'password' && secret.length < 6) throw new Error('A password is at least 6 characters.');
+              if (secret !== $('[data-wl-secret2]', wlForm).value) throw new Error('The two do not match.');
+              const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+              wlock = { kind, salt, hash: await digest(secret, salt) };
+            }
+            put(KEY.wlock, wlock);
+            signIn();
+            toast(sayBoth('Your words are behind a lock now. This tab stays signed in.'));
+          } else if (mode === 'in') {
+            await wlCheck();
+            signIn(); view = 'in';
+            toast(sayBoth('Signed in to your words in this tab'));
+          } else if (mode === 'off') {
+            await wlCheck();
+            try { localStorage.removeItem(KEY.wlock); sessionStorage.removeItem(KEY.wopen); } catch { /* nothing kept */ }
+            wlock = null; refresh();
+            toast(sayBoth('The lock is gone. Your words file shows in every tab again.'));
+          }
+          wlForm.hidden = true; delete wlForm.dataset.mode;
+          wlDraw();
+        } catch (err) { wlSay(err.message, true); }
+      });
+      cap('[data-wl-secret]')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cap('[data-wl-go]').click(); } });
+      on('[data-wl-scan]', 'click', () => { const r = scan(leak); toast(sayBoth(r.state === 'clear' ? 'Leak scan clear' : 'Leak scan blocked'), { kind: r.state === 'clear' ? 'ok' : 'problem' }); });
+      on('[data-wl-leak]', 'click', () => {
+        const r = rows().find((x) => x.onlyYours && frameT.some((f) => f.o.toLowerCase().includes(x.plain.toLowerCase()))) || rows().find((x) => x.onlyYours);
+        if (!r) { toast('None of your words is only yours, so there is nothing that could leak.', { kind: 'info' }); return; }
+        const f = frameT.find((t) => t.o.toLowerCase().includes(r.plain.toLowerCase()));
+        const plain = f ? f.o.slice(f.o.toLowerCase().indexOf(r.plain.toLowerCase()), f.o.toLowerCase().indexOf(r.plain.toLowerCase()) + r.plain.length) : 'plate';
+        leak = { word: r.mine, plain };
+        view = 'out';
+        cap('[data-wl-fix]').hidden = false;
+        wlDraw(); scan(leak);
+      });
+      on('[data-wl-fix]', 'click', () => { leak = null; cap('[data-wl-fix]').hidden = true; wlDraw(); scan(null); });
+      // The public word list loads after this script; draw again once every script has run.
+      if (window.BSG_PUBLIC && WL()) { drawPages(); wlDraw(); } else document.addEventListener('DOMContentLoaded', () => { drawPages(); wlDraw(); });
+    }
     // narrator
     on('[data-pref="narr"]', 'click', () => { savePrefs({ narr: Object.assign({}, prefs.narr, { on: !prefs.narr.on }) }); if (prefs.narr.on) narrate('The narrator is on.', yueOf('The narrator is on.') || '', 'narr', true); else synth?.cancel(); });
     on('[data-pref="narr-lang"]', 'click', (e) => { const b = e.target.closest('button[data-value]'); if (b) savePrefs({ narr: Object.assign({}, prefs.narr, { lang: b.dataset.value }) }); });

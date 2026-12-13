@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import vm from 'node:vm';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { esc, inline, plain, render } from './markdown.mjs';
@@ -2321,7 +2322,7 @@ ${history.map(relCard).join('\n')}
   const psw = (attr, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${attr}><span class="thumb">${icon('check', 's')}</span></button>`;
   const srow = (title, text, control) => `<div class="srow"><div><strong>${esc(title)}</strong><p>${text}</p></div>${control}</div>`;
   page({
-    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js', 'livechart.js', 'seckey-core.js'],
+    file: 'settings.html', title: 'Settings', active: 'settings', scripts: ['offline.js', 'livechart.js', 'seckey-core.js', 'wordlock-core.js', 'public-words.js'],
     desc: 'Settings for this website: theme, accent colour, motion, glass, text size, language, playful levels, your own words, School mode, the narrator, schedules, focus modes, dim sum, reminders and reading offline. They are kept in this browser only.',
     body: `${head('Settings', 'For this website only. They are kept in this browser and never sent anywhere.')}
 <noscript><p class="note">These settings need JavaScript. Without it the website follows its defaults: dark theme, green accent.</p></noscript>
@@ -2377,6 +2378,59 @@ ${history.map(relCard).join('\n')}
     <h2 class="ttl2" id="h-words">${icon('edit', 's')}Your own words</h2>
     ${srow('Words file', 'A JSON file shaped like {"schemaVersion": 1, "entries": {"ordinary words": "your words"}}, at most 256 KiB. It stays in this browser and is never sent anywhere.', `<div class="ctl" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn tone" data-words-pick>${icon('upload', 's')}<span>Choose a words file</span></button><button type="button" class="btn text" data-words-clear hidden>${icon('trash', 's')}Clear the words file</button><input type="file" accept=".json,application/json" data-words-file hidden></div>`)}
     <p class="cap wstat" role="status" data-words-status>No words file yet. The website shows its own wording.</p>
+  </section>
+  <section class="card wlock" id="words-lock" aria-labelledby="h-wlock" data-school-hide>
+    <div class="wlhead"><h2 class="ttl2" id="h-wlock">${icon('shieldlock', 's')}Words behind a lock</h2><span class="chip wlstate" data-wl-chip>${icon('unlock', 's')}<span>No lock</span></span></div>
+    <p class="cap">Pages that anyone can open keep ordinary words. With a lock, your words file shows only in a tab where you signed in to it; every other tab, and anyone else using this browser, sees the website's own wording.</p>
+    <div class="wlgrid">
+      <div class="wlcol">
+        <div class="wlbox">
+          <h3 class="ttl3">${icon('user', 's')}Who is looking</h3>
+          <p class="cap">See this sample page as a signed-out visitor, or as you after signing in.</p>
+          ${pseg('wl-view', 'Who is looking', [['out', 'Signed out', 'lock'], ['in', 'Signed in', 'unlock']], 'data-wl-view')}
+          ${srow('Keep my words behind a lock', 'A PIN, a password or a security key. Signing in lasts until this tab closes or you sign out.', psw('data-wl-switch', 'Keep my words behind a lock', false))}
+          <div class="row wlacts"><button type="button" class="btn fill shine" data-wl-signin hidden>${icon('unlock', 's')}<span>Sign in to my words</span></button><button type="button" class="btn tone" data-wl-signout hidden>${icon('lock', 's')}<span>Sign out of my words</span></button></div>
+          <div class="sform" data-wl-form hidden>
+            <p class="cap" data-wl-msg role="status"></p>
+            ${pseg('wl-kind', 'Lock kind', [['pin', 'PIN', 'dialpad'], ['password', 'Password', 'password'], ['key', 'Security key', 'key']], 'data-wl-kind')}
+            <label class="tf" data-wl-one>${icon('key', 's')}<span class="vh">PIN or password</span><input type="password" autocomplete="new-password" inputmode="numeric" data-wl-secret placeholder="PIN or password"></label>
+            <label class="tf" data-wl-again>${icon('key', 's')}<span class="vh">Type it again</span><input type="password" autocomplete="new-password" data-wl-secret2 placeholder="Type it again"></label>
+            <div class="row"><button type="button" class="btn fill" data-wl-go>${icon('check', 's')}<span>Set the lock</span></button><button type="button" class="btn text" data-wl-cancel>${icon('x', 's')}Cancel</button></div>
+          </div>
+          <p class="cap wstat" role="status" data-wl-status>No lock. Your words file, if you add one, shows in every tab of this browser.</p>
+        </div>
+        <div class="wlbox" data-scope data-noun="words">
+          <div class="head"><h3 class="ttl3">${icon('list', 's')}Your word list</h3>${searchBox('Search your words', 'Search your words')}<span class="cap" data-count></span></div>
+          <p class="cap" data-wl-source>Sample words, made up for this page. Add your own words file under Your own words.</p>
+          <ul class="wllist" data-wl-list data-no-words></ul>
+          <p class="cap" data-empty hidden>No word matches that search.</p>
+        </div>
+        <div class="wlbox wlgate" data-wl-gate>
+          <div class="wlhead"><h3 class="ttl3">${icon('shield', 's')}Release gate</h3><span class="chip mute" data-wl-gatechip>${icon('time', 's')}<span>Not run yet</span></span></div>
+          <p class="cap">Every page a signed-out visitor can open is checked for the words only you use, and so is this page as a signed-out visitor sees it right now.</p>
+          <div class="row"><button type="button" class="btn fill shine" data-wl-scan>${icon('search', 's')}<span>Run leak scan</span></button><button type="button" class="btn tone" data-wl-leak>${icon('warn', 's')}<span>Simulate a leak</span></button><button type="button" class="btn text" data-wl-fix hidden>${icon('undo', 's')}Put it back</button></div>
+          <p class="cap wstat" role="status" data-wl-gatemsg data-no-words>Press Run leak scan to check.</p>
+        </div>
+      </div>
+      <div class="wlcol">
+        <div class="wlframe" data-wl-frame data-no-words aria-label="Sample page as the chosen visitor sees it">
+          <div class="wlbar"><span class="wldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wlurl">${icon('lock', 's')}<span>${esc(SITE_URL.replace(/^https:\/\//, ''))}docs/sending-a-print</span></span></div>
+          <div class="wlnav"><b>Bambu Studio Glass</b><span>Docs</span><span class="chip wlwho" data-wl-who>${icon('lock', 's')}<span>Signed out</span></span></div>
+          <div class="wlpage">
+            <h4 data-wl-t>Sending a print to your printer</h4>
+            <p data-wl-t>Before you send, check that the plate is clean and the right Ink is loaded. The app reads the Ink Dispenser slots and warns you when a colour on the plate has no matching spool.</p>
+            <ol class="wlsteps">${[['Pick the printer', 'X1 Carbon, workshop'], ['Slice the plate', 'Textured PEI'], ['Confirm the Ink', 'PLA Basic, 4 slots'], ['Start the print', '2 h 14 min, 38 g']].map(([a, b], n) => `<li style="--d:${n}"><span class="cap">Step ${n + 1}</span><b data-wl-t>${a}</b><span class="cap">${b}</span></li>`).join('')}</ol>
+            <span class="btn fill wlfake" aria-hidden="true">${icon('play', 's')}<span data-wl-t>Start the print</span></span>
+            <p class="cap wlnote" data-wl-note>Signed out: the website's own words.</p>
+          </div>
+        </div>
+        <div class="wlbox" data-scope data-noun="pages">
+          <div class="head"><h3 class="ttl3">${icon('grid', 's')}Signed-out pages in the leak scan</h3>${searchBox('Search the pages', 'Search the pages')}<span class="cap" data-count></span></div>
+          <ul class="wlpages" data-wl-pages data-no-words></ul>
+          <p class="cap" data-empty hidden>No page matches that search.</p>
+        </div>
+      </div>
+    </div>
   </section>
   <section class="card rows" id="name" aria-labelledby="h-name" data-school-hide>
     <h2 class="ttl2" id="h-name">${icon('label', 's')}A name of your own</h2>
@@ -2737,6 +2791,7 @@ ${history.map(relCard).join('\n')}
   const queueJs = await readFile(join(here, 'src', 'queue-core.js'), 'utf8');
   const saveDirJs = await readFile(join(here, 'src', 'savedir-core.js'), 'utf8');
   const secKeyJs = await readFile(join(here, 'src', 'seckey-core.js'), 'utf8');
+  const wordLockJs = await readFile(join(here, 'src', 'wordlock-core.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
@@ -2771,9 +2826,22 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
+  // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
+  const wlBox = { btoa, atob, TextEncoder };
+  vm.runInNewContext(wordLockJs, wlBox);
+  const pageText = (html) => {
+    const m = /<main[^>]*>([\s\S]*)<\/main>/.exec(html);
+    return (m ? m[1] : html).replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ');
+  };
+  const publicPages = pages.filter((p) => p.file !== '404.html').map((p) => ({ file: p.file, title: (/<title>([^<]*)<\/title>/.exec(p.html) || [, p.file])[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"), text: pageText(p.html) })).map((p) => Object.assign(p, { title: p.title.replace(/ · Bambu Studio Glass$/, '') }));
+  publicPages.push({ file: 'words.js', title: 'Cantonese and playful wording', text: [...Object.values(yue.yue || {}), ...Object.values(yue.voice || {}).flatMap((v) => [...(v.en || []), ...(v.yue || [])])].join(' ') });
+  const publicWords = wlBox.BSG_WORDLOCK.encodePublic(publicPages);
+  const publicWordsJs = `window.BSG_PUBLIC=${JSON.stringify(publicWords)};\n`;
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
-  const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
+  const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'public-words.js', 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
   for (const f of fontFiles) OFFLINE_BYTES += (await stat(join(here, f))).size;
   for (const p of pages) if (p.html.includes('__OFFLINE_FILES__')) p.html = p.html.replace('__OFFLINE_FILES__', String(OFFLINE_KEEP.length)).replace('__OFFLINE_MB__', (OFFLINE_BYTES / 1048576).toFixed(1));
@@ -2805,6 +2873,8 @@ ${history.map(relCard).join('\n')}
     ['queue-core.js', queueJs, 'js'],
     ['savedir-core.js', saveDirJs, 'js'],
     ['seckey-core.js', secKeyJs, 'js'],
+    ['wordlock-core.js', wordLockJs, 'js'],
+    ['public-words.js', publicWordsJs, 'js'],
     ['workflows-core.js', workflowsJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
