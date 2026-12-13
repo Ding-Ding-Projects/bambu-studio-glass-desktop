@@ -17,13 +17,20 @@ for port in "$app_port" "$login_port"; do
 done
 if [[ $app_port == "$login_port" ]]; then echo 'Smoke-test ports must differ.' >&2; exit 2; fi
 attempts=240
-if [[ $arch == arm64 ]] && ! qemu-system-aarch64 -machine help | grep -E '^raspi4b[[:space:]]' >/dev/null; then
-    echo 'Pi smoke requires qemu-system-aarch64 with the raspi4b machine (QEMU 9.0 or later).' >&2
-    exit 1
-fi
-if [[ $arch == arm64 ]] && ! qemu-system-aarch64 -device help | grep -F 'usb-net' >/dev/null; then
-    echo 'Pi smoke requires a QEMU build with the emulated USB Ethernet adapter.' >&2
-    exit 1
+board=${BSG_SMOKE_ARM_BOARD:-virt}
+if [[ $arch == arm64 ]]; then
+    case "$board" in
+        virt) required=(virtio-blk-device virtio-net-device) ;;
+        raspi4b) required=(usb-net) ;;
+        *) echo 'Use virt or raspi4b for BSG_SMOKE_ARM_BOARD.' >&2; exit 2 ;;
+    esac
+    qemu-system-aarch64 -machine help | grep -E "^${board}[[:space:]]" >/dev/null ||
+        { echo "QEMU ARM machine unavailable: $board" >&2; exit 1; }
+    adapters=$(qemu-system-aarch64 -device help)
+    for adapter in "${required[@]}"; do
+        grep -F "\"$adapter\"" <<<"$adapters" >/dev/null ||
+            { echo "QEMU device unavailable: $adapter" >&2; exit 1; }
+    done
 fi
 
 scratch=$(mktemp -d)
@@ -61,8 +68,8 @@ if [[ $arch == x86_64 ]]; then
         -drive "if=pflash,format=raw,file=$scratch/efi-vars.fd" \
         -drive "if=virtio,format=raw,file=$scratch/disk.raw" -device virtio-net-pci,netdev=lan &
 else
-    # This exercises the released Pi kernel and filesystems on the QEMU Pi 4 model.
-    # QEMU does not emulate the VideoCore firmware. Native firmware boot remains a separate check.
+    # Both machines load the unmodified Pi kernel and initramfs from the
+    # release disk. Neither exercises VideoCore firmware or physical media.
     export LIBGUESTFS_BACKEND=direct
     guestfish --ro --format=raw -a "$scratch/disk.raw" -m /dev/sda1 \
         download /vmlinuz "$scratch/vmlinuz" : \
@@ -75,15 +82,23 @@ else
         cp -- "$scratch/vmlinuz" "$scratch/Image"
     fi
     boot_args=$(< "$scratch/cmdline")
-    # Keep the board's four-core topology, but serialize early module loading
-    # under software emulation. This does not edit the shipped Pi boot files.
     attempts=324
-    # The Pi device tree can route serial0 to either the mini UART or PL011.
-    qemu-system-aarch64 -machine raspi4b -accel tcg,thread=single -m 2048 -smp 4 "${common[@]}" -serial "file:$scratch/serial-aux.log" \
-        -drive "if=sd,format=raw,file=$scratch/disk.raw" \
-        -kernel "$scratch/Image" -initrd "$scratch/initrd.img" -dtb "$scratch/board.dtb" \
-        -append "$boot_args maxcpus=1 earlycon=pl011,mmio32,0xfe201000 console=ttyS0,115200 console=ttyAMA0,115200" \
-        -device usb-net,netdev=lan &
+    echo "ARM64 boot machine: $board, kernel and root filesystem from the Raspberry Pi disk"
+    arm=(-kernel "$scratch/Image" -initrd "$scratch/initrd.img")
+    if [[ $board == virt ]]; then
+        # The Ubuntu Pi initramfs also includes virtio-mmio, virtio_blk and
+        # virtio_net. Use them instead of relying on emulated SD and USB timing.
+        arm+=(-machine virt,gic-version=3 -cpu cortex-a72 -accel tcg,thread=multi -smp 2 -m 3072
+            -drive "if=none,format=raw,file=$scratch/disk.raw,id=os"
+            -device virtio-blk-device,drive=os -device virtio-net-device,netdev=lan
+            -append "root=LABEL=writable rootfstype=ext4 rootwait rw console=ttyAMA0,115200")
+    else
+        arm+=(-machine raspi4b -accel tcg,thread=single -m 2048 -smp 4 -serial "file:$scratch/serial-aux.log"
+            -drive "if=sd,format=raw,file=$scratch/disk.raw" -dtb "$scratch/board.dtb"
+            -append "$boot_args maxcpus=1 earlycon=pl011,mmio32,0xfe201000 console=ttyS0,115200 console=ttyAMA0,115200"
+            -device usb-net,netdev=lan)
+    fi
+    qemu-system-aarch64 "${common[@]}" "${arm[@]}" &
 fi
 pid=$!
 

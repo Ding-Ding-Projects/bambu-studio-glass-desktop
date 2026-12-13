@@ -30,12 +30,14 @@ fi
 case "$arch" in
     x86_64)
         platform=linux/amd64
+        system_partition=/dev/sda1
         url=https://cloud-images.ubuntu.com/releases/noble/release-20261017
         media=ubuntu-24.04-server-cloudimg-amd64.img
         hash=04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
         signer=D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81 ;;
     arm64)
         platform=linux/arm64
+        system_partition=/dev/sda2
         url=https://cdimage.ubuntu.com/releases/24.04/release
         media=ubuntu-24.04.5-preinstalled-server-arm64+raspi.img.xz
         hash=b23371a5c8d02f612c26e7c18cacb81c5a48f968c7c66a2645391320aa94351e
@@ -121,7 +123,7 @@ fi
 
 # Resolve using the guest's package inventory, a native build clock and signed
 # Ubuntu indexes. Neither guestfs networking nor a guest clock is needed.
-guestfish --ro --format=raw -a appliance.raw -i download /var/lib/dpkg/status "$scratch/guest.status"
+guestfish --ro --format=raw -a appliance.raw -m "$system_partition" download /var/lib/dpkg/status "$scratch/guest.status"
 grep -Fxq 'Status: install ok installed' guest.status
 resolver=$(docker create --platform "$platform" "$ubuntu" bash -euc '
     . /etc/os-release
