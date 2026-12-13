@@ -1491,6 +1491,7 @@ ${history.map(relCard).join('\n')}
   const mf = (k) => `data-mf="${k}"`;
   const bp = (k) => `data-bp="${k}"`;
   const dp = (k) => `data-dp="${k}"`;
+  const ic = (k) => `data-ic="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
@@ -1499,6 +1500,19 @@ ${history.map(relCard).join('\n')}
   const BP = createRequire(import.meta.url)('./src/buildplan-core.js');
   const DP = createRequire(import.meta.url)('./src/deps-core.js');
   // The pinned downloads come from the build's own manifest, so the checker and the build agree.
+  const IC = createRequire(import.meta.url)('./src/icon-core.js');
+  // The shipped icon, read frame by frame from app/ui/brand/glass.ico, and every line of the project that names it.
+  const icIcoPath = join(repo, 'app', 'ui', 'brand', 'glass.ico');
+  const icIco = existsSync(icIcoPath) ? IC.readIco(new Uint8Array(readFileSync(icIcoPath))) : { error: 'glass.ico is not in this checkout.' };
+  const icFrames = icIco.frames || [];
+  const icWireFiles = ['app/main.cjs', 'app/package.json', 'app/ui/app.css', 'app/ui/compact-shell.css', 'app/ui/glass.webmanifest', 'app/ui/index.html', 'hosted/ui/index.html', 'scripts/package-icons.ps1', 'tools/build-assistant/package.json', 'tools/deploy/main.cjs', 'tools/deploy/package.json', 'tools/deploy/scripts/preflight.cjs', 'tools/deploy/ui/index.html']
+    .filter((f) => existsSync(join(repo, f))).map((f) => ({ path: f, text: readFileSync(join(repo, f), 'utf8') }));
+  const icPlaces = IC.places(icWireFiles);
+  const icGate = IC.gate(icFrames);
+  const icBytes = existsSync(icIcoPath) ? statSync(icIcoPath).size : 0;
+  const icKb = (n) => `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;
+  const icHasArt = existsSync(join(repo, 'app', 'ui', 'brand', 'glass-512.png'));
+  const icSheet = [128, 64, 48, 32, 24, 16].filter((n) => icFrames.some((f) => f.size === n));
   const dpData = DP.fromManifest(existsSync(join(repo, 'build.manifest.json')) ? JSON.parse(readFileSync(join(repo, 'build.manifest.json'), 'utf8')) : null);
   // The build steps come from the scripts themselves, so the planner says what they really print.
   const bpScript = (f) => { const at = join(repo, 'scripts', f); return existsSync(at) ? BP.readPhases(readFileSync(at, 'utf8')) : []; };
@@ -1515,10 +1529,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -2080,6 +2094,61 @@ ${history.map(relCard).join('\n')}
     <p class="cap"><a href="docs/building.html">${icon('book', 's')}<span>Read the Building guide</span></a></p>
   </section>
 </div>
+<div class="tgrid tic" data-tool="icon" hidden>
+  <section class="card tcard tichead" aria-labelledby="ic-title">
+    <div class="trqtitle"><h2 id="ic-title">Original logo and packaged icon</h2><p class="cap">The app's own mark, a glass printer, and the icon file Windows shows for it. Every frame below is read from the glass.ico that ships with the app. Pack your own picture into an icon the same way the packaging script does; it is drawn in this browser and never sent.</p></div>
+    <div class="tdpstats">
+      <div class="tdpstat"><strong>${icFrames.length}</strong><span>frames in glass.ico</span></div>
+      <div class="tdpstat"><strong>${icFrames.length ? Math.max(...icFrames.map((f) => f.size)) : 0} px</strong><span>largest frame</span></div>
+      <div class="tdpstat"><strong>${icKb(icBytes)}</strong><span>icon file size</span></div>
+    </div>
+  </section>
+  <section class="card tcard ticmaster" aria-labelledby="ic-master">
+    <div class="thead"><h2 id="ic-master">Master mark</h2></div>
+    <div class="ticmark">${icHasArt ? '<img src="img/brand/glass-512.png" width="512" height="512" alt="The app\'s logo: a glass printer">' : icon('image')}</div>
+    <p class="cap">An original mark for a slicer. The packaging script draws every size from one master picture, design/brand/glass.png, keeping its shape and centring it on a clear square.</p>
+    <div class="tdprow"><span class="cap">Master</span><code>design/brand/glass.png</code></div>
+    <div class="tdprow"><span class="cap">Script</span><code>scripts/package-icons.ps1</code></div>
+  </section>
+  <section class="card tcard ticsheetcard" aria-labelledby="ic-sheet">
+    <div class="thead"><h2 id="ic-sheet">Icon sheet</h2></div>
+    <p class="cap">Shown at real size on a sample desktop, so you see what Windows shows.</p>
+    <div class="ticbg"><div class="seg ctl" role="group" aria-label="Desktop background" ${ic('bg')}>${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['wall', 'Wallpaper', 'palette']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div></div>
+    <div class="ticsheet" ${ic('sheet')} data-bg="light">${icSheet.map((n, k) => `<figure style="--i:${k}"><img src="img/brand/ico-${n}.png" width="${n}" height="${n}" alt="${n} pixel frame"><figcaption>${n} px</figcaption></figure>`).join('')}</div>
+    <div class="thead"><h3 id="ic-pix">16 px, pixel check</h3><span class="chip mute" ${ic('zoomtxt')}>8 times larger</span></div>
+    <div class="ticpix"><canvas ${ic('pix')} width="128" height="128" aria-labelledby="ic-pix" role="img"></canvas>
+      <label class="ticzoom"><span class="cap">Zoom</span><input type="range" min="4" max="16" step="1" value="8" ${ic('zoom')} aria-label="Zoom of the 16 pixel frame" data-no-info></label>
+    </div>
+  </section>
+  <section class="card tcard ticframes" aria-labelledby="ic-frames">
+    <div class="thead"><h2 id="ic-frames">glass.ico frames</h2><span class="chip mute">${icFrames.length} frames, ${icKb(icBytes)}</span></div>
+    <ul class="ticframelist" data-no-info>${icFrames.map((f, k) => `<li style="--i:${k}"><span class="ticfbox"><img src="img/brand/ico-${f.size}.png" width="${Math.min(f.size, 48)}" height="${Math.min(f.size, 48)}" alt=""></span><strong>${f.size}</strong><span class="cap">${icKb(f.bytes.length)}</span></li>`).join('')}</ul>
+    <p class="cap">Every frame is a PNG, so its corners stay clear. Sizes 180, 192 and 512 are kept as separate PNG files for phones and the web app.</p>
+  </section>
+  <section class="card tcard ticwire" aria-labelledby="ic-wire">
+    <div class="thead"><h2 id="ic-wire">Where the icon is wired</h2><span class="chip mute" ${ic('wirecount')}>${icPlaces.length} places</span></div>
+    <div ${ic('find')}>${searchBox('Filter the places', 'Filter by file or size')}</div>
+    <ul class="ticwirelist" ${ic('wire')} data-no-info>${icPlaces.map((p) => `<li data-x="${esc(`${p.path} ${p.what} ${p.text}`)}"><div class="ticwtop"><code>${esc(p.path)}:${p.line}</code><span class="chip">${esc(p.what)}</span></div><code class="ticwline">${esc(p.text)}</code></li>`).join('')}</ul>
+    <p class="cap" ${ic('wirenone')} hidden>No place matches this filter.</p>
+  </section>
+  <section class="card tcard ticgate" aria-labelledby="ic-gate">
+    <div class="thead"><h2 id="ic-gate">Release gate for the icon</h2><span class="chip ${icGate.every((g) => g.ok) ? 'ok' : 'warn'}">${icon(icGate.every((g) => g.ok) ? 'check' : 'warn', 's')}<span>${icGate.filter((g) => g.ok).length} of ${icGate.length} pass</span></span></div>
+    <ul class="ticgatelist" ${ic('gate')} data-no-info>${icGate.map((g) => `<li class="${g.ok ? 'ok' : 'warn'}">${icon(g.ok ? 'check' : 'warn', 's')}<div><strong>${esc(g.label)}</strong><span class="cap">${esc(g.note)}</span></div></li>`).join('')}</ul>
+  </section>
+  <section class="card tcard ticpack" aria-labelledby="ic-pack">
+    <div class="thead"><h2 id="ic-pack">Pack app.ico</h2></div>
+    <label class="tdpdrop" ${ic('drop')}>
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" ${ic('file')} class="vh" data-no-info>
+      <span class="tdpdropic">${icon('upload')}</span>
+      <strong>Drop a picture to pack</strong>
+      <span class="cap" ${ic('src')}>Using the app's own mark. PNG, JPEG, WebP or SVG.</span>
+    </label>
+    <div class="trow">${tbtn(ic('pack'), 'spark', 'Pack app.ico', 'btn fill shine')}${tbtn(ic('reset'), 'undo', 'Use the app’s mark')}</div>
+    <div class="ticout" ${ic('out')} role="status" aria-live="polite" hidden></div>
+    <div class="trow" ${ic('saves')} hidden>${tbtn(ic('saveico'), 'download', 'Save app.ico', 'btn tone')}${tbtn(ic('savezip'), 'folder', 'Save the PNG sizes')}</div>
+    <p class="cap">Draws ${IC.ICO_SIZES.join(', ')} px into the icon and ${IC.PNG_SIZES.join(', ')} px as PNG files, the same lists as the packaging script. The browser's own scaling is used, so the pixels can differ slightly from a Windows build.</p>
+  </section>
+</div>
 </div>`,
   });
 
@@ -2480,6 +2549,7 @@ ${history.map(relCard).join('\n')}
   const modelfileJs = await readFile(join(here, 'src', 'modelfile-core.js'), 'utf8');
   const buildplanJs = await readFile(join(here, 'src', 'buildplan-core.js'), 'utf8');
   const depsJs = await readFile(join(here, 'src', 'deps-core.js'), 'utf8');
+  const iconCoreJs = await readFile(join(here, 'src', 'icon-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2513,7 +2583,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2541,6 +2611,7 @@ ${history.map(relCard).join('\n')}
     ['modelfile-core.js', modelfileJs, 'js'],
     ['buildplan-core.js', buildplanJs, 'js'],
     ['deps-core.js', depsJs, 'js'],
+    ['icon-core.js', iconCoreJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],
@@ -2581,6 +2652,11 @@ ${history.map(relCard).join('\n')}
       await writeFile(destination, s.tpng);
     }
   }
+  // The app's icon: its PNG sizes, the icon file, and each frame of the icon file on its own.
+  await mkdir(join(out, 'img', 'brand'), { recursive: true });
+  for (const n of IC.PNG_SIZES) { const f = join(repo, 'app', 'ui', 'brand', `glass-${n}.png`); if (existsSync(f)) await cp(f, join(out, 'img', 'brand', `glass-${n}.png`)); }
+  if (existsSync(icIcoPath)) await cp(icIcoPath, join(out, 'img', 'brand', 'glass.ico'));
+  for (const f of icFrames) if (f.png) await writeFile(join(out, 'img', 'brand', `ico-${f.size}.png`), f.bytes);
   for (const it of parity.items) await cp(join(repo, 'docs', 'boards', it.picture), join(out, 'img', 'boards', it.picture));
   if (recording) {
     await mkdir(join(out, 'img', 'recording'), { recursive: true });

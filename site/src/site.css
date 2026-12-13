@@ -2857,3 +2857,54 @@ svg.up{transform:rotate(180deg)}
 @media (min-width:30.0625rem){.seg.tabs button{flex:0 1 auto}}
 .tdptool{gap:.25rem}.tdptop{margin-bottom:.375rem}.tdpget{margin-top:.25rem}
 .tdppaste{flex-wrap:wrap}.tdppaste input{flex:1 1 12rem}
+.tic{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"head head" "master sheet" "frames gate" "pack wire"}
+.tichead{grid-area:head}.ticmaster{grid-area:master}.ticsheetcard{grid-area:sheet}.ticframes{grid-area:frames}.ticgate{grid-area:gate;align-self:start}.ticwire{grid-area:wire}.ticpack{grid-area:pack;align-self:start}
+.ticsheetcard .thead,.ticframes .thead,.ticwire .thead,.ticgate .thead{flex-wrap:wrap;gap:.5rem}
+.ticmark{display:grid;place-items:center;padding:1.25rem;border-radius:1.5rem;background:radial-gradient(circle at 50% 40%,rgba(var(--acc-rgb),.28),transparent 65%),var(--field);border:1px solid var(--edge);overflow:hidden}
+.ticmark img{width:min(11rem,60%);height:auto;filter:drop-shadow(0 18px 30px rgba(var(--acc-rgb),.35));transition:transform .5s var(--ease)}
+.ticmark:hover img{transform:translateY(-4px) rotate(-3deg) scale(1.04)}
+.ticsheet{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:1.25rem 1.5rem;padding:1.5rem 1rem;border-radius:1.25rem;border:1px solid var(--edge);transition:background .45s var(--ease),color .45s var(--ease)}
+.ticsheet[data-bg=light]{background:linear-gradient(160deg,#eef3f8,#dfe8f1);color:#1b2430}
+.ticsheet[data-bg=dark]{background:linear-gradient(160deg,#151a22,#0b0f15);color:#e6ebf2}
+.ticsheet[data-bg=wall]{background:radial-gradient(circle at 20% 20%,#5b8def,transparent 55%),radial-gradient(circle at 80% 80%,#16b39a,transparent 55%),linear-gradient(135deg,#3a2f8f,#0f6d74);color:#fff}
+.ticsheet figure{margin:0;display:grid;justify-items:center;gap:.5rem}
+.ticsheet img{image-rendering:auto;display:block}
+.ticsheet figcaption{font-size:.6875rem;font-weight:700;opacity:.8}
+.ticpix{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.ticpix canvas{max-width:100%;height:auto;border-radius:.75rem;border:1px solid var(--edge);image-rendering:pixelated;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.ticzoom{display:grid;gap:.25rem;flex:1 1 10rem;min-width:0}
+.ticzoom input{width:100%;accent-color:var(--acc)}
+.ticframelist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(4.75rem,1fr));gap:.5rem}
+.ticframelist li{display:grid;justify-items:center;gap:.25rem;padding:.625rem .375rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.ticframelist strong{font-size:.875rem}
+.ticframelist .cap{margin:0;font-size:.6875rem}
+.ticfbox{display:grid;place-items:center;width:4rem;height:4rem;border-radius:.75rem;background:repeating-conic-gradient(rgba(127,127,127,.18) 0 25%,transparent 0 50%) 0 0/.75rem .75rem}
+.ticfbox img{max-width:100%;height:auto}
+.ticwirelist{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.5rem;max-height:26rem;overflow:auto}
+.ticwirelist li{display:grid;gap:.375rem;padding:.625rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.ticwirelist li[hidden]{display:none}
+.ticwtop{display:flex;flex-wrap:wrap;gap:.375rem .5rem;align-items:center;justify-content:space-between;min-width:0}
+.ticwtop code{font-size:.75rem;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.ticwline{font-size:.6875rem;color:var(--muted);overflow-wrap:anywhere}
+.ticgatelist{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.ticgatelist li{display:flex;gap:.625rem;align-items:flex-start;padding:.625rem .75rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.ticgatelist li>div{display:grid;min-width:0}
+.ticgatelist li .cap{margin:0}
+.ticgatelist li.ok>svg{color:var(--ok)}.ticgatelist li.warn>svg{color:var(--warn)}
+.ticpack .trow{flex-wrap:wrap}
+.ticpack .tdpdrop.has{border-style:solid;border-color:var(--acc)}
+.ticout{display:grid;gap:.75rem;margin-top:.75rem;padding:1rem;border-radius:1.25rem;border:1px solid var(--edge);background:var(--field)}
+.ticout[hidden]{display:none}
+.ticouthead{display:flex;gap:.75rem;align-items:center;min-width:0}
+.ticouthead>div{display:grid;min-width:0}
+.ticouthead .cap{margin:0}
+.ticouthead .tdpbadge.ok{background:var(--ok);color:var(--on)}.ticouthead .tdpbadge.warn{background:var(--warn);color:#000}
+.ticout.land{animation:tdpland .6s var(--ease) both}
+.ticout.land .tdpbadge{animation:tdpring .9s var(--ease) .2s both}
+.ticout.land .ticframelist li{animation:tdpland .5s var(--ease) both;animation-delay:calc(var(--n,0) * 40ms)}
+@media (max-width:1100px){.tic{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "master" "sheet" "pack" "frames" "gate" "wire"}}
+@media (max-width:559.98px){.ticsheet{gap:1rem}.ticframelist{grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr))}.ticfbox{width:3.5rem;height:3.5rem}}
+.ticbg{display:flex;gap:.5rem;align-items:center;margin-bottom:.75rem}.ticbg .seg{flex:0 1 auto;display:flex;min-width:0}
+@media (max-width:700px){.ticbg .seg{flex:1 1 auto}.ticbg .seg button{flex:1 1 0;min-width:0}}
+.ticbg .withinfo{display:flex;align-items:center;gap:.5rem;min-width:0;max-width:100%}
+@media (max-width:700px){.ticbg .withinfo{flex:1 1 auto}.ticbg .withinfo .seg{flex:1 1 auto}}

@@ -551,6 +551,149 @@
     wireModels($('[data-tool=models]', page));
     wireBuild($('[data-tool=build]', page));
     wireDeps($('[data-tool=deps]', page));
+    wireIcon($('[data-tool=icon]', page));
+
+    // ================================================================ App icon
+    // The shipped icon's frames on a sample desktop, a pixel check, where the icon is used, and a packer
+    // that draws a picture into the same sizes as scripts/package-icons.ps1. Everything stays in this page.
+    function wireIcon(panel) {
+      const I = window.BSG_ICON;
+      if (!panel || !I) return;
+      const el = (k) => $(`[data-ic="${k}"]`, panel);
+      const kb = (n) => `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;
+
+      // ---------- desktop background of the sheet
+      const bg = el('bg');
+      for (const b of $$('button', bg)) b.addEventListener('click', () => {
+        for (const x of $$('button', bg)) x.setAttribute('aria-pressed', String(x === b));
+        el('sheet').dataset.bg = b.dataset.value;
+      });
+
+      // ---------- 16 px pixel check
+      const pix = el('pix'), zoom = el('zoom');
+      const px16 = $('img[src$="ico-16.png"]', panel);
+      const drawPix = () => {
+        const z = Number(zoom.value) || 8;
+        const side = 16 * z;
+        pix.width = side; pix.height = side;
+        const g = pix.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+          g.fillStyle = (x + y) % 2 ? '#d9dde3' : '#f4f6f8';
+          g.fillRect(x * z, y * z, z, z);
+        }
+        if (px16 && px16.naturalWidth) g.drawImage(px16, 0, 0, side, side);
+        if (z >= 6) {
+          g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1;
+          for (let i = 1; i < 16; i++) {
+            g.beginPath(); g.moveTo(i * z + 0.5, 0); g.lineTo(i * z + 0.5, side); g.stroke();
+            g.beginPath(); g.moveTo(0, i * z + 0.5); g.lineTo(side, i * z + 0.5); g.stroke();
+          }
+        }
+        el('zoomtxt').textContent = `${z} times larger`;
+        pix.setAttribute('aria-label', `The 16 pixel frame, ${z} times larger, one square for each pixel`);
+      };
+      if (px16 && !px16.complete) px16.addEventListener('load', drawPix);
+      drawPix();
+      zoom.addEventListener('input', drawPix);
+
+      // ---------- where the icon is wired
+      const rows = $$('li', el('wire'));
+      B.wireSearch($('.search', el('find')), (s) => {
+        let n = 0;
+        for (const r of rows) { r.hidden = !!(s.query && s.test && !s.test(r.dataset.x)); if (!r.hidden) n++; }
+        el('wirecount').textContent = `${n} ${n === 1 ? 'place' : 'places'}`;
+        el('wirenone').hidden = n > 0;
+      });
+
+      // ---------- pack app.ico
+      const master = $('.ticmark img', panel);
+      const srcTxt = el('src').textContent;
+      let src = null, packed = null, urls = [];
+      const forget = () => { for (const u of urls) URL.revokeObjectURL(u); urls = []; };
+      const loadFile = async (file) => {
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { toast('Pick a PNG, JPEG, WebP or SVG picture.'); return; }
+        if (file.size > 20 * 1024 * 1024) { toast('That picture is over 20 MB. Pick a smaller one.'); return; }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = url;
+        try { await img.decode(); } catch { URL.revokeObjectURL(url); toast('This picture could not be opened.'); return; }
+        if (src && src.url) URL.revokeObjectURL(src.url);
+        const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+        src = { img, url, w, h, name: file.name };
+        el('src').textContent = `${file.name}, ${w} by ${h} pixels${w !== h ? '. It is centred on a clear square.' : ''}`;
+        el('drop').classList.add('has');
+      };
+      const drop = el('drop');
+      el('file').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.remove('over'); loadFile(e.dataTransfer.files[0]); });
+      el('reset').addEventListener('click', () => {
+        if (src && src.url) URL.revokeObjectURL(src.url);
+        src = null;
+        el('src').textContent = srcTxt;
+        drop.classList.remove('has');
+        toast('Packing the app’s own mark again.');
+      });
+      const toPng = (canvas) => new Promise((resolve, reject) => canvas.toBlob((b) => (b ? b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject) : reject(new Error('The browser could not make a PNG.'))), 'image/png'));
+      const drawAt = (img, w, h, size) => {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        const r = I.fit(w, h, size);
+        g.drawImage(img, r.x, r.y, r.w, r.h);
+        return c;
+      };
+      const packBtn = el('pack');
+      packBtn.addEventListener('click', async () => {
+        const img = src ? src.img : master;
+        if (!img) { toast('Drop a picture to pack first.'); return; }
+        const w = src ? src.w : master.naturalWidth || 512, h = src ? src.h : master.naturalHeight || 512;
+        packBtn.disabled = true;
+        try {
+          const pngs = {};
+          for (const n of I.SIZES) pngs[n] = await toPng(drawAt(img, w, h, n));
+          const ico = I.packIco(I.ICO_SIZES.map((n) => ({ size: n, bytes: pngs[n] })));
+          const back = I.readIco(ico);
+          if (back.error) throw new Error(back.error);
+          const gate = I.gate(back.frames);
+          packed = { ico, pngs, name: src ? src.name : 'the app’s mark' };
+          forget();
+          const strip = back.frames.map((f, i) => {
+            const u = URL.createObjectURL(new Blob([f.bytes], { type: 'image/png' }));
+            urls.push(u);
+            const d = Math.min(f.size, 64);
+            return `<li style="--n:${i}"><span class="ticfbox"><img src="${u}" width="${d}" height="${d}" alt=""></span><strong>${f.size}</strong><span class="cap">${kb(f.bytes.length)}</span></li>`;
+          }).join('');
+          const out = el('out');
+          const allOk = gate.every((g) => g.ok);
+          out.innerHTML = `<div class="ticouthead"><span class="tdpbadge ${allOk ? 'ok' : 'warn'}">${icon(allOk ? 'check' : 'warn')}</span><div><strong>Packed app.ico: ${back.frames.length} frames, ${kb(ico.length)}</strong><span class="cap">From ${esc(packed.name)}. Read back and checked: ${gate.filter((g) => g.ok).length} of ${gate.length} gate checks pass.</span></div></div>`
+            + `<ul class="ticframelist">${strip}</ul>`
+            + `<ul class="ticgatelist">${gate.map((g) => `<li class="${g.ok ? 'ok' : 'warn'}">${icon(g.ok ? 'check' : 'warn', 's')}<div><strong>${esc(g.label)}</strong><span class="cap">${esc(g.note)}</span></div></li>`).join('')}</ul>`;
+          out.hidden = false;
+          if (B.moving()) { out.classList.remove('land'); void out.offsetWidth; out.classList.add('land'); }
+          el('saves').hidden = false;
+          toast(`Packed app.ico with ${back.frames.length} frames.`);
+        } catch (err) {
+          toast(err && err.message ? err.message : 'Packing did not work in this browser.');
+        } finally {
+          packBtn.disabled = false;
+        }
+      });
+      el('saveico').addEventListener('click', () => {
+        if (packed) saveBlob(new Blob([packed.ico], { type: 'image/x-icon' }), 'app.ico');
+      });
+      el('savezip').addEventListener('click', () => {
+        const Z = window.BSG_EXPORT;
+        if (!packed || !Z) return;
+        const files = I.PNG_SIZES.map((n) => ({ name: `glass-${n}.png`, data: packed.pngs[n] }));
+        saveBlob(new Blob([Z.zip(files)], { type: 'application/zip' }), 'app-icon-png.zip');
+      });
+    }
 
     // ================================================================ Download checker
     // The build's pinned downloads, and a check of a file or receipt against them. The file is read

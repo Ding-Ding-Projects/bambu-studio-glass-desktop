@@ -166,7 +166,7 @@ Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in al
 | A local build can publish a release (`local-installer-release`) | Part | The installer script prepares a source-bound release with checksums and publication controls. The local verification used --no-publish to avoid duplicating the automatic release. Full publication from the local script remains unverified. |
 | Signing only where it is required (`self-signing`) | Not yet |  |
 | Automatic updates (`auto-updates`) | Part | A running installed copy can offer a newer build and verify its installer. The upgrade from 0.1.186 to 0.1.244 used the installed updater with a verified package. Background installation and independent rollback tests remain open. |
-| App icon (`app-icon`) | Built | The emerald printer icon ships in ten sizes in the Windows installer, launcher and program. Installed shortcuts select the updated launcher. The browser manifest includes its own size variants. |
+| App icon (`app-icon`) | Built | The emerald printer icon ships in ten sizes in the Windows installer, launcher and program. Installed shortcuts select the updated launcher. The browser manifest includes its own size variants. The website's Tools page shows every frame of the shipped icon and packs a picture into an icon in the browser. |
 
 ## Releases
 

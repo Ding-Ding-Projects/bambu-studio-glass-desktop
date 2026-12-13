@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 88 work on the website, 16 work there in part, 35 are described only.
+Every feature this project has to account for, one article each: 139 in all. 89 work on the website, 16 work there in part, 34 are described only.
 
 ## Language and voice
 
@@ -163,7 +163,7 @@ Every feature this project has to account for, one article each: 139 in all. 88 
 | [A local build can publish a release](local-installer-release.md) | Article only | A build on your own PC can publish its installer as a GitHub release. |
 | [Signing only where it is required](self-signing.md) | Article only | Files are self-signed only where a format demands a signature. |
 | [Automatic updates](auto-updates.md) | Article only | The app updates itself and shows a banner when an update is ready. |
-| [App icon](app-icon.md) | Article only | The app has an original logo of its own, packaged as its icon. |
+| [App icon](app-icon.md) | Works here | The app has an original logo of its own, packaged as its icon. |
 
 ## Releases
 
