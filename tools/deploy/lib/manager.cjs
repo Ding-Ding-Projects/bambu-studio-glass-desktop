@@ -8,7 +8,8 @@ const {provider,signIn} = require('./aws.cjs');
 const {addresses} = require('./runtime.cjs');
 const {generate} = require('./workflow.cjs');
 
-const operations = ['check','start','stop','restart','remove','update','logs','open','copy','pair','discardImport','verifyRetained','purgeRetained'];
+const guestOnly = ['pair','pairTailnet','openLogin','openTailnet'];
+const operations = ['check','start','stop','restart','remove','update','logs','open','copy',...guestOnly,'discardImport','verifyRetained','purgeRetained'];
 const sensitive = /(?:authorization|password|cookie|private.key|bearer|access.code|secret|token|credential|https?:\/\/|[a-z0-9_+=/-]{36})/i;
 function upgrade(record,ctx) {
   const valid = value => /^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(value);
@@ -66,6 +67,13 @@ function manager(db) {
     check(operations.includes(action) || action === 'workflow','Unknown management action.');
     const p = db.list().find(item => item.id === raw.id);
     check(p,'Choose a managed instance.');
+    if (guestOnly.includes(action)) check(virtual(p.target),'Choose a supported virtual appliance.');
+    if (action === 'pair' || action === 'pairTailnet') {
+      check(raw.pairConsent === true,'Confirm the current guest console identity.');
+      const ip = action === 'pair' ? raw.ip : raw.peerIp;
+      check(!db.list().some(q => q.id !== p.id && ((q.ip === ip && q.port === 8080) || q.tailnet?.ip === ip)),
+        'This address is already paired with another instance.');
+    }
     if (p.retired || ['verifyRetained','purgeRetained'].includes(action)) {
       check(p.target === 'ami' && p.retired === true && ['verifyRetained','purgeRetained'].includes(action),
         'Choose a retired appliance with retained resources.');
@@ -86,9 +94,9 @@ function manager(db) {
     if (action === 'verifyRetained') return {retained:result};
     if ((action === 'remove' && !p.retired) || action === 'purgeRetained') db.save(p,true);
     else db.save(p);
-    if (action === 'open' || action === 'copy') {
+    if (['open','copy','openLogin','openTailnet'].includes(action)) {
       check(result && result.startsWith('https://'),'Verify the endpoint first.');
-      await ctx.share(action,result);
+      await ctx.share(action === 'copy' ? 'copy' : 'open',result);
     }
     return {url:result,id:p.id,pin:p.pin,retired:p.retired && action !== 'purgeRetained'};
   };
