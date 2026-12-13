@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libnlopt-cxx-dev libopenvdb-dev libnoise-dev libopencv-dev libocct-data-exchange-dev \
       libocct-foundation-dev libocct-modeling-algorithms-dev libocct-modeling-data-dev \
       libcgal-dev libgmp-dev libmpfr-dev libglew-dev libglfw3-dev libpng-dev libexpat1-dev \
-      libgit2-dev libeigen3-dev libdbus-1-dev \
+      libgit2-dev libeigen3-dev libdbus-1-dev libassimp-dev libfreetype-dev libfontconfig-dev \
  && rm -rf /var/lib/apt/lists/*
 COPY engine/slicer /src/bsg/engine/slicer
 RUN set -eu; \
@@ -26,12 +26,13 @@ RUN set -eu; \
     git init -q /src/fork && cd /src/fork && git remote add origin "$repo" \
  && git fetch -q --depth=1 origin "$commit" && git checkout -q FETCH_HEAD
 RUN cmake -S /src/fork -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DBSG_FORK_COMMIT="$(git -C /src/fork rev-parse HEAD)" -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG -g0" \
       -DSLIC3R_GUI=OFF -DSLIC3R_STATIC=OFF -DSLIC3R_PCH=OFF -DSLIC3R_ALLOW_MCUT_BOOLEAN=ON -DFLATPAK=ON \
       -DLIBNOISE_INCLUDE_DIR=/usr/include/libnoise -DLIBNOISE_LIBRARY=/usr/lib/libnoise.so \
       -DCMAKE_PREFIX_PATH=/src/bsg/engine/slicer/dev-linux \
       -DBSG_SLICER_OPENCV_MODULES=ON \
       -DCMAKE_PROJECT_BambuStudio_INCLUDE=/src/bsg/engine/slicer/inject.cmake \
- && cmake --build /src/build --target bsg-slicer \
+ && cmake --build /src/build --target bsg-slicer --parallel 2 \
  && mkdir -p /out/bin /out/resources \
  && cp /src/build/bsg-slicer/bsg-slicer /out/bin/ \
  && cp -r /src/fork/resources/profiles /out/resources/ \

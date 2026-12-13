@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libnlopt-cxx-dev libopenvdb-dev libnoise-dev libopencv-dev libocct-data-exchange-dev \
       libocct-foundation-dev libocct-modeling-algorithms-dev libocct-modeling-data-dev \
       libcgal-dev libgmp-dev libmpfr-dev libglew-dev libglfw3-dev libpng-dev libexpat1-dev \
-      libgit2-dev libeigen3-dev libdbus-1-dev \
+      libgit2-dev libeigen3-dev libdbus-1-dev libassimp-dev libfreetype-dev libfontconfig-dev \
  && rm -rf /var/lib/apt/lists/*
 COPY engine/slicer/fork.json /src/fork.json
 RUN set -eu; \
@@ -23,6 +23,7 @@ RUN set -eu; \
 COPY engine/slicer /src/glass/engine/slicer
 RUN set -eu; \
     cmake -S /src/fork -B /src/slicer -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DBSG_FORK_COMMIT="$(git -C /src/fork rev-parse HEAD)" -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG -g0" \
       -DSLIC3R_GUI=OFF -DSLIC3R_STATIC=OFF -DSLIC3R_PCH=OFF -DSLIC3R_ALLOW_MCUT_BOOLEAN=ON -DFLATPAK=ON \
       -DLIBNOISE_INCLUDE_DIR=/usr/include/libnoise -DLIBNOISE_LIBRARY=/usr/lib/libnoise.so \
       -DCMAKE_PREFIX_PATH=/src/glass/engine/slicer/dev-linux -DBSG_SLICER_OPENCV_MODULES=ON \
