@@ -331,13 +331,15 @@
           localStorage.setItem(key, value);
         },
       };
+      let menuCommands = [];
       dock = dv.createMaterialDockview(host, {
         storage,
-        locale: locale(), personId: 'glass-workspace-v1', commands: tabCommands,
+        locale: locale(), personId: 'glass-workspace-v1', commands: (defaults) => (menuCommands = tabCommands(defaults)),
         dockview: { createComponent: component, defaultRenderer: 'always', createRightHeaderActionComponent: header },
         createDefaultLayout: (api) => ids.forEach((id) => add(api, id)),
       });
       owner = dock;
+      window.BsgTabMenu?.attach(host, dock, () => menuCommands);
       const api = dock.api;
       const saved = dock.layouts.read();
       if (!dock.compact?.isCompact) window.BsgTabStrip.restoreSelection(api, saved?.layout);

@@ -155,6 +155,10 @@
     const hasChamber = on && Number.isFinite(Number(s.chamber)) && s.chamber !== undefined;
     $('d-chamber').textContent = hasChamber ? deg(s.chamber) : on ? 'Not reported' : 'Not connected';
     $('dv-chamber-state').textContent = hasChamber ? trend(h.chamber) : 'Reads only';
+    // H2 printers have a chamber heater and report its target; older ones only read the chamber.
+    const heater = on && !!s.chamberHeater;
+    const ctgt = Number(s.chamberTarget);
+    $('dv-chamber-pill').textContent = !heater ? 'No heater, reads only' : ctgt > 0 ? `Heater on, target ${Math.round(ctgt)} °C` : 'Heater off';
     sparkline($('dv-chamber-spark'), hasChamber ? h.chamber : [], 0);
     // Print speed and the part fan.
     const lvl = Number(s.speedLevel) || 0;

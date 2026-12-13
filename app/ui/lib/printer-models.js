@@ -64,5 +64,13 @@
     const nozzle = Number(printer.status?.nozzleDiameter);
     return connected || nozzle > 0 ? nozzle === target.nozzle : true;
   }
-  return { MODELS, names, known, modelOf, forPrinter, label, profile, compatible, rackNozzle };
+  // Printers that read print files from the SD card path (file:///sdcard/...). Newer models
+  // (H2C, H2D, H2S, P2S, X2D and later) take ftp:/// paths and start G-code only as a project.
+  const SDCARD = new Set(['X1 Carbon', 'X1', 'X1E', 'P1P', 'P1S', 'A1', 'A1 mini']);
+  function usesSdcard(serial, reportedModel) {
+    const model = modelOf(serial, reportedModel);
+    return model === 'Other model' || SDCARD.has(model);
+  }
+
+  return { MODELS, names, known, modelOf, forPrinter, label, profile, compatible, rackNozzle, usesSdcard };
 });

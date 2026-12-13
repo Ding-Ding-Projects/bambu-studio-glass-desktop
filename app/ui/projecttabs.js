@@ -183,15 +183,16 @@
         run(ctx) { ctx.panel.api.moveTo({ group: ctx.panel.group, index: index(ctx) }); },
       };
     }
+    let menuCommands = [];
     dock = dv.createMaterialDockview(host, {
       compactBreakpoint: false, locale: language(),
       dockview: {
         disableDnd: true, disableFloatingGroups: true, createRightHeaderActionComponent: header,
         createComponent: () => ({ element: el('div'), init() {} }), defaultTabComponent: 'project-file', createTabComponent: fileTab,
       },
-      commands: (commands) => commands.filter((c) => ['pin', 'lock', 'nextTab', 'previousTab', 'close'].includes(c.id))
+      commands: (commands) => (menuCommands = commands.filter((c) => ['pin', 'lock', 'nextTab', 'previousTab', 'close'].includes(c.id))
         .map((c) => c.id !== 'close' ? c : { ...c, run: ({ panel }) => close(panel.id) })
-        .concat(moveCommand(-1), moveCommand(1)),
+        .concat(moveCommand(-1), moveCommand(1))),
       createDefaultLayout() {},
     });
     const api = dock.api;
@@ -216,6 +217,7 @@
       const id = e.target.closest('.dv-tab')?.querySelector('[data-document-id]')?.dataset.documentId;
       if (id) { e.stopImmediatePropagation(); e.preventDefault(); if (type === 'auxclick') close(id); }
     }, true);
+    window.BsgTabMenu?.attach(host, dock, () => menuCommands);
     new ResizeObserver(() => api.layout(host.clientWidth, host.clientHeight)).observe(host);
     document.addEventListener('keydown', (e) => {
       if (!e.ctrlKey || e.altKey || document.querySelector('.g-scrim:not([hidden]), .g-alarm:not([hidden])')) return;

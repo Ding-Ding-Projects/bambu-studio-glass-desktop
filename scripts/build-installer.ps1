@@ -118,19 +118,23 @@ $notes = Join-Path $outDir 'release-notes.md'
 $files = @($assets | ForEach-Object { $_.FullName }) + @($sums)
 Push-Location $script:RepoRoot
 try {
-  # --latest: GitHub does not pick these tags as latest on its own, and older app builds ask for it.
-& gh release create $tag @files --target $src.Commit --title "Bambu Studio Glass $version ($short)" --notes-file $notes --latest
+  # Only a numbered build from the Release workflow becomes "latest": older installed apps ask
+  # GitHub for the latest release, and a local 0.1.0 build there would hide every real update.
+  $latest = if ($env:BSG_BUILD_RUN) { '--latest' } else { '--latest=false' }
+  & gh release create $tag @files --target $src.Commit --title "Bambu Studio Glass $version ($short)" --notes-file $notes $latest
   if ($LASTEXITCODE -ne 0) { Stop-Build 'gh release create failed' "exit code $LASTEXITCODE" }
-  $view = & gh release view $tag --json tagName,isDraft,isPrerelease,assets,url,targetCommitish | ConvertFrom-Json
+  # The REST answer carries each file's digest; older gh versions leave it out of release view.
+  $view = & gh api "repos/{owner}/{repo}/releases/tags/$tag" | ConvertFrom-Json
 } finally { Pop-Location }
-if ($LASTEXITCODE -or $view.isDraft -or $view.isPrerelease -or $view.tagName -ne $tag -or $view.targetCommitish -ne $src.Commit) { Stop-Build 'The release does not match the source' $tag }
+if ($LASTEXITCODE -or $view.draft -or $view.prerelease -or $view.tag_name -ne $tag -or $view.target_commitish -ne $src.Commit) { Stop-Build 'The release does not match the source' $tag }
 foreach ($f in $files) {
   $n = Split-Path -Leaf $f
   $asset = @($view.assets | Where-Object { $_.name -eq $n -or $_.name -eq ($n -replace ' ', '.') })
-  if ($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$(Get-FileSha256 $f)" -or $asset[0].size -ne (Get-Item $f).Length) {
-    Stop-Build "Release could not verify $n" $view.url
+  if ($asset.Count -ne 1 -or $asset[0].size -ne (Get-Item $f).Length -or
+      ($asset[0].PSObject.Properties['digest'] -and $asset[0].digest -and $asset[0].digest -ne "sha256:$(Get-FileSha256 $f)")) {
+    Stop-Build "Release could not verify $n" $view.html_url
   }
 }
-Write-Note "Published: $($view.url)"
+Write-Note "Published: $($view.html_url)"
 Write-Phase 'Done'
 exit 0

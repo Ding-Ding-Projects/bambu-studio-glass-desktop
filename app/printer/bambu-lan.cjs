@@ -54,7 +54,17 @@ function mergeStatus(prev, report) {
   const pick = (k, name, f = Number) => { if (p[k] !== undefined) next[name] = f(p[k]); };
   pick('nozzle_temper', 'nozzle'); pick('nozzle_target_temper', 'nozzleTarget');
   pick('bed_temper', 'bed'); pick('bed_target_temper', 'bedTarget');
-  pick('chamber_temper', 'chamber');
+  // Chamber: older printers send chamber_temper in °C. H2 printers send it in device.ctc.info.temp,
+  // and either field may be packed as target * 65536 + current while the chamber heater is on.
+  const chamber = readChamber(p.chamber_temper) || readChamber(p.device && p.device.ctc && p.device.ctc.info && p.device.ctc.info.temp);
+  if (chamber) {
+    next.chamber = chamber.current;
+    if (chamber.target !== null) next.chamberTarget = chamber.target;
+  }
+  const chamberTarget = Number(p.device && p.device.ctc && p.device.ctc.info && p.device.ctc.info.target);
+  if (chamberTarget >= 0 && chamberTarget <= 80) next.chamberTarget = chamberTarget;
+  else if (Number(p.mc_target_cham) >= 0 && Number(p.mc_target_cham) <= 80) next.chamberTarget = Number(p.mc_target_cham);
+  if (p.device && p.device.ctc) next.chamberHeater = true;
   pick('mc_percent', 'percent'); pick('mc_remaining_time', 'remainingMin');
   pick('layer_num', 'layer'); pick('total_layer_num', 'totalLayers');
   if (Object.hasOwn(p, 'gcode_state')) {
@@ -93,6 +103,14 @@ function mergeStatus(prev, report) {
   }
   next.updatedAt = Date.now();
   return next;
+}
+
+function readChamber(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  if (n > 500) { const current = n % 65536; return current > -50 && current < 120 ? { current, target: Math.floor(n / 65536) } : null; }
+  return n > -50 && n < 120 ? { current: n, target: null } : null;
 }
 
 // device.nozzle.info: [{ id, diameter, type }]. Ids 16 to 21 are rack positions (R1 to R6).
@@ -143,6 +161,18 @@ function readTrays(p) {
   return out;
 }
 
+// ams_mapping uses unit * 4 + slot per Ink, 254/255 for an outside spool and -1 for unused.
+// ams_mapping2 spells the same as { ams_id, slot_id }, with 255/255 for unused and ams 255 for
+// the outside spools.
+function amsMapping2(mapping) {
+  return mapping.map((v) => {
+    const n = Number(v);
+    if (n === 254 || n === 255) return { ams_id: 255, slot_id: n - 254 };
+    if (!(n >= 0 && n < 254)) return { ams_id: 255, slot_id: 255 };
+    return { ams_id: Math.floor(n / 4), slot_id: n % 4 };
+  });
+}
+
 function commandPayload(kind, seq, opts = {}) {
   const s = String(seq);
   switch (kind) {
@@ -181,6 +211,8 @@ function commandPayload(kind, seq, opts = {}) {
       ...(opts.ftp ? { file: opts.name, auto_bed_leveling: opts.levelling !== false ? 1 : 0, extrude_cali_flag: opts.flowCali ? 1 : 0 } : {}),
       vibration_cali: false, layer_inspect: false, use_ams: !!opts.useAms,
       ...(opts.useAms && Array.isArray(opts.amsMapping) && opts.amsMapping.length ? { ams_mapping: opts.amsMapping.map((n) => Number(n)) } : {}),
+      // Newer printers also read ams_mapping2: the unit and slot for each Ink, as Bambu Studio sends.
+      ...(opts.ftp && opts.useAms && Array.isArray(opts.amsMapping) && opts.amsMapping.length ? { ams_mapping2: amsMapping2(opts.amsMapping) } : {}),
     } };
     default: throw new Error(`Unknown printer command: ${kind}`);
   }
@@ -216,14 +248,9 @@ function slicedPackageFor(gcodePath) {
   } catch { return null; }
 }
 
-// Printers that read print files from the SD card path (file:///sdcard/...). Every newer model
-// (H2C, H2D, H2S, P2S, X2D and later) refuses that with "unsupported print file path or name"
-// and takes ftp:/// paths, and starts plain G-code only inside a .gcode.3mf, as Bambu Studio sends it.
-const SDCARD_MODELS = new Set(['X1 Carbon', 'X1', 'X1E', 'P1P', 'P1S', 'A1', 'A1 mini']);
-function usesSdcard(serial, reportedModel) {
-  const model = Models.modelOf(serial, reportedModel);
-  return model === 'Other model' ? true : SDCARD_MODELS.has(model);
-}
+// Newer models refuse file:///sdcard paths with "unsupported print file path or name"; see
+// Models.usesSdcard. They start plain G-code only inside a .gcode.3mf, as Bambu Studio sends it.
+const usesSdcard = (serial, reportedModel) => Models.usesSdcard(serial, reportedModel);
 
 class LanPrinter extends EventEmitter {
   constructor(cfg) {

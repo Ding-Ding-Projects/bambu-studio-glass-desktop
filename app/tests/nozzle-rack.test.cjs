@@ -37,3 +37,21 @@ test('Send says the rack nozzle is picked for a project and warns for G-code', (
   assert.equal(gcode.tone, 'warn');
   assert.match(gcode.text, /mount R1/);
 });
+
+test('the H2 chamber is read from ctc.info.temp, packed or plain, with its heater target', () => {
+  const packed = mergeStatus({}, { print: { device: { ctc: { info: { temp: 45 * 65536 + 38 } } } } });
+  assert.equal(packed.chamber, 38);
+  assert.equal(packed.chamberTarget, 45);
+  assert.equal(packed.chamberHeater, true);
+  const plain = mergeStatus({}, { print: { chamber_temper: 27 } });
+  assert.equal(plain.chamber, 27);
+  assert.equal(plain.chamberHeater, undefined);
+});
+
+test('newer printers get ams_mapping2 beside ams_mapping', () => {
+  const { commandPayload } = require('../printer/bambu-lan.cjs');
+  const p = commandPayload('print-3mf', 1, { name: 'a.gcode.3mf', useAms: true, amsMapping: [0, -1, 6, 254], ftp: true }).print;
+  assert.deepEqual(p.ams_mapping, [0, -1, 6, 254]);
+  assert.deepEqual(p.ams_mapping2, [{ ams_id: 0, slot_id: 0 }, { ams_id: 255, slot_id: 255 }, { ams_id: 1, slot_id: 2 }, { ams_id: 255, slot_id: 0 }]);
+  assert.equal(commandPayload('print-3mf', 1, { name: 'a.3mf', useAms: true, amsMapping: [0] }).print.ams_mapping2, undefined);
+});

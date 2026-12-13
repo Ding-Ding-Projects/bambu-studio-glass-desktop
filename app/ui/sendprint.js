@@ -97,7 +97,16 @@
     };
     const printer = () => printers.find((p) => p.id === st.printerId) || null;
     const plateFacts = () => (job.kind === '3mf' ? job.plates.find((p) => p.index === st.plate) || null : null);
-    const inks = () => (job.kind === '3mf' ? ((plateFacts() || {}).inks || []) : []);
+    // A G-code file sent to a newer printer starts as a project (see printer/bambu-lan.cjs), so
+    // its Inks, Ink Dispenser slots and start options apply just as for a .3mf.
+    const asProject = () => {
+      if (job.kind === '3mf') return true;
+      const p = printer();
+      const Models = window.BsgPrinterModels;
+      return job.kind === 'gcode' && !!p && !!Models && !Models.usesSdcard(p.serial, p.status && p.status.model);
+    };
+    const inks = () => (job.kind === '3mf' ? ((plateFacts() || {}).inks || [])
+      : asProject() ? ((job.sum && job.sum.inks) || []).filter((i) => i && i.slot >= 1) : []);
     const trays = () => ((printer() || {}).status || {}).trays || [];
 
     let cleanupAdd = () => {};
@@ -374,8 +383,8 @@
         function renderMaps() {
           const list = inks();
           const tr = trays();
-          mapCard.hidden = job.kind !== '3mf';
-          if (job.kind !== '3mf') return;
+          mapCard.hidden = !asProject();
+          if (!asProject()) return;
           if (!st.picks || st.picks.length !== list.length) st.picks = S.autoMap(list, tr);
           mapList.textContent = '';
           const m = mapFind.matcher();
@@ -409,7 +418,7 @@
           if (uncertain) return stop(uncertain);
           if (offline) return stop(unavailable());
           if (reselect || (!printer() && printers.length)) return stop(text('The saved printer changed or was removed. Choose a printer again or use Quick add.', '已儲存嘅打印機有變或已移除。請重新選擇，或者快速加入打印機。'));
-          return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: job.kind, useAms: job.kind === '3mf' && st.useAms,
+          return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: asProject() ? '3mf' : job.kind, useAms: asProject() && st.useAms,
             inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from, fast: preparation.fast, slicedFor });
         }
 
@@ -434,7 +443,7 @@
             : !on ? 'Not connected. Send connects first.'
             : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
           printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
-          const three = job.kind === '3mf';
+          const three = asProject();
           for (const k of ['levelling', 'flowCali', 'timelapse', 'useAms']) {
             const locked = preparation.fast && (k === 'levelling' || k === 'flowCali');
             if (locked) sw[k].input.checked = st[k] = false;
@@ -453,7 +462,7 @@
           bannerEl.className = `g-sp-banner is-${b.tone}`;
           bannerEl.querySelector('.g-sp-banner-ic').replaceChildren(Kit.icon(b.tone === 'ok' ? 'check' : 'warn', 18));
           bannerText.textContent = b.text;
-          plan.textContent = S.plan({ kind: job.kind, ...st });
+          plan.textContent = S.plan({ kind: asProject() ? '3mf' : job.kind, ...st });
           updateActions(b.stop);
           queueBtn.hidden = !(ui.doorQueue && ui.doorQueue.available());
           queueBtn.title = preparation.fast ? monitorLimit : job.kind === 'gcode' ? 'Hands the plate to the door monitor, which prints it when the printer is free' : 'The door monitor queue takes G-code files';
@@ -509,7 +518,7 @@
             if (!box.isConnected || !await refreshTarget(printer())) return;
           }
           if (!isOn(p.id) || review().stop) return;
-          const three = job.kind === '3mf';
+          const three = asProject();
           const opts = {
             binding: printer().binding, connection: printer().connection,
             start: st.start, plate: st.plate, name: st.job,
