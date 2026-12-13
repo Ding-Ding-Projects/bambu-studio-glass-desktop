@@ -142,6 +142,22 @@
     refresh();
   };
 
+  // Compact mode snapshots the wider layout before the material controller returns.
+  // Keep the saved copy and every newly restored panel in the current language. Titles
+  // are derived from destination IDs, never from previously rendered labels.
+  window.BsgTabStrip.bindTitles = (dock, title) => {
+    const refresh = () => {
+      const wide = dock.compact?.wideLayout?.panels;
+      for (const panel of dock.api.panels) {
+        const label = title(panel.id);
+        if (panel.title !== label) panel.api.setTitle(label);
+        if (wide?.[panel.id]) wide[panel.id].title = label;
+      }
+    };
+    dock.api.onDidLayoutFromJSON(refresh);
+    refresh();
+  };
+
   // Restoring a collapsed named group can make dockview pick an adjacent panel.
   // Select the saved view in each pane after those groups exist, focusing the last pane last.
   window.BsgTabStrip.restoreSelection = (api, layout) => {
@@ -301,7 +317,7 @@
       restored = Array.isArray(known);
       const fresh = BsgTabState.additions(ids, known, api.panels.map((p) => p.id));
       for (const id of fresh) add(api, id);
-      for (const p of api.panels) p.api.setTitle(title(p.id));
+      window.BsgTabStrip.bindTitles(dock, title);
       if (api.panels.length) dock.layouts.save();
       try { localStorage.setItem(knownKey, JSON.stringify(ids)); } catch { /* Keep the live layout. */ }
       api.onDidActivePanelChange(({ panel }) => {
