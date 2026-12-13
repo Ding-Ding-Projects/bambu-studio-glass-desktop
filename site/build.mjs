@@ -2451,9 +2451,11 @@ ${history.map(relCard).join('\n')}
       <p class="cap" role="status" data-rule-editing hidden></p>
       <p class="cap bad" role="status" data-rule-msg></p>
     </div>
+    <div class="rweek" role="img" aria-label="The week" data-rule-week hidden></div>
+    <p class="cap rforce" role="status" data-rule-force>No rule is in force now. Your saved settings are in use.</p>
     <ul class="rules" data-rules></ul>
     <div class="row"><button type="button" class="btn text" data-rule-undo hidden>${icon('undo', 's')}Put the rule back</button></div>
-    <p class="cap">Schedules from a web service or Home Assistant are not on this website; they need the app.</p>
+    <p class="cap">If a rule does not seem to work, check that its switch is on, that today is one of its days and inside its dates, and that a later rule does not set the same thing. The line for now in the week follows this device's clock.</p>
   </section>
   <section class="card rows" id="focus" aria-labelledby="h-focus">
     <h2 class="ttl2" id="h-focus">${icon('focusmode', 's')}Focus modes</h2>
