@@ -288,8 +288,9 @@
     });
     state.plate = Math.max(1, 1 + plates.findIndex((p) => p.index === (show ?? layout?.activePlate)));
     if (add) state.plate = addPlate({ show: false, record: false }) || state.plate;
-    const selected = layout && layout.activePlate === state.plate && Number.isInteger(layout.selectedObject) ? layout.selectedObject : 0;
-    state.selected = state.objects[selected]?.id || null;
+    // Only a saved Glass layout distinguishes a cleared selection from a new import.
+    const selected = layout?.activePlate === state.plate ? layout.selectedObject : undefined;
+    state.selected = selected === null ? null : state.objects[Number.isInteger(selected) ? selected : 0]?.id ?? null;
     setTool(null);
     render();
     ui.plateViewer?.resetView();

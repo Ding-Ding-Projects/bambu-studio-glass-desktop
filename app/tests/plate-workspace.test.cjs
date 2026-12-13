@@ -39,6 +39,20 @@ function workspace() {
 const triangle = { name: 'Sample', path: 'sample.stl', positions: [0,0,0, 4,0,0, 0,4,2], indices: [0,1,2] };
 const ray = (x, y) => ({ origin: [x,y,500], dir: [0,0,-1] });
 
+test('a reopened layout keeps an explicitly empty selection only on its saved plate', () => {
+  const { plate } = workspace();
+  const plates = [1, 2].map((index) => ({ index, name: 'Plate ' + index, objects: [triangle] }));
+  const layout = { activePlate: 2, selectedObject: null };
+  plate.importProject(plates, null, false, layout);
+  assert.equal(plate.number(), 2);
+  assert.equal(plate.count(), 1);
+  assert.equal(plate.snapshotProject().selected, null);
+  plate.importProject(plates, 1, false, layout);
+  assert.equal(plate.snapshotProject().selected, plate.snapshotProject().all[0].id);
+  plate.importProject(plates, 2, false);
+  assert.equal(plate.snapshotProject().selected, plate.snapshotProject().all[1].id);
+});
+
 test('all 36 plates render simultaneously and their local coordinates survive a switch', () => {
   const { plate, viewer } = workspace();
   plate.importProject(Array.from({ length: 36 }, (_, i) => ({
