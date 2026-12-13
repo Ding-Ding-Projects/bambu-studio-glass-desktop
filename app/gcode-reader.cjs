@@ -193,7 +193,9 @@ class GcodeParser {
     }
     if (up.startsWith('LINE_WIDTH:') || up.startsWith('WIDTH:')) { const v = Number(c.slice(c.indexOf(':') + 1)); if (v > 0) this.widthNote = v; return; }
     if (up.startsWith('LAYER_HEIGHT:') || up.startsWith('HEIGHT:')) { const v = Number(c.slice(c.indexOf(':') + 1)); if (v > 0) this.heightNote = v; return; }
-    if (up.startsWith('CHANGE_LAYER') || up.startsWith('LAYER_CHANGE') || /^LAYER:\s*-?\d+/i.test(c)) { this.markLayer(); return; }
+    // A profile's layer_change_gcode setting precedes the preparation moves.
+    // Only the marker itself starts a layer, never the prefix of a setting.
+    if (/^(?:CHANGE_LAYER\b|LAYER_CHANGE\b|LAYER:\s*-?\d+\b)/i.test(c)) { this.markLayer(); return; }
     if (!this.slicer) {
       const g = /generated (?:by|with)\s+(.{1,60})/i.exec(c) || /^((?:BambuStudio|OrcaSlicer|PrusaSlicer|SuperSlicer)\s+[\w.+-]{1,20})/.exec(c);
       if (g) this.slicer = g[1].trim();

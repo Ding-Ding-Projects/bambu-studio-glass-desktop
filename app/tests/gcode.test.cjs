@@ -138,6 +138,32 @@ test('absolute and relative Ink distances read the same', () => {
   assert.deepEqual([...moved.layers[0].xy].slice(-2), [10, 10]);
 });
 
+test('H2C preparation before the first layer stays out of the layer count', () => {
+  const lines = [
+    '; total layer number: 2', 'G90', 'M83',
+    'G1 X0 Y0 Z5.8 F6000', 'G1 X1 E1 F600',
+    '; CHANGE_LAYER', '; Z_HEIGHT: 0.2', 'G1 Z0.2', 'G1 X11 E1',
+    '; CHANGE_LAYER', '; Z_HEIGHT: 0.4', 'G1 Z0.4', 'G1 X21 E1'
+  ];
+  const expected = parseGcode(lines.join('\n'));
+  assert.deepEqual(expected.layers.map(layer => layer.z), [0.2, 0.4]);
+  assert.equal(expected.filament_mm, 3, 'include the material used during preparation');
+  for (const key of ['layer_change_gcode', 'CHANGE_LAYER_GCODE']) {
+    const header = '; ' + key + ' = ; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\\nM73 L{layer_num+1}';
+    const actual = parseGcode([header, ...lines].join('\r\n'));
+    assert.deepEqual(actual.layers.map(layer => layer.z), [0.2, 0.4]);
+    assert.deepEqual(actual.layers, expected.layers);
+    assert.equal(actual.filament_mm, expected.filament_mm);
+    assert.equal(actual.estimated_seconds, expected.estimated_seconds);
+  }
+});
+
+test('a layer configuration field does not disable height-based layer detection', () => {
+  const result = parseGcode(['; layer_change_gcode = ', 'G90', 'M83', 'G1 X0 Y0 Z0.2 F600',
+    'G1 X10 E1', 'G1 Z0.4', 'G1 X0 E1'].join('\n'));
+  assert.deepEqual(result.layers.map(layer => layer.z), [0.2, 0.4]);
+});
+
 test('line width comes from the file, or from the flow when the file gives none', () => {
   const area = Math.PI * (1.75 / 2) ** 2;
   const e = 10 * 0.45 * 0.2 / area;
