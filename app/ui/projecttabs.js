@@ -247,8 +247,9 @@
     ui.addCommand({ label: () => t('New project', '新增專案'), key: 'Ctrl+N', run: fresh });
     ui.addCommand({ label: () => t('Close project', '關閉專案'), key: 'Ctrl+W', run: () => close(current.id) });
     return { open, items, close, changed, fresh, busy, runExclusive, current: () => current.id, dock,
-      owner: () => ({ id: current.id, label: title(current), revision: current.revision }),
-      valid: ({ id, revision }) => documents.get(id)?.revision === revision,
+      owner: () => ({ id: current.id, label: title(current), revision: current.revision, plate: ui.plate.activeId() }),
+      valid: ({ id, revision, plate }) => documents.get(id)?.revision === revision &&
+        (plate == null || (id === current.id ? ui.plate.activeId() : documents.get(id)?.saved?.plate?.plate) === plate),
       defaults: () => { initial = snapshot().settings; } };
   };
 })();

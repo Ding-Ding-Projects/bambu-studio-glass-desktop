@@ -21,7 +21,9 @@ Open a 3MF project, lay out its plates and inspect the slice before sending it t
 1. Open a local STL, OBJ or 3MF. To browse online, open [Discover](docs/interface/discover.md) and review the network choices. Home shows Online Models and MakerLab below recent files when enabled. Review a downloaded file before importing it.
 2. Choose a [printer and nozzle](docs/printers/h2c-and-quick-add.md). An H2C uses a 330 × 320 mm plate. Manual Ink assignments must fit the selected nozzle's travel.
 3. Select [print preparation](docs/slicing/plate-settings.md). Normal is the default. Express and Super Express appear according to the installed profile. The reviewed A1 0.4 mm profile supports Super Express. H2C supports Express. Change the mode before slicing.
-4. In Preview, choose **Print plate**. Use **Quick add printer** beside the selector to save and select a LAN printer. Check the job and Ink choices. Only **Send** starts a transfer.
+4. In Preview, choose **Print plate**. Use **Quick add printer** beside the selector to save and select a LAN printer. Check the job and Ink choices. Only **Send** starts a transfer. If the destination changes, [choose it again without losing the draft](docs/printers/h2c-and-quick-add.md#if-the-destination-changes).
+
+**Keep a copy.** On desktop, queue an export during slicing and choose **Save As** when the preview is ready. Cancel the export alone to leave slicing running. In the browser, [download the reviewed G-code](hosted/README.md) and check the browser's downloads. Switching projects retires pending requests. The latest destination and export changes still need verification in the built applications.
 
 | Review the online options | Inspect the sliced layers |
 | --- | --- |

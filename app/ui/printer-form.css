@@ -1,6 +1,8 @@
 /* Shared LAN form in Device and Send print. SPDX-License-Identifier: AGPL-3.0-only */
 .g-sp-dialog .g-sp-printerrow { flex-wrap: wrap; }
 .g-sp-dialog .g-sp-printersel { flex: 1 1 184px; }
+#sp-refresh, .g-sp-dialog .g-sp-printersel .g-combo-btn { min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.g-sp-dialog .g-sp-printersel .g-combo-btn > span:first-child, .g-sp-banner-txt { white-space: normal; overflow-wrap: anywhere; }
 #sp-add-printer { min-height: 48px; height: auto; max-width: 100%; padding: 8px 14px; white-space: normal; }
 #sp-add-printer span { overflow-wrap: anywhere; }
 #sp-add-printer[aria-expanded="true"] { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -38,6 +40,8 @@
 @media (max-width: 600px) {
   #printer-form .g-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   #printer-form .g-field { font-size: 16px; text-align: start; }
-  #printer-form .g-ctl .g-btn, #sp-add-printer { width: 100%; justify-content: center; }
+  #printer-form .g-ctl .g-btn, #sp-refresh, .g-sp-dialog .g-sp-printersel .g-combo-btn { min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.g-sp-dialog .g-sp-printersel .g-combo-btn > span:first-child, .g-sp-banner-txt { white-space: normal; overflow-wrap: anywhere; }
+#sp-add-printer { width: 100%; justify-content: center; }
   #sp-add-panel .g-sp-addhead > strong { flex: 1 1 120px; min-width: 0; }
 }

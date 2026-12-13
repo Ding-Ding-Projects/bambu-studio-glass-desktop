@@ -1372,6 +1372,7 @@
     total: () => state.all.length,
     // The number of the plate shown now (1 for the first), for the plate line and the slice card.
     number: () => plateNo(),
+    activeId: () => state.plate,
     plateCount: () => state.plates.length,
     // The other plates an object can move to: [{ id, number }].
     others: () => state.plates.filter((id) => id !== state.plate).map((id) => ({ id, number: plateNo(id) })),

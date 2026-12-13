@@ -14,7 +14,7 @@
   let pending = false, panelId = 0;
   const downloadKind = 'desktop-gcode';
   const queue = ui.sliceQueue?.queue;
-  const owns = (job, owner) => job.owner.id === owner.id && job.owner.revision === owner.revision;
+  const owns = (job, owner) => job.owner.id === owner.id && job.owner.revision === owner.revision && job.owner.plate === owner.plate;
   const cancelled = () => ({ ok: false, cancelled: true });
 
   // Kit already recorded these in Notifications and the event log. Move only
@@ -38,22 +38,38 @@
   // Switches invalidate the request even if the person returns to the same tab before the response.
   document.addEventListener('bsg:project-switch', () => queue?.cancelAll(job => job.kind === downloadKind));
   function enqueue(slice, owner) {
+    const file = ui.gcodePath();
+    const id = ui.gcodeExportId();
+    const immediate = ui.previewCurrent(owner, file, id);
     return queue.submit({
       kind: downloadKind, owner, slice, notify: true,
-      label: t('Download G-code', '下載 G-code') + ' · ' + slice.label,
+      label: t('Download G-code', '下載 G-code') + ' · ' + (slice?.label || owner.label),
       failure: t('Download unavailable. Retry or cancel the download.', '未能下載，請再試或取消下載。'),
       async run(job) {
-        const ref = slice.downloadRef;
-        const current = () => !job.cancelled && !slice.cancelled && owns(slice, owner) &&
-          ui.sessions.current() === owner.id && ui.sessions.valid(owner) && ui.gcodePath() === ref;
+        const ref = slice ? slice.downloadRef : file;
+        const exportId = slice ? slice.exportId : id;
+        const preview = slice ? ui.previewCurrent(owner, ref, exportId) : immediate;
+        const current = () => !job.cancelled && (!slice || (!slice.cancelled && owns(slice, owner))) && preview();
         // If the predecessor was skipped or moved behind us, do not use an older file.
         if (!ref || !current()) return cancelled();
-        const result = await api.exportGcode(ref, current);
+        const result = await api.exportGcode(ref, exportId, current);
+        if (result?.code === 'changed' || result?.code === 'expired') {
+          ui.toast(t('The preview changed. Open the file or slice again.', '預覽有變。請重新開啟檔案或再切片。'), { error: true });
+          return cancelled();
+        }
         if (!current() || result?.stale || result?.canceled || result?.cancelled) return cancelled();
         return result?.ok && result.path === ref ? result : { ok: false, error: job.failure };
       }
     });
   }
+  // Both Preview and the handoff panel submit to the same serial queue.
+  // Do not bind the active preview to a slice which has not finished yet.
+  ui.queuePreviewDownload = () => {
+    const owner = ui.sessions.owner();
+    const existing = queue.jobs.find(job => job.kind === downloadKind && owns(job, owner));
+    if (existing) return ui.jobs.open();
+    return enqueue(null, owner);
+  };
   function panel() {
     const prefix = 'dh-' + (++panelId);
     let offered = null;
@@ -65,7 +81,7 @@
     const jobs = el('button', { class: 'g-btn is-text', type: 'button', onclick: () => {
       // Leave this modal before opening the queue so only one keyboard trap is active.
       const close = section.closest('.g-dialog')?.querySelector(':scope > .g-dialog-actions > button:only-child');
-      if (close) { close.click(); ui.jobs.open(); }
+      close?.click(); ui.jobs.open();
     } }, icon('clock', 18), t('Job queue', '工作佇列'));
     const name = el('strong', { dataset: { noWords: '' } });
     const layoutHint = el('p', { class: 'g-cap', id: prefix + '-layout-hint' });
@@ -141,7 +157,7 @@
       retry.hidden = !paused;
       const saving = document.getElementById('btn-save-project-copy')?.getAttribute('aria-busy') === 'true';
       const hasLayout = ui.plate.total() > 0;
-      const hasCode = !!ui.gcodePath();
+      const hasCode = !!ui.gcodePath() && !!ui.gcodeExportId();
       const wait = pending || saving ? t('A download is being prepared.', '準備緊下載。')
         : t('Finish the current layout edit or import first.', '請先完成目前嘅排版修改或匯入。');
       const set = (n, text) => { if (n.textContent !== text) n.textContent = text; };
@@ -150,7 +166,7 @@
       layout.disabled = !!(busy || saving || !hasLayout);
       code.disabled = queued ? queued.cancelled : !!(busy || slice?.cancelled || (!slice && !hasCode));
       set(code.children[1], queued ? t('Cancel G-code download', '取消下載 G-code')
-        : slice ? t('Queue G-code download', '將 G-code 下載加入佇列') : t('Download G-code', '下載 G-code'));
+        : slice || queue?.blocker ? t('Queue G-code download', '將 G-code 下載加入佇列') : t('Download G-code', '下載 G-code'));
       set(layoutHint, busy || saving ? wait : !hasLayout ? t('Add a model in Prepare first.', '請先喺「準備」加入模型。')
         : t('Saves the current plates as a copy. Undo history stays here.', '將目前嘅打印板儲存為副本，復原記錄只會留喺呢度。'));
       if (offered) {
@@ -177,14 +193,18 @@
         sync();
         return;
       }
-      const ref = ui.gcodePath();
-      const current = () => owner.id === ui.sessions.current() && ui.sessions.valid(owner) && (isLayout || ui.gcodePath() === ref);
+      if (!isLayout) {
+        ui.queuePreviewDownload();
+        sync();
+        return;
+      }
+      const current = () => owner.id === ui.sessions.current() && ui.sessions.valid(owner);
       pending = true;
       status.textContent = t('Preparing your download…', '準備緊下載…');
       sync();
       let result;
       try {
-        result = isLayout ? await ui.plate.saveProjectCopy() : await api.exportGcode(ref, current);
+        result = await ui.plate.saveProjectCopy();
       } catch { result = null; }
       finally { pending = false; }
       let message;
@@ -196,10 +216,10 @@
       else message = t('Download requested. Check your browser’s downloads.', '已要求下載。請查看瀏覽器嘅下載記錄。');
       // A queued slice can finish while a layout copy is being written.
       // Preserve its actionable outcome separately from the latest transfer.
-      if (!isLayout || result?.busy || !result) {
+      if (result?.busy || !result) {
         const event = result?.cancelled || result?.canceled ? 'cancelled' : result?.ok ? 'done' : 'failed';
         const toast = section.isConnected ? null : ui.toast(message, { error: event === 'failed' });
-        ui.transferNotice(owner, isLayout ? 'layout' : downloadKind, event, message, toast);
+        ui.transferNotice(owner, 'layout', event, message, toast);
       }
       sync();
       if (attention.textContent !== message) status.textContent = message;

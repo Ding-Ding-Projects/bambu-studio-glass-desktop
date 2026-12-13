@@ -63,6 +63,17 @@ downloading a copy.
   download while the slice continues. A failed slice can be retried. Editing the
   project, switching tabs or skipping that slice cancels the pending download.
 
+Preview and Continue on desktop share one job queue. A second request for the
+same project, plate and revision opens the queue so you can manage the existing
+download. A browser download request does not confirm that a file reached disk.
+Check the browser's downloads before opening the copy.
+
+For an authenticated client, read the preview through `gcode:read`. Keep the
+returned `exportId` with that exact file reference. Submit the same reference
+and identifier through `gcode:export` and use the returned download ticket only
+while the same preview is selected. If it expires or the file changes, read
+and inspect the preview again. Never put a ticket in a shared link or log.
+
 These actions use the signed-in workspace. **Get Glass for Windows** opens the
 official releases page separately. The download does not transfer a login, printer
 access code or Bambu account. Review any service terms on the desktop computer.

@@ -232,13 +232,16 @@
   async function refresh(preferred) {
     let list;
     try { list = await api.list(); } catch { list = null; }
-    listAvailable = Array.isArray(list) && list.every((p) => p && typeof p.id === 'string' && p.id);
+    listAvailable = window.BsgSend.savedPrinters(list) === 'ok';
     if (!listAvailable) {
       $('device-empty').hidden = true;
       listWarning.hidden = false;
       return false;
     }
     listWarning.hidden = true;
+    for (const prior of printers) {
+      if (window.BsgSend.savedPrinters(list, prior) !== 'ok') connected.delete(prior.id);
+    }
     printers = list;
     if (preferred && printers.some((p) => p.id === preferred)) selected = preferred;
     if (!printers.some((p) => p.id === selected)) selected = printers[0]?.id || null;
@@ -349,7 +352,7 @@
       }
       if (editor !== owner || !addForm.isConnected) return;
       const id = result.printer?.id;
-      if (!id || !(await refresh(id)) || !printers.some((p) => p.id === id)) throw new Error('Missing saved printer');
+      if (!id || !(await refresh(id)) || window.BsgSend.savedPrinters(printers, result.printer) !== 'ok') throw new Error('Missing saved printer');
       if (editor === owner && addForm.isConnected) {
         owner.onAdded(byId(id), printers.slice());
         if (hosted) ui.toast('Printer saved. The host keeps the encrypted access code.');
@@ -365,12 +368,12 @@
   });
 
   // Connect one printer; Send print uses this too, so a printer connected there shows as connected here.
-  async function connect(id) {
+  async function connect(id, binding = byId(id).binding, onConnected) {
     if (!id) return false;
-    if (connected.has(id)) return true;
+    if (!onConnected && connected.has(id) && byId(id).binding === binding) return true;
     if (id === selected) { $('d-connect').disabled = true; $('d-state-text').textContent = 'Connecting'; }
     let r;
-    try { r = await api.connect(id); }
+    try { r = await api.connect(id, binding); }
     catch { /* Device storage and transport details stay with the host. */ }
     finally { $('d-connect').disabled = false; }
     if (r?.ok !== true) {
@@ -381,6 +384,7 @@
       return false;
     }
     ui.problems.resolve('printer-connect', id); ui.problems.resolve('printer-lost', id);
+    onConnected?.(r.connection);
     connected.add(id); renderList(); renderDetail(); changed();
     return true;
   }
@@ -512,9 +516,16 @@
   });
 
   // Both send buttons open the Send print window with this printer chosen.
-  const openSend = (path, from) => ui.sendPrint && ui.sendPrint.open({ path, from, startupMode: ui.gcodeMode?.(path), printerId: selected });
+  const destination = () => ({ printerId: selected, requested: selected ? { ...byId(selected) } : null });
+  const openSend = (path, from, target = destination()) => ui.sendPrint && ui.sendPrint.open({
+    path, from, startupMode: ui.gcodeMode?.(path), ...target
+  });
   $('d-send-plate').addEventListener('click', () => openSend(ui.gcodePath(), ui.gcodeFrom ? ui.gcodeFrom() : 'file'));
-  $('d-send-file').addEventListener('click', async () => { const p = await api.pickFile(); if (p) openSend(p, 'file'); });
+  $('d-send-file').addEventListener('click', async () => {
+    const target = destination();
+    const p = await api.pickFile();
+    if (p) openSend(p, 'file', target);
+  });
 
   ui.device = {
     openAdd,
