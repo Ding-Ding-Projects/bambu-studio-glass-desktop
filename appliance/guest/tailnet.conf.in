@@ -1,0 +1,20 @@
+server {
+    listen @TAILNET_ADDRESS@:8080 ssl;
+    allow 100.64.0.0/10;
+    deny all;
+    ssl_certificate @TAILNET_CERT@;
+    ssl_certificate_key @TAILNET_KEY@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location = /api/register {
+        return 403;
+    }
+    location / {
+        proxy_ssl_verify on;
+        proxy_ssl_name localhost;
+        proxy_ssl_trusted_certificate @LAN_CERT@;
+        proxy_set_header Host $http_host;
+        proxy_pass https://127.0.0.1:8080;
+        proxy_buffering off;
+    }
+}

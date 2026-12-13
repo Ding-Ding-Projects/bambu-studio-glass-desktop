@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private network sign-in · {{APP_NAME}}</title>
+<style>
+:root{--accent:#006A6A;--on-accent:#FFFFFF;--bg:#F4FBFA;--card:#FFFFFF;--line:#BEC9C8;--soft:#DAE5E4;--text:#191C1C;--mute:#3F4948;--chip:#CDE8E7;--on-chip:#00201F;--aside:#E3F0EF;--code:#EAF2F1;--bad:#BA1A1A;--bad-wash:#FFDAD6;--on-bad:#410002;--link:#00504F;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--accent:#4CDADA;--on-accent:#003737;--bg:#0E1515;--card:#161D1D;--line:#3F4948;--soft:#2A3232;--text:#DDE4E3;--mute:#BEC9C8;--chip:#1F4D4C;--on-chip:#CDE8E7;--aside:#1A2424;--code:#1F2727;--bad:#FFB4AB;--bad-wash:#93000A;--on-bad:#FFDAD6;--link:#80D5D4;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--link)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px}
+.mark{width:48px;height:48px;border-radius:16px;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--link);flex:none}
+h1{margin:0;font-size:28px;line-height:34px;font-weight:700}
+.sub{margin:4px 0 0;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:6px 14px;border-radius:999px;background:var(--chip);color:var(--on-chip);font-size:14px;font-weight:600}
+ol.steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+ol.steps li{display:flex;align-items:center;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--mute);transition:background-color .25s,color .25s}
+ol.steps li.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+ol.steps li.done{background:var(--chip);border-color:var(--chip);color:var(--on-chip)}
+ol.steps li.bad{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+main{flex:999 1 560px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:20px}
+aside{flex:1 1 260px;min-width:0;background:var(--aside);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px}
+aside h3{margin:0;font-size:18px;line-height:24px;font-weight:600}
+aside ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:23px}
+h2{margin:0;font-size:22px;line-height:28px;font-weight:600}
+p{margin:0}
+.mute{color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{min-height:48px;padding:0 28px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;border:0;background:var(--accent);color:var(--on-accent);transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.o{background:transparent;color:var(--text);border:1px solid var(--mute)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn[disabled]{opacity:.5;cursor:default}
+.code{padding:14px 16px;border-radius:12px;background:var(--code);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:22px;word-break:break-all}
+dl{margin:0}
+dl div{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--soft)}
+dl div:last-child{border-bottom:0}
+dt{font-size:15px;color:var(--mute)}
+dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+dd.mute{font-weight:400}
+.alert{padding:20px;border-radius:16px;background:var(--bad-wash);color:var(--on-bad);display:flex;flex-direction:column;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;background:var(--accent);margin-right:8px;animation:breathe 2s infinite}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.foot{font-size:14px;line-height:22px;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div>
+      <h1>Private network sign-in</h1>
+      <p class="sub">Connect {{APP_NAME}} to your Tailscale network.</p>
+    </div>
+  </div>
+  <div class="pills"><span class="pill">This page: port {{LOGIN_PORT}}</span><span class="pill">{{APP_NAME}}: port {{APP_PORT}}</span></div>
+</header>
+
+<ol class="steps" aria-label="Sign-in steps">
+  <li id="s1">1&nbsp;&nbsp;Start</li>
+  <li id="s2">2&nbsp;&nbsp;Sign in</li>
+  <li id="s3">3&nbsp;&nbsp;Connected</li>
+</ol>
+
+<div class="cols">
+<main aria-live="polite">
+  <section id="loading"><p class="mute">Asking Tailscale on this device…</p></section>
+
+  <section id="ready" hidden>
+    <h2>Start the sign-in</h2>
+    <p class="mute" style="margin-top:20px">Tailscale will give you a sign-in link. You finish signing in on Tailscale's own page, including your password, any code and your consent.</p>
+    <div class="btns" style="margin-top:20px"><button class="btn" data-act="start">Start sign-in</button></div>
+  </section>
+
+  <section id="waiting" hidden>
+    <h2>Finish signing in on Tailscale's page</h2>
+    <div style="margin-top:20px">
+      <div style="font-size:14px;font-weight:600;color:var(--mute);margin-bottom:8px">Your sign-in link</div>
+      <div class="code" id="authUrl">Waiting for Tailscale to give a link…</div>
+    </div>
+    <div class="btns" style="margin-top:20px">
+      <a class="btn" id="openLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open sign-in page</a>
+      <button class="btn o" data-act="cancel">Cancel</button>
+    </div>
+    <p role="status" class="mute" style="margin-top:20px"><span class="dot" aria-hidden="true"></span>Waiting for you to finish in the browser. This page updates by itself.</p>
+  </section>
+
+  <section id="joined" hidden>
+    <h2>Connected to your private network</h2>
+    <dl id="facts" style="margin-top:12px">
+      <div><dt>Network name</dt><dd id="tailnet"></dd></div>
+      <div><dt>This device's address</dt><dd id="address"></dd></div>
+    </dl>
+    <p class="mute" style="margin-top:12px">Each link is listed only after the app has tried it and it answered.</p>
+    <div class="btns" style="margin-top:20px"><button class="btn o" data-act="signout" data-confirm="Sign this device out of your Tailscale network? {{APP_NAME}} stays reachable on your local network.">Sign out of Tailscale</button></div>
+  </section>
+
+  <section id="failed" hidden>
+    <div class="alert" role="alert"><h2>Sign-in did not finish</h2><p id="reason"></p></div>
+    <p class="mute" style="margin-top:20px">Nothing was saved. No key or token is stored on this device.</p>
+    <div class="btns" style="margin-top:20px"><button class="btn" data-act="start">Try again</button><button class="btn o" data-act="cancel">Cancel</button></div>
+  </section>
+</main>
+
+<aside>
+  <h3>What stays private</h3>
+  <ul>
+    <li>Your password, code and consent are typed only on Tailscale's page.</li>
+    <li>No key or token is saved in this app, its files or its logs.</li>
+    <li>Public sharing stays off.</li>
+    <li>This page is reachable on your local network only.</li>
+  </ul>
+</aside>
+</div>
+
+<p class="foot">One universal sign-in page, reused by every appliance image. Only the app name and the two ports change per instance.</p>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
