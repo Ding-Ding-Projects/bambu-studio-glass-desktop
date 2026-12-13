@@ -89,7 +89,7 @@ test('hosted printer send validates the connected printer before upload and befo
   const file = { path: path.join(dataDir, 'print.gcode'), name: 'print.gcode', kind: 'gcode' };
   await fs.writeFile(file.path, gcode);
   const id = '039123456789012';
-  const printer = { id, serial: id, host: '192.168.10.42', trusted: true, status: { state: 'IDLE', updatedAt: Date.now(), nozzleDiameter: .4 } };
+  const printer = { id, serial: id, host: '192.168.10.42', trusted: true, status: { state: 'IDLE', stateReportedAt: Date.now(), updatedAt: Date.now(), nozzleDiameter: .4 } };
   const connection = { cfg: { host: printer.host, serial: id, fingerprint: 'fixture-fingerprint' }, mqtt: { connected: true } };
   let blockStart = false;
   let uploads = 0;
@@ -115,9 +115,10 @@ test('hosted printer send validates the connected printer before upload and befo
   printer.status.state = 'RUNNING';
   await assert.rejects(send({ start: false }), /busy/);
   printer.status.state = 'IDLE';
-  printer.status.updatedAt = Date.now() - 61_000;
-  await assert.rejects(send({ start: true }), /fresh/);
+  printer.status.stateReportedAt = Date.now() - 61_000;
   printer.status.updatedAt = Date.now();
+  await assert.rejects(send({ start: true }), /fresh/);
+  printer.status.stateReportedAt = Date.now();
   printer.status.nozzleDiameter = .2;
   await assert.rejects(send({ start: false }), /different nozzle/);
   printer.status.nozzleDiameter = .4;
@@ -174,4 +175,70 @@ test('the shared printer uploader awaits its hosted check before publishing a st
   history.length = 0;
   await device.sendFile('fixture.gcode', { start: true, beforePrint: async () => history.push('guard') });
   assert.deepEqual(history, ['connect', 'upload', 'close', 'guard', 'print-gcode']);
+});
+
+test('partial telemetry cannot refresh explicit print readiness', () => {
+  const { mergeStatus } = require('../../app/printer/bambu-lan.cjs');
+  const old = { state: 'IDLE', stateReportedAt: Date.now() - 61_000 };
+  const partial = mergeStatus(old, { print: { nozzle_temper: 20 } });
+  assert.equal(partial.stateReportedAt, old.stateReportedAt);
+  assert.ok(partial.updatedAt > old.stateReportedAt);
+  assert.equal(mergeStatus(partial, { print: { gcode_state: 'UNKNOWN' } }).stateReportedAt, null);
+  assert.ok(mergeStatus(partial, { print: { gcode_state: 'FINISH' } }).stateReportedAt > old.stateReportedAt);
+});
+
+test('an unknown serial prefix accepts only a verified live H2C identity', async (t) => {
+  const dataDir = await fixture(t);
+  const file = { path: path.join(dataDir, 'h2c.gcode'), name: 'h2c.gcode', kind: 'gcode' };
+  await fs.writeFile(file.path, gcode.replace('Bambu Lab A1', 'Bambu Lab H2C'));
+  const id = 'ZZZ123456789012';
+  const row = { id, serial: id, host: '192.168.10.42', trusted: true, model: 'H2C', status: { state: 'IDLE', stateReportedAt: Date.now(), nozzleDiameter: .4 } };
+  let sent = 0;
+  const actions = createDevices({
+    dataDir, files: { get: () => file }, emit: () => {}, printerHosts: row.host,
+    bindPrinters({ ipcMain }) {
+      ipcMain.handle('printer:list', () => [row]);
+      ipcMain.handle('printer:send', () => { sent += 1; return { ok: true }; });
+    },
+  }).actions;
+  const send = () => actions['printer:send'](id, 'fixture', { start: true });
+  await assert.rejects(send(), /unverified printer model/);
+  assert.equal(sent, 0);
+  row.status.model = 'H2C';
+  assert.equal((await send()).ok, true);
+  assert.equal(sent, 1);
+});
+
+test('replacing the approved monitor while its model check is pending blocks the queued upload', async (t) => {
+  const dataDir = await fixture(t);
+  const file = { path: path.join(dataDir, 'print.gcode'), name: 'print.gcode', kind: 'gcode' };
+  await fs.writeFile(file.path, gcode);
+  const first = 'https://192.168.84.55:9443/';
+  const second = 'https://192.168.84.56:9443/';
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  let sawState;
+  const started = new Promise((resolve) => { sawState = resolve; });
+  let gets = 0;
+  const uploads = [];
+  const actions = createDevices({
+    dataDir, files: { get: () => file }, emit: () => {}, monitorUrls: first + ',' + second,
+    monitorFetch: async (url, options) => {
+      if (options.method === 'POST') uploads.push(url.href);
+      if (url.href === first + 'api/state' && ++gets === 2) { sawState(); await pending; }
+      return new Response(JSON.stringify({ settings: { printer: { serial: '039123456789012' } } }));
+    },
+  }).actions;
+  const password = 'fixture-monitor-passphrase';
+  assert.equal((await actions['monitor:connect']({ url: first, password })).ok, true);
+  const trying = actions['monitor:queue']('fixture', {});
+  await started;
+  try { assert.equal((await actions['monitor:connect']({ url: second, password })).ok, true); }
+  finally { release(); }
+  const result = await trying;
+  assert.equal(result.ok, false);
+  assert.match(result.error, /configuration changed/);
+  assert.deepEqual(uploads, []);
+  assert.equal((await actions['monitor:queue']('fixture', {})).ok, true);
+  assert.match(uploads[0], /^https:\/\/192\.168\.84\.56:9443\/api\/queue\?/);
 });

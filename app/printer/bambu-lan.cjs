@@ -12,6 +12,7 @@ const Models = require('../ui/lib/printer-models.js');
 const { readDoors } = require('../door.cjs');
 
 const SERIAL_RE = /^[0-9A-Z]{8,20}$/;
+const REPORTED_STATES = new Set(['IDLE', 'FINISH', 'FAILED', 'RUNNING', 'PREPARE', 'SLICING', 'PAUSE', 'OFFLINE']);
 const CODE_RE = /^[0-9A-Za-z]{6,12}$/;
 const IPV4_RE = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
@@ -51,7 +52,11 @@ function mergeStatus(prev, report) {
   pick('chamber_temper', 'chamber');
   pick('mc_percent', 'percent'); pick('mc_remaining_time', 'remainingMin');
   pick('layer_num', 'layer'); pick('total_layer_num', 'totalLayers');
-  pick('gcode_state', 'state', String); pick('subtask_name', 'job', String);
+  if (Object.hasOwn(p, 'gcode_state')) {
+    next.state = String(p.gcode_state);
+    next.stateReportedAt = REPORTED_STATES.has(next.state) ? Date.now() : null;
+  }
+  pick('subtask_name', 'job', String);
   pick('wifi_signal', 'wifi', String); pick('spd_lvl', 'speedLevel');
   // The part cooling fan reports a level from 0 to 15; the Device page shows it in per cent.
   pick('cooling_fan_speed', 'fan', (v) => Math.max(0, Math.min(100, Math.round((Number(v) / 15) * 100))));
@@ -175,7 +180,7 @@ class LanPrinter extends EventEmitter {
       this.status = mergeStatus(this.status, msg);
       this.emit('status', this.status);
     });
-    this.mqtt.on('close', () => { this.status = { ...this.status, state: 'OFFLINE' }; this.emit('status', this.status); this.emit('close'); });
+    this.mqtt.on('close', () => { this.status = { ...this.status, state: 'OFFLINE', stateReportedAt: null }; this.emit('status', this.status); this.emit('close'); });
     this.mqtt.on('error', (e) => this.emit('error', e));
     await this.mqtt.connect();
     this.mqtt.subscribe(`device/${c.serial}/report`);
