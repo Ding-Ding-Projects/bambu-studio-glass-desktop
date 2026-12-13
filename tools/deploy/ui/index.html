@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Bambu Studio Glass Deploy</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="bsg-anim" data-theme="dark">
+  <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
+  <header class="g-glass">
+    <img src="kit/brand/glass-256.png" width="38" height="38" alt="">
+    <strong>Bambu Studio Glass</strong>
+    <span id="version" class="g-chip"></span>
+    <div class="grow"></div>
+    <select id="language" aria-label="Language / 語言">
+      <option value="en">English</option><option value="yue">廣東話</option><option value="both">English + 廣東話</option>
+    </select>
+    <div id="theme"></div>
+  </header>
+  <div class="workspace">
+    <aside class="g-glass">
+      <div id="new"></div>
+      <h2 id="listTitle"></h2>
+      <div id="search"></div>
+      <nav id="instances"></nav>
+    </aside>
+    <main class="g-glass">
+      <div id="progress"></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <div id="content"></div>
+      <div id="actions" class="row"></div>
+      <section id="activity" aria-live="polite" aria-atomic="true">
+        <div id="result"></div>
+        <div id="cancel"></div>
+      </section>
+    </main>
+  </div>
+  <script src="kit/lib/match.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="copy.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

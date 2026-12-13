@@ -1,0 +1,35 @@
+{
+  "name": "bambu-studio-glass-deploy",
+  "productName": "Bambu Studio Glass Deploy",
+  "version": "0.1.0",
+  "description": "Deploy and manage Bambu Studio Glass on your network or AWS.",
+  "license": "AGPL-3.0-only",
+  "author": "Ding Ding Projects",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "postinstall": "node ../../scripts/ensure-deps.cjs . --runtime-only",
+    "prestart": "node ../../scripts/ensure-deps.cjs . && node scripts/bundle.cjs",
+    "start": "electron .",
+    "bundle": "node scripts/bundle.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "predist": "node ../../scripts/ensure-deps.cjs .",
+    "dist": "node scripts/bundle.cjs && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.dingdingprojects.bambustudioglass.deploy",
+    "files": ["*.cjs", "lib/**", "ui/**", "package.json", "bundle/manifest.json"],
+    "extraResources": [
+      { "from": "bundle/source.gz", "to": "source.gz" },
+      { "from": "scripts/media.ps1", "to": "media.ps1" },
+      { "from": "../../app/ui", "to": "kit", "filter": ["kit.css", "kit.js", "lib/match.js", "fonts/**", "brand/glass-256.png"] }
+    ],
+    "directories": { "output": "dist" },
+    "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico" },
+    "portable": { "artifactName": "BambuStudio-Glass-Deploy-${version}.${ext}" }
+  }
+}
