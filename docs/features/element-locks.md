@@ -16,7 +16,7 @@ Lock in the menu of any part opens a two-step wizard. Step 1 picks one of six mi
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Every workspace tab, and every card or panel marked as lockable, can be locked from its right-click menu or the Locks page with one of six mixes of PIN, password and authenticator code. A locked element stays visible but does nothing (no clicks, keys, shortcuts or command palette jumps) until its own prompt is passed: five wrong tries, then a one minute wait. PINs and passwords are kept only as salted hashes in their own file, the authenticator secret sealed by the system, and the profile history leaves that file out. Just for fun, never security: deleting the app data folder removes every lock. Tab groups and appearance values cannot be locked yet.
 
 ## Settings
 

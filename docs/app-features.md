@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 38, Part 44, Not yet 35, Website 14, Not for this app 8, 139 in all.
+Counts: Built 39, Part 45, Not yet 33, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -70,11 +70,11 @@ Counts: Built 38, Part 44, Not yet 35, Website 14, Not for this app 8, 139 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | Two-key confirmation (`super-confirmation`) | Built | Two keys and a full slide, nothing typed (`Kit.confirmTwoKey`), on every reset and remove. |
-| Locks on any element (`element-locks`) | Not yet |  |
+| Locks on any element (`element-locks`) | Part | Every workspace tab, and every card or panel marked as lockable, can be locked from its right-click menu or the Locks page with one of six mixes of PIN, password and authenticator code. A locked element stays visible but does nothing (no clicks, keys, shortcuts or command palette jumps) until its own prompt is passed: five wrong tries, then a one minute wait. PINs and passwords are kept only as salted hashes in their own file, the authenticator secret sealed by the system, and the profile history leaves that file out. Just for fun, never security: deleting the app data folder removes every lock. Tab groups and appearance values cannot be locked yet. |
 | Help desk for lockouts (`support-tickets`) | Not yet |  |
 | Games that shorten a wait (`unlock-ladder`) | Not yet |  |
 | Built-in authenticator (`authenticator`) | Not yet |  |
-| QR code for pairing (`qr-pairing`) | Not yet |  |
+| QR code for pairing (`qr-pairing`) | Built | Pairing an authenticator for a lock shows its setup address as a QR code drawn on this computer (the same QR maker as the website), blurred until Reveal, with the secret as grouped text, a copy that clears the clipboard after 30 seconds, and the algorithm, digits and period. The factor arms only after one current code is typed back. |
 | Free, and never nagging (`honest-monetization`) | Built | Free, with nothing for sale and no nags. |
 | The first account is the owner (`first-account-owner`) | Not for this app | Windows uses the local operating-system account. Hosted Glass creates one owner atomically on its first registration. Each installed instance has its own session name and data volume. |
 

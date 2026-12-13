@@ -21,6 +21,12 @@ const stroke = (which, part) => `{ const v = window.bsgUi.plateViewer, b = windo
     const cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
     return v.rayAt(r.left + ((cx / cw + 1) / 2) * r.width, r.top + ((1 - cy / cw) / 2) * r.height); };
   if (v.hooks.down(at(0.2), {})) { for (let k = 1; k <= 24; k++) v.hooks.move(at(0.2 + 0.6 * k / 24)); v.hooks.up(at(0.8)); } }`;
+const totpNow = `const __totp = async (b32) => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = 0, v = 0; const out = [];
+  for (const c of b32) { v = (v << 5) | A.indexOf(c); bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } }
+  const k = await crypto.subtle.importKey('raw', new Uint8Array(out), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const m = new DataView(new ArrayBuffer(8)); m.setUint32(4, Math.floor(Date.now() / 30000));
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, m.buffer)); const o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1000000).padStart(6, '0'); };`;
 const escape = `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));`;
 // Sample prints for Print history, spread over the last week from the moment the pictures are taken.
 const samplePrints = () => {
@@ -278,6 +284,17 @@ module.exports = {
     { name: 'data-folder-refused', run: `const i = await window.bsg.storage.info(); await window.bsgUi.storagePage.check('save', i.profile.dir + '/Projects|old');`, wait: 900 },
     { name: 'data-folder-move', run: `await window.bsgUi.storagePage.check('save', ''); const i = await window.bsg.storage.info(); window.bsgUi.storagePage.openMove(i.profile.dir + '-moved', 'move');`, wait: 3500 },
     { run: `await window.bsg.storage.undo(); document.querySelectorAll('.g-st-scrim').forEach((n) => n.remove());`, wait: 300 },
+    // Locks: the wizard on the Printer card with Password plus code, the pairing dialog with its QR
+    // code revealed, the code typed back, the locked dialog, and the card's own unlock prompt. The
+    // lock is opened and removed afterwards so later pictures are not locked.
+    { name: 'locks', run: go('locks', { target: 'card-printer' }) + fill('#ws-locks input[aria-label="New password for this lock"]', 'glass-sample-pw'), wait: 1500 },
+    { name: 'locks-pair', run: `window.__pair = await window.bsgUi.locks.pairDialog(); window.__pair.reveal();`, wait: 1600 },
+    { name: 'locks-pair-wrong', run: `window.__pair.code.value = '000 000'; await window.__pair.arm();`, wait: 700 },
+    { name: 'locks-paired', run: totpNow + `window.__pair.code.value = await __totp(window.__pair.secret()); window.__secret = window.__pair.secret(); await window.__pair.arm();`, wait: 1400 },
+    { run: `document.querySelector('.g-lk-armed .g-btn').click();`, wait: 400 },
+    { name: 'locks-locked', run: click('#lk-lock'), wait: 1600 },
+    { name: 'locks-card', run: escape + go('prepare'), wait: 1200 },
+    { run: totpNow + `await window.bsg.locks.open('card-printer', { password: 'glass-sample-pw', code: await __totp(window.__secret) }); await window.bsg.locks.remove('card-printer'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
     // Change logo: the Spool preset on Accent glass with the safe area, before it is applied.
     { name: 'logo', run: go('logo') + `document.querySelector('#ws-logo button[aria-label="Use the Spool logo"]').click(); document.querySelectorAll('#ws-logo .g-lg-swatch')[1].click();`, wait: 1200 },
     // A refused animated picture: the drop area shakes and says nothing was applied.

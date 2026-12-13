@@ -73,7 +73,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -164,6 +164,7 @@
     { label: 'Open in your editor', icon: 'code', run: () => showWorkspace('editor') },
     { label: 'Change logo', icon: 'image', run: () => showWorkspace('logo') },
     { label: 'Where your data lives', icon: 'disk', run: () => showWorkspace('storage') },
+    { label: 'Locks', icon: 'lock', run: () => showWorkspace('locks') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
@@ -254,16 +255,22 @@
   document.addEventListener('contextmenu', (e) => {
     if (e.defaultPrevented || e.target.closest('canvas, .g-pop, .g-dialog, .dv-tabs-and-actions-container, .dv-context-menu, .g-project-tabs')) return;   // the 3D view pans with the right button
     e.preventDefault();
-    const lockable = e.target.closest('[data-lockable][id]');
+    // A rail tab locks its workspace; a card or panel locks itself.
+    const tabBtn = e.target.closest('.g-tab[id^="tab-"]');
+    const lockable = tabBtn ? document.getElementById(`ws-${tabBtn.id.slice(4)}`) : e.target.closest('[data-lock-cred][id], [data-lockable][id]');
     const items = [{ label: 'Search or run a command', key: 'Ctrl+Shift+F', run: openPalette }];
     for (const c of commands) if (c.context && (!c.when || c.when())) items.push({ label: typeof c.label === 'function' ? c.label() : c.label, key: c.key, run: c.run });
     items.push({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
     items.push({ label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => switchTheme() });
     items.push({ sep: true });
     items.push({ label: 'Edit appearance', run: () => showWorkspace('preferences', { category: 'appearance' }) });
-    items.push(lockable
-      ? { label: lockable.hasAttribute('data-locked') ? 'Unlock this element' : 'Lock this element', run: () => toggleLock(lockable) }
-      : { label: 'Lock this element', disabled: true });
+    // A lock with a PIN, password or code is made and opened through its own prompt; an old
+    // lock without one still toggles here.
+    const L = ui.locks;
+    if (!lockable) items.push({ label: 'Lock this element', disabled: true });
+    else if (L && L.isLocked(lockable.id)) items.push({ label: 'Unlock this element', run: () => { if (lockable.tagName === 'SECTION') showWorkspace(lockable.id.slice(3)); L.focusPrompt(lockable.id); } });
+    else if (lockable.hasAttribute('data-locked')) items.push({ label: 'Unlock this element', run: () => toggleLock(lockable) });
+    else items.push({ label: 'Lock this element', run: () => (L ? L.lockFlow(lockable.id) : toggleLock(lockable)) });
     Kit.menu(e.clientX, e.clientY, items, { label: 'actions' });
   });
 

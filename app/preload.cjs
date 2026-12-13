@@ -219,6 +219,17 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
   // Where your data lives: the profile folder (a Git repository) and the save folder.
+  locks: {
+    list: () => ipcRenderer.invoke('locks:list'),
+    pairStart: (label) => ipcRenderer.invoke('locks:pair-start', label),
+    pairConfirm: (pairing, code) => ipcRenderer.invoke('locks:pair-confirm', pairing, code),
+    pairCancel: (pairing) => ipcRenderer.invoke('locks:pair-cancel', pairing),
+    make: (id, name, answers) => ipcRenderer.invoke('locks:make', id, name, answers),
+    open: (id, answers) => ipcRenderer.invoke('locks:open', id, answers),
+    relock: (id) => ipcRenderer.invoke('locks:relock', id),
+    remove: (id) => ipcRenderer.invoke('locks:remove', id),
+    copySecret: (text) => ipcRenderer.invoke('locks:copy-secret', text),
+  },
   storage: {
     info: () => ipcRenderer.invoke('storage:info'),
     check: (p, purpose) => ipcRenderer.invoke('storage:check', p, purpose),

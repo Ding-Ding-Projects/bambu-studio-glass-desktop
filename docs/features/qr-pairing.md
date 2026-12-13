@@ -16,7 +16,7 @@ When a lock uses a one-time code, step 2 of the lock wizard makes the secret in 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. Pairing an authenticator for a lock shows its setup address as a QR code drawn on this computer (the same QR maker as the website), blurred until Reveal, with the secret as grouped text, a copy that clears the clipboard after 30 seconds, and the algorithm, digits and period. The factor arms only after one current code is typed back.
 
 ## Settings
 

@@ -33,6 +33,7 @@ const { writePlate } = require('./plate.cjs');
 const { plateOptions, createPrintJobs } = require('./print-jobs.cjs');
 const { registerUpdateIpc } = require('./updates.cjs');
 const { applyProfileLocation, registerStorageIpc } = require('./storage.cjs');
+const { registerLocksIpc } = require('./locks.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -200,6 +201,7 @@ function registerIpc() {
   });
   const shellParts = registerShellIpc({ ipcMain, app, allow, checked, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT } });
   registerStorageIpc({ ipcMain, app, dialog, getWin: () => win, location: profileLocation, prefs: shellParts.store, recents: shellParts.recents });
+  registerLocksIpc({ ipcMain, app, safeStorage, clipboard });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
