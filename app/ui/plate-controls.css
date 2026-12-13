@@ -76,3 +76,16 @@
   #prepare-stage .g-plates .plate-numbers { max-width: 98px; }
   #prepare-stage .g-actions .g-btn.is-filled { flex: 1 1 auto; min-width: 48px; padding-inline: 8px; }
 }
+
+#prepare-stage .g-plate-tools #btn-save-project-copy {
+  width: auto; height: auto; min-height: 44px; padding-inline: 12px; gap: 6px;
+  font-size: 12px; line-height: 1.25; color: var(--acc);
+}
+#prepare-stage .g-plate-tools #btn-save-project-copy:disabled { color: var(--muted); opacity: .58; }
+#prepare-stage .g-plate-tools #btn-save-project-copy[aria-busy=true] { cursor: progress; }
+@container plate-stage (max-width: 630px) {
+  #prepare-stage .g-plate-tools #btn-save-project-copy {
+    min-height: 48px; max-width: min(156px, 48cqw); padding: 2px 8px;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+}

@@ -232,6 +232,13 @@
       o.inkSlot = model.inkSlot || 1;
       o.objectId = model.objectId;
       o.instanceId = model.instanceId;
+      o.shown = model.shown !== false;
+      if (model.text) o.text = Tx.clean(model.text);
+      if (model.paint) {
+        o.paint = Pt.empty(o.triangles);
+        for (const kind of Object.keys(Pt.KINDS)) o.paint[kind].set(model.paint[kind]);
+      }
+      if (model.rot || model.scale) Object.assign(o, P.cleanItem(model));
     }
     if (importing && Number.isFinite(model.x) && Number.isFinite(model.y)) {
       o.x = model.x;
@@ -249,8 +256,24 @@
     if (!add && state.past.length && !state.past[state.past.length - 1].all.length) state.past.pop();
   }
 
-  function importProject(plates, show, add) {
+  function importProject(plates, show, add, layout) {
+    // Validate every face channel before changing the active document or its history.
+    for (const p of plates) for (const model of p.objects) {
+      if (!model.paint) continue;
+      for (const kind of Object.keys(Pt.KINDS)) {
+        const values = model.paint[kind];
+        const bytes = ArrayBuffer.isView(values) && values.BYTES_PER_ELEMENT === 1;
+        if ((!Array.isArray(values) && !bytes) || values.length !== model.indices.length / 3 ||
+            values.some((v) => !Number.isInteger(v) || !Pt.allowed(kind, v))) {
+          throw new Error('Saved painting does not match the model. The open layout was kept.');
+        }
+      }
+    }
     commit();
+    if (layout?.bed) {
+      state.bed = P.bedGeometry(layout.bed);
+      ui.plateViewer?.setBed(state.bed);
+    }
     state.all = [];
     state.settings = {};
     state.plates = plates.map((_, i) => i + 1);
@@ -260,9 +283,10 @@
       Object.assign(settings(), p.settings, { name: p.name });
       for (const model of p.objects) load(model, { add: true, importing: true });
     });
-    state.plate = Math.max(1, 1 + plates.findIndex((p) => p.index === show));
+    state.plate = Math.max(1, 1 + plates.findIndex((p) => p.index === (show ?? layout?.activePlate)));
     if (add) state.plate = addPlate({ show: false, record: false }) || state.plate;
-    state.selected = state.objects[0]?.id || null;
+    const selected = layout && layout.activePlate === state.plate && Number.isInteger(layout.selectedObject) ? layout.selectedObject : 0;
+    state.selected = state.objects[selected]?.id || null;
     setTool(null);
     render();
     ui.plateViewer?.resetView();
@@ -502,13 +526,79 @@
     revealPlate();
   }
 
+  // Save a copy of the current layout. No source path or in-memory history belongs in the file.
+  // Each object already owns its localized geometry, including generated and cut parts.
+  function copyLayout() {
+    const { printer = '', process = '', slots = [] } = ui.preparePanel.state?.() || {};
+    return {
+      title: ui.project?.()?.title || title(),
+      activePlate: plateNo(), ...(picked() ? { selectedObject: state.objects.indexOf(picked()) } : {}),
+      bed: structuredClone(state.bed), presets: { printer, process, inks: [...slots] },
+      plates: state.plates.map((id) => ({
+        name: settings(id).name, settings: structuredClone(settings(id)),
+        objects: state.all.filter((o) => o.plate === id).map((o) => ({
+          name: o.name, x: o.x, y: o.y, rot: [...o.rot], scale: [...o.scale], shown: o.shown,
+          inkSlot: o.inkSlot || 1, mesh: o.mesh, paint: Pt.copy(o.paint), ...(o.text ? { text: Tx.clean(o.text) } : {}),
+        })),
+      })),
+    };
+  }
+  let saving = false;
+  const saveButton = el('button', {
+    type: 'button', id: 'btn-save-project-copy', class: 'g-btn is-tonal', 'aria-keyshortcuts': 'Control+s Meta+s',
+    'aria-label': 'Save project copy', title: 'Save project copy (Ctrl+S)',
+  }, Kit.icon('download', 18), el('span', { text: 'Save project copy' }));
+  function updateSave() {
+    saveButton.disabled = saving || !state.all.length;
+    saveButton.setAttribute('aria-busy', String(saving));
+  }
+  async function saveProjectCopy() {
+    const unavailable = (message) => { Kit.toast(message, { error: true }); return { ok: false, error: message }; };
+    if (saving) return { ok: false, busy: true };
+    if (!state.all.length) return unavailable('Add a model before saving a project copy.');
+    if (drag || paintState.stroke || txNote.dataset.busy || ui.sessions?.busy?.()) {
+      return unavailable('Finish the current edit or import before saving a project copy.');
+    }
+    const api = window.bsg?.project;
+    if (typeof api?.saveLayout !== 'function') return unavailable('Saving a 3MF copy is unavailable here. Your edits are still open.');
+    const owner = ui.sessions?.owner?.();
+    saving = true;
+    updateSave();
+    try {
+      const result = await api.saveLayout(copyLayout());
+      if (result?.canceled || result?.cancelled) {
+        Kit.toast('Save cancelled. Your open project is unchanged.', { tone: 'warn' });
+        return result;
+      }
+      if (!result?.ok) {
+        if (result?.error) {
+          Kit.toast(result.error, { error: true });
+          return result;
+        }
+        return unavailable('The project copy could not be saved. Your edits are still open.');
+      }
+      // The user can keep editing or change tabs while a download is in progress.
+      const stale = owner && (ui.sessions.current() !== owner.id || !ui.sessions.valid(owner));
+      if (stale) Kit.toast('The copy contains the earlier layout. Newer edits were not included.', { tone: 'warn' });
+      else if (window.bsg.hosted) Kit.toast('3MF copy prepared for download. The original tab stays open.', { ms: 7000 });
+      else Kit.toast('3MF project copy saved. The original tab stays open.', { ms: 7000 });
+      return stale ? { ...result, stale: true } : result;
+    } catch {
+      return unavailable('The project copy could not be saved. Your edits are still open.');
+    } finally {
+      saving = false;
+      updateSave();
+    }
+  }
+  saveButton.addEventListener('click', saveProjectCopy);
+
   // ---------- The plate toolbar ----------
   const toolbar = document.querySelector('#prepare-stage .g-toolbar');
   const addBtn = el('button', { type: 'button', class: 'g-ibtn', id: 'btn-add-model', 'aria-label': 'Add model', title: 'Add model' }, Kit.icon('plus', 20));
   const arrangeBtn = el('button', { type: 'button', class: 'g-ibtn', id: 'btn-arrange', 'aria-label': 'Arrange all', title: 'Arrange all (A)' }, Kit.icon('grid', 20));
   const undoBtn = el('button', { type: 'button', class: 'g-ibtn', id: 'btn-undo', 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)' }, Kit.icon('undo', 20));
   const redoBtn = el('button', { type: 'button', class: 'g-ibtn g-flip', id: 'btn-redo', 'aria-label': 'Redo', title: 'Redo (Ctrl+Y)' }, Kit.icon('undo', 20));
-  $('btn-open-model').after(addBtn, arrangeBtn, el('span', { class: 'g-vsep' }), undoBtn, redoBtn);
+  $('btn-open-model').after(saveButton, addBtn, arrangeBtn, el('span', { class: 'g-vsep' }), undoBtn, redoBtn);
   addBtn.addEventListener('click', () => ui.addModel && ui.addModel());
   arrangeBtn.addEventListener('click', () => arrangeAll());
   undoBtn.addEventListener('click', undo);
@@ -688,6 +778,7 @@
     redoBtn.disabled = !state.future.length;
     arrangeBtn.disabled = !state.objects.length || settings().locked;
     addBtn.disabled = settings().locked || state.objects.length >= P.MAX_OBJECTS;
+    updateSave();
     panel.hidden = !state.tool;
     if (!state.tool) return;
     // Measure works without a picked object; the other tools work on the picked one.
@@ -1186,7 +1277,7 @@
 
   // ---------- Keys ----------
   document.addEventListener('keydown', (e) => {
-    if ($('ws-prepare').hidden || e.defaultPrevented || e.isComposing || ui.sessions?.busy?.()) return;
+    if ($('ws-prepare').hidden || e.defaultPrevented || e.isComposing) return;
     if (ui.current && ui.current() !== 'prepare') return;
     const t = e.target;
     if (t?.isContentEditable || t?.closest?.('input, textarea, select, [contenteditable], [role=textbox], [role=combobox], dialog, .g-dialog, .g-pop')) return;
@@ -1195,7 +1286,10 @@
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     let done = true;
-    if (ctrl && k === 'z' && !e.shiftKey) undo();
+    if (ctrl && k === 's' && !e.shiftKey && !e.altKey) {
+      if (!e.repeat) saveProjectCopy();
+    } else if (ui.sessions?.busy?.()) return;
+    else if (ctrl && k === 'z' && !e.shiftKey) undo();
     else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) redo();
     else if (ctrl && k === 'd') duplicate();
     else if (ctrl && e.shiftKey && k === 'c') centre();
@@ -1217,6 +1311,8 @@
     if (done) e.preventDefault();
   });
 
+  ui.addCommand({ label: () => window.BsgTabText('Save project copy', '儲存專案副本'), key: 'Ctrl+S',
+    when: () => !!state.all.length && !saving, run: saveProjectCopy });
   ui.addCommand({ label: 'Arrange all objects on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); arrangeAll(); } });
   ui.addCommand({ label: 'Move the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('move'); } });
   ui.addCommand({ label: 'Rotate the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('rotate'); } });
@@ -1240,7 +1336,7 @@
   ui.plate = {
     max: P.MAX_OBJECTS,
     bed: () => structuredClone(state.bed),
-    load, importProject, undo, redo, centre, duplicate, remove, setTool,
+    load, importProject, saveProjectCopy, undo, redo, centre, duplicate, remove, setTool,
     snapshotProject() {
       return { ...snapshot(), past: [...state.past], future: [...state.future], nextId: state.nextId,
         nextPlate: state.nextPlate, camera: ui.plateViewer?.camera(), tool: state.tool,
@@ -1281,7 +1377,15 @@
     full: () => state.objects.length >= P.MAX_OBJECTS,
     title,
     select(id) { state.selected = find(id) ? id : null; render({ changed: false }); },
-    toggleShown(id) { const o = find(id); if (o) { o.shown = !o.shown; render({ changed: false }); } },
+    toggleShown(id) {
+      const o = find(id);
+      if (o && editable(o.plate)) {
+        commit();
+        o.shown = !o.shown;
+        ui.sessions?.changed();
+        render({ changed: false });
+      }
+    },
     setBed(size) {
       const next = P.bedGeometry(size);
       if (JSON.stringify(next) === JSON.stringify(state.bed)) return;

@@ -34,7 +34,7 @@ function workspace() {
   };
   vm.runInNewContext(source('plate'), { window, document, structuredClone });
   ui.plate.setBed({ width: 330, depth: 320, model: 'H2C' });
-  return { plate: ui.plate, viewer, document, command: (id, key) => ui.commands(id).find((c) => c.key === key) };
+  return { plate: ui.plate, viewer, document, window, ui, command: (id, key) => ui.commands(id).find((c) => c.key === key) };
 }
 const triangle = { name: 'Sample', path: 'sample.stl', positions: [0,0,0, 4,0,0, 0,4,2], indices: [0,1,2] };
 const ray = (x, y) => ({ origin: [x,y,500], dir: [0,0,-1] });
@@ -229,4 +229,97 @@ test('per-plate Ink grouping checks the selected nozzle and cannot change other 
   plate.showPlate(1);
   assert.equal(plate.layout().items[0].x, 10);
   assert.equal(plate.layout().plateSettings.inkGrouping[0], 1);
+});
+
+test('Save project copy carries all plates, transform and face data without sending local paths or history', async () => {
+  const { plate, ui, window, command } = workspace();
+  const paint = { supports: [1], seam: [2], colour: [2] };
+  const model = { ...triangle, name: 'Cut plate', x: 20, y: 24, rot: [45,0,90], scale: [2,3,1], inkSlot: 2, shown: false,
+    text: { text: 'HK', font: 'Inter', bold: true, italic: false, size: 12, depth: 2 }, paint };
+  const settings = { printSequence: 'by layer', spiralMode: false, firstLayerSequence: [2,1], otherLayersSequence: [[2,100,1,2]], inkGrouping: [2,1], bedType: 'Cool Plate' };
+  plate.importProject([{ index: 1, name: 'Empty', objects: [] }, { index: 2, name: 'Bracket', objects: [triangle, model], settings }],
+    null, false, { activePlate: 2, selectedObject: 1, bed: P.bedGeometry(330) });
+  command(2, 'lock').run();
+  ui.project = () => ({ title: 'Desk' });
+  ui.preparePanel.state = () => ({ printer: 'H2C', process: 'Standard', slots: ['PLA','PETG'] });
+  let copy;
+  window.bsg = { project: { saveLayout: async (data) => { copy = structuredClone(data); return { ok: true, name: 'Desk.3mf' }; } } };
+  const before = plate.snapshotProject();
+  assert.equal((await plate.saveProjectCopy()).ok, true);
+  assert.deepEqual(plate.snapshotProject(), before);
+  assert.equal(copy.activePlate, 2);
+  assert.equal(copy.selectedObject, 1);
+  assert.equal(copy.title, 'Desk');
+  assert.deepEqual(copy.presets, { printer: 'H2C', process: 'Standard', inks: ['PLA', 'PETG'] });
+  assert.equal(copy.plates[0].objects.length, 0);
+  assert.equal(copy.plates[1].name, 'Bracket');
+  assert.equal(copy.plates[1].settings.locked, true);
+  for (const [key, value] of Object.entries(settings)) assert.deepEqual(copy.plates[1].settings[key], value);
+  assert.equal('past' in copy, false);
+  const saved = copy.plates[1].objects[1];
+  assert.equal('path' in saved, false);
+  assert.equal(saved.shown, false);
+  assert.equal(saved.inkSlot, 2);
+  assert.deepEqual(saved.text, model.text);
+  assert.deepEqual(saved.rot, model.rot);
+  assert.deepEqual(saved.scale, model.scale);
+  assert.deepEqual([...saved.paint.seam], [2]);
+  const reopened = workspace().plate;
+  reopened.importProject(copy.plates.map((p, i) => ({ ...p, index: i + 1,
+    objects: p.objects.map((o) => ({ ...o, ...o.mesh })) })), null, false, copy);
+  assert.equal(reopened.number(), 2);
+  assert.equal(reopened.layout().plateSettings.locked, true);
+  assert.deepEqual(structuredClone(reopened.boxes()), structuredClone(plate.boxes()));
+  assert.equal(reopened.snapshotProject().all[1].shown, false);
+  assert.equal(reopened.snapshotProject().all[1].paint.colour[0], 2);
+});
+
+test('cancel, missing support and malformed painted data leave existing edits and redo intact', async () => {
+  const { plate, window } = workspace();
+  plate.load(triangle);
+  plate.duplicate();
+  plate.undo();
+  const before = plate.snapshotProject();
+  assert.equal((await plate.saveProjectCopy()).ok, false);
+  window.bsg = { project: { saveLayout: async () => ({ ok: false, canceled: true }) } };
+  assert.equal((await plate.saveProjectCopy()).canceled, true);
+  window.bsg.project.saveLayout = async () => { throw new Error('write failed'); };
+  assert.equal((await plate.saveProjectCopy()).ok, false);
+  assert.throws(() => plate.importProject([{ index: 1, objects: [{ ...triangle, paint: { supports: [3] } }] }]), /painting/);
+  assert.deepEqual(plate.snapshotProject(), before);
+  plate.redo();
+  assert.equal(plate.count(), 2);
+});
+
+test('Ctrl+S invokes one copy, while repeats and dialogs cannot save and stale completions cannot mutate newer edits', async () => {
+  const { plate, document, ui, window } = workspace();
+  let resolve, calls = 0, revision = 7, owner = 'first';
+  const messages = [];
+  window.Kit.toast = (text) => messages.push(text);
+  ui.sessions = { current: () => owner, valid: (o) => o.revision === revision, changed() { revision++; },
+    owner: () => ({ id: owner, revision }) };
+  window.bsg = { project: { saveLayout: () => { calls++; return new Promise((finish) => { resolve = finish; }); } } };
+  plate.load(triangle);
+  const press = (repeat = false) => document.keydown({ key: 's', ctrlKey: true, repeat, preventDefault() {} });
+  document.modal = true;
+  press();
+  document.modal = false;
+  press(true);
+  assert.equal(calls, 0);
+  press();
+  press();
+  assert.equal(calls, 1);
+  plate.duplicate();
+  resolve({ ok: true });
+  await new Promise((finish) => setImmediate(finish));
+  assert.match(messages.at(-1), /earlier layout/);
+  assert.equal(plate.count(), 2);
+  const pending = plate.saveProjectCopy();
+  owner = 'second';
+  plate.restoreProject(null);
+  resolve({ ok: true });
+  assert.equal((await pending).stale, true);
+  assert.equal(plate.count(), 0);
+  const dictionary = require('../ui/i18n/yue-HK.json').strings;
+  assert.equal(dictionary['Save project copy'], '儲存專案副本');
 });
