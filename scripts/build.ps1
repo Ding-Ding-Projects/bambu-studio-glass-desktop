@@ -81,6 +81,10 @@ if (Test-SlicerPinned $m) {
   Remove-Item -Force $checkOut
   Remove-Item -Recurse -Force (Join-Path $dist 'slicer-check-data') -ErrorAction SilentlyContinue
 }
+if ($src.Kind -eq 'git' -and !$src.Dirty.Count) {
+  Write-Phase 'Checking deployable sources'
+  Invoke-Checked 'Deployment source check failed' 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $script:RepoRoot 'tools\deploy\package.ps1'), '-PreflightOnly')
+}
 $after = Get-SourceState
 if ($after.Commit -ne $src.Commit -or ($after.Dirty.Count -ne $src.Dirty.Count)) { Stop-Build 'The source changed during the build' 'Run build.bat again.' }
 $receipt = [ordered]@{

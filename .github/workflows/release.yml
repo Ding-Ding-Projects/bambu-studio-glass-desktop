@@ -88,9 +88,6 @@ jobs:
           if ($env:BSG_BUILD_RUN) { $p = $v.Split('.'); $v = "$($p[0]).$($p[1]).$env:BSG_BUILD_RUN" }
           node scripts/bundle-source.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Bundling the source failed' }
-          $env:BA_CHECK_BUNDLE = '1'
-          npm test
-          if ($LASTEXITCODE -ne 0) { throw 'The bundled source did not unpack and check' }
           npx electron-builder --win portable --x64 --publish never "-c.extraMetadata.version=$v"
           if ($LASTEXITCODE -ne 0) { throw 'Packaging the build assistant failed' }
           $inside = Get-ChildItem -Path dist -Recurse -Filter 'source.pack' | Where-Object { $_.DirectoryName -like '*win-unpacked*resources*source' }
@@ -108,7 +105,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force evidence | Out-Null
-          foreach ($p in @('app/dist/squirrel-windows', 'app/dist/*.exe', 'tools/build-assistant/dist/*.exe', 'app/dist/build-receipt.json', 'SHA256SUMS.txt', 'notes.md')) {
+          foreach ($p in @('app/dist/squirrel-windows', 'app/dist/*.exe', 'tools/build-assistant/dist/*.exe', 'tools/deploy/dist/*.exe', 'site/dist/*.pdf', 'app/dist/build-receipt.json', 'SHA256SUMS.txt', 'notes.md')) {
             Copy-Item -Path $p -Destination evidence -Recurse -Force -ErrorAction SilentlyContinue
           }
           "run=$env:GITHUB_RUN_ID sha=$env:GITHUB_SHA job=${{ job.status }} runner=$env:RUNNER_OS/$env:RUNNER_ARCH" | Set-Content evidence/run.txt

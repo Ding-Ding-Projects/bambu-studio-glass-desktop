@@ -25,6 +25,13 @@ $src = Get-SourceState
 Assert-CleanSource $src $false
 $appDir = Join-Path $script:RepoRoot $m.app.dir
 $version = (Get-Content -Raw (Join-Path $appDir 'package.json') | ConvertFrom-Json).version
+if ($env:BSG_BUILD_RUN) {
+  if ($env:BSG_BUILD_RUN -notmatch '^\d{1,9}$' -or $env:BSG_BUILD_COMMIT -ne $src.Commit) {
+    Stop-Build 'Unexpected release number or revision' 'Build the assistant and the installer from the same source.'
+  }
+  $parts = $version.Split('.')
+  $version = "$($parts[0]).$($parts[1]).$env:BSG_BUILD_RUN"
+}
 $short = $src.Commit.Substring(0, 7)
 $tag = "v$version-$($m.release.localTagPrefix).$short"
 if ($publish) {
@@ -67,6 +74,19 @@ foreach ($pattern in $m.app.installerAssets) {
   if ($hit.Count -eq 0) { Stop-Build "Expected installer file is missing: $pattern" $outDir }
   $assets += $hit
 }
+
+# Only a verified Git checkout has the complete publication inputs. An unpacked
+# build-assistant project can build a local installer with --no-publish.
+if ($src.Kind -eq 'git') {
+  Write-Phase 'Packaging the deployment assistant'
+  $deployDir = Join-Path $script:RepoRoot 'tools\deploy'
+  Invoke-Checked 'Deployment packages could not be installed' 'npm.cmd' @('ci', '--no-audit', '--no-fund') $deployDir
+  Invoke-Checked 'Deployment packaging failed' 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $deployDir 'package.ps1'), '-Version', $version)
+  $assets += Get-Item -LiteralPath (Join-Path $deployDir "dist\BambuStudio-Glass-Deploy-$version.exe")
+  Write-Phase 'Making the phone documentation'
+  Invoke-Checked 'Documentation build failed' 'node.exe' @('site/build.mjs')
+  $assets += Get-Item -LiteralPath (Join-Path $script:RepoRoot 'site\dist\bambu-studio-glass-docs-mobile.pdf')
+}
 $lines = @()
 foreach ($a in $assets) {
   if ($a.Length -eq 0) { Stop-Build 'An installer file is empty' $a.FullName }
@@ -99,9 +119,14 @@ try {
   if ($LASTEXITCODE -ne 0) { Stop-Build 'gh release create failed' "exit code $LASTEXITCODE" }
   $view = & gh release view $tag --json tagName,isDraft,isPrerelease,assets,url,targetCommitish | ConvertFrom-Json
 } finally { Pop-Location }
-if ($view.isDraft -or $view.isPrerelease) { Stop-Build 'The release did not come back as a normal release' "isDraft=$($view.isDraft) isPrerelease=$($view.isPrerelease)" }
-$names = @($view.assets | ForEach-Object { $_.name })
-foreach ($f in $files) { $n = Split-Path -Leaf $f; if ($names -notcontains $n -and $names -notcontains ($n -replace ' ', '.')) { Stop-Build "Release is missing $n" $view.url } }
+if ($LASTEXITCODE -or $view.isDraft -or $view.isPrerelease -or $view.tagName -ne $tag -or $view.targetCommitish -ne $src.Commit) { Stop-Build 'The release does not match the source' $tag }
+foreach ($f in $files) {
+  $n = Split-Path -Leaf $f
+  $asset = @($view.assets | Where-Object { $_.name -eq $n -or $_.name -eq ($n -replace ' ', '.') })
+  if ($asset.Count -ne 1 -or $asset[0].digest -ne "sha256:$(Get-FileSha256 $f)" -or $asset[0].size -ne (Get-Item $f).Length) {
+    Stop-Build "Release could not verify $n" $view.url
+  }
+}
 Write-Note "Published: $($view.url)"
 Write-Phase 'Done'
 exit 0

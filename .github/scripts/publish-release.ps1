@@ -8,12 +8,14 @@ $version = (Get-Content -Raw app/package.json | ConvertFrom-Json).version
 if ($env:BSG_BUILD_RUN) { $parts = $version.Split('.'); $version = "$($parts[0]).$($parts[1]).$env:BSG_BUILD_RUN" }
 $tag = "v$version-ci.$env:GITHUB_RUN_NUMBER"
 
-# 1. Assets: Squirrel installer set, portable app, build assistant.
+# 1. Require every desktop and companion asset from the root build.
 $files = @()
 $files += Get-ChildItem app/dist/squirrel-windows -File | Where-Object { $_.Name -match 'Setup.*\.exe$|^RELEASES$|\.nupkg$' }
 $files += Get-ChildItem app/dist -Filter '*.exe' -File
 $files += Get-ChildItem tools/build-assistant/dist -Filter '*.exe' -File
-foreach ($want in @('Setup.*\.exe$', '^RELEASES$', '-full\.nupkg$', 'Build-Assistant')) {
+$files += Get-Item -LiteralPath "tools/deploy/dist/BambuStudio-Glass-Deploy-$version.exe"
+$files += Get-Item -LiteralPath 'site/dist/bambu-studio-glass-docs-mobile.pdf'
+foreach ($want in @('Setup.*\.exe$', '^RELEASES$', '-full\.nupkg$', 'Build-Assistant', 'Glass-Deploy-', 'docs-mobile\.pdf$', '-x64\.exe$')) {
   if (-not ($files | Where-Object { $_.Name -match $want })) { throw "Missing release asset matching $want" }
 }
 $lines = $files | ForEach-Object { "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)" }
@@ -42,6 +44,12 @@ try {
 # 3. Timing starts at the first job's start time.
 $jobs = gh api "repos/$repo/actions/runs/$env:GITHUB_RUN_ID/jobs?per_page=100" | ConvertFrom-Json
 $started = ($jobs.jobs | ForEach-Object { [datetime]::Parse($_.started_at).ToUniversalTime() } | Sort-Object | Select-Object -First 1)
+function Get-TorontoStamp([datetime]$Utc) {
+  $tz = [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')
+  $local = [TimeZoneInfo]::ConvertTimeFromUtc($Utc, $tz)
+  $zone = if ($tz.IsDaylightSavingTime($Utc)) { 'EDT' } else { 'EST' }
+  return "$($local.ToString('yyyy-MM-dd HH:mm:ss')) $zone"
+}
 
 # 4. Lines of code and the estimate of a person's time (scripts/release-lines.mjs). Any failure
 #    leaves them out of the notes; it never stops the release.
@@ -62,12 +70,12 @@ function Write-Notes([string]$CompletedText, [string]$DurationText) {
   $n += @(
     'Signing: unsigned. Windows SmartScreen may show an unknown publisher warning.',
     '',
-    'Checks: this workflow runs no tests. Tests are run locally before each push.',
+    'This release contains the desktop installer, portable app, build and deployment assistants, and phone documentation. Container publication and appliance boot checks have independent results.',
     ''
   )
   if ($linesText.Count) { $n += $linesText + @('') }
   $n += @(
-    "Workflow started: $($started.ToString('yyyy-MM-ddTHH:mm:ssZ'))",
+    "Workflow started: $(Get-TorontoStamp $started)",
     "Workflow completed: $CompletedText",
     "Workflow duration: $DurationText",
     '', 'SHA-256:', '```') + $lines + @('```')
@@ -78,7 +86,8 @@ Write-Notes 'pending' 'pending'
 $title = "Bambu Studio Glass $version (build $env:GITHUB_RUN_NUMBER)"
 if ($codeName) { $title += " · $codeName" }
 $paths = @($files | ForEach-Object { $_.FullName }) + @((Resolve-Path SHA256SUMS.txt).Path)
-gh release create $tag @paths -R $repo --target $sha --title $title --notes-file notes.md
+# Recovery branches are never offered by the desktop updater.
+gh release create $tag @paths -R $repo --target $sha --title $title --notes-file notes.md --latest=false
 if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 
 # 5. The tag must point at exactly this commit.
@@ -89,10 +98,25 @@ if ($obj.type -ne 'commit' -or $obj.sha -ne $sha) { throw "Tag $tag points at $(
 # 6. Timing through publication, then read the release back.
 $completed = (Get-Date).ToUniversalTime()
 $span = $completed - $started
-Write-Notes $completed.ToString('yyyy-MM-ddTHH:mm:ssZ') ('{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($span.TotalHours), $span.Minutes, $span.Seconds)
+Write-Notes (Get-TorontoStamp $completed) ('{0:00}:{1:00}:{2:00}' -f [int][math]::Floor($span.TotalHours), $span.Minutes, $span.Seconds)
 gh release edit $tag -R $repo --notes-file notes.md
 if ($LASTEXITCODE -ne 0) { throw 'Could not write the timing into the release notes' }
 $view = gh release view $tag -R $repo --json isDraft,isPrerelease,assets,url,tagName | ConvertFrom-Json
 if ($view.isDraft -or $view.isPrerelease) { throw 'Release is not a normal release' }
 if ($view.assets.Count -ne $paths.Count) { throw "Release has $($view.assets.Count) assets, expected $($paths.Count)" }
+foreach ($path in $paths) {
+  $file = Get-Item -LiteralPath $path
+  $asset = @($view.assets | Where-Object { $_.name -eq $file.Name })
+  if ($asset.Count -ne 1 -or $asset[0].size -ne $file.Length -or $asset[0].digest -ne "sha256:$((Get-FileHash -LiteralPath $path).Hash)") {
+    throw "Release asset verification failed for $($file.Name)"
+  }
+}
+if ($env:GITHUB_REF -eq 'refs/heads/main') {
+  $current = gh api "repos/$repo/commits/main" --jq .sha
+  if ($LASTEXITCODE) { throw 'Could not verify the update channel' }
+  if ($current -eq $sha) {
+    gh release edit $tag -R $repo --latest
+    if ($LASTEXITCODE) { throw 'Could not promote the verified main release' }
+  }
+}
 "Published $($view.url)"

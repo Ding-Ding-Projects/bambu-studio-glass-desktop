@@ -15,7 +15,8 @@ permissions:
   packages: write
 
 concurrency:
-  group: glass-container-${{ github.sha }}
+  # Let a native compiler finish and warm the shared cache before the next revision.
+  group: glass-container-${{ github.ref }}
   cancel-in-progress: false
 
 env:
