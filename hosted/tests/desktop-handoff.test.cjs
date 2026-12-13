@@ -57,7 +57,7 @@ function setup() {
       assert.deepEqual(input.args, [view.expectedRef || 'opaque/file.gcode']);
       if (view.hold) await view.hold;
       if (view.exportError) return { ok: false, json: async () => ({ error: 'Unavailable' }) };
-      return { ok: true, json: async () => ({ result: { ok: true, path: input.args[0], name: 'file.gcode' } }) };
+      return { ok: true, json: async () => ({ result: { ok: true, path: view.responseRef ?? input.args[0], name: 'file.gcode' } }) };
     }
   });
   vm.runInContext(read('browser.js'), context);
@@ -170,6 +170,21 @@ test('G-code uses the session route and suppresses the file link after a project
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const sliced = gcode => ({ ok: true, gcode, mode: 'walls-only' });
+
+test('a response naming a different output cannot trigger either G-code download', async () => {
+  const view = setup();
+  view.responseRef = 'opaque/other.gcode';
+  view.expand();
+  await view.gcode.onclick();
+  assert.deepEqual(view.downloads, []);
+  view.slice();
+  await view.gcode.onclick();
+  view.expectedRef = 'opaque/new.gcode';
+  view.finish(sliced(view.expectedRef));
+  await settle();
+  assert.deepEqual(view.downloads, []);
+  assert.equal(view.queue.failed?.kind, 'desktop-gcode');
+});
 
 test('a named download follows the selected slice and 3MF remains available', async () => {
   const view = setup();

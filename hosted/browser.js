@@ -334,6 +334,9 @@
     exportGcode: async (ref, stillCurrent) => {
       const result = await call('gcode:export', ref);
       if (stillCurrent && !stillCurrent()) return { ok: false, stale: true };
+      // Check the service reply before clicking the file link. Checking the
+      // return value in the queue would be too late to stop a wrong download.
+      if (result?.ok && (!ref || result.path !== ref)) return { ok: false, error: 'The output reference changed.' };
       return downloadResult(result);
     },
     setZoom: (value) => { const n = Number(value); if (Number.isFinite(n)) document.documentElement.style.zoom = String(Math.max(.75, Math.min(2, n))); },
