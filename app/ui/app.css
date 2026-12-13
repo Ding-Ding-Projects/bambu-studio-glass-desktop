@@ -3699,3 +3699,25 @@ button.g-cp-cmp:focus-visible { outline: 2px solid var(--acc); }
 .bsg-anim .g-tk-emptybadge { animation: g-pop .7s var(--ease) both; }
 .bsg-anim .g-tk-res.is-open { animation: g-rise .6s var(--ease) .4s both; }
 @media (max-width: 1280px) { .g-tk-left { width: 360px; } .g-tk-head .g-tk-htext .g-cap { display: none; } }
+
+/* Hotend rack (H2C): the toolhead over the rack's six positions. */
+.g-rack { display: grid; gap: 12px; }
+.g-rack-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--field); border: 1px solid var(--edge); }
+.g-rack-head.is-full { border-color: color-mix(in srgb, var(--acc) 45%, var(--edge)); }
+.g-rack-head-ic { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
+.g-rack-head b { display: block; font-size: 16px; }
+.g-rack-head small { color: var(--muted); }
+.g-rack-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.g-rack-slot { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; min-height: 96px; border-radius: 14px; border: 1.5px dashed var(--outline); background: transparent; color: var(--text); font: inherit; cursor: pointer; transition: background .2s ease, box-shadow .2s ease, transform .15s ease; }
+.g-rack-slot.is-full { border-style: solid; border-color: var(--edge); background: var(--field); }
+.g-rack-slot.is-ready { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 18%, transparent); }
+.g-rack-slot.is-ready:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--acc) 10%, var(--field)); }
+.g-rack-slot:disabled { cursor: default; opacity: .7; }
+.g-rack-slot b { font-size: 13px; }
+.g-rack-slot small { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; text-align: center; }
+/* A hotend: a body with a nozzle tip; an empty position shows only its outline. */
+.g-rack-hotend { position: relative; width: 22px; height: 34px; border-radius: 6px 6px 3px 3px; border: 1.5px dashed var(--outline); }
+.g-rack-slot.is-full .g-rack-hotend { border: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 70%, transparent), color-mix(in srgb, var(--text) 45%, transparent)); }
+.g-rack-slot.is-full .g-rack-hotend::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; transform: translateX(-50%); background: #c89b3c; clip-path: polygon(0 0, 100% 0, 60% 100%, 40% 100%); }
+@media (max-width: 560px) { .g-rack-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .g-rack-slot { transition: none; } .g-rack-slot.is-ready:hover { transform: none; } }

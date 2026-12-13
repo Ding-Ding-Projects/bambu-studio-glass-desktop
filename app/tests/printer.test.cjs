@@ -97,7 +97,7 @@ test('Device controls: temperature targets, print speed and the part fan, each c
   assert.equal(s.activeTray, 2);
   assert.equal(mergeStatus({}, { print: { ams: { tray_now: '255' } } }).activeTray, null);
   const ipc = fs.readFileSync(path.join(__dirname, '../printer/ipc.cjs'), 'utf8');
-  assert.match(ipc, /'temp', 'speed', 'fan'\]/);
+  assert.match(ipc, /'temp', 'speed', 'fan', 'nozzle-exchange'\]/);
 });
 
 test('the Device page follows its board: top bar, camera, job card, temperatures, speed and Ink Dispenser, with nothing lost', () => {

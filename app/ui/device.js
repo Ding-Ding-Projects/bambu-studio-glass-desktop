@@ -175,6 +175,7 @@
     $('dv-fan-ic').classList.toggle('is-on', fanKnown && fan > 0);
     $('dv-fan-ic').style.setProperty('--fan-dur', `${fanKnown && fan > 0 ? Math.max(0.4, 3 - fan / 40).toFixed(2) : 2.4}s`);
     renderDispenser();
+    renderRack();
   }
 
   // The Ink Dispenser card: each slot's Ink, colour and amount left, as the printer reports them.
@@ -233,6 +234,57 @@
       box.append(row);
     });
     if (v.rows.length && !shown.length) box.append(Kit.el('p', { class: 'g-none', text: 'No slot matches this search.' }));
+  }
+
+  // The H2C hotend rack, drawn: the toolhead with its mounted hotend over the rack's six
+  // positions. Pressing a full position mounts it; with a hotend mounted, an empty position
+  // takes it back. Each press is one nozzle_exchange, the same command Bambu Studio sends.
+  let rackBusy = false;
+  function renderRack() {
+    const p = printers.find((x) => x.id === selected);
+    const card = $('card-rack');
+    const nozzles = p && connected.has(p.id) && Array.isArray(p.status?.nozzles) ? p.status.nozzles : [];
+    const rack = nozzles.filter((n) => n.rack).sort((a, b) => a.id - b.id);
+    card.hidden = !rack.length;
+    if (!rack.length) return;
+    const mounted = nozzles.find((n) => n.id === 0) || null;
+    const has = (n) => !!n && (n.diameter > 0 || !!n.type);
+    const sizeOf = (n) => (n.diameter ? `${n.diameter} mm` : 'Unknown size');
+    const printing = ['RUNNING', 'PAUSE', 'PREPARE', 'SLICING'].includes(p.status?.state);
+    const sig = JSON.stringify([p.id, nozzles, printing, rackBusy]);
+    const view = $('rack-view');
+    if (view.dataset.drawn === sig) return;
+    view.dataset.drawn = sig;
+    $('rack-chip').textContent = `${rack.filter(has).length} of ${rack.length} in the rack`;
+    const head = Kit.el('div', { class: 'g-rack-head' + (has(mounted) ? ' is-full' : '') },
+      Kit.el('span', { class: 'g-rack-head-ic', 'aria-hidden': 'true' }, Kit.icon('wrench', 22)),
+      Kit.el('div', {}, Kit.el('b', { text: has(mounted) ? sizeOf(mounted) : 'No hotend' }), Kit.el('small', { text: has(mounted) ? `Mounted${mounted.type ? ', ' + mounted.type : ''}` : 'Toolhead is empty' })));
+    const slots = rack.map((n) => {
+      const full = has(n);
+      const can = !printing && !rackBusy && (full ? !has(mounted) : has(mounted));
+      const action = full ? `Mount ${n.label}` : `Put back into ${n.label}`;
+      const why = printing ? 'Wait for the print to finish.' : rackBusy ? 'The rack is moving.' : full && has(mounted) ? 'Put the mounted hotend back first.' : !full && !has(mounted) ? 'Nothing is mounted to put back.' : '';
+      return Kit.el('button', { type: 'button', class: 'g-rack-slot' + (full ? ' is-full' : '') + (can ? ' is-ready' : ''), disabled: !can,
+        title: can ? action : why, 'aria-label': `${n.label}: ${full ? sizeOf(n) + (n.type ? ', ' + n.type : '') : 'empty'}. ${can ? action : why}`,
+        onclick: () => exchange(p, full ? n.id : 0, full ? 0 : n.id, action) },
+      Kit.el('span', { class: 'g-rack-hotend', 'aria-hidden': 'true' }),
+      Kit.el('b', { text: n.label }), Kit.el('small', { text: full ? sizeOf(n) : 'Empty' }));
+    });
+    view.replaceChildren(head, Kit.el('div', { class: 'g-rack-row', role: 'group', 'aria-label': 'Rack positions' }, ...slots));
+    $('rack-note').textContent = printing ? 'Hotends can be changed once the print has finished or been stopped.'
+      : has(mounted) ? 'Press an empty position to put the mounted hotend back. Then press a full one to mount it.'
+        : 'Press a full position to mount that hotend.';
+  }
+  async function exchange(p, from, to, action) {
+    if (rackBusy) return;
+    rackBusy = true; renderRack();
+    ui.toast('The toolhead and hotend rack are moving. Keep your hands away from the chamber.', { tone: 'warn', ms: 6000 });
+    let r;
+    try { r = await api.command(p.id, 'nozzle-exchange', { from, to }); } catch { r = null; }
+    if (r?.ok !== true) ui.toast(r?.error || `${action} could not be sent.`, { error: true });
+    else { $('rack-note').textContent = `${action}: sent. The rack shows the result when the printer reports it.`; api.command(p.id, 'pushall').catch(() => {}); }
+    // The printer reports the new rack in its next status; allow the move time before pressing again.
+    setTimeout(() => { rackBusy = false; renderRack(); }, r?.ok ? 20000 : 0);
   }
 
   const listWarning = Kit.el('div', { class: 'g-card g-list-warning', role: 'alert', hidden: true },

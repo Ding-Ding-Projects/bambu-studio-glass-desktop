@@ -201,6 +201,16 @@ function commandPayload(kind, seq, opts = {}) {
     }
     // One or more live G-code lines, used for the door chime.
     case 'gcode-line': return { print: { sequence_id: s, command: 'gcode_line', param: String(opts.gcode || '') } };
+    // H2C hotend rack, as Bambu Studio's Device page sends it (PageHotend.cpp): from a rack
+    // position (16 to 21, R1 to R6) to the toolhead (0) mounts that hotend; from 0 to an empty
+    // rack position puts the mounted one back. temper_check is left on, so the printer still
+    // checks the chamber temperature for the Ink at the hotend inlet.
+    case 'nozzle-exchange': {
+      const from = Number(opts.from); const to = Number(opts.to);
+      const rack = (n) => Number.isInteger(n) && n >= 16 && n <= 21;
+      if (!((rack(from) && to === 0) || (from === 0 && rack(to)))) throw new Error('Choose a rack position to mount, or an empty one to put the hotend back');
+      return { print: { sequence_id: s, command: 'nozzle_exchange', from, to } };
+    }
     case 'print-gcode': return { print: { sequence_id: s, command: 'gcode_file', param: `/sdcard/${opts.name}` } };
     case 'print-3mf': return { print: {
       sequence_id: s, command: 'project_file', param: `Metadata/plate_${opts.plate || 1}.gcode`,

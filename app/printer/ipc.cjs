@@ -283,10 +283,15 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   ipcMain.handle('printer:disconnect', (_e, id) => { disconnect(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
-    if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan'].includes(kind)) return { ok: false, error: 'Unknown command' };
+    if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan', 'nozzle-exchange'].includes(kind)) return { ok: false, error: 'Unknown command' };
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
+    // The rack moves the toolhead, so never during a print.
+    if (kind === 'nozzle-exchange' && ['RUNNING', 'PAUSE', 'PREPARE', 'SLICING'].includes(pr.status?.state)) {
+      return { ok: false, error: 'The printer is printing. Change the hotend when the print has finished or been stopped.' };
+    }
     // Only plain values cross from the page: a switch, a part name and numbers, each checked again where the command is built.
-    const o = { on: !!opts?.on, part: opts?.part === 'bed' ? 'bed' : 'nozzle', target: Number(opts?.target), level: Number(opts?.level), percent: Number(opts?.percent) };
+    const o = { on: !!opts?.on, part: opts?.part === 'bed' ? 'bed' : 'nozzle', target: Number(opts?.target), level: Number(opts?.level), percent: Number(opts?.percent),
+      from: Number(opts?.from), to: Number(opts?.to) };
     try { pr.send(kind, o); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
   });
 

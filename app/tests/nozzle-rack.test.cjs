@@ -55,3 +55,13 @@ test('newer printers get ams_mapping2 beside ams_mapping', () => {
   assert.deepEqual(p.ams_mapping2, [{ ams_id: 0, slot_id: 0 }, { ams_id: 255, slot_id: 255 }, { ams_id: 1, slot_id: 2 }, { ams_id: 255, slot_id: 0 }]);
   assert.equal(commandPayload('print-3mf', 1, { name: 'a.3mf', useAms: true, amsMapping: [0] }).print.ams_mapping2, undefined);
 });
+
+test('nozzle_exchange is built only for rack to toolhead or toolhead to rack', () => {
+  const { commandPayload } = require('../printer/bambu-lan.cjs');
+  assert.deepEqual(commandPayload('nozzle-exchange', 7, { from: 17, to: 0 }).print, { sequence_id: '7', command: 'nozzle_exchange', from: 17, to: 0 });
+  assert.deepEqual(commandPayload('nozzle-exchange', 8, { from: 0, to: 21 }).print, { sequence_id: '8', command: 'nozzle_exchange', from: 0, to: 21 });
+  for (const bad of [{ from: 16, to: 17 }, { from: 0, to: 0 }, { from: 22, to: 0 }, { from: 1, to: 16 }, { from: '16', to: 'x' }]) {
+    assert.throws(() => commandPayload('nozzle-exchange', 1, bad), /rack position/);
+  }
+  assert.equal(commandPayload('nozzle-exchange', 1, { from: 16, to: 0 }).print.temper_check, undefined);
+});
