@@ -39,8 +39,21 @@
 
   // A saved manual choice helps review a disconnected device. Before transfer
   // the serial or authenticated status must confirm the model and nozzle.
+  // A rack hotend (H2C) with this diameter, or null.
+  function rackNozzle(printer, diameter) {
+    const list = printer && printer.status && Array.isArray(printer.status.nozzles) ? printer.status.nozzles : [];
+    return list.find((n) => n.rack && n.diameter > 0 && Math.abs(n.diameter - Number(diameter)) < 0.001) || null;
+  }
+
   function compatible(printer, target, connected) {
     if (!printer || !target) return false;
+    // A printer whose rack holds the sliced nozzle swaps to it, so the mounted one need not match.
+    const rack = rackNozzle(printer, target.nozzle);
+    if (rack) {
+      const serial = modelOf(printer.serial);
+      const reported = known(printer.status && printer.status.model);
+      return (serial === 'Other model' || serial === target.model) && (!reported || reported === target.model);
+    }
     const serial = modelOf(printer.serial);
     const reported = known(printer.status?.model);
     const saved = known(printer.model);
@@ -51,5 +64,5 @@
     const nozzle = Number(printer.status?.nozzleDiameter);
     return connected || nozzle > 0 ? nozzle === target.nozzle : true;
   }
-  return { MODELS, names, known, modelOf, forPrinter, label, profile, compatible };
+  return { MODELS, names, known, modelOf, forPrinter, label, profile, compatible, rackNozzle };
 });

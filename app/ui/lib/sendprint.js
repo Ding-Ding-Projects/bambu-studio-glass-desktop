@@ -152,6 +152,13 @@
       if (missing) return { tone: 'warn', stop: true, text: `Pick a slot for ${missing === 1 ? 'one more Ink' : `${missing} more Inks`}, or turn off Use the Ink Dispenser.` };
     }
     const nozPrinter = printer.status && printer.status.nozzleDiameter;
+    const rack = nozzleFile > 0 && nozPrinter > 0 && Math.abs(nozzleFile - nozPrinter) > 0.001 ? Models.rackNozzle(printer, nozzleFile) : null;
+    if (rack && kind === '3mf') {
+      return { tone: 'ok', stop: false, text: `${printer.name} has a ${nozPrinter} mm nozzle mounted and picks the ${nozzleFile} mm one from its rack (${rack.label}) for this print.` };
+    }
+    if (rack) {
+      return { tone: 'warn', stop: false, text: `${printer.name} has a ${nozPrinter} mm nozzle mounted. The ${nozzleFile} mm one is in its rack (${rack.label}). A G-code file may not change it, so mount ${rack.label} on the printer screen first, or send the .3mf project so the printer picks it.` };
+    }
     if (nozzleFile > 0 && nozPrinter > 0 && Math.abs(nozzleFile - nozPrinter) > 0.001) {
       return { tone: 'warn', stop: false, text: `This plate was sliced for a ${nozzleFile} mm nozzle, and ${printer.name} has a ${nozPrinter} mm nozzle.` };
     }

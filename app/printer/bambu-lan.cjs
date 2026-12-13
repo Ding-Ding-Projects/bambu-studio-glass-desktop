@@ -68,6 +68,13 @@ function mergeStatus(prev, report) {
   }
   if (p.print_error !== undefined) next.error = Number(p.print_error);
   if (p.nozzle_diameter !== undefined) { const d = Number(p.nozzle_diameter); if (d > 0 && d < 2) next.nozzleDiameter = d; }
+  // Every hotend the printer knows: on the H2C, the mounted ones (ids 0 and 1) and its rack (16 to 21).
+  const noz = readNozzles(p);
+  if (noz) {
+    next.nozzles = noz;
+    const mounted = noz.find((n) => !n.rack && n.diameter > 0);
+    if (mounted && next.nozzleDiameter === undefined) next.nozzleDiameter = mounted.diameter;
+  }
   // Ink Dispenser trays: a report that lists the units replaces the list; one that does not keeps it.
   const trays = readTrays(p);
   if (trays) next.trays = trays;
@@ -83,6 +90,24 @@ function mergeStatus(prev, report) {
   }
   next.updatedAt = Date.now();
   return next;
+}
+
+// device.nozzle.info: [{ id, diameter, type }]. Ids 16 to 21 are rack positions (R1 to R6).
+// null when the report says nothing about nozzles.
+function readNozzles(p) {
+  const info = p.device && p.device.nozzle && Array.isArray(p.device.nozzle.info) ? p.device.nozzle.info : null;
+  if (!info) return null;
+  const out = [];
+  for (const n of info) {
+    const id = Number(n && n.id);
+    const diameter = Number(n && n.diameter);
+    if (!Number.isInteger(id) || id < 0 || id > 63) continue;
+    const rack = id >= 16;
+    out.push({ id, rack, label: rack ? `R${id - 15}` : id === 0 ? 'Right' : id === 1 ? 'Left' : `Nozzle ${id}`,
+      diameter: diameter > 0 && diameter < 2 ? Math.round(diameter * 100) / 100 : null,
+      type: String((n && n.type) || '').slice(0, 16) });
+  }
+  return out;
 }
 
 // The Ink Dispenser trays in a report, or null when the report says nothing about them.
