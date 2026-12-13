@@ -18,7 +18,8 @@ class NetworkStatusTest(unittest.TestCase):
     def test_links_require_joined_status_and_successful_probes(self):
         with TemporaryDirectory() as directory:
             state = Path(directory)
-            (state / "tailnet-live").write_text("100.75.8.4\n")
+            pair = state / "tailnet-100.75.8.4" / "generation.abcdefgh"
+            (state / "tailnet-live").write_text(f"100.75.8.4\n{pair}\n")
             legacy = {"links": [{"url": "http://100.75.8.4:8080/"}]}
             for stage in ("waiting", "failed", "ready"):
                 result = network_status.status_with_links({**legacy, "stage": stage}, "10.0.2.15", state, state)
@@ -33,11 +34,16 @@ class NetworkStatusTest(unittest.TestCase):
                 {**status, "address": "100.75.8.5"}, "10.0.2.15", state / "lan.pem", state, lambda address, cert: True
             )
             self.assertEqual([link["url"] for link in result["links"]], ["https://10.0.2.15:8080/"])
-            expected_cert = state / "tailnet-100.75.8.4" / "cert.pem"
+            expected_cert = pair / "cert.pem"
             result = network_status.status_with_links(
                 status.copy(), "10.0.2.15", state / "lan.pem", state, lambda address, cert: cert == expected_cert
             )
             self.assertEqual([link["url"] for link in result["links"]], ["https://100.75.8.4:8080/"])
+            (state / "tailnet-live").write_text(f"100.75.8.4\n{state / 'custom'}\n")
+            result = network_status.status_with_links(
+                status.copy(), "10.0.2.15", state / "lan.pem", state, lambda address, cert: True
+            )
+            self.assertEqual([link["url"] for link in result["links"]], ["https://10.0.2.15:8080/"])
 
     def test_probe_checks_hostname_certificate_and_health(self):
         class Health(BaseHTTPRequestHandler):

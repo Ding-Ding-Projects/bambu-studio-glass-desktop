@@ -133,6 +133,7 @@ fi
 virt-customize --no-network --format raw -a appliance.raw \
     --mkdir /opt/glass-appliance --copy-in payload:/opt/glass-appliance \
     --upload "$root/guest/start.sh:/opt/glass-appliance/start.sh" \
+    --upload "$root/guest/tls.sh:/opt/glass-appliance/tls.sh" \
     --upload "$root/guest/nginx.conf.in:/opt/glass-appliance/nginx.conf.in" \
     --upload "$root/guest/tailnet.conf.in:/opt/glass-appliance/tailnet.conf.in" \
     --upload "$root/guest/network-status.py:/opt/glass-appliance/network-status.py" \

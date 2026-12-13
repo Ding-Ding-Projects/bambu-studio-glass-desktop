@@ -20,6 +20,10 @@ if [[ $arch == arm64 ]] && ! qemu-system-aarch64 -machine help | grep -E '^raspi
     echo 'Pi smoke requires qemu-system-aarch64 with the raspi4b machine (QEMU 9.0 or later).' >&2
     exit 1
 fi
+if [[ $arch == arm64 ]] && ! qemu-system-aarch64 -device help | grep -F 'usb-net' >/dev/null; then
+    echo 'Pi smoke requires a QEMU build with the emulated USB Ethernet adapter.' >&2
+    exit 1
+fi
 
 scratch=$(mktemp -d)
 umask 077
@@ -37,7 +41,10 @@ common=(-display none -no-reboot -serial "file:$scratch/serial.log"
 if [[ $arch == x86_64 ]]; then
     ovmf=${BSG_OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}
     vars=${BSG_OVMF_VARS:-/usr/share/OVMF/OVMF_VARS_4M.fd}
-    test -r "$ovmf" -a -r "$vars"
+    if [[ ! -r $ovmf || ! -r $vars ]]; then
+        echo 'x86_64 smoke requires readable OVMF code and variable-store files.' >&2
+        exit 1
+    fi
     cp -- "$vars" "$scratch/efi-vars.fd"
     qemu-system-x86_64 -machine q35 -m 4096 -smp 2 "${common[@]}" \
         -drive "if=pflash,format=raw,readonly=on,file=$ovmf" \
@@ -67,13 +74,13 @@ pid=$!
 
 for ((attempt=0; attempt<180; attempt++)); do
     kill -0 "$pid" 2>/dev/null || { echo 'QEMU stopped before appliance readiness.' >&2; exit 1; }
-    if grep -q 'BSG_APPLIANCE_READY' "$scratch/serial.log" 2>/dev/null; then break; fi
+    if grep -Eq '^TLS certificate SHA-256: [0-9A-F:]{95}' "$scratch/serial.log" 2>/dev/null; then break; fi
     sleep 5
 done
 if ((attempt == 180)); then echo 'Appliance readiness timed out.' >&2; exit 1; fi
 
-guest=$(sed -n 's/^Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | head -1)
-fingerprint=$(sed -n 's/^TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | head -1)
+guest=$(sed -n 's/^Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | tail -1)
+fingerprint=$(sed -n 's/^TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | tail -1)
 [[ $guest =~ ^[0-9]+(\.[0-9]+){3}$ && $fingerprint =~ ^[0-9A-F]{2}(:[0-9A-F]{2}){31}$ ]]
 for port in "$app_port" "$login_port"; do
     timeout 10 openssl s_client -connect "127.0.0.1:$port" -showcerts </dev/null 2>/dev/null |
