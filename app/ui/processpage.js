@@ -141,7 +141,7 @@
     const from = p.changed ? `Changed by you. Preset value: ${P.display(def, preset)}` : hasPreset ? `Default from ${presetName(inf)}` : 'The preset does not set this, so the engine uses its own default.';
     const card = el('article', { class: `g-ps-set${p.changed ? ' is-changed' : ''}`, dataset: { key: def.key } },
       el('div', { class: 'g-ps-sethead' },
-        el('h3', {}, p.changed ? el('i', { class: 'g-pdot', dataset: { from: 'you' }, 'aria-hidden': 'true' }) : null, def.label),
+        el('h3', {}, p.changed ? el('i', { class: 'g-pdot', dataset: { from: 'you' }, 'aria-hidden': 'true' }) : null, def.label, ui.processInfo ? ui.processInfo.button(def) : null),
         control(def, value),
         roundBtn({ class: 'g-ibtn g-ps-round g-ps-reset', disabled: !p.changed, onclick: () => S().reset(def.key) }, 'undo', `Reset ${def.label.toLowerCase()} to the preset value`)),
       el('p', { class: 'g-ps-help', text: def === P.STARTUP ? P.startupHelp(value, inf.startupModes) : P.HELP[def.key] || '' }),

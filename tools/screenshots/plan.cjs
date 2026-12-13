@@ -98,6 +98,9 @@ module.exports = {
     { name: 'context-menu', run: rightClick('#card-process'), wait: 600, after: escape },
     // Two settings changed from the process preset, so the panel marks them.
     { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },
+    // The info button beside Wall loops: Explain with the playground moved to 5 loops, then Guided steps.
+    { name: 'info-icon', run: click('#card-process .g-pi-btn[data-info=wall_loops]') + fill('.g-pi .g-pi-play input[type=range]', '5'), wait: 1000 },
+    { name: 'info-icon-steps', run: click('.g-pi .g-pi-tabs button[data-v=steps]'), wait: 900, after: escape },
     // All process settings opens the Process settings page: Quality first, then Strength with the two changes, then the Ink heat.
     { name: 'prepare-all-settings', run: click('#btn-all-settings'), wait: 1600 },
     { name: 'prepare-all-settings-edit', run: click('#pd-list .g-pd-row[data-key=sparse_infill_density]'), wait: 1300 },

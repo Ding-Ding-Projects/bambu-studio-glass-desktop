@@ -16,7 +16,7 @@ Every control on every page has its own info button: settings rows, option rows,
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Every process setting, on the Process settings page, in the Properties dock and on Prepare's process card, has an info button with Explain, Guided steps and a playground that never touches the project. Other screens do not have it yet.
 
 ## Settings
 

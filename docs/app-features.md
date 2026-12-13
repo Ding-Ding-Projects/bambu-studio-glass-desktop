@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 38, Part 42, Not yet 37, Website 14, Not for this app 8, 139 in all.
+Counts: Built 38, Part 43, Not yet 36, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -58,7 +58,7 @@ Counts: Built 38, Part 42, Not yet 37, Website 14, Not for this app 8, 139 in al
 | Shortcuts shown in menus (`menu-shortcuts`) | Part | Menu items made by `Kit.menu` show their key; not every menu has keys. |
 | Real controls, not printouts (`rich-controls`) | Part | Process settings in the Prepare dock open their real control in place. |
 | Forms that guide you (`guided-forms`) | Part | Number fields with limits and steps, presets as choices; not every form checks as you type. |
-| An info button above every control (`info-icon-guidance`) | Not yet |  |
+| An info button above every control (`info-icon-guidance`) | Part | Every process setting, on the Process settings page, in the Properties dock and on Prepare's process card, has an info button with Explain, Guided steps and a playground that never touches the project. Other screens do not have it yet. |
 | Settings that explain themselves (`settings-explanations`) | Built | Every Preferences row says what it does and where its value comes from (`app/ui/lib/prefs.js`). |
 | Fix it right where it is mentioned (`settings-quick-add`) | Part | Turning off the clean-up reminder, leaving One thing at a time and switching the theme from a menu each show a notice that carries that setting's own control, Save and All settings, through the same checks as Preferences. Pointers inside other screens, such as a printer's access code from its camera card, are not built yet. |
 | Choosing where data is kept (`data-folder-choice`) | Not yet | Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting. |
