@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // One CloudFormation stack per instance. Its immutable StackId, account and
 // ownership tag are checked before every operation, including deletion.
+const {ecsDevices} = require('./plan.cjs');
 const ref = Ref => ({Ref});
 const attr = (name,field) => ({'Fn::GetAtt':[name,field]});
 const resource = (Type,Properties,extra) => ({Type:'AWS::' + Type, Properties, ...extra});
@@ -66,7 +67,10 @@ function stack(p, payload) {
     for (const [i,name] of ['MountA','MountB'].entries()) R[name] = resource('EFS::MountTarget',{
       FileSystemId:ref('Data'),SecurityGroups:[ref('Storage')],SubnetId:p.subnets[2+i]
     });
+    const devices = ecsDevices(p);
     const vars = {BSG_INTERNAL_PROXY:'1',BSG_PUBLIC_ORIGIN:'https://' + p.domain,
+      BSG_PRINTER_HOSTS:devices.printerHosts,BSG_MONITOR_URLS:devices.monitorUrls,
+      BSG_ALLOW_OWNER_TARGETS:devices.allowOwnerTargets ? '1' : '0',
       BSG_SECURE_COOKIE:'1',BSG_PORT:'8080',BSG_HOST:'0.0.0.0',BSG_DATA_DIR:'/data'};
     R.Task = resource('ECS::TaskDefinition',{
       Family:p.id,Cpu:'1024',Memory:'2048',NetworkMode:'awsvpc',RequiresCompatibilities:['FARGATE'],

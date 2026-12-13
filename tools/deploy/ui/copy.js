@@ -1,6 +1,10 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  deviceNetwork:['The private task subnets must already reach the selected devices. This setting creates no network routes and does not test connectivity. Enter addresses only. Never enter access codes or passwords here.','私人工作子網絡要已經連到所選裝置。呢個設定唔會新增路由或測試連線。只填位址，切勿輸入存取碼或密碼。'],
+  allowOwnerTargets:['Let the signed-in owner approve additional private devices individually','容許已登入嘅擁有人逐一批准其他私人裝置'],
+  deviceConsent:['Confirm the device settings above and the existing private network path.','確認以上裝置設定同現有私人網絡路徑。'],
+  enabled:['Enabled','已開啟'],disabled:['Off','已關閉'],
   workflow:['Export workflow draft','匯出工作流程草稿'],
   workflowHint:['Prepare a local draft to update this service on pushes to main. Review the role, target and billing before enabling it. No file is published.','準備本機草稿，日後推送到 main 時更新呢個服務。啟用前請核對角色、目標同費用。唔會發布檔案。'],
   optIn:['Prepare automatic updates for this exact service and role.','確認為呢個服務同角色準備自動更新。'],

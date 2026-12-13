@@ -34,7 +34,8 @@ function button(key,symbol,fn,style = '') {
   return b;
 }
 function field(key,choices,model = settings,placeholder = '') {
-  const input = choices ? el('select') : el('input',{type:'text',autocomplete:'off',placeholder,maxlength:'256'});
+  const input = choices ? el('select') : el('input',{type:'text',autocomplete:'off',placeholder,
+    maxlength:['printerHosts','monitorUrls'].includes(key) ? '1024' : '256'});
   if (choices) {
     input.append(el('option',{value:'',text:text('choose')}));
     for (const item of choices) input.append(el('option',{value:item.id ?? item,text:item.label ?? item}));
@@ -46,10 +47,10 @@ function field(key,choices,model = settings,placeholder = '') {
   };
   return el('label',{},text(key),input);
 }
-function toggle(key,model = settings) {
+function toggle(key,model = settings,changed) {
   const input = el('input',{type:'checkbox'});
   input.checked = !!model[key];
-  input.onchange = () => { model[key] = input.checked; };
+  input.onchange = () => { model[key] = input.checked; changed?.(input.checked); };
   return el('label',{class:'toggle'},input,text(key));
 }
 function details(entries) {
@@ -144,7 +145,19 @@ function awsSettings() {
   if (!settings.arn) return;
   const section = card(details({account:settings.account,arn:settings.arn,region:settings.region}),
     note('cloudHint'),fields(...['vpc','zone','subnetA','subnetB','privateA','privateB','domain','cert','client'].map(k => field(k))),
-    toggle('public'));
+    toggle('public',settings,isPublic => {
+      if (isPublic) {
+        delete settings.allowOwnerTargets;
+        delete settings.printerHosts;
+        delete settings.monitorUrls;
+      }
+      render();
+    }));
+  if (settings.target === 'ecs' && !settings.public) {
+    section.append(note('deviceNetwork'),note('devicesHint'),
+      fields(field('printerHosts',null,settings,'192.168.1.20'),field('monitorUrls',null,settings,'https://192.168.1.21:8790')),
+      toggle('allowOwnerTargets'));
+  }
   section.id = 'awsDetails';
   main.append(section);
 }
@@ -177,6 +190,7 @@ function summary(p) {
   return details({name:p.name,selected:text(p.target),revision:'v' + p.version + ' · ' + p.commit,
     software:p.build ? text('build') : p.digest || text('release'),
     ip:p.ip,port:p.port,user:p.user,printerHosts:p.printerHosts,monitorUrls:p.monitorUrls,
+    allowOwnerTargets:p.target === 'ecs' ? text(p.allowOwnerTargets ? 'enabled' : 'disabled') : undefined,
     bridge:p.bridge,disk:p.diskName && '#' + p.diskNumber + ' · ' + p.diskName + ' · ' + p.bytes + ' B',
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,
     destination:p.subnets?.join(' · '),cert:p.cert,domain:p.domain,client:p.client,
@@ -186,6 +200,8 @@ function summary(p) {
 function approvals(p,input) {
   const box = card(note(p.target + 'Cost',true),toggle('cost',input));
   if (p.public) box.append(toggle('exposure',input));
+  if (p.target === 'ecs' && (p.allowOwnerTargets || p.printerHosts || p.monitorUrls))
+    box.append(note('deviceNetwork'),toggle('deviceConsent',input));
   return box;
 }
 function reviewPage() {

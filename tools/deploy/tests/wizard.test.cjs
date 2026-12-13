@@ -62,3 +62,20 @@ test('Refreshing removable media cannot silently select a disk or start a write'
   assert.equal(read('settings.disk'),undefined);
   assert.deepEqual(calls,['inventory','disks']);
 });
+test('Private ECS displays a separate device confirmation and clears approvals on exposure or duplication',async () => {
+  const {read,byId,calls} = await wizard();
+  read("settings = {...fresh(),target:'ecs',arn:'reviewed',allowOwnerTargets:true,printerHosts:'10.0.0.2'}; stage=1; render()");
+  const section = byId('content').children.find(item => item.id === 'awsDetails');
+  assert.ok(section);
+  const approvals = read('approvals(settings,{})');
+  assert.equal(approvals.children.filter(n => n.class === 'toggle').length,2);
+  const exposure = section.children.find(n => n.class === 'toggle').children[0];
+  exposure.checked = true;
+  exposure.onchange();
+  assert.equal(read('settings.public'),true);
+  assert.equal(read('settings.allowOwnerTargets'),undefined);
+  assert.equal(read('settings.printerHosts'),undefined);
+  read("start({...settings,allowOwnerTargets:true,printerHosts:'10.0.0.2',monitorUrls:'https://10.0.0.5/'})");
+  assert.equal(read('settings.allowOwnerTargets || settings.printerHosts || settings.monitorUrls'),undefined);
+  assert.deepEqual(calls,['inventory']);
+});

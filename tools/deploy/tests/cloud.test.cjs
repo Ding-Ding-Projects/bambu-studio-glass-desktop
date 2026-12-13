@@ -12,6 +12,40 @@ const raw = {
   cert:'arn:aws:acm:us-east-1:123456789012:certificate/11111111-1111-1111-1111-111111111111',
   domain:'glass.example.org',zone:'Z12345678',client:'10.0.0.5/32'
 };
+test('Private ECS device approvals require local endpoint scope and separate review, never imply network routing',() => {
+  const inputs = {...raw,printerHosts:'192.168.30.12, 10.60.40.23',monitorUrls:'https://172.16.4.9:8790',allowOwnerTargets:true};
+  const p = plan(inputs,commit);
+  const review = {id:p.id,account:p.account,cost:true};
+  assert.throws(() => consent(p,review),/private device/);
+  assert.throws(() => consent(p,{...review,cost:false,deviceConsent:true}),/billing/);
+  consent(p,{...review,deviceConsent:true});
+  const resources = stack(p,'payload').Resources;
+  const env = Object.fromEntries(resources.Task.Properties.ContainerDefinitions[0].Environment.map(({Name,Value}) => [Name,Value]));
+  assert.equal(env.BSG_PRINTER_HOSTS,'192.168.30.12,10.60.40.23');
+  assert.equal(env.BSG_MONITOR_URLS,'https://172.16.4.9:8790/');
+  assert.equal(env.BSG_ALLOW_OWNER_TARGETS,'1');
+  assert.ok(!Object.values(resources).some(r => /Route$|Gateway|Peering/.test(r.Type)));
+  const baseline = stack({...p,allowOwnerTargets:false,printerHosts:'',monitorUrls:''},'payload').Resources;
+  assert.deepEqual(resources.Workload,baseline.Workload);
+  assert.deepEqual(resources.Edge,baseline.Edge);
+  assert.deepEqual(resources.Service,baseline.Service);
+});
+test('ECS starts with no device authorization and rejects exposure changes or malformed input',() => {
+  for (const exposure of [false,true]) {
+    const p = plan({...raw,public:exposure},commit);
+    const R = stack(p,'payload').Resources;
+    const env = Object.fromEntries(R.Task.Properties.ContainerDefinitions[0].Environment.map(({Name,Value}) => [Name,Value]));
+    assert.equal(env.BSG_ALLOW_OWNER_TARGETS,'0');
+    assert.equal(env.BSG_PRINTER_HOSTS,'');
+    assert.equal(env.BSG_MONITOR_URLS,'');
+  }
+  for (const patch of [{target:'ami',allowOwnerTargets:true},{public:true,printerHosts:'10.0.1.2'},
+    {public:true,allowOwnerTargets:true},{public:true,monitorUrls:'https://10.0.5.6/'},
+    {allowOwnerTargets:'true'},{printerHosts:'10.0.1.255'},{printerHosts:'10.0.2.0'},
+    {monitorUrls:'https://user@10.0.0.3'},{monitorUrls:'http://10.0.0.3'}])
+    assert.throws(() => plan({...raw,...patch},commit));
+  assert.throws(() => stack({...plan(raw,commit),public:true,allowOwnerTargets:true},'payload'),/internal ECS/);
+});
 test('Billing and exposure require separate consent for the reviewed instance', () => {
   const p = plan({...raw,public:true},commit);
   const approval = {id:p.id,account:p.account};

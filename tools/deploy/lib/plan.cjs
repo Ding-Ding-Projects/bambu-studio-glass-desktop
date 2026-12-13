@@ -18,6 +18,7 @@ const profile = raw => string(raw, 'profile', /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$
 const region = raw => string(raw, 'region', /^[a-z]{2}-[a-z]+-\d$/);
 const imageRef = record => registry + (record.digest ? '@' + record.digest : ':sha-' + record.commit);
 function approvedDevices(raw) {
+  const device = ip => lan(ip) && !/\.(?:0|255)$/.test(ip) && ip !== raw.ip;
   function list(value,normalize) {
     if (value === undefined || value === '') return '';
     check(typeof value === 'string' && value.length <= 1024 && !/[\x00-\x1f]/.test(value),'Invalid device list.');
@@ -26,16 +27,26 @@ function approvedDevices(raw) {
     return items.join(',');
   }
   const printerHosts = list(raw.printerHosts,ip => {
-    check(lan(ip),'Use individual private IPv4 addresses for printers.');
+    check(device(ip),'Use individual private IPv4 addresses for printers other than this host.');
     return ip;
   });
   const monitorUrls = list(raw.monitorUrls,url => {
     const match = /^https:\/\/([\d.]+)(?::([1-9]\d{0,4}))?\/?$/.exec(url);
-    check(match && lan(match[1]) && Number(match[2] || 443) <= 65535,
+    check(match && device(match[1]) && Number(match[2] || 443) <= 65535,
       'Use HTTPS monitor origins with a private IPv4 address and optional port.');
     return new URL(url).origin + '/';
   });
   return {printerHosts,monitorUrls};
+}
+function ecsDevices(raw) {
+  const grant = raw.allowOwnerTargets;
+  check(grant === undefined || typeof grant === 'boolean','Choose whether the owner may approve devices.');
+  check(raw.public === undefined || typeof raw.public === 'boolean','Choose the load balancer exposure.');
+  const targets = approvedDevices(raw);
+  const requested = grant || targets.printerHosts || targets.monitorUrls;
+  check(!requested || (raw.target === 'ecs' && !raw.public && typeof raw.client === 'string' &&
+    raw.client.endsWith('/32') && lan(raw.client.slice(0,-3))), 'Device access requires an internal ECS service and a private client address.');
+  return {...targets,allowOwnerTargets:grant === true};
 }
 function plan(raw, commit) {
   check(revision.test(commit), 'Missing source revision.');
@@ -43,6 +54,7 @@ function plan(raw, commit) {
   const name = string(raw,'name', /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,47}$/u);
   const id = 'glass-' + randomUUID().replaceAll('-', '').slice(0, 24);
   const p = {id,name,target,commit, build: raw.build === true};
+  check(!raw.allowOwnerTargets || target === 'ecs','Owner device approval is available only on private ECS deployments.');
   if (!p.build && raw.digest) p.digest = string(raw,'digest', /^sha256:[a-f0-9]{64}$/);
   if (target === 'local' || target === 'ssh') {
     Object.assign(p,approvedDevices(raw));
@@ -59,6 +71,8 @@ function plan(raw, commit) {
   }
   if (media(target)) p.disk = string(raw, 'disk', /^[0-9a-f]{64}$/);
   if (cloud(target)) {
+    const devices = ecsDevices(raw);
+    if (target === 'ecs') Object.assign(p,devices);
     p.profile = profile(raw);
     p.region = region(raw);
     p.account = string(raw,'account', /^\d{12}$/);
@@ -83,6 +97,9 @@ function consent(p, input) {
   if (cloud(p.target)) {
     check(input.cost === true && input.account === p.account, 'Confirm account and billing.');
     check(!p.public || input.exposure === true, 'Confirm internet-facing access.');
+    const devices = ecsDevices(p);
+    if (devices.allowOwnerTargets || devices.printerHosts || devices.monitorUrls)
+      check(input.deviceConsent === true,'Confirm the reviewed private device settings and existing network reachability.');
   }
   if (media(p.target)) check(input.erase === p.erase && !!p.erase, 'Confirm the selected disk and its size.');
 }
@@ -91,4 +108,4 @@ function unique(list, p) {
     (p.ip && p.ip === q.ip && p.port === q.port) || (p.domain && p.domain === q.domain)),
     'This name, endpoint or port is already managed.');
 }
-module.exports = {plan, consent, unique, check, lan, virtual, media, cloud, profile, region, imageRef};
+module.exports = {plan, consent, unique, check, lan, virtual, media, cloud, profile, region, imageRef,ecsDevices};
