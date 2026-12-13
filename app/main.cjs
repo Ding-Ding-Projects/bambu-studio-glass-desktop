@@ -199,7 +199,9 @@ function registerIpc() {
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
   // A folder chosen in Preferences, Projects and files, used only while it is still there and writable.
   const folderPref = (key) => { const r = checkPath(shellParts.store.get()[key] || '', { kind: 'folder' }); return r.ok && r.path ? r.path : ''; };
-  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT, history: projectHistory, folder: () => folderPref('projectFolder') });
+  registerProjectIpc({ ipcMain, dialog, getWin: () => win, allow, checked, ext: PROJECT_EXT, history: projectHistory, folder: () => folderPref('projectFolder'),
+    meshFor: (ref, bed) => runEngine(enginePath, ['info', checked(ref), '--mesh', '--bed', String(bed.width)]),
+  });
   registerMelodyIpc({ ipcMain, app, dialog, getWin: () => win });
 
   // Preview reads G-code in the app itself, so it can show speed, fan, heat and Ink for every move.

@@ -10,6 +10,7 @@ const { createProfileBook } = require('../app/profiles.cjs');
 const { readGcodeFile } = require('../app/gcode-reader.cjs');
 const { readProject, readPicture, readAttachment } = require('../app/project.cjs');
 const { projectToStl } = require('../app/project-meshes.cjs');
+const { exportProject, layoutFilename } = require('../app/project-export.cjs');
 const { createProjectHistory } = require('../app/project-history.cjs');
 const { applyPrinterMelodies } = require('../app/melodies.cjs');
 const { fail } = require('./auth.cjs');
@@ -140,6 +141,18 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, pr
       const file = await files.get(ref, 'project');
       return storeOutput(path.basename(String(entry)), (output) => fs.writeFile(output, readAttachment(file.path, entry)));
     },
+    'project:save-layout': (input) => bounded(async () => {
+      let bytes;
+      let name;
+      try {
+        name = layoutFilename(input?.title);
+        bytes = await exportProject(input, { meshFor: async (ref, bed) => mesh((await files.get(ref, 'model')).path, { bed: bed.width }) });
+      } catch (error) {
+        if (error.status) throw error;
+        throw fail(422, error.message);
+      }
+      return storeOutput(name, (output) => fs.writeFile(output, bytes, { flag: 'wx', mode: 0o600 }), 'project');
+    }),
     'project:to-prepare': (ref, bed) => bounded(async () => {
       const file = await files.get(ref, 'project');
       const temporary = await fs.mkdtemp(path.join(dataDir, 'work-'));
@@ -155,7 +168,7 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, pr
             object.path = reference(target);
           }
         }
-        return { ok: true, plates };
+        return { ok: true, plates, layout: plates.layout };
       } catch {
         await Promise.all(created.map((file) => files.discard(file)));
         return { ok: false, error: 'The project geometry could not be opened in Prepare.' };

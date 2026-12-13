@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { openZip } = require('./cloud/unzip.cjs');
 const { parseXml } = require('./project.cjs');
+const { readGlassLayout, layoutMatrix, MAX_XML } = require('./project-export.cjs');
 const { bedGeometry, plateOrigin } = require('./ui/lib/plate.js');
 
 const MAX_PART = 512 * 1024 * 1024;      // one model part inside the 3MF
@@ -128,10 +129,11 @@ function plateSettings(m) {
 function projectToStl(file, dir, fallbackBed) {
   const zip = openZip(file);
   try {
+    const saved = readGlassLayout(zip);
     const main = '3D/3dmodel.model';
     if (!zip.has(main)) throw new Error('This file has no 3D model part, so it is not a 3MF project.');
     const objects = new Map();
-    const mainXml = zip.read(main, { maxBytes: MAX_PART }).toString('utf8');
+    const mainXml = zip.read(main, { maxBytes: saved ? MAX_XML : MAX_PART }).toString('utf8');
     readObjects(mainXml, main, objects);
     const parts = new Set();
     for (const o of objects.values()) for (const c of o.comps || []) if (c.part !== main) parts.add(c.part);
@@ -167,23 +169,36 @@ function projectToStl(file, dir, fallbackBed) {
       return { id: it.id, n: instances.get(it.id).push(it) - 1 };
     });
     if (!plates.length) plates = [{ index: 1, name: '', instances: fallback }];
+    if (saved && (saved.plates.length !== plates.length || plates.some((plate, i) => plate.index !== i + 1))) throw new Error('The Glass layout does not match the 3MF plate list.');
     const bed = projectBed(zip, fallbackBed);
+    if (saved && (bed.width !== saved.bed.width || bed.depth !== saved.bed.depth)) throw new Error('The Glass layout no longer matches the 3MF bed dimensions.');
     if (plates.length > 36 || plates.some((p) => p.instances.length > 64)) throw new Error('Prepare supports 36 plates and 64 objects per plate.');
     fs.mkdirSync(dir, { recursive: true });
     let triangles = 0;
     const out = [];
     for (const p of plates) {
       const objs = [];
+      const savedPlate = saved?.plates[p.index - 1];
+      if (saved && (!savedPlate || savedPlate.objects.length !== p.instances.length)) throw new Error('The Glass layout does not match the 3MF objects.');
       const [ox, oy] = plateOrigin(p.index - 1, plates.length, bed);
       p.instances.forEach((inst, k) => {
         const it = instances.get(inst.id)?.[inst.n] || instances.get(inst.id)?.[0];
+        const savedObject = savedPlate?.objects[k];
+        if (savedObject && (!it || String(savedObject.id) !== inst.id)) throw new Error('A Glass layout object does not match its 3MF mesh.');
         if (!it) return;
         const pts = [];
-        flatten(objects, `${main}#${inst.id}`, it.m, pts);
+        flatten(objects, main + '#' + inst.id, savedObject ? IDENTITY : it.m, pts);
+        if (savedObject) {
+          if (savedObject.faces !== pts.length / 9) throw new Error('A Glass layout mesh has a different triangle count.');
+          const expected = layoutMatrix(savedObject, pts, [ox, oy]);
+          if (!it.positioned || expected.some((number, i) => Math.abs(number - it.m[i]) > .00001)) {
+            throw new Error('A 3MF mesh transform differs from the saved Glass layout.');
+          }
+        }
         if (!pts.length) return;
         triangles += pts.length / 9;
         if (triangles > MAX_TRIANGLES) throw new Error('This project holds more triangles than Prepare can open here.');
-        const name = names.get(inst.id) || `Object ${inst.id}`;
+        const name = savedObject?.name || names.get(inst.id) || `Object ${inst.id}`;
         const safe = name.replace(/[^\w .()-]+/g, '_').slice(0, 60).trim() || 'Object';
         // A folder for each instance keeps the file name the object's own, which Prepare shows.
         const where = path.join(dir, `plate-${p.index}`, String(k + 1), `${safe}.stl`);
@@ -194,10 +209,19 @@ function projectToStl(file, dir, fallbackBed) {
           left = Math.min(left, pts[j]); right = Math.max(right, pts[j]);
           bottom = Math.min(bottom, pts[j + 1]); top = Math.max(top, pts[j + 1]);
         }
-        objs.push({ name, path: where, objectId: inst.id, instanceId: inst.n, inkSlot: slots.get(inst.id),
-          ...(it.positioned ? { x: (left + right) / 2 - ox, y: (bottom + top) / 2 - oy } : {}) });
+        const baseline = { name, path: where, objectId: inst.id, instanceId: inst.n, inkSlot: slots.get(inst.id) };
+        if (savedObject) {
+          const { id, faces, ...editable } = savedObject;
+          objs.push({ ...baseline, ...editable });
+        } else {
+          objs.push({ ...baseline, ...(it.positioned ? { x: (left + right) / 2 - ox, y: (bottom + top) / 2 - oy } : {}) });
+        }
       });
-      out.push({ index: p.index, name: p.name, settings: p.settings, objects: objs });
+      out.push({ index: p.index, name: savedPlate?.name ?? p.name, settings: savedPlate?.settings ?? p.settings, objects: objs });
+    }
+    if (saved) {
+      const { plates: storedPlates, format, version, ...layout } = saved;
+      Object.defineProperty(out, 'layout', { value: layout });
     }
     return out.sort((a, b) => a.index - b.index);
   } finally { zip.close(); }
@@ -212,7 +236,7 @@ function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
       const dir = path.join(workDir(), 'from-project', crypto.randomUUID());
       const plates = projectToStl(file, dir, bed);
       for (const pl of plates) for (const o of pl.objects) o.path = allow(o.path, STL);
-      return { ok: true, plates };
+      return { ok: true, plates, layout: plates.layout };
     } catch (e) { return { ok: false, error: e.message }; }
   });
 }

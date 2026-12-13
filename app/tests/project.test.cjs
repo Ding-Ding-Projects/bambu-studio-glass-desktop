@@ -161,7 +161,7 @@ test('the window can only read a project it was allowed to open', async () => {
     checked: (p) => { if (!allowed.has(p)) throw new Error('That file was not opened in this window.'); return p; },
     ext: new Set(['.3mf']),
   });
-  assert.deepStrictEqual([...handlers.keys()].sort(), ['project:pick', 'project:picture', 'project:read', 'project:save-file']);
+  assert.deepStrictEqual([...handlers.keys()].sort(), ['project:pick', 'project:picture', 'project:read', 'project:save-file', 'project:save-layout']);
   const refused = await handlers.get('project:read')(null, sample);
   assert.deepStrictEqual(refused, { ok: false, error: 'That file was not opened in this window.' });
   assert.strictEqual(await handlers.get('project:pick')(), sample);

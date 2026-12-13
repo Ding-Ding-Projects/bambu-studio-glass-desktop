@@ -344,6 +344,7 @@
     },
   });
   Object.assign(api.project, {
+    saveLayout: (layout) => downloadCall('project:save-layout', layout),
     pick: () => pickUpload('.3mf'),
     saveFile: (ref, entry) => downloadCall('project:save-file', ref, entry),
     saveVersion: (ref, revision) => downloadCall('projectHistory:save', ref, revision),
