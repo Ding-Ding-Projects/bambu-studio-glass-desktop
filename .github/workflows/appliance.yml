@@ -1,0 +1,166 @@
+name: Glass appliance
+on:
+  workflow_dispatch:
+    inputs:
+      image_revision:
+        description: 'Optional earlier published container revision for an unpublished boot rehearsal'
+        required: false
+        type: string
+      release_tag:
+        description: 'Optional existing desktop release at this exact main revision. Leave blank for a rehearsal.'
+        required: false
+        type: string
+      architecture:
+        description: 'Boot both architectures before publishing'
+        required: true
+        type: choice
+        options: [both, x86_64, arm64]
+        default: both
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: appliance-${{ github.sha }}-${{ inputs.architecture }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/ding-ding-projects/bambu-studio-glass-desktop
+  REVISION: ${{ inputs.image_revision || github.sha }}
+  RELEASE_TAG: ${{ inputs.release_tag }}
+
+jobs:
+  media:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, platform: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, platform: arm64, runner: ubuntu-26.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release binding
+        id: target
+        env:
+          ARCH: ${{ matrix.arch }}
+          CHOICE: ${{ inputs.architecture }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ci\.[0-9]+$ && "$CHOICE" == both && "$REVISION" == "$GITHUB_SHA" ]]
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$GITHUB_SHA"
+            gh release view "$RELEASE_TAG" --json targetCommitish,isDraft,isPrerelease,assets |
+              jq -e --arg sha "$GITHUB_SHA" '.targetCommitish==$sha and (.isDraft or .isPrerelease | not) and any(.assets[]; .name|startswith("BambuStudio-Glass-Deploy-"))'
+          fi
+          if [[ "$CHOICE" == both || "$CHOICE" == "$ARCH" ]]; then echo 'build=yes' >> "$GITHUB_OUTPUT"; fi
+      - uses: docker/login-action@v3
+        if: steps.target.outputs.build == 'yes'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Resolve the native platform and immutable manifest
+        if: steps.target.outputs.build == 'yes'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "$IMAGE:sha-$REVISION" --raw > "$RUNNER_TEMP/index.json"
+          jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | unique == ["amd64","arm64"]' "$RUNNER_TEMP/index.json"
+          digest=sha256:$(sha256sum "$RUNNER_TEMP/index.json" | cut -d' ' -f1)
+          docker pull --platform "linux/$PLATFORM" "$IMAGE@$digest"
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE@$digest")" = "$PLATFORM"
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE@$digest")" = "$REVISION"
+          echo "PIN=$IMAGE@$digest" >> "$GITHUB_ENV"
+      - name: Prepare offline image tools
+        if: steps.target.outputs.build == 'yes'
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          packages=(libguestfs-tools qemu-utils xz-utils gnupg gzip)
+          if apt-cache show guestfs-tools >/dev/null 2>&1; then packages+=(guestfs-tools); fi
+          if [[ "$ARCH" == arm64 ]]; then packages+=(qemu-system-arm); else packages+=(qemu-system-x86 ovmf); fi
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y "${packages[@]}"
+          # Keep the hosted kernel's permissions untouched. Supermin reads an owned copy.
+          kernel="/boot/vmlinuz-$(uname -r)"
+          if [[ -f "$kernel" && ! -r "$kernel" ]]; then
+            sudo install -o "$(id -u)" -g "$(id -g)" -m 0600 "$kernel" "$RUNNER_TEMP/guest-kernel"
+            echo "SUPERMIN_KERNEL=$RUNNER_TEMP/guest-kernel" >> "$GITHUB_ENV"
+            echo "SUPERMIN_MODULES=/lib/modules/$(uname -r)" >> "$GITHUB_ENV"
+            echo "SUPERMIN_KERNEL_VERSION=$(uname -r)" >> "$GITHUB_ENV"
+          fi
+          df -h .
+          docker version
+      - name: Assemble from pinned media and verify first boot
+        if: steps.target.outputs.build == 'yes'
+        env:
+          ARCH: ${{ matrix.arch }}
+          LIBGUESTFS_BACKEND: direct
+        run: |
+          set -euo pipefail
+          bash appliance/build.sh --arch "$ARCH" --output dist/appliances --image "$PIN"
+          bash appliance/smoke.sh "$ARCH" "dist/appliances/BambuStudio-Glass-Appliance-$ARCH.img.gz"
+          cat dist/appliances/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          printf 'Source %s, image %s, platform %s\n' "$GITHUB_SHA" "$PIN" "$ARCH" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$RELEASE_TAG" ]]; then bash appliance/volumes.sh dist/appliances "$ARCH"; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.target.outputs.build == 'yes' && inputs.release_tag != ''
+        with:
+          name: booted-${{ matrix.arch }}-${{ github.run_id }}
+          path: dist/appliances/publish/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: media
+    if: github.ref == 'refs/heads/main' && inputs.release_tag != '' && inputs.architecture == 'both'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: booted-*-${{ github.run_id }}
+          path: release
+          merge-multiple: true
+      - name: Attach verified media to the matching normal release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$GITHUB_SHA"
+          cat x86_64.sums arm64.sums > APPLIANCE-SHA256SUMS.txt
+          for name in BambuStudio-Glass-Appliance-{x86_64,arm64}.img.gz BambuStudio-Glass-Appliance-x86_64.ova; do
+            actual=$(if [[ -f "$name" ]]; then sha256sum "$name"; else cat "$name".part-* | sha256sum; fi | cut -d' ' -f1)
+            grep -Fxq "$actual  $name" APPLIANCE-SHA256SUMS.txt
+          done
+          for file in BambuStudio-Glass-Appliance-* APPLIANCE-SHA256SUMS.txt; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            if [[ "$file" != APPLIANCE-SHA256SUMS.txt ]]; then grep -Fxq "$digest  $file" APPLIANCE-SHA256SUMS.txt; fi
+            bytes=$(stat -c %s "$file")
+            ((bytes > 0 && bytes <= 1000000000))
+            gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,targetCommitish,assets > "$RUNNER_TEMP/release.json"
+            jq -e --arg sha "$GITHUB_SHA" '.targetCommitish==$sha and (.isDraft or .isPrerelease|not)' "$RUNNER_TEMP/release.json"
+            if ! jq -e --arg name "$file" 'any(.assets[]; .name==$name)' "$RUNNER_TEMP/release.json"; then
+              gh release upload "$RELEASE_TAG" "$file"
+            fi
+            gh release view "$RELEASE_TAG" --json assets | jq -e --arg name "$file" --arg digest "sha256:$digest" --argjson bytes "$bytes" \
+              'any(.assets[]; .name==$name and .size==$bytes and .digest==$digest and .state=="uploaded")'
+          done
