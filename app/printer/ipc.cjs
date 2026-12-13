@@ -46,7 +46,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, printerStore, createPrinter = (options) => new LanPrinter(options) }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -70,6 +70,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   }
 
   function readPrinters() {
+    if (printerStore) return printerStore.read();
     try {
       const list = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (!Array.isArray(list)) throw new Error('Invalid printer list');
@@ -81,6 +82,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   }
   const load = () => { try { return readPrinters(); } catch { return []; } };
   function save(list) {
+    if (printerStore) return printerStore.save(list);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = file + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(list, null, 2), { mode: 0o600 });
@@ -118,7 +120,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (input?.model && !model) errors.push('Choose a listed printer model or use automatic detection.');
     if (errors.length) return { ok: false, errors };
     try {
-      if (!(await canEncrypt())) return { ok: false, errors: ['This computer has no secure key store, so the access code cannot be saved.'] };
+      if (!(await canEncrypt())) return { ok: false, errors: [printerStore ? 'Secure device storage is unavailable. Restore it before saving this printer.' : 'This computer has no secure key store, so the access code cannot be saved.'] };
       const code = Buffer.from(await encrypt(p.accessCode)).toString('base64');
       // Keep this read, duplicate check and save together after all asynchronous work.
       const list = readPrinters();
@@ -144,9 +146,16 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   }
 
   ipcMain.handle('printer:remove', (_e, id) => {
+    if (printerStore) {
+      try {
+        const records = readPrinters();
+        if (!records.some((record) => record.id === id)) return { ok: false, error: 'Unknown printer.' };
+        save(records.filter((record) => record.id !== id));
+      } catch { return { ok: false, error: 'The printer could not be removed from secure storage.' }; }
+    }
     lastPicture.delete(id);
     disconnect(id);
-    save(readPrinters().filter((x) => x.id !== id));
+    if (!printerStore) save(readPrinters().filter((record) => record.id !== id));
     return { ok: true };
   });
 
@@ -162,9 +171,9 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!current()) return cancelled;
     if (!code) {
       disconnect(id);
-      return { ok: false, error: 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
+      return { ok: false, error: printerStore ? 'The saved access code could not be read. Restore the instance’s secure device storage before connecting.' : 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
     }
-    const pr = new LanPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
+    const pr = createPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
     session.peer = pr;
     pr.on('trusted', (fp) => { if (!current()) return; const list = readPrinters(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
     trackers.delete(id);

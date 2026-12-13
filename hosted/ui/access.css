@@ -10,5 +10,28 @@ input, select { height: 48px; background: var(--field); border: 1px solid var(--
 option { background: var(--solid); }
 .g-btn { min-height: 48px; height: auto; padding-block: 10px; white-space: normal; }
 #retry { margin-top: 14px; }
-#status { color: var(--danger); }
+#status, #mismatch { color: var(--danger); }
+.secret-field { min-width: 0; display: grid; gap: 8px; }
+.secret-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.secret-line input { flex: 1 1 min(8em, 100%); }
+.secret-line .g-btn { flex: 0 1 auto; width: auto; max-width: 100%; padding-inline: 12px; }
+.secret-line svg { flex: none; }
+.secret-line span, #action { min-width: 0; overflow-wrap: anywhere; }
+.secret-line input[aria-invalid=true] { border-color: var(--danger); }
+#mismatch { margin: 0; }
+input:focus-visible, .g-btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 header strong { display: inline-flex; align-items: center; gap: 8px; }
+main, section { min-height: 0; min-width: 0; }
+section { flex: 0 0 auto; }
+input { width: 100%; }
+input, select { height: auto; min-height: max(48px, 2.6em); max-width: 100%; }
+#retry[aria-disabled=true] { cursor: progress; }
+@media (max-width: 440px) {
+  main { padding: 10px; }
+  section { padding: 18px; border-radius: 22px; }
+  header { margin-bottom: 16px; }
+  h1 { font-size: 24px; }
+  p { line-height: 1.45; margin: 8px 0; }
+  form { gap: 14px; margin-top: 16px; }
+  .g-btn { width: 100%; }
+}

@@ -77,12 +77,25 @@
     wordingCheck() { ui.wording.wordingCheck(); },
     runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
-      const n = ui.printers ? ui.printers().list.length : 0;
+      const list = ui.printers ? ui.printers().list.slice() : [];
+      const n = list.length;
       if (!n) { ui.toast('There are no saved printers.', { tone: 'warn' }); return; }
-      const yes = await Kit.confirmTwoKey({ title: 'Remove all saved printers?', body: `${n === 1 ? 'The saved printer and its access code are' : `All ${n} saved printers and their access codes are`} deleted from this computer. This cannot be undone.`, confirmLabel: 'Remove printers' });
+      const yes = api.hosted
+        ? await Kit.confirmTwoKey({
+          title: 'Remove these saved printers?',
+          body: [
+            'This removes the listed printers and their encrypted access codes from the host for all browsers. This cannot be undone.',
+            el('ul', { class: 'g-pf-removal', 'data-no-words': true }, list.map((p) => el('li', { text: p.name }))),
+          ], confirmLabel: 'Remove printers',
+        })
+        : await Kit.confirmTwoKey({ title: 'Remove all saved printers?', body: `${n === 1 ? 'The saved printer and its access code are' : `All ${n} saved printers and their access codes are`} deleted from this computer. This cannot be undone.`, confirmLabel: 'Remove printers' });
       if (!yes) return;
-      await ui.forgetPrinters();
-      ui.toast('All saved printers were removed.');
+      if (!(await ui.forgetPrinters(list))) {
+        ui.toast(api.hosted ? 'The host did not confirm every removal. Check the remaining printers on Device.' :
+          'Could not confirm every removal. Check the remaining printers on Device.', { error: true });
+        return;
+      }
+      ui.toast(api.hosted ? 'The host removed the listed printers and their encrypted access codes.' : 'All saved printers were removed.');
     },
   };
 
@@ -195,7 +208,14 @@
     sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', comfort: 'Playful wording, your own words, School mode, settings on a schedule and five focus modes. Each focus mode is separate and off at first; none is a medical tool.', region: 'Language and the Bambu Lab servers.',
     files: 'Recent files, where projects and G-code are saved, and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
     network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
-  const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: r, cat: c })));
+  function displayedRow(row) {
+    if (!api.hosted) return row;
+    if (row.key === 'forgetPrinters') return { ...row, label: 'Remove listed printers and access codes',
+      help: 'Remove the printers listed on Device and their encrypted access codes from the host for all browsers.' };
+    if (row.key === 'dataFolder') return { ...row, help: 'The host stores settings, printer details and encrypted access codes.' };
+    return row;
+  }
+  const all = Prefs.CATEGORIES.flatMap((c) => c.rows.map((r) => ({ row: displayedRow(r), cat: c })));
   const count = el('div', { class: 'g-count', 'aria-live': 'polite' });
   const cats = el('div', { class: 'g-col g-pcatlist', role: 'list' });
   const head = el('div', { class: 'g-card g-phead', dataset: { g: 'card' } });
@@ -234,7 +254,7 @@
 
   root.append(
     el('aside', { class: 'g-glass g-panel g-pcats', dataset: { g: 'panel-l' }, 'aria-label': 'Preference categories' },
-      el('div', { class: 'g-ptitle' }, el('h2', { text: 'Preferences' }), el('p', { class: 'g-cap', text: 'Saved on this computer as you change them.' })),
+      el('div', { class: 'g-ptitle' }, el('h2', { text: 'Preferences' }), el('p', { class: 'g-cap', text: api.hosted ? 'Settings are saved on the host.' : 'Saved on this computer as you change them.' })),
       search.el, count, cats, el('span', { class: 'g-grow' }), about),
     el('div', { class: 'g-pmain', id: 'prefs-rows' }, head, el('div', { class: 'g-pbody' }, el('div', { class: 'g-card g-prowcard', dataset: { g: 'card' } }, rows,
       el('p', { class: 'g-pfoot' }, Kit.icon('history', 16), 'Every row says where its value came from. A changed row shows its old default, so you can always go back.')), preview)));
@@ -269,7 +289,7 @@
     drawHead();
     if (m.empty) {
       const c = Prefs.CATEGORIES.find((x) => x.id === category) || Prefs.CATEGORIES[0];
-      c.rows.filter(shown).forEach((r, i) => rows.append(rowCard(r, i)));
+      c.rows.filter(shown).forEach((r, i) => rows.append(rowCard(displayedRow(r), i)));
     } else {
       if (!hits.length) rows.append(el('div', { class: 'g-empty' }, Kit.icon('search', 36), el('p', { text: 'No setting matches this search.' })));
       hits.forEach((h, i) => rows.append(rowCard({ ...h.row, label: `${h.cat.label}: ${h.row.label}` }, i)));

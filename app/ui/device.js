@@ -4,6 +4,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const api = window.bsg.printers;
+  const hosted = window.bsg.hosted === true;
   const ui = window.bsgUi;
   const Kit = window.Kit;
   const Match = window.BsgMatch;
@@ -223,16 +224,49 @@
     if (v.rows.length && !shown.length) box.append(Kit.el('p', { class: 'g-none', text: 'No slot matches this search.' }));
   }
 
-  async function refresh() {
-    printers = await api.list();
+  async function refresh(preferred) {
+    const list = await api.list();
+    if (!Array.isArray(list) || !list.every((p) => p && typeof p.id === 'string' && p.id)) return false;
+    printers = list;
+    if (preferred && printers.some((p) => p.id === preferred)) selected = preferred;
     if (!printers.some((p) => p.id === selected)) selected = printers[0]?.id || null;
     renderList(); renderDetail(); changed();
+    return true;
   }
 
   // Device and Send share one form, one validation boundary and one saved list.
   const addForm = $('printer-form');
   const addButton = addForm.querySelector('[type=submit]');
   const modelPick = $('pf-model');
+  const codeInput = $('pf-code');
+  const clearHostedCode = () => { if (hosted) codeInput.value = ''; };
+  if (hosted) {
+    const note = Kit.el('p', { id: 'pf-storage', class: 'g-cap',
+      text: 'The host encrypts and stores the access code. This browser clears the field when you submit or close the form.' });
+    codeInput.closest('label').after(note);
+    codeInput.setAttribute('aria-describedby', note.id);
+    // Native validation can stop a submit before the form handler runs.
+    addForm.addEventListener('invalid', clearHostedCode, true);
+    window.addEventListener('pagehide', clearHostedCode);
+  }
+  function takeCode() {
+    const value = codeInput.value;
+    clearHostedCode();
+    return value;
+  }
+
+  // Never echo a server response into a credential form, even when the server returns validation details.
+  const saveUnconfirmed = 'Could not confirm the save on the host. Check Device before entering the access code again.';
+  const hostedErrors = new Map([
+    ['Approve the exact printer IP in Approved devices on Device.', 'Approve this IP address in Approved devices, then enter the code again.'],
+    ['The deployment operator must approve this printer address.', 'Ask the operator to approve this printer address before trying again.'],
+    ['The printer list is full.', 'The host printer list is full. Remove an unused printer first.'],
+    ['Remove the existing printer entry before replacing its network address or code.', 'This printer is already saved. Select it or remove it before replacing it.'],
+    ['This serial is already saved. Choose the existing printer.', 'This printer is already saved. Select it or remove it before replacing it.'],
+    ['Enter the printer IP address, like 192.168.1.40', 'Check the printer IP address and enter the access code again.'],
+    ['Enter the serial number from the printer screen', 'Check the serial number and enter the access code again.'],
+    ['Enter the access code from the printer screen', 'Check the access code on the printer and enter it again.'],
+  ]);
   const addError = Kit.el('div', { class: 'g-pf-error', role: 'alert' });
   const addStatus = Kit.el('div', { class: 'g-cap', role: 'status', tabindex: '-1', hidden: true });
   addButton.parentElement.before(addStatus, addError);
@@ -267,6 +301,7 @@
         if (editor !== owner) return;
         editor = null;
         addForm.reset();
+        clearHostedCode();
         modelPick.value = '';
         addError.replaceChildren();
         if (approvals) {
@@ -291,27 +326,31 @@
   addForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const owner = editor;
-    if (!owner || owner.saving) return;
+    if (!owner || owner.saving) return clearHostedCode();
     owner.setSaving(true);
     addError.replaceChildren();
     try {
       const result = await api.add({ name: $('pf-name').value, model: modelPick.value, host: $('pf-host').value,
-        serial: $('pf-serial').value, accessCode: $('pf-code').value });
-      if (!result.ok) {
-        if (editor === owner) addError.replaceChildren(...result.errors.map((text) => Kit.el('div', { text })));
+        serial: $('pf-serial').value, accessCode: takeCode() });
+      if (result?.ok !== true) {
+        if (editor !== owner) return;
+        if (hosted) addError.textContent = hostedErrors.get(result?.errors?.[0]) || saveUnconfirmed;
+        else addError.replaceChildren(...result.errors.map((text) => Kit.el('div', { text })));
         return;
       }
       if (editor !== owner || !addForm.isConnected) return;
-      selected = result.printer.id;
-      await refresh();
-      if (!printers.some((p) => p.id === result.printer.id)) throw new Error('Missing saved printer');
-      if (editor === owner && addForm.isConnected) owner.onAdded(result.printer, printers.slice());
+      const id = result.printer?.id;
+      if (!id || !(await refresh(id)) || !printers.some((p) => p.id === id)) throw new Error('Missing saved printer');
+      if (editor === owner && addForm.isConnected) {
+        owner.onAdded(byId(id), printers.slice());
+        if (hosted) ui.toast('Printer saved. The host keeps the encrypted access code.');
+      }
     } catch {
-      if (editor === owner) addError.textContent = 'Could not confirm the saved printer. Check Device before trying again.';
+      if (editor === owner) addError.textContent = hosted ? saveUnconfirmed : 'Could not confirm the saved printer. Check Device before trying again.';
     } finally {
       if (editor === owner) {
         owner.setSaving(false);
-        if (addError.textContent) addButton.focus({ preventScroll: true });
+        if (addError.textContent) (hosted ? codeInput : addButton).focus();
       }
     }
   });
@@ -340,14 +379,40 @@
     await connect(id);
   });
 
+  async function removeSaved(list) {
+    if (!list.length || list.some((p) => leaving.has(p.id))) return false;
+    const ids = list.map((p) => p.id);
+    for (const id of ids) leaving.add(id);
+    let confirmed = true;
+    try {
+      for (const id of ids) {
+        const result = await api.remove(id);
+        if (result?.ok !== true) { confirmed = false; break; }
+        connected.delete(id);
+        lastState.delete(id);
+        clearProblems(id);
+      }
+    } catch { confirmed = false; }
+    finally { for (const id of ids) leaving.delete(id); }
+    // A partial bulk removal may have changed the list even if a later request failed.
+    try { return await refresh() && confirmed && ids.every((id) => !printers.some((p) => p.id === id)); }
+    catch { return false; }
+  }
+
   async function removePrinter() {
     const p = printers.find((x) => x.id === selected); if (!p) return;
-    const yes = await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', confirmLabel: 'Remove printer' });
+    const yes = hosted
+      ? await Kit.confirmTwoKey({ title: 'Remove this saved printer?', body: [
+        Kit.el('strong', { class: 'g-pf-removal', text: p.name, 'data-no-words': true }),
+        'This removes the printer and its encrypted access code from the host for all browsers. The printer itself is unchanged.',
+      ], confirmLabel: 'Remove printer' })
+      : await Kit.confirmTwoKey({ title: `Remove ${p.name}?`, body: 'Its saved access code is deleted from this computer. The printer itself is not changed.', confirmLabel: 'Remove printer' });
     if (!yes) return;
-    leaving.add(p.id);
-    await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id);
-    selected = null; await refresh();
-    ui.toast(`${p.name} removed.`);
+    if (!(await removeSaved([p]))) {
+      ui.toast(hosted ? 'The host did not confirm removal. Check Device before trying again.' : 'Could not confirm printer removal.', { error: true });
+      return;
+    }
+    ui.toast(hosted ? 'The host removed the printer and its encrypted access code.' : `${p.name} removed.`);
   }
 
   const command = async (kind, opts) => { const r = await api.command(selected, kind, opts); if (!r.ok) ui.toast(r.error, { error: true }); };
@@ -392,7 +457,7 @@
     };
     document.addEventListener('keydown', keepOpen, true);
     await Kit.dialog({ title: 'Add a printer on your network', body: (done, box) => {
-      active = useForm(() => { done(true); ui.toast('Printer added. Connect to see its status.'); },
+      active = useForm(() => { done(true); if (!hosted) ui.toast('Printer added. Connect to see its status.'); },
         (saving) => { box.querySelector(':scope > .g-dialog-actions button').disabled = saving; });
       return active.form;
     }, actions: [{ label: 'Cancel', value: null }] });
@@ -474,11 +539,7 @@
   ui.printers = () => ({ list: printers, connected: [...connected] });
   ui.selectedPrinter = () => printers.find((x) => x.id === selected) || null;
   ui.selectPrinter = (id) => { selected = id; renderList(); renderDetail(); };
-  ui.forgetPrinters = async () => {
-    for (const p of [...printers]) { leaving.add(p.id); await api.remove(p.id); connected.delete(p.id); leaving.delete(p.id); lastState.delete(p.id); clearProblems(p.id); }
-    selected = null;
-    await refresh();
-  };
+  ui.forgetPrinters = (list = printers.slice()) => removeSaved(list);
   ui.addCommand({ label: 'Add a printer on your network', context: true, run: openAdd });
   ui.addCommand({ label: 'Bambu account', run: openAccount });
 

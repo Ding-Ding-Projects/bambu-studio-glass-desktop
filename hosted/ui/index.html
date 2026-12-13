@@ -24,18 +24,38 @@
           <option value="both">Both / 雙語</option>
         </select>
       </header>
-      <h1 id="title">Connecting…</h1>
+      <h1 id="title" tabindex="-1" aria-live="polite" aria-atomic="true">Connecting…</h1>
       <p id="description"></p>
-      <form method="post" hidden>
-        <label><span id="userLabel"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label><span id="passLabel"></span><input type="password" name="password" autocomplete="current-password" required></label>
-        <button type="submit" class="g-btn is-filled">
+      <form method="post" aria-labelledby="title" aria-describedby="description status" hidden>
+        <label><span id="userLabel"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" disabled required></label>
+        <div class="secret-field">
+          <label for="password" id="passLabel">Password</label>
+          <div class="secret-line">
+            <input type="password" id="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" disabled required>
+            <button id="togglePassword" type="button" class="g-btn is-tonal" aria-controls="password" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="togglePasswordLabel">Show</span>
+            </button>
+          </div>
+        </div>
+        <div class="secret-field" id="confirmField" hidden>
+          <label for="confirmPassword" id="confirmLabel">Confirm password</label>
+          <div class="secret-line">
+            <input type="password" id="confirmPassword" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="mismatch" maxlength="256" disabled>
+            <button id="toggleConfirm" type="button" class="g-btn is-tonal" aria-controls="confirmPassword" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="toggleConfirmLabel">Show</span>
+            </button>
+          </div>
+          <p id="mismatch" role="alert"></p>
+        </div>
+        <button id="submit" type="submit" class="g-btn is-filled">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
           <span id="action"></span>
         </button>
       </form>
       <p role="status" id="status"></p>
-      <button id="retry" type="button" class="g-btn is-tonal" hidden>
+      <button id="retry" type="button" class="g-btn is-tonal" aria-describedby="description status" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
         <span id="retryLabel"></span>
       </button>
