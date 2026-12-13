@@ -132,17 +132,17 @@ export function parseRoadmap(md) {
 /** When each roadmap line first showed up, and when it was first ticked, read from git's history of
  * ROADMAP.md: { added: Map(line -> seconds), ticked: Map(line -> seconds), last: seconds of the newest change }. */
 export function roadmapTimes(log) {
-  const added = new Map(); const ticked = new Map(); let t = 0; let last = 0;
+  const added = new Map(); const ticked = new Map(); const proof = new Map(); let t = 0; let last = 0; let sha = '';
   for (const line of String(log).split(/\r?\n/)) {
-    const c = /^\u0000(\d+)$/.exec(line);
-    if (c) { t = Number(c[1]); last = Math.max(last, t); continue; }
+    const c = /^\u0000(\d+)(?: ([0-9a-f]{40}))?$/.exec(line);
+    if (c) { t = Number(c[1]); sha = c[2] || ''; last = Math.max(last, t); continue; }
     const m = /^\+- \[( |x|X)\]\s+(.*)$/.exec(line);
     if (!m || !t) continue;
     const key = m[2].trim();
     if (!added.has(key)) added.set(key, t);
-    if (m[1] !== ' ' && !ticked.has(key)) ticked.set(key, t);
+    if (m[1] !== ' ' && !ticked.has(key)) { ticked.set(key, t); if (sha) proof.set(key, sha); }
   }
-  return { added, ticked, last };
+  return { added, ticked, proof, last };
 }
 
 export function parseStages(md) {
@@ -240,7 +240,7 @@ export async function build(opts = {}) {
   // is not committed yet takes the build time. The page shows them in Eastern time.
   {
     let log = '';
-    try { log = execFileSync('git', ['-C', repo, 'log', '--reverse', '--format=%x00%ct', '-p', '--unified=0', '--', 'ROADMAP.md'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { log = ''; }
+    try { log = execFileSync('git', ['-C', repo, 'log', '--reverse', '--format=%x00%ct %H', '-p', '--unified=0', '--', 'ROADMAP.md'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { log = ''; }
     const T = roadmapTimes(log);
     let dirty = false;
     try { dirty = execFileSync('git', ['-C', repo, 'status', '--porcelain', '--', 'ROADMAP.md'], { encoding: 'utf8' }).trim() !== ''; } catch { dirty = false; }
@@ -248,6 +248,7 @@ export async function build(opts = {}) {
     for (const sec of roadmap.sections) for (const i of sec.items) {
       const at = i.done ? T.ticked.get(i.key) || T.added.get(i.key) : T.added.get(i.key);
       i.at = new Date((at || nowS) * 1000).toISOString();
+      if (i.done) { i.proof = T.proof.get(i.key) || ''; if (T.added.has(i.key)) i.added = new Date(T.added.get(i.key) * 1000).toISOString(); } else i.added = i.at;
     }
     roadmap.updated = new Date((dirty || !T.last ? nowS : T.last) * 1000).toISOString();
   }
@@ -837,7 +838,7 @@ ${it.shot ? `    <div class="wipe" data-wipe style="--at:50%">
     desc: `${roadmap.done} of ${roadmap.total} roadmap items are built and checked. Ticked items are built and checked; the rest are not done or not proved yet.`,
     body: `<div data-scope data-noun="items" data-pick="roadmap">
 ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not done, or not proved yet.',
-      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]) + pickTools())}
+      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]) + pickTools() + `<a class="btn tone" href="board.html">${icon('grid', 's')}<span>Board view</span></a>`)}
 ${pickBar()}
 <section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
   <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
@@ -860,6 +861,76 @@ ${s.items.map((i, k) => `      <li class="${i.done ? 'done' : ''}" data-item id=
 <p class="empty" data-empty hidden>No roadmap item matches. Clear the search or pick "Every item".</p>
 </div>`,
   });
+
+  // ---------------------------------------------------------------- Project board
+  // The roadmap as a board: To do, In progress and Done. Cards come from ROADMAP.md when the website
+  // is built; a ticked line is Done with the commit that ticked it as proof. Starting a card is kept in
+  // this browser only (src/board.js).
+  {
+    const keyOf = (t) => createHash('sha1').update(t).digest('hex').slice(0, 12);
+    const short = (t) => plain(t).replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const cards = { todo: [], done: [] };
+    roadmap.sections.forEach((sec, sn) => sec.items.forEach((i, k) => {
+      const label = short(sec.title);
+      const id = `ri-${sn + 1}-${k + 1}`;
+      const text = `${plain(i.text)} ${label}`;
+      const when = (iso) => `<time datetime="${esc(iso)}" data-local>${esc(stamp(iso, 'hm'))}</time>`;
+      const top = `<header><p class="pbt">${inline(i.text, rlink)}</p>${i.done ? `<span class="pbok" aria-label="Done">${icon('check', 's')}</span>` : ''}</header>
+      <div class="pbmeta"><span class="chip mute pblab">${icon('label', 's')}<span>${esc(label)}</span></span><span class="cap pbnote" data-pb-note>${i.added ? `Added ${when(i.added)}` : 'Added before the history was kept'}</span></div>`;
+      const foot = i.done
+        ? `<div class="pbproof"><span class="chip ok">${icon('check', 's')}<span>Completion ${when(i.at)}</span></span>${i.proof ? `<a class="chip pbsha" href="${GH}/commit/${i.proof}" rel="noopener" title="The commit that ticked this line">${icon('shield', 's')}<span>Remote proof <code>${i.proof.slice(0, 7)}</code></span></a>` : `<span class="chip mute">${icon('shield', 's')}<span>Ticked before the history was kept</span></span>`}<a class="btn text pbopen" href="roadmap.html#${id}" aria-label="Open this item on the Roadmap" title="Open on the Roadmap">${icon('arrow', 's')}</a></div>`
+        : `<div class="pbgo"><span class="cap" data-pb-hint>Moves to In progress when the task starts</span><button type="button" class="btn tone needs-js" data-start>${icon('play', 's')}<span>Start</span></button><button type="button" class="btn text needs-js" data-back hidden>${icon('undo', 's')}<span>Back to To do</span></button></div>`;
+      (i.done ? cards.done : cards.todo).push(`<article class="pbcard${i.done ? ' done' : ''}" data-item data-key="${keyOf(i.key)}" data-group="s${sn + 1}" data-text="${esc(text)}" style="--d:${Math.min(k, 10)}">
+      ${top}
+      ${foot}
+    </article>`);
+    }));
+    const labels = [{ value: '', label: 'Every label', icon: 'label' }, ...roadmap.sections.map((sec, sn) => ({ value: `s${sn + 1}`, label: `${short(sec.title)} · ${sec.items.length}`, icon: 'tag' }))];
+    const column = (id, title, ic, list, none) => `<section class="card pbcol" data-col="${id}" aria-labelledby="pbc-${id}">
+    <header><span class="ico" aria-hidden="true">${icon(ic)}</span><h2 id="pbc-${id}">${title}</h2><span class="chip" data-n>${list.length}</span></header>
+    <div class="pbcards" data-cards>
+    ${list.join('\n    ')}
+    </div>
+    <p class="empty" data-col-empty hidden>No card here matches the search and label filter.</p>
+    <p class="empty" data-col-none${list.length ? ' hidden' : ''}>${none}</p>
+  </section>`;
+    page({
+      file: 'board.html', title: 'Project board', active: 'roadmap', scripts: ['board.js'],
+      desc: `The roadmap as a project board linked to this repository: ${roadmap.total - roadmap.done} to do and ${roadmap.done} done, each done card with the commit that ticked it.`,
+      body: `<div class="pboard" data-board data-scope data-noun="cards">
+${head('Project board', 'The roadmap as a board linked to this repository. Cards come from ROADMAP.md each time the website is built, and ticking a line moves its card to Done with the commit as proof.',
+        searchBox('Search the board', 'Search cards') + combo('Label', labels) + `<a class="btn text" href="roadmap.html">${icon('checklist', 's')}<span>List view</span></a>`)}
+<section class="card pbrepo">
+  <span class="pbic" aria-hidden="true">${icon('grid')}</span>
+  <div><strong>Glass desktop roadmap</strong><span class="cap">Linked to <a href="${GH}" rel="noopener">${esc(REPO)}</a>, read from <a href="${GH}/blob/main/ROADMAP.md" rel="noopener">ROADMAP.md</a>${commit ? ` at commit <a href="${GH}/commit/${commit}" rel="noopener"><code>${shortCommit}</code></a>` : ''}. Last changed <time datetime="${esc(roadmap.updated)}" data-local>${esc(stamp(roadmap.updated, 'hm'))}</time>, Eastern time.</span></div>
+  <span class="chip ok pblink" data-pb-link>${icon('link', 's')}<span>Linked</span></span>
+  <span class="count" data-count role="status">${roadmap.total} cards</span>
+</section>
+<div class="pbwrap">
+  <div class="pbcols">
+  ${column('todo', 'To do', 'circle', cards.todo, 'Every roadmap line is ticked.')}
+  ${column('doing', 'In progress', 'play', [], 'Nothing started. Press Start on a card in To do.')}
+  ${column('done', 'Done', 'okcircle', cards.done, 'Nothing is ticked yet.')}
+  </div>
+  <aside class="pbside">
+    <section class="card pbhow" aria-labelledby="pb-how"><h2 id="pb-how">${icon('info', 's')} How cards move</h2>
+      <ol>
+        <li><b>1</b><span>A new unticked line in ROADMAP.md is a card in To do the next time the website is built.</span></li>
+        <li><b>2</b><span>Start moves it to In progress in this browser. Back to To do moves it back.</span></li>
+        <li><b>3</b><span>Ticking the line moves the card to Done, with when it was ticked and the commit that did it.</span></li>
+      </ol>
+    </section>
+    <section class="card pbsim" aria-labelledby="pb-sim">
+      <div class="pbsimrow"><div><h2 id="pb-sim">Simulate a Projects limitation</h2><p class="cap">Default off. Shows what happens where GitHub Projects does not work for this repository.</p></div>
+      <button type="button" class="switch needs-js" role="switch" aria-checked="false" aria-labelledby="pb-sim" data-pb-sim><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="pbrec warn" data-pb-limit hidden>${icon('warn', 's')}<span>Simulated: GitHub Projects is not available for this repository. In that case it is recorded once in HANDOFF.md, and the work carries on here from ROADMAP.md. Nothing was written.</span></p>
+    </section>
+  </aside>
+</div>
+<p class="empty" data-empty hidden>No card matches. Clear the search or pick "Every label".</p>
+</div>`,
+    });
+  }
 
   // ---------------------------------------------------------------- Features
   page({
@@ -2850,6 +2921,7 @@ ${history.map(relCard).join('\n')}
   const saveDirJs = await readFile(join(here, 'src', 'savedir-core.js'), 'utf8');
   const secKeyJs = await readFile(join(here, 'src', 'seckey-core.js'), 'utf8');
   const wordLockJs = await readFile(join(here, 'src', 'wordlock-core.js'), 'utf8');
+  const boardJs = await readFile(join(here, 'src', 'board.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -2886,7 +2958,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -2934,6 +3006,7 @@ ${history.map(relCard).join('\n')}
     ['savedir-core.js', saveDirJs, 'js'],
     ['seckey-core.js', secKeyJs, 'js'],
     ['wordlock-core.js', wordLockJs, 'js'],
+    ['board.js', boardJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -2947,7 +3020,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

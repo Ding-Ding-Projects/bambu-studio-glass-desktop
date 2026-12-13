@@ -198,7 +198,7 @@ Counts: Built 39, Part 46, Not yet 32, Website 14, Not for this app 8, 139 in al
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
 | Discussions as a running record (`discussion-records`) | Not yet |  |
-| Project board (`project-board`) | Not yet |  |
+| Project board (`project-board`) | Not yet |  The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page). |
 | Repository operations card (`operational-skill`) | Built | `docs/operations.md`, one page on how to work in this repository. |
 
 ## Shared rules and other projects

@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 95 work on the website, 18 work there in part, 26 are described only.
+Every feature this project has to account for, one article each: 139 in all. 96 work on the website, 18 work there in part, 25 are described only.
 
 ## Language and voice
 
@@ -195,7 +195,7 @@ Every feature this project has to account for, one article each: 139 in all. 95 
 | [Hand-off record](handoff-record.md) | Works here | HANDOFF.md says where the work stands, for whoever picks it up next. |
 | [Closeout prompt](closeout-prompt.md) | Works here | CLOSEOUT\_PROMPT.md holds a ready prompt for carrying the work on. |
 | [Discussions as a running record](discussion-records.md) | Article only | GitHub Discussions keep a running record of the work. |
-| [Project board](project-board.md) | Article only | A project board linked to the repository tracks the work. |
+| [Project board](project-board.md) | Works here | A project board linked to the repository tracks the work. |
 | [Repository operations card](operational-skill.md) | Works here | A short card that says how to work in this repository. |
 
 ## Shared rules and other projects
