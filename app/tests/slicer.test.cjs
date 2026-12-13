@@ -279,7 +279,7 @@ test('native quick startup validates the reviewed profiles and keeps the require
     for (const model of models) {
       const printer = `Bambu Lab ${model} 0.4 nozzle`;
       const profile = await slicer.profiles({ printer });
-      assert.deepEqual(profile.startup_modes, model === 'A1' ? ['normal', 'express', 'super-express'] : ['normal', 'express']);
+      assert.deepEqual(profile.startup_modes, ['A1', 'H2C'].includes(model) ? ['normal', 'express', 'super-express'] : ['normal', 'express']);
       const out = path.join(dir, `${model}.gcode`);
       const result = await slicer.slice(cube, out, { presets: { printer }, startupMode: 'express' });
       assert.equal(result.ok, true, result.error);
@@ -293,11 +293,17 @@ test('native quick startup validates the reviewed profiles and keeps the require
       if (model === 'H2C') {
         for (const code of [14, 19, 24, 34, 35, 41, 46]) assert.match(start, new RegExp(`^\\s*M972 S${code}\\b`, 'm'));
         assert.match(start, /^M211 Z1/m);
-        const unsupported = await slicer.slice(cube, path.join(dir, 'not-written.gcode'), {
-          presets: { printer }, startupMode: 'super-express',
-        });
-        assert.equal(unsupported.code, 'unsupported-startup-mode');
-        assert.equal(fs.existsSync(path.join(dir, 'not-written.gcode')), false);
+        // Super Express keeps every protection and the load line's calibration records, and drops
+        // only the purge extrusion (G1 X290 E10).
+        const superOut = path.join(dir, 'H2C-super.gcode');
+        const fast = await slicer.slice(cube, superOut, { presets: { printer }, startupMode: 'super-express' });
+        assert.equal(fast.ok, true, fast.error);
+        assert.equal(fast.startup_mode, 'super-express');
+        const quick = startOf(superOut);
+        for (const code of [14, 19, 24, 34, 35, 41, 46]) assert.match(quick, new RegExp(`^\\s*M972 S${code}\\b`, 'm'));
+        assert.match(quick, /Super Express: separate purge line omitted/);
+        assert.doesNotMatch(quick, /^\s*G1 X290 E10\b/m);
+        for (const kept of [/^\s*G28\.14 R0\b/m, /^\s*M1026\b/m, /^\s*G29\.9\b/m, /^\s*G3 Z0\.4\b/m, /^\s*M109\b/m]) assert.match(quick, kept);
       }
       if (model === 'A1') {
         assert.match(start, /^G2814\b/m);

@@ -52,8 +52,10 @@ inline std::vector<std::string> modes(const std::string &printer, const DynamicP
     } else if (printer == "Bambu Lab P1S 0.4 nozzle" && profile_digest(profile_start(config)) == "8ca48aff67258eb6ac8335f53a10999df0037828") {
         supported.emplace_back("express");
     }
-    if (printer == "Bambu Lab H2C 0.4 nozzle" && profile_digest(profile_start(config)) == "289bc15d4d7a91bfce141cee0abbe3f358d80c81")
+    if (printer == "Bambu Lab H2C 0.4 nozzle" && profile_digest(profile_start(config)) == "289bc15d4d7a91bfce141cee0abbe3f358d80c81") {
         supported.emplace_back("express");
+        supported.emplace_back("super-express");
+    }
     return supported;
 }
 
@@ -103,7 +105,13 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
         keep_protection(code, ";===== detection start =====\n");
     }
 
-    if (mode == "super-express") {
+    if (mode == "super-express" && printer == "Bambu Lab H2C 0.4 nozzle") {
+        // Work on the hash-pinned H2C template. Express already skips optional levelling and flow
+        // calibration. Only the purge extrusion of the nozzle load line goes: its calibration
+        // records, temperature wait, nozzle lift and z compensation stay.
+        replace_stage(code, "{if nozzle_diameter_at_nozzle_id[initial_nozzle_id] == 0.8}\n    G1 E5", "    G91\n    G3 Z0.4 I1.217",
+                      "    ; Super Express: separate purge line omitted.\n");
+    } else if (mode == "super-express") {
         // Work on the hash-pinned A1 source template prior to placeholder expansion.
         // Keep the load/flush, runout and tangle commands and the factory shutdown.
         replace_stage(code, ";M1002 set_flag extrude_cali_flag=1\n", ";===== auto extrude cali end",
@@ -114,6 +122,8 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
         replace_stage(code, "G1 X108.000 Y-0.500 F30000\n", ";========turn off light and wait extrude temperature",
                       "; Super Express: separate purge line omitted.\n"
                       "M109 S{nozzle_temperature_initial_layer[initial_extruder]}\n");
+    }
+    if (mode == "super-express") {
         const auto *melodies = config.option<ConfigOptionString>("phase_melodies");
         auto assignments = parse_phase_melodies(melodies ? melodies->value : "");
         for (const auto &phase : print_phases())
