@@ -9,6 +9,15 @@ const { CloudHost, findCloudHost } = require('./host.cjs');
 
 const TERMS_VERSION = 1;
 
+// The plugin creates "<logDir>/log" with a non-recursive create_directory, so every
+// parent must already exist or init fails with "cannot find the path specified".
+function prepareHostFolders(userData) {
+  const configDir = path.join(userData, 'bambu');
+  const logDir = path.join(userData, 'logs');
+  for (const dir of [configDir, logDir, path.join(logDir, 'log')]) fs.mkdirSync(dir, { recursive: true });
+  return { configDir, logDir };
+}
+
 function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
   const settingsFile = path.join(app.getPath('userData'), 'settings.json');
   const readSettings = () => { try { return JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch { return {}; } };
@@ -37,7 +46,8 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
       const load = await h.call('load', dir);
       if (!load.ok) throw new Error(load.error);
       const certDir = [path.join(process.resourcesPath || '', 'cert'), path.join(__dirname, '..', 'resources', 'cert')].find((d) => fs.existsSync(path.join(d, 'slicer_base64.cer'))) || '';
-      const init = await h.call('init', [path.join(ud, 'bambu'), path.join(ud, 'logs'), certDir, settings().region].join('\t'));
+      const { configDir, logDir } = prepareHostFolders(ud);
+      const init = await h.call('init', [configDir, logDir, certDir, settings().region].join('\t'));
       if (!init.ok) throw new Error(init.error);
       host = h;
       await refreshAccount();
@@ -126,4 +136,4 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
   return () => ({ ...settings(), account: { restricted: account.restricted, modelsDisabled: account.modelsDisabled, makerlabDisabled: account.makerlabDisabled } });
 }
 
-module.exports = { registerCloudIpc, TERMS_VERSION };
+module.exports = { registerCloudIpc, prepareHostFolders, TERMS_VERSION };

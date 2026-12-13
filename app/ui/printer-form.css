@@ -15,6 +15,11 @@
 #printer-form .g-field, #printer-form .g-combo { width: 100%; min-width: 0; }
 #printer-form .g-pf-error { color: var(--danger); overflow-wrap: anywhere; }
 #printer-form .g-pf-error:empty { display: none; }
+#printer-form .g-pf-finder { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: var(--field); }
+#printer-form .g-pf-finderhead { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+#printer-form .g-pf-found { display: grid; gap: 6px; }
+#printer-form .g-pf-found:empty { display: none; }
+#printer-form .g-pf-hit { width: 100%; justify-content: flex-start; height: auto; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: start; }
 @media (max-width: 560px) {
   .g-sp-dialog { padding: 14px !important; }
   .g-sp-dialog .g-sp-split { grid-template-columns: minmax(0, 1fr); }

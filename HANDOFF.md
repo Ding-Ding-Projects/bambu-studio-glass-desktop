@@ -2,6 +2,8 @@
 
 ## Current handoff, 2026-12-13
 
+At 17:20 Eastern on 13 December 2026, two reported faults were fixed. The network plug-in installed in 0.1.290 but stopped at start-up with `boost::filesystem::create_directory ... logs\log`, because the plug-in creates that folder without its parent; `app/cloud/ipc.cjs` now creates `bambu`, `logs` and `logs/log` first. The same failure was reproduced and then cleared with the installed `bsg-cloud.exe` and the official 02.09.02.50 plug-in. Printers are now found on the network: the add-printer form lists SSDP announcements and fills in the details, and a scan found a real H2C. The finder was built without a Claude Design board or screenshot; both are still owed. The desktop suite had 633 pass and 1 fail; the failure (`quick-add.test.cjs` expecting LF line endings in `app.js`) also fails on the unchanged `c73783c`.
+
 The current Send changes keep the print draft while requiring a fresh selection after a saved destination changes. Check secure storage recovery, compatible Ink choices, connection replacement and uncertain upload or start outcomes with synthetic printers. Avoid live jobs. The independent door monitor remains limited to eligible G-code.
 
 Desktop Save As and the hosted handoff use the reviewed project, plate, revision and preview identity. Exercise cancellation while a slice continues and a project switch during a pending save. The authenticated browser protocol is described in [the hosted guide](hosted/README.md). No new tests or screenshots were produced for these edits. Earlier results below apply only to their named revisions. Build, release, deployment and installed-update evidence must be recorded separately.

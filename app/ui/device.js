@@ -285,6 +285,45 @@
   addButton.parentElement.before(addStatus, addError);
   modelPick.append(Kit.el('option', { value: '', text: 'Detect automatically' }));
   for (const model of Models.names) modelPick.append(Kit.el('option', { value: model, text: model }));
+  // Printers on this network announce themselves. Picking one fills in its name, model,
+  // address and serial; the access code still comes from the printer screen.
+  const found = Kit.el('div', { class: 'g-pf-found', role: 'list', 'aria-label': 'Printers found on your network' });
+  const foundStatus = Kit.el('p', { class: 'g-cap', role: 'status' });
+  const scanButton = Kit.el('button', { type: 'button', class: 'g-btn is-tonal', id: 'pf-scan', onclick: () => scan() },
+    Kit.icon('search', 18), 'Find printers');
+  const finder = Kit.el('div', { class: 'g-pf-finder', id: 'pf-finder' },
+    Kit.el('div', { class: 'g-pf-finderhead' }, Kit.el('strong', { text: 'On your network' }), scanButton), foundStatus, found);
+  if (typeof api.discover === 'function') addForm.prepend(finder);
+  let scanning = null;
+  function fill(p) {
+    $('pf-name').value = p.name;
+    $('pf-host').value = p.host;
+    $('pf-serial').value = p.serial;
+    modelPick.value = Models.names.includes(p.model) ? p.model : '';
+    foundStatus.textContent = `${p.name} filled in. Enter the access code from its screen.`;
+    codeInput.focus();
+  }
+  function scan() {
+    if (scanning || typeof api.discover !== 'function') return scanning;
+    scanButton.disabled = true;
+    foundStatus.textContent = 'Looking for printers on your network…';
+    scanning = (async () => {
+      let r;
+      try { r = await api.discover(); } catch { r = null; }
+      const list = r?.printers || [];
+      found.replaceChildren(...list.map((p) => Kit.el('div', { role: 'listitem' },
+        Kit.el('button', { type: 'button', class: 'g-btn is-tonal g-pf-hit', disabled: p.saved, onclick: () => fill(p),
+          'aria-label': `${p.name}, ${p.model || p.modelCode || 'Bambu Lab printer'}, ${p.host}${p.saved ? ', already saved' : ''}` },
+        Kit.icon('printer', 18),
+        Kit.el('span', { text: `${p.name} · ${p.model || p.modelCode || 'Bambu Lab'} · ${p.host}${p.saved ? ' · saved' : ''}` })))));
+      foundStatus.textContent = !r ? 'Could not look for printers. Enter the details by hand.'
+        : list.length ? `${list.length === 1 ? 'One printer' : list.length + ' printers'} found. Pick one to fill in its details.`
+        : `No printers answered${r.errors?.length ? ' (' + r.errors.join(', ') + ')' : ''}. Check the printer is on the same network, or enter the details by hand.`;
+      scanButton.disabled = false;
+      scanning = null;
+    })();
+    return scanning;
+  }
   let editor = null;
   // Move a single approval panel beside the live form. Keeping it outside the
   // form ensures Enter on an address can never submit printer credentials.
@@ -334,6 +373,7 @@
       }
     }
     editor = owner;
+    scan();
     return owner;
   }
   addForm.addEventListener('submit', async (e) => {

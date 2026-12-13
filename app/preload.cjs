@@ -147,6 +147,7 @@ contextBridge.exposeInMainWorld('bsg', {
   printers: {
     list: () => ipcRenderer.invoke('printer:list'),
     add: (p) => ipcRenderer.invoke('printer:add', p),
+    discover: () => ipcRenderer.invoke('printer:discover'),
     remove: (id) => ipcRenderer.invoke('printer:remove', id),
     connect: (id, binding) => ipcRenderer.invoke('printer:connect', id, binding),
     disconnect: (id) => ipcRenderer.invoke('printer:disconnect', id),

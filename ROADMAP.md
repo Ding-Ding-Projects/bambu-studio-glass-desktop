@@ -136,7 +136,8 @@ The items above are for the small built-in engine. The full engine is the source
 - [ ] Ink Dispenser status (the unit Bambu Lab calls the AMS) (12 December 2026: the trays' Ink type, colour and amount left are read from the printer's reports for Send print; later that day the Ink Dispenser card on Device shows each slot, the outside spool, the amount left and the humidity, tried against the stand-in printer only. Left open until a real printer's report is seen in it, and drying and changing Ink from the card are not built)
 - [x] Send print window: printer, job name, plate of a `.3mf`, bed levelling, flow calibration, timelapse, Ink Dispenser on or off, start after upload, a banner that stops a send to a busy printer, upload progress and a sent view (12 December 2026; tested against the stand-in printer only)
 - [x] Ink to Ink Dispenser slot for a `.3mf`, guessed by Ink type and colour and changeable, sent as the print's Ink mapping (12 December 2026; tested against the stand-in printer only, never against a real printer)
-- [ ] Find printers on the network automatically (SSDP)
+- [x] Find printers on the network automatically (SSDP). The add-printer form listens on UDP 2021 and 1990, sends one search, and fills in name, model, address and serial when a found printer is picked. On 2026-12-13 a source scan found a real H2C in LAN mode in eight seconds (`app/printer/discovery.cjs`, `app/tests/printer-discovery.test.cjs`).
+- [ ] Draw the "On your network" finder on the Device board in Claude Design and capture it in the built app (built from code first, no board or screenshot yet)
 - [ ] Multi-device: every printer side by side as tiles or a list, with state and model filters, a search, pause, resume and send the sliced plate to several printers at once, and the door monitor queue (12 December 2026: built; the page, the filters, the selection and the list were seen with the stand-in printer and two unreachable ones; Pause selected and Send plate were not run end to end, and no real printer has been tried)
 - [ ] Multi-device moments: a finish burst and a jam alarm on a printer's tile, and Preview the moments to play them on a tile without sending anything (12 December 2026: built to the board; seen with the preview on the stand-in printer, not with a real print finishing or stopping)
 - [ ] Calibration workspace: flow dynamics, flow rate, max volumetric speed, temperature tower and retraction; read the test print, save a value per printer and Ink, Prepare slices with it, history with a small chart (12 December 2026; stand-in slicer and printer only, the test plates are not sliced here yet)
@@ -152,6 +153,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Download and verify the official US 02.09.02.50 plugin in temporary staging. Signed files and the cached copy passed. This check did not sign in or load the plugin.
 - [ ] Sign-in proved with a real Bambu Lab account
 - [ ] Cloud printer list and cloud printing
+- [x] Create the plugin's `bambu`, `logs` and `logs/log` folders before `init`. The plugin makes `logs/log` with a non-recursive call, so a fresh install failed with "The system cannot find the path specified". Reproduced and fixed against the installed `bsg-cloud.exe` and the official 02.09.02.50 plugin on 2026-12-13; `init` and `status` now answer. Sign-in was not tried.
 - [ ] Plugin signature check on systems other than Windows
 
 ## Building and releases

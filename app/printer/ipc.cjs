@@ -7,6 +7,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
+const { createDiscovery } = require('./discovery.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
 const Models = require('../ui/lib/printer-models.js');
 const MelodyModel = require('../ui/lib/melody-model.js');
@@ -47,7 +48,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, createPrinter = (options) => new LanPrinter(options) }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, discovery, createPrinter = (options) => new LanPrinter(options) }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -154,6 +155,16 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     cams.delete(id);
     camera?.stream?.stop();
   }
+
+  // Network discovery: printers announce themselves; nothing is saved until the person adds one.
+  let finder = null;
+  ipcMain.handle('printer:discover', async () => {
+    finder ||= discovery || createDiscovery();
+    const { printers: heard, errors } = await finder.scan();
+    const saved = new Set(load().map((p) => String(p.serial).toUpperCase()));
+    return { printers: heard.map((p) => ({ ...p, saved: saved.has(p.serial) })), errors };
+  });
+  app.on('before-quit', () => finder?.stop());
 
   ipcMain.handle('printer:list', () => {
     try { return readPrinters().map(publicView); }
