@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const BsgTabState = require('../ui/lib/tabstate.js');
 const source = file => fs.readFileSync(path.join(__dirname, '../ui', file), 'utf8');
 
-function controller({ hosted = false, consent = false } = {}) {
+function controller({ hosted = false, consent = false, cloud, language = 'en' } = {}) {
   const view = { uploads: [], opened: [], imported: [], notices: [], dialogs: [], consent: false, requests: 0 };
   function el(tag, props = {}, ...children) {
     return {
@@ -39,6 +39,7 @@ function controller({ hosted = false, consent = false } = {}) {
     dropped: async file => { view.uploads.push(file); return { path: file.name }; }
   };
   const ui = view.ui = {
+    cloud, wording: { mode: () => language },
     sessions: { dock: { api: { panels: [{ id: 'old' }] } }, owner: () => ({ id: 'new', revision: 0 }) },
     project: () => ({ path: 'new.3mf', title: 'Example' }),
     openProject: async () => true,
@@ -125,4 +126,37 @@ test('the queued mesh reader checks project ownership before and after asynchron
   assert.equal((await run()).cancelled, true);
   assert.equal(reads, 1);
   assert.equal(writes, 0);
+});
+
+test('network review is optional, localized and limited to desktop profiles that can use it', () => {
+  for (const prior of [false, true]) {
+    let reviews = 0;
+    const state = { termsAccepted: false, termsDeclined: prior };
+    const cloud = { state: () => state, onChange() {}, reviewTerms: () => reviews++ };
+    const view = controller({ cloud, language: 'both' });
+    const action = view.find(node => node['aria-controls'] === 'terms');
+    assert.equal(action.tag, 'button');
+    assert.equal(action.type, 'button');
+    assert.equal(action['aria-haspopup'], 'dialog');
+    assert.equal(action.lastChild.text, 'Review network terms / 查看網絡服務條款');
+    action.onclick();
+    assert.equal(reviews, 1);
+    assert.equal(view.requests, 0);
+    assert.equal(state.termsDeclined, prior);
+    assert.equal(state.termsAccepted, false);
+    const hosted = controller({ cloud, hosted: true });
+    assert.equal(hosted.find(node => node['aria-controls'] === 'terms'), undefined);
+    assert.equal(hosted.requests, 0);
+  }
+});
+
+test('hard profile and account restrictions never offer an ineffective consent action', () => {
+  for (const flag of [{ available: false }, { localOnly: true }, { account: { restricted: true } },
+    { modelsDisabled: true, makerlabDisabled: true }]) {
+    const cloud = { state: () => ({ termsAccepted: true, ...flag }), onChange() {}, reviewTerms: assert.fail };
+    const view = controller({ cloud });
+    assert.ok(view.find(node => node.id === 'dc-access-title'));
+    assert.equal(view.find(node => node['aria-controls'] === 'terms'), undefined);
+    assert.equal(view.requests, 0);
+  }
 });

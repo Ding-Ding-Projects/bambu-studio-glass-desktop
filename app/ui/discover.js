@@ -31,8 +31,10 @@
     const cloud = ui.cloud?.state();
     const account = cloud?.account;
     const region = api.hosted ? hostedRegion : cloud?.region === 'CN' ? 'cn' : 'global';
-    const enabled = api.hosted ? hostedEnabled : !!cloud?.termsAccepted && !cloud.termsDeclined && !cloud.localOnly;
-    return { region, enabled, staff: !account?.restricted && !account?.modelsDisabled && !cloud?.modelsDisabled,
+    const reason = api.hosted ? '' : !cloud ? 'pending' : cloud.available === false ? 'unavailable'
+      : cloud.localOnly ? 'localOnly' : cloud.termsDeclined ? 'declined' : !cloud.termsAccepted ? 'unanswered' : '';
+    const enabled = api.hosted ? hostedEnabled : !reason;
+    return { region, enabled, reason, staff: !account?.restricted && !account?.modelsDisabled && !cloud?.modelsDisabled,
       labs: !account?.restricted && !account?.makerlabDisabled && !cloud?.makerlabDisabled };
   }
   function updateHosted(enabled, region) {
@@ -209,8 +211,41 @@
       el('div', { class: 'dc-heading' }, icon(kind === 'staff' ? 'cube' : 'box', 22), el('h2', { text: label(kind) }), more),
       el('div', { class: 'dc-grid' }, (compact ? list.slice(0, 5) : list).map(item => card(item, kind))));
   }
+  function desktopAccess() {
+    const { reason, staff, labs } = policy();
+    const limited = !staff && !labs;
+    const selectedAllowed = selected === 'all' ? staff && labs : selected === 'staff' ? staff : labs;
+    if (!reason && selectedAllowed) return false;
+    const restricted = limited || (!reason && (!staff || !labs));
+    const title = restricted
+      ? limited ? t('Online content is restricted', '網上內容受限制')
+        : t((staff ? 'MakerLab' : 'Online Models') + ' is unavailable', (staff ? 'MakerLab' : '網上模型') + ' 暫時無法使用')
+      : reason === 'pending' ? t('Checking network settings', '檢查緊網絡設定')
+      : reason === 'unavailable' ? t('Bambu Lab services are unavailable', '暫時用唔到 Bambu Lab 服務')
+      : reason === 'unanswered' ? t('Choose whether to browse online', '選擇係咪瀏覽網上內容')
+      : t('Local network only', '只用本機網絡');
+    const review = !restricted && (reason === 'declined' || reason === 'unanswered') && typeof ui.cloud?.reviewTerms === 'function';
+    const detail = restricted
+      ? t('Your account or profile limits access to this content. You can still import local files.', '你嘅帳戶或設定限制咗呢啲內容，仍然可以匯入本機檔案。')
+      : review
+        ? t('You can import local files without going online. To browse MakerWorld, review the Bambu Lab service terms. Opening them changes nothing. If you agree, Glass may download the network plug-in.',
+          '唔上網都可以匯入本機檔案。想瀏覽 MakerWorld，可以先睇 Bambu Lab 服務條款。打開條款唔會改設定。同意之後，Glass 可能會下載網絡插件。')
+        : reason === 'localOnly' ? t('This profile limits access to the local network. You can still import files below.', '呢個設定只容許使用本機網絡。你仍然可以喺下面匯入檔案。')
+        : t('You can still import local files below.', '你仍然可以喺下面匯入本機檔案。');
+    const card = el('section', { class: 'g-card dc-access', 'aria-labelledby': 'dc-access-title' },
+      icon('shield', 24), el('div', {}, el('h2', { id: 'dc-access-title', text: title }), el('p', { text: detail })));
+    if (review) {
+      const action = button('file', t('Review network terms', '查看網絡服務條款'), () => ui.cloud.reviewTerms());
+      action.setAttribute('aria-haspopup', 'dialog');
+      action.setAttribute('aria-controls', 'terms');
+      card.append(action);
+    }
+    content.append(card);
+    return !!reason || limited || selected !== 'all';
+  }
   function renderResults() {
     content.replaceChildren();
+    if (!api.hosted && desktopAccess()) return;
     if (!result) return;
     const matcher = search.matcher();
     for (const kind of kinds) {
@@ -222,7 +257,7 @@
       text: search.input.value ? t('No matches. Try another search.', '搵唔到結果，請試其他字眼。') : t('No items available. Refresh to try again.', '暫時冇內容，請重新整理。') }));
   }
   function render() {
-    const { enabled } = policy();
+    const { enabled, staff, labs } = policy();
     const messages = {
       loading: t('Loading MakerWorld…', '載入 MakerWorld 中…'),
       local: t('Online Models and MakerLab are off. Local files still work.', '網上模型同 MakerLab 已關閉。仍然可以開啟本機檔案。'),
@@ -234,7 +269,7 @@
     };
     const status = loading ? 'loading' : !enabled ? 'local' : result?.state || 'offline';
     state.textContent = messages[status] + (result?.updatedAt ? ' · ' + window.BsgTime.stamp(result.updatedAt) : '');
-    refresh.hidden = !enabled;
+    refresh.hidden = !enabled || (!api.hosted && !staff && !labs);
     refresh.disabled = loading;
     refresh.lastChild.textContent = ['offline', 'partial', 'stale'].includes(status) ? t('Retry', '再試') : t('Refresh', '重新整理');
     home.replaceChildren();

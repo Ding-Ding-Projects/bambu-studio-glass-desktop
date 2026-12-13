@@ -90,3 +90,20 @@
   .dc-tools > .g-btn { margin-inline-start: auto; }
   #ws-discover, #home-discover, .dc-content { gap: 10px; }
 }
+
+/* The desktop review is optional. Leave the original terms dialog unchanged elsewhere. */
+.dc-access { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; padding: 18px; }
+.dc-access > svg { color: var(--acc); flex: none; }
+.dc-access > div { flex: 1 1 340px; min-width: 0; overflow-wrap: anywhere; }
+.dc-access p { color: var(--muted); margin-top: 6px; line-height: 1.55; max-width: 66ch; }
+.dc-access .g-btn { align-self: center; }
+.dc-access .g-btn svg, .dc-terms-review .g-btn svg { flex: none; }
+.dc-terms-review .g-dialog { min-width: 0; overflow-wrap: anywhere; }
+.dc-terms-review .g-dialog > * { flex: none; }
+.dc-terms-review .g-btn { min-height: 48px; height: auto; white-space: normal; max-width: 100%; padding-block: 8px; }
+@media (max-width: 480px) {
+  .dc-access { padding: 14px; gap: 10px; }
+  .dc-access > div, .dc-access .g-btn, .dc-terms-review .g-btn { width: 100%; }
+  .dc-terms-review.g-scrim { padding: 12px; }
+  .dc-terms-review .g-dialog { padding: 16px; }
+}
