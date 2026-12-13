@@ -44,16 +44,12 @@ function virtualMachine(p,ctx) {
     check(info.includes('name="' + p.id + '"') && info.includes('UUID="' + p.uuid + '"') &&
       await v('getextradata',p.uuid,'GlassInstance') === 'Value: ' + p.id,'VirtualBox ownership changed.');
   }
-  async function ready() {
-    if (!p.ip) {
-      const result = vbox ? await v('guestproperty','get',p.uuid,'/VirtualBox/GuestInfo/Net/0/V4/IP') :
-        await vm('getGuestIPAddress',vmx);
-      const ip = result.replace(/^Value: /,'').trim();
-      check(lan(ip),'Enter the guest IPv4 address displayed on its console.');
-      p.ip = ip; ctx.save(p);
-    }
-    check(p.pin,'Verify the certificate fingerprint shown on the guest console.');
-    return verify(p,ctx.signal);
+  async function ready(candidate = p) {
+    check(candidate.pin && lan(candidate.ip),'Verify the private address and certificate shown on the guest console.');
+    const url = await verify(candidate,ctx.signal,'glass',ctx.get);
+    await verify(candidate,ctx.signal,'login',ctx.get);
+    await verify(candidate,ctx.signal,'owner',ctx.get);
+    return url;
   }
   async function deploy() {
     ctx.step('image');
@@ -92,11 +88,27 @@ function virtualMachine(p,ctx) {
     if (action === 'pair') {
       check(lan(raw.ip),'Use a private address.');
       const candidate = {...p,ip:raw.ip,pin:fingerprint(raw.pin)};
-      const result = await verify(candidate,ctx.signal);
+      const result = await ready(candidate);
+      if (candidate.ip !== p.ip || candidate.pin !== p.pin) {
+        delete p.tailnet;
+        delete candidate.tailnet;
+      }
       Object.assign(p,candidate);ctx.save(p);
       return result;
     }
     if (action === 'check') return ready();
+    if (action === 'openLogin') {
+      await ready();
+      return 'https://' + p.ip + ':8099/';
+    }
+    if (action === 'pairTailnet' || action === 'openTailnet') {
+      await ready();
+      const peer = action === 'pairTailnet' ? {ip:raw.peerIp,pin:fingerprint(raw.peerPin)} : p.tailnet;
+      check(peer,'Verify the tailnet address from the guest console.');
+      const result = await verify({...p,ip:peer.ip,pin:peer.pin},ctx.signal,'tailnet',ctx.get);
+      p.tailnet = peer; ctx.save(p);
+      return result;
+    }
     if (action === 'logs') return vbox ? await v('showvminfo',p.uuid,'--log','0') :
       fs.readFileSync(path.join(dir,'vmware.log'),'utf8').slice(-8192);
     check(['start','stop','restart','remove'].includes(action),'Unsupported machine action.');

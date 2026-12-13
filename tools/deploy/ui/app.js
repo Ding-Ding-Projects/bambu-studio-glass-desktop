@@ -252,9 +252,16 @@ function manage(p) {
         status([text('draftReady'),result.environment,result.workflow].join('\n'),'ok');
       })));
   }
-  if (vm(p)) main.append(card(note('pairHint'),fields(field('ip',null,options),field('pin',null,options))));
   const action = async key => {
     if (key === 'duplicate') return start(p);
+    if (key === 'pair' || key === 'pairTailnet') {
+      const lan = key === 'pair';
+      const addr = lan ? options.ip : options.peerIp;
+      const pin = lan ? options.pin : options.peerPin;
+      if (!addr || !pin) throw Error(text(lan ? 'pairHint' : 'tailnetHint'));
+      if (!await confirmAction(key,[p.name,p.uuid,addr,pin,text('compareGuest')].join('\n'))) return;
+      options.pairConsent = true;
+    }
     if (['remove','discardImport','stop','restart','update','purgeRetained'].includes(key)) {
       const label = key === 'remove' ? cloud(p) ? 'removeCloud' : 'removeLocal' : key === 'update' ? 'updateHint' : key;
       const subject = key === 'discardImport' ? p.upload.bucket + '/' + p.upload.key :
@@ -269,7 +276,18 @@ function manage(p) {
     status('logs' in r ? r.logs || text('noLogs') : r.retained || (r.url ? text('ready') + ' · ' + r.url : text('done')),'ok');
   };
   const keys = p.retired ? ['verifyRetained','purgeRetained'] : ['check','open','copy','start','stop','restart','logs','duplicate','remove'];
-  if (vm(p)) keys.unshift('pair');
+  if (vm(p)) {
+    main.append(card(note('pairHint'),fields(field('ip',null,options),field('pin',null,options)),
+      button('pair','check',() => action('pair'),p.pin ? '' : 'is-filled')));
+    if (p.pin) {
+      const network = card(note('tailnetHint'),button('openLogin','plug',() => action('openLogin')),
+        fields(field('peerIp',null,options),field('peerPin',null,options)),
+        button('pairTailnet','check',() => action('pairTailnet')));
+      if (p.tailnet) network.append(details({peerIp:p.tailnet.ip,peerPin:p.tailnet.pin}),
+        button('openTailnet','globe',() => action('openTailnet')));
+      main.append(network);
+    } else keys.splice(0,3);
+  }
   if (p.upload) keys.push('discardImport');
   if (p.canUpdate) keys.push('update');
   for (const key of keys) actions.append(button(key,({remove:'x',open:'globe',check:'check',duplicate:'plus',logs:'layers'})[key] || 'gear',

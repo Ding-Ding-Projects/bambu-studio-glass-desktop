@@ -7,7 +7,8 @@ const https = require('node:https');
 const { spawn } = require('node:child_process');
 const { X509Certificate } = require('node:crypto');
 const { setTimeout: sleep } = require('node:timers/promises');
-const { check, lan, cloud } = require('./plan.cjs');
+const { check, lan, cloud,virtual } = require('./plan.cjs');
+const {isIPv4} = require('node:net');
 
 const addresses = () => Object.values(os.networkInterfaces()).flat().filter(i => !i.internal && lan(i.address)).map(i => i.address);
 const urlFor = p => cloud(p.target) ? 'https://' + p.domain + '/' : 'https://' + p.ip + ':' + p.port + '/';
@@ -41,15 +42,22 @@ function run(file, args, options = {}) {
     });
   });
 }
-function verify(p, signal) {
-  const url = new URL('healthz', urlFor(p));
-  check(cloud(p.target) || lan(p.ip), 'No private endpoint.');
+function verify(p, signal, endpoint = 'glass', get = https.get) {
+  const login = ['login','owner'].includes(endpoint);
+  const tailnet = endpoint === 'tailnet';
+  check(login || tailnet || endpoint === 'glass','Unknown health endpoint.');
+  if (login || tailnet || virtual(p.target))
+    check(virtual(p.target) && p.pin && p.port === 8080,'Verify the appliance certificate first.');
+  const privatePeer = isIPv4(p.ip) && /^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(p.ip);
+  check(tailnet ? privatePeer : cloud(p.target) || lan(p.ip), 'No private endpoint.');
+  const base = login ? 'https://' + p.ip + ':8099/' : urlFor(p);
+  const url = new URL(login ? endpoint === 'owner' ? '/' : '/health' : '/healthz',base);
   return new Promise((resolve, reject) => {
     const pinned = !!p.pin && !cloud(p.target);
     // A self-signed certificate is accepted only if its DER hash matches the
     // one obtained over the managed engine connection. Never change the browser.
-    const req = https.get(url, {agent:false, signal, rejectUnauthorized: !pinned, timeout:4000}, res => {
-      if (pinned && res.socket.getPeerCertificate().fingerprint256 !== p.pin) {
+    const req = get(url, {agent:false, signal, rejectUnauthorized: !pinned, timeout:4000}, res => {
+      if (pinned && res.socket?.getPeerCertificate()?.fingerprint256 !== p.pin) {
         res.destroy(); return reject(Error('The TLS certificate changed.'));
       }
       let body = '';
@@ -57,9 +65,10 @@ function verify(p, signal) {
       res.on('error', reject);
       res.on('end', () => {
         try {
-          const state = JSON.parse(body);
-          check(res.statusCode === 200 && state.status === 'ok', 'Glass is not ready.');
-          resolve(urlFor(p));
+          if (endpoint === 'owner') check([401,403].includes(res.statusCode),'The sign-in service did not enforce owner access.');
+          else if (endpoint === 'login') check(res.statusCode === 200 && body.trim() === 'ok','Network sign-in is not ready.');
+          else check(res.statusCode === 200 && JSON.parse(body).status === 'ok','Glass is not ready.');
+          resolve(base);
         } catch (e) { reject(e); }
       });
     });

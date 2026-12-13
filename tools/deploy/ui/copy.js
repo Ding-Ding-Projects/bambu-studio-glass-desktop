@@ -1,6 +1,11 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  compareGuest:['Match the address and SHA-256 fingerprint to this guest’s console before pairing.','配對前請核對呢部客體主控台上嘅位址同 SHA-256 憑證指紋。'],
+  tailnetHint:['Sign in to Glass as the owner first. Then open network sign-in in the same browser. When the console shows a tailnet address, verify it with its own certificate.','先用擁有人身分登入 Glass，再用同一個瀏覽器開啟網絡登入。主控台顯示私人網絡位址後，用佢專屬嘅憑證驗證。'],
+  openLogin:['Open network sign-in','開啟網絡登入'],pairTailnet:['Verify tailnet','驗證私人網絡'],
+  openTailnet:['Open Glass on the tailnet','經私人網絡開啟 Glass'],
+  peerIp:['Tailnet IPv4 address','私人網絡 IPv4 位址'],peerPin:['Tailnet certificate SHA-256','私人網絡憑證 SHA-256'],
   deviceNetwork:['The private task subnets must already reach the selected devices. This setting creates no network routes and does not test connectivity. Enter addresses only. Never enter access codes or passwords here.','私人工作子網絡要已經連到所選裝置。呢個設定唔會新增路由或測試連線。只填位址，切勿輸入存取碼或密碼。'],
   allowOwnerTargets:['Let the signed-in owner approve additional private devices individually','容許已登入嘅擁有人逐一批准其他私人裝置'],
   deviceConsent:['Confirm the device settings above and the existing private network path.','確認以上裝置設定同現有私人網絡路徑。'],
