@@ -562,12 +562,12 @@ ${after}
   // The Home page sells the app, but every claim beside a picture says how far it is proved.
   const byFile = (f) => shots.find((s) => s.file === f);
   const pic = (s, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="img/${esc(s.file)}" width="${s.w}" height="${s.h}" alt="${esc(s.alt)}" loading="lazy" decoding="async">`;
-  const heroBack = byFile('preview-sliced.png'), heroFront = byFile('farm.png') || lead;
+  const heroBack = byFile('preview-native-cube.png') || byFile('preview-sliced.png'), heroFront = byFile('prepare-h2c-overview.png') || lead;
   const SHOWCASE = [
-    ['prepare-sliced.png', 'Slice', 'The real slicing engine, not a stand-in', 'Infill, top and bottom surfaces, supports and your printer\'s own start and end G-code, from Bambu Studio\'s own slicing library.', 'warn', 'Works on Linux; the Windows build is not proved yet', 'docs/slicing.html'],
-    ['preview-sliced.png', 'Preview', 'See every layer before it prints', 'Scrub through every layer, colour by line type, watch the nozzle move, and read the print time, Ink use and time per layer at a glance.', 'ok', 'Built, with real captures', 'screens.html'],
-    ['farm.png', 'Printers', 'Run a whole printer farm from your desk', 'Live status, pause, resume, stop and the light for every printer, with a shared queue. Ink Dispenser slots and Ink are shown for each one.', 'warn', 'Tried on a simulated printer only', 'docs/printers.html'],
-    ['melodies.png', 'Melodies', 'Your printer plays your tune', 'Pick a melody for each stage of a print, or write your own in the Melody creator. Picks carry over to your next project.', 'ok', 'Built, with real captures', 'screens.html'],
+    ['prepare-h2c-overview.png', 'Prepare', 'Work with every plate in one view', 'Keep separate project tabs, arrange up to 36 plates and see which parts fit each H2C nozzle. Use a pencil above the grid to rename a plate.', 'ok', 'Four plates shown', 'docs/workspace-tabs.html'],
+    ['preview-native-cube.png', 'Preview', 'See every layer before it prints', 'Move through the slice by layer, inspect each line type and review the estimated time and Ink use.', 'ok', '100 layers shown', 'screens.html'],
+    ['send-quick-add.png', 'Printers', 'Add a printer while reviewing a job', 'Open Quick add next to the printer list. Saving the new connection keeps the draft open so you can check the options before sending.', 'warn', 'No physical print required', 'docs/h2c-and-quick-add.html'],
+    ['send-super-express.png', 'Print preparation', 'Choose the startup routine before slicing', 'The reviewed A1 0.4 mm preset supports Super Express. Check which routines the slice keeps or skips before sending it.', 'ok', 'Profile dependent', 'docs/plate-settings.html'],
   ].filter(([f]) => byFile(f));
   const docHref = (h) => (pages.some((p) => p.file === h) || ARTICLES.some((a) => `docs/${a.slug}.html` === h) ? h : 'docs.html');
   const show = ([f, kick, title, text, tone, chip, href], n) => `<section class="card show reveal${n % 2 ? ' flip' : ''}">

@@ -85,6 +85,9 @@ test('the repository holds a recording, and the build shows it with how it was m
   for (const f of [r.file, r.poster]) assert.ok(existsSync(join(here, '..', 'dist', 'img', 'recording', f)));
   assert.match(readFileSync(join(here, '..', 'dist', 'screens.html'), 'utf8'), /href="recording.html"/);
   const readme = readFileSync(join(repoRoot, 'README.md'), 'utf8');
-  assert.ok(readme.includes(`(docs/recording/${r.poster})](docs/recording/${r.file})`), 'the README links the poster to the film');
-  assert.ok(readme.includes(`\`${r.commit.slice(0, 7)}\``), 'the README names the commit');
+  assert.match(readme, /\]\(docs\/visual-archive\.md\)/, 'the current guide links the historical archive');
+  const archive = readFileSync(join(repoRoot, 'docs', 'visual-archive.md'), 'utf8');
+  assert.ok(archive.includes(`(recording/${r.poster})](recording/${r.file})`), 'the archive links the poster to the film');
+  assert.ok(archive.includes(`\`${r.commit.slice(0, 7)}\``), 'the archive names the original commit');
+  assert.ok(!readme.includes(`docs/recording/${r.poster}`), 'the archived poster must not represent the current build');
 });
