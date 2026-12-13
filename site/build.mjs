@@ -1490,12 +1490,16 @@ ${history.map(relCard).join('\n')}
   const ins = (k) => `data-ins="${k}"`;
   const mf = (k) => `data-mf="${k}"`;
   const bp = (k) => `data-bp="${k}"`;
+  const dp = (k) => `data-dp="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
   const INS = createRequire(import.meta.url)('./src/installer-core.js');
   const MF = createRequire(import.meta.url)('./src/modelfile-core.js');
   const BP = createRequire(import.meta.url)('./src/buildplan-core.js');
+  const DP = createRequire(import.meta.url)('./src/deps-core.js');
+  // The pinned downloads come from the build's own manifest, so the checker and the build agree.
+  const dpData = DP.fromManifest(existsSync(join(repo, 'build.manifest.json')) ? JSON.parse(readFileSync(join(repo, 'build.manifest.json'), 'utf8')) : null);
   // The build steps come from the scripts themselves, so the planner says what they really print.
   const bpScript = (f) => { const at = join(repo, 'scripts', f); return existsSync(at) ? BP.readPhases(readFileSync(at, 'utf8')) : []; };
   const bpData = { repo: REPO, phases: { app: bpScript('build.ps1'), installer: bpScript('build-installer.ps1') } };
@@ -1511,10 +1515,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -2031,6 +2035,51 @@ ${history.map(relCard).join('\n')}
   </section>
   <script type="application/json" id="bp-data">${JSON.stringify(bpData).replace(/</g, '\\u003c')}</script>
 </div>
+<div class="tgrid tdp" data-tool="deps" hidden>
+  <section class="card tcard tdphead" aria-labelledby="dp-title">
+    <div class="trqtitle"><h2 id="dp-title">Download checker</h2><p class="cap">Every tool a Windows build downloads, pinned to one exact file and its SHA-256, read from build.manifest.json when this site was built. Drop a download or a tool folder's receipt here to check it. The file is read in this browser and never sent.</p></div>
+    <div class="tdpstats">
+      <div class="tdpstat"><strong>${dpData.list.length}</strong><span>pinned downloads</span></div>
+      <div class="tdpstat"><strong>SHA-256</strong><span>checked on every run</span></div>
+      <div class="tdpstat"><code>${esc(dpData.root)}</code><span>where they go</span></div>
+    </div>
+  </section>
+  <section class="card tcard tdpleft" aria-labelledby="dp-list">
+    <div class="thead"><h2 id="dp-list">Pinned downloads</h2></div>
+    <ul class="tdplist" ${dp('list')} data-no-info>${dpData.list.map((t, n) => `
+      <li class="tdptool" data-dp-tool="${esc(t.id)}" style="--i:${n}">
+        <div class="tdptop"><span class="tdpic">${icon(t.id === 'slicer' ? 'cube' : t.id === 'gh' ? 'code' : t.id === 'cmake' ? 'build' : 'server', 's')}</span><div><h3>${esc(t.label)} <span class="chip mute">${esc(t.version)}</span></h3><p class="cap">${esc(t.why)}</p></div></div>
+        <div class="tdprow"><span class="cap">File</span><code>${esc(t.file)}</code></div>
+        <div class="tdprow"><span class="cap">SHA-256</span><code class="tdphex">${esc(t.sha256)}</code>${tbtn(`data-dp-copy="${esc(t.sha256)}" aria-label="Copy the SHA-256 of ${esc(t.label)}" title="Copy"`, 'copy', '', 'btn icon text')}</div>
+        <div class="tdprow"><span class="cap">Folder</span><code>${esc(t.folder)}</code></div>
+        <a class="btn text tdpget" href="${esc(t.url)}" rel="noopener">${icon('download', 's')}<span>Official download</span></a>
+      </li>`).join('')}
+    </ul>
+  </section>
+  <section class="card tcard tdpright" aria-labelledby="dp-check">
+    <div class="thead"><h2 id="dp-check">Check a file</h2></div>
+    <label class="tdpdrop" ${dp('drop')}>
+      <input type="file" ${dp('file')} class="vh" data-no-info>
+      <span class="tdpdropic">${icon('upload')}</span>
+      <strong>Drop a download or a .receipt.json</strong>
+      <span class="cap">or press to choose one</span>
+    </label>
+    <div class="tdpwork" ${dp('work')} hidden>
+      <div class="tdpbar" role="progressbar" aria-label="Reading the file" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" ${dp('bar')}><span></span></div>
+      <div class="trow"><span class="cap" ${dp('pct')}>0%</span>${tbtn(dp('stop'), 'x', 'Stop')}</div>
+    </div>
+    <div class="tdpresult" ${dp('result')} role="status" aria-live="polite" hidden></div>
+    <div class="thead"><h3 id="dp-paste">Or paste a SHA-256</h3></div>
+    <div class="tdppaste">
+      <input type="text" ${dp('hex')} aria-labelledby="dp-paste" placeholder="64 letters and digits" spellcheck="false" autocomplete="off" data-info="Paste the SHA-256 your PC printed, for example from certutil -hashfile FILE SHA256 or Get-FileHash.">
+      ${tbtn(dp('compare'), 'check', 'Compare', 'btn tone')}
+    </div>
+    <div class="thead"><h3>Checked this visit</h3>${tbtn(dp('clear'), 'trash', 'Clear')}</div>
+    <ul class="tdphist" ${dp('hist')}></ul>
+    <p class="cap tdpempty" ${dp('none')}>Nothing checked yet. Checks are kept only until you leave the page.</p>
+    <p class="cap"><a href="docs/building.html">${icon('book', 's')}<span>Read the Building guide</span></a></p>
+  </section>
+</div>
 </div>`,
   });
 
@@ -2430,6 +2479,7 @@ ${history.map(relCard).join('\n')}
   const installerJs = await readFile(join(here, 'src', 'installer-core.js'), 'utf8');
   const modelfileJs = await readFile(join(here, 'src', 'modelfile-core.js'), 'utf8');
   const buildplanJs = await readFile(join(here, 'src', 'buildplan-core.js'), 'utf8');
+  const depsJs = await readFile(join(here, 'src', 'deps-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2463,7 +2513,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2490,6 +2540,7 @@ ${history.map(relCard).join('\n')}
     ['installer-core.js', installerJs, 'js'],
     ['modelfile-core.js', modelfileJs, 'js'],
     ['buildplan-core.js', buildplanJs, 'js'],
+    ['deps-core.js', depsJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

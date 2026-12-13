@@ -1,9 +1,5 @@
 {
- "checkedAt": "2026-12-13T04:30:45.923Z",
- "revision": "f6043fa1f9436ee617a736e5c177d68860e88c60",
- "method": "Isolated Edge with reduced motion and the measurement rules from site/clip-matrix.cjs",
- "measurementSha256": "a2b0697704a51726bdb2e4a9918f5308ac5933d81fc73654964cf039de308f28",
- "outputManifestSha256": "3f409c24c49f642a237eb385c45604283e6356983109685907c94fa51d360878",
+ "checkedAt": "2026-12-13T19:59:35.229Z",
  "widths": [
   1440,
   390,

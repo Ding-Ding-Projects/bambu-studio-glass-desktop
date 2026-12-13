@@ -159,7 +159,7 @@ Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in al
 | Build scripts (`build-entrypoints`) | Built | `build.bat` and `build-installer.bat` at the top of the repository. The website's Tools page plans the command and its steps; it runs nothing. |
 | One command to build and run (`fresh-build-run-command`) | Built | The build assistant installs what is missing, builds and starts the app (`tools/build-assistant`). |
 | Setup wizard in the terminal (`interactive-setup`) | Part | The build assistant is a guided window, not a terminal setup. The website's Tools page asks the same questions and gives the command. |
-| Fetching what a build needs (`dependency-fetcher`) | Built | `download-dependencies.bat`, and the build assistant fetches its tools. |
+| Fetching what a build needs (`dependency-fetcher`) | Built | `download-dependencies.bat`, and the build assistant fetches its tools. The website's Tools page checks a download or receipt against the pins. |
 | Everything bundled, works offline (`bundled-dependencies`) | Part | The build assistant carries the source; tools and packages still download on first build. |
 | Windows installer (`squirrel-installer`) | Built | The release packages a Squirrel.Windows setup (`.github/workflows/release.yml`). |
 | A command on PATH after installing (`install-on-path`) | Not yet |  |

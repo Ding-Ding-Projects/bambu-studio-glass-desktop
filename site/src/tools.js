@@ -550,6 +550,140 @@
     wireInstaller($('[data-tool=installer]', page));
     wireModels($('[data-tool=models]', page));
     wireBuild($('[data-tool=build]', page));
+    wireDeps($('[data-tool=deps]', page));
+
+    // ================================================================ Download checker
+    // The build's pinned downloads, and a check of a file or receipt against them. The file is read
+    // here in pieces and hashed with the page's own SHA-256; nothing is sent and nothing is kept.
+    function wireDeps(panel) {
+      const D = window.BSG_DEPS;
+      if (!panel || !D) return;
+      const el = (k) => $(`[data-dp="${k}"]`, panel);
+      const list = $$('[data-dp-tool]', panel).map((li) => ({
+        id: li.dataset.dpTool,
+        label: $('h3', li).firstChild.textContent.trim(),
+        file: $$('.tdprow code', li)[0].textContent,
+        sha256: $('.tdphex', li).textContent,
+        version: $('h3 .chip', li).textContent,
+      }));
+      const hist = [];
+      let job = 0;
+      const CHUNK = 4 * 1024 * 1024;
+      const size = (n) => (n < 1024 ? `${n} bytes` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`);
+
+      const light = (id) => {
+        $$('[data-dp-tool]', panel).forEach((li) => li.classList.toggle('lit', li.dataset.dpTool === id));
+        const li = id && $(`[data-dp-tool="${id}"]`, panel);
+        if (li && B.moving()) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); }
+      };
+      const show = (r, what) => {
+        const box = el('result');
+        let tone = 'bad', ic = 'warn', head, body;
+        if (r.kind === 'match') {
+          tone = 'ok'; ic = 'check';
+          head = `This is ${r.tool.label} ${r.tool.version}`;
+          body = r.nameOk === false ? `Its SHA-256 matches the pinned download, though the file is named differently from ${r.tool.file}. It is safe to use.` : 'Its SHA-256 matches the pinned download exactly. It is safe to use.';
+        } else if (r.kind === 'current') {
+          tone = 'ok'; ic = 'check';
+          head = `${r.tool.label} ${r.tool.version} is installed from the pinned download`;
+          body = 'The receipt names the pinned version and SHA-256. The build still checks the program itself on every run.';
+        } else if (r.kind === 'mismatch') {
+          head = `Do not use this file`;
+          body = `It is named like ${r.tool.label}, but its SHA-256 is not the pinned one. The build refuses it and downloads the pinned file again.`;
+        } else if (r.kind === 'stale') {
+          tone = 'warn';
+          head = `${r.tool.label} ${r.got.version || '(no version)'} is not the pinned one`;
+          body = `The build wants ${r.tool.version} and replaces this folder by itself on its next run.`;
+        } else if (r.kind === 'unknown') {
+          tone = 'warn'; ic = 'info';
+          head = 'Not one of the build\'s downloads';
+          body = r.got ? `The receipt names ${r.got.name}, which the build does not download.` : 'Its SHA-256 matches none of the pinned downloads.';
+        } else {
+          head = 'This could not be checked';
+          body = r.text || '';
+        }
+        box.className = `tdpresult ${tone}`;
+        box.innerHTML = `<span class="tdpbadge">${icon(ic)}</span><div><h3>${esc(head)}</h3><p>${esc(body)}</p>${r.hex ? `<code>${esc(r.hex)}</code>` : ''}</div>`;
+        box.hidden = false;
+        if (B.moving()) { box.classList.remove('land'); void box.offsetWidth; box.classList.add('land'); }
+        light(r.tool ? r.tool.id : null);
+        hist.unshift({ what, tone, head });
+        if (hist.length > 30) hist.pop();
+        drawHist();
+      };
+      const drawHist = () => {
+        el('hist').innerHTML = hist.map((h) => `<li class="${h.tone}">${icon(h.tone === 'ok' ? 'check' : h.tone === 'bad' ? 'warn' : 'info', 's')}<span><strong>${esc(h.what)}</strong><span class="cap">${esc(h.head)}</span></span></li>`).join('');
+        el('none').hidden = hist.length > 0;
+        el('clear').disabled = !hist.length;
+      };
+      const progress = (done, total) => {
+        const pct = total ? Math.floor((done / total) * 100) : 100;
+        el('bar').setAttribute('aria-valuenow', String(pct));
+        el('bar').style.setProperty('--p', `${pct}%`);
+        el('pct').textContent = `${pct}% of ${size(total)}`;
+      };
+
+      const check = async (file) => {
+        if (!file) return;
+        const id = ++job;
+        el('result').hidden = true;
+        if (/\.json$/i.test(file.name) && file.size < 65536) {
+          show(D.readReceipt(list, await file.text()), file.name);
+          return;
+        }
+        el('work').hidden = false;
+        panel.classList.add('hashing');
+        progress(0, file.size);
+        const hash = makeSha256();
+        try {
+          for (let at = 0; at < file.size; at += CHUNK) {
+            const part = new Uint8Array(await file.slice(at, at + CHUNK).arrayBuffer());
+            if (id !== job) return;
+            hash.update(part);
+            progress(Math.min(file.size, at + CHUNK), file.size);
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          if (id !== job) return;
+          show(D.matchFile(list, { name: file.name, size: file.size, hex: hash.hex() }), file.name);
+        } catch (e) {
+          if (id === job) show({ kind: 'bad', text: 'This browser could not read the file.' }, file.name);
+        } finally {
+          if (id === job) { el('work').hidden = true; panel.classList.remove('hashing'); }
+        }
+      };
+
+      el('file').addEventListener('change', () => { check(el('file').files[0]); el('file').value = ''; });
+      const drop = el('drop');
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        drop.classList.remove('over');
+        check(e.dataTransfer && e.dataTransfer.files[0]);
+      });
+      el('stop').addEventListener('click', () => {
+        job++;
+        el('work').hidden = true;
+        panel.classList.remove('hashing');
+        toast('Stopped. Nothing was checked.');
+      });
+      const compare = () => {
+        const r = D.matchHex(list, el('hex').value);
+        if (r.kind === 'empty') { el('hex').focus(); return; }
+        el('hex').setAttribute('aria-invalid', String(r.kind === 'bad'));
+        show(r, 'A pasted SHA-256');
+      };
+      el('compare').addEventListener('click', compare);
+      el('hex').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); compare(); } });
+      el('hex').addEventListener('input', () => el('hex').removeAttribute('aria-invalid'));
+      el('clear').addEventListener('click', () => { hist.length = 0; drawHist(); light(null); el('result').hidden = true; });
+      panel.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-dp-copy]');
+        if (b) copyText(b.dataset.dpCopy, 'The SHA-256 is copied.');
+      });
+      drawHist();
+    }
 
     // ================================================================ Build planner
     // Questions about a build turned into the exact command for build.bat or build-installer.bat.
