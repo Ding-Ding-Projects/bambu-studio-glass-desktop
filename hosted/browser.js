@@ -409,9 +409,17 @@
     for (const button of titlebar?.querySelectorAll('.g-winctl') || []) button.hidden = true;
     if (!titlebar) return;
     const button = document.createElement('button');
+    button.id = 'btn-sign-out';
     button.className = 'g-btn is-tonal';
     button.type = 'button';
-    button.textContent = 'Sign out';
+    const label = document.createElement('span');
+    button.append(window.Kit.icon('x', 18), label);
+    const updateLabel = () => {
+      const lang = document.body.dataset.lang;
+      label.textContent = lang === 'yue' ? '登出' : lang === 'both' ? 'Sign out / 登出' : 'Sign out';
+    };
+    updateLabel();
+    new MutationObserver(updateLabel).observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
     button.addEventListener('click', async () => {
       const result = await api.logout();
       if (!result.ok) window.bsgUi?.problems?.report('sign-out', result);

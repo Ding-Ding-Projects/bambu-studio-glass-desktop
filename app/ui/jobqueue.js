@@ -44,7 +44,7 @@
             : active ? job.cancelled ? t('Stopping', '停止中') : t('Running', '進行中')
               : index === 0 ? t('Starting', '即將開始')
                 : '#' + index + ' · ' + t('Runs after ', '排喺呢份工作之後 ') + order[index - 1].label;
-          const when = new Date(job.queuedAt).toLocaleTimeString([], { hour12: false });
+          const when = window.BsgTime.clock(job.queuedAt, true);
           const controls = el('div', { class: 'g-job-actions' });
           if (halted) {
             controls.append(button(t('Try again', '再試'), 'refresh', () => queue.retry(job)));

@@ -162,7 +162,7 @@
   const upd = el('section', { class: 'g-card g-hm-upd', id: 'card-home-update', dataset: { g: 'card' }, 'aria-live': 'polite', hidden: true });
   let updState = null;
   let updTab = 0;
-  const hhmm = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
+  const hhmm = (iso) => window.BsgTime.clock(iso);
   const stageIcon = (st) => st === 'done' ? el('span', { class: 'g-hm-uok' }, Kit.icon('check', 14))
     : st === 'run' ? el('span', { class: 'g-hm-urun g-spin' }, Kit.icon('history', 16)) : el('span', { class: 'g-hm-uwait' }, Kit.icon('clock', 16));
   function contentsList(c) {

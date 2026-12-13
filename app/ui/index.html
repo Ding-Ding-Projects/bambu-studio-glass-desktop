@@ -16,11 +16,13 @@
   <link rel="stylesheet" href="plate-controls.css">
   <link rel="stylesheet" href="tabs.css">
   <link rel="stylesheet" href="discover.css">
+  <link rel="stylesheet" href="compact-shell.css">
 </head>
 <body class="g-root bsg-anim" data-theme="dark">
   <div class="g-aurora" aria-hidden="true"><span class="g-orb1"></span><span class="g-orb2"></span><span class="g-orb3"></span></div>
 
   <header class="g-glass g-bar" id="titlebar" data-g="bar">
+    <button class="g-ibtn g-compact-menu" id="btn-workspaces" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Workspaces" title="Workspaces"><span data-icon="grid"></span></button>
     <span class="g-logo" aria-hidden="true"></span>
     <strong class="g-appname">Bambu Studio Glass</strong>
     <span class="g-chip" id="project-name">No model open</span>
@@ -33,6 +35,7 @@
     <button class="g-ibtn" id="btn-problems" type="button" aria-label="Problems, none open" aria-pressed="false" title="Problems"><span data-icon="shield"></span><span class="g-badge" id="problem-count" hidden>0</span></button>
     <button class="g-ibtn" id="btn-notices" type="button" aria-label="Notifications" title="Notifications"><span data-icon="bell"></span><span class="g-badge" id="notice-count" hidden>0</span></button>
     <button class="g-ibtn g-gear" id="btn-settings" type="button" aria-label="Preferences" title="Preferences"><span data-icon="gear"></span></button>
+    <button class="g-ibtn g-compact-menu" id="btn-window-actions" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions"><span data-icon="more"></span></button>
     <div class="g-winctl">
       <button class="g-win" id="win-min" type="button" aria-label="Minimize"><span data-icon="min" data-size="16"></span></button>
       <button class="g-win" id="win-max" type="button" aria-label="Maximize"><span data-icon="max" data-size="14"></span></button>
@@ -537,6 +540,7 @@
   <div class="g-toasts" id="toasts" aria-live="polite"></div>
 
   <script src="lib/match.js"></script>
+  <script src="lib/time.js"></script>
   <script src="lib/markdown.js"></script>
   <script src="lib/base64.js"></script>
   <script src="lib/typegen.js"></script>

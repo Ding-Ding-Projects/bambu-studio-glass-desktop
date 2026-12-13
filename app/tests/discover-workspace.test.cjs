@@ -46,7 +46,7 @@ function controller({ hosted = false, consent = false } = {}) {
     onShow() {}, addCommand() {}, toast: text => view.notices.push(text)
   };
   vm.runInNewContext(source('discover.js'), {
-    window: { Kit, bsg: api, bsgUi: ui, BsgTabState }, URL, Intl,
+    window: { Kit, bsg: api, bsgUi: ui, BsgTabState, BsgTime: require('../ui/lib/time.js') }, URL, Intl,
     document: { body: {}, getElementById: id => id === 'ws-discover' ? root : home },
     localStorage: { getItem: key => key === 'discover-enabled' ? String(consent) : null },
     MutationObserver: class { observe() {} }

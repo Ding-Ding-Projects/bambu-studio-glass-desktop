@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The same rail and window commands are reachable from the two compact menus. */
+#titlebar .g-compact-menu { display: none; }
+.g-fs-brand .g-fs-logo {
+  background: url("brand/glass-64.png") center / contain no-repeat;
+  animation: none; transform: none;
+}
+@media (max-width: 1100px) {
+  #titlebar { gap: 4px; padding-inline: 8px; }
+  #project-name { max-width: min(22vw, 200px); min-width: 0; }
+  .g-appname { font-size: 14px; }
+  .g-bar > .g-palette { flex-basis: 260px; }
+}
+@media (max-width: 820px) {
+  #titlebar {
+    margin: 6px 6px 0; gap: 2px; padding-inline: 1px; height: 54px;
+    border-radius: 20px; -webkit-app-region: no-drag;
+  }
+  #titlebar .g-compact-menu { display: inline-flex; }
+  #titlebar :is(.g-winctl, .g-appname, .g-spacer, #btn-settings, #btn-a11y, #btn-problems, #btn-sign-out),
+  .g-body > .g-rail { display: none; }
+  #titlebar .g-logo { width: 26px; height: 26px; flex: none; }
+  #titlebar #project-name {
+    flex: 1; max-width: none; margin: 0 3px; padding: 0 2px;
+    font-size: 13px; background: none; border: 0; text-overflow: ellipsis;
+    display: block; overflow: hidden; white-space: nowrap; line-height: 30px; height: 30px;
+  }
+  #titlebar :is(.g-ibtn, .g-palette) {
+    width: 48px; height: 48px; min-width: 48px; padding: 0; flex: none;
+    align-items: center; justify-content: center; border: none;
+    margin: 0; background: transparent; border-radius: 17px;
+  }
+  #titlebar .g-ibtn:is([aria-expanded=true], :focus-visible, :hover),
+  #titlebar .g-palette:is(:focus-visible, :hover) { background: var(--sel); color: var(--acc); }
+  #titlebar .g-palette-text {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  #titlebar .g-kbd { display: none; }
+  .g-body { padding: 6px; gap: 0; min-width: 0; }
+  .g-body .g-main:has(.g-workspace-tabs) { gap: 4px; }
+  :is(.g-dialog, .g-pop, .g-sheet, .g-card, .g-panel) { min-width: 0; overflow-wrap: anywhere; }
+  .g-scrim { padding: 8px; }
+  .g-scrim > .g-dialog { max-width: 100%; max-height: 100%; padding: 16px; gap: 12px; border-radius: 24px; }
+  .g-scrim .g-dialog-actions { gap: 8px; flex-wrap: wrap; }
+  .g-dialog .g-field, .g-dialog .g-combo { min-width: 0; max-width: 100%; }
+  .g-toasts { right: 8px; left: 8px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .g-toasts .g-toast { max-width: 100%; overflow-wrap: anywhere; }
+  :is(.g-dialog, .g-toasts, .g-pop, .g-ws:not(.g-prep, .g-pv)) :is(.g-btn, .g-opt, .g-combo-btn, .g-field) {
+    min-height: 48px; max-width: 100%; height: auto; white-space: normal;
+  }
+  .g-home.g-hm { flex-direction: column; overflow-y: auto; padding: 0 2px 16px; }
+  :is(.g-hm-main, .g-hm-side, .g-hm-recents) { min-width: 0; flex: none; width: 100%; height: auto; }
+  .g-home .g-hm-main .g-recents { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .g-hm :is(.g-hm-head, .g-hm-rhead, .g-hm-shead, .g-hm-uhead, .g-hm-chips, .g-hm-uacts, .g-hm-pr, .g-hm-acrow) {
+    gap: 8px; flex-wrap: wrap; height: auto; max-width: 100%;
+  }
+  .g-hm .g-hm-title { flex-basis: 100%; }
+  .g-hm .g-hm-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; gap: 8px; }
+  .g-hm .g-hm-act { padding: 12px; gap: 8px; flex-direction: column; align-items: flex-start; overflow-wrap: anywhere; white-space: normal; }
+  .g-hm .g-hm-act :is(strong, small, span) { max-width: 100%; white-space: normal; }
+  .g-hm .g-hm-rhead .g-seg { flex-wrap: wrap; min-width: 0; max-width: 100%; height: auto; }
+  .g-hm .g-hm-rhead .g-seg button { padding: 4px 8px; height: auto; min-height: 48px; white-space: normal; }
+  .g-hm .g-hm-mini { min-width: 48px; min-height: 48px; }
+  .g-hm .g-hm-actext { flex-basis: 50%; }
+  .g-hm .g-hm-prtext { flex-basis: 40%; }
+  #ws-preferences, #ws-problems, #ws-help, #ws-process, #ws-calib, #ws-project {
+    flex-direction: column; overflow-y: auto; overscroll-behavior: contain; min-width: 0; padding-bottom: 10px;
+  }
+  #ws-preferences :is(.g-pcats, .g-pmain, .g-prowcard, .g-pbody, .g-prows),
+  #ws-process :is(.g-ps-head, .g-ps-body, .g-ps-left, .g-ps-right, .g-ps-main, .g-ps-scroll),
+  #ws-project :is(.g-project-right, .g-project-left, .g-project-stage, .g-project-panel) {
+    flex: none; width: 100%; min-width: 0; min-height: 0; height: auto; overflow: visible;
+  }
+  #ws-preferences :is(.g-phead, .g-phead-line, .g-pctl, .g-pseg, .g-pfrom),
+  #ws-project :is(.g-project-bar, .g-project-open, .g-project-head, .g-profile-head),
+  #ws-process :is(.g-ps-head, .g-ps-mainhead, .g-ps-comparehead, .g-ps-estfoot, .g-ps-tabs, .g-ps-chips) {
+    flex-wrap: wrap; width: 100%; max-width: 100%; gap: 8px;
+  }
+  #ws-preferences .g-pcats { padding: 12px; }
+  #ws-preferences .g-pcatlist, #ws-process .g-ps-sections, #ws-project .g-project-tabs {
+    display: flex; flex-direction: row; flex: none; width: 100%; gap: 6px;
+    height: auto; overflow-x: auto; scroll-padding-inline: 6px; padding-block: 4px;
+  }
+  #ws-preferences .g-pcat, #ws-process .g-ps-sec, #ws-project .g-project-tabs button {
+    min-height: 48px; width: auto; flex: none; max-width: 85%;
+  }
+  #ws-preferences .g-prow { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
+  #ws-preferences .g-prow .g-pctl { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-end; }
+  #ws-preferences :is(.g-combo, .g-field, .g-pseg, .g-search), #ws-project .g-project-find,
+  #ws-process :is(.g-ps-find, .g-ps-presetf, .g-ps-comparef, .g-ps-namef, .g-field) {
+    min-width: 0; max-width: 100%; flex-basis: 100%; width: 100%;
+  }
+  #ws-preferences .g-ppreview { display: flex; flex-direction: column; min-width: 0; }
+  #ws-project { grid-template-columns: minmax(0, 1fr); }
+  #ws-project .g-project-stage { min-height: 340px; }
+  #ws-project :is(.g-project-cols, .g-plate-grid), #ws-process :is(.g-ps-body, .g-ps-grid, .g-ps-estrow),
+  #ws-preferences .g-pbody, #ws-help .g-help-grid, #ws-problems .g-prob-main { grid-template-columns: minmax(0, 1fr); }
+
+  .g-fs.g-scrim { padding: 8px; }
+  .g-fs .g-fs-box { flex-direction: column; gap: 8px; }
+  .g-fs .g-fs-side { display: flex; flex-direction: row; width: 100%; flex: none; padding: 5px 10px; gap: 8px; align-items: center; }
+  .g-fs-side :is(.g-fs-brand, .g-fs-head, .g-spacer) { display: none; }
+  .g-fs .g-fs-side .g-fs-steps { display: flex; flex: 1; min-width: 0; gap: 4px; flex-direction: row; overflow-x: auto; }
+  .g-fs .g-fs-step { width: 48px; min-height: 48px; padding: 0; gap: 0; }
+  .g-fs .g-fs-step .g-fs-num { width: 42px; height: 42px; }
+  .g-fs .g-fs-step > span:not(.g-fs-num) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .g-fs .g-fs-steps li:not(:last-child)::after, .g-fs .g-fs-side .g-fs-head { display: none; }
+  .g-fs .g-fs-side .g-fs-quit { display: flex; }
+  .g-fs .g-fs-main { padding: 16px; min-height: 0; }
+  .g-fs .g-fs-step-body h2.g-fs-big { font-size: clamp(23px, 7vw, 32px); }
+  .g-fs .g-fs-actions, .g-fs .g-row, .g-fs .g-fs-searchline { flex-wrap: wrap; height: auto; }
+  .g-fs .g-fs-actions .g-btn { flex: 1 1 auto; height: auto; min-height: 48px; white-space: normal; }
+  .g-fs .g-fs-step-body :is(.g-combo, .g-field) { max-width: 100%; }
+  .g-fs .g-fs-step-body .g-fs-models { grid-template-columns: repeat(auto-fill,minmax(min(100%,210px),1fr)); }
+}

@@ -233,8 +233,7 @@
       fresh: t('Updated', '更新時間')
     };
     const status = loading ? 'loading' : !enabled ? 'local' : result?.state || 'offline';
-    state.textContent = messages[status] + (result?.updatedAt ? ' · ' + new Date(result.updatedAt).toLocaleString(
-      mode() === 'en' ? 'en-CA' : 'zh-HK', { dateStyle: 'medium', timeStyle: 'short', hour12: false }) : '');
+    state.textContent = messages[status] + (result?.updatedAt ? ' · ' + window.BsgTime.stamp(result.updatedAt) : '');
     refresh.hidden = !enabled;
     refresh.disabled = loading;
     refresh.lastChild.textContent = ['offline', 'partial', 'stale'].includes(status) ? t('Retry', '再試') : t('Refresh', '重新整理');
