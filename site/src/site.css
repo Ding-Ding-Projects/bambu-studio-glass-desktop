@@ -291,6 +291,11 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .alist a span{font-size:.75rem;line-height:1.35;color:var(--muted)}
 .alist a[aria-current=page]{background:var(--sel)}
 .alist a[aria-current=page] strong{color:var(--acc)}
+.article-links{display:flex;flex-direction:column;gap:.375rem}
+.article-toggle{justify-content:flex-start;width:100%;min-height:3rem}
+.article-toggle svg:last-child{margin-left:auto}
+.article-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+html:not([data-lang=yue],[data-lang=both]) .article-toggle [lang=zh-HK],html[data-lang=yue] .article-toggle span:not([lang]){display:none}
 .reader{flex:1;min-width:0;padding:1.375rem 1.625rem;display:flex;flex-direction:column;gap:.75rem}
 .reader h1{font-size:1.625rem;font-weight:800;line-height:1.2}
 .secnav{display:flex;gap:.375rem;flex-wrap:wrap}
@@ -573,6 +578,8 @@ html.nojs .reveal{opacity:1!important;transform:none!important}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root){animation:fade .25s ease-out reverse}
 ::view-transition-new(root){animation:rise .45s var(--ease)}
+html[data-motion=off]::view-transition-old(root),html[data-motion=off]::view-transition-new(root){animation:none}
+html[data-motion=reduced]::view-transition-new(root){animation:fade .2s ease-out}
 /* reduced: short fades only, nothing moves or loops */
 html[data-motion=reduced] main>*,html[data-motion=reduced] dialog[open]{animation:fade .3s ease-out backwards}
 html[data-motion=reduced]{scroll-behavior:auto}
@@ -611,6 +618,12 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   .trows{display:grid;grid-template-columns:1fr 1fr;gap:.375rem 1.25rem}
   .trow .bar{display:none}
   .alist.tight{max-height:none}
+  .docs:has(>article.reader)>.alist[data-noun=articles]{padding:.625rem;position:relative;top:auto;z-index:6;overflow-anchor:none}
+  .docs:has(>article.reader) .article-links{max-height:min(38dvh,21rem);overflow:auto;overscroll-behavior:contain;scroll-padding:.25rem}
+  .docs:has(>article.reader) .article-links a{min-height:3rem;flex:none;padding:.625rem}
+  .docs:has(>article.reader) .reader{padding:1rem}
+  html.nojs .docs:has(>article.reader)>.alist[data-noun=articles]{max-height:38dvh;overflow:auto}
+  html.nojs .docs:has(>article.reader)>.alist a{flex:none}
   .route{display:none}
   .toasts{right:.75rem;left:.75rem;bottom:5.5rem;max-width:none;align-items:stretch}
   .prov-m{display:block}
@@ -1846,10 +1859,10 @@ html[data-motion=reduced] .su-burst,html[data-motion=off] .su-burst{display:none
 .ptabs[data-dock=top]{position:sticky;top:4.25rem;margin-bottom:-.25rem}
 .ptabs[data-dock=bottom]{position:sticky;bottom:.75rem;margin-top:.25rem}
 .ptabs[data-dock=left],.ptabs[data-dock=right]{position:sticky;top:1rem;align-self:flex-start;flex-direction:column;align-items:stretch;width:13.5rem;flex:none;max-height:calc(100dvh - 2rem);border-radius:1.5rem;padding:.5rem}
-.pt-list{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:.25rem;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.pt-list{position:relative;scroll-behavior:auto;list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:.25rem;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 .ptabs[aria-orientation=vertical] .pt-list{flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto}
 .pt,.pt-gh{position:relative;display:flex;align-items:center;flex:none;border-radius:.875rem}
-.pt{max-width:13rem;background:transparent;transition:background .25s,box-shadow .3s,transform .35s var(--spring)}
+.pt{max-width:min(13rem,100%);background:transparent;transition:background .25s,box-shadow .3s,transform .35s var(--spring)}
 .ptabs[aria-orientation=vertical] .pt{max-width:none}
 .pt:hover{background:rgba(var(--acc-rgb),.08)}
 .pt-a{display:flex;align-items:center;gap:.4375rem;min-width:0;flex:1;min-height:2.25rem;padding:0 .25rem 0 .625rem;color:var(--muted);text-decoration:none;font-weight:700;font-size:.8125rem;border-radius:.875rem}
@@ -1931,7 +1944,7 @@ html[data-motion=full] .ptmenu{animation:cm-in .35s var(--spring) both}
 @keyframes pt-pin{0%{transform:rotate(-14deg) scale(.8)}50%{transform:rotate(8deg) scale(1.12)}100%{transform:none}}
 @keyframes pt-join{0%{transform:translateY(-10px) scale(.9);box-shadow:0 0 0 0 var(--gc)}60%{transform:translateY(2px) scale(1.04);box-shadow:0 0 0 .5rem transparent}100%{transform:none}}
 @keyframes pt-out{to{opacity:0;transform:scale(.6);max-width:0;padding:0;margin:0}}
-@media (max-width:760px){.ptabs[data-dock=top]{top:.5rem;margin-bottom:0}.ptabs[data-dock=bottom]{bottom:6.25rem}.pt{max-width:10rem}.pt-more,.pt-x{opacity:.8}.pt-list{scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}}
+@media (max-width:760px){.ptabs[data-dock=top]{top:.5rem;margin-bottom:0}.ptabs[data-dock=bottom]{bottom:6.25rem}.ptabs[aria-orientation=horizontal] .pt{max-width:min(12rem,100%)}.pt-more,.pt-x{opacity:.8}.pt-list{scrollbar-width:none}}
 /* the drumroll when GitHub Actions is turned off */
 .drumroll{--amp:0;display:flex;align-items:center;gap:1.5rem;padding:1.5rem 1.875rem;margin-bottom:.75rem;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.35),0 18px 50px -28px var(--acc)}
 .dr-stage{position:relative;flex:none;width:11rem;height:9rem;display:grid;place-items:center}
