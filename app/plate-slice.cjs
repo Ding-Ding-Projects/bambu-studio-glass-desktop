@@ -23,7 +23,14 @@ function plateSliceArgs(opts = {}) {
   const args = [];
   const mode = opts.startupMode ?? 'normal';
   if (!STARTUP_MODES.has(mode)) throw new Error('Choose Normal, Express, or Super Express startup.');
-  if (mode !== 'normal') args.push('--startup-mode', mode);
+  if (mode !== 'normal') {
+    const manual = opts.overrides?.lubricate_mode;
+    if (manual != null && ![false, 0, '0', 'false'].includes(manual)) {
+      throw new Error('Turn off Lubricate mode before selecting a quick startup.');
+    }
+    // The stock process may default to Lubricate. Fast preparation explicitly excludes it.
+    args.push('--startup-mode', mode, '--set', 'lubricate_mode=0');
+  }
   const p = opts.plateSettings;
   if (p == null) return args;
   if (typeof p !== 'object' || Array.isArray(p)) throw new Error('Invalid plate settings.');

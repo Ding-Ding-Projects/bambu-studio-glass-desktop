@@ -182,8 +182,8 @@ test('plate settings stay typed and cannot smuggle malformed sequences into a sl
       spiralMode: false, firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1] },
   };
   const args = plateSliceArgs(opts);
-  assert.deepEqual(args.slice(0, 4), ['--startup-mode', 'super-express', '--plate-name', 'Lower shelf 試']);
-  assert.deepEqual(JSON.parse(args[5]), {
+  assert.deepEqual(args.slice(0, 6), ['--startup-mode', 'super-express', '--set', 'lubricate_mode=0', '--plate-name', 'Lower shelf 試']);
+  assert.deepEqual(JSON.parse(args[7]), {
     bedType: 'Textured PEI Plate', printSequence: 'by layer', spiralMode: false,
     firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1],
   });
@@ -198,6 +198,9 @@ test('plate settings stay typed and cannot smuggle malformed sequences into a sl
   assert.throws(() => plateSliceArgs({ plateSettings: { otherLayersSequence: [[2, 9, 1], [9, 10, 1]] } }), /without overlaps/);
   assert.throws(() => plateSliceArgs({ plateSettings: { inkGrouping: [0] } }), /Ink grouping/);
   assert.throws(() => plateSliceArgs({ startupMode: 'anything' }), /Choose Normal/);
+  assert.throws(() => plateSliceArgs({ startupMode: 'express', overrides: { lubricate_mode: '1' } }), /Turn off Lubricate/);
+  assert.deepEqual(plateSliceArgs({ startupMode: 'express', overrides: { lubricate_mode: false } }), ['--startup-mode', 'express', '--set', 'lubricate_mode=0']);
+  assert.deepEqual(plateSliceArgs({ startupMode: 'normal', overrides: { lubricate_mode: true } }), []);
 });
 
 test('the positioned plate writer carries each object name, Ink slot and absolute bed coordinates', async () => {
@@ -260,6 +263,101 @@ test('the protocol-1 engine exports Super Express from the reviewed A1 template'
     assert.match(start, /Super Express: separate purge line omitted/);
     assert.doesNotMatch(start, /^(?:M1006|M983|G2814)\b/m);
     assert.doesNotMatch(start, /^\s*G29 A/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('native quick startup validates the reviewed profiles and keeps the required commands', { skip: !real && 'set BSG_SLICER to a protocol-1 build' }, async (t) => {
+  const dir = tmp();
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    if ((await slicer.state()).plateProtocol !== 1) { t.skip('the installed engine predates plate protocol 1'); return; }
+    const cube = path.resolve(__dirname, '../../engine/slicer/fixtures/cube-20mm.stl');
+    const models = ['A1', 'A1 mini', 'P1S', 'X1 Carbon', 'H2C'];
+    const startOf = (file) => fs.readFileSync(file, 'utf8').split('; FEATURE: Outer wall')[0];
+    for (const model of models) {
+      const printer = `Bambu Lab ${model} 0.4 nozzle`;
+      const profile = await slicer.profiles({ printer });
+      assert.deepEqual(profile.startup_modes, model === 'A1' ? ['normal', 'express', 'super-express'] : ['normal', 'express']);
+      const out = path.join(dir, `${model}.gcode`);
+      const result = await slicer.slice(cube, out, { presets: { printer }, startupMode: 'express' });
+      assert.equal(result.ok, true, result.error);
+      assert.equal(result.startup_mode, 'express');
+      const start = startOf(out);
+      assert.match(start, /^\s*G28\b/m, model);
+      assert.match(start, /^\s*M109\b/m, model);
+      assert.match(start, /^\s*M190\b/m, model);
+      assert.match(start, /^\s*M620 S\d+/m, model);
+      assert.match(start, /^\s*M621 S\d+/m, model);
+      if (model === 'H2C') {
+        for (const code of [14, 19, 24, 34, 35, 41, 46]) assert.match(start, new RegExp(`^\\s*M972 S${code}\\b`, 'm'));
+        assert.match(start, /^M211 Z1/m);
+        const unsupported = await slicer.slice(cube, path.join(dir, 'not-written.gcode'), {
+          presets: { printer }, startupMode: 'super-express',
+        });
+        assert.equal(unsupported.code, 'unsupported-startup-mode');
+        assert.equal(fs.existsSync(path.join(dir, 'not-written.gcode')), false);
+      }
+      if (model === 'A1') {
+        assert.match(start, /^G2814\b/m);
+        assert.match(start, /^\s*G0 X128 E8\b/m);
+        assert.doesNotMatch(start, /^M970\.3\b/m);
+      }
+    }
+    const normalOut = path.join(dir, 'normal.gcode');
+    const normal = await slicer.slice(cube, normalOut);
+    assert.equal(normal.ok, true, normal.error);
+    assert.equal(normal.startup_mode, 'normal');
+    assert.match(startOf(normalOut), /^M970\.3\b/m);
+    assert.match(startOf(normalOut), /^G2814\b/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('native H2C slice preserves both positioned objects, process controls and a compatible Ink group', { skip: !real && 'set BSG_SLICER to a protocol-1 build' }, async (t) => {
+  const dir = tmp();
+  const { writePlate } = require('../plate.cjs');
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    if ((await slicer.state()).plateProtocol !== 1) { t.skip('the installed engine predates plate protocol 1'); return; }
+    const name = 'Off-centre placement';
+    const mesh = {
+      positions: [0, 0, 0, 20, 0, 0, 20, 20, 0, 0, 20, 0, 0, 0, 20, 20, 0, 20, 20, 20, 20, 0, 20, 20],
+      indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
+    };
+    const model = await writePlate([
+      { name: 'Front cube', mesh, x: 65, y: 90, inkSlot: 1 },
+      { name: 'Back cube', mesh, x: 235, y: 90, inkSlot: 2 },
+    ], { dir, format: 'full', plateName: name });
+    const opts = {
+      presets: { printer: 'Bambu Lab H2C 0.4 nozzle', inks: ['Bambu PLA Basic @BBL H2C', 'Bambu PLA Matte @BBL H2C'] },
+      overrides: { layer_height: 0.25, sparse_infill_density: '18%' },
+      positionedPlate: true,
+      plateSettings: { name, bedType: 'Textured PEI Plate', printSequence: 'by layer', spiralMode: false,
+        firstLayerSequence: [2, 1], otherLayersSequence: [[2, 80, 1, 2]], inkGrouping: [1, 1] },
+    };
+    const out = path.join(dir, 'positioned.gcode');
+    const result = await slicer.slice(model, out, opts);
+    assert.equal(result.ok, true, result.error);
+    assert.equal(result.positioned_plate, true);
+    assert.equal(result.plate_name, name);
+    assert.equal(result.layers, 80);
+    assert.ok(result.toolchanges > 0);
+    const gcode = fs.readFileSync(out, 'utf8');
+    assert.match(gcode, /^; filament_map_mode = Manual/m);
+    assert.match(gcode, /^; filament_map = 1,1/m);
+    assert.match(gcode, /^; curr_bed_type = Textured PEI Plate/m);
+    assert.match(gcode, /^; sparse_infill_density = 18%/m);
+    assert.match(gcode, /^; first_layer_print_sequence = 2,1/m);
+    assert.match(gcode, /^; other_layers_print_sequence = 2,80,1,2/m);
+    const firstLayer = gcode.split('; CHANGE_LAYER')[1];
+    const walls = Array.from(firstLayer.matchAll(/; FEATURE: Outer wall[^;]+?\nG1 X(\d+(?:\.\d+)?) Y(\d+(?:\.\d+)?) E/g), ([, x, y]) => [Number(x), Number(y)]);
+    assert.ok(walls.some(([x, y]) => x > 55 && x < 75 && y > 80 && y < 100));
+    assert.ok(walls.some(([x, y]) => x > 225 && x < 245 && y > 80 && y < 100));
+    const ids = [...firstLayer.matchAll(/^; start printing object, unique label id: (\d+)/gm)].map((m) => m[1]);
+    assert.ok(new Set(ids).size >= 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
