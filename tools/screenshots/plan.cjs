@@ -295,6 +295,16 @@ module.exports = {
     { name: 'locks-locked', run: click('#lk-lock'), wait: 1600 },
     { name: 'locks-card', run: escape + go('prepare'), wait: 1200 },
     { run: totpNow + `await window.bsg.locks.open('card-printer', { password: 'glass-sample-pw', code: await __totp(window.__secret) }); await window.bsg.locks.remove('card-printer'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    // The unlock ladder: a PIN lock on the printer card, five wrong tries, then the games.
+    { run: `await window.bsg.locks.make('card-printer', 'Card: Printer', { kinds: ['pin'], pin: '2468' }); for (let i = 0; i < 5; i += 1) await window.bsg.locks.open('card-printer', { pin: '0000' }); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    { name: 'ladder-cover', run: go('prepare'), wait: 1200 },
+    { name: 'ladder-dish', run: `await window.bsgUi.ladder.open((await window.bsg.locks.list()).locks.find((l) => l.id === 'card-printer'));`, wait: 1500 },
+    { name: 'ladder-sums', run: `const D = ['Har gow', 'Siu mai', 'Char siu bao', 'Egg tart']; const st = window.bsgUi.ladder.state(); [...document.querySelectorAll('.g-ld-opt')].find((b) => b.textContent !== D[st.ch.dish]).click(); await new Promise((r) => setTimeout(r, 900));
+      for (let i = 0; i < 3; i += 1) { const s = window.bsgUi.ladder.state(); const [a, b] = s.ch.sums[s.step].text.split(' + ').map(Number); [...document.querySelectorAll('.g-ld-sumopt')].find((x) => Number(x.textContent) === a + b).click(); await new Promise((r) => setTimeout(r, 400)); }`, wait: 900 },
+    { name: 'ladder-moles', run: `window.bsgUi.ladder.go(2); let n = 0; const end = Date.now() + 7000; while (Date.now() < end && n < 2) { if (window.bsgUi.ladder.hitMole()) n += 1; await new Promise((r) => setTimeout(r, 150)); }`, wait: 600 },
+    { name: 'ladder-clock', run: `window.bsgUi.ladder.go(3);`, wait: 1200 },
+    { name: 'ladder-won', run: `await window.bsgUi.ladder.go(1); for (let i = 0; i < 10; i += 1) { const s = window.bsgUi.ladder.state(); if (!s.ch || s.won) break; const [a, b] = s.ch.sums[s.step].text.split(' + ').map(Number); [...document.querySelectorAll('.g-ld-sumopt')].find((x) => Number(x.textContent) === a + b).click(); await new Promise((r) => setTimeout(r, 350)); }`, wait: 1600 },
+    { run: `window.bsgUi.ladder.close(); await window.bsg.locks.open('card-printer', { pin: '2468' }); await window.bsg.locks.remove('card-printer'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

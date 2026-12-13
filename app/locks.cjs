@@ -2,17 +2,22 @@
 // authenticator app, or a mix of them. This keeps out curious clicks, not a determined person: the
 // recovery is deleting the app's data folder. PINs and passwords are kept only as salted scrypt
 // hashes; an authenticator secret is encrypted with the system's own store when it has one. Wrong
-// answers count per lock: five, then a one minute wait. An element opened stays open until the
-// app closes or it is locked again.
+// answers count per lock: five, then a wait of one minute that doubles with each lockout, up to
+// eight minutes. An element opened stays open until the app closes or it is locked again.
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { registerLadderIpc } = require('./ladder.cjs');
 
 const FILE = 'locks.json';
 const TRIES = 5;
 const WAIT_MS = 60000;
+const WAIT_MAX = 8 * WAIT_MS;
+// The wait after the nth lockout (counting from 0): 1, 2, 4, then 8 minutes.
+const waitFor = (n) => Math.min(WAIT_MS * 2 ** n, WAIT_MAX);
+const minutes = (ms) => { const m = Math.round(ms / 60000); return `${m} ${m === 1 ? 'minute' : 'minutes'}`; };
 const KINDS = ['pin', 'password', 'otp'];
 // The six mixes the lock wizard offers, in its order.
 const MIXES = [['pin'], ['password'], ['pin', 'password'], ['password', 'otp'], ['pin', 'otp'], ['pin', 'password', 'otp']];
@@ -85,7 +90,8 @@ function createLocks({ dir, safeStorage = null, now = () => Date.now() }) {
     ? { enc: safeStorage.encryptString(secret).toString('base64') } : { plain: secret });
   const unseal = (o) => { try { return o.enc ? safeStorage.decryptString(Buffer.from(o.enc, 'base64')) : o.plain || ''; } catch { return ''; } };
   const waitLeft = (id) => { const t = tries.get(id); return t && t.until > now() ? t.until - now() : 0; };
-  const pub = (id, l) => ({ id, name: l.name, kinds: l.kinds.slice(), open: open.has(id), waitMs: waitLeft(id), triesLeft: TRIES - ((tries.get(id) || {}).n || 0), made: l.made });
+  const outs = (id) => (tries.get(id) || {}).outs || 0;
+  const pub = (id, l) => ({ id, name: l.name, kinds: l.kinds.slice(), open: open.has(id), waitMs: waitLeft(id), triesLeft: TRIES - ((tries.get(id) || {}).n || 0), lockouts: outs(id), made: l.made });
   const validId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
 
   function list() { const d = load(); return Object.entries(d).filter(([id, l]) => validId(id) && l && Array.isArray(l.kinds)).map(([id, l]) => pub(id, l)); }
@@ -139,14 +145,16 @@ function createLocks({ dir, safeStorage = null, now = () => Date.now() }) {
     const good = l.kinds.every((k) => (k === 'pin' ? same(answers.pin, l.pin) : k === 'password' ? same(answers.password, l.password)
       : codeMatches(unbase32(unseal(l.otp)) || Buffer.alloc(0), answers.code, now() / 1000)));
     if (good) { open.add(id); tries.delete(id); return { ok: true, open: true, lock: pub(id, l) }; }
-    const t = tries.get(id) || { n: 0, until: 0 };
+    const t = tries.get(id) || { n: 0, until: 0, outs: 0 };
     t.n += 1;
-    if (t.n >= TRIES) { t.until = now() + WAIT_MS; t.n = 0; }
+    let waited = 0;
+    if (t.n >= TRIES) { waited = waitFor(t.outs || 0); t.until = now() + waited; t.n = 0; t.outs = (t.outs || 0) + 1; }
     tries.set(id, t);
     const what = l.kinds.length === 1 ? { pin: 'PIN', password: 'password', otp: 'code' }[l.kinds[0]] : 'answer';
-    return t.until > now()
-      ? { ok: false, waitMs: WAIT_MS, error: `Wrong ${what}. Wait 1 minute before the next try.` }
-      : { ok: false, triesLeft: TRIES - t.n, error: `Wrong ${what}. ${TRIES - t.n} ${TRIES - t.n === 1 ? 'try' : 'tries'} left, then a 1 minute wait.` };
+    const next = minutes(waitFor(t.outs || 0));
+    return waited
+      ? { ok: false, waitMs: waited, error: `Wrong ${what}. Wait ${minutes(waited)} before the next try.` }
+      : { ok: false, triesLeft: TRIES - t.n, error: `Wrong ${what}. ${TRIES - t.n} ${TRIES - t.n === 1 ? 'try' : 'tries'} left, then a ${next.replace('minutes', 'minute')} wait.` };
   }
   function relock(id) { open.delete(id); return { ok: true }; }
   // Removing a lock needs it open first.
@@ -159,7 +167,16 @@ function createLocks({ dir, safeStorage = null, now = () => Date.now() }) {
     open.delete(id);
     return { ok: true };
   }
-  return { list, pairStart, pairConfirm, pairCancel, make, tryOpen, relock, remove, file };
+  // Used by the unlock ladder: ends the current wait and leaves one try, never five. The count of
+  // lockouts stays, so the next wait is still doubled.
+  function clearWait(id) {
+    const t = tries.get(id);
+    if (!t || t.until <= now()) return { ok: false, error: 'There is no wait to clear.' };
+    t.until = 0;
+    t.n = TRIES - 1;
+    return { ok: true };
+  }
+  return { list, pairStart, pairConfirm, pairCancel, make, tryOpen, relock, remove, clearWait, waitLeft, file };
 }
 
 function registerLocksIpc({ ipcMain, app, safeStorage, clipboard }) {
@@ -174,6 +191,7 @@ function registerLocksIpc({ ipcMain, app, safeStorage, clipboard }) {
   ipcMain.handle('locks:open', (_e, id, a) => locks.tryOpen(str(id, 80), answers(a)));
   ipcMain.handle('locks:relock', (_e, id) => locks.relock(str(id, 80)));
   ipcMain.handle('locks:remove', (_e, id) => locks.remove(str(id, 80)));
+  registerLadderIpc({ ipcMain, locks });
   // The secret is copied for 30 seconds, then the clipboard is cleared if it still holds it.
   ipcMain.handle('locks:copy-secret', (_e, text) => {
     const s = str(text, 64);
@@ -185,4 +203,4 @@ function registerLocksIpc({ ipcMain, app, safeStorage, clipboard }) {
   return locks;
 }
 
-module.exports = { createLocks, registerLocksIpc, base32, unbase32, hotp, totp, codeMatches, otpAddress, checkPin, checkPassword, MIXES, TRIES, WAIT_MS };
+module.exports = { createLocks, registerLocksIpc, base32, unbase32, hotp, totp, codeMatches, otpAddress, checkPin, checkPassword, MIXES, TRIES, WAIT_MS, WAIT_MAX, waitFor };

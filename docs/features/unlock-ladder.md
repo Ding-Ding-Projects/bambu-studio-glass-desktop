@@ -16,7 +16,7 @@ After five wrong tries on a lock there is a 30-second wait, counted down on the 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. While a lock waits after five wrong tries, its prompt offers Play to shorten the wait. The ladder has four rungs: name a dish from its picture (har gow, siu mai, char siu bao or egg tart), ten easy sums, hit three moles in a 30 second round, or wait out the clock. A wrong answer moves down a rung for the rest of that wait. Winning ends the wait and leaves one try: the PIN, password or code is still needed, used tries are not given back, and the waits keep doubling. The app's background service makes and grades every challenge, each used once and good for two minutes; the ladder can be used three times in any rolling hour. School mode leaves the dish rung out.
 
 ## Settings
 

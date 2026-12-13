@@ -61,7 +61,11 @@
     });
     const msg = el('div', { class: 'g-lk-err', role: 'alert' });
     const go = el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' } }, Kit.icon('key', 18), 'Unlock');
-    const form = el('form', { class: `g-lk-form${compact ? ' is-compact' : ''}`, novalidate: true }, ...fields, el('div', { class: 'g-lk-formrow' }, go), msg);
+    // While the lock waits after five wrong tries, the unlock ladder can end the wait early.
+    const play = el('button', { type: 'button', class: 'g-btn is-tonal g-lk-play', hidden: !(lock.waitMs > 0) }, Kit.icon('arrow', 16), compact ? 'Play' : 'Play to shorten the wait');
+    play.addEventListener('click', async () => { const l = (await api.locks.list()).locks.find((x) => x.id === lock.id) || lock; ui.ladder && ui.ladder.open(l); });
+    if (lock.waitMs > 0) msg.textContent = `Too many wrong tries. Wait ${Math.ceil(lock.waitMs / 1000)} seconds, or play to shorten it.`;
+    const form = el('form', { class: `g-lk-form${compact ? ' is-compact' : ''}`, novalidate: true }, ...fields, el('div', { class: 'g-lk-formrow' }, go, play), msg);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const a = {};
@@ -69,8 +73,9 @@
       go.disabled = true;
       const r = await api.locks.open(lock.id, a);
       go.disabled = false;
-      if (r.ok) { for (const f of fields) f.value = ''; await refresh(); Kit.toast(`${lock.name} unlocked until the app closes.`, { tone: 'ok' }); onOpen && onOpen(); return; }
+      if (r.ok) { play.hidden = true; for (const f of fields) f.value = ''; await refresh(); Kit.toast(`${lock.name} unlocked until the app closes.`, { tone: 'ok' }); onOpen && onOpen(); return; }
       msg.textContent = r.error;
+      play.hidden = !(r.waitMs > 0);
       form.classList.remove('is-wrong'); void form.offsetWidth; form.classList.add('is-wrong');
       for (const f of fields) f.value = '';
       fields[0].focus();

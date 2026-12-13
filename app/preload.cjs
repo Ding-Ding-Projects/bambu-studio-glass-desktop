@@ -239,6 +239,9 @@ contextBridge.exposeInMainWorld('bsg', {
     relock: (id) => ipcRenderer.invoke('locks:relock', id),
     remove: (id) => ipcRenderer.invoke('locks:remove', id),
     copySecret: (text) => ipcRenderer.invoke('locks:copy-secret', text),
+    ladderState: (id, opts) => ipcRenderer.invoke('ladder:state', id, opts),
+    ladderStart: (id, rung, opts) => ipcRenderer.invoke('ladder:start', id, rung, opts),
+    ladderAnswer: (challenge, reply) => ipcRenderer.invoke('ladder:answer', challenge, reply),
   },
   storage: {
     info: () => ipcRenderer.invoke('storage:info'),
