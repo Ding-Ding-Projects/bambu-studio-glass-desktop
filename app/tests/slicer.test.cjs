@@ -316,6 +316,11 @@ test('native quick startup validates the reviewed profiles and keeps the require
   }
 });
 
+const nativeCubeMesh = {
+  positions: [0, 0, 0, 20, 0, 0, 20, 20, 0, 0, 20, 0, 0, 0, 20, 20, 0, 20, 20, 20, 20, 0, 20, 20],
+  indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
+};
+
 test('native H2C slice preserves both positioned objects, process controls and a compatible Ink group', { skip: !real && 'set BSG_SLICER to a protocol-1 build' }, async (t) => {
   const dir = tmp();
   const { writePlate } = require('../plate.cjs');
@@ -323,10 +328,7 @@ test('native H2C slice preserves both positioned objects, process controls and a
     const slicer = createSlicer({ userDataDir: dir });
     if ((await slicer.state()).plateProtocol !== 1) { t.skip('the installed engine predates plate protocol 1'); return; }
     const name = 'Off-centre placement';
-    const mesh = {
-      positions: [0, 0, 0, 20, 0, 0, 20, 20, 0, 0, 20, 0, 0, 0, 20, 20, 0, 20, 20, 20, 20, 0, 20, 20],
-      indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
-    };
+    const mesh = nativeCubeMesh;
     const model = await writePlate([
       { name: 'Front cube', mesh, x: 65, y: 90, inkSlot: 1 },
       { name: 'Back cube', mesh, x: 235, y: 90, inkSlot: 2 },
@@ -358,6 +360,46 @@ test('native H2C slice preserves both positioned objects, process controls and a
     assert.ok(walls.some(([x, y]) => x > 225 && x < 245 && y > 80 && y < 100));
     const ids = [...firstLayer.matchAll(/^; start printing object, unique label id: (\d+)/gm)].map((m) => m[1]);
     assert.ok(new Set(ids).size >= 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the native H2C driver applies a dual-tool preset and refuses unreachable positioned geometry', {
+  skip: (!real || process.env.BSG_VERIFY_TOOL_TRAVEL !== '1') && 'requires the engine with preset tool travel checks',
+}, async () => {
+  const dir = tmp();
+  const { writePlate } = require('../plate.cjs');
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    const placed = (x, z = 1) => writePlate([
+      { name: 'First cube', mesh: nativeCubeMesh, x, y: 90, scale: [1, 1, z], inkSlot: 1 },
+      { name: 'Second cube', mesh: nativeCubeMesh, x: 235, y: 90, inkSlot: 2 },
+    ], { dir, format: 'full' });
+    const opts = {
+      presets: { printer: 'Bambu Lab H2C 0.4 nozzle', inks: ['Bambu PLA Basic @BBL H2C', 'Bambu PLA Matte @BBL H2C'] },
+      overrides: { layer_height: 0.25 },
+      positionedPlate: true,
+    };
+    const positive = path.join(dir, 'dual-tool.gcode');
+    const result = await slicer.slice(await placed(65), positive, {
+      ...opts, plateSettings: { inkGrouping: [1, 2] },
+    });
+    assert.equal(result.ok, true, result.error);
+    const gcode = fs.readFileSync(positive, 'utf8');
+    assert.match(gcode, /^; filament_map = 1,2/m);
+    assert.match(gcode, /^; filament_map_mode = Manual/m);
+    assert.match(gcode, /^T0(?: |$)/m);
+    assert.match(gcode, /^T1(?: |$)/m);
+    const out = path.join(dir, 'unreachable.gcode');
+    for (const [x, z, groups] of [[15, 1, [2, 1]], [65, 16.1, [1, 2]]]) {
+      const attempt = await slicer.slice(await placed(x, z), out, {
+        ...opts, plateSettings: { inkGrouping: groups },
+      });
+      assert.equal(attempt.ok, false);
+      assert.match(attempt.error, new RegExp(`First cube is outside the printable area or height of tool ${groups[0]}`));
+      assert.equal(fs.existsSync(out), false);
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
