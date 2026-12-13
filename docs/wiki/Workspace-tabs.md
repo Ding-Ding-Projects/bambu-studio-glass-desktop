@@ -35,3 +35,5 @@ The pinned MIT dockview core includes styles and the material layer locally. Its
 ## Verification
 
 The tests in `app/tests/dockview.test.cjs` and `app/tests/workspace-tabs.test.cjs` check the offline package, upgrade rules, duplicate identity, draft restoration, discard cancellation and asynchronous ownership. The controller tests use an in-memory adapter. They do not establish visual or native installation results. Full multi-engine RegexBuddy parity and per-tab typography editing remain unfinished.
+
+The Windows build at `b23867a` passed a separate resize check with two projects. Switching from bilingual at 980 px to English at 360 px, then back to 1440 px, kept all 21 workspace titles and accessible names in English. A closed Notes tab stayed closed until reopened. Preview kept focus and the other project kept its four plates.

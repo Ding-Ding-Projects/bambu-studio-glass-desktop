@@ -16,7 +16,7 @@ On the Tools page, a long Base64 or conversion job shows its real progress in th
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Slicing shows its progress where it started and a failure goes to Problems with its fix; not every long job.
+From the app's record, docs/app-features.md: Partly built in the app. The job queue shows active slices, waiting projects and retry or cancel actions. A failed slice pauses work behind it. Other operations do not all support recovery yet.
 
 ## Settings
 

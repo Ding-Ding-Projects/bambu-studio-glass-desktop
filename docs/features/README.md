@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 138 in all. 88 work on the website, 15 work there in part, 35 are described only.
+Every feature this project has to account for, one article each: 139 in all. 88 work on the website, 15 work there in part, 36 are described only.
 
 ## Language and voice
 
@@ -60,6 +60,7 @@ Every feature this project has to account for, one article each: 138 in all. 88 
 | [Choosing where data is kept](data-folder-choice.md) | Article only | The app lets you choose its profile folder and its save folder with a real folder picker. |
 | [Drop a file to fill a path](path-drop-helper.md) | Works here | Beside each path field is a spot where you drop a file or folder to fill in the path. |
 | [Starting points for an empty editor](blank-editors.md) | Works here | An editor that opens empty offers presets made from the real defaults. |
+| [Queue an action behind a running job](queue-instead-of-wait.md) | Article only | A queued action can start after its blocking job finishes. The person can see what it is waiting for and cancel it. |
 
 ## Safety and locks
 

@@ -16,7 +16,7 @@ The Workspace page has seven panels in four dock groups: left, centre, right and
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated.
+From the app's record, docs/app-features.md: Built in the app. Glass uses a pinned, locally bundled dockview for workspace panes. Drag or use the tab menu to split, float, group, dock or restore views. File tabs keep their own plate, camera and slice state.
 
 ## Settings
 

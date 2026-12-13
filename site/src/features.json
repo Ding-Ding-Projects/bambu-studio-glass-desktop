@@ -2193,6 +2193,21 @@
       ]
     },
     {
+      "id": "queue-instead-of-wait",
+      "group": "nav",
+      "title": "Queue an action behind a running job",
+      "state": "article",
+      "sum": "A queued action can start after its blocking job finishes. The person can see what it is waiting for and cancel it.",
+      "site": "Open the workspace guide to learn how to queue a slice or comparison. The documentation website cannot run the desktop slicing engine.",
+      "link": "docs/workspace-tabs.html",
+      "noBoard": "The queue requirement was added after the initial 136 feature boards.",
+      "rel": [
+        "tabs",
+        "progress-recovery",
+        "notifications"
+      ]
+    },
+    {
       "id": "ci-disabled-drumroll",
       "group": "release",
       "title": "A drumroll when the build service is turned off",

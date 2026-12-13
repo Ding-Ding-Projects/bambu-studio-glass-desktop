@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in all.
+Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -50,7 +50,8 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | --- | --- | --- |
 | First-run setup (`onboarding-wizard`) | Built | First start in six steps, run again from Preferences (`app/ui/firststart.js`). |
 | Extensions (`extension-support`) | Not yet |  |
-| Browser-style tabs (`tabs`) | Part | The plus on the rail opens pages as tabs; no tab strip that pins, groups or docks. |
+| Queue an action behind a running job (`queue-instead-of-wait`) | Part | Prepare queues slices and comparisons per project, with cancellation, ordering and recovery. Import can defer a project switch. Other waits and restart persistence are unfinished. |
+| Browser-style tabs (`tabs`) | Built | Workspace and project strips have search, keyboard navigation, pinning, grouping, close and reopen actions. A restored wide layout keeps the current language and all compact tab choices. Reopen saved files from Home after a restart. |
 | Search with patterns (`regex-search`) | Built | Search fields made by `Kit.search` take regular expressions and have a pattern builder. |
 | Search everything with Ctrl+Shift+F (`command-palette`) | Built | Ctrl+Shift+F finds screens, settings and commands (`ui.addCommand`). |
 | Right-click menus (`context-menus`) | Part | Right-click menus on the plate, objects and lists; not on every element. |
@@ -75,7 +76,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Built-in authenticator (`authenticator`) | Not yet |  |
 | QR code for pairing (`qr-pairing`) | Not yet |  |
 | Free, and never nagging (`honest-monetization`) | Built | Free, with nothing for sale and no nags. |
-| The first account is the owner (`first-account-owner`) | Not for this app | The desktop app has no accounts of its own; the door monitor web app is checked in its own folder. |
+| The first account is the owner (`first-account-owner`) | Not for this app | Windows uses the local operating-system account. Hosted Glass creates one owner atomically on its first registration. Each installed instance has its own session name and data volume. |
 
 ## Records and history
 
@@ -88,7 +89,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Help that works offline (`offline-docs`) | Built | Help carries the repository's articles inside the app (147 today), grouped, searchable by title and text, with a breadcrumb, On this page, Related and three text sizes. Links between articles open in Help; web links open in your browser. Press F1. |
 | Markdown shown as it should look (`rendered-provider-text`) | Built | One safe Markdown reader (app/ui/lib/markdown.js) draws Help and release notes as text nodes only: raw HTML stays visible as text, only https links stay links, pictures are named, not loaded, and a list shows what was not drawn as written. An empty note says so and nothing is made up. Emoji shortcodes and the blocked list each have a switch. |
 | Toasts and a notification centre (`notifications`) | Part | Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice. |
-| Dockable panels (`dockview-workspace`) | Part | Prepare has its Properties dock beside the 3D view; panels cannot be dragged, split or floated. |
+| Dockable panels (`dockview-workspace`) | Built | Glass uses a pinned, locally bundled dockview for workspace panes. Drag or use the tab menu to split, float, group, dock or restore views. File tabs keep their own plate, camera and slice state. |
 | Rich text editor (`rich-text-editor`) | Built | Project notes, from the Project page or the tab menu: rich text notes kept with each open project on this computer (the project file is never changed), listed newest first with search. Paragraph, heading, subheading and quote styles, bold, italic, underline, bulleted and numbered lists, links (https and mail only, opened in the browser with Ctrl or Cmd), tables, undo and redo, Ctrl+S and Ctrl+K. A word count and the caret's path. Saves two seconds after typing stops, or on demand. A spelling language, a full or minimal toolbar, a plain text label of up to 40 characters for each plate, and Paste from a web page, which keeps only words, headings, lists, tables, marks and safe links (scripts, styles, pictures and other links never come in; every paste does the same). Each note keeps its earlier versions, and one can be put back without losing the text it replaces. |
 
 ## Tools and hand-off
@@ -102,16 +103,16 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Packing on a hosted machine (`remote-quick-pack`) | Not yet |  |
 | Throwaway test machines (`test-vm-manager`) | Not yet |  |
 | Visual installer builder (`installer-builder`) | Not yet | The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app. |
-| Web app builder (`docker-app-builder`) | Not yet | The door monitor has a deployment assistant (`door-monitor/`), not a builder. |
+| Web app builder (`docker-app-builder`) | Not yet | The deployment assistant can host Glass itself. Building unrelated web apps visually is a separate, unfinished workspace. |
 | Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
 | Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |
-| API runner (`api-running-machine`) | Not yet | The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it. |
+| API runner (`api-running-machine`) | Not yet | The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner. |
 | Open in your editor (`external-editor`) | Not yet | The app does not look for installed editors yet. The website's Docs pages have an Open in your editor menu with vscode.dev, github.dev, GitHub's editor, VS Code and the clone command. |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
 | Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |
-| Progress where it started, recovery where it broke (`progress-recovery`) | Part | Slicing shows its progress where it started and a failure goes to Problems with its fix; not every long job. |
+| Progress where it started, recovery where it broke (`progress-recovery`) | Part | The job queue shows active slices, waiting projects and retry or cancel actions. A failed slice pauses work behind it. Other operations do not all support recovery yet. |
 | Drawing on pictures (`drawesome-drawing`) | Not yet |  |
 
 ## Proof and captures
@@ -120,7 +121,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | --- | --- | --- |
 | A full list, checked by the build (`completeness-parity`) | Built | This list; `app/tests/app-features.test.cjs` fails when a feature board is missing from it. |
 | Version and date on the first screen (`front-provenance`) | Part | Home shows the version, the time this copy was updated (the release build's stamp, or the newest commit in a checkout) with seconds and a named time zone, and the build commit, with What is new beside them. It says unknown rather than guess. Not yet: a switch to hide the commit. |
-| Real captures, never mockups (`product-evidence`) | Part | Real captures of every built screen in `docs/screenshots`, mostly in the dark theme. |
+| Real captures, never mockups (`product-evidence`) | Part | Seven current Windows views have source and hash records in `docs/capture-inventory.json`. The historical archive identifies older examples. Other views still need new captures. |
 | A recording of the built app (`screen-recording`) | Website | `tools/recording/record.mjs` films the app at a known commit on Linux; the film is in `docs/recording`, shown in the README and on the website's Recording page. |
 | Built to match the design (`design-reference-parity`) | Part | Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md. |
 | Design files in the repository (`design-folder`) | Built | Every board is in `design/`. |
@@ -162,10 +163,10 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | Everything bundled, works offline (`bundled-dependencies`) | Part | The build assistant carries the source; tools and packages still download on first build. |
 | Windows installer (`squirrel-installer`) | Built | The release packages a Squirrel.Windows setup (`.github/workflows/release.yml`). |
 | A command on PATH after installing (`install-on-path`) | Not yet |  |
-| A local build can publish a release (`local-installer-release`) | Not yet |  |
+| A local build can publish a release (`local-installer-release`) | Part | The installer script prepares a source-bound release with checksums and publication controls. The local verification used --no-publish to avoid duplicating the automatic release. Full publication from the local script remains unverified. |
 | Signing only where it is required (`self-signing`) | Not yet |  |
-| Automatic updates (`auto-updates`) | Part | The app checks for a newer build and shows it on Home; it does not install it by itself. |
-| App icon (`app-icon`) | Part | The installer icon is a placeholder. |
+| Automatic updates (`auto-updates`) | Part | A running installed copy can offer a newer build and verify its installer. The upgrade from 0.1.186 to 0.1.244 used the installed updater with a verified package. Background installation and independent rollback tests remain open. |
+| App icon (`app-icon`) | Built | The emerald printer icon ships in ten sizes in the Windows installer, launcher and program. Installed shortcuts select the updated launcher. The browser manifest includes its own size variants. |
 
 ## Releases
 
@@ -192,7 +193,7 @@ Counts: Built 35, Part 40, Not yet 41, Website 14, Not for this app 8, 138 in al
 | A lock on the wording rules (`vocabulary-hash-lock`) | Built | `wording-rules.lock.json` locks the wording rules section of AGENTS.md; `scripts/wording-lock.mjs` checks it in the Release workflow, the website build and the optional pre-push hook. |
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |
 | One Markdown file per feature (`feature-docs`) | Built | `docs/features`, one article per feature. |
-| Request collections (`postman-collections`) | Built | The door monitor's web API has a request collection in `door-monitor/api`, checked against the running server by a test; the desktop app has no HTTP API. |
+| Request collections (`postman-collections`) | Built | The master index in `docs/api` links the hosted Glass and door monitor collections. The hosted fixture exercises first registration, sign-in, CSRF handling, files, events and local profile actions. The default run is read-only. |
 | Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push, and the wiki pages in `docs/wiki` are made from the same files by `site/wiki.mjs`; GitHub's own Wiki tab is turned off for this repository. |
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |

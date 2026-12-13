@@ -16,7 +16,7 @@ The door monitor is the one part of this project with a web API. Its 27 requests
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Built in the app. The door monitor's web API has a request collection in door-monitor/api, checked against the running server by a test; the desktop app has no HTTP API.
+From the app's record, docs/app-features.md: Built in the app. The master index in docs/api links the hosted Glass and door monitor collections. The hosted fixture exercises first registration, sign-in, CSRF handling, files, events and local profile actions. The default run is read-only.
 
 ## Settings
 

@@ -14,7 +14,7 @@ The website has no accounts.
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Nothing to build in the app. The desktop app has no accounts of its own; the door monitor web app is checked in its own folder.
+From the app's record, docs/app-features.md: Nothing to build in the app. Windows uses the local operating-system account. Hosted Glass creates one owner atomically on its first registration. Each installed instance has its own session name and data volume.
 
 ## Settings
 

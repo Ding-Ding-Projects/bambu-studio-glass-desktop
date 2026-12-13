@@ -14,7 +14,7 @@ This is about the app or its repository. The website describes it and builds not
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. The installer script prepares a source-bound release with checksums and publication controls. The local verification used --no-publish to avoid duplicating the automatic release. Full publication from the local script remains unverified.
 
 ## Settings
 

@@ -16,7 +16,7 @@ The Screens page shows every capture in the repository with alt text. A new capt
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Real captures of every built screen in docs/screenshots, mostly in the dark theme.
+From the app's record, docs/app-features.md: Partly built in the app. Seven current Windows views have source and hash records in docs/capture-inventory.json. The historical archive identifies older examples. Other views still need new captures.
 
 ## Settings
 

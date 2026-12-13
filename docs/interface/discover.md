@@ -4,9 +4,9 @@ Home shows up to five staff picks and five MakerLab tools under Recent files. Ch
 
 ## Choose whether to go online
 
-In the desktop edition, local network mode keeps these requests off. Review Bambu Lab services in Device to decide whether to use them. The account region selects the global or China catalogue. In the hosted edition, choose **Load online content** in Discover. Choose the region there or use **Go offline** to stop displaying results. This choice applies to the current browser. The hosted workspace login does not sign you into Bambu Lab.
+In the desktop edition, local network mode keeps these requests off. Choose **Review network terms** in Discover. **Close without changes** and Escape keep your earlier choice. If the account or profile restricts online content, these controls cannot override it. The account region selects the global or China catalogue. In the hosted edition, choose **Load online content** in Discover. Choose the region there or use **Go offline** to stop displaying results. This choice applies to the current browser. The hosted workspace login does not sign you into Bambu Lab.
 
-Glass requests public picks and tools without passing your Bambu account or workspace session to the catalogue. It stores public results and WebP thumbnails by region on the computer running Glass. Results are reused for six hours. **Refresh** requests new results. If a request fails, the last saved results, when available, appear with their update time. **Retry** requests them again. A missing image does not prevent opening a card.
+Glass requests public picks and tools without passing your Bambu account or workspace session to the catalogue. It stores public results and bounded WebP, JPEG or PNG thumbnails by region on the computer running Glass. Results are reused for six hours. **Refresh** requests new results. If a request fails, the last saved results, when available, appear with their update time. **Retry** requests them again. For animated covers, Glass requests a still image. A thumbnail must fit within 160 KiB. A creator initial takes the place of an oversized portrait. A missing image does not prevent opening a card.
 
 ## Review a download
 

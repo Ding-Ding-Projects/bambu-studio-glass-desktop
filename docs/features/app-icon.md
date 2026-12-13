@@ -14,7 +14,7 @@ The website draws a small mark of its own as its tab icon.
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The installer icon is a placeholder.
+From the app's record, docs/app-features.md: Built in the app. The emerald printer icon ships in ten sizes in the Windows installer, launcher and program. Installed shortcuts select the updated launcher. The browser manifest includes its own size variants.
 
 ## Settings
 

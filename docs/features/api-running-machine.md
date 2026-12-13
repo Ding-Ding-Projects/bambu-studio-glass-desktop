@@ -16,7 +16,7 @@ The Tools page has a Requests tab: a request workbench that opens the door monit
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The app sends no web requests yet. The website's Tools page has a Requests tab that reads collections and curl commands and writes each request as a command to copy, without sending it.
+From the app's record, docs/app-features.md: Not built in the app yet. The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner.
 
 ## Settings
 

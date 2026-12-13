@@ -12,6 +12,6 @@ The [move map](move-map.md) says what it takes to move Bambu Studio into this ap
 
 The [project website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/) is built from this repository by the files in [`site/`](../site/README.md): these articles, the roadmap, the move map, the pictures in `docs/screenshots` and the newest release.
 
-API collections (Postman): not applicable. The app has no HTTP API of its own; it talks to printers over MQTT and FTPS and to Bambu Lab through Bambu Lab's plugin.
+[API collections](api/README.md) link hosted Glass and the separate door monitor service. The default Glass collection reads only health and setup status. [Host the workspace](../hosted/README.md), [prepare appliance media](building/appliance.md), or [find the desktop controls](interface/README.md).
 
 The wiki pages, made from these files by `site/wiki.mjs`, are in [wiki](wiki/README.md).

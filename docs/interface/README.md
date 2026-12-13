@@ -1,8 +1,8 @@
 # Interface
 
-HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Material Design 3 with glass surfaces). Every screen was drawn first in Claude Design; the boards are in `design/`.
+The Windows and authenticated browser editions share the same glass workspace. The design boards in `design/` document the original screen map. The [current screenshots](../capture-inventory.json) identify the newer, verified views. Other illustrations in this article show earlier builds.
 
-![Home](../screenshots/home.png)
+![Discover offers a network review and local imports](../screenshots/discover-offline.png)
 
 [Work with several projects and arrange workspace tabs](workspace-tabs.md)
 
@@ -10,13 +10,13 @@ HTML and CSS in an Electron window, with the Bambu Studio Glass design kit (Mate
 
 - **Home:** quick starts, recent files with a search and All, Pinned and This week, printers, the Bambu account, and what this build can do.
 - **[Discover](discover.md)** shows MakerWorld staff picks and MakerLab tools, with two preview rows on Home. Review downloaded models before opening them in Prepare.
-- **Prepare:** open or drop an STL or OBJ, see it on the plate, pick the printer, plate type, Ink and process presets, change settings and slice, described below.
+- **Prepare:** import STL, OBJ or a project layout, choose the profile and arrange the plates. See [plate settings and startup modes](../slicing/plate-settings.md).
 - **Preview:** the sliced G-code layer by layer, described below.
 - **Device:** printers on your network, with a search, and your Bambu account. Under the printer: the Ink Dispenser card and the Camera card, described below, the Door chime card (a chime on the printer when a door opens or closes, while this app is open) and the Door monitor section (connect to the door monitor web app, open it, copy or set its password, cool down, the queue). Send sliced plate and Choose .gcode or .3mf open Send print, described below. The Queue button beside them hands the sliced plate to the door monitor queue.
 - **Multi-device:** every printer you added, side by side, described below.
 - **Melodies:** the tune the printer plays at each print stage, picked from the source fork's tunes and kept for the next project, described below.
 - **Melody creator:** a page for writing a tune of your own and playing it on a printer, described below.
-- **Project:** what a 3MF project file holds, described below. It reads the file and never changes it.
+- **Project:** inspect a 3MF and open its plates in Prepare. **Save project copy** writes a new file and preserves the original.
 - **Preferences:** every setting in nine categories, with a search across all of them.
 - **First start:** six steps for a new profile, described below.
 - **Problems:** everything that went wrong and is still open, described below.
@@ -79,11 +79,14 @@ Not built: Ink runout and other Ink Dispenser problems, which the app does not r
 
 Prepare is built to the board `design/screen-map/screens/Prepare.dc.html`. Objects on the left, the plate in the middle, print settings on the right.
 
-![Prepare with the full slicing engine](../screenshots/prepare.png)
+![Prepare with four named H2C plates](../screenshots/prepare-h2c-overview.png)
 
 - **Objects:** the list with a search, each object's size and an eye to hide it in the 3D view. The Selected card gives the size, volume, triangles, Ink slot and plate, with Object actions: Change Ink, hide or show, and look from the top. Centre on plate, Duplicate and Delete work; Split to parts, Add modifier and Export as STL are listed and switched off for now.
 - **The plate:** the toolbar over the plate opens a model, adds another model beside the ones already there (up to 64 objects), arranges them all in rows (Arrange all), and undoes or redoes the last 100 changes. Click an object to pick it; drag it to move it. A rail on the left of the plate holds the Move, Rotate and Scale tools (keys M, R and S). Move takes where the object's middle goes in millimetres, with Centre on plate. Rotate takes an angle for each axis, with Turn 90° and Upright again, and the object rests on the plate again afterwards. Scale takes a percentage or a size in millimetres for each axis, with Keep proportions and Back to 100%. Lay on face (key F) puts the face you click flat on the plate; its Auto orient button puts the object's biggest flat side down (faces facing the same way within about 3 degrees count as one side; it does not weigh overhangs as Bambu Studio's own Auto orient does). Measure (key U) takes two clicked points on the objects or the plate and gives the distance and how far apart they are along X, Y and Z. Both keep the object's place on the plate. Cut (key C) cuts the picked object flat at a height you type or slide to, shown as a frame round the object; each part is closed again with a flat face where the cut went, holes in the model stay holes, you can keep one part or both, and the top part is turned over onto its cut face unless you switch that off. Undo brings the whole object back. Paint (key P) paints the picked object with a round brush from 0.5 to 40 mm: Supports here or No supports, Seam here or No seam, or an Ink slot for each face; hold Shift to rub out, and Clear this painting takes it all off (with Undo). Support and seam painting shows while you paint it; colour painting always shows. Painting stays with each part after a Cut. The painting is kept with the plate but the slicing engines do not use it yet, and the panel says so. Text (key T) adds a word or line of up to 60 characters as its own object, in a font, size and depth you pick, bold or italic; pick a text object and open Text again to change it.
-- **Plates:** the strip at the bottom left has a button for each plate (a dot marks a plate with objects on it) and Add plate. Click a plate to show it; right-click it to delete it, with Undo. Object actions has Move to plate and Move to a new plate. Up to 36 plates. Slice plate slices the plate shown now, and the objects list, Arrange all, the edge and overlap checks and the tools all work on that plate. Open model starts again with one plate; Add model and a dropped model join the plate shown now. An object past the edge of the plate turns red and goes to Problems; objects that overlap are named under the plate. Ctrl+Z, Ctrl+Y, Ctrl+D (duplicate), Delete and the arrow keys (with the Move tool, Shift for 10 mm) work on the plate. When there is more than one object, or an object was moved off its first place, turned or scaled, the app writes the plate as one STL file in its working folder and slices that; the engines centre the whole group on the bed, so the objects keep their places from one another.
+- **Plates:** select a grid or a numbered button. The active plate is prominent and the others stay visible. Add up to 36 plates. **Home** fits the entire layout, **End** focuses the active plate, and **Move to plate** changes the destination of a selected object. **Slice plate** processes the active plate.
+- **Right edge:** choose Delete, Auto orient, Arrange, Lock, Customize or Group Ink. Use the pencil above the plate to rename it. When space is tight, look for an active-plate panel or **Plate actions** in the toolbar. Unlock before editing. Delete preserves at least one plate. Use **Ctrl+Z** and **Ctrl+Y** for undo and redo.
+- **Position and export:** the full engine receives separate objects and Ink assignments in plate coordinates. Save a new 3MF from **Save project copy** or **Ctrl+S**. Glass can reopen names, empty plates, lock state, plate settings and editable object transforms. Keep the source 3MF for information outside this layout. A saved copy does not replace the open document.
+- **Profiles:** [H2C](../printers/h2c-and-quick-add.md) has a 330 × 320 mm bed. Individual nozzle limits still apply. [Choose preparation](../slicing/plate-settings.md) before slicing, then check the actual mode in Send print job.
 - **Printer:** the printer preset, the plate type, and the bed size and nozzle the preset gives. The chip says which engine slices: the full slicing engine or the walls-only engine.
 - **Ink:** up to four slots. Pick a slot, then the Ink preset loaded in it. "Sync from Ink Dispenser" says that no connected printer has reported its Ink Dispenser yet: the app does not read that report so far.
 - **Process:** the process preset, layer height (the layer heights the printer's presets offer), first layer, sparse infill density, wall loops, supports, nozzle and bed temperature. Under each one a line says where the value comes from: "Default from the process preset", "Default from the Ink preset", or "Changed. Preset value 15%" in the warning colour. "All process settings" lists 24 settings in six groups with a filter; pick one to change it or to go back to the preset value.
@@ -105,7 +108,9 @@ Prepare is built to the board `design/screen-map/screens/Prepare.dc.html`. Objec
 
 ![Text added to the plate](../screenshots/prepare-text.png)
 
-![A second plate](../screenshots/prepare-plates.png)
+![Compact plate controls](../screenshots/prepare-compact-tools.png)
+
+![Plate actions on a narrow screen](../screenshots/prepare-phone-tools.png)
 
 ![A changed setting says what the preset value was](../screenshots/prepare-changed.png)
 
@@ -141,7 +146,9 @@ Preview shows a sliced plate or an opened G-code file from the top, layer by lay
 
 - **Left panel:** Colour by (line type, speed, layer height, line width, flow, fan speed, nozzle temperature, layer time or Ink, kept as the Colour Preview by preference), a scale from the lowest to the highest value or a key of the Ink slots, the line type list with a search, each type's time and a switch to hide it, and switches for only the current layer, the nozzle mark and travel moves.
 - **Stage:** the layer number, height, layer time and speed of the current move; Play the build, which builds the print layer by layer; a layer slider with one-layer steps; a moves slider with one-move steps; fit. Scroll to zoom, drag to move, double-click to fit. Keys: arrows up and down for layers, left and right for moves, Space to play, plus and minus to zoom, 0 to fit.
-- **Right panel:** print time and what was sliced, Ink, length, Ink cost, colour changes, a time per layer chart (each bar goes to its layers), Ink by slot, Open G-code, Export G-code and Print plate, which goes to Device to send it.
+- **Right panel:** inspect time, Ink, length, cost and colour changes. Select a time bar to jump to its layers. **Print plate** opens the review dialog for the current output.
+
+![Review the calibration cube and layer times](../screenshots/preview-native-cube.png)
 
 The view fits the printed parts and leaves out the purge line a printer draws at the plate edge. Line type colours follow Bambu Studio's.
 
@@ -149,10 +156,12 @@ The view fits the printed parts and leaves out the purge line a printer draws at
 
 Send print opens from Print plate in Prepare and Preview, from the two send buttons on the Device page, and from the command search (Send print job). It is built to the board `design/screen-map/screens/SendPrint.dc.html`, in `app/ui/sendprint.js` with its rules in `app/ui/lib/sendprint.js`.
 
-![Send print](../screenshots/send-print.png)
+![Review the preparation mode and the LAN destination](../screenshots/send-super-express.png)
 
 - **The job:** the plates of a `.3mf` that hold a sliced plate, the job name (the file gets this name on the printer), print time, Ink, the kind of file and the plate name.
-- **Printer:** the printers added on Device, each with what it is doing. A printer that is not connected is connected first when you press Send. The route is LAN direct; sending through Bambu Cloud is not built.
+- **Printer:** use the saved selector or **Quick add printer**. Complete the LAN form here. Saving selects the new device without starting a transfer. Cancel returns to the untouched job. The saved profile and preparation mode are checked before sending. A signed-in cloud relay is not available in the hosted service.
+
+![Quick add inside the print job](../screenshots/send-quick-add.png)
 - **Ink to Ink Dispenser slot:** for a `.3mf`, each Ink of the plate gets a slot of the Ink Dispenser the printer reports, guessed by Ink type and colour, with a search. A G-code file uses the slots it names itself.
 - **Before the print starts:** bed levelling, flow calibration, timelapse, use the Ink Dispenser (for a `.3mf`), and start printing after upload.
 - **Banner:** stops a send to a printer that is printing, or one with an Ink that has no slot; warns about a nozzle that differs from the one the plate was sliced for and about G-code from the walls-only engine.
@@ -253,7 +262,7 @@ Open a `.3mf` project from the Project tab, from Home, from the recent files lis
 
 The file is read in the main process by `app/project.cjs`, entry by entry, with size limits and a check of each entry it reads; the window only gets text, numbers and pictures. A file that is not a 3MF project opens a problem on the Problems screen with "Open a project". A part of the project that cannot be read becomes a note on the screen and the rest still opens.
 
-Not built: anything that changes the project (adding a plate, attaching a file, editing the title or description, saving the cover choice, versions) and opening a plate from a project in Prepare. Hardware that is not printed is not listed, because the file does not hold it.
+Use **Open in Prepare** for the layout, **Open plate** for one plate or **Add a plate** for a new work area. Save a new project copy in Prepare. Round-tripping every source attachment, cover, title and embedded print file remains unfinished.
 
 ## Settings on disk
 

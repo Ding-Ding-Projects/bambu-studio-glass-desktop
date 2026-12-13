@@ -16,7 +16,7 @@ Every page opened on this website gets a tab in a glass strip, like a browser, o
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The plus on the rail opens pages as tabs; no tab strip that pins, groups or docks.
+From the app's record, docs/app-features.md: Built in the app. Workspace and project strips have search, keyboard navigation, pinning, grouping, close and reopen actions. A restored wide layout keeps the current language and all compact tab choices. Reopen saved files from Home after a restart.
 
 ## Settings
 

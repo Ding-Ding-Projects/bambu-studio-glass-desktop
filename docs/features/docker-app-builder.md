@@ -16,7 +16,7 @@ The Tools page has a Web app tab: eight elements (section, heading, text, image,
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The door monitor has a deployment assistant (door-monitor/), not a builder.
+From the app's record, docs/app-features.md: Not built in the app yet. The deployment assistant can host Glass itself. Building unrelated web apps visually is a separate, unfinished workspace.
 
 ## Settings
 

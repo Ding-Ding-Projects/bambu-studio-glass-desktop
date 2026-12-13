@@ -11,6 +11,7 @@ How to work in this repository, on one page. [AGENTS.md](Agent-guide) has the fu
 | Desktop app (Electron, glass interface) | `app/` | `cd app && npm test` |
 | Slicing engine (C++17) | `engine/` | `ctest` in the build folder |
 | Build assistant | `tools/build-assistant/` | `cd tools/build-assistant && npm test` |
+| Hosted Glass and deployment | `hosted/`, `tools/deploy/`, `appliance/` | `node --test hosted/tests/*.test.cjs tools/deploy/tests/*.test.cjs`. See [appliance checks](Appliance). |
 | Door monitor and its deployment assistant | `door-monitor/` | `cd door-monitor/server && npm test` |
 | Website | `site/` | `cd site && node build.mjs && node --test tests/*.test.mjs` |
 | Design boards | `design/` | drawn before anything visible is built |
@@ -32,7 +33,7 @@ For local engine checks, run `build.bat /s --with-tests`, then `ctest --test-dir
 ## Pushing
 
 - Work lands on `main`. Check the remote with `git ls-remote` after the push. Never force-push.
-- Every push publishes a release and rebuilds the website.
+- Release builds run on each branch. Only a verified main release may become the default download. New commits may supersede queued builds. The hosted image uses the exact main revision. The appliance workflow verifies boot separately.
 - Commit messages are in English, say exactly what changed and use no em dashes.
 
 ## Never

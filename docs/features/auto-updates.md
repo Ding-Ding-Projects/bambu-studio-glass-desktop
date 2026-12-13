@@ -14,7 +14,7 @@ A website is the newest build as soon as the page is loaded again.
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The app checks for a newer build and shows it on Home; it does not install it by itself.
+From the app's record, docs/app-features.md: Partly built in the app. A running installed copy can offer a newer build and verify its installer. The upgrade from 0.1.186 to 0.1.244 used the installed updater with a verified package. Background installation and independent rollback tests remain open.
 
 ## Settings
 
