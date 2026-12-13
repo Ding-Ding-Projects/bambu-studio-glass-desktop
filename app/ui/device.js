@@ -10,6 +10,7 @@
   const Match = window.BsgMatch;
   const Models = window.BsgPrinterModels;
   let printers = [];
+  let listAvailable = false;
   let selected = null;
   const connected = new Set();
   const leaving = new Set();      // printers the person is disconnecting on purpose
@@ -39,7 +40,7 @@
     }
     if (selected && pick.value !== selected) pick.value = selected;
     pick.disabled = printers.length === 0;
-    $('device-empty').hidden = printers.length > 0;
+    $('device-empty').hidden = !listAvailable || printers.length > 0;
     // With no printer the top bar keeps only Add printer and the menu: an empty picker and a dead switch read as broken.
     for (const sel of ['.g-dv-pick', '.g-dv-light', '.g-dv-sep']) { const n = document.querySelector('#dv-top ' + sel); if (n) n.hidden = printers.length < 1; }
   }
@@ -224,9 +225,20 @@
     if (v.rows.length && !shown.length) box.append(Kit.el('p', { class: 'g-none', text: 'No slot matches this search.' }));
   }
 
+  const listWarning = Kit.el('div', { class: 'g-card g-list-warning', role: 'alert', hidden: true },
+    Kit.el('span', { text: 'Cannot read saved printers. Check secure storage and try again.' }),
+    Kit.el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => refresh() }, Kit.icon('refresh', 18), 'Retry'));
+  $('dv-top').after(listWarning);
   async function refresh(preferred) {
-    const list = await api.list();
-    if (!Array.isArray(list) || !list.every((p) => p && typeof p.id === 'string' && p.id)) return false;
+    let list;
+    try { list = await api.list(); } catch { list = null; }
+    listAvailable = Array.isArray(list) && list.every((p) => p && typeof p.id === 'string' && p.id);
+    if (!listAvailable) {
+      $('device-empty').hidden = true;
+      listWarning.hidden = false;
+      return false;
+    }
+    listWarning.hidden = true;
     printers = list;
     if (preferred && printers.some((p) => p.id === preferred)) selected = preferred;
     if (!printers.some((p) => p.id === selected)) selected = printers[0]?.id || null;
@@ -239,25 +251,22 @@
   const addButton = addForm.querySelector('[type=submit]');
   const modelPick = $('pf-model');
   const codeInput = $('pf-code');
-  const clearHostedCode = () => { if (hosted) codeInput.value = ''; };
-  if (hosted) {
-    const note = Kit.el('p', { id: 'pf-storage', class: 'g-cap',
-      text: 'The host encrypts and stores the access code. This browser clears the field when you submit or close the form.' });
-    codeInput.closest('label').after(note);
-    codeInput.setAttribute('aria-describedby', note.id);
-    // Native validation can stop a submit before the form handler runs.
-    addForm.addEventListener('invalid', clearHostedCode, true);
-    window.addEventListener('pagehide', clearHostedCode);
-  }
-  function takeCode() {
-    const value = codeInput.value;
-    clearHostedCode();
-    return value;
-  }
+  const codeField = window.BsgPasswordField(codeInput, {
+    label: 'Access code', show: 'Show printer access code', hide: 'Hide printer access code',
+  });
+  const note = Kit.el('p', { id: 'pf-storage', class: 'g-cap',
+    text: hosted ? 'The host encrypts and stores the access code. This browser clears the field when you submit or close the form.'
+      : 'This computer protects the saved access code with its operating system key store. The field clears when you submit or close the form.' });
+  codeField.row.after(note);
+  codeInput.setAttribute('aria-describedby', note.id);
+  // Native validation can stop a submit before the form handler runs.
+  addForm.addEventListener('invalid', codeField.clear, true);
 
   // Never echo a server response into a credential form, even when the server returns validation details.
   const saveUnconfirmed = 'Could not confirm the save on the host. Check Device before entering the access code again.';
-  const hostedErrors = new Map([
+  const desktopUnconfirmed = 'Could not confirm the save on this computer. Check Device before entering the access code again.';
+  const saveErrors = new Map([
+    ['This computer has no secure key store, so the access code cannot be saved.', 'Secure storage is unavailable. The access code could not be saved.'],
     ['Approve the exact printer IP in Approved devices on Device.', 'Approve this IP address in Approved devices, then enter the code again.'],
     ['The deployment operator must approve this printer address.', 'Ask the operator to approve this printer address before trying again.'],
     ['The printer list is full.', 'The host printer list is full. Remove an unused printer first.'],
@@ -301,7 +310,7 @@
         if (editor !== owner) return;
         editor = null;
         addForm.reset();
-        clearHostedCode();
+        codeField.clear();
         modelPick.value = '';
         addError.replaceChildren();
         if (approvals) {
@@ -326,16 +335,15 @@
   addForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const owner = editor;
-    if (!owner || owner.saving) return clearHostedCode();
+    if (!owner || owner.saving) return codeField.clear();
     owner.setSaving(true);
     addError.replaceChildren();
     try {
       const result = await api.add({ name: $('pf-name').value, model: modelPick.value, host: $('pf-host').value,
-        serial: $('pf-serial').value, accessCode: takeCode() });
+        serial: $('pf-serial').value, accessCode: codeField.take() });
       if (result?.ok !== true) {
         if (editor !== owner) return;
-        if (hosted) addError.textContent = hostedErrors.get(result?.errors?.[0]) || saveUnconfirmed;
-        else addError.replaceChildren(...result.errors.map((text) => Kit.el('div', { text })));
+        addError.textContent = saveErrors.get(result?.errors?.[0]) || (hosted ? saveUnconfirmed : desktopUnconfirmed);
         return;
       }
       if (editor !== owner || !addForm.isConnected) return;
@@ -346,11 +354,11 @@
         if (hosted) ui.toast('Printer saved. The host keeps the encrypted access code.');
       }
     } catch {
-      if (editor === owner) addError.textContent = hosted ? saveUnconfirmed : 'Could not confirm the saved printer. Check Device before trying again.';
+      if (editor === owner) addError.textContent = hosted ? saveUnconfirmed : desktopUnconfirmed;
     } finally {
       if (editor === owner) {
         owner.setSaving(false);
-        if (addError.textContent) (hosted ? codeInput : addButton).focus();
+        if (addError.textContent) codeInput.focus();
       }
     }
   });
@@ -536,7 +544,7 @@
   ui.onShow('device', renderDetail);
 
   // Shared with Home and Preferences.
-  ui.printers = () => ({ list: printers, connected: [...connected] });
+  ui.printers = () => ({ list: printers, connected: [...connected], available: listAvailable });
   ui.selectedPrinter = () => printers.find((x) => x.id === selected) || null;
   ui.selectPrinter = (id) => { selected = id; renderList(); renderDetail(); };
   ui.forgetPrinters = (list = printers.slice()) => removeSaved(list);

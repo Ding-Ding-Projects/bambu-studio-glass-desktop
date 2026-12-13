@@ -77,7 +77,12 @@
     wordingCheck() { ui.wording.wordingCheck(); },
     runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
-      const list = ui.printers ? ui.printers().list.slice() : [];
+      const snapshot = ui.printers?.();
+      if (!snapshot || snapshot.available === false) {
+        ui.toast('Cannot read saved printers. Check secure storage and try again.', { error: true });
+        return;
+      }
+      const list = snapshot.list.slice();
       const n = list.length;
       if (!n) { ui.toast('There are no saved printers.', { tone: 'warn' }); return; }
       const yes = api.hosted

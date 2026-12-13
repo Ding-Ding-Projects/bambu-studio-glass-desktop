@@ -18,30 +18,32 @@ function node() {
   return {
     isConnected: true, textContent: '', value: '', dataset: {}, elements: [], events: {},
     classList: { add: noop, remove: noop, toggle: noop }, style: { setProperty: noop },
-    addEventListener(key, fn) { this.events[key] = fn; }, append: noop, after: noop, before: noop,
-    replaceChildren() { this.textContent = ''; }, setAttribute: noop, querySelectorAll: () => [],
+    addEventListener(key, fn) { this.events[key] = fn; }, removeEventListener: noop, replaceWith: noop, append: noop, after: noop, before: noop,
+    replaceChildren() { this.textContent = ''; }, setAttribute(key, v) { this[key] = v; }, querySelectorAll: () => [],
     closest() { return this; }, querySelector() { return this; }, focus: noop, reset: noop,
     get parentElement() { return this; },
   };
 }
 
-async function fixture(hosted = true) {
+async function fixture(hosted = true, initialList = async () => []) {
   const elements = new Map();
   const get = (id) => {
-    if (!elements.has(id)) elements.set(id, node());
+    if (!elements.has(id)) elements.set(id, Object.assign(node(), { id }));
     return elements.get(id);
   };
   const alerts = [];
-  let inlineAlert;
+  let inlineAlert, toggle;
   const ui = {
     onShow: noop, addCommand: noop, gcodePath: () => null, problems: { resolve: noop },
     toast: (text, opts) => alerts.push({ text, error: !!opts?.error }),
   };
-  const api = { list: async () => [], onUpload: noop, onError: noop, onStatus: noop };
+  const api = { list: initialList, onUpload: noop, onError: noop, onStatus: noop };
   const Kit = {
+    icon: noop,
     el(tag, props = {}) {
       const element = Object.assign(node(), props, { textContent: props.text || '' });
-      if (props.role === 'alert') inlineAlert = element;
+      if (props.class === 'g-pf-error') inlineAlert = element;
+      if (props.id === 'pf-code-toggle') toggle = element;
       return element;
     },
     dropdown: noop, search: () => ({ el: node() }), confirmTwoKey: async () => true,
@@ -50,7 +52,8 @@ async function fixture(hosted = true) {
     bsg: { hosted, printers: api }, bsgUi: ui, Kit,
     BsgTime: { clock: () => '12:00' }, BsgPrinterModels: require('../ui/lib/printer-models.js'),
   });
-  const document = { getElementById: get, querySelector: () => null, dispatchEvent: noop };
+  const document = { getElementById: get, querySelector: () => null, dispatchEvent: noop, addEventListener: noop, removeEventListener: noop };
+  vm.runInNewContext(read('password-field.js'), { window, document });
   vm.runInNewContext(source, { window, document, CustomEvent: class {} });
   await new Promise((resolve) => setImmediate(resolve));
   const form = get('printer-form');
@@ -58,7 +61,7 @@ async function fixture(hosted = true) {
   let added = false;
   const owner = ui.device.useForm(() => { added = true; }, noop);
   const submit = () => form.events.submit({ preventDefault: noop });
-  return { ui, api, inlineAlert, window, owner, code, form, submit, alerts, Kit, added: () => added };
+  return { ui, api, inlineAlert, toggle, window, owner, code, form, submit, alerts, Kit, added: () => added };
 }
 
 test('the password field discourages browser persistence and never goes to a client store', () => {
@@ -164,13 +167,48 @@ test('lost removal acknowledgement or malformed lists never become success', asy
   assert.equal(f.ui.printers().list.length, 1);
 });
 
-test('desktop validation retains its retry behavior', async () => {
-  const f = await fixture(false);
-  f.code.value = randomUUID();
-  f.api.add = async () => ({ ok: false, errors: ['Check the printer address.'] });
+for (const hosted of [false, true]) {
+  test((hosted ? 'hosted' : 'desktop') + ' retry requires fresh input and visibility resets on every exit', async () => {
+    const f = await fixture(hosted);
+    assert.equal(f.code.type, 'password');
+    assert.equal(f.toggle.type, 'button');
+    assert.equal(f.toggle['aria-controls'], f.code.id);
+    const sample = randomUUID();
+    f.api.add = (payload) => {
+      assert.ok(!f.code.value && f.code.type === 'password');
+      return { ok: false, errors: [sample] };
+    };
+    for (const exit of [f.submit, f.form.events.invalid, f.window.events.pagehide, () => f.owner.release()]) {
+      f.code.value = sample;
+      f.toggle.events.click();
+      assert.equal(f.code.type, 'text');
+      assert.equal(f.toggle['aria-label'], 'Hide printer access code');
+      f.toggle.events.click();
+      assert.ok(f.code.value === sample && f.code.type === 'password');
+      f.toggle.events.click();
+      await exit();
+      assert.ok(!f.code.value && !f.added() && !f.inlineAlert.textContent.includes(sample));
+      assert.equal(f.code.type, 'password');
+      assert.equal(f.toggle['aria-label'], 'Show printer access code');
+      assert.equal(f.toggle['aria-pressed'], 'false');
+    }
+  });
+}
+
+test('a rejected list is unavailable, even if a removal request succeeded', async () => {
+  const f = await fixture(false, async () => { throw new Error('Unreadable'); });
+  assert.equal(f.ui.printers().available, false);
+  assert.equal(await f.ui.forgetPrinters(), false);
+  f.api.list = async () => [first];
+  f.api.add = async () => ({ ok: true, printer: first });
   await f.submit();
-  assert.ok(f.code.value && !f.added());
-  assert.equal(f.window.events.pagehide, undefined);
+  assert.equal(f.ui.printers().available, true);
+  f.api.remove = async () => ({ ok: true });
+  f.api.list = async () => { throw new Error('Unreadable'); };
+  assert.equal(await f.ui.forgetPrinters(), false);
+  assert.equal(f.ui.printers().available, false);
+  assert.equal(f.ui.printers().list.length, 1);
+  assert.match(read('preferences.js'), /snapshot\.available === false/);
 });
 
 test('hosted storage and removal messages render in English, Cantonese and bilingual modes', () => {
@@ -184,4 +222,37 @@ test('hosted storage and removal messages render in English, Cantonese and bilin
     const both = W.show(words, en, 'both', 'under').text;
     assert.ok(both.includes(en) && /[㐀-鿿]/.test(both));
   }
+});
+
+test('every visibility action is translated, keyboard accessible and scoped to its own field', () => {
+  const html = read('index.html');
+  const { words } = W.load(JSON.parse(read('i18n/yue-HK.json')));
+  const helper = read('password-field.js');
+  assert.match(helper, /type: 'button'/);
+  assert.match(helper, /'aria-controls': input.id/);
+  assert.match(helper, /'focusout'/);
+  assert.match(helper, /'visibilitychange'/);
+  assert.match(read('mobile-devices.css'), /\.g-private-toggle\.g-btn\s*\{[^}]*min-height: 48px/);
+  for (const file of ['device.js', 'doorcards.js', 'comfort.js']) {
+    assert.ok(html.indexOf('src="password-field.js"') > 0);
+    assert.ok(html.indexOf('src="password-field.js"') < html.indexOf('src="' + file + '"'));
+    const js = read(file);
+    for (const m of js.matchAll(/(?:show|hide): '([^']+)'/g)) {
+      assert.match(W.show(words, m[1], 'yue').text, /[㐀-鿿]/);
+      assert.match(W.show(words, m[1], 'both', 'under').text, /[㐀-鿿]/);
+    }
+  }
+});
+
+test('door monitor changes require both entries and release both on cancellation or submission', () => {
+  const js = read('doorcards.js');
+  assert.match(js, /monitorField\.take\(\)/);
+  assert.match(js, /ok && first\.input\.value === second\.input\.value/);
+  assert.match(js, /first\.release\(\);\s+second\.release\(\);\s+if \(!ok\) return;/);
+  assert.ok(js.indexOf('if (!matching)') < js.indexOf('await monitor.setPassword('));
+  const comfort = read('comfort.js');
+  assert.ok(comfort.indexOf('if (a.value !== b.value)') < comfort.indexOf('digest(first.take(), salt)'));
+  assert.match(comfort, /digest\(unlock\.take\(\), s.lock.salt\)/);
+  assert.match(comfort, /first\?\.release\(\); repeat\?\.release\(\)/);
+  assert.match(comfort, /unlock\?\.release\(\)/);
 });
