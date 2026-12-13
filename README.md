@@ -59,7 +59,7 @@ The [appliance guide](docs/building/appliance.md) covers x86-64 and Raspberry Pi
 
 ## Website
 
-[Read the guide](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/) · [Browse screenshots](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/screens.html) · [Open the documentation](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html)
+[Read the guide](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/) · [Cloudflare Pages mirror](https://bambu-studio-glass-desktop.pages.dev/) · [Browse screenshots](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/screens.html) · [Open the documentation](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs.html)
 
 ## Status
 

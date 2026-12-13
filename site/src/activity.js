@@ -270,7 +270,7 @@
         <span class="rowacts">
           ${e.before !== undefined && !['pruned'].includes(e.action) && !e.omitted ? `<button type="button" class="ibtn" data-h-act="diff" data-for="${esc(e.id)}" aria-expanded="${open.has(e.id)}" aria-label="Show what changed" title="Show what changed">${icon('swap', 's')}</button>` : ''}
           <button type="button" class="ibtn" data-h-act="label" data-for="${esc(e.id)}" aria-label="Label this entry" title="Label this entry">${icon('label', 's')}</button>
-          ${canRestore ? `<button type="button" class="btn text" data-h-act="restore" data-for="${esc(e.id)}">${icon('undo', 's')}<span>Restore</span></button>` : ''}
+          ${canRestore ? `<button type="button" class="btn text" data-h-act="restore" data-for="${esc(e.id)}" aria-label="Restore" title="Restore">${icon('undo', 's')}<span>Restore</span></button>` : ''}
         </span></li>`;
     }).join('');
     $('[data-empty]', hCard).hidden = m.length > 0;

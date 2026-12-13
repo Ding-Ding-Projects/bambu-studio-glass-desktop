@@ -12,6 +12,14 @@ import { after, before, test } from 'node:test';
 import { build } from '../build.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+test('history Restore keeps its accessible name when the phone layout hides the caption', async () => {
+  const text = await readFile(join(here, '..', 'src', 'activity.js'), 'utf8');
+  const button = text.match(/<button [^>]*data-h-act="restore"[^>]*>/)?.[0];
+  assert.ok(button);
+  assert.match(button, /aria-label="Restore"/);
+  assert.match(button, /title="Restore"/);
+});
 const repo = join(here, '..', '..');
 const src = (f) => readFile(join(here, '..', 'src', f), 'utf8');
 let out;
