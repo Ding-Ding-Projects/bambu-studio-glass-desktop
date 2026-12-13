@@ -11,6 +11,8 @@ A desktop port of Bambu Studio with a glass interface and a C++ engine, for Wind
 - [[Workspace tabs|Workspace-tabs]]: Keep projects separate, dock workspaces and restore a layout
 - [[Discover|Discover]]: Browse models and MakerLab tools, then review an import
 - [[Host Glass on your network|Hosted-Glass]]: Set up the owner, protect local data and review device access
+- [[Deploy Glass|Deploy-Glass]]: Choose a destination, pair both services and manage your instances
+- [[Bootable appliance media|Appliance]]: Build x86-64 or Raspberry Pi media and check both endpoints
 - [[Printers on your network|Printers-on-your-network]]: LAN mode: status, controls, sending a print
 - [[H2C and Quick add|H2C-and-Quick-add]]: Choose a nozzle and add a printer while reviewing a job
 - [[Plate settings|Plate-settings]]: Preserve placement, assign Ink and choose a supported preparation mode

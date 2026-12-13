@@ -1,5 +1,7 @@
 # Building
 
+To host the shared workspace, start with [Glass on your network](../../hosted/README.md), [the deployment assistant](deploy-glass.md) or [bootable appliance media](appliance.md). Each guide separates the build from the checks for an actual running instance.
+
 ## One command
 
 ```

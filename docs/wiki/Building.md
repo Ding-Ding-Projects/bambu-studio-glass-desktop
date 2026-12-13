@@ -2,6 +2,8 @@
 
 # Building
 
+To host the shared workspace, start with [Glass on your network](Hosted-Glass), [the deployment assistant](Deploy-Glass) or [bootable appliance media](Appliance). Each guide separates the build from the checks for an actual running instance.
+
 ## One command
 
 ```

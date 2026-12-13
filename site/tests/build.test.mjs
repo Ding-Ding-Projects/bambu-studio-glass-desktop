@@ -255,6 +255,8 @@ test('a capture that screens.json does not list is still shown, and a listed one
     await copyFile(join(repo, 'tools', 'build-assistant', 'README.md'), join(copy, 'tools', 'build-assistant', 'README.md'));
     await mkdir(join(copy, 'door-monitor'), { recursive: true });
     await copyFile(join(repo, 'door-monitor', 'README.md'), join(copy, 'door-monitor', 'README.md'));
+    await mkdir(join(copy, 'hosted'), { recursive: true });
+    await copyFile(join(repo, 'hosted', 'README.md'), join(copy, 'hosted', 'README.md'));
     const shotsDir = join(copy, 'docs', 'screenshots');
     await copyFile(join(shotsDir, 'damaged-settings.png'), join(shotsDir, 'plate-tools-light.png'));
     await rm(join(shotsDir, 'damaged-settings.png'));

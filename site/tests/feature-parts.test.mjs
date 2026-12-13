@@ -42,7 +42,7 @@ test('a feature\'s own text wins; where it has none, the part says what is true 
 
 test('every Markdown feature article has all five parts', () => {
   for (const f of list.features) {
-    const md = readFileSync(join(repo, 'docs', 'features', `${f.id}.md`), 'utf8');
+    const md = readFileSync(join(repo, 'docs', 'features', `${f.id}.md`), 'utf8').replace(/\r\n/g, '\n');
     for (const [, t] of PART_KEYS) assert.ok(md.includes(`\n## ${t}\n`), `${f.id} lacks ${t}`);
   }
 });

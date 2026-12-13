@@ -8,6 +8,8 @@
 - [[Workspace tabs|Workspace-tabs]]
 - [[Discover|Discover]]
 - [[Host Glass on your network|Hosted-Glass]]
+- [[Deploy Glass|Deploy-Glass]]
+- [[Bootable appliance media|Appliance]]
 - [[Printers on your network|Printers-on-your-network]]
 - [[H2C and Quick add|H2C-and-Quick-add]]
 - [[Plate settings|Plate-settings]]

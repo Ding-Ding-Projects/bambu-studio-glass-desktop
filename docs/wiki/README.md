@@ -16,6 +16,8 @@ GitHub's own Wiki tab is turned off for this repository, so these pages are kept
 | Workspace tabs | `docs/interface/workspace-tabs.md` |
 | Discover | `docs/interface/discover.md` |
 | Host Glass on your network | `hosted/README.md` |
+| Deploy Glass | `docs/building/deploy-glass.md` |
+| Bootable appliance media | `docs/building/appliance.md` |
 | Printers on your network | `docs/printers/README.md` |
 | H2C and Quick add | `docs/printers/h2c-and-quick-add.md` |
 | Plate settings | `docs/slicing/plate-settings.md` |

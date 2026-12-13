@@ -35,11 +35,15 @@ The published image path requires GitHub CLI with access to this repository. It 
 
 **Writing media destroys all data on the selected disk.** Back up the device first. Refresh the list, choose the disk yourself and compare its name, number and byte count. Type the exact erase phrase. Confirm the Windows elevation prompt yourself. A missing serial number, a fixed disk, an operating system disk, an inaccessible volume or a changed device stops the operation. Some adapters report removable media as fixed. Use a supported removable reader. A cancelled prompt does not count as a write. Readback proves the image bytes only. Boot, networking and application health require separate checks.
 
+Pair both guest services before opening the instance. Glass checks port 8080 and the network sign-in service on port 8099 against the console certificate. It also checks that a signed-out browser cannot read the sign-in controls. After pairing, you can separately verify the private Tailscale address against its own certificate. Changing the LAN address clears that second pairing.
+
 ## Deploy to AWS
 
 Use an existing AWS CLI v2 SSO profile. **Find profiles** lists the CLI profiles. If the CLI is missing, the installation action uses an existing Chocolatey installation and Windows consent. Use **Sign in with SSO** and finish only in the official browser window, or **Check identity** for an active session. Verify the account, ARN and region. **Sign out of all AWS SSO sessions** affects other profiles using the same CLI cache.
 
 Supply an existing VPC, two load balancer subnets and two private workload subnets in matching availability zones. Private subnets need outbound access for required services. Choose an unused hostname, its Route 53 hosted zone and a matching ACM certificate in the same region. Supply a single client IPv4 address with a `/32` mask. Use a private zone and reachable private client for internal deployments. Internet-facing deployment needs public load balancer subnets, a separate exposure confirmation and the authorized client's public address. Workloads accept port 8080 only from the load balancer. Keep Glass authentication enabled.
+
+Private Fargate deployments can accept specific printer addresses and HTTPS monitor origins. You can also let the signed-in owner approve individual destinations. Both options start off. Confirm device access separately from billing. Existing network routes must already reach the devices. Glass creates no path into a home network. Changing the profile, account or region clears approvals. Internet-facing deployments cannot enable this access.
 
 Review the costs before continuing. Charges may include network traffic, DNS, compute, storage, logs, the load balancer and any existing NAT infrastructure. Stopping compute leaves other charges active.
 

@@ -12,7 +12,9 @@ Glass requests public picks and tools without passing your Bambu account or work
 
 The desktop edition opens official pages in a separate window with no editor bridge. Some web tools, external sign-in pages and nonstandard download links may be unavailable there. Glass accepts direct STL, OBJ and 3MF downloads from supported official addresses up to 128 MiB. Check the name, type, size and source in the review prompt. Cancel discards the staged download. Import opens its geometry in Prepare.
 
-In the hosted edition the official page opens in a separate browser tab. Download a model there, return to Discover and choose **Import STL or OBJ** or **Import 3MF**. Check the name and size before agreeing to upload it to the workspace host. The same controls can open a file you already have. Review the geometry on the plate before slicing. Importing does not start a print.
+In the hosted edition, select a card to see its details inside Glass. The official website limits embedding, so choose the official link to open a separate browser tab. Download a model there, return to Discover and choose **Import STL or OBJ** or **Import 3MF**. Check the name and size before agreeing to upload it to the workspace host. Hosted uploads are limited to 64 MiB. The same controls can open a file you already have.
+
+A reviewed 3MF opens in its own project tab. Reselecting the same project keeps its existing plates. If the selected project changes while Glass is reading a file, the import stops before replacing any work. Review the geometry on the plate before slicing. Importing does not start a print.
 
 ## Verification
 

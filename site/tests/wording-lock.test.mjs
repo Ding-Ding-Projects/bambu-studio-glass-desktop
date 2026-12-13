@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -60,7 +61,11 @@ test('the Release workflow and the pre-push hook run the check, and the hook can
   assert.match(readFileSync(join(repo, '.github', 'workflows', 'release.yml'), 'utf8'), /run: node scripts\/wording-lock\.mjs/);
   const hook = join(repo, 'scripts', 'hooks', 'pre-push');
   assert.match(readFileSync(hook, 'utf8'), /wording-lock\.mjs/);
-  assert.ok(statSync(hook).mode & 0o100, 'the hook is executable');
+  if (process.platform === 'win32') {
+    // NTFS has no POSIX executable bit. Check the actual mode Git will publish.
+    const tracked = execFileSync('git', ['ls-files', '--stage', '--', 'scripts/hooks/pre-push'], { cwd: repo, encoding: 'utf8' });
+    assert.match(tracked, /^100755 [a-f0-9]+ 0\tscripts\/hooks\/pre-push\s*$/);
+  } else assert.ok(statSync(hook).mode & 0o100, 'the hook is executable');
 });
 
 test('the Docs page shows the lock and the two new articles', { skip: !existsSync(join(here, '..', 'dist', 'docs.html')) && 'build the website first' }, () => {

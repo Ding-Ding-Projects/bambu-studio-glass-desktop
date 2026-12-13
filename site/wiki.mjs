@@ -31,6 +31,8 @@ export const PAGES = [
   { name: 'Workspace-tabs', title: 'Workspace tabs', path: 'docs/interface/workspace-tabs.md', cover: 'Keep projects separate, dock workspaces and restore a layout' },
   { name: 'Discover', title: 'Discover', path: 'docs/interface/discover.md', cover: 'Browse models and MakerLab tools, then review an import' },
   { name: 'Hosted-Glass', title: 'Host Glass on your network', path: 'hosted/README.md', cover: 'Set up the owner, protect local data and review device access' },
+  { name: 'Deploy-Glass', title: 'Deploy Glass', path: 'docs/building/deploy-glass.md', cover: 'Choose a destination, pair both services and manage your instances' },
+  { name: 'Appliance', title: 'Bootable appliance media', path: 'docs/building/appliance.md', cover: 'Build x86-64 or Raspberry Pi media and check both endpoints' },
   { name: 'Printers-on-your-network', title: 'Printers on your network', path: 'docs/printers/README.md', cover: 'LAN mode: status, controls, sending a print' },
   { name: 'H2C-and-Quick-add', title: 'H2C and Quick add', path: 'docs/printers/h2c-and-quick-add.md', cover: 'Choose a nozzle and add a printer while reviewing a job' },
   { name: 'Plate-settings', title: 'Plate settings', path: 'docs/slicing/plate-settings.md', cover: 'Preserve placement, assign Ink and choose a supported preparation mode' },

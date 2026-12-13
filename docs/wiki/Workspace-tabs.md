@@ -10,7 +10,14 @@ Use **New project** or **Ctrl+N** for an empty plate. To put another model on th
 
 - **Ctrl+Tab** and **Ctrl+Shift+Tab** switch projects. Each keeps its plates, selections, undo and redo history, view, process and Ink choices, layer preview and printable file in memory.
 - **Ctrl+W** closes the active project. A dot marks edits. Closing a modified project or quitting asks before discarding those edits. Cancel keeps the work open. Exporting G-code saves printer instructions only.
-- A running import, preset update, slice or comparison holds the editor until it finishes. Wait for its result before switching projects. If a new file cannot be read, the previous document stays available.
+- Switch projects during a slice or comparison. Each result belongs to the project revision that started it. Returning restores its preview, original printer profile and print preparation mode. Changing the plate or slicing settings cancels obsolete work and clears outdated output. Opening a G-code file directly does not grant a verified preparation mode.
+- File imports hold the editor until all shapes are ready. During an import, choose **Queue** to switch projects afterwards. If a new file cannot be read, the previous document stays available.
+
+## Run jobs in order
+
+When the engine is busy, choose **Queue slice** on another project. The button shows the position, with a cancel control beside it. **Job queue** beside the file tabs and in the command palette opens the running and waiting jobs. Each row shows its name, time and what it follows. Move a waiting job earlier or later, cancel it individually or choose **Cancel all**.
+
+A failed job pauses the jobs behind it. **Try again** retries the same inputs. **Run now** asks before skipping the failed job and continuing with the next one. Cancelling the failed job also releases its followers. An active editor change must finish safely. A running local engine call cannot stop midway, so cancellation discards its output and waits for it to finish before starting another call. The queue is held in this window only because it uses open file permissions. Reloading or closing the window clears it.
 
 File permissions last for the current window. Restarting restores workspace layout, not unsaved models. Use **Home** to reopen a recent file. The layout store contains workspace identities and layout details, never project meshes, G-code or file access grants.
 
