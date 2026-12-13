@@ -111,7 +111,10 @@ async function createServer(options = {}) {
   const publicOrigin = options.origin || process.env.BSG_PUBLIC_ORIGIN;
   if (publicOrigin && new URL(publicOrigin).origin !== publicOrigin) throw new Error('BSG_PUBLIC_ORIGIN must be an origin without a trailing slash.');
   if (publicOrigin?.startsWith('https:') && !secure) throw new Error('Set BSG_SECURE_COOKIE=1 for HTTPS.');
-  const auth = createAuth(dataDir);
+  const pendingUploads = new Map();
+  const auth = createAuth(dataDir, { onSessionEnd(ended) {
+    for (const upload of pendingUploads.values()) if (upload.session === ended) upload.abort();
+  } });
   const files = createFiles(fileDir);
   const streams = new Map();
   let activeUploads = 0;
@@ -131,6 +134,25 @@ async function createServer(options = {}) {
   function requireOrigin(req) {
     const expected = publicOrigin || (req.socket.encrypted ? 'https://' : 'http://') + req.headers.host;
     if (req.headers.origin !== expected || req.headers['sec-fetch-site'] === 'cross-site') throw fail(403, 'The request must come from this service.');
+  }
+
+  function requireLiveRequest(req, res, current) {
+    if (auth.session(req) !== current) throw fail(401, 'Sign in to continue.');
+    if (!auth.verify(req, current)) throw fail(403, 'The session could not authorize this request.');
+    if (req.aborted || !req.complete || res.destroyed) throw fail(400, 'The request was interrupted.');
+  }
+
+  function watchUpload(req, res, session) {
+    function abort() {
+      if (res.destroyed || res.headersSent) return;
+      res.setHeader('Connection', 'close');
+      res.once('finish', () => req.destroy());
+      json(res, 401, { error: 'Sign in to continue.' });
+    }
+    const timeout = setTimeout(abort, Math.max(0, session.expires - Date.now()));
+    timeout.unref();
+    pendingUploads.set(res, { session, abort });
+    return () => { clearTimeout(timeout); pendingUploads.delete(res); };
   }
 
   async function route(req, res) {
@@ -197,16 +219,17 @@ async function createServer(options = {}) {
     if (method === 'POST' && pathname === '/api/files') {
       if (activeUploads >= 2) throw fail(429, 'Wait for active uploads before adding another file.');
       activeUploads += 1;
+      const unwatch = watchUpload(req, res, current);
       let file;
       try {
         file = await files.create(target.searchParams.get('name'));
         await writeUpload(req, file.path);
-        await files.finish(file);
+        await files.finish(file, () => requireLiveRequest(req, res, current));
         return json(res, 201, { path: reference(file), name: file.name, kind: file.kind });
       } catch (error) {
         if (file) await files.discard(file);
         throw error;
-      } finally { activeUploads -= 1; }
+      } finally { unwatch(); activeUploads -= 1; }
     }
     if (method === 'GET' && pathname.startsWith('/api/files/')) {
       const file = await files.get(pathname.slice(11));
@@ -219,6 +242,7 @@ async function createServer(options = {}) {
       activeActions += 1;
       try {
         const input = await readJson(req, 32 * 1024 * 1024);
+        requireLiveRequest(req, res, current);
         if (!Array.isArray(input?.args) || typeof input.action !== 'string' || input.args.length > 8) throw fail(400, 'Invalid action input.');
         return json(res, 200, { result: await services.invoke(input.action, input.args) });
       } finally { activeActions -= 1; }
