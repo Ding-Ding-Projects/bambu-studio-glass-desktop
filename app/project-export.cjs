@@ -104,6 +104,9 @@ function measurement(input, total) {
   if (total.vertices > MAX_VERTICES || total.faces > MAX_TRIANGLES) throw new Error('The layout exceeds the geometry limit. Save fewer objects in one 3MF.');
   if (!Array.from(vertices).every((value) => number(value, -100_000, 100_000)) ||
       !Array.from(indices).every((value) => integer(value, 0, n - 1))) throw new Error('An object contains invalid mesh coordinates or triangle indices.');
+  const referenced = new Uint8Array(n);
+  for (const index of indices) referenced[index] = 1;
+  if (referenced.includes(0)) throw new Error('This object contains unused vertices. Clean the mesh before exporting a project copy.');
   return { positions: Plate.localize(vertices).positions, indices, n, faces };
 }
 
