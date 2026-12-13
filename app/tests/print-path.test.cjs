@@ -25,3 +25,27 @@ test('remote names drop model extensions and extra dots', () => {
   assert.equal(safeRemoteName('/tmp/x.3mf', 'v1.2 final'), 'v1_2_final.3mf');
   assert.equal(safeRemoteName('/tmp/...gcode'), 'print.gcode');
 });
+
+test('Send uses the engine print file only when it holds this exact G-code', () => {
+  const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path'); const crypto = require('node:crypto');
+  const { zip } = require('../zip.cjs');
+  const { slicedPackageFor } = require('../printer/bambu-lan.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-pkg-'));
+  const gcode = path.join(dir, 'plate.gcode');
+  fs.writeFileSync(gcode, 'G28\nG1 X10\n');
+  const md5 = (b) => crypto.createHash('md5').update(b).digest('hex').toUpperCase();
+  const write = (body) => fs.writeFileSync(path.join(dir, 'plate.gcode.3mf'), zip([
+    ['Metadata/slice_info.config', '<config/>'], ['Metadata/plate_1.gcode', body], ['Metadata/plate_1.gcode.md5', md5(body)]]));
+  assert.equal(slicedPackageFor(gcode), null);
+  write('G28\nG1 X10\n');
+  assert.equal(slicedPackageFor(gcode), path.join(dir, 'plate.gcode.3mf'));
+  write('G28\nG1 X99\n');
+  assert.equal(slicedPackageFor(gcode), null);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('slicing asks the engine for the print file beside the G-code', () => {
+  const { sliceArgs } = require('../slicer.cjs');
+  const args = sliceArgs('/r', '/m.stl', '/out/plate.gcode', { printer: 'Bambu Lab H2C 0.4 nozzle' });
+  assert.deepEqual(args.slice(args.indexOf('--export-3mf'), args.indexOf('--export-3mf') + 2), ['--export-3mf', '/out/plate.gcode.3mf']);
+});

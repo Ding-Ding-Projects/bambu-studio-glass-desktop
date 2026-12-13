@@ -8,6 +8,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { EventEmitter } = require('node:events');
 const { gcodeTo3mf } = require('../door-monitor.cjs');
+const { openZip } = require('../cloud/unzip.cjs');
 const { MqttClient } = require('./mqtt.cjs');
 const { FtpsUploader } = require('./ftps.cjs');
 const Models = require('../ui/lib/printer-models.js');
@@ -196,6 +197,25 @@ function safeRemoteName(localPath, wanted) {
   return base + ext;
 }
 
+// The engine's print file next to a sliced G-code (plate.gcode -> plate.gcode.3mf), only when
+// the G-code inside it is this exact G-code, checked by its MD5. Anything else returns null.
+function slicedPackageFor(gcodePath) {
+  const pkg = gcodePath.replace(/\.gcode$/i, '.gcode.3mf');
+  try {
+    if (pkg === gcodePath || !fs.statSync(pkg).isFile()) return null;
+    const zip = openZip(pkg);
+    try {
+      if (!zip.has('Metadata/slice_info.config') || !zip.has('Metadata/plate_1.gcode')) return null;
+      const want = crypto.createHash('md5').update(fs.readFileSync(gcodePath)).digest('hex').toUpperCase();
+      // The writer stores the plate G-code's MD5 beside it; reading that avoids unpacking a long print.
+      const inner = zip.has('Metadata/plate_1.gcode.md5')
+        ? zip.read('Metadata/plate_1.gcode.md5', { maxBytes: 64 }).toString('utf8').trim().toUpperCase()
+        : crypto.createHash('md5').update(zip.read('Metadata/plate_1.gcode', { maxBytes: 512 * 1024 * 1024 })).digest('hex').toUpperCase();
+      return inner === want ? pkg : null;
+    } finally { zip.close(); }
+  } catch { return null; }
+}
+
 // Printers that read print files from the SD card path (file:///sdcard/...). Every newer model
 // (H2C, H2D, H2S, P2S, X2D and later) refuses that with "unsupported print file path or name"
 // and takes ftp:/// paths, and starts plain G-code only inside a .gcode.3mf, as Bambu Studio sends it.
@@ -236,7 +256,13 @@ class LanPrinter extends EventEmitter {
     const ftpPaths = !usesSdcard(this.cfg.serial, this.status && this.status.model);
     // A newer printer starts plain G-code only inside a .gcode.3mf: wrap it in a temporary file first.
     let wrapped = null;
-    if (ftpPaths && name.endsWith('.gcode')) {
+    const sliced = ftpPaths && name.endsWith('.gcode') ? slicedPackageFor(localPath) : null;
+    if (sliced) {
+      // The engine's print file for this exact G-code: what Bambu Studio itself would send.
+      name = name.replace(/\.gcode$/, '.gcode.3mf');
+      localPath = sliced;
+      plate = 1;
+    } else if (ftpPaths && name.endsWith('.gcode')) {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-send-'));
       wrapped = path.join(dir, 'plate.gcode.3mf');
       fs.writeFileSync(wrapped, gcodeTo3mf(fs.readFileSync(localPath), 1));
@@ -274,4 +300,4 @@ class LanPrinter extends EventEmitter {
   disconnect() { if (this.mqtt) this.mqtt.end(); }
 }
 
-module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, commandPayload, makePeerCheck, safeRemoteName };
+module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, commandPayload, makePeerCheck, safeRemoteName, slicedPackageFor };

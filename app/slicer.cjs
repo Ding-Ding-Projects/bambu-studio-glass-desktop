@@ -127,6 +127,9 @@ function sliceArgs(resources, modelPath, outPath, sel = {}, opts = {}) {
     if (cleanName(ink)) args.push('--filament', cleanName(ink));
   }
   if (opts.dataDir) args.push('--data-dir', opts.dataDir);
+  // Also the print file Bambu Studio sends, beside the G-code; newer printers need it to start.
+  // An engine without --export-3mf ignores it and Send falls back to its own wrapper.
+  if (/\.gcode$/i.test(outPath)) args.push('--export-3mf', outPath.replace(/\.gcode$/i, '.gcode.3mf'));
   return args.concat(overrideArgs(opts.overrides), plateSliceArgs(opts));
 }
 
