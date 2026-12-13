@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 94 work on the website, 19 work there in part, 26 are described only.
+Every feature this project has to account for, one article each: 139 in all. 95 work on the website, 18 work there in part, 26 are described only.
 
 ## Language and voice
 
@@ -57,7 +57,7 @@ Every feature this project has to account for, one article each: 139 in all. 94 
 | [An info button above every control](info-icon-guidance.md) | Works here | Each control has a small info button that opens an explanation and steps for that control. |
 | [Settings that explain themselves](settings-explanations.md) | Works here | Each setting says what it does, not just its name, and says where its value came from. |
 | [Fix it right where it is mentioned](settings-quick-add.md) | Works here | When a message tells you to set something in Settings, the field and its Save button are right there. |
-| [Choosing where data is kept](data-folder-choice.md) | Partly here | The app lets you choose its profile folder and its save folder with a real folder picker. |
+| [Choosing where data is kept](data-folder-choice.md) | Works here | The app lets you choose its profile folder and its save folder with a real folder picker. |
 | [Drop a file to fill a path](path-drop-helper.md) | Works here | Beside each path field is a spot where you drop a file or folder to fill in the path. |
 | [Starting points for an empty editor](blank-editors.md) | Works here | An editor that opens empty offers presets made from the real defaults. |
 | [Queue an action behind a running job](queue-instead-of-wait.md) | Works here | A queued action can start after its blocking job finishes. The person can see what it is waiting for and cancel it. |

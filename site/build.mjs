@@ -493,6 +493,8 @@ export async function build(opts = {}) {
 <script src="${root}words.js?v=${assetV}" defer></script>
 <script src="${root}prefs-core.js?v=${assetV}" defer></script>
 <script src="${root}prefs.js?v=${assetV}" defer></script>
+<script src="${root}profile-core.js?v=${assetV}" defer></script>
+<script src="${root}profile.js?v=${assetV}" defer></script>
 <script src="${root}controls-core.js?v=${assetV}" defer></script>
 <script src="${root}qr-core.js?v=${assetV}" defer></script>
 <script src="${root}controls.js?v=${assetV}" defer></script>
@@ -2432,6 +2434,62 @@ ${history.map(relCard).join('\n')}
       </div>
     </div>
   </section>
+  <section class="card pfold" id="storage" aria-labelledby="h-storage">
+    <div class="wlhead"><h2 class="ttl2" id="h-storage">${icon('folder', 's')}Where your data lives</h2><span class="chip" data-pf-chip>${icon('device', 's')}<span>This browser</span></span></div>
+    <p class="cap">A folder you choose is checked first. Nothing moves until you confirm, and this browser keeps its own copy until the folder reads back the same.</p>
+    <div class="pfgrid">
+      <div class="pfcol">
+        <div class="wlbox pfcard" data-pf>
+          <div class="pfhead"><span class="pfic" aria-hidden="true">${icon('database')}</span><div><h3 class="ttl3">Profile folder</h3><p class="cap">Settings, layouts, notes, history and your words file</p></div><span class="chip mute" data-pf-badge>${icon('device', 's')}<span>This browser</span></span></div>
+          <div class="pfpick"><span class="pfpath" data-pf-picked data-no-words>No folder chosen yet</span><div class="row"><button type="button" class="btn tone" data-pf-browse>${icon('folder', 's')}<span>Browse</span></button><button type="button" class="btn text" data-pf-default>${icon('reset', 's')}<span>Reset to default</span></button></div></div>
+          <p class="cap" data-pf-where data-no-words>In use: this browser's own storage. Default: this browser's own storage.</p>
+          <ul class="pfchecks" data-pf-checks aria-label="What the check found"></ul>
+          ${pseg('pf-mode', 'What to do with your data', [['move', 'Move data', 'arrow'], ['copy', 'Copy data', 'copy'], ['fresh', 'Start fresh', 'spark']], 'data-pf-mode')}
+          <p class="cap" data-pf-modenote>Moves your settings and their history into the folder. This browser keeps a working copy that follows the folder.</p>
+          <p class="cap wstat" role="status" data-pf-msg data-no-words>Choose a folder with Browse.</p>
+          <div class="row pfgo"><button type="button" class="btn text" data-pf-fail>${icon('warn', 's')}<span>Simulate a failed move</span></button><button type="button" class="btn fill shine" data-pf-go disabled>${icon('check', 's')}<span>Move profile folder</span></button></div>
+          <div class="row pflive" data-pf-live hidden><button type="button" class="btn fill shine" data-pf-reconnect hidden>${icon('plug', 's')}<span>Reconnect the folder</span></button><button type="button" class="btn tone" data-pf-load hidden>${icon('download', 's')}<span>Load the folder's profile</span></button><button type="button" class="btn tone" data-pf-now>${icon('commit', 's')}<span>Save to the folder now</span></button></div>
+        </div>
+        <div class="wlbox pfcard" data-sf>
+          <div class="pfhead"><span class="pfic" aria-hidden="true">${icon('save')}</span><div><h3 class="ttl3">Save folder</h3><p class="cap">Where every Save on the Tools pages goes: GIFs, icon packs, reports</p></div><span class="chip mute" data-sf-badge>${icon('download', 's')}<span>Downloads</span></span></div>
+          <div class="pfpick"><span class="pfpath" data-sf-picked data-no-words>Your Downloads folder</span><div class="row"><button type="button" class="btn tone" data-sf-browse>${icon('folder', 's')}<span>Browse</span></button><button type="button" class="btn text" data-sf-default hidden>${icon('reset', 's')}<span>Reset to default</span></button></div></div>
+          <p class="cap" data-sf-where data-no-words>In use: your Downloads folder. Default: your Downloads folder.</p>
+          <p class="cap wstat" role="status" data-sf-msg data-no-words>The website keeps no project files, so nothing moves: only new saves go to the folder you choose.</p>
+        </div>
+      </div>
+      <div class="pfcol">
+        <div class="wlbox" data-scope data-noun="commits">
+          <div class="wlhead"><h3 class="ttl3">${icon('history', 's')}Profile history</h3><span class="chip mute" data-pf-repo>${icon('time', 's')}<span>No history yet</span></span></div>
+          <p class="cap">The profile folder is a Git repository. Settled changes are committed in the background; nothing waits for it. Restore puts an earlier revision back as a new commit on top.</p>
+          <div class="head">${searchBox('Search the history', 'Search the history')}<span class="cap" data-count></span></div>
+          <ol class="pfcommits" data-pf-log data-no-words></ol>
+          <p class="cap" data-empty hidden>No commit matches this search.</p>
+          <p class="cap wstat" role="status" data-pf-logmsg data-no-words>The history starts when you choose a profile folder.</p>
+        </div>
+        <div class="wlbox">
+          <h3 class="ttl3">${icon('filter', 's')}Left out by .gitignore</h3>
+          <ul class="pfignore" data-pf-ignore data-no-words></ul>
+        </div>
+        <div class="wlbox pfremote" data-pf-remotebox>
+          ${srow('Back up to a private remote', 'The website cannot sign in or push, so it gives you the commands to run in a terminal opened in the profile folder.', psw('data-pf-remote', 'Back up to a private remote', false))}
+          <div class="pfrem" data-pf-rem hidden>
+            ${combo('Where the backup goes', [{ value: 'github', label: 'GitHub, private repository', icon: 'cloud' }, { value: 'gitlab', label: 'Local GitLab on this network', icon: 'device' }, { value: 'other', label: 'Other Git address', icon: 'link' }])}
+            <label class="tf">${icon('link', 's')}<span class="vh">Address of the private repository</span><input type="text" autocomplete="off" spellcheck="false" data-pf-addr placeholder="Address of the private repository"></label>
+            ${srow('Include secret files', 'Lock codes, the code vault and your words file. Off for every push unless the backup stays on your own network.', psw('data-pf-secrets', 'Include secret files', false))}
+            <p class="pfrec" data-pf-rec role="status">History stays on this computer only.</p>
+            <div class="pfcmd"><pre data-pf-cmds data-no-words></pre><button type="button" class="btn tone" data-pf-copy>${icon('copy', 's')}<span>Copy the commands</span></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <dialog class="pfdlg" data-pf-dlg aria-labelledby="pf-dlg-title">
+      <div class="pfdhead"><span class="pfdbadge" data-pf-dbadge aria-hidden="true">${icon('check', 'ok')}${icon('x', 'bad')}</span><div><h3 id="pf-dlg-title" data-pf-dtitle>Moving the profile folder</h3><p class="cap" data-pf-dpath data-no-words></p></div></div>
+      <div class="pfbar" aria-hidden="true"><i data-pf-dbar></i></div>
+      <ol class="pfsteps" data-pf-dsteps data-no-words></ol>
+      <p class="cap" data-pf-dnote role="status" data-no-words></p>
+      <div class="row pfdacts"><button type="button" class="btn text" data-pf-dsecond>${icon('undo', 's')}<span>Undo move</span></button><button type="button" class="btn fill" data-pf-dclose>${icon('check', 's')}<span>Done</span></button></div>
+    </dialog>
+  </section>
   <section class="card rows" id="name" aria-labelledby="h-name" data-school-hide>
     <h2 class="ttl2" id="h-name">${icon('label', 's')}A name of your own</h2>
     ${srow('Name this website shows', 'Every page, the side menu and the browser tab use it instead of <b data-no-words>Bambu Studio Glass</b>. It stays in this browser. The shipped name comes back in one step.', `<div class="ctl namectl"><label class="tf">${icon('label', 's')}<span class="vh">New name</span><input type="text" maxlength="40" autocomplete="off" spellcheck="false" data-name-new placeholder="New name"></label><button type="button" class="btn fill shine" data-name-save>${icon('check', 's')}Use this name</button><button type="button" class="btn text" data-name-ship disabled>${icon('undo', 's')}Put the shipped name back</button></div>`)}
@@ -2792,6 +2850,8 @@ ${history.map(relCard).join('\n')}
   const saveDirJs = await readFile(join(here, 'src', 'savedir-core.js'), 'utf8');
   const secKeyJs = await readFile(join(here, 'src', 'seckey-core.js'), 'utf8');
   const wordLockJs = await readFile(join(here, 'src', 'wordlock-core.js'), 'utf8');
+  const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
+  const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
@@ -2826,7 +2886,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -2874,6 +2934,8 @@ ${history.map(relCard).join('\n')}
     ['savedir-core.js', saveDirJs, 'js'],
     ['seckey-core.js', secKeyJs, 'js'],
     ['wordlock-core.js', wordLockJs, 'js'],
+    ['profile-core.js', profileCoreJs, 'js'],
+    ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
     ['workflows-core.js', workflowsJs, 'js'],
     ['controls.js', controlsJs, 'js'],

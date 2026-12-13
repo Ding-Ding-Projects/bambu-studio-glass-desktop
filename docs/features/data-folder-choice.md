@@ -2,7 +2,7 @@
 
 # Choosing where data is kept
 
-Finding your way · **Partly here**. Part of it works on this website.
+Finding your way · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,29 +10,29 @@ The app lets you choose its profile folder and its save folder with a real folde
 
 ## On this website
 
-Every page of Tools now has a Files save to bar. In Chrome and Edge, Choose a folder opens the browser's own folder picker, and from then on every Save on the page, a GIF, an icon pack, a report, writes straight into that folder for the rest of the visit. A file of the same name is never overwritten: the new one gets a number, the way a downloads folder does it. Use Downloads goes back. Browsers without a folder picker keep saving to Downloads and the bar says so. The website keeps what it remembers in the storage this browser gives this site, and that place cannot be chosen, so the app's profile folder choice stays the app's own.
+Settings, Where your data lives. Profile folder: Browse opens the browser's own folder picker and checks the folder first (writable, empty, already a profile, or another Git repository, which is refused). Move data, Copy data or Start fresh then runs in a dialog that writes, records, reads everything back and only then switches; Simulate a failed move shows it stopping with nothing changed. The folder is a real Git repository on the branch main with a .gitignore: every settled change on any page is committed in the background, Profile history lists the commits with a search, and Restore puts an earlier revision back as a new commit. Back up to a private remote gives the exact commands to push it, and secret files go only to a Local GitLab. Save folder: the folder every Save on the Tools pages writes into, kept between visits.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#base64)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#storage)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting.
+From the app's record, docs/app-features.md: Not built in the app yet. Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting. The website keeps its profile folder as a real Git repository in a folder you choose, moves it with a checked, verified dialog, lists and restores its history, and keeps the Tools save folder between visits (Settings, Where your data lives).
 
 ## Settings
 
-Open Tools, press Choose a folder in the Files save to bar and pick a folder. Press Use Downloads to go back.
+Settings, Where your data lives: Profile folder with Browse, Reset to default, Move data, Copy data or Start fresh, Simulate a failed move and the move button; Save to the folder now; Profile history with a search and Restore; Left out by .gitignore; Back up to a private remote with the host, the address and Include secret files; Save folder with Browse and Downloads. The Tools pages also have Choose a folder and Use Downloads.
 
 ## When it goes wrong
 
-If the browser says the page may not write there, pick another folder or press Use Downloads; the file that failed is not saved anywhere.
+Only Chrome and Edge have a folder picker; other browsers keep everything in their own storage and the page says so. The browser asks again for the folder after a restart: press Reconnect. Typing a path is the app's own. The website cannot push, so the backup is commands you run. History that Git has packed (after git gc) is not listed, and the page says so. If the move dialog stops, this browser is still in charge and nothing switched.
 
 ## Privacy
 
-The folder you pick is known to this page only until you leave it. Its name is never kept, and nothing in it is read or sent.
+The folder stays on your computer and nothing in it is sent. The folder handle and its name are kept in this browser only. Lock codes, the code vault and your words file go into the folder's secrets folder, which .gitignore keeps out of the history unless you say otherwise.
 
 ## How it was checked
 
-Tests check safe names, numbered copies that never overwrite, a folder that refuses, and that the saver keeps and sends nothing. Checked on desktop, phone and light theme, with a picked folder and without one.
+Tests make real repositories and check them with git itself: git fsck, git log, a clean git status, a commit made by git read back, packed history, secrets kept out, and the built page. In Chromium, a folder was checked, a simulated failed move wrote nothing, a real move switched, a changed setting was committed, a second page followed the folder, Restore brought a setting back, secret files were refused for GitHub, the Tools pages kept the save folder, and the folder copied to disk passed git fsck with a clean status, at 1440, 390 and 320 pixels wide.
 
 ## Related
 

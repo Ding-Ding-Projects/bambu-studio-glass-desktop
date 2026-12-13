@@ -530,8 +530,8 @@
     };
     // ================================================================ Save folder
     // Where every Save on this page goes: the Downloads folder, or a folder chosen with the
-    // browser's own folder picker. The choice lasts for this visit; nothing is written anywhere
-    // else, and a file of the same name is never overwritten.
+    // browser's own folder picker. The choice is kept with Settings, Where your data lives
+    // (src/profile.js); nothing is written anywhere else, and a file of the same name is never overwritten.
     const SD = window.BSG_SAVEDIR;
     let saveDir = null;
     const saveBox = document.querySelector('[data-saveto]');
@@ -540,14 +540,16 @@
       const can = !!(SD && SD.canPick(window));
       $('[data-saveto-name]', saveBox).textContent = saveDir ? saveDir.name : 'your Downloads folder';
       $('[data-saveto-note]', saveBox).textContent = saveDir
-        ? 'Every Save on this page writes into this folder for the rest of this visit. A file of the same name is kept, and the new one gets a number.'
+        ? 'Every Save on the Tools pages writes into this folder until you press Use Downloads, here or in Settings. A file of the same name is kept, and the new one gets a number.'
         : can ? 'Every Save on this page goes to the browser\'s Downloads folder. Choose a folder to save there instead.'
           : 'This browser has no folder picker, so every Save goes to its Downloads folder. Chrome and Edge can choose a folder.';
       $('[data-saveto-pick]', saveBox).hidden = !can;
       $('[data-saveto-reset]', saveBox).hidden = !saveDir;
       saveBox.classList.toggle('chosen', !!saveDir);
     };
+    const PF = window.BSG_PROFILE;
     const saveBlob = async (blob, name) => {
+      if (!saveDir && PF) { saveDir = await PF.saveFolder(true).catch(() => null); drawSaveTo(); }
       if (!saveDir) { download(blob, name); return; }
       try {
         const out = await SD.write(saveDir, name, blob);
@@ -561,6 +563,7 @@
       $('[data-saveto-pick]', saveBox).addEventListener('click', async () => {
         try {
           saveDir = await window.showDirectoryPicker({ id: 'bsg-save', mode: 'readwrite', startIn: 'downloads' });
+          PF?.setSaveFolder(saveDir);
           drawSaveTo();
           toast(`Files now save to ${saveDir.name}.`);
           if (B.moving()) { saveBox.classList.remove('land'); void saveBox.offsetWidth; saveBox.classList.add('land'); }
@@ -568,8 +571,10 @@
           if (e && e.name !== 'AbortError') toast('That folder cannot be used. Files still go to Downloads.');
         }
       });
-      $('[data-saveto-reset]', saveBox).addEventListener('click', () => { saveDir = null; drawSaveTo(); toast('Files save to Downloads again.'); });
+      $('[data-saveto-reset]', saveBox).addEventListener('click', () => { saveDir = null; PF?.setSaveFolder(null); drawSaveTo(); toast('Files save to Downloads again.'); });
       drawSaveTo();
+      // A folder chosen on an earlier visit, if the browser still allows it without asking.
+      PF?.saveFolder(false).then((h) => { if (h && !saveDir) { saveDir = h; drawSaveTo(); } }).catch(() => {});
     }
     const copyText = async (text, done) => {
       try { await navigator.clipboard.writeText(text); toast(done); }

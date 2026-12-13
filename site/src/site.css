@@ -3192,3 +3192,80 @@ html[data-motion=full] .wlpages li.bad{animation:wlpop .5s var(--spring) both}
 @keyframes wlpop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:30rem){.wlbox{padding:.625rem}.wllist li{grid-template-columns:minmax(0,1fr) auto;row-gap:.25rem}.wllist li>svg{display:none}.wllist li .chip{grid-column:1/-1;justify-self:start}.wlpage{padding:.75rem}.wlpages li{grid-template-columns:auto minmax(0,1fr)}.wlpages li .chip{grid-column:2;justify-self:start}}
 .wlacts:not(:has(button:not([hidden]))){display:none}
+/* Where your data lives: the profile folder, the save folder and the folder's Git history */
+.pfold{display:grid;gap:.875rem}
+.pfgrid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:72rem){.pfgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.pfcol{display:grid;gap:1rem;align-content:start;min-width:0}
+.pfhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem}
+.pfhead .ttl3{margin:0}.pfhead p{margin:.125rem 0 0}
+.pfic{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.875rem;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);box-shadow:0 10px 22px -10px var(--acc)}
+.pfic svg{width:1.25rem;height:1.25rem}
+.pfpick{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pfpath{flex:1 1 12rem;min-width:0;padding:.625rem .875rem;border-radius:.875rem;border:1px solid var(--edge);background:var(--raised);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfchecks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.375rem}
+.pfchecks:empty{display:none}
+.pfgo{justify-content:flex-end}
+.pfcommits{list-style:none;margin:0;padding:0;display:grid;gap:0;max-height:24rem;overflow:auto;overscroll-behavior:contain;padding-right:.25rem}
+.pfcommits:empty{display:none}
+.pfcommits li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.625rem;padding:.5rem .5rem .5rem 0}
+.pfcommits li::before{content:'';position:absolute;left:.4375rem;top:0;bottom:0;width:2px;background:var(--edge)}
+.pfcommits li:first-child::before{top:50%}.pfcommits li:last-child::before{bottom:50%}
+.pfdot{position:relative;z-index:1;width:1rem;height:1rem;border-radius:50%;border:2px solid var(--outline,var(--muted));background:var(--ground)}
+.pfcommits li.pftop .pfdot{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 .3125rem rgba(var(--acc-rgb),.18)}
+.pfcm{display:grid;min-width:0}.pfcm strong{font-size:.875rem;overflow-wrap:anywhere}
+.pfsha{font-size:.75rem;padding:.125rem .4375rem;border-radius:.5rem;background:var(--raised);color:var(--muted)}
+.pfignore{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
+.pfignore li{display:grid;grid-template-columns:minmax(6rem,auto) minmax(0,1fr);align-items:center;gap:.625rem;padding:.4375rem .625rem;border-radius:.75rem;background:var(--raised)}
+.pfignore code{font-size:.8125rem}
+.pfrem{display:grid;gap:.75rem}
+.pfrec{margin:0;padding:.625rem .875rem;border-radius:.875rem;background:var(--raised);border:1px solid var(--edge);color:var(--acc);font-size:.8125rem;font-weight:600}
+.pfrec.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--edge));background:color-mix(in srgb,var(--warn) 10%,var(--raised))}
+.pfcmd{display:grid;gap:.5rem}
+.pfcmd pre{margin:0;padding:.75rem .875rem;border-radius:.875rem;background:var(--raised);border:1px solid var(--edge);font-size:.75rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.pfcmd .btn{justify-self:start}
+.pfdlg{width:min(34rem,calc(100vw - 2rem));padding:1.25rem;border-radius:1.5rem;border:1px solid var(--edge);background:var(--dialog);color:var(--text);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:0 28px 60px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+.pfdlg[open]{display:grid;gap:.875rem}
+.pfdlg.failed{border-color:var(--danger)}
+.pfdhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.875rem;align-items:center}
+.pfdhead h3{margin:0;font-family:Manrope,Inter,sans-serif;font-size:1.25rem;font-weight:800}
+.pfdhead p{margin:.125rem 0 0;font-family:'JetBrains Mono',ui-monospace,monospace;overflow-wrap:anywhere}
+.pfdbadge{position:relative;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--raised);color:var(--muted);border:1px solid var(--edge)}
+.pfdbadge svg{grid-area:1/1;width:1.5rem;height:1.5rem;opacity:0}
+.pfdlg.done .pfdbadge{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);border-color:transparent}.pfdlg.done .pfdbadge .ok{opacity:1}
+.pfdlg.failed .pfdbadge{background:var(--danger);color:var(--ground);border-color:transparent}.pfdlg.failed .pfdbadge .bad{opacity:1}
+.pfbar{height:.5rem;border-radius:1rem;background:var(--raised);overflow:hidden}
+.pfbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .45s var(--spring)}
+.pfdlg.failed .pfbar i{background:var(--danger)}
+.pfsteps{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
+.pfsteps li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;padding:.5rem .625rem;border-radius:.875rem;transition:background .3s,opacity .3s}
+.pfsteps li>div{display:grid;min-width:0}.pfsteps b{font-size:.875rem}
+.pfsi{position:relative;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid var(--edge);color:var(--on)}
+.pfsi svg{grid-area:1/1;width:1rem;height:1rem;opacity:0}.pfsi i{grid-area:1/1}
+.pfsteps li.wait,.pfsteps li.skip{opacity:.6}
+.pfsteps li.run{background:rgba(var(--acc-rgb),.1)}
+.pfsteps li.run .pfsi{border-color:var(--acc);border-top-color:transparent}
+.pfsteps li.ok .pfsi{border-color:transparent;background:linear-gradient(135deg,var(--acc),var(--acc2))}.pfsteps li.ok .pfsi .ok{opacity:1}
+.pfsteps li.bad{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.pfsteps li.bad .pfsi{border-color:transparent;background:var(--danger)}.pfsteps li.bad .pfsi .bad{opacity:1}.pfsteps li.bad .cap{color:var(--danger)}
+.pfdacts{justify-content:flex-end}
+html[data-motion=full] .pfchecks li{animation:wlpop .45s var(--spring) both;animation-delay:calc(var(--d,0)*70ms)}
+html[data-motion=full] .pfcommits li{animation:wlrow .45s var(--spring) both;animation-delay:calc(var(--d,0)*40ms)}
+html[data-motion=full] .pfignore li{animation:wlrow .45s var(--spring) both;animation-delay:calc(var(--d,0)*50ms)}
+html[data-motion=full] .pfcard.land{animation:pfland .7s var(--spring)}
+html[data-motion=full] .pfsteps li{animation:wlrow .4s var(--spring) both;animation-delay:calc(var(--d,0)*90ms)}
+html[data-motion=full] .pfsteps li.run .pfsi{animation:pfspin .8s linear 4}
+html[data-motion=full] .pfsteps li.ok .pfsi{animation:wlpop .45s var(--spring) both}
+html[data-motion=full] .pfdlg.done .pfdbadge{animation:pfburst 1s var(--spring) both}
+html[data-motion=full] .pfdlg.done .pfdbadge::after{content:'';position:absolute;inset:-.25rem;border-radius:50%;border:2px solid var(--acc);animation:pfring 1.1s ease-out both}
+html[data-motion=full] .pfdlg.pfshake,html[data-motion=full] .pfrec.pfshake{animation:wlshake .55s cubic-bezier(.36,.07,.19,.97) both,wlred 1.4s ease-out}
+html[data-motion=full] .pfcommits li.pftop .pfdot{animation:pfpulse 2.4s ease-out 2}
+@keyframes pfland{0%{transform:scale(.98);box-shadow:0 0 0 0 rgba(var(--acc-rgb),.45)}60%{transform:scale(1.01)}100%{transform:none;box-shadow:0 0 0 1.25rem transparent}}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+@keyframes pfburst{0%{transform:scale(.4) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+@keyframes pfring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes pfpulse{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.5)}100%{box-shadow:0 0 0 .75rem transparent}}
+@media (max-width:30rem){.pfhead{grid-template-columns:auto minmax(0,1fr)}.pfhead>.chip{grid-column:1/-1;justify-self:start}.pfcommits li{grid-template-columns:auto minmax(0,1fr) auto;row-gap:.25rem}.pfcommits li>.btn,.pfcommits li>.chip{grid-column:2;justify-self:start}.pfignore li{grid-template-columns:minmax(0,1fr)}.pfdlg{padding:1rem}}
+/* Profile history timeline on narrow screens: each dot sits at the top of its row and the line joins dot to dot. */
+.pfcommits li:only-child::before{display:none}
+@media (max-width:30rem){.pfcommits li{align-items:start}.pfcommits li>.pfdot{margin-top:.3rem}.pfcommits li:first-child::before{top:1rem}.pfcommits li:last-child::before{bottom:auto;height:1rem}.pfcommits li:first-child:last-child::before{display:none}}
