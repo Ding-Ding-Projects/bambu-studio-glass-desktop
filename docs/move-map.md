@@ -1,21 +1,23 @@
-# Move map: Bambu Studio to this desktop app
+# Move map for Bambu Studio Glass
 
-This page maps what it takes to move Bambu Studio into this app. It was written on 2026-12-11 from this repository at commit `1e23845` and from the source fork `Ding-Ding-Projects/BambuStudio` at commit `c97a7f6`, both read without building or running either. Counts for the source app come from its file tree on that day.
-
-The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 15 screens and one board for each of the 136 required features. Those are designs only.
+Use this map to check what you can do in Glass, which steps still need a physical printer, and where the original Bambu Studio tools have no equivalent yet. The comparison started on 2026-12-11 with Glass `1e23845` and [BambuStudio](https://github.com/Ding-Ding-Projects/BambuStudio) `c97a7f6`. The source sizes below refer to that comparison. The current status includes the Glass changes through `fe220d6`.
 
 ## Where this app stands
 
-| Part | Today |
-| --- | --- |
-| Window and interface | An Electron window with HTML and CSS in `app/ui`, no framework. Three of the seven workspaces exist (Prepare, Preview, Device), plus Settings and the first-start terms. |
-| Engine | A small C++17 engine in `engine/src` (8 files). It reads STL and OBJ, slices walls only and writes G-code. It is not Bambu Studio's engine. |
-| Printers | LAN mode over MQTT/TLS and FTPS, tested against the fake printer in `app/tests` only. |
-| Bambu account | Sign-in through Bambu Lab's network plugin in a C++ host, tested with a fake plugin and server only. |
-| Build | `build.bat`, `build-installer.bat`, `download-dependencies.bat` and the build assistant. Not yet run on a Windows machine. |
-| GitHub Actions | "Engine on Windows" and "App on Windows" pass on `main`. The release workflow has not succeeded yet: its run on `1e23845` failed in `build.bat`, where CMake found no C++ compiler. A fix that pins CMake 4.5.1 and gives the installer an icon link is on `main` (`bb108fb`, `a03540e`); its release run had not finished when this line was written. Since then releases have been published: `v0.1.0-ci.11` on 11 December 2026 carries the installer and `SHA256SUMS.txt`, and GitHub's own hash of the installer matched that list when the website build checked it. |
-| Website | The site files are in `site/` and `.github/workflows/pages.yml` builds and publishes them on every push to `main` (stage 3). It was built and looked at on a development machine at three screen sizes, in one browser engine. The published address was opened on 11 December 2026: Home and Download loaded from commit `d220a84` and offered the checked release `v0.1.0-ci.15`. The other pages were not opened there. |
-| Design | Four boards in `design/` before this map; 151 more in `design/screen-map`. |
+Nine stages had implementation work in the earlier handoff, numbered 1 to 5, 7 to 9 and 11. Those nine stages still have gaps. Stages 6 and 10 also have working features. A stage counts as complete only after the work and checks named in the [roadmap](../ROADMAP.md) are complete.
+
+| Task | Available in Glass | Remaining checks or work |
+| --- | --- | --- |
+| [Arrange a project](interface/workspace-tabs.md) | Workspace tabs and a separate tab per open document. Prepare shows up to 36 plates with names, side controls and a focused view. | Full project round trips, painted face data in slices, angled cuts, connectors and splitting objects. |
+| [Choose a printer](printers/h2c-and-quick-add.md) | The H2C presets use a rectangular plate and tool-specific reach. Quick add is beside the printer selector in Send print job. | Automatic LAN discovery, a live device test and complete Ink Dispenser synchronization. |
+| [Set up a print](slicing/plate-settings.md) | The full engine slices separate placed objects, uses the selected plate overrides and offers Normal, Express and Super Express on supported profiles. | More reviewed startup templates, Lubricate mode and complete sliced project output with thumbnails. |
+| [Find a model](interface/discover.md) | Online Models and MakerLab are in Discover and under Home's recent files. Import review precedes Prepare. | External services may limit embedding, sign-in or downloads. Use the official page when offered. |
+| [Use a Bambu account](bambu-account/README.md) | Desktop verifies the seven official files individually on download and before loading a saved copy. | Real account sign-in, cloud printer listing and cloud printing. |
+| [Run Glass on a network](building/deploy-glass.md) | A separate authenticated workspace runs in Docker with its own files and a Linux slicer. The portable deployment tool carries the matching source. | Check the exact release for matching [appliance media](building/appliance.md). Hardware, hypervisor import, tailnet sign-in and paid deployments require separate verification. |
+| [Build on Windows](building/README.md) | Both root scripts ran on Windows. The installer and update files were downloaded and checked. A published update was applied to an existing installation. | Fresh installation, removal and update cancellation are separate checks. |
+| [Review the wider catalogue](app-features.md) | 38 built entries, 39 partial, 40 unbuilt, 14 for the website and 8 inapplicable, out of 139. | 79 desktop entries are still partial or unbuilt. This inventory counts features, not stages. |
+
+The [screen map](../design/screen-map/README.md) is the earlier design inventory. Compare it with the [current captures](../README.md) for actual behavior.
 
 ## What the source app has
 
@@ -23,7 +25,7 @@ The screens are drawn in [`design/screen-map`](../design/screen-map/README.md): 
 | --- | --- |
 | Interface | About 2,100 source files and 302 screen classes, written with wxWidgets and OpenGL. |
 | 3D tools | About 21 tools on the plate (move, rotate, scale, cut, paint supports, paint seams, colour painting, measure, text, and more). |
-| Engine | `libslic3r`: the full slicer with infill, surfaces, supports, multi-colour, arrangement and project files. This app does not use it yet. |
+| Engine | `libslic3r`: the full slicer with infill, surfaces, supports, multi-colour, arrangement and project files. Glass now uses it in the full slicing engine. |
 | Profiles | 4,202 printer, material and process profile files. |
 | Third-party libraries | 31 built by `deps/CMakeLists.txt`: Assimp, Blosc, Boost, CGAL, CURL, Cereal, EXPAT, FFMPEG, FreeType, GLEW, GLFW, GMP, JPEG, MPFR, NLopt, OCCT, OpenCSG, OpenCV, OpenEXR, OpenMeshCraft, OpenSSL, OpenVDB, PNG, Qhull, TBB, TIFF, ZLIB, libgit2, libharu, libnoise, wxWidgets. |
 
@@ -38,49 +40,41 @@ Pieces in the fork that can be reused instead of rewritten:
 
 | Screen | In the source app | In this app today | Board |
 | --- | --- | --- | --- |
-| Home | Recent files, guides, account | Not built | `Home` |
-| Prepare | Plate, object list, presets, all 3D tools | Built for one model and walls-only slicing | `Prepare` |
-| Parameters | Every process, material and printer option | A small set of process settings in Prepare | `Parameters` |
-| Preview | G-code view by line type, speed, layer and more | Built, layer by layer | `Preview` |
-| Device | Status, camera, controls, Ink Dispenser | Built for LAN status and controls; no camera, no Ink Dispenser | `Device` |
-| Send print | Plate check, Ink Dispenser mapping, options | A simple send in Device | `SendPrint` |
-| Multi-device | Farm view and queue | Not built | `MultiDevice` |
-| Project | Notes, files and model information | Not built | `Project` |
-| Calibration | Flow, pressure advance and other calibrations | Not built | `Calibration` |
-| Preferences | All application settings | Settings covers theme, glass, motion, plugin download and region | `Preferences` |
-| First start | Region, terms, printer choice, plugin | Terms only | `FirstStart` |
-| Problem states | Errors, offline, runout, failed print | Not designed before this map | `Problems` |
+| Home | Recent files, guides, account | Recent files and opt-in Online Models and MakerLab rows | `Home` |
+| Prepare | Plate, object list, presets, 3D tools | Multi-plate overview, placement, transforms, settings, editing and full slicing | `Prepare` |
+| Parameters | Process, material and printer options | Preset pickers, overrides, comparisons and user presets. Complete editing is still open. | `Parameters` |
+| Preview | G-code in different colour schemes | Layer controls, line type, speed, time and Ink estimates. Sliced project support remains incomplete. | `Preview` |
+| Device | Status, camera, controls, Ink Dispenser | LAN controls, compatible camera feeds and tray reports. Physical verification remains open. | `Device` |
+| Send print | Plate checks, mapping and print options | Quick add, mapping, preparation review and the door monitor queue | `SendPrint` |
+| Multi-device | Farm view and queue | Device tiles, list, filters and group actions. Real fleet checks remain open. | `MultiDevice` |
+| Project | Notes, files and model information | Inspect 3MF files, versions and plates. Full project editing remains open. | `Project` |
+| Calibration | Flow and pressure calibration | Guided workflows still need real hardware checks | `Calibration` |
+| Preferences | Application settings | Language, appearance, comfort, plugin and region controls. Some settings are incomplete. | `Preferences` |
+| First start | Region, terms, printer choice, plugin | Setup includes H2C. Saving a local setup needs no cloud account. | `FirstStart` |
+| Problem states | Offline, runout and print failures | Recovery actions exist for several conditions. Complete device fault coverage remains open. | `Problems` |
 
 Wording rule for every screen: the AMS is shown as "Ink Dispenser" and filament as "Ink".
 
 ## Dependencies that matter for the move
 
-- The real engine. Everything in Prepare and Preview beyond walls depends on `libslic3r`, and `libslic3r` pulls in most of the 31 libraries above (Boost, TBB, CGAL, OpenVDB, OCCT, NLopt and others). Building those on Windows is the largest single cost. wxWidgets, GLEW and GLFW are only needed by the old interface and can be left behind.
-- A way to call the engine from the window: the command-line slicer as a child process first, a native module or a local service later if speed needs it.
-- A 3D view in the window. The source app draws with OpenGL inside wxWidgets; this app needs a WebGL scene for the plate and the 3D tools.
-- The 4,202 profiles and the code that inherits and merges them.
-- Bambu Lab's network plugin, already hosted here by `bsg-cloud`, for cloud printing and the printer list.
-- The build toolchain pinned in `build.manifest.json` (Node 22.12.0, CMake 4.5.1, the GitHub CLI, a Microsoft C++ compiler) and Electron 45.7.0 with electron-builder 26.18.0.
+- The Windows package pins a separate `libslic3r` build and its profile resources. The legacy interface still uses wxWidgets. Glass draws the plate in WebGL.
+- The desktop and hosted editions check the plate protocol before passing positions, materials and startup choices to the engine.
+- The desktop network plugin runs inside `bsg-cloud` after consent and verification.
+- The toolchain versions and hashes are in `build.manifest.json`.
 
 ## How slicing works
 
-Today:
+1. Choose a full printer preset in Prepare. The installed profile supplies the build area, nozzle, compatible Ink and processes. The H2C bed is 330 × 320 mm. Each tool has its own reach inside it.
+2. Activate a plate. Use its pencil to rename it and the side strip to remove, orient, arrange, lock, customize or assign Ink groups. At narrow widths open **Plate actions**. Choose a print sequence, surface and supported layer ordering before slicing.
+3. Slice the active plate. Glass sends the geometry, placements and options to `bsg-slicer`, built from the source project's `libslic3r`. It produces G-code with walls, infill, surfaces and the selected preparation. Glass also has a small engine for inspecting meshes, reading G-code and making walls-only slices.
+4. Check the result in Preview. Each project keeps its own result. Changing preparation invalidates the previous output. Imported G-code has no trusted preparation selection.
+5. Open Send print job and review the printer, Ink mapping and options. Saving a new LAN printer selects it without sending a job.
 
-- The window starts the engine as a separate program (`app/engine.cjs` runs `bsg-engine slice <model> --out <file>`) and reads the one JSON object it prints.
-- Seven settings go in: layer height, first layer height, bed size, nozzle size, speed, nozzle temperature and bed temperature.
-- The engine reads one STL or OBJ model, cuts it into layers and writes one wall loop along every outline. There is no infill, no top or bottom surface, no support, no second wall, no profile and no Bambu Lab start G-code: the file starts with the two temperatures and a home command.
-- Preview reads the G-code back with `bsg-engine gcode`. That reader also takes G-code from Bambu Studio, Orca Slicer and PrusaSlicer.
-
-Planned (stage 7, nothing built yet):
-
-- Keep the same shape: the window hands a model and settings to a separate program and reads back the result. The program becomes Bambu Studio's own engine, `libslic3r`, built on Windows with the libraries it needs.
-- First route: the source app's command-line slicer as that program, with the 4,202 profiles loaded, writing a sliced project file. A native module or a local service comes later only if speed needs it.
-- Preview keeps reading the G-code that comes out, so it gains line types, speeds and Ink use per plate (stage 5) once the real engine writes them.
-- Prepare then grows plates, the object list, every parameter and arrangement on top of it (stage 8).
+Normal is the default. Super Express on the reviewed A1 0.4 mm preset retains heating and waits, homing, Ink loading and flushing, and mandatory protection. It skips separate priming and optional sounds. H2C supports Express. Its combined nozzle initialization prevents independently removing the prime line. Only an explicitly saved process preset keeps a faster choice.
 
 ## Print melodies and the fork's other own features
 
-The source fork adds features of its own on top of Bambu Studio. Its README names three language modes, automatic updates, local project history, a command palette, a pattern builder on every search, Home Assistant handover, Express print mode and the Melody creator; its roadmap also holds Lubricate mode, door chimes and a door monitor, cool down after a print and a quick printer switcher. The first version of this map and the boards in `design/screen-map` left the printer-side ones out. The melody list and the Melody creator are drawn there now (`Melodies` and `MelodyCreator`); the others are not. None of them exists in this app.
+The source fork adds features of its own on top of Bambu Studio. Its README names three language modes, automatic updates, local project history, a command palette, a pattern builder on every search, Home Assistant handover, Express print mode and the Melody creator; its roadmap also holds Lubricate mode, door chimes and a door monitor, cool down after a print and a quick printer switcher. The first version of this map and the boards in `design/screen-map` left the printer-side ones out. The melody list and the Melody creator are drawn there now (`Melodies` and `MelodyCreator`); the others are not. The comparison below separates the original description from what now works.
 
 Print melodies, as the fork's guides describe them (its code was not read for this map):
 
@@ -89,14 +83,11 @@ Print melodies, as the fork's guides describe them (its code was not read for th
 - **How the printer plays it**: `M1006` lines in the G-code, one line per time step. The fork's guide says the meaning of the parameters and the tick length were read off the stock tunes and have not been confirmed on a physical printer.
 - The melody model in the fork (`src/slic3r/GUI/Melody/MelodyModel.hpp`) does not depend on wxWidgets.
 
-What moving them takes:
+What is available in Glass:
 
-- The tunes live in the G-code, so they need the real engine and Bambu Lab's start G-code (stage 7). Today's engine writes neither, so nothing would play.
-- The tune list belongs in Send print (stage 6): choose a tune for a stage, then slice again.
-- The owner asked for two things the fork's guides do not describe: the chosen tunes are kept, so the next project starts with them and nobody has to choose again, and the choices can be exported to a file and imported from one. That needs the picks saved with the app's settings instead of with one project, a file format for them, and a check of an imported file before it replaces the current picks. The `Melodies` board draws it (kept-picks row, Import, Export, Undo import); the file name and format are not decided.
-- The Melody creator is one more dialog. Its model can be reused as it is behind the engine program or rewritten in JavaScript; the preview on the computer can use the window's own audio.
-- "Play on printer" needs a live G-code command over the LAN route. This app only starts a G-code file or a project file today. The fork has not observed whether a printer plays `M1006` sent that way.
-- Express print mode and Lubricate mode change the start G-code too, so they arrive with stage 7 as well.
+- The Melodies workspace contains 312 tunes for 19 stages. Choose a tune or Random, keep the choices, and import or export the selection. Re-slice to update the output.
+- Melody creator offers three voices, seven presets, preview, notation, JSON files and start or end G-code. Live playback and physical print timing still require testing.
+- Custom startup instructions require Normal. Follow the [preparation guide](slicing/plate-settings.md) for compatible modes. Lubricate remains an open item.
 
 ## Door chimes and the door monitor
 
@@ -117,11 +108,11 @@ What the door monitor web app is (its own repository, not the fork):
 - Three ways to run it: a portable setup wizard, `host.bat`, and Docker Compose. Setup from another app goes through `docker exec` and answers with a one-time sign-in link.
 - Its own roadmap says the door readings, the chimes, the cool down and the queue have not been confirmed on a physical printer.
 
-How it moves here (stage 11):
+Glass implementation and remaining checks (stage 11)
 
 - The door monitor comes into this repository as `door-monitor/`, with every feature it has today and its tests, and its page redrawn in this app's glass look. Nothing is dropped.
 - A **deployment assistant** (`door-monitor/assistant/`), a small desktop app like the build assistant: choose this computer or a Docker host over SSH, check Docker, build the image from the source the assistant carries or pull a published one, start it, wait for the health check, check the page from this computer and open it signed in. It also updates, stops and removes the monitor and shows its logs.
-- The Door chime card and its Door monitor section belong to the Device page, and the Queue button to Send print (stage 6). The card needs a live G-code command over the LAN route, which this app does not have yet.
+- The Door chime card and its Door monitor section belong to the Device page, and the Queue button to Send print (stage 6). The controls still need a physical printer check.
 - The boards are in [`design/door-monitor`](../design/door-monitor/README.md).
 
 ## Stages, smallest first
@@ -139,16 +130,12 @@ Sizes are rough: S is days, M is a week or two, L is several weeks, XL is months
 | 7 | The real engine behind the window: build `libslic3r` and its libraries on Windows, load the profiles, call it from the app | XL | 1 |
 | 8 | Prepare parity: plates, object list, every parameter, arrangement, project files | L | 7 |
 | 9 | The 3D tools on a WebGL plate | XL | 8 |
-| 10 | The 136 required features | XL | Spread across all stages; almost none exists in the app yet |
+| 10 | The 139 entries in the required feature catalogue | XL | Cross-cutting work, see the linked desktop inventory |
 | 11 | The door monitor web app in Docker (`door-monitor/`) with its deployment assistant; the Door chime card on the Device page and the Queue button in Send print | M | The web app and the assistant need nothing else; the card and the button need 6 |
 
-## Things worth knowing before starting
+## Verification boundaries
 
-1. This app is a new shell written from scratch, not a port of the source app's code. None of the source app's 302 screens or its engine runs here yet.
-2. Nothing here has been proved on Windows, on a real printer or with a real Bambu Lab account.
-3. The release workflow runs on every push. Its first passing run published the first release, `v0.1.0-ci.9`. Nothing in that release was tried on a machine for this map.
-4. The fork already holds a 9-screen web concept and about 1,220 web resources that fit an HTML interface.
-5. The required-feature catalogue has 136 features and none is optional. It is larger than the screen work.
-6. The boards in `design/screen-map` were not rendered where they were made, so their look is unchecked.
-7. The source fork's own printer-side features (print melodies, the Melody creator, Express print mode, Lubricate mode, door chimes) are not in the stage table. Of these, only the melody list and the Melody creator have boards. They sit on top of stages 6 and 7.
-8. Since 12 December 2026 door chimes and the door monitor are in the stage table as stage 11 and have boards in `design/door-monitor`. Point 7 still holds for the other features it names.
+- The desktop and hosted workspace share the interface. The hosted edition has its own owner account. Bambu's proprietary sign-in plugin runs on Windows. See the [deployment guide](building/deploy-glass.md) before choosing a host.
+- Local slices and simulated device responses do not establish a successful physical print. Preserve the hardware checks in the roadmap.
+- The source project's counts and the original boards describe the comparison at the time they were made. The current catalogue and the working screens can change independently.
+- For installed builds, download and check the exact release. A container tag, an appliance boot and a physical LAN connection are separate results.

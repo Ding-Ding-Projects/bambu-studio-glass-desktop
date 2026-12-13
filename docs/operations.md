@@ -26,7 +26,8 @@ For local engine checks, run `build.bat /s --with-tests`, then `ctest --test-dir
 1. Run the tests of each part you changed (table above).
 2. After a website layout change, run the clipping check (`site/clip-matrix.cjs`) and keep it at 0 faults.
 3. `node scripts/wording-lock.mjs` must say the lock holds.
-4. Tick a `ROADMAP.md` item only when it is built and checked. Update `HANDOFF.md`.
+4. After editing an article, run `node site/wiki.mjs` and inspect the generated diff. Run `node site/wiki.mjs --check` before publishing. An outdated copy blocks both the website and the release PDF.
+5. Tick a `ROADMAP.md` item only when it is built and checked. Update `HANDOFF.md`.
 
 ## Pushing
 
