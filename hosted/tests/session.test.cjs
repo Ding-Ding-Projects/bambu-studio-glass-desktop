@@ -120,3 +120,36 @@ test('an action already dispatched can settle after sign-out', async (t) => {
   finally { settle({ state: 'fixture-complete' }); }
   assert.deepEqual(await (await response).json(), { result: { state: 'fixture-complete' } });
 });
+
+test('same-host instances register and sign out independently using distinct persistent cookie names', async (t) => {
+  const first = await fixture(t);
+  const second = await fixture(t);
+  const a = await first.sign('register', 'first-owner');
+  const b = await second.sign('register', 'second-owner');
+  const cookieName = (headers) => headers.Cookie.split('=')[0];
+  assert.match(cookieName(a), /^bsgsid_[a-f0-9]{32}$/);
+  assert.match(cookieName(b), /^bsgsid_[a-f0-9]{32}$/);
+  assert.notEqual(cookieName(a), cookieName(b));
+  const requestOwner = (api, Cookie) => fetch(api.url + '/api/session/owner', { headers: { Cookie } });
+  const browserCookies = a.Cookie + '; ' + b.Cookie;
+  assert.equal((await requestOwner(first, browserCookies)).status, 204);
+  assert.equal((await requestOwner(second, browserCookies)).status, 204);
+  assert.equal((await requestOwner(first, b.Cookie)).status, 401);
+  assert.equal((await requestOwner(second, a.Cookie)).status, 401);
+  const legacy = 'bsgsid=' + a.Cookie.split('=')[1];
+  assert.equal((await requestOwner(first, legacy)).status, 401);
+  const logout = await first.post('/api/logout', undefined, { ...a, Cookie: browserCookies });
+  assert.equal(logout.status, 204);
+  assert.equal(logout.headers.get('set-cookie').split('=')[0], cookieName(a));
+  assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
+  assert.equal((await requestOwner(first, browserCookies)).status, 401);
+  assert.equal((await requestOwner(second, browserCookies)).status, 204);
+
+  const reopened = await fixture(t, { dataDir: first.dataDir });
+  assert.equal((await requestOwner(reopened, browserCookies)).status, 401);
+  assert.equal((await reopened.post('/api/register', { username: 'third', password: 'fixture-session-password' })).status, 409);
+  const newSession = await reopened.sign('login', 'first-owner');
+  assert.equal(cookieName(newSession), cookieName(a));
+  assert.notEqual(newSession.Cookie, a.Cookie);
+  assert.equal((await requestOwner(reopened, newSession.Cookie)).status, 204);
+});

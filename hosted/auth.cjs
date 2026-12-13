@@ -19,7 +19,27 @@ function fail(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-function createAuth(dir, { onSessionEnd = () => {} } = {}) {
+async function instanceCookieName(dir) {
+  const file = path.join(dir, 'session-instance-id');
+  let value;
+  try { value = await fs.readFile(file, 'utf8'); }
+  catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    const temporary = path.join(dir, '.session-instance-' + newValue() + '.tmp');
+    try {
+      await fs.writeFile(temporary, crypto.randomBytes(16).toString('hex'), { flag: 'wx', mode: 0o600 });
+      try { await fs.link(temporary, file); }
+      catch (linkError) { if (linkError.code !== 'EEXIST') throw linkError; }
+    } finally { await fs.rm(temporary, { force: true }); }
+    value = await fs.readFile(file, 'utf8');
+  }
+  if (!/^[a-f0-9]{32}$/.test(value)) throw new Error('The hosted instance session identity is invalid.');
+  return 'bsgsid_' + value;
+}
+
+async function createAuth(dir, { onSessionEnd = () => {} } = {}) {
+  const cookieName = await instanceCookieName(dir);
+  const cookiePrefix = cookieName + '=';
   const ownerFile = path.join(dir, 'owner.json');
   const sessions = new Map();
   const limits = new Map();
@@ -39,7 +59,7 @@ function createAuth(dir, { onSessionEnd = () => {} } = {}) {
   }
 
   function idFor(req) {
-    const value = String(req.headers.cookie || '').split(';').map((item) => item.trim()).find((item) => item.startsWith('bsgsid='))?.slice(7);
+    const value = String(req.headers.cookie || '').split(';').map((item) => item.trim()).find((item) => item.startsWith(cookiePrefix))?.slice(cookiePrefix.length);
     return SID.test(value || '') ? value : '';
   }
 
@@ -60,7 +80,7 @@ function createAuth(dir, { onSessionEnd = () => {} } = {}) {
 
   function cookie(res, req, id, maxAge, secure) {
     const suffix = secure || req.socket.encrypted ? '; Secure' : '';
-    res.setHeader('Set-Cookie', 'bsgsid=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + maxAge + suffix);
+    res.setHeader('Set-Cookie', cookiePrefix + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + maxAge + suffix);
   }
 
   function establish(res, req, username, secure) {
