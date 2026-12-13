@@ -13,6 +13,8 @@
   "Could not confirm the save on this computer. Check Device before entering the access code again.": "未能確認呢部電腦有冇儲存成功。請喺「裝置」檢查再輸入存取碼。",
   "Secure storage is unavailable. The access code could not be saved.": "安全儲存空間用唔到。未能儲存存取碼。",
   "Cannot read saved printers. Check secure storage and try again.": "讀唔到已儲存嘅打印機。請檢查安全儲存空間再試。",
+  "Cannot connect. Check the printer and try again.": "連線唔到。請檢查打印機再試。",
+  "Secure device storage is unavailable. Restore it before saving this printer.": "裝置嘅安全儲存空間暫時用唔到。請先還原，再儲存打印機。",
   "The host stores the encrypted door monitor password. It is separate from your sign-in password.": "主機會將門口監察密碼加密儲存。呢個密碼同登入密碼係分開嘅。",
   "This computer protects the saved door monitor password with its operating system key store.": "呢部電腦會用作業系統嘅金鑰庫保護門口監察密碼。",
   "Check the HTTPS address in Approved devices, its certificate and the page password. Enter the password again to retry.": "請檢查「已批准嘅裝置」入面嘅 HTTPS 地址、憑證同網頁密碼。請重新輸入密碼再試。",

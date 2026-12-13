@@ -266,6 +266,7 @@
   const saveUnconfirmed = 'Could not confirm the save on the host. Check Device before entering the access code again.';
   const desktopUnconfirmed = 'Could not confirm the save on this computer. Check Device before entering the access code again.';
   const saveErrors = new Map([
+    ['Secure device storage is unavailable. Restore it before saving this printer.', 'Secure device storage is unavailable. Restore it before saving this printer.'],
     ['This computer has no secure key store, so the access code cannot be saved.', 'Secure storage is unavailable. The access code could not be saved.'],
     ['Approve the exact printer IP in Approved devices on Device.', 'Approve this IP address in Approved devices, then enter the code again.'],
     ['The deployment operator must approve this printer address.', 'Ask the operator to approve this printer address before trying again.'],
@@ -368,9 +369,17 @@
     if (!id) return false;
     if (connected.has(id)) return true;
     if (id === selected) { $('d-connect').disabled = true; $('d-state-text').textContent = 'Connecting'; }
-    const r = await api.connect(id);
-    $('d-connect').disabled = false;
-    if (!r.ok) { ui.problems.report('printer-connect', { key: id, printerId: id, name: byId(id).name, host: byId(id).host, error: r.error }); renderDetail(); return false; }
+    let r;
+    try { r = await api.connect(id); }
+    catch { /* Device storage and transport details stay with the host. */ }
+    finally { $('d-connect').disabled = false; }
+    if (r?.ok !== true) {
+      const p = byId(id);
+      ui.problems.report('printer-connect', { key: id, printerId: id, name: p?.name, host: p?.host,
+        error: r?.error || 'Cannot connect. Check the printer and try again.' });
+      renderDetail();
+      return false;
+    }
     ui.problems.resolve('printer-connect', id); ui.problems.resolve('printer-lost', id);
     connected.add(id); renderList(); renderDetail(); changed();
     return true;

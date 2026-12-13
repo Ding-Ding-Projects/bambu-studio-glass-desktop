@@ -135,7 +135,6 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   }
 
   ipcMain.handle('printer:list', () => {
-    if (printerStore) return load().map(publicView);
     try { return readPrinters().map(publicView); }
     catch { throw new Error('Saved printers could not be read. Check secure storage and try again.'); }
   });

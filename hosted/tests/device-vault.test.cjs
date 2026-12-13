@@ -29,6 +29,13 @@ async function localServer(dir, createPrinter) {
     return { payload: await response.json(), cookie: response.headers.get('set-cookie') };
   }
   return {
+    async listStatus() {
+      const response = await fetch(origin + '/api/actions', {
+        method: 'POST', headers: { Origin: origin, 'content-type': 'application/json', ...auth },
+        body: JSON.stringify({ action: 'printer:list', args: [] }),
+      });
+      return { status: response.status, payload: await response.json() };
+    },
     async authenticate(mode, password) {
       const { payload, cookie } = await post('/api/' + mode, { username: 'fixture-owner', password }, {});
       assert.equal(payload.authenticated, true);
@@ -151,6 +158,9 @@ test('invalid printer storage prevents replacing the existing file and creating 
   const server = await localServer(dir);
   t.after(() => server.close());
   await server.authenticate('register', fixturePassword());
+  const state = await server.listStatus();
+  assert.equal(state.status, 500);
+  assert.deepEqual(state.payload, { error: 'The service could not complete the request.' });
   const result = await server.action('printer:add', { host, serial, accessCode: fixtureCode() });
   assert.equal(result.ok, false);
   assert.equal((await fs.readFile(file)).equals(damaged), true);

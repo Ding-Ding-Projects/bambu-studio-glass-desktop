@@ -18,6 +18,19 @@
   }
   const jobNameFrom = (p) => baseName(p).replace(/\.(gcode|3mf)$/i, '');
 
+  // An unavailable list must never look like an empty workshop or select a
+  // different machine after a refresh in an already-reviewed print dialog.
+  function savedPrinters(list, selected = null) {
+    if (!Array.isArray(list)) return 'unavailable';
+    const ids = new Set();
+    for (const p of list) {
+      if (![p?.id, p?.host, p?.serial].every((v) => typeof v === 'string' && v.trim()) || ids.has(p.id)) return 'unavailable';
+      ids.add(p.id);
+    }
+    if (selected && !list.some((p) => p.id === selected.id && p.serial === selected.serial && p.host === selected.host)) return 'changed';
+    return 'ok';
+  }
+
   function fmtTime(sec) {
     const s = Math.round(Number(sec) || 0);
     if (s <= 0) return '';
@@ -187,5 +200,5 @@
     return { rows, units, loaded, slots: slots.length, humidity: hum, damp: hum !== null && hum > 40, air, chip, note };
   }
 
-  return { preparation, setupOptions, BUSY, colourName, dispenser, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
+  return { savedPrinters, preparation, setupOptions, BUSY, colourName, dispenser, kindOf, jobNameFrom, baseName, fmtTime, fmtGrams, fmtBytes, printerLine, autoMap, mappingArray, trayLabel, plan, banner, sentNote };
 });

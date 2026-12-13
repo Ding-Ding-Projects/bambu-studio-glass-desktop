@@ -265,7 +265,9 @@ function createDevices(options) {
       'printer:list': () => method('printer:list')().filter((item) => targets.approved('printer', item.host)),
       'printer:add': async (input) => {
         if (sending || connecting || modifyingPrinter) throw fail(409, 'Wait for the current printer operation before changing the target.');
-        const list = method('printer:list')();
+        let list;
+        try { list = method('printer:list')(); }
+        catch { return { ok: false, errors: ['Secure device storage is unavailable. Restore it before saving this printer.'] }; }
         if (!targets.approved('printer', input?.host)) return { ok: false, errors: [targets.canManage ? 'Approve the exact printer IP in Approved devices on Device.' : 'The deployment operator must approve this printer address.'] };
         if (list.length >= 32 && !list.some((item) => item.id === String(input?.serial || '').toUpperCase())) return { ok: false, errors: ['The printer list is full.'] };
         if (list.some((item) => item.id === String(input?.serial || '').trim().toUpperCase())) {

@@ -10,6 +10,11 @@
   const Kit = window.Kit;
   const S = window.BsgSend;
   const el = Kit.el;
+  const text = (en, yue) => window.BsgTabText?.(en, yue) ?? en;
+  const unavailable = () => text('Cannot read saved printers. Check secure storage and try again.', '讀唔到已儲存嘅打印機。請檢查安全儲存空間再試。');
+  async function readList() {
+    try { return await api.list(); } catch { return null; }
+  }
   let onUpload = null;
   if (api && api.onUpload) api.onUpload((m) => onUpload && onUpload(m));
   let lastPrinter = null;
@@ -71,7 +76,13 @@
     const slicedFor = from === 'full' ? ui.gcodePrinter?.(path) : null;
     const monitorLimit = 'Quick preparation requires a direct connection to verify the printer and nozzle.';
     const isOn = (id) => !!(dev && dev.isConnected(id));
-    let printers = await api.list();
+    let printers = await readList();
+    if (S.savedPrinters(printers) !== 'ok') {
+      ui.toast(unavailable(), { error: true, action: {
+        label: text('Open Device', '開啟裝置'), icon: 'printer', run: () => ui.showWorkspace('device'),
+      } });
+      return null;
+    }
     const job = await jobFacts(path, plate);
     const pickFirst = () => [printerId, lastPrinter].find((id) => id && printers.some((p) => p.id === id))
       || (printers.find((p) => isOn(p.id)) || printers[0] || {}).id || null;
@@ -389,24 +400,54 @@
           queueBtn.title = preparation.fast ? monitorLimit : job.kind === 'gcode' ? 'Hands the plate to the door monitor, which prints it when the printer is free' : 'The door monitor queue takes G-code files';
         }
 
+        function warn(message) {
+          bannerEl.className = 'g-sp-banner is-danger';
+          bannerEl.querySelector('.g-sp-banner-ic').replaceChildren(Kit.icon('warn', 18));
+          bannerText.textContent = message;
+        }
+
+        async function refreshTarget(p) {
+          const list = await readList();
+          if (!box.isConnected || st.printerId !== p.id) return false;
+          const result = S.savedPrinters(list, p);
+          if (result !== 'ok') {
+            warn(result === 'changed'
+              ? text('The saved printer changed. Close this window and select it again.', '已儲存嘅打印機有變。請關閉視窗，再揀打印機。')
+              : unavailable());
+            return false;
+          }
+          const before = trays();
+          printers = list;
+          const after = trays();
+          // Only retain manual assignments for slots that still contain the reviewed Ink.
+          if (!before.length && after.length) st.picks = null;
+          else if (st.picks) st.picks = st.picks.map((index) => {
+            const was = before.find((slot) => slot.index === index);
+            const now = after.find((slot) => slot.index === index);
+            return was && now && !now.empty && was.type === now.type && was.colour === now.colour ? index : null;
+          });
+          fillPrinters();
+          Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
+          render();
+          return true;
+        }
+
         async function send() {
           const p = printer();
           if (!p || review().stop) return;
           sendBtn.disabled = true;
+          if (!await refreshTarget(p) || review().stop) return;
           if (!isOn(p.id)) {
             bannerText.textContent = `Connecting to ${p.name}`;
-            const ok = dev ? await dev.connect(p.id) : false;
-            printers = await api.list();
-            fillPrinters(); Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
-            if (!ok) { render(); bannerEl.className = 'g-sp-banner is-danger'; bannerText.textContent = `Could not connect to ${p.name}. Problems has the details.`; return; }
+            let ok = false;
+            try { ok = !!dev && await dev.connect(p.id); } catch { /* Show a generic failure below. */ }
+            if (!await refreshTarget(p)) return;
+            if (!ok) { warn(`Could not connect to ${p.name}. Problems has the details.`); return; }
             // Give the printer a moment to report its Ink Dispenser before checking the slots again.
             await new Promise((r) => setTimeout(r, 1200));
-            printers = await api.list();
-            st.picks = null;
-            render();
-            if (!box.isConnected || st.printerId !== p.id || !isOn(p.id)) return;
-            if (review().stop) return;
+            if (!box.isConnected || !await refreshTarget(p)) return;
           }
+          if (!isOn(p.id) || review().stop) return;
           const three = job.kind === '3mf';
           const opts = {
             start: st.start, plate: st.plate, name: st.job,
@@ -424,8 +465,16 @@
             bar.style.width = `${Math.round((n / total) * 100)}%`;
             sendingNote.textContent = `${S.fmtBytes(n)} of ${S.fmtBytes(total)} over the local network`;
           };
-          const r = await api.send(p.id, path, opts);
-          onUpload = null;
+          let r;
+          try { r = await api.send(p.id, path, opts); }
+          catch { /* The host may already have accepted the job. Never retry automatically. */ }
+          finally { onUpload = null; }
+          if (!r || typeof r.ok !== 'boolean') {
+            sending.hidden = true; form.hidden = false;
+            render();
+            warn(text('Upload status unknown. Check the printer before trying again.', '上載結果未明。請先檢查打印機再試。'));
+            return;
+          }
           if (!r.ok) {
             ui.problems.report('send-failed', { key: p.id, printerId: p.id, name: p.name, file: S.baseName(path), error: r.error });
             sending.hidden = true; form.hidden = false;
