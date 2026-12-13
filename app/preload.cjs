@@ -218,6 +218,18 @@ contextBridge.exposeInMainWorld('bsg', {
     clear: () => ipcRenderer.invoke('recents:clear'),
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
+  // Where your data lives: the profile folder (a Git repository) and the save folder.
+  storage: {
+    info: () => ipcRenderer.invoke('storage:info'),
+    check: (p, purpose) => ipcRenderer.invoke('storage:check', p, purpose),
+    browse: (purpose) => ipcRenderer.invoke('storage:browse', purpose),
+    history: () => ipcRenderer.invoke('storage:history'),
+    move: (to, mode) => ipcRenderer.invoke('storage:move', to, mode),
+    undo: () => ipcRenderer.invoke('storage:undo'),
+    restart: () => ipcRenderer.invoke('storage:restart'),
+    useSave: (to, move) => ipcRenderer.invoke('storage:use-save', to, move),
+    onStep: (fn) => ipcRenderer.on('storage:step', (_e, s) => fn(s)),
+  },
   appInfo: () => ipcRenderer.invoke('app:info'),
   wording: () => ipcRenderer.invoke('wording:get'),
   updates: {

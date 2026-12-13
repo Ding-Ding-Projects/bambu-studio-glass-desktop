@@ -30,6 +30,8 @@ function createRecents(file) {
     add: (p, keep) => save(Recents.add(load(), p, Date.now(), keep)),
     pin: (p, on) => save(Recents.pin(load(), p, on)),
     remove: (p) => save(Recents.remove(load(), p)),
+    // A project moved to another folder keeps its place in the list.
+    rename: (from, to) => save(load().map((e) => (e.path === from ? { ...e, path: to } : e))),
     clear: () => save(Recents.clear(load())),
     trim: (keep) => save(Recents.trim(load(), keep)),
   };

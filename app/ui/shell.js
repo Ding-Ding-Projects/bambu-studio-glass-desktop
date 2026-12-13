@@ -73,7 +73,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -163,6 +163,7 @@
     { label: 'Print history', icon: 'history', run: () => showWorkspace('prints') },
     { label: 'Open in your editor', icon: 'code', run: () => showWorkspace('editor') },
     { label: 'Change logo', icon: 'image', run: () => showWorkspace('logo') },
+    { label: 'Where your data lives', icon: 'disk', run: () => showWorkspace('storage') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 

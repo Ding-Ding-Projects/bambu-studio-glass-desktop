@@ -16,7 +16,7 @@ Settings, Where your data lives. Profile folder: Browse opens the browser's own 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting. The website keeps its profile folder as a real Git repository in a folder you choose, moves it with a checked, verified dialog, lists and restores its history, and keeps the Tools save folder between visits (Settings, Where your data lives).
+From the app's record, docs/app-features.md: Partly built in the app. The Where your data lives page checks a typed or browsed folder before anything moves (refusing protected, non-empty, too-small and invalid paths, warning on network and synced ones), then moves, copies or starts the profile folder fresh with every file and the history verified, and switches at the next start with Undo; the old folder is kept. The profile folder keeps a Git history of the app's own files with a .gitignore, committed in the background. The save folder can change and take its projects along. Pushing the history to a private remote is chosen and saved but not built yet. The website keeps its profile folder as a real Git repository in a folder you choose, moves it with a checked, verified dialog, lists and restores its history, and keeps the Tools save folder between visits (Settings, Where your data lives).
 
 ## Settings
 

@@ -5,14 +5,14 @@
   const dv = window['dockview-core'];
   const { el, icon, dialog } = window.Kit;
   const byId = (id) => document.getElementById(id);
-  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo'];
+  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage'];
   const names = {
     home: 'Home', discover: 'Discover', prepare: 'Prepare', preview: 'Preview', device: 'Device', farm: 'Multi-device', project: 'Project', calib: 'Calibration',
   };
   const cantonese = {
     home: '主頁', discover: '探索', prepare: '準備', preview: '預覽', device: '裝置', farm: '多部裝置', project: '專案', calib: '校準',
     process: '工序設定', melodies: '旋律', melody: '編寫旋律', problems: '問題', preferences: '偏好設定', help: '說明及更新',
-    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌',
+    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌', storage: '資料位置',
   };
   function translate(en, yue) {
     const lang = window.bsgUi.look().language;

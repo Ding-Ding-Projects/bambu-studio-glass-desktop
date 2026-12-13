@@ -272,6 +272,12 @@ module.exports = {
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },
+    // Where your data lives: a new profile folder checked and ready, a typed path refused, then a move
+    // to that folder with every step verified, undone afterwards so the run keeps its own folder.
+    { name: 'data-folder', run: go('storage') + `const i = await window.bsg.storage.info(); await window.bsgUi.storagePage.check('profile', i.profile.dir + '-moved');`, wait: 1500 },
+    { name: 'data-folder-refused', run: `const i = await window.bsg.storage.info(); await window.bsgUi.storagePage.check('save', i.profile.dir + '/Projects|old');`, wait: 900 },
+    { name: 'data-folder-move', run: `await window.bsgUi.storagePage.check('save', ''); const i = await window.bsg.storage.info(); window.bsgUi.storagePage.openMove(i.profile.dir + '-moved', 'move');`, wait: 3500 },
+    { run: `await window.bsg.storage.undo(); document.querySelectorAll('.g-st-scrim').forEach((n) => n.remove());`, wait: 300 },
     // Change logo: the Spool preset on Accent glass with the safe area, before it is applied.
     { name: 'logo', run: go('logo') + `document.querySelector('#ws-logo button[aria-label="Use the Spool logo"]').click(); document.querySelectorAll('#ws-logo .g-lg-swatch')[1].click();`, wait: 1200 },
     // A refused animated picture: the drop area shakes and says nothing was applied.

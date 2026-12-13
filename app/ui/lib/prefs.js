@@ -142,6 +142,11 @@
     logo: { default: { ...Logo.DEFAULT }, check: (v) => Logo.settingsOk(v) },
     logoImage: { default: '', check: (v) => Logo.imageOk(v) },
     logoImageName: { default: '', check: (v) => Logo.nameOk(v) },
+    // Where your data lives: the choice to back the profile history up to a private remote. Secret
+    // files can only be included for a Git server on the local network.
+    profileBackup: { default: { on: false, host: 'github', secrets: false }, check: (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+      && Object.keys(v).length === 3 && typeof v.on === 'boolean' && ['github', 'local', 'other'].includes(v.host)
+      && typeof v.secrets === 'boolean' && (!v.secrets || v.host === 'local') },
   };
 
   const allRows = () => CATEGORIES.flatMap((c) => c.rows.map((r) => ({ ...r, category: c.id })));
