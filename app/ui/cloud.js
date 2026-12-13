@@ -57,11 +57,31 @@
   }
 
   let before = null;
+  let reviewClose = null;
+  function reviewTerms() {
+    if (window.bsg.hosted || !st || st.available === false || !$('terms').hidden) return;
+    const mode = ui.wording?.mode();
+    const label = mode === 'both' ? 'Close without changes / 保持原設定並關閉'
+      : mode === 'yue' ? '保持原設定並關閉' : 'Close without changes';
+    reviewClose = window.Kit.el('button', {
+      id: 'terms-review-close', type: 'button', class: 'g-btn is-tonal',
+      onclick: () => showTerms(false)
+    }, window.Kit.icon('x', 18), label);
+    $('terms-decline').before(reviewClose);
+    $('terms').classList.add('dc-terms-review');
+    showTerms(true);
+  }
   function showTerms(on) {
     if (on && st?.available === false) { ui.toast(desktopNotice()); return; }
     if (on) before = document.activeElement;
     $('terms').hidden = !on;
-    // Focus starts on the choice that changes nothing, so a stray Enter never accepts.
+    // Reviewing from Discover starts on the neutral action. Keep the original choices intact.
+    if (on && reviewClose) { reviewClose.focus(); return; }
+    if (!on && reviewClose) {
+      reviewClose.remove();
+      reviewClose = null;
+      $('terms').classList.remove('dc-terms-review');
+    }
     if (on) $('terms-decline').focus(); else if (before && before.focus) before.focus();
   }
   const reload = async () => { st = await api.state(); render(); return st; };
@@ -69,6 +89,12 @@
   $('terms-accept').addEventListener('click', async () => { await api.acceptTerms(); showTerms(false); await reload(); });
   $('terms-decline').addEventListener('click', async () => { await api.declineTerms(); showTerms(false); await reload(); });
   $('terms').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && reviewClose) {
+      e.preventDefault();
+      e.stopPropagation();
+      showTerms(false);
+      return;
+    }
     if (e.key === 'Escape' && st && (st.termsAccepted || st.termsDeclined)) showTerms(false);
     if (e.key === 'Tab') {
       const f = [...$('terms').querySelectorAll('a[href], button')];
@@ -104,6 +130,7 @@
     state: () => st,
     pluginText,
     showTerms: () => showTerms(true),
+    reviewTerms,
     onChange: (fn) => listeners.push(fn),
     reload,
     decline: async () => { await api.declineTerms(); await reload(); },
