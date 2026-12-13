@@ -142,10 +142,10 @@
         forget(doc);
       } finally { closing = false; }
     }
-    function items() {
-      return [...documents.values()].map((doc) => ({ label: title(doc), icon: glyph[doc.kind], key: t('Project', '專案'),
-        run: () => requestSelect(doc) }));
+    function item(doc) {
+      return { label: title(doc), icon: glyph[doc.kind], key: t('Project', '專案'), run: () => requestSelect(doc) };
     }
+    function items() { return [...documents.values()].map(item); }
     function header() {
       const label = t('New project', '新增專案');
       const element = el('button', { type: 'button', class: 'g-ibtn', title: label, 'aria-label': label, onclick: fresh }, icon('plus', 18));
@@ -195,6 +195,10 @@
       createDefaultLayout() {},
     });
     const api = dock.api;
+    window.BsgTabStrip(host, {
+      overflow: (ids) => ui.workspaceTabs.choose(t('More projects', '更多專案'), ids.map((id) => documents.get(id)).filter(Boolean).map(item)),
+      close,
+    });
     current = create();
     // Initial bed and preset hydration is not a user edit.
     const first = current;

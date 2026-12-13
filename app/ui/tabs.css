@@ -1,5 +1,11 @@
 /* Both strips use the same locally bundled dockview theme and Glass colour palette.
    SPDX-License-Identifier: AGPL-3.0-only */
+/* Hidden, never-activated overlays have no inline position yet. Keep them at the dock
+   origin instead of the static position after its grid. Active inline coordinates still win.
+   The body must not scroll when an inner control calls scrollIntoView. */
+html:has(.g-workspace-tabs), body:has(.g-workspace-tabs),
+.g-main:has(.g-workspace-tabs), .g-workspace-tabs, .g-project-strip, .g-file-tabs { overflow: clip; }
+.g-workspace-tabs .dv-render-overlay { top: 0; left: 0; }
 .g-main:has(.g-workspace-tabs) {
   display: flex;
   flex-direction: column;
@@ -19,7 +25,7 @@
 .g-workspace-tabs { position: relative; min-width: 0; min-height: 0; flex: 1; }
 .g-file-tabs { position: relative; height: 38px; flex: none; min-width: 0; }
 .g-workspace-panel { position: relative; width: 100%; height: 100%; overflow: auto; }
-.g-workspace-panel > .g-ws { top: 6px; min-width: min(100%, 360px); }
+.g-workspace-panel > .g-ws { top: 6px; min-width: 0; min-height: 0; }
 .g-main :is(.g-workspace-tabs, .g-file-tabs) .dockview-theme-material,
 .g-main :is(.g-workspace-tabs, .g-file-tabs).dockview-theme-material {
   --dv-tabs-and-actions-container-height: 42px;
@@ -36,6 +42,22 @@
 .g-main .dv-material-tab .dv-material-tab-close { min-height: 28px; margin: 0; padding-inline: 6px; }
 .g-main .dv-tab:not(.dv-active-tab, :hover, :focus-within) .dv-material-tab-close { visibility: hidden; width: 0; padding: 0; }
 .g-main .dv-material-tab-title { max-width: 240px; }
+.g-main .dv-tabs-container > :is(.dv-tab, .dv-tab-group-chip) { flex: none; max-width: var(--g-strip-width, 100%); }
+.g-main .dv-tabs-container > [data-overflow-only] { opacity: 0; pointer-events: none; }
+.g-main .dv-tabs-container[data-scroll-pins] > .dv-material-sticky-tab { position: relative; left: auto !important; }
+.g-main .dv-tabs-container[data-small-strip] .dv-material-tab { padding-inline: 4px; gap: 2px; }
+.g-main .dv-tabs-container[data-small-strip] .dv-material-tab-close-text {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.g-main .dv-tabs-overflow-dropdown-root { flex: none; display: grid; place-items: center; border-radius: 12px; }
+.g-main .dv-tabs-overflow-dropdown-root:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
+.g-main .dv-groupview-header-vertical { width: clamp(138px, 18vw, 230px); }
+.g-main .dv-tabs-container.dv-tabs-container-vertical { writing-mode: horizontal-tb; flex-direction: column; }
+.g-main .dv-tabs-container-vertical > .dv-tab { min-height: 42px; }
+.g-main .dv-tabs-container-vertical > .dv-tab--group-collapsed { min-height: 0; height: 0; }
+.g-main .dv-groupview-header-vertical .g-tab-actions { justify-content: center; }
+.g-main .dv-groupview-header-vertical .dv-material-tab { justify-content: space-between; }
+.g-main .dv-groupview-header-vertical .dv-tabs-overflow-dropdown-root { min-height: 36px; }
 .g-main .dv-floating-group { background: var(--solid); border-radius: 18px; }
 .g-main .dv-material-tab:focus-within, .g-main .dv-tab:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
 .g-tab-actions { display: flex; align-items: center; }
@@ -48,9 +70,13 @@
 @media (max-width: 700px), (pointer: coarse) {
   .g-main .dv-tabs-and-actions-container, .g-main .g-file-tabs { min-height: 48px; }
   .g-tab-actions .g-ibtn, .g-file-tabs .g-ibtn { width: 48px; height: 48px; }
-  .g-main .dv-tab .dv-material-tab .dv-material-tab-close:not([hidden]) { min-width: 48px; min-height: 48px; }
+  .g-main .dv-tab:is(.dv-active-tab, :hover, :focus-within) .dv-material-tab .dv-material-tab-close:not([hidden]) { min-width: 48px; min-height: 48px; }
+  .g-main .dv-tabs-container > .dv-tab:not(.dv-tab--group-collapsed) { padding: 0 2px; min-height: 48px; }
+  .g-main .dv-tabs-overflow-dropdown-root { min-width: 48px; min-height: 48px; }
+  .g-main .dv-groupview-header-vertical { width: 128px; }
+  .g-main .dv-tabs-overflow-dropdown-default { padding: 0 4px; }
+  .g-tab-catalogue .g-opt { min-height: 48px; white-space: normal; }
   .g-main .dv-material-tab-title { max-width: 36vw; }
-  .g-workspace-panel > .g-ws { min-width: 740px; min-height: 600px; }
 }
 body:not(.bsg-anim) .g-main .dockview-theme-material { --dv-material-motion-duration: 0ms; }
 
@@ -62,6 +88,7 @@ body:not(.bsg-anim) .g-main .dockview-theme-material { --dv-material-motion-dura
 .g-job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .g-job-actions .g-btn { min-height: 40px; }
 @media (max-width: 600px) {
-  .g-jobs-chip { min-height: 48px; max-width: 130px; white-space: normal; }
+  .g-jobs-chip { width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+  .g-jobs-chip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .g-job-list .g-btn { min-height: 48px; }
 }

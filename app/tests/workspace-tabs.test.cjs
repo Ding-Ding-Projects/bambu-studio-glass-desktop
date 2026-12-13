@@ -48,7 +48,7 @@ function session() {
   const ui = { preparePanel: {}, toast() {}, addCommand() {}, look: () => ({}),
     showWorkspace: (id) => { page = id; }, current: () => page };
   const Kit = { el: () => ({ addEventListener() {} }), confirm: async () => discard };
-  const window = { BsgTabText: (en) => en, addEventListener() {}, 'dockview-core': {
+  const window = { BsgTabStrip() {}, BsgTabText: (en) => en, addEventListener() {}, 'dockview-core': {
     createMaterialDockview: () => ({ api, locks: { isLocked: () => false }, pins: { isPinned: () => false } }),
   } };
   vm.runInNewContext(read('ui/projecttabs.js'), {

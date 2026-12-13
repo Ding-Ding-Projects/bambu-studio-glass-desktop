@@ -44,6 +44,102 @@
     if (picked?.run) await picked.run();
   }
 
+  // Dockview counts every partially visible tab in its overflow menu. Preserve the measured
+  // widths and the roving focus targets, but paint only whole tabs between the strip edges.
+  window.BsgTabStrip = function (host, { overflow, close }) {
+    const tracked = new Set();
+    const resize = new ResizeObserver(() => measure(true));
+    const stripSelector = '.dv-tabs-container';
+    const overflowSelector = '.dv-tabs-overflow-dropdown-root';
+    function measure(reveal = false) {
+      for (const strip of host.querySelectorAll(stripSelector)) {
+        const vertical = strip.classList.contains('dv-tabs-container-vertical');
+        const edge = strip.getBoundingClientRect();
+        if (!edge.width || !edge.height) continue;
+        const min = vertical ? 'top' : 'left', max = vertical ? 'bottom' : 'right';
+        const axis = vertical ? 'scrollTop' : 'scrollLeft';
+        const children = [...strip.children].filter((node) => node.matches('.dv-tab, .dv-tab-group-chip'));
+        const limit = Math.floor(edge.width) + 'px';
+        strip.toggleAttribute('data-small-strip', edge.width < 200);
+        if (strip.style.getPropertyValue('--g-strip-width') !== limit) strip.style.setProperty('--g-strip-width', limit);
+        const pinned = children.filter((node) => node.classList.contains('dv-material-sticky-tab'));
+        const sticky = vertical ? 0 : pinned.reduce((n, item) => n + item.getBoundingClientRect().width, 0);
+        // When pins occupy the strip, let the entire row scroll so another tab can still open.
+        const active = children.find((node) => node.contains(document.activeElement)) ||
+          children.find((node) => node.classList.contains('dv-active-tab'));
+        const room = active && !pinned.includes(active) ? active.getBoundingClientRect().width : 0;
+        const canStick = !vertical && sticky < edge.width * 0.55 && sticky + room <= edge.width;
+        strip.toggleAttribute('data-scroll-pins', !canStick);
+        const start = (node) => edge[min] + (canStick && !pinned.includes(node) ? sticky : 0);
+        if (reveal) {
+          const selected = active;
+          if (selected) {
+            const rect = selected.getBoundingClientRect();
+            if (rect.width && rect.height && (rect[min] < start(selected) || rect[max] > edge[max])) {
+              const delta = rect[min] < start(selected) ? Math.floor(rect[min] - start(selected)) : Math.ceil(rect[max] - edge[max]);
+              strip[axis] += delta;
+              strip.dispatchEvent(new Event('scroll'));
+            }
+          }
+        }
+        const cuts = children.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect[min] < start(node) - 0.5 || rect[max] > edge[max] + 0.5;
+        });
+        children.forEach((node, i) => node.toggleAttribute('data-overflow-only', cuts[i]));
+      }
+    }
+    function refresh() {
+      const next = new Set(host.querySelectorAll('.dv-tabs-container, .dv-tabs-container > .dv-tab, .dv-tab-group-chip'));
+      for (const node of tracked) if (!next.has(node)) { resize.unobserve(node); tracked.delete(node); }
+      for (const node of next) if (!tracked.has(node)) { resize.observe(node); tracked.add(node); }
+      for (const button of host.querySelectorAll(overflowSelector)) {
+        button.tabIndex = 0;
+        button.setAttribute('role', 'button');
+        button.setAttribute('aria-haspopup', 'dialog');
+        const label = t('More tabs', '更多分頁') + ' · ' + button.textContent;
+        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+      }
+      measure(true);
+    }
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; refresh(); });
+    };
+    // Ignore page mutations and the overflow counter's text changes. Neither should pull a
+    // manually scrolled strip back to the active tab.
+    const watch = new MutationObserver((changes) => {
+      if (changes.some(({ target, addedNodes, removedNodes }) => target.closest?.(stripSelector)
+        || [...addedNodes, ...removedNodes].some((n) => n.nodeType === 1 &&
+          (n.matches(overflowSelector) || n.matches(stripSelector) || n.querySelector(stripSelector))))) schedule();
+    });
+    watch.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-orientation'] });
+    host.addEventListener('scroll', (e) => { if (e.target.matches?.(stripSelector)) measure(); }, true);
+    host.addEventListener('focusin', (e) => { if (e.target.closest(stripSelector)) measure(true); });
+    function showOverflow(e) {
+      const button = e.target.closest(overflowSelector);
+      if (!button) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      button.focus({ preventScroll: true });
+      const header = button.closest('.dv-tabs-and-actions-container');
+      const tabs = [...header.querySelectorAll('.dv-tabs-container > .dv-tab')];
+      const hidden = tabs.filter((tab) => tab.hasAttribute('data-overflow-only') || tab.classList.contains('dv-tab--group-collapsed'));
+      overflow((hidden.length ? hidden : tabs).map((tab) => tab.dataset.tabPanelId));
+    }
+    host.addEventListener('click', showOverflow, true);
+    host.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') showOverflow(e);
+      if (!['Delete', 'Backspace'].includes(e.key) || !e.target.matches('.dv-tab')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close(e.target.dataset.tabPanelId);
+    }, true);
+    refresh();
+  };
+
   window.BsgWorkspaceTabs = function ({ ui, ids, pages, commands, showWorkspace }) {
     const main = document.querySelector('.g-main');
     const parking = el('div', { hidden: true });
@@ -187,6 +283,10 @@
       for (const p of api.panels) sections.get(p.id).hidden = !p.api.isVisible;
     }
     setup();
+    window.BsgTabStrip(host, {
+      overflow: (ids) => choose(t('More tabs', '更多分頁'), openItems(ids.map((id) => dock.api.getPanel(id)).filter(Boolean))),
+      close: (id) => { if (!dock.locks.isLocked(id)) dock.api.getPanel(id)?.api.close(); },
+    });
     let language = locale();
     ui.onPrefs(() => {
       if (language === locale()) return;
@@ -209,6 +309,7 @@
     });
     return {
       activate, catalogue, openEvery, searchAll,
+      choose,
       start: (id) => BsgTabState.startup(id, dock.api.panels.map((p) => p.id), restored ? dock.api.activePanel?.id : ui.prefs().lastWorkspace) || 'home',
       get dock() { return dock; },
     };
