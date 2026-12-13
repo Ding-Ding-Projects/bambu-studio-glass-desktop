@@ -121,6 +121,26 @@ function Copy-Slicer($Manifest) {
   return $to
 }
 
+# The video helper for X1 and H2 cameras: a pinned, SHA-256 verified ffmpeg build named in
+# build.manifest.json under "ffmpeg". Only ffmpeg.exe and its licence go into the app.
+function Copy-Ffmpeg($Manifest) {
+  $p = $Manifest.PSObject.Properties['ffmpeg']
+  if (-not $p -or -not $p.Value) { Write-Note 'No video helper is pinned, so X1 and H2 cameras show their stream address.'; return $null }
+  $f = $p.Value
+  $from = Join-Path (Resolve-ToolchainRoot $Manifest) "ffmpeg-$($f.version)"
+  if ($f.root) { $from = Join-Path $from $f.root }
+  $exe = Join-Path $from $f.check
+  if (-not (Test-Path $exe)) { Stop-Build 'The video helper was not fetched' $exe }
+  $to = Join-Path $script:RepoRoot $f.stageTo
+  if (Test-Path $to) { Remove-Item -Recurse -Force $to }
+  New-Item -ItemType Directory -Force -Path $to | Out-Null
+  Copy-Item -Force $exe $to
+  $licence = Join-Path $from 'LICENSE'
+  if (Test-Path $licence) { Copy-Item -Force $licence (Join-Path $to 'LICENSE-ffmpeg.txt') }
+  Write-Note "Video helper ffmpeg $($f.version) copied to $to"
+  return $to
+}
+
 function Get-FileSha256([string]$Path) {
   # Nested Windows PowerShell processes can inherit an incompatible module path.
   # Stream the exact file through .NET even when Get-FileHash cannot be imported.

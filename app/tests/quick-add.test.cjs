@@ -15,7 +15,7 @@ test('the notice control writes through the same check as Preferences and offers
   assert.match(fn, /await api\.prefs\.set\(key, value\)/);
   assert.match(fn, /showWorkspace\('preferences', \{ category: row\.category \}\)/);
   assert.match(fn, /\['switch', 'choice', 'text'\]\.includes\(row\.type\)/);
-  assert.match(shell, /settingToast,\n/);
+  assert.match(shell, /settingToast,\r?\n/);
 });
 
 test('the clean-up reminder, One thing at a time and the theme switch carry their settings', () => {

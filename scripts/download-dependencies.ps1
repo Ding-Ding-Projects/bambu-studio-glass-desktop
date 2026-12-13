@@ -132,6 +132,10 @@ try {
     Write-Phase 'Fetching the full slicing engine'
     Install-Tool 'slicer' $m.slicer
   }
+  if ($m.PSObject.Properties['ffmpeg'] -and $m.ffmpeg) {
+    Write-Phase 'Fetching the camera video helper'
+    Install-Tool 'ffmpeg' $m.ffmpeg
+  }
   Write-Phase 'Checking the C++ compiler'
   Install-Msvc
   Update-ProcessPath $m

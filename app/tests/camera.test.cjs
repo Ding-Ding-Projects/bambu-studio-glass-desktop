@@ -186,3 +186,37 @@ test('the Device page has the camera card and the main process stops cameras', (
   const card = html.slice(html.indexOf('id="card-camera"'), html.indexOf('</section>', html.indexOf('id="card-camera"')));
   for (const b of card.match(/<button[\s\S]*?<\/button>/g)) assert.match(b, /data-icon=/);
 });
+
+test('the video helper output is split into whole JPEG pictures across chunk boundaries', () => {
+  const { JpegSplitter, findFfmpeg } = require('../printer/rtsp-camera.cjs');
+  const pic = (n) => Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(n, 7), Buffer.from([0xff, 0xd9])]);
+  const s = new JpegSplitter();
+  const stream = Buffer.concat([Buffer.from([1, 2]), pic(10), pic(20), pic(5)]);
+  const got = [...s.push(stream.subarray(0, 9)), ...s.push(stream.subarray(9, 30)), ...s.push(stream.subarray(30))];
+  assert.deepEqual(got.map((p) => p.length), [14, 24, 9]);
+  assert.equal(findFfmpeg(null, { BSG_FFMPEG: 'Z:\\nothing\\ffmpeg.exe' }) === 'Z:\\nothing\\ffmpeg.exe', false);
+});
+
+test('the camera relay names the printer and signs in itself, Digest or Basic', () => {
+  const crypto = require('node:crypto');
+  const { RtspSession } = require('../printer/rtsp-camera.cjs');
+  const toServer = []; const toClient = [];
+  const s = new RtspSession({ from: 'rtsp://127.0.0.1:5000', to: 'rtsps://192.168.1.40', user: 'bblp', password: 'code1234',
+    toServer: (b) => toServer.push(b.toString('latin1')), toClient: (b) => toClient.push(b.toString('latin1')) });
+  s.fromClient(Buffer.from('DESCRIBE rtsp://127.0.0.1:5000/streaming/live/1 RTSP/1.0\r\nCSeq: 2\r\nAuthorization: Basic zzz\r\n\r\n'));
+  assert.match(toServer[0], /^DESCRIBE rtsps:\/\/192\.168\.1\.40\/streaming\/live\/1 RTSP\/1\.0/);
+  assert.doesNotMatch(toServer[0], /Authorization|127\.0\.0\.1/);
+  s.fromServer(Buffer.from('RTSP/1.0 401 Unauthorized\r\nCSeq: 2\r\nWWW-Authenticate: Digest realm="cam", nonce="abc"\r\n\r\n'));
+  assert.equal(toClient.length, 0, 'the 401 is answered by the relay');
+  const md5 = (t) => crypto.createHash('md5').update(t).digest('hex');
+  const want = md5(`${md5('bblp:cam:code1234')}:abc:${md5('DESCRIBE:rtsps://192.168.1.40/streaming/live/1')}`);
+  assert.match(toServer[1], new RegExp(`response="${want}"`));
+  s.fromServer(Buffer.from('RTSP/1.0 200 OK\r\nCSeq: 2\r\nContent-Length: 3\r\n\r\nsdp'));
+  assert.match(toClient[0], /200 OK[\s\S]*sdp$/);
+  s.fromServer(Buffer.from([0x24, 0, 0, 2, 9, 9]));
+  assert.equal(toClient.length, 2);
+  const b = new RtspSession({ from: 'x', to: 'y', user: 'bblp', password: 'p', toServer: (x) => toServer.push(x.toString('latin1')), toClient: () => {} });
+  b.fromClient(Buffer.from('OPTIONS x/1 RTSP/1.0\r\nCSeq: 1\r\n\r\n'));
+  b.fromServer(Buffer.from('RTSP/1.0 401 Unauthorized\r\nWWW-Authenticate: Basic realm="cam"\r\n\r\n'));
+  assert.match(toServer[toServer.length - 1], /Authorization: Basic YmJscDpw/);
+});

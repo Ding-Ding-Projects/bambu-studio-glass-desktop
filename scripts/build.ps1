@@ -41,6 +41,7 @@ foreach ($o in $m.engine.outputs) {
 }
 Write-Note "Engine copied to $stage"
 Copy-Slicer $m | Out-Null
+Copy-Ffmpeg $m | Out-Null
 
 Write-Phase 'Installing app dependencies'
 $appDir = Join-Path $script:RepoRoot $m.app.dir

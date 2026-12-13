@@ -8,6 +8,7 @@ const { randomUUID } = require('node:crypto');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { createDiscovery } = require('./discovery.cjs');
+const { RtspCamera, findFfmpeg } = require('./rtsp-camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
 const Models = require('../ui/lib/printer-models.js');
 const MelodyModel = require('../ui/lib/melody-model.js');
@@ -370,7 +371,10 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!rec) return { ok: false, error: 'Unknown printer' };
     const printer = live.get(id);
     if (!printer) return { ok: false, error: 'Connect to the printer first.' };
-    if (publicView(rec).model === 'H2C' || cameraKind(rec.serial) === 'rtsp') return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
+    const video = publicView(rec).model === 'H2C' || cameraKind(rec.serial) === 'rtsp';
+    const ffmpeg = video ? findFfmpeg(process.resourcesPath) : null;
+    // Without the bundled video helper, X1 and H2 printers get the stream address instead.
+    if (video && !ffmpeg) return { ok: false, kind: 'rtsp', address: rtspAddress(rec.host) };
     if (!rec.fingerprint || printer.cfg.fingerprint !== rec.fingerprint) {
       return { ok: false, error: 'Reconnect to verify the printer certificate before opening the camera.' };
     }
@@ -391,10 +395,12 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     }
 
     const verifyPeer = makePeerCheck(rec.serial, rec.fingerprint);
-    const cam = new CameraStream({ host: rec.host, accessCode: code, verifyPeer: (certificate) => {
+    const check = (certificate) => {
       if (!current()) throw new Error(cancelled);
       verifyPeer(certificate);
-    } });
+    };
+    const cam = video ? new RtspCamera({ host: rec.host, accessCode: code, verifyPeer: check, ffmpeg })
+      : new CameraStream({ host: rec.host, accessCode: code, verifyPeer: check });
     attempt.stream = cam;
     let sentAt = 0;
     cam.on('frame', (pic) => {
