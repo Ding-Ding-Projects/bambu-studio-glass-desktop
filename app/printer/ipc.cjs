@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const fs = require('node:fs');
 const path = require('node:path');
+const { randomUUID } = require('node:crypto');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
@@ -72,35 +73,57 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   function readPrinters() {
     if (printerStore) return printerStore.read();
     try {
+      if (!fs.lstatSync(file).isFile()) throw new Error('Invalid printer storage');
       const list = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (!Array.isArray(list)) throw new Error('Invalid printer list');
+      if (!Array.isArray(list) || list.some((record) => !record || typeof record.id !== 'string' ||
+          typeof record.serial !== 'string' || typeof record.host !== 'string' || typeof record.code !== 'string')) {
+        throw new Error('Invalid printer list');
+      }
       return list;
     } catch (err) {
       if (err.code === 'ENOENT') return [];
-      throw err;
+      throw new Error('Saved printers could not be read. Check secure storage and try again.');
     }
   }
   const load = () => { try { return readPrinters(); } catch { return []; } };
   function save(list) {
     if (printerStore) return printerStore.save(list);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(list, null, 2), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    try { saveDesktopPrinters(list); }
+    catch { throw new Error('The printer storage could not be updated safely.'); }
+  }
+  function saveDesktopPrinters(list) {
+    const directory = path.dirname(file);
+    fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+    const tmp = path.join(directory, '.printers-' + randomUUID() + '.tmp');
+    const bytes = Buffer.from(JSON.stringify(list, null, 2));
+    const fd = fs.openSync(tmp, 'wx', 0o600);
+    try {
+      try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); }
+      finally { fs.closeSync(fd); }
+      if (!fs.readFileSync(tmp).equals(bytes)) throw new Error('Printer storage verification failed');
+      fs.renameSync(tmp, file);
+      if (process.platform !== 'win32') {
+        const parent = fs.openSync(directory, 'r');
+        try { fs.fsyncSync(parent); } finally { fs.closeSync(parent); }
+      }
+      if (!fs.readFileSync(file).equals(bytes)) throw new Error('Printer storage verification failed');
+    } finally { fs.rmSync(tmp, { force: true }); }
   }
   const publicView = (p) => ({ id: p.id, name: p.name, host: p.host, serial: p.serial, model: Models.modelOf(p.serial, live.get(p.id)?.status.model || p.model), trusted: !!p.fingerprint, status: live.get(p.id)?.status || { state: 'OFFLINE' } });
   const nameOf = (id) => { try { const r = load().find((x) => x.id === id); return r ? r.name : ''; } catch { return ''; } };
   const emit = (ch, payload) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send(ch, payload); };
   const hasAsync = typeof safeStorage.isAsyncEncryptionAvailable === 'function';
-  const canEncrypt = async () => (hasAsync ? safeStorage.isAsyncEncryptionAvailable() : safeStorage.isEncryptionAvailable());
+  const canEncrypt = async () => {
+    const available = await (hasAsync ? safeStorage.isAsyncEncryptionAvailable() : safeStorage.isEncryptionAvailable());
+    return available && (printerStore || process.platform !== 'linux' || safeStorage.getSelectedStorageBackend?.() !== 'basic_text');
+  };
   const encrypt = async (t) => (hasAsync ? safeStorage.encryptStringAsync(t) : safeStorage.encryptString(t));
-  const secret = async (p) => {
-    if (!(await canEncrypt())) return null;
-    const buf = Buffer.from(p.code, 'base64');
+  const decrypt = async (buf) => {
     if (!hasAsync) return safeStorage.decryptString(buf);
     const r = await safeStorage.decryptStringAsync(buf);
     return typeof r === 'string' ? r : r.result;
   };
+  const secret = async (p) => (await canEncrypt()) ? decrypt(Buffer.from(p.code, 'base64')) : null;
 
   // The chamber camera: one stream per printer while the Device page asks for it.
   const cams = new Map();
@@ -111,7 +134,11 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     camera?.stream?.stop();
   }
 
-  ipcMain.handle('printer:list', () => load().map(publicView));
+  ipcMain.handle('printer:list', () => {
+    if (printerStore) return load().map(publicView);
+    try { return readPrinters().map(publicView); }
+    catch { throw new Error('Saved printers could not be read. Check secure storage and try again.'); }
+  });
 
   ipcMain.handle('printer:add', async (_e, input) => {
     const p = { host: String(input?.host || '').trim(), serial: String(input?.serial || '').trim().toUpperCase(), accessCode: String(input?.accessCode || '').trim(), name: String(input?.name || '').trim().slice(0, 40) };
@@ -121,7 +148,9 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (errors.length) return { ok: false, errors };
     try {
       if (!(await canEncrypt())) return { ok: false, errors: [printerStore ? 'Secure device storage is unavailable. Restore it before saving this printer.' : 'This computer has no secure key store, so the access code cannot be saved.'] };
-      const code = Buffer.from(await encrypt(p.accessCode)).toString('base64');
+      const encrypted = Buffer.from(await encrypt(p.accessCode));
+      if (!printerStore && await decrypt(encrypted) !== p.accessCode) throw new Error('The access code could not be verified');
+      const code = encrypted.toString('base64');
       // Keep this read, duplicate check and save together after all asynchronous work.
       const list = readPrinters();
       if (live.has(p.serial) || list.some((x) => String(x.serial).toUpperCase() === p.serial || x.id === p.serial)) {
@@ -146,21 +175,20 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
   }
 
   ipcMain.handle('printer:remove', (_e, id) => {
-    if (printerStore) {
-      try {
-        const records = readPrinters();
-        if (!records.some((record) => record.id === id)) return { ok: false, error: 'Unknown printer.' };
-        save(records.filter((record) => record.id !== id));
-      } catch { return { ok: false, error: 'The printer could not be removed from secure storage.' }; }
-    }
+    try {
+      const records = readPrinters();
+      if (!records.some((record) => record.id === id)) return { ok: false, error: 'Unknown printer.' };
+      save(records.filter((record) => record.id !== id));
+    } catch { return { ok: false, error: 'The printer could not be removed from secure storage.' }; }
     lastPicture.delete(id);
     disconnect(id);
-    if (!printerStore) save(readPrinters().filter((record) => record.id !== id));
     return { ok: true };
   });
 
   ipcMain.handle('printer:connect', async (_e, id) => {
-    const rec = load().find((x) => x.id === id);
+    let rec;
+    try { rec = readPrinters().find((record) => record.id === id); }
+    catch { return { ok: false, error: 'Saved printers could not be read. Check secure storage and try again.' }; }
     if (!rec) return { ok: false, error: 'Unknown printer' };
     disconnect(id);
     const session = {};
