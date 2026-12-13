@@ -16,7 +16,7 @@ Locked out? Open the help desk on the unlock dialog. Its form asks what happened
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Support Tickets is a pretend help desk on this computer. A ticket opens from a locked element's prompt, from the Locks page, or from Help and the command palette; each lock keeps one open ticket. The desk answers plainly or playfully (your pick) with the same way back in: removing the app data folder clears every lock. It shows that folder's exact path with Copy path, where the folder sits on Windows, macOS and Linux, and opens it in the file manager, which marks the ticket resolved. Tickets can be searched, selected, closed in bulk and exported as CSV. The desk never deletes anything and nothing is sent anywhere. Not built yet: deleting the folder from inside the app through the two-key confirmation.
 
 ## Settings
 

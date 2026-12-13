@@ -219,6 +219,14 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
   // Where your data lives: the profile folder (a Git repository) and the save folder.
+  tickets: {
+    list: () => ipcRenderer.invoke('tickets:list'),
+    open: (o) => ipcRenderer.invoke('tickets:open', o),
+    setStatus: (ns, status) => ipcRenderer.invoke('tickets:status', ns, status),
+    copyPath: () => ipcRenderer.invoke('tickets:copy-path'),
+    openFolder: (ns) => ipcRenderer.invoke('tickets:open-folder', ns),
+    exportCsv: (ns) => ipcRenderer.invoke('tickets:export', ns),
+  },
   authenticator: {
     list: () => ipcRenderer.invoke('auth:list'),
     add: (raw) => ipcRenderer.invoke('auth:add', raw),

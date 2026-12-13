@@ -305,6 +305,12 @@ module.exports = {
     { name: 'ladder-clock', run: `window.bsgUi.ladder.go(3);`, wait: 1200 },
     { name: 'ladder-won', run: `await window.bsgUi.ladder.go(1); for (let i = 0; i < 10; i += 1) { const s = window.bsgUi.ladder.state(); if (!s.ch || s.won) break; const [a, b] = s.ch.sums[s.step].text.split(' + ').map(Number); [...document.querySelectorAll('.g-ld-sumopt')].find((x) => Number(x.textContent) === a + b).click(); await new Promise((r) => setTimeout(r, 350)); }`, wait: 1600 },
     { run: `window.bsgUi.ladder.close(); await window.bsg.locks.open('card-printer', { pin: '2468' }); await window.bsg.locks.remove('card-printer'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    // Support Tickets: two tickets for a locked tab, one resolved and one closed for the list.
+    { run: `await window.bsg.locks.make('ws-device', 'Tab: Device', { kinds: ['pin'], pin: '1357' }); await window.bsgUi.locks.refresh(); for (const o of [{ route: 'help', subject: 'Test ticket' }, { route: 'setting', subject: 'Accent colour lock, password lost' }, { lock: 'ws-device', name: 'Tab: Device', route: 'prompt' }]) await window.bsg.tickets.open(o); const l = (await window.bsg.tickets.list()).tickets; await window.bsg.tickets.setStatus([l[l.length - 1].n], 'closed'); await window.bsg.tickets.setStatus([l[l.length - 2].n], 'resolved'); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    { name: 'tickets-cover', run: go('device'), wait: 1200 },
+    { name: 'tickets', run: click('#ws-device .g-lk-ticket'), wait: 1600 },
+    { name: 'tickets-plain', run: `localStorage.setItem('bsg.ticketTone', 'plain'); await window.bsgUi.tickets.refresh(); document.querySelector('#ws-tickets .g-tk-seg button').click(); await window.bsgUi.tickets.stampNow(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 1400 },
+    { run: `localStorage.removeItem('bsg.ticketTone'); await window.bsg.locks.open('ws-device', { pin: '1357' }); await window.bsg.locks.remove('ws-device'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

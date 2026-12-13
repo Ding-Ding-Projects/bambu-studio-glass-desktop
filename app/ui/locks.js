@@ -83,6 +83,9 @@
     go.addEventListener('click', () => form.requestSubmit());
     return form;
   }
+  // Locked out: Support Tickets shows the way back in.
+  const ticketBtn = (lock, route) => el('button', { type: 'button', class: 'g-btn is-text is-small g-lk-ticket',
+    onclick: () => ui.showWorkspace('tickets', { lock: lock.id, name: lock.name, route }) }, Kit.icon('book', 16), 'Open a support ticket');
   function cover(lock, node) {
     const small = node.tagName !== 'SECTION';
     const box = el('div', { class: `g-lk-cover${small ? ' is-small' : ''}`, role: 'group', 'aria-label': `${lock.name} is locked` },
@@ -91,7 +94,8 @@
         el('h2', { text: small ? 'Locked' : `${lock.name} is locked` }),
         small ? null : el('p', { class: 'g-cap', text: `${lock.kinds.map((k) => KIND_NAMES[k]).join(' plus ')}. Just for fun, never security.` }),
         unlockForm(lock, { compact: small }),
-        small ? null : el('p', { class: 'g-cap g-lk-out', text: `Locked out? Deleting the app data folder (${folder}) removes every lock, and every other setting with it.` })));
+        small ? null : el('p', { class: 'g-cap g-lk-out', text: `Locked out? Deleting the app data folder (${folder}) removes every lock, and every other setting with it.` }),
+        small ? null : ticketBtn(lock, 'prompt')));
     return box;
   }
   // Marks every element: a locked one gets its prompt and inert content; an open one is cleared.
@@ -214,7 +218,7 @@
     if (lock && !lock.open) {
       pvArt.append(padlock('g-halo'));
       pvTitle.textContent = `${t.name}, locked`;
-      pvBody.append(unlockForm(lock, { compact: true }));
+      pvBody.append(unlockForm(lock, { compact: true }), ticketBtn(lock, 'setting'));
     } else if (lock) {
       pvTitle.textContent = `${t.name}, unlocked`;
       pvBody.append(el('div', { class: 'g-cap', text: 'Unlocked until the app closes.' }),

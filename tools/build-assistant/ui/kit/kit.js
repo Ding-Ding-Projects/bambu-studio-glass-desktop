@@ -10,6 +10,7 @@
     search: '<circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path>',
     plus: '<path d="M12 5v14M5 12h14"></path>',
     folder: '<path d="M3 7h6l2 2h10v10H3z"></path>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"></path><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"></path>',
     cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path>',
     warn: '<path d="M12 4l9 16H3z"></path><path d="M12 10v5M12 17.5v.5"></path>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',

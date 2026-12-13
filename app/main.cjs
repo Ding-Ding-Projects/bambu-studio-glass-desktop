@@ -35,6 +35,7 @@ const { registerUpdateIpc } = require('./updates.cjs');
 const { applyProfileLocation, registerStorageIpc } = require('./storage.cjs');
 const { registerLocksIpc } = require('./locks.cjs');
 const { registerAuthenticatorIpc } = require('./authenticator.cjs');
+const { registerTicketsIpc } = require('./tickets.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -210,6 +211,7 @@ function registerIpc() {
   registerStorageIpc({ ipcMain, app, dialog, getWin: () => win, location: profileLocation, prefs: shellParts.store, recents: shellParts.recents });
   registerLocksIpc({ ipcMain, app, safeStorage, clipboard });
   registerAuthenticatorIpc({ ipcMain, app, safeStorage, clipboard, dialog, getWin: () => win, fetch: (url, opts) => net.fetch(url, opts) });
+  registerTicketsIpc({ ipcMain, app, shell, clipboard, dialog, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });

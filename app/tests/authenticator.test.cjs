@@ -110,7 +110,7 @@ test('the profile history leaves the authenticator file out', () => {
 test('the Authenticator page is wired in', () => {
   assert.match(read('app/ui/index.html'), /<section id="ws-authenticator" class="g-ws" role="tabpanel" aria-label="Authenticator" hidden>/);
   assert.match(read('app/ui/index.html'), /<script src="authenticator.js"><\/script>/);
-  assert.match(read('app/ui/shell.js'), /'authenticator'\]/);
+  assert.match(read('app/ui/shell.js'), /'authenticator'[,\]]/);
   assert.match(read('app/ui/workspacetabs.js'), /authenticator: '/);
   const pre = read('app/preload.cjs');
   for (const ch of ['auth:list', 'auth:add', 'auth:update', 'auth:move', 'auth:remove', 'auth:copy', 'auth:export', 'auth:clock']) assert.ok(pre.includes(ch), ch);
