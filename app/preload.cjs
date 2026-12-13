@@ -88,6 +88,17 @@ contextBridge.exposeInMainWorld('bsg', {
     settings: (over) => ipcRenderer.invoke('notes:settings', over),
     clipboard: () => ipcRenderer.invoke('notes:clipboard'),
   },
+  // Open in your editor: the editors found here, the choice, and opening a folder or file in one.
+  editors: {
+    list: () => ipcRenderer.invoke('editors:list'),
+    choose: (id) => ipcRenderer.invoke('editors:choose', id),
+    remember: (on) => ipcRenderer.invoke('editors:remember', on),
+    add: () => ipcRenderer.invoke('editors:add'),
+    remove: (id) => ipcRenderer.invoke('editors:remove', id),
+    preview: (what, p) => ipcRenderer.invoke('editors:preview', what, p),
+    open: (id, what, p) => ipcRenderer.invoke('editors:open', id, what, p),
+    download: () => ipcRenderer.invoke('editors:download'),
+  },
   // The file converter: what a file is, the converters for it and the queue.
   convert: {
     catalog: () => ipcRenderer.invoke('convert:catalog'),

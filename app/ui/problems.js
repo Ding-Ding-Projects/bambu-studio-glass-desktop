@@ -147,7 +147,10 @@
     const c = list.counts();
     seg.textContent = '';
     for (const [v, label] of [['all', 'All'], ...Problems.SEVERITIES.map((s) => [s.id, s.label])]) {
-      seg.append(el('button', { type: 'button', 'aria-pressed': String(v === sev), dataset: { v }, text: `${label} ${c[v]}`, onclick: () => { sev = v; render(); } }));
+      // The chosen filter carries a check, as on the board.
+      const on = v === sev;
+      seg.append(el('button', { type: 'button', 'aria-pressed': String(on), dataset: { v }, onclick: () => { sev = v; render(); } },
+        on ? Kit.icon('check', 15) : null, `${label} ${c[v]}`));
     }
   }
 

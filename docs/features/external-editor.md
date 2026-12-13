@@ -16,7 +16,7 @@ Every document on the Docs page has an Open in your editor menu beside its sourc
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The app does not look for installed editors yet. The website's Docs pages have an Open in your editor menu with vscode.dev, github.dev, GitHub's editor, VS Code and the clone command.
+From the app's record, docs/app-features.md: Partly built in the app. The Open in your editor page finds editors on PATH and in the usual install places, lets you add one, remembers the choice, and opens the project folder, the current file or the last G-code export, also with Ctrl+Alt+E. Checked on Linux with a stand-in editor; not yet tried with real editors on Windows or macOS, and the hosted app cannot start an editor.
 
 ## Settings
 

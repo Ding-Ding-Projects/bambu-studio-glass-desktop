@@ -145,6 +145,7 @@
   };
   document.addEventListener('bsg:project-switch', () => { ++selection; reviewId = null; });
   ui.gcodeExportId = () => state.exportId;
+  ui.gcodePath = () => state.gcodePath;
   ui.previewCurrent = (owner, file, id) => {
     const selected = ui.previewSelection();
     const preview = state.provenance;

@@ -28,6 +28,13 @@ if (plan.fullEngine && process.platform !== 'win32') {
   delete process.env.BSG_SLICER;
 }
 app.setPath('userData', profile);
+// Open in your editor needs an editor to show: a stand-in called code on PATH, which starts nothing.
+if (process.platform !== 'win32') {
+  const bin = path.join(profile, 'editors');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'code'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  process.env.PATH = bin + path.delimiter + (process.env.PATH || '');
+}
 // A plan can put files into the profile before the app starts, to show how it copes with them.
 for (const [name, text] of Object.entries(plan.seed || {})) fs.writeFileSync(path.join(profile, path.basename(name)), text);
 app.commandLine.appendSwitch('force-device-scale-factor', '1');

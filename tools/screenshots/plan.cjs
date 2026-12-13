@@ -267,6 +267,8 @@ module.exports = {
     { name: 'prints-open', run: `const p = window.bsgUi.printHistory; p.toggle('filters', true);`, wait: 1500 },
     { name: 'prints-stats', run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', true);`, wait: 1500 },
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
+    // Open in your editor with the stand-in editor chosen and the project folder to open.
+    { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },
@@ -335,5 +337,7 @@ module.exports = {
     { run: go('device'), wait: 500 },
     { printer: { gcode_state: 'FAILED', print_error: 50364419 }, run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1800 },
     { name: 'problem-printer-fault', after: `[...document.querySelectorAll('.g-alarm button')].find((b) => b.textContent.trim() === 'Not now').click();` },
+    // Problems with the printer fault kept from the alarm, beside the board it follows.
+    { name: 'problems', run: go('problems'), wait: 1400 },
   ],
 };

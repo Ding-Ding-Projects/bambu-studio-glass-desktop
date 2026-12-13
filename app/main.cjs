@@ -14,6 +14,7 @@ const { registerCalibrationIpc } = require('./calibration.cjs');
 const { registerHelpIpc } = require('./help.cjs');
 const { registerToolsIpc } = require('./tools.cjs');
 const { registerConvertIpc } = require('./convert.cjs');
+const { registerEditorIpc } = require('./editors.cjs');
 const { registerNotesIpc } = require('./notes.cjs');
 const { handleSquirrelEvent } = require('./squirrel.cjs');
 const { registerPrinterIpc } = require('./printer/ipc.cjs');
@@ -216,7 +217,15 @@ function registerIpc() {
     event.senderFrame === win.webContents.mainFrame;
   ipcMain.handle('gcode:read', async (e, p) => editor(e) && readGcodeFile(checked(p), e.senderFrame));
   ipcMain.handle('gcode:export', (e, p, id) => editor(e) && request(checked(p), id, e.senderFrame, () => editor(e)));
-  ipcMain.handle('gcode:export-finish', (e, ticket, proceed) => editor(e) && finish(ticket, e.senderFrame, proceed === true));
+  // The last file exported here is one Open in your editor may hand on.
+  let lastExport = null;
+  ipcMain.handle('gcode:export-finish', async (e, ticket, proceed) => {
+    if (!editor(e)) return false;
+    const r = await finish(ticket, e.senderFrame, proceed === true);
+    if (r && r.ok && r.path) lastExport = path.resolve(r.path);
+    return r;
+  });
+  registerEditorIpc({ ipcMain, dialog, shell, getWin: () => win, checked, lastExport: () => lastExport, file: path.join(app.getPath('userData'), 'editors.json') });
 
   ipcMain.on('window:minimize', () => win && win.minimize());
   ipcMain.on('window:toggle-maximize', () => {

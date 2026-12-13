@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in all.
+Counts: Built 38, Part 40, Not yet 39, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -109,7 +109,7 @@ Counts: Built 38, Part 39, Not yet 40, Website 14, Not for this app 8, 139 in al
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
 | Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |
 | API runner (`api-running-machine`) | Not yet | The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner. |
-| Open in your editor (`external-editor`) | Not yet | The app does not look for installed editors yet. The website's Docs pages have an Open in your editor menu with vscode.dev, github.dev, GitHub's editor, VS Code and the clone command. |
+| Open in your editor (`external-editor`) | Part | The Open in your editor page finds editors on PATH and in the usual install places, lets you add one, remembers the choice, and opens the project folder, the current file or the last G-code export, also with Ctrl+Alt+E. Checked on Linux with a stand-in editor; not yet tried with real editors on Windows or macOS, and the hosted app cannot start an editor. |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
 | Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |
 | Progress where it started, recovery where it broke (`progress-recovery`) | Part | The job queue shows active slices, waiting projects and retry or cancel actions. A failed slice pauses work behind it. Other operations do not all support recovery yet. |
