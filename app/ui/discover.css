@@ -57,8 +57,9 @@
 .dc-card strong { padding-top: 3px; }
 .dc-meta, .dc-description { color: var(--muted); font-size: 12px; }
 .dc-meta { margin-top: auto; gap: 6px; }
-.dc-meta img { width: 24px; height: 24px; border-radius: 50%; }
-.dc-meta > span:first-of-type { flex: 1 1 64px; }
+.dc-meta img, .dc-initial { width: 24px; height: 24px; flex: none; border-radius: 50%; object-fit: cover; }
+.dc-initial { display: grid; place-items: center; background: var(--sel); color: var(--acc); text-transform: uppercase; }
+.dc-author { flex: 1 1 64px; }
 .dc-stat { display: inline-flex; gap: 2px; align-items: center; }
 .dc-stat [aria-hidden] { font-size: 16px; }
 @media (prefers-reduced-motion: no-preference) {

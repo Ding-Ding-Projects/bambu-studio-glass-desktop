@@ -188,9 +188,11 @@
     const description = item.descriptionZh ? t(item.description, item.descriptionZh) : item.description;
     const thumb = el('span', { class: 'dc-cover' }, icon(lab ? 'box' : 'cube', 32));
     if (item.image) thumb.append(el('img', { alt: '', loading: 'lazy', src: item.image }));
+    const initial = !lab && item.author ? Array.from(item.author.trim())[0] : '';
     const footer = el('span', { class: 'dc-meta' },
-      item.avatar ? el('img', { alt: '', loading: 'lazy', src: item.avatar }) : null,
-      el('span', { text: item.author }));
+      item.avatar ? el('img', { alt: '', loading: 'lazy', src: item.avatar })
+        : initial ? el('b', { class: 'dc-initial', 'aria-hidden': 'true', text: initial }) : null,
+      el('span', { class: 'dc-author', text: item.author }));
     if (!lab) {
       const fmt = new Intl.NumberFormat(mode() === 'yue' ? 'zh-HK' : 'en', { notation: 'compact' });
       for (const [value, name, symbol] of [[item.likes, t('Likes', '讚好'), '♡'], [item.downloads, t('Downloads', '下載'), '↓']]) {

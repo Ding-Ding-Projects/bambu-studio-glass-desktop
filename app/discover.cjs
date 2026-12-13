@@ -6,6 +6,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
 const TTL = 6 * 60 * 60 * 1000;
+const THUMBNAIL_LIMIT = 160 * 1024;
 const sources = {
   staff: '/v1/design-service/design/staffpick/?offset=0&limit=20',
   labs: '/v1/operation-service/makerlabhomepage'
@@ -31,7 +32,10 @@ function isMedia(value, region) {
 function imageUrl(value, region, width) {
   if (!isMedia(value, region)) return '';
   const url = urlOf(value);
-  return url.origin + url.pathname + '?image_process=resize,w_' + width + '/format,webp';
+  // The CDN preserves every frame when converting GIF to WebP. Request a still
+  // instead, keeping the same budget even for long animations.
+  const format = /\.gif$/i.test(url.pathname) ? 'jpg' : 'webp';
+  return url.origin + url.pathname + '?image_process=resize,w_' + width + '/format,' + format;
 }
 function words(value) {
   return typeof value === 'string' ? value.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 240) : '';
@@ -74,12 +78,29 @@ async function bytes(fetcher, url, cap, timeout) {
   }
   return Buffer.concat(chunks);
 }
+function thumbnailType(data) {
+  if (data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  if (data.length >= 8 && data.readUIntBE(0, 3) === 0xffd8ff && data.readUInt16BE(data.length - 2) === 0xffd9) return 'jpeg';
+  // Some profile photos are returned as the original PNG even on a resize
+  // request. Only small raster images qualify for a card.
+  if (data.length >= 33 && data.toString('hex', 0, 8) === '89504e470d0a1a0a' && data.readUInt32BE(8) === 13 &&
+      data.toString('latin1', 12, 16) === 'IHDR' && [16, 20].every(i => data.readUInt32BE(i) > 0 && data.readUInt32BE(i) <= 1024)) return 'png';
+  return '';
+}
+function cachedThumbnail(value) {
+  if (!value) return true;
+  if (typeof value !== 'string' || value.length > Math.ceil(THUMBNAIL_LIMIT / 3) * 4 + 32) return false;
+  const match = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/]+=*)$/.exec(value);
+  if (!match) return false;
+  const bytes = Buffer.from(match[2], 'base64');
+  return bytes.length <= THUMBNAIL_LIMIT && thumbnailType(bytes) === match[1];
+}
 async function thumbnail(fetcher, url) {
   if (!url) return '';
   try {
-    const data = await bytes(fetcher, url, 160 * 1024, 4000);
-    if (data.toString('latin1', 0, 4) !== 'RIFF' || data.toString('latin1', 8, 12) !== 'WEBP') return '';
-    return 'data:image/webp;base64,' + data.toString('base64');
+    const data = await bytes(fetcher, url, THUMBNAIL_LIMIT, 4000);
+    const type = thumbnailType(data);
+    return type ? 'data:image/' + type + ';base64,' + data.toString('base64') : '';
   } catch { return ''; }
 }
 function createDiscover({ dataDir, fetcher = fetch, now = Date.now }) {
@@ -97,7 +118,7 @@ function createDiscover({ dataDir, fetcher = fetch, now = Date.now }) {
             const read = JSON.parse(await fs.readFile(file, 'utf8'));
             if (Number.isFinite(read.at) && Array.isArray(read.cards) && read.cards.length <= 20 &&
                 read.cards.every(c => isOfficial(c.url, region) && typeof c.title === 'string' &&
-                  [c.image, c.avatar].every(v => !v || /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(v)))) previous = read;
+                  [c.image, c.avatar].every(cachedThumbnail))) previous = read;
           }
         } catch { /* A missing or interrupted cache must never prevent a live request. */ }
       }

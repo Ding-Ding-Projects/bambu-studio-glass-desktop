@@ -24,6 +24,57 @@ test('only regional HTTPS destinations and unsigned media paths are accepted', (
   assert.throws(() => parseCards('labs', { list: [{ ...tool, jumpTo: 'makerlab/../../bad' }] }, 'global'));
   assert.equal(parseCards('labs', { list: [tool] }, 'cn')[0].titleZh, '製作');
 });
+
+test('animated covers request a bounded still, including CDN WebP responses and offline JPEGs', async (t) => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'glass-cover-'));
+  t.after(() => fs.rm(dataDir, { recursive: true, force: true }));
+  const cover = 'https://makerworld.bblmw.com/lamp.GIF?ignored=1';
+  const hits = ['lamp.GIF', 'second.gif', 'invalid.gif', 'huge.gif'].map((name, i) => ({
+    design: { ...design.design, id: 192 + i, cover: cover.replace('lamp.GIF', name) }
+  }));
+  const requests = [];
+  const fetcher = async (url, init) => {
+    assert.equal(init.redirect, 'error');
+    assert.equal(init.credentials, 'omit');
+    if (url.includes('staffpick')) return Response.json({ hits });
+    requests.push(url);
+    if (url.includes('second.gif')) return new Response(Buffer.from('RIFF0000WEBPVP8 '));
+    const jpeg = Buffer.from([255, 216, 255, 224, 0, 2, 255, 217]);
+    if (url.includes('huge.gif')) return new Response(jpeg, { headers: { 'content-length': String(160 * 1024 + 1) } });
+    if (url.includes('invalid.gif')) return new Response('<svg/>', { headers: { 'content-type': 'image/jpeg' } });
+    return new Response(jpeg);
+  };
+  const result = await createDiscover({ dataDir, fetcher }).list({ labs: false });
+  assert.equal(requests.length, 4);
+  assert.equal(requests[0], 'https://makerworld.bblmw.com/lamp.GIF?image_process=resize,w_360/format,jpg');
+  assert.match(result.staff[0].image, /^data:image\/jpeg;base64,/);
+  assert.match(result.staff[1].image, /^data:image\/webp;base64,/);
+  assert.deepEqual(result.staff.slice(2).map(c => c.image), ['', '']);
+  const offline = await createDiscover({ dataDir, fetcher: async () => { throw Error(); } }).list({ labs: false });
+  assert.deepEqual(offline.staff, result.staff);
+});
+test('original PNG avatars stay bounded and cached media must match its declared type', async (t) => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'glass-avatar-'));
+  t.after(() => fs.rm(dataDir, { recursive: true, force: true }));
+  const hits = ['small', 'large'].map((name, i) => ({ design: {
+    id: i + 1, title: name, designCreator: { name, avatar: 'https://public-cdn.bblmw.com/' + name + '.png' }
+  } }));
+  const fetcher = async url => {
+    if (url.includes('staffpick')) return Response.json({ hits });
+    const png = await fs.readFile(path.join(__dirname, '../ui/brand/glass-32.png'));
+    if (url.includes('/large.png')) png.writeUInt32BE(4096, 16);
+    return new Response(png);
+  };
+  const result = await createDiscover({ dataDir, fetcher }).list({ labs: false });
+  assert.match(result.staff[0].avatar, /^data:image\/png;base64,/);
+  assert.equal(result.staff[1].avatar, '');
+  const file = path.join(dataDir, 'discover', 'global-staff.json');
+  const cache = await fs.readFile(file, 'utf8');
+  await fs.writeFile(file, cache.replace('image/png', 'image/webp'));
+  const offline = await createDiscover({ dataDir, fetcher: async () => { throw Error(); } }).list({ labs: false });
+  assert.equal(offline.state, 'offline');
+  assert.deepEqual(offline.staff, []);
+});
 test('access and download checks fail closed', () => {
   const model = 'https://makerworld.com/en/models/1';
   assert.equal(canOpen(model, access({ termsDeclined: true })), false);

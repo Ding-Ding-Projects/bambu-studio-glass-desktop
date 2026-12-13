@@ -33,7 +33,7 @@ function controller({ hosted = false, consent = false, cloud, language = 'en' } 
     onDiscoverImport: callback => { view.prepare = callback; },
     discoverList: async () => {
       view.requests++;
-      return { state: 'fresh', updatedAt: 1, staff: [{ title: 'Example', url: 'https://makerworld.com/en/models/1' }], labs: [] };
+      return { state: 'fresh', updatedAt: 1, staff: [{ title: 'Example', author: '圖形工房', url: 'https://makerworld.com/en/models/1' }], labs: [] };
     },
     discoverOpen: async url => { view.opened.push(url); return true; },
     dropped: async file => { view.uploads.push(file); return { path: file.name }; }
@@ -58,6 +58,15 @@ function controller({ hosted = false, consent = false, cloud, language = 'en' } 
   };
   return view;
 }
+
+test('a missing creator photo keeps the full name and a decorative initial', async () => {
+  const view = controller({ hosted: true, consent: true });
+  await new Promise(resolve => setImmediate(resolve));
+  const initial = view.find(node => node.class === 'dc-initial');
+  assert.equal(initial.text, '圖');
+  assert.equal(initial['aria-hidden'], 'true');
+  assert.equal(view.find(node => node.class === 'dc-author').text, '圖形工房');
+});
 
 test('review opens the correct project before importing and leaves existing and edited projects alone', async () => {
   const view = controller();
