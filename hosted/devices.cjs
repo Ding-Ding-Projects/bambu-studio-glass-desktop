@@ -213,6 +213,7 @@ function vault(dataDir) {
 }
 
 function createDevices(options) {
+  const jobs = options.printJobs;
   const { dataDir, files, emit } = options;
   const targets = deviceTargets(options);
   const monitorFetch = options.monitorFetch || fetch;
@@ -319,12 +320,14 @@ function createDevices(options) {
       'printer:melody-play': byPrinter('printer:melody-play'),
       'printer:send': async (id, ref, options) => {
         if (typeof options?.start !== 'boolean') throw fail(422, 'Choose upload only or explicitly choose to start the print.');
-        if (options.startupMode != null) throw fail(422, 'Startup mode is set when slicing. G-code and 3MF print with their embedded preparation.');
         if (sending || connecting || modifyingPrinter) throw fail(429, 'Wait for the current printer connection or upload.');
         const selected = assertPrintTarget(printer(id), id);
         sending = { id, host: selected.host, verified: null };
         try {
           const file = await printFile(ref);
+          // The renderer can acknowledge a mode but cannot select one at send time.
+          const mode = jobs?.mode(file.path) || 'normal';
+          if ((options.startupMode ?? 'normal') !== mode) throw fail(422, 'Startup mode is set when slicing. G-code and 3MF print with their embedded preparation.');
           sending.verified = await verifyPrintFile(file, options.plate, options.start);
           const current = assertPrintTarget(printer(id), id, sending.verified);
           if (current.host !== selected.host) throw fail(409, 'The approved printer changed. Select it again.');
@@ -381,6 +384,8 @@ function createDevices(options) {
         const selected = monitor.operation();
         if (!selected || !targets.approved('monitor', selected.url)) throw fail(409, 'The approved door monitor changed. Select it again.');
         const file = await printFile(ref);
+        if (jobs && jobs.mode(file.path) !== 'normal')
+          throw fail(422, 'Quick preparation requires a direct connection to verify the printer and nozzle.');
         const job = await verifyPrintFile(file, options?.plate, true);
         const linked = await selected.state();
         if (!linked.ok) return linked;

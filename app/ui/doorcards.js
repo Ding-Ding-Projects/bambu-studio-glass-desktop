@@ -89,7 +89,9 @@
     const chip = $('dm-chip');
     const queueBtn = $('d-queue-plate');
     queueBtn.hidden = !mon.configured;
-    queueBtn.disabled = !mon.configured || !ui.gcodePath();
+    const fast = ['express', 'super-express'].includes(ui.gcodeMode?.(ui.gcodePath()));
+    queueBtn.disabled = !mon.configured || !ui.gcodePath() || fast;
+    queueBtn.title = fast ? 'Quick preparation requires a direct connection to verify the printer and nozzle.' : '';
     if (!mon.configured) { chip.textContent = 'Not set up'; chip.className = 'g-chip'; return; }
     const st = mon.state;
     $('dm-banner').classList.toggle('is-down', !st);

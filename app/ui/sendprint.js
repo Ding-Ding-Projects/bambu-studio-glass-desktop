@@ -68,6 +68,8 @@
     if (!path) { ui.toast('Slice a plate first, or choose a .gcode or .3mf file on Device.'); return null; }
     const dev = ui.device;
     const preparation = S.preparation(from, startupMode);
+    const slicedFor = from === 'full' ? ui.gcodePrinter?.(path) : null;
+    const monitorLimit = 'Quick preparation requires a direct connection to verify the printer and nozzle.';
     const isOn = (id) => !!(dev && dev.isConnected(id));
     let printers = await api.list();
     const job = await jobFacts(path, plate);
@@ -244,7 +246,7 @@
             queueMicrotask(() => {
               if (!box.isConnected) return;
               closeAdd();
-              bannerText.textContent = 'Printer saved and selected. Review the job before sending.';
+              if (!review().stop) bannerText.textContent = 'Printer saved and selected. Review the job before sending.';
             });
           }, savingPrinter);
           addPanel.append(editor.form);
@@ -291,6 +293,7 @@
           ];
           if (job.plateType) rows.push(fact('Build plate', job.plateType.replace(/ Plate$/i, '')));
           if (pf && pf.name) rows.push(fact('Plate', pf.name));
+          else if (slicedFor) rows.push(fact('Sliced for', slicedFor.replace(/^Bambu Lab /, '')));
           else if (sum && sum.nozzle) rows.push(fact('Sliced for', `${sum.nozzle} mm nozzle`));
           facts.replaceChildren(...rows);
         }
@@ -340,14 +343,14 @@
 
         function review() {
           return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: job.kind, useAms: job.kind === '3mf' && st.useAms,
-            inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from });
+            inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from, fast: preparation.fast, slicedFor });
         }
 
         function updateActions(stop = review().stop) {
           sendBtn.disabled = busy || !!editor || stop;
           addBtn.disabled = busy || !!editor?.saving;
           printerSel.disabled = busy || !!editor || !printers.length;
-          queueBtn.disabled = busy || !!editor || job.kind !== 'gcode';
+          queueBtn.disabled = busy || !!editor || job.kind !== 'gcode' || preparation.fast;
         }
 
         function render() {
@@ -383,12 +386,12 @@
           plan.textContent = S.plan({ kind: job.kind, ...st });
           updateActions(b.stop);
           queueBtn.hidden = !(ui.doorQueue && ui.doorQueue.available());
-          queueBtn.title = job.kind === 'gcode' ? 'Hands the plate to the door monitor, which prints it when the printer is free' : 'The door monitor queue takes G-code files';
+          queueBtn.title = preparation.fast ? monitorLimit : job.kind === 'gcode' ? 'Hands the plate to the door monitor, which prints it when the printer is free' : 'The door monitor queue takes G-code files';
         }
 
         async function send() {
           const p = printer();
-          if (!p) return;
+          if (!p || review().stop) return;
           sendBtn.disabled = true;
           if (!isOn(p.id)) {
             bannerText.textContent = `Connecting to ${p.name}`;
@@ -455,7 +458,7 @@
           }
         });
         queueBtn.addEventListener('click', async () => {
-          if (busy || editor) return;
+          if (busy || editor || queueBtn.disabled || preparation.fast) return;
           busy = true;
           render();
           let r;

@@ -27,11 +27,14 @@ function createPrintJobs() {
   return {
     async record(file, result) {
       if (!result.ok || !['express', 'super-express'].includes(result.startup_mode)) return;
-      const profile = /^Bambu Lab (.+) (\d+(?:\.\d+)?) nozzle$/.exec(result.printer);
-      if (!profile || result.plate_protocol !== 1 || !Models.known(profile[1])) {
+      const profile = Models.profile(result.printer);
+      if (!profile || result.plate_protocol !== 1) {
         throw new Error('The engine did not confirm a compatible printer and preparation mode.');
       }
-      jobs.set(path.resolve(file), { mode: result.startup_mode, model: profile[1], nozzle: Number(profile[2]), sha256: await digest(file) });
+      jobs.set(path.resolve(file), { mode: result.startup_mode, ...profile, sha256: await digest(file) });
+    },
+    mode(file) {
+      return jobs.get(path.resolve(file))?.mode || 'normal';
     },
     async check(file, printer, requested) {
       const job = jobs.get(path.resolve(file));
@@ -40,10 +43,12 @@ function createPrintJobs() {
         return 'normal';
       }
       if (job.mode !== requested) throw new Error('Review the preparation mode before sending this job.');
-      if (Models.forPrinter(printer) !== job.model || Number(printer.status?.nozzleDiameter) !== job.nozzle) {
+      if (!Models.compatible(printer, job, true)) {
         throw new Error('Connect a printer matching the sliced model and nozzle before using quick preparation.');
       }
-      if (!['IDLE', 'FINISH'].includes(printer.status?.state)) throw new Error('Wait for the printer to report that it is idle.');
+      if (!['IDLE', 'FINISH'].includes(printer.status?.state) || !Number.isFinite(printer.status.stateReportedAt) ||
+          Math.abs(Date.now() - printer.status.stateReportedAt) > 60_000)
+        throw new Error('Wait for the printer to report that it is idle.');
       if (await digest(file) !== job.sha256) throw new Error('The sliced file changed. Slice the plate again.');
       return job.mode;
     },

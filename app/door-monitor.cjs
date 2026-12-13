@@ -196,7 +196,7 @@ function createDoorMonitor({ userDataDir, safeStorage, fetchImpl = globalThis.fe
 
 // The IPC side. The page asks; the address and password never leave the main process except the
 // address, which the card shows.
-function registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked }) {
+function registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked, printJobs }) {
   const monitor = createDoorMonitor({ userDataDir: app.getPath('userData'), safeStorage });
   let clearTimer = null;
   ipcMain.handle('monitor:info', () => monitor.info());
@@ -207,6 +207,9 @@ function registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, c
   ipcMain.handle('monitor:cooldown', (_e, on) => monitor.cooldown(on));
   ipcMain.handle('monitor:queue', (_e, p, opts) => {
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
+    if (printJobs && printJobs.mode(local) !== 'normal') {
+      return { ok: false, error: 'Quick preparation requires a direct connection to verify the printer and nozzle.' };
+    }
     return monitor.queue(local, { plate: Number(opts && opts.plate) || 1 });
   });
   ipcMain.handle('monitor:open', () => { const i = monitor.info(); if (i.url) shell.openExternal(i.url); return { ok: !!i.url }; });

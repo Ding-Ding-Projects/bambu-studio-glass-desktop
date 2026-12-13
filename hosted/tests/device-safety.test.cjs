@@ -94,8 +94,9 @@ test('hosted printer send validates the connected printer before upload and befo
   let blockStart = false;
   let uploads = 0;
   let started = 0;
+  const printJobs = require('../../app/print-jobs.cjs').createPrintJobs();
   const actions = createDevices({
-    dataDir, files: { get: () => file }, emit: () => {}, printerHosts: printer.host,
+    dataDir, files: { get: () => file }, emit: () => {}, printerHosts: printer.host, printJobs,
     bindPrinters({ ipcMain, beforePrint }) {
       ipcMain.handle('printer:list', () => [printer]);
       ipcMain.handle('printer:send', async (_event, serial, _file, { start }) => {
@@ -136,6 +137,13 @@ test('hosted printer send validates the connected printer before upload and befo
   blockStart = false;
   assert.equal((await send({ start: true })).ok, true);
   assert.equal(uploads, 3);
+  assert.equal(started, 1);
+  assert.equal((await send({ start: false, startupMode: 'normal' })).ok, true);
+  await printJobs.record(file.path, { ok: true, startup_mode: 'super-express', plate_protocol: 1, printer: 'Bambu Lab A1 0.4 nozzle' });
+  await assert.rejects(send({ start: false, startupMode: 'normal' }), /set when slicing/);
+  await assert.rejects(send({ start: false }), /set when slicing/);
+  assert.equal((await send({ start: false, startupMode: 'super-express' })).ok, true);
+  assert.equal(uploads, 5);
   assert.equal(started, 1);
 });
 

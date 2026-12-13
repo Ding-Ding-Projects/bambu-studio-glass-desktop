@@ -29,12 +29,17 @@ test('a faster start is bound to the exact produced job and the reported printer
   const file = path.join(folder, 'slice.gcode');
   await fs.writeFile(file, '; fixture\n');
   const result = { ok: true, startup_mode: 'express', plate_protocol: 1, printer: 'Bambu Lab H2C 0.4 nozzle' };
-  const p = { serial: '31B000000000', status: { nozzleDiameter: 0.4, state: 'IDLE' } };
+  const p = { serial: '31B000000000', status: { nozzleDiameter: 0.4, state: 'IDLE', stateReportedAt: Date.now() } };
   await assert.rejects(jobs.check(file, p, 'express'), /slice again/);
   assert.equal(await jobs.check(file, p), 'normal');
   await assert.rejects(jobs.record(file, { ...result, plate_protocol: 0 }), /engine/);
   await jobs.record(file, result);
+  assert.equal(jobs.mode(file), 'express');
   assert.equal(await jobs.check(file, p, 'express'), 'express');
+  await assert.rejects(jobs.check(file, { ...p, model: 'H2C', serial: '039000000000' }, 'express'), /matching/);
+  await assert.rejects(jobs.check(file, { ...p, model: 'H2C', serial: 'UNKNOWN' }, 'express'), /matching/);
+  assert.equal(await jobs.check(file, { ...p, serial: 'UNKNOWN', status: { ...p.status, model: 'O1C2' } }, 'express'), 'express');
+  await assert.rejects(jobs.check(file, { ...p, status: { ...p.status, stateReportedAt: Date.now() - 61_000 } }, 'express'), /idle/);
   await assert.rejects(jobs.check(file, p, 'normal'), /Review/);
   await assert.rejects(jobs.check(file, { ...p, serial: '039000000000' }, 'express'), /matching/);
   await assert.rejects(jobs.check(file, { ...p, status: { nozzleDiameter: 0.6 } }, 'express'), /nozzle/);

@@ -31,5 +31,25 @@
     return model === 'Other model' || name === model ? name : name + ', ' + model;
   }
 
-  return { MODELS, names, known, modelOf, forPrinter, label };
+  function profile(name) {
+    const m = /^Bambu Lab (.+) (\d+(?:\.\d+)?) nozzle$/.exec(String(name || ''));
+    const model = m && known(m[1]);
+    return model && Number(m[2]) > 0 ? { model, nozzle: Number(m[2]) } : null;
+  }
+
+  // A saved manual choice helps review a disconnected device. Before transfer
+  // the serial or authenticated status must confirm the model and nozzle.
+  function compatible(printer, target, connected) {
+    if (!printer || !target) return false;
+    const serial = modelOf(printer.serial);
+    const reported = known(printer.status?.model);
+    const saved = known(printer.model);
+    if (serial !== 'Other model' && serial !== target.model) return false;
+    if (reported && reported !== target.model) return false;
+    if (!reported && saved && saved !== target.model) return false;
+    if (connected && serial === 'Other model' && !reported) return false;
+    const nozzle = Number(printer.status?.nozzleDiameter);
+    return connected || nozzle > 0 ? nozzle === target.nozzle : true;
+  }
+  return { MODELS, names, known, modelOf, forPrinter, label, profile, compatible };
 });

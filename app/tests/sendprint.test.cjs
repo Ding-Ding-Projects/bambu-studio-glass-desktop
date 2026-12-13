@@ -112,6 +112,23 @@ test('guesses each Ink a tray by type and colour, then colour, then type, one tr
   assert.equal(S.trayLabel(trays[2]), 'A3, empty');
 });
 
+test('a newly selected printer cannot take a quick start from another model or nozzle', () => {
+  const S = require('../ui/lib/sendprint.js');
+  const options = { kind: 'gcode', from: 'full', fast: true, slicedFor: 'Bambu Lab A1 0.4 nozzle' };
+  const saved = { name: 'Workbench', serial: 'TESTBENCH01', model: 'A1' };
+  assert.equal(S.banner({ ...options, printer: saved }).stop, false);
+  const wrong = S.banner({ ...options, printer: { ...saved, model: 'H2C' } });
+  assert.equal(wrong.stop, true);
+  assert.match(wrong.text, /reslice/);
+  assert.equal(S.banner({ ...options, printer: { ...saved, serial: '31B000000000' } }).stop, true);
+  const live = status => S.banner({ ...options, connected: true, printer: { ...saved, status } }).stop;
+  assert.equal(live({ nozzleDiameter: 0.4 }), true);
+  assert.equal(live({ model: 'A1', nozzleDiameter: 0.4 }), false);
+  assert.equal(live({ model: 'A1', nozzleDiameter: 0.6 }), true);
+  assert.equal(live({ model: 'O1C', nozzleDiameter: 0.4 }), true);
+  assert.equal(S.banner({ ...options, printer: saved, slicedFor: null }).stop, true);
+});
+
 test('the banner stops a send that cannot work and warns about one that may not print well', () => {
   const idle = { id: 'p', name: 'X1 Carbon', status: { state: 'IDLE', nozzleDiameter: 0.4 } };
   assert.equal(S.banner({}).stop, true);

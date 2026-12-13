@@ -188,7 +188,7 @@ function registerIpc() {
   registerPathIpc({ ipcMain, dialog, getWin: () => win });
   const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
   registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory, printJobs });
-  registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked });
+  registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked, printJobs });
   const cloudState = registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
   require('./discover-window.cjs').registerDiscover({
     app, BrowserWindow, session, dialog, ipcMain, getWin: () => win, state: cloudState, allow

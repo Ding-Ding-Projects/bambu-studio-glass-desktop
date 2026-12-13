@@ -124,9 +124,12 @@
   }
 
   // The line above Send: ok, a warning that still lets the person send, or a stop.
-  function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, from } = {}) {
+  function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, from, fast, slicedFor } = {}) {
     if (!printer) return { tone: 'danger', stop: true, text: 'Use Quick add printer to save a printer on this network.' };
     if (!kind) return { tone: 'danger', stop: true, text: 'Only .gcode and .3mf files can be sent to a printer.' };
+    if (fast && !Models.compatible(printer, Models.profile(slicedFor), connected)) {
+      return { tone: 'danger', stop: true, text: 'Quick preparation requires a matching printer and nozzle. Select the sliced model or reslice for this printer.' };
+    }
     const line = printerLine(printer, connected);
     if (line.busy) return { tone: 'danger', stop: true, text: `${printer.name} is ${STATE_WORD[line.state]}. Wait until it finishes, or queue this plate.` };
     if (kind === '3mf' && useAms && (inks || []).length) {
