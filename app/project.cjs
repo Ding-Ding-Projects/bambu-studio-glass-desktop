@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { openZip } = require('./cloud/unzip.cjs');
+const { exportProject, readGlassLayout, layoutFilename, writeNewProject } = require('./project-export.cjs');
 
 const PICTURE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp' };
 const MAX_CONFIG = 16 * 1024 * 1024;
@@ -167,10 +168,11 @@ function readProject(file) {
     }).sort((a, b) => a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name));
 
     const known = plates.filter((p) => p.seconds !== null);
+    const saved = readGlassLayout(zip);
     return {
       ok: true,
       path: file, fileName: path.basename(file), size: stat.size, modifiedAt: stat.mtimeMs,
-      title: plainText(md.Title) || path.basename(file, path.extname(file)),
+      title: saved?.title || plainText(md.Title) || path.basename(file, path.extname(file)),
       titleFromFile: !plainText(md.Title),
       designer: plainText(md.Designer), description: plainText(md.Description), license: plainText(md.License),
       created: plainText(md.CreationDate), modified: plainText(md.ModificationDate), application: plainText(md.Application),
@@ -202,12 +204,31 @@ function readAttachment(file, entry) {
   try { return zip.read(name, { maxBytes: MAX_ATTACHMENT }); } finally { zip.close(); }
 }
 
-function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, history = null, folder = () => '' }) {
+function registerProjectIpc({ ipcMain, dialog, getWin, allow, checked, ext, history = null, folder = () => '', meshFor }) {
   const guarded = (fn) => async (...args) => { try { return await fn(...args); } catch (e) { return { ok: false, error: e.message }; } };
   ipcMain.handle('project:pick', async () => {
     const r = await dialog.showOpenDialog(getWin(), { title: 'Open a project', defaultPath: folder() || undefined, properties: ['openFile'], filters: [{ name: '3MF projects', extensions: ['3mf'] }] });
     return r.canceled ? null : allow(r.filePaths[0], ext);
   });
+  let savingLayout = false;
+  ipcMain.handle('project:save-layout', guarded(async (_event, input) => {
+    if (savingLayout) return { ok: false, error: 'Wait for the current 3MF save to finish.' };
+    savingLayout = true;
+    try {
+      const bytes = await exportProject(input, { meshFor });
+      const defaultName = layoutFilename(input.title);
+      const dir = folder();
+      const result = await dialog.showSaveDialog(getWin(), {
+        title: 'Save a new 3MF project',
+        defaultPath: dir ? path.join(dir, defaultName) : defaultName,
+        filters: [{ name: '3MF project', extensions: ['3mf'] }],
+      });
+      if (result.canceled || !result.filePath) return { ok: false, canceled: true };
+      const destination = /\.3mf$/i.test(result.filePath) ? result.filePath : result.filePath + '.3mf';
+      await writeNewProject(destination, bytes);
+      return { ok: true, path: allow(destination, ext), name: path.basename(destination) };
+    } finally { savingLayout = false; }
+  }));
   ipcMain.handle('project:read', guarded(async (_e, p) => {
     const file = checked(p);
     const project = readProject(file);
