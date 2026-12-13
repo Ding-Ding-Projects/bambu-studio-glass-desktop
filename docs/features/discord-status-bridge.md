@@ -2,7 +2,7 @@
 
 # Status in Discord
 
-Status reporting · **Article only**. This website describes it and builds nothing for it.
+Status reporting · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The Status Hub can pass status on to Discord through a bridge.
 
 ## On this website
 
-That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.
+The Discord tab on the Tools page builds the message the Status Hub's bridge would post for this project, made from the status.json this site publishes: the release and its checks, what is building now, and the features and roadmap, each part switched on or off. It shows the message as it would look in the channel, checks it against Discord's limits, makes sure it mentions nobody, and copies it, saves it as JSON or gives a curl command that reads the webhook address from your own computer. A reply typed in the thread shows how it would reach the session inbox. Posting is the bridge's job inside the Status Hub, a separate app, so this page never posts and never holds a Discord token.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#discord)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page builds the Discord message from the published status.json and checks it against Discord's limits; the bridge in the Status Hub posts.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools and choose Discord. Switch the parts on or off, then copy the message or the curl command.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If the page says Discord would refuse the message, the part it names is past Discord's limits; switch that part off.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+The message is built from the public status.json. Nothing is posted, and a reply you type stays in this page.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests build the message from the published status.json, check it against Discord's limits and that it mentions nobody, cut long titles, and check that the tab sends and keeps nothing. Checked on desktop, phone and light theme.
 
 ## Related
 

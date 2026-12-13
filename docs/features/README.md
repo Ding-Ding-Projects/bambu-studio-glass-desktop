@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 89 work on the website, 16 work there in part, 34 are described only.
+Every feature this project has to account for, one article each: 139 in all. 89 work on the website, 19 work there in part, 31 are described only.
 
 ## Language and voice
 
@@ -145,9 +145,9 @@ Every feature this project has to account for, one article each: 139 in all. 89 
 | Feature | On the website | What it is |
 | --- | --- | --- |
 | [Status Hub](status-hub.md) | Partly here | A shared place where each project reports its repository, its release channel and the result of its release checks. |
-| [Status in Discord](discord-status-bridge.md) | Article only | The Status Hub can pass status on to Discord through a bridge. |
-| [Alarm messages](panic-webhooks.md) | Article only | Verified alarm conditions are sent out through destinations that are set in the Status Hub. |
-| [Status on a Tidbyt display](tidbyt-displays.md) | Article only | Status frames for a small pixel display. |
+| [Status in Discord](discord-status-bridge.md) | Partly here | The Status Hub can pass status on to Discord through a bridge. |
+| [Alarm messages](panic-webhooks.md) | Partly here | Verified alarm conditions are sent out through destinations that are set in the Status Hub. |
+| [Status on a Tidbyt display](tidbyt-displays.md) | Partly here | Status frames for a small pixel display. |
 
 ## Build and install
 

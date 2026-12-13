@@ -2,7 +2,7 @@
 
 # Alarm messages
 
-Status reporting · **Article only**. This website describes it and builds nothing for it.
+Status reporting · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Verified alarm conditions are sent out through destinations that are set in the 
 
 ## On this website
 
-That lives in the Status Hub, a separate project. This website makes no network calls and reports to nothing.
+The Alarms tab on the Tools page builds the one fixed panic.v1 message the Status Hub sends for an alarm, with its condition, time and idempotency key, and shows its size against the 512 byte limit. Add your own destinations, or use the sample list, and the page puts them in dispatch order (Home Assistant first, then the Discord bridge, then webhooks) and runs every guard the Hub uses: https only, no user names or passwords in an address, and no private, loopback, link-local or home network targets. Simulate dispatch says for each destination whether it would be ready, held because the alarm is only suspected, or refused and why, and gives a curl command that sends the same message the same way. The sending itself is the Status Hub's job, a separate app, so this page builds and checks but never sends.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#alarms)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page builds the fixed alarm message, runs the fail-closed guards on your destinations and simulates the dispatch order; the Status Hub sends.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools and choose Alarms. Pick a condition and how sure it is, add destinations or press Use the sample list, then press Simulate dispatch.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A refused destination never stops the next one. Fix what its reason names, usually an http address or one inside your own network, and simulate again.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Destinations you type stay in this page only until you leave it. Nothing is sent or kept.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check the guards against private, loopback, link-local, mapped and local-name addresses, the dispatch order, that suspicion alone never sends, the byte limit, the curl command's quoting, and that the tab sends and keeps nothing. Checked on desktop, phone and light theme.
 
 ## Related
 

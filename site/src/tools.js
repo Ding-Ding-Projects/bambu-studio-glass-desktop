@@ -552,6 +552,299 @@
     wireBuild($('[data-tool=build]', page));
     wireDeps($('[data-tool=deps]', page));
     wireIcon($('[data-tool=icon]', page));
+    wireAlarms($('[data-tool=alarms]', page));
+    wireDiscord($('[data-tool=discord]', page));
+    wireDisplay($('[data-tool=display]', page));
+
+    // ================================================================ Alarms
+    // The fixed alarm message, the destinations in dispatch order and a simulated dispatch through the
+    // guards that fail closed. Destinations live in this page only; nothing is sent.
+    function wireAlarms(panel) {
+      const S = window.BSG_STATUSOUT;
+      if (!panel || !S) return;
+      const el = (k) => $(`[data-al="${k}"]`, panel);
+      const KIND_ICON = { ha: 'server', discord: 'send', webhook: 'link' };
+      const kindLabel = (id) => (S.KINDS.find((k) => k.id === id) || { label: id }).label;
+      const newKey = () => S.keyFrom(crypto.getRandomValues(new Uint8Array(6)));
+      const st = { cond: S.CONDITIONS[0].id, verified: true, key: newKey(), at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), dests: S.SAMPLE.map((d) => Object.assign({}, d)), results: null, filter: null };
+      const body = () => S.payload({ condition: st.cond, at: st.at, key: st.key });
+      const RESULT = { ready: ['Ready to send', 'check'], held: ['Held', 'eye'], refused: ['Refused', 'warn'] };
+
+      const drawMsg = () => {
+        const b = body();
+        el('json').textContent = JSON.stringify(b, null, 2);
+        const n = S.bytes(b);
+        el('size').textContent = `${n} of ${S.MAX_BYTES} bytes`;
+        el('size').className = 'chip ' + (n > S.MAX_BYTES ? 'bad' : 'mute');
+      };
+      const applyFilter = () => {
+        let shown = 0;
+        for (const li of $$('.taldest', el('list'))) { li.hidden = !!(st.filter && !st.filter(li.dataset.x)); if (!li.hidden) shown++; }
+        el('none').hidden = shown > 0 || !st.dests.length;
+      };
+      const guardLine = (d) => {
+        const g = S.guard(d.kind, d.address);
+        return `<div class="talguardline ${g.ok ? 'ok' : 'bad'}">${icon(g.ok ? 'shieldlock' : 'warn', 's')}<span>${esc(g.reason)}</span></div>`;
+      };
+      const drawList = () => {
+        const ordered = S.order(st.dests);
+        const res = st.results ? new Map(st.results.rows.map((r) => [r.dest, r])) : null;
+        el('count').textContent = `${ordered.length} ${ordered.length === 1 ? 'destination' : 'destinations'}`;
+        el('list').innerHTML = ordered.map((d, n) => {
+          const i = st.dests.indexOf(d);
+          const r = res && res.get(d);
+          return `<li class="taldest${r ? ' ' + r.result : ''}" data-i="${i}" data-x="${esc(`${d.name} ${d.address} ${kindLabel(d.kind)}`)}" style="--n:${n}">
+            <div class="taltop"><span class="talnum">${n + 1}</span><span class="tdpic">${icon(KIND_ICON[d.kind] || 'link', 's')}</span>
+              <input type="text" class="talname" value="${esc(d.name)}" data-f="name" aria-label="Name of destination ${n + 1}" autocomplete="off" data-no-info>
+              <button type="button" class="btn icon text" data-al-del aria-label="Remove ${esc(d.name || 'this destination')}" title="Remove">${icon('trash', 's')}</button></div>
+            <div class="seg ctl talkind" role="group" aria-label="Kind of destination ${n + 1}">${S.KINDS.map((k) => `<button type="button" data-kind="${k.id}" aria-pressed="${k.id === d.kind}">${icon(KIND_ICON[k.id], 's')}<span>${esc(k.label)}</span></button>`).join('')}</div>
+            <input type="text" class="taladdr" value="${esc(d.address)}" data-f="address" aria-label="Address of destination ${n + 1}" spellcheck="false" autocomplete="off" ${d.kind === 'discord' ? 'readonly' : ''} data-no-info>
+            <div data-al-guard>${guardLine(d)}</div>
+            ${r ? `<div class="talres ${r.result}">${icon(RESULT[r.result][1], 's')}<div><strong>${RESULT[r.result][0]}</strong><span class="cap">${esc(r.note)}</span></div></div>` : ''}
+            ${d.kind !== 'discord' ? `<button type="button" class="btn text talcurl" data-al-curl>${icon('code', 's')}<span>Copy as curl</span></button>` : ''}
+          </li>`;
+        }).join('');
+        applyFilter();
+      };
+      const clear = () => { st.results = null; el('sum').hidden = true; };
+      const list = el('list');
+      list.addEventListener('input', (e) => {
+        const li = e.target.closest('.taldest'); const f = e.target.dataset.f;
+        if (!li || !f) return;
+        const d = st.dests[Number(li.dataset.i)];
+        d[f] = e.target.value;
+        $('[data-al-guard]', li).innerHTML = guardLine(d);
+        li.dataset.x = `${d.name} ${d.address} ${kindLabel(d.kind)}`;
+        if (st.results) { clear(); for (const r of $$('.talres', list)) r.remove(); for (const x of $$('.taldest', list)) x.classList.remove('ready', 'held', 'refused'); }
+      });
+      list.addEventListener('click', (e) => {
+        const li = e.target.closest('.taldest');
+        if (!li) return;
+        const d = st.dests[Number(li.dataset.i)];
+        const kind = e.target.closest('[data-kind]');
+        if (kind) {
+          if (kind.dataset.kind === d.kind) return;
+          if (kind.dataset.kind === 'discord') d.address = S.BRIDGE;
+          else if (d.kind === 'discord') d.address = 'https://';
+          d.kind = kind.dataset.kind;
+          clear(); drawList();
+          return;
+        }
+        if (e.target.closest('[data-al-del]')) {
+          st.dests.splice(st.dests.indexOf(d), 1);
+          clear(); drawList();
+          toast(`Removed ${d.name || 'the destination'}.`);
+          return;
+        }
+        if (e.target.closest('[data-al-curl]')) {
+          const g = S.guard(d.kind, d.address);
+          if (!g.ok) { toast('This destination is refused by a guard, so there is nothing to copy.'); return; }
+          copyText(S.curl(d, body()), 'The curl command is copied. Add the destination’s secret yourself.');
+        }
+      });
+      list.addEventListener('change', (e) => { if (e.target.dataset.f === 'name') { const y = window.scrollY; drawList(); window.scrollTo(0, y); } });
+      el('add').addEventListener('click', () => {
+        st.dests.push({ name: `Webhook ${st.dests.filter((d) => d.kind === 'webhook').length + 1}`, kind: 'webhook', address: 'https://' });
+        clear(); drawList();
+        const last = $$('.taldest', list).find((li) => Number(li.dataset.i) === st.dests.length - 1);
+        if (last) { last.scrollIntoView({ block: 'nearest', behavior: B.moving() ? 'smooth' : 'auto' }); $('.taladdr', last).focus(); }
+      });
+      el('sample').addEventListener('click', () => { st.dests = S.SAMPLE.map((d) => Object.assign({}, d)); clear(); drawList(); toast('The sample list is back.'); });
+      B.wireCombo($('.combo', el('cond')), (v) => { st.cond = v; clear(); drawMsg(); drawList(); });
+      for (const b of $$('button', el('mode'))) b.addEventListener('click', () => {
+        for (const x of $$('button', el('mode'))) x.setAttribute('aria-pressed', String(x === b));
+        st.verified = b.dataset.value === 'verified';
+        clear(); drawList();
+      });
+      el('key').addEventListener('click', () => { st.key = newKey(); st.at = new Date().toISOString().replace(/\.\d+Z$/, 'Z'); clear(); drawMsg(); drawList(); toast('A new key and time.'); });
+      el('copy').addEventListener('click', () => copyText(JSON.stringify(body(), null, 2), 'The alarm message is copied'));
+      B.wireSearch($('.search', el('find')), (s) => { st.filter = s.query && s.test ? s.test : null; applyFilter(); });
+      el('run').addEventListener('click', () => {
+        if (!st.dests.length) { toast('Add a destination first.'); return; }
+        st.results = S.simulate({ dests: st.dests, verified: st.verified, condition: st.cond, at: st.at, key: st.key });
+        drawList();
+        const r = st.results.rows;
+        const tone = r.some((x) => x.result === 'refused') ? 'warn' : st.verified ? 'ok' : 'held';
+        const sum = el('sum');
+        sum.className = 'talsum ' + tone;
+        sum.innerHTML = `<span class="tdpbadge">${icon(tone === 'ok' ? 'check' : tone === 'held' ? 'eye' : 'warn')}</span><div><strong>${esc(st.results.summary)}</strong><span class="cap">${esc((S.CONDITIONS.find((c) => c.id === st.cond) || {}).label || '')}, key ${esc(st.key)}</span></div>`;
+        sum.hidden = false;
+        if (B.moving()) { panel.classList.remove('firing'); void panel.offsetWidth; panel.classList.add('firing'); }
+        toast(st.results.summary);
+      });
+      drawMsg();
+      drawList();
+    }
+
+    // ================================================================ Discord
+    // The message a Status Hub bridge would post, made from this site's status.json, and a preview of
+    // it in a channel. Replies are only shown; nothing is posted and no token is ever asked for.
+    function wireDiscord(panel) {
+      const S = window.BSG_STATUSOUT;
+      const data = panel && $('#dc-data', panel);
+      if (!panel || !S || !data) return;
+      let status;
+      try { status = JSON.parse(data.textContent); } catch { return; }
+      const el = (k) => $(`[data-dc="${k}"]`, panel);
+      const opts = { release: true, building: true, website: true };
+      const replies = [];
+      let msg = null;
+      const hex = (n) => '#' + Number(n || 0).toString(16).padStart(6, '0');
+      const chars = (m) => (m.content || '').length + m.embeds.reduce((n, e) => n + (e.title || '').length + (e.description || '').length + ((e.footer && e.footer.text) || '').length + (e.fields || []).reduce((k, f) => k + f.name.length + f.value.length, 0), 0);
+      const drawChan = (fresh) => {
+        const e = msg.embeds[0];
+        const at = status.checkedAt || new Date().toISOString();
+        const fields = (e.fields || []).map((f) => `<div class="tdcf${f.inline ? ' in' : ''}"><strong>${esc(f.name)}</strong><span>${esc(f.value).replace(/\n/g, '<br>')}</span></div>`).join('');
+        el('chan').innerHTML = `<div class="tdcmsg"><span class="tdcav"><img src="img/brand/glass-64.png" width="40" height="40" alt=""></span><div class="tdcbody">
+            <div class="tdcwho"><strong>${esc(msg.username)}</strong><span class="tdcbot">Bot</span><span class="cap">${esc(B.when(at, 'hm'))}</span></div>
+            <p>${esc(msg.content)}</p>
+            <div class="tdcembed" style="--bar:${hex(e.color)}">${e.url ? `<a href="${esc(e.url)}" rel="noopener">${esc(e.title)}</a>` : `<strong>${esc(e.title)}</strong>`}<p>${esc(e.description)}</p>${fields ? `<div class="tdcfields">${fields}</div>` : ''}<span class="tdcfoot">${esc(e.footer.text)}</span></div>
+          </div></div>` + replies.map((r, i) => `<div class="tdcmsg you${fresh && i === replies.length - 1 ? ' land' : ''}"><span class="tdcav">${icon('user')}</span><div class="tdcbody">
+            <div class="tdcwho"><strong>You</strong><span class="cap">${esc(B.when(r.at, 'hm'))}</span></div><p>${esc(r.text)}</p>
+            <span class="tdcroute">${icon('check', 's')}<span>Would arrive in the session inbox through the replies route. Nothing was sent.</span></span></div></div>`).join('');
+      };
+      const draw = (fresh) => {
+        msg = S.discordMessage(status, opts);
+        el('json').textContent = JSON.stringify(msg, null, 2);
+        const n = chars(msg);
+        el('size').textContent = `${n} of ${S.LIMITS.total} characters`;
+        const probs = S.discordProblems(msg);
+        el('problems').innerHTML = probs.length
+          ? probs.map((p) => `<li class="warn">${icon('warn', 's')}<div><strong>${esc(p)}</strong></div></li>`).join('')
+          : `<li class="ok">${icon('check', 's')}<div><strong>Discord would take this message</strong><span class="cap">Every part is inside Discord's limits, and it mentions nobody.</span></div></li>`;
+        drawChan(fresh);
+      };
+      for (const b of $$('[data-dc="opt"]', panel)) wireSwitch(b, (on) => { opts[b.dataset.k] = on; draw(); });
+      el('copy').addEventListener('click', () => copyText(JSON.stringify(msg, null, 2), 'The Discord message is copied'));
+      el('save').addEventListener('click', () => saveBlob(new Blob([JSON.stringify(msg, null, 2) + '\n'], { type: 'application/json' }), 'discord-status.json'));
+      el('curl').addEventListener('click', () => copyText(`curl --fail --proto =https --max-redirs 0 -H 'Content-Type: application/json' --data-binary @- "$DISCORD_WEBHOOK_URL" <<'JSON'\n${JSON.stringify(msg)}\nJSON`, 'The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.'));
+      const send = () => {
+        const v = el('reply').value.trim();
+        if (!v) { toast('Type a reply first.'); return; }
+        replies.push({ text: v.slice(0, 2000), at: new Date().toISOString() });
+        if (replies.length > 20) replies.shift();
+        el('reply').value = '';
+        drawChan(B.moving());
+      };
+      el('send').addEventListener('click', send);
+      el('reply').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+      const rules = $$('li', el('rules'));
+      B.wireSearch($('.search', el('find')), (s) => {
+        let n = 0;
+        for (const r of rules) { r.hidden = !!(s.query && s.test && !s.test(r.dataset.x)); if (!r.hidden) n++; }
+        el('rulecount').textContent = `${n} ${n === 1 ? 'rule' : 'rules'}`;
+        el('rulenone').hidden = n > 0;
+      });
+      draw();
+    }
+
+    // ================================================================ Pixel display
+    // Status frames for a 64 by 32 pixel display, drawn pixel for pixel, played, gated and saved as an
+    // animated GIF in the browser. Display frames are suspended, so a send is only ever described.
+    function wireDisplay(panel) {
+      const D = window.BSG_DISPLAY;
+      if (!panel || !D) return;
+      const el = (k) => $(`[data-dy="${k}"]`, panel);
+      let status = {};
+      try { status = JSON.parse(($('#dy-data', panel) || {}).textContent || '{}'); } catch { status = {}; }
+      const st = { ev: D.EVENTS[0].id, idle: false, batch: false, pct: 62, reach: true, frames: [], at: 0, gif: null, playing: B.moving() };
+      const cv = el('canvas');
+      const ctx = cv.getContext('2d');
+      const rgb = D.PALETTE.map((c) => `rgb(${c[0]},${c[1]},${c[2]})`);
+      const eventOf = () => (st.ev === 'status' ? D.fromStatus(status) : D.EVENTS.find((e) => e.id === st.ev) || D.EVENTS[0]);
+      const paint = () => {
+        const f = st.frames[st.at];
+        if (!f) return;
+        const s = cv.width / D.W;
+        ctx.fillStyle = '#050806';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        for (let y = 0; y < D.H; y++) for (let x = 0; x < D.W; x++) {
+          const c = f.px[y * D.W + x];
+          ctx.fillStyle = c ? rgb[c] : '#121a15';
+          ctx.fillRect(x * s + 1, y * s + 1, s - 2, s - 2);
+        }
+      };
+      const KB = (n) => `${(n / 1024).toFixed(1)} KiB`;
+      const make = () => {
+        const ev = eventOf();
+        st.frames = D.frames({ text: ev.text, led: ev.led, pct: st.pct, idle: st.idle, batch: st.batch });
+        st.at = st.idle ? 0 : Math.min(D.W, st.frames.length - 1);
+        st.gif = D.encodeGif(st.frames);
+        const back = D.readGif(st.gif);
+        const gate = D.gate(st.gif, back);
+        const over = st.gif.length > D.LIMIT_BYTES;
+        el('size').textContent = `${KB(st.gif.length)} of ${D.LIMIT_BYTES / 1024} KiB, ${st.frames.length} frames`;
+        el('size').className = 'chip ' + (over ? 'bad' : 'mute');
+        el('bar').style.width = Math.min(100, Math.round((st.gif.length / D.LIMIT_BYTES) * 100)) + '%';
+        el('bar').parentElement.classList.toggle('over', over);
+        el('gate').innerHTML = gate.map((g) => `<li class="${g.ok ? 'ok' : 'warn'}">${icon(g.ok ? 'check' : 'warn', 's')}<div><strong>${esc(g.label)}</strong><span class="cap">${esc(g.note)}</span></div></li>`).join('');
+        el('chip').textContent = st.idle ? 'Idle frame' : st.batch ? '3 events in one frame' : 'One event';
+        cv.setAttribute('aria-label', st.idle ? 'Idle frame, animated, progress full' : `Scrolling frame: ${D.clean(ev.text)}, progress ${st.pct} percent`);
+        el('pct').disabled = st.idle;
+        paint();
+      };
+      // Plays only while the preview is on screen, and never with reduced motion unless asked.
+      let timer = 0;
+      let seen = false;
+      const stop = () => { clearTimeout(timer); timer = 0; };
+      const tick = () => {
+        timer = 0;
+        if (!st.playing || !seen || !st.frames.length) return;
+        st.at = (st.at + 1) % st.frames.length;
+        paint();
+        timer = setTimeout(tick, st.frames[st.at].delay * 10);
+      };
+      const run = () => { stop(); if (st.playing && seen) timer = setTimeout(tick, 60); };
+      if ('IntersectionObserver' in window) new IntersectionObserver((list) => { seen = list.some((x) => x.isIntersecting); run(); }).observe(cv);
+      const playBtn = el('play');
+      const drawPlay = () => { playBtn.innerHTML = st.playing ? `${icon('pause', 's')}<span>Pause</span>` : `${icon('play', 's')}<span>Play</span>`; playBtn.setAttribute('aria-pressed', String(st.playing)); };
+      playBtn.addEventListener('click', () => { st.playing = !st.playing; drawPlay(); run(); });
+      el('step').addEventListener('click', () => { st.playing = false; drawPlay(); stop(); st.at = (st.at + 1) % st.frames.length; paint(); });
+      el('gif').addEventListener('click', () => {
+        const ok = D.gate(st.gif).every((g) => g.ok);
+        saveBlob(new Blob([st.gif], { type: 'image/gif' }), st.idle ? 'display-idle.gif' : `display-${st.ev}.gif`);
+        if (!ok) toast('Saved, but the frame is past the size the display takes.');
+      });
+      el('png').addEventListener('click', () => {
+        const c = document.createElement('canvas');
+        c.width = D.W; c.height = D.H;
+        const x = c.getContext('2d');
+        const img = x.createImageData(D.W, D.H);
+        const f = st.frames[st.at];
+        for (let i = 0; i < f.px.length; i++) { const p = D.PALETTE[f.px[i]]; img.data.set([p[0], p[1], p[2], 255], i * 4); }
+        x.putImageData(img, 0, 0);
+        c.toBlob((b) => { if (b) saveBlob(b, `display-frame-${st.at + 1}.png`); else toast('This browser could not make the picture.'); }, 'image/png');
+      });
+      B.wireCombo($('.combo', el('ev')), (v) => { st.ev = v; make(); run(); });
+      for (const b of $$('button', el('mode'))) b.addEventListener('click', () => {
+        for (const x of $$('button', el('mode'))) x.setAttribute('aria-pressed', String(x === b));
+        st.idle = b.dataset.value === 'idle';
+        make(); run();
+      });
+      wireSwitch(el('batch'), (on) => { st.batch = on; make(); run(); });
+      let queued = 0;
+      el('pct').addEventListener('input', (e) => {
+        st.pct = Number(e.target.value) || 0;
+        el('pcttxt').textContent = `${st.pct}%`;
+        if (!queued) queued = requestAnimationFrame(() => { queued = 0; make(); run(); });
+      });
+      wireSwitch(el('reach'), (on) => { st.reach = on; });
+      el('send').addEventListener('click', () => {
+        const r = el('result');
+        r.textContent = D.trySend(st.reach);
+        r.className = 'cap tdyres sent';
+        toast('Nothing was sent.');
+      });
+      const items = $$('li', el('disps'));
+      B.wireSearch($('.search', el('find')), (s) => {
+        let n = 0;
+        for (const li of items) { li.hidden = !!(s.query && s.test && !s.test(li.dataset.x)); if (!li.hidden) n++; }
+        el('dispcount').textContent = `${n} ${n === 1 ? 'display' : 'displays'}`;
+        el('dispnone').hidden = n > 0;
+      });
+      drawPlay();
+      make();
+    }
 
     // ================================================================ App icon
     // The shipped icon's frames on a sample desktop, a pixel check, where the icon is used, and a packer

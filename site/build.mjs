@@ -1492,6 +1492,9 @@ ${history.map(relCard).join('\n')}
   const bp = (k) => `data-bp="${k}"`;
   const dp = (k) => `data-dp="${k}"`;
   const ic = (k) => `data-ic="${k}"`;
+  const al = (k) => `data-al="${k}"`;
+  const dc = (k) => `data-dc="${k}"`;
+  const dy = (k) => `data-dy="${k}"`;
   const waf = (key, part, on, inner) => `<div class="twaf" data-f="${key}" data-part="${part}" data-on="${on}" hidden>${inner}</div>`;
   const WEBAPP = createRequire(import.meta.url)('./src/webapp-core.js');
   const { METHODS: RQ_METHODS, FORMATS: RQ_FORMATS } = createRequire(import.meta.url)('./src/requests-core.js');
@@ -1513,6 +1516,8 @@ ${history.map(relCard).join('\n')}
   const icKb = (n) => `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;
   const icHasArt = existsSync(join(repo, 'app', 'ui', 'brand', 'glass-512.png'));
   const icSheet = [128, 64, 48, 32, 24, 16].filter((n) => icFrames.some((f) => f.size === n));
+  const SO = createRequire(import.meta.url)('./src/statusout-core.js');
+  const DY = createRequire(import.meta.url)('./src/display-core.js');
   const dpData = DP.fromManifest(existsSync(join(repo, 'build.manifest.json')) ? JSON.parse(readFileSync(join(repo, 'build.manifest.json'), 'utf8')) : null);
   // The build steps come from the scripts themselves, so the planner says what they really print.
   const bpScript = (f) => { const at = join(repo, 'scripts', f); return existsSync(at) ? BP.readPhases(readFileSync(at, 'utf8')) : []; };
@@ -1529,10 +1534,10 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'statusout-core.js', 'display-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
-      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
+      `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
 <div class="tpage needs-js" data-tools>
 <div class="tgrid" data-tool="base64">
@@ -2094,6 +2099,105 @@ ${history.map(relCard).join('\n')}
     <p class="cap"><a href="docs/building.html">${icon('book', 's')}<span>Read the Building guide</span></a></p>
   </section>
 </div>
+<div class="tgrid tal" data-tool="alarms" hidden>
+  <section class="card tcard talhead" aria-labelledby="al-title">
+    <div class="trqtitle"><h2 id="al-title">Verified alarm dispatch</h2><p class="cap">How the Status Hub sends an alarm: one fixed message, checked against guards that fail closed, sent to each destination in order. Build the message and try your destinations here. This page sends nothing; sending is the Status Hub's job, a separate app.</p></div>
+    <div class="chip warn talscope">${icon('info', 's')}<span>Separate app. Nothing here is sent.</span></div>
+  </section>
+  <section class="card tcard talleft" aria-labelledby="al-cond">
+    <div class="thead"><h2 id="al-cond">Condition</h2></div>
+    <div ${al('cond')}>${combo('Alarm condition', SO.CONDITIONS.map((c) => ({ value: c.id, label: c.label, icon: 'bell' })))}</div>
+    <div class="thead"><h3 id="al-mode">How sure is it</h3></div>
+    <div class="seg ctl" role="group" aria-labelledby="al-mode" ${al('mode')}>${[['verified', 'Verified', 'check'], ['suspected', 'Suspected only', 'eye']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>
+    <p class="cap">Suspicion alone never sends. A suspected alarm is held until it is verified.</p>
+    <div class="trow">${tbtn(al('run'), 'send', 'Simulate dispatch', 'btn fill shine')}</div>
+    <div class="talsum" ${al('sum')} role="status" aria-live="polite" hidden></div>
+    <div class="thead"><h3 id="al-msg">Fixed alarm message</h3><span class="chip mute" ${al('size')}>0 of ${SO.MAX_BYTES} bytes</span></div>
+    <pre class="talpre" aria-labelledby="al-msg"><code ${al('json')}></code></pre>
+    <div class="trow">${tbtn(al('copy'), 'copy', 'Copy the message')}${tbtn(al('key'), 'refresh', 'New key')}</div>
+    <p class="cap">The same key goes to every destination and every retry, so a destination can drop repeats.</p>
+  </section>
+  <section class="card tcard talright" aria-labelledby="al-dests">
+    <div class="thead"><h2 id="al-dests">Destinations, in dispatch order</h2><span class="chip mute" ${al('count')}>0</span></div>
+    <div ${al('find')}>${searchBox('Filter the destinations', 'Filter by name or address')}</div>
+    <ol class="talist" ${al('list')} data-no-info></ol>
+    <p class="cap" ${al('none')} hidden>No destination matches this filter.</p>
+    <div class="trow">${tbtn(al('add'), 'plus', 'Add a destination', 'btn tone')}${tbtn(al('sample'), 'undo', 'Use the sample list')}</div>
+    <p class="cap">Home Assistant goes first, the Discord bridge next, then webhooks. One destination's problem never stops the next. Secrets stay in the Status Hub; this page never asks for them.</p>
+  </section>
+  <section class="card tcard talguard" aria-labelledby="al-guard">
+    <div class="thead"><h2 id="al-guard">Fails closed on</h2><span class="chip mute">Always on</span></div>
+    <ul class="ticgatelist" data-no-info>${[['Unsafe targets', 'Private, loopback and link-local addresses, and names inside your own network, are refused.'], ['Plain http and passwords in addresses', 'Only https, and never a user name or password in the address.'], ['Redirects', 'Never followed. The send stops.'], ['Oversized messages', `Anything past ${SO.MAX_BYTES} bytes is refused.`], ['DNS rebinding', 'The address is pinned between the check and the send.']].map(([a, b]) => `<li class="ok">${icon('shieldlock', 's')}<div><strong>${a}</strong><span class="cap">${b}</span></div></li>`).join('')}</ul>
+  </section>
+</div>
+<div class="tgrid tdc" data-tool="discord" hidden>
+  <section class="card tcard tdchead" aria-labelledby="dc-title">
+    <div class="trqtitle"><h2 id="dc-title">Discord status bridge</h2><p class="cap">The message the Status Hub's bridge would post for this project, made from the status.json this site publishes. The bridge runs inside the Status Hub, a separate app; the slicer only publishes its status and never holds a Discord token. Nothing here is posted.</p></div>
+    <div class="chip warn talscope">${icon('info', 's')}<span>Separate app. Nothing here is posted.</span></div>
+  </section>
+  <section class="card tcard tdcleft" aria-labelledby="dc-make">
+    <div class="thead"><h2 id="dc-make">Message from status.json</h2></div>
+    ${['release:Release and its checks', 'building:What is building now', 'website:Features and roadmap'].map((x) => { const [k, l] = x.split(':'); return `<div class="orow"><span id="opt-dc${k}">${l}</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="opt-dc${k}" ${dc('opt')} data-k="${k}"><span class="thumb">${icon('check', 's')}</span></button></div>`; }).join('')}
+    <div class="thead"><h3 id="dc-json">Webhook message</h3><span class="chip mute" ${dc('size')}>0 characters</span></div>
+    <pre class="talpre" aria-labelledby="dc-json"><code ${dc('json')}></code></pre>
+    <ul class="ticgatelist" ${dc('problems')} data-no-info></ul>
+    <div class="trow">${tbtn(dc('copy'), 'copy', 'Copy the message')}${tbtn(dc('save'), 'download', 'Save as JSON')}${tbtn(dc('curl'), 'code', 'Copy as curl')}</div>
+    <p class="cap">The curl command reads the webhook address from DISCORD_WEBHOOK_URL on your own computer, so the address never sits in this page.</p>
+  </section>
+  <section class="card tcard tdcright" aria-labelledby="dc-chan">
+    <div class="thead"><h2 id="dc-chan">#print-status</h2><span class="chip mute">As the bridge would post</span></div>
+    <div class="tdcchan" ${dc('chan')} aria-live="polite"></div>
+    <div class="tdcreply">
+      <input type="text" ${dc('reply')} aria-label="Reply in Discord" placeholder="Reply in this thread" autocomplete="off" data-info="A reply in the thread reaches the session inbox through the ordinary replies route. Here it is only shown, never sent.">
+      ${tbtn(dc('send'), 'send', 'Reply', 'btn tone')}
+    </div>
+  </section>
+  <section class="card tcard tdcrules" aria-labelledby="dc-rules">
+    <div class="thead"><h2 id="dc-rules">What Discord cannot carry</h2><span class="chip mute" ${dc('rulecount')}>${SO.RULES.length} rules</span></div>
+    <div ${dc('find')}>${searchBox('Filter the rules', 'Filter the rules')}</div>
+    <ul class="ticgatelist" ${dc('rules')} data-no-info>${SO.RULES.map((r) => `<li class="ok" data-x="${esc(r.rule + ' ' + r.eq)}">${icon('swap', 's')}<div><strong>${esc(r.rule)}</strong><span class="cap">${esc(r.eq)}</span></div></li>`).join('')}</ul>
+    <p class="cap" ${dc('rulenone')} hidden>No rule matches this filter.</p>
+  </section>
+  <script type="application/json" id="dc-data">${statusText.replace(/</g, '\\u003c').trim()}</script>
+</div>
+<div class="tgrid tdy" data-tool="display" hidden>
+  <section class="card tcard tdyhead" aria-labelledby="dy-title">
+    <div class="trqtitle"><h2 id="dy-title">Status on a pixel display</h2><p class="cap">The status frames the Status Hub would show on a small 64 by 32 pixel display, drawn here pixel for pixel. Frames would come from the Status Hub, a separate app, never from the slicer. Make a frame, play it and save it as an animated picture; nothing is sent.</p></div>
+    <div class="chip warn talscope">${icon('info', 's')}<span>Suspended since ${DY.SUSPENDED}. Nothing is sent.</span></div>
+  </section>
+  <section class="card tcard tdyframe" aria-labelledby="dy-prev">
+    <div class="thead"><h2 id="dy-prev">Display frame preview</h2><span class="chip mute" ${dy('chip')}>One event</span></div>
+    <div class="tdyscreen"><canvas ${dy('canvas')} width="${DY.W * 10}" height="${DY.H * 10}" role="img" aria-label="Display frame"></canvas></div>
+    <p class="cap">${DY.W} by ${DY.H} pixel display, drawn at 10 times size.</p>
+    <div class="trow">${tbtn(dy('play'), 'pause', 'Pause')}${tbtn(dy('step'), 'arrow', 'Next frame')}${tbtn(dy('png'), 'image', 'Save this frame')}${tbtn(dy('gif'), 'download', 'Save animated GIF', 'btn fill shine')}</div>
+  </section>
+  <section class="card tcard tdymake" aria-labelledby="dy-make">
+    <div class="thead"><h2 id="dy-make">Make a frame</h2></div>
+    <div ${dy('ev')}>${combo('Event', [...DY.EVENTS.map((e) => ({ value: e.id, label: e.label, icon: 'bell' })), { value: 'status', label: 'Newest release, from status.json', icon: 'rocket' }])}</div>
+    <div class="seg ctl" role="group" aria-label="Kind of frame" ${dy('mode')}>${[['event', 'Event frame', 'bell'], ['idle', 'Idle frame', 'moon']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>
+    <div class="orow"><span id="opt-dybatch">Batch events</span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="opt-dybatch" ${dy('batch')} data-info="Up to three events share one frame, with a count of the rest."><span class="thumb">${icon('check', 's')}</span></button></div>
+    <label class="tdypct"><span>Progress</span><input type="range" min="0" max="100" step="1" value="62" ${dy('pct')} aria-label="Progress" data-no-info><strong ${dy('pcttxt')}>62%</strong></label>
+    <p class="cap">The idle frame stays animated at 100 percent; it is never a still picture. Progress is factual, never estimated.</p>
+    <div class="thead"><h3 id="dy-size">Frame file</h3><span class="chip mute" ${dy('size')}>0 KiB of ${DY.LIMIT_BYTES / 1024} KiB</span></div>
+    <div class="tdybar" aria-hidden="true"><span ${dy('bar')}></span></div>
+    <ul class="ticgatelist" ${dy('gate')} data-no-info></ul>
+  </section>
+  <section class="card tcard tdydisp" aria-labelledby="dy-disp">
+    <div class="thead"><h2 id="dy-disp">Registered displays</h2><span class="chip mute" ${dy('dispcount')}>${DY.DISPLAYS.length} displays</span></div>
+    <div ${dy('find')}>${searchBox('Filter the displays', 'Filter by name or installation')}</div>
+    <ul class="tdydlist" ${dy('disps')} data-no-info>${DY.DISPLAYS.map((d) => `<li data-x="${esc(d.name + ' ' + d.installation)}"><span class="tdpic">${icon('grid', 's')}</span><div><strong>${esc(d.name)}</strong><span class="cap">installation: ${esc(d.installation)}</span></div><span class="chip warn">Paused</span></li>`).join('')}</ul>
+    <p class="cap" ${dy('dispnone')} hidden>No display matches this filter.</p>
+    <p class="cap">Each frame would carry its installation ID, so a display only shows frames meant for it.</p>
+  </section>
+  <section class="card tcard tdyrecv" aria-labelledby="dy-recv">
+    <div class="thead"><h2 id="dy-recv">Delivery receipts</h2></div>
+    <div class="orow"><span id="opt-dyreach">Status Hub reachable</span><button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="opt-dyreach" ${dy('reach')} data-info="Switch off to see what happens when the Status Hub is offline."><span class="thumb">${icon('check', 's')}</span></button></div>
+    <div class="trow">${tbtn(dy('send'), 'send', 'Try a send', 'btn tone')}</div>
+    <p class="cap tdyres" ${dy('result')} role="status" aria-live="polite">Nothing tried yet. A receipt would be listed for each event once frames are reinstated.</p>
+    <p class="cap">A missing frame never blocks anything else.</p>
+  </section>
+  <script type="application/json" id="dy-data">${statusText.replace(/</g, '\\u003c').trim()}</script>
+</div>
 <div class="tgrid tic" data-tool="icon" hidden>
   <section class="card tcard tichead" aria-labelledby="ic-title">
     <div class="trqtitle"><h2 id="ic-title">Original logo and packaged icon</h2><p class="cap">The app's own mark, a glass printer, and the icon file Windows shows for it. Every frame below is read from the glass.ico that ships with the app. Pack your own picture into an icon the same way the packaging script does; it is drawn in this browser and never sent.</p></div>
@@ -2550,6 +2654,8 @@ ${history.map(relCard).join('\n')}
   const buildplanJs = await readFile(join(here, 'src', 'buildplan-core.js'), 'utf8');
   const depsJs = await readFile(join(here, 'src', 'deps-core.js'), 'utf8');
   const iconCoreJs = await readFile(join(here, 'src', 'icon-core.js'), 'utf8');
+  const statusOutJs = await readFile(join(here, 'src', 'statusout-core.js'), 'utf8');
+  const displayJs = await readFile(join(here, 'src', 'display-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2583,7 +2689,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2612,6 +2718,8 @@ ${history.map(relCard).join('\n')}
     ['buildplan-core.js', buildplanJs, 'js'],
     ['deps-core.js', depsJs, 'js'],
     ['icon-core.js', iconCoreJs, 'js'],
+    ['statusout-core.js', statusOutJs, 'js'],
+    ['display-core.js', displayJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

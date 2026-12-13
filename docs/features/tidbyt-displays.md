@@ -2,7 +2,7 @@
 
 # Status on a Tidbyt display
 
-Status reporting · **Article only**. This website describes it and builds nothing for it.
+Status reporting · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Status frames for a small pixel display.
 
 ## On this website
 
-Suspended, as its design board says.
+The Pixel display tab on the Tools page draws the status frames the Status Hub's design describes for a 64 by 32 pixel display, pixel for pixel at 10 times size: an event frame that scrolls its message with a status light and a progress bar, a batch frame that counts the rest, an idle frame that stays animated at full progress, and a frame made from this site's status.json for the newest release. It plays the frames, steps through them, saves one as a PNG, and saves the whole animation as a looping GIF that it reads back pixel for pixel and checks against the display's 32 KiB limit. Display frames are suspended in the Status Hub, a separate app, so the registered displays are shown as paused and Try a send says plainly that nothing was sent. The real display takes WebP; a browser cannot write an animated WebP, so this page writes GIF.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#display)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping GIF it checks against the size limit; frames stay suspended.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools and choose Pixel display. Pick an event or the idle frame, switch batch on or off, move the progress, then save the frame or the animated GIF.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If the frame file is past 32 KiB, shorten the message: a long message makes a long scroll.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Frames are drawn in this browser from the public status.json. Nothing is sent or kept.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check the font, the scrolling and idle frames, the progress bar, that the GIF reads back pixel for pixel through noise and the dictionary reset, the size limit, and that the tab sends and keeps nothing. The saved GIFs were also read by a separate decoder, which agreed pixel for pixel. Checked on desktop, phone and light theme.
 
 ## Related
 
