@@ -10,6 +10,10 @@ http {
         ssl_certificate @LAN_CERT@;
         ssl_certificate_key @LAN_KEY@;
         ssl_protocols TLSv1.2 TLSv1.3;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        deny all;
 
         location = /health {
             proxy_pass http://@LOGIN_ADDRESS@:8099/health;
