@@ -102,3 +102,31 @@ test('hidden overlay defaults do not create a second page below the dock', () =>
   assert.match(css, /\[data-overflow-only\] \{ opacity: 0; pointer-events: none;/);
   assert.match(css, /\.dv-tabs-container-vertical \{ writing-mode: horizontal-tb;/);
 });
+
+test('restore a selected member of a collapsed named group without stealing the focused split pane', () => {
+  const window = { Kit: {} };
+  vm.runInNewContext(read('workspacetabs.js'), { window });
+  const groups = [{ id: 'left' }, { id: 'right' }, { id: 'floating' }];
+  const api = { groups, getPanel: (id) => groups.flatMap((group) => group.panels).find((p) => p.id === id) };
+  const panel = (id, group) => ({
+    id, api: { setActive() { group.activePanel = api.activePanel = api.getPanel(id); } },
+  });
+  const [left, right, floating] = groups;
+  left.panels = [panel('device', left), panel('project', left)];
+  right.panels = [panel('preview', right)];
+  floating.panels = [panel('farm', floating), panel('home', floating)];
+  left.activePanel = left.panels[1];
+  floating.activePanel = floating.panels[1];
+  right.activePanel = api.activePanel = right.panels[0];
+  window.BsgTabStrip.restoreSelection(api, {
+    activeGroup: 'right',
+    grid: { root: { type: 'branch', data: [
+      { type: 'leaf', data: { id: 'left', activeView: 'device', tabGroups: [{ label: 'Hardware', collapsed: true }] } },
+      { type: 'leaf', data: { id: 'right', activeView: 'preview' } },
+    ] } },
+    floatingGroups: [{ data: { id: 'floating', activeView: 'farm' } }],
+  });
+  assert.equal(left.activePanel.id, 'device');
+  assert.equal(floating.activePanel.id, 'farm');
+  assert.equal(api.activePanel.id, 'preview');
+});
