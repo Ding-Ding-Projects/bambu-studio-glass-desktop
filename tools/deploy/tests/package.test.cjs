@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {committedSource} = require('../../../scripts/committed-source.cjs');
+const zlib = require('node:zlib');
 const {unpack} = require('../lib/source.cjs');
 
 test('Source packer reads committed blobs, respects directory export-ignore and unpacks verified content', t => {
@@ -36,4 +37,13 @@ test('Source packer reads committed blobs, respects directory export-ignore and 
   assert.deepEqual(m.files.map(f => f.path),entries.slice(0,3));
   unpack(m,archive,path.join(temp,'out'));
   assert.equal(fs.readFileSync(path.join(temp,'out/appliance/build.sh'),'utf8'),'file');
+  const gzip = zlib.gzipSync;
+  t.mock.method(zlib, 'gzipSync', input => {
+    const bytes = gzip(input);
+    bytes[bytes.length - 8] ^= 1; // change just the gzip trailer checksum
+    return bytes;
+  });
+  assert.throws(() => committedSource(temp, execFileSync), /source archive verification/i);
+  zlib.gzipSync.mock.mockImplementation(() => gzip(Buffer.from('filefilefake')));
+  assert.throws(() => committedSource(temp, execFileSync), /source archive verification/i);
 });

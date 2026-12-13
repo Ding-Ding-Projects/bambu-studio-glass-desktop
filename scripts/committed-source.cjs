@@ -50,7 +50,17 @@ function committedSource(cwd, run = execFileSync) {
     return { path: name, size, executable, sha256: sha(data) };
   });
   if (pos !== raw.length) throw Error('Unexpected data after the last file.');
-  const archive = zlib.gzipSync(Buffer.concat(chunks));
+  const source = Buffer.concat(chunks);
+  const archive = zlib.gzipSync(source);
+  // Checking only the hash of the compressed stream would also accept a
+  // broken gzip trailer. Read it back before either tool writes a manifest.
+  try {
+    if (!zlib.gunzipSync(archive, {maxOutputLength: MAX}).equals(source)) {
+      throw Error('Unpacked bytes differ from the input.');
+    }
+  } catch (cause) {
+    throw Error('Source archive verification failed. Use the pinned Node runtime from build.manifest.json.', {cause});
+  }
   return {commit, files, archive, digest: sha(archive)};
 }
 

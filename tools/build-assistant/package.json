@@ -23,7 +23,7 @@
   "build": {
     "appId": "com.dingdingprojects.bambustudioglass.buildassistant",
     "files": ["*.cjs", "ui/**", "package.json"],
-    "extraResources": [{ "from": "source-bundle", "to": "source" }],
+    "extraResources": [{ "from": "source-bundle", "to": "source", "filter": ["source.pack", "source-manifest.json", "SOURCE_COMMIT"] }],
     "directories": { "output": "dist" },
     "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico" },
     "portable": { "artifactName": "BambuStudio-Glass-Build-Assistant-${version}.${ext}" }
