@@ -182,8 +182,8 @@ test('plate settings stay typed and cannot smuggle malformed sequences into a sl
       spiralMode: false, firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1] },
   };
   const args = plateSliceArgs(opts);
-  assert.deepEqual(args.slice(0, 4), ['--startup-mode', 'super-express', '--plate-name', 'Lower shelf 試']);
-  assert.deepEqual(JSON.parse(args[5]), {
+  assert.deepEqual(args.slice(0, 6), ['--startup-mode', 'super-express', '--set', 'lubricate_mode=0', '--plate-name', 'Lower shelf 試']);
+  assert.deepEqual(JSON.parse(args[7]), {
     bedType: 'Textured PEI Plate', printSequence: 'by layer', spiralMode: false,
     firstLayerSequence: [2, 1], otherLayersSequence: [[2, 5, 1, 2], [6, 8, 2, 1]], inkGrouping: [1, 1],
   });
