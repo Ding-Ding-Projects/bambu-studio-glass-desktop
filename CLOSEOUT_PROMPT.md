@@ -1,5 +1,34 @@
 # Closeout prompt
 
+## Current handoff, 2026-12-13
+
+```text
+Resume Ding-Ding-Projects/bambu-studio-glass-desktop on main after reading
+https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2#issuecomment-7667542521
+and https://github.com/Ding-Ding-Projects/BambuStudio/issues/66.
+The normal product is Ding-Ding-Projects/BambuStudio. It is a distinct native
+application. Apply each relevant change there and check it separately from Glass.
+Native main 22799485e contains a build correction and handoff only. Do not delete
+gap/b26-quick (ee23e39f3) or gap/b26-vault (1d70e145e). Neither is integrated.
+
+Glass efbbe7b is the most recent code revision at this handoff. Local build and
+two C++ tests, 49 hosted tests and 65 companion tests passed. The 43 focused
+device checks overlap those suites. Repeat the interrupted full app test suite.
+The last verified installed version was 0.1.262. The last verified LAN revision
+was 3e18d4d with preserved persistent storage and certificate, first registration
+open to trusted LAN clients until the owner exists, and password confirmation.
+Do not create an owner on the real instance or replace its volume.
+
+Check the actual release, image digest and running revision before deploying.
+Validate the new export and secure-input behavior on the built desktop and in
+two isolated hosted browser profiles across container replacement. Verify
+saved-ID reconnection with a synthetic peer, and keep codes off client storage.
+Bind both bootable images, OVA, delivery checks and install proof to the final
+accepted source. Earlier ARM and x86 boot tests do not prove the final media.
+Keep all user-consent, network, physical printer and media-write boundaries.
+Read the earlier evidence below as history, not a delivery claim.
+```
+
 ```text
 Continue Bambu Studio Glass in Ding-Ding-Projects/bambu-studio-glass-desktop on main.
 Fetch before editing, preserve other work, and check the current main SHA. Read the

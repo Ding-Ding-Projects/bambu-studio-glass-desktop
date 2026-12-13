@@ -1,5 +1,13 @@
 # Handoff
 
+## Current handoff, 2026-12-13
+
+Read the [Glass handoff](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2#issuecomment-7667542521) and [separate native handoff](https://github.com/Ding-Ding-Projects/BambuStudio/issues/66). The Windows application called BambuStudio has its own source and release history. Keep changes to that product separate from Glass desktop acceptance.
+
+`3e18d4d` was verified over the LAN with the original certificate and persistent volume. A trusted client can claim a fresh workspace until the first owner exists. Registration has a password confirmation field and two independent visibility controls. A computer-specific restriction remains optional.
+
+`efbbe7b` includes verified desktop storage writes, masked input controls, revalidation of the destination and reviewed, non-overwriting G-code export. The local build, 2 C++ tests, 49 hosted tests, 65 companion tests and 43 overlapping focused checks passed. A host interruption prevented a full desktop verdict. Use synthetic records in an isolated environment to check the browser handoff after replacement. Verify the actual deployed revision before applying any newer release.
+
 ## Working build and delivery checks
 
 Updated 2026-12-13 00:06 EST. The [current delivery record](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2) and [progress discussion](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/discussions/3) carry run-specific results after this revision. See the [porting map](docs/move-map.md) for what you can use now.

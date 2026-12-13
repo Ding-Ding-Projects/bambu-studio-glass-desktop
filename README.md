@@ -4,6 +4,8 @@
 **Overview** · [From model to print](#from-model-to-print) · [Build it](#build-it) · [Host Glass](#host-glass) · [Releases](#releases) · [Website](#website) · [Status](#status) · [License](#license)
 <!-- /tabs -->
 
+[Browse the eight-screen gallery](https://ding-ding-projects.github.io/bambu-studio-glass-desktop-screenshots/) · [Glass delivery and remaining checks](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2) · [Native BambuStudio work](https://github.com/Ding-Ding-Projects/BambuStudio/issues/66)
+
 Open a 3MF project, lay out its plates and inspect the slice before sending it to a printer. Glass shares its workspace between Windows and an authenticated browser service. The desktop uses Bambu Studio's slicing engine and profiles.
 
 ![Four H2C plates with names, pencils and side controls under two open projects](docs/screenshots/prepare-h2c-overview.png)

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Verification after the December handoff
+
+- [ ] Verify the latest built desktop and hosted controls, including transient access-code clearing, connection revalidation and native export, after the interrupted full test run.
+- [ ] Verify two independent browser profiles against a replaced test container with the same encrypted store. Check the update on the intended LAN instance separately.
+- [ ] Check the final published appliance files, Windows update and source bindings against a single revision. Keep [native BambuStudio acceptance](https://github.com/Ding-Ding-Projects/BambuStudio/issues/66) separate.
+
 Ticked items are built and checked. Unticked items are not done, or not proved yet; the note says which.
 
 ## Glass workspace and hosted editions
