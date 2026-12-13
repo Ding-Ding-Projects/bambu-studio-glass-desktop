@@ -7,6 +7,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import re
 import ssl
 import sys
 
@@ -56,12 +57,16 @@ def status_with_links(status, lan, lan_certificate, appliance_state, probe=verif
     if probe(lan, lan_certificate):
         links.append({"label": "Application on the local network", "url": f"https://{lan}:8080/"})
     try:
-        address = ipaddress.IPv4Address((appliance_state / "tailnet-live").read_text().strip())
+        ip_text, tls_directory = (appliance_state / "tailnet-live").read_text().splitlines()
+        address = ipaddress.IPv4Address(ip_text)
+        slot = appliance_state / f"tailnet-{address}"
+        pair = Path(tls_directory)
+        if pair != slot and (pair.parent != slot or not re.fullmatch(r"generation\.[A-Za-z0-9]{8}", pair.name)):
+            raise ValueError("Invalid managed certificate generation")
     except (OSError, ValueError):
         address = None
     if address is not None and address in TAILNET and str(address) == status.get("address"):
-        certificate = appliance_state / f"tailnet-{address}" / "cert.pem"
-        if probe(str(address), certificate):
+        if probe(str(address), pair / "cert.pem"):
             links.append({"label": "Application on the tailnet", "url": f"https://{address}:8080/"})
     status["links"] = links
     return status

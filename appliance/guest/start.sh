@@ -3,18 +3,28 @@ set -euo pipefail
 umask 077
 cd /opt/glass-appliance/payload
 source ./images.env
+source /opt/glass-appliance/tls.sh
 state=/var/lib/glass-appliance
 mkdir -p "$state"
 
 if [[ ! -e $state/installed ]]; then
     # Prevent packages from starting ambient listeners while setup is incomplete.
-    DEBIAN_FRONTEND=noninteractive apt-get -y --no-download --no-install-recommends install "$PWD"/packages/*.deb
+    DEBIAN_FRONTEND=noninteractive apt-get -y --no-download --no-install-recommends \
+        -o DPkg::Lock::Timeout=120 install "$PWD"/packages/*.deb
+    touch "$state/installed"
 fi
 systemctl start docker.service
-if [[ ! -e $state/installed ]]; then
+if ! docker info >/dev/null; then
+    echo 'Docker did not become available inside the appliance.' >&2
+    exit 1
+fi
+if ! docker image inspect "$APP_IMAGE" "$TAILSCALE_IMAGE" "$LOGIN_IMAGE" >/dev/null 2>&1; then
+    if [[ ! -s images.tar.gz ]]; then
+        echo 'A required local image is missing and the offline image archive is unavailable.' >&2
+        exit 1
+    fi
     docker image load --input images.tar.gz
-    touch "$state/installed"
-    rm -f -- images.tar.gz
+    docker image inspect "$APP_IMAGE" "$TAILSCALE_IMAGE" "$LOGIN_IMAGE" >/dev/null
 fi
 
 lan_address() {
@@ -36,36 +46,15 @@ if [[ -z $lan ]]; then
     exit 1
 fi
 
-make_certificate() {
-    local directory=$1 address=$2 temp
-    if [[ -s $directory/cert.pem && -s $directory/key.pem ]]; then return 0; fi
-    temp=$(mktemp -d -- "$state/.certificate.XXXXXXXX")
-    if openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 365 -subj '/CN=Bambu Studio Glass' \
-        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$address" \
-        -addext 'extendedKeyUsage=serverAuth' -keyout "$temp/key.pem" -out "$temp/cert.pem" >/dev/null 2>&1; then
-        chmod 0710 "$temp"
-        chown root:10001 "$temp"
-        chmod 0600 "$temp"/{cert,key}.pem
-        chown 10001:10001 "$temp"/{cert,key}.pem
-        mv -T -- "$temp" "$directory"
-    else
-        rm -rf -- "$temp"
-        return 1
-    fi
-}
-
 if [[ -d $state/custom-tls ]]; then
     tls=$state/custom-tls
 else
-    tls=$state/lan-$lan
-    make_certificate "$tls" "$lan"
+    tls=$(select_managed_tls "$state/lan-$lan" "$lan")
 fi
 cert=$tls/cert.pem
 key=$tls/key.pem
-if ! openssl x509 -in "$cert" -noout -checkend 0 >/dev/null ||
-   ! openssl x509 -in "$cert" -noout -checkhost localhost | grep -Fq 'does match certificate' ||
-   ! openssl x509 -in "$cert" -noout -checkip "$lan" | grep -Fq 'does match certificate'; then
-    echo 'The appliance certificate must be current and cover localhost and the current LAN address. Custom certificate files were preserved.' >&2
+if ! certificate_matches "$tls" "$lan" 0; then
+    echo 'The appliance certificate and key must match. The certificate must be current and cover localhost and the LAN address. Operator files were preserved.' >&2
     exit 1
 fi
 
@@ -80,25 +69,34 @@ fi
 cleanup() {
     if [[ -n ${proxy_pid:-} ]]; then kill "$proxy_pid" 2>/dev/null || true; fi
     if [[ -n ${status_pid:-} ]]; then kill "$status_pid" 2>/dev/null || true; fi
-    docker rm -f glass-appliance-login glass-appliance-tailscale glass-appliance-app >/dev/null 2>&1 || true
+    local container label
+    for container in glass-appliance-app glass-appliance-login glass-appliance-tailscale; do
+        label=$(docker inspect --type container --format '{{index .Config.Labels "org.bambu-studio-glass.appliance-managed"}}' "$container" 2>/dev/null) || continue
+        if [[ $label == 1 ]]; then
+            docker stop --time 10 "$container" >/dev/null 2>&1 || true
+            docker rm "$container" >/dev/null 2>&1 || true
+        fi
+    done
 }
 cleanup
 trap cleanup EXIT
 trap 'exit 0' TERM INT
 
-docker run -d --pull never --name glass-appliance-app \
+container_options=(--pull never --label org.bambu-studio-glass.appliance-managed=1 \
+    --log-driver json-file --log-opt max-size=10m --log-opt max-file=2)
+docker run -d "${container_options[@]}" --name glass-appliance-app \
     --publish "127.0.0.1:8080:8080" --publish "$lan:8080:8080" \
     --env BSG_ALLOW_OWNER_TARGETS=1 \
     --env BSG_TLS_CERT=/appliance-tls/cert.pem --env BSG_TLS_KEY=/appliance-tls/key.pem \
     --volume "$tls:/appliance-tls:ro" \
     --volume glass-appliance-data:/data "$APP_IMAGE" >/dev/null
-docker run -d --pull never --name glass-appliance-tailscale \
+docker run -d "${container_options[@]}" --name glass-appliance-tailscale \
     --network host --cap-add NET_ADMIN --cap-add NET_RAW --device /dev/net/tun \
     --volume glass-appliance-tailscale:/var/lib/tailscale \
     --volume glass-appliance-tailscale-socket:/var/run/tailscale \
     --entrypoint tailscaled "$TAILSCALE_IMAGE" \
     --state=/var/lib/tailscale/tailscaled.state --socket=/var/run/tailscale/tailscaled.sock >/dev/null
-docker run -d --pull never --name glass-appliance-login \
+docker run -d "${container_options[@]}" --name glass-appliance-login \
     --network glass-appliance-login \
     --volume glass-appliance-tailscale-socket:/var/run/tailscale \
     --env 'APP_NAME=Bambu Studio Glass' --env APP_PORT=8080 --env LOGIN_PORT=8099 \
@@ -161,7 +159,11 @@ publish_console "$message"
 if [[ -f $state/last-lan && $(< "$state/last-lan") != "$lan" ]]; then
     publish_console 'The LAN address changed. Confirm the current certificate fingerprint before reconnecting.'
 fi
+if [[ -f $state/last-lan-fingerprint && $(< "$state/last-lan-fingerprint") != "$fingerprint" ]]; then
+    publish_console 'The LAN certificate changed. Confirm the current certificate fingerprint before reconnecting.'
+fi
 printf '%s\n' "$lan" > "$state/last-lan"
+printf '%s\n' "$fingerprint" > "$state/last-lan-fingerprint"
 
 refresh_tailnet() {
     local address live_tls
@@ -172,13 +174,16 @@ refresh_tailnet() {
             exit
         }') || address=
     if [[ -n $address && $(docker exec glass-appliance-tailscale tailscale ip -4 2>/dev/null) != "$address" ]]; then address=; fi
-    if [[ $address == "$tailnet_address" ]]; then return 0; fi
+    if [[ -n $address ]]; then
+        live_tls=$(select_managed_tls "$state/tailnet-$address" "$address") || return 1
+    else
+        live_tls=
+    fi
+    if [[ $address == "$tailnet_address" && $live_tls == "${tailnet_tls:-}" ]]; then return 0; fi
     rm -f -- "$state/tailnet-live"
     if [[ -z $address ]]; then
         : > "$tailnet_conf"
     else
-        live_tls=$state/tailnet-$address
-        make_certificate "$live_tls" "$address" || return 1
         sed -e "s/@TAILNET_ADDRESS@/$address/g" \
             -e "s|@TAILNET_CERT@|$live_tls/cert.pem|g" -e "s|@TAILNET_KEY@|$live_tls/key.pem|g" \
             -e "s|@LAN_CERT@|$cert|g" /opt/glass-appliance/tailnet.conf.in > "$tailnet_conf"
@@ -187,16 +192,21 @@ refresh_tailnet() {
         : > "$tailnet_conf"
         nginx -c "$proxy_conf" -s reload || return 1
         tailnet_address=
+        tailnet_tls=
         return 1
     fi
     tailnet_address=$address
+    tailnet_tls=$live_tls
     if [[ -n $address ]]; then
-        printf '%s\n' "$address" > "$state/.tailnet-live"
-        mv -f -- "$state/.tailnet-live" "$state/tailnet-live"
         if curl --noproxy '*' --connect-timeout 2 --max-time 5 --cacert "$live_tls/cert.pem" \
             --fail --silent --retry 2 --retry-delay 1 "https://$address:8080/healthz" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'; then
+            printf '%s\n%s\n' "$address" "$live_tls" > "$state/.tailnet-live"
+            mv -f -- "$state/.tailnet-live" "$state/tailnet-live"
             publish_console "$(printf 'Tailnet application: https://%s:8080/\nTailnet TLS certificate SHA-256: %s' \
                 "$address" "$(openssl x509 -in "$live_tls/cert.pem" -noout -fingerprint -sha256 | cut -d= -f2)")"
+        else
+            tailnet_address=
+            tailnet_tls=
         fi
     fi
 }
@@ -205,6 +215,10 @@ while kill -0 "$proxy_pid" 2>/dev/null; do
     sleep 20 &
     wait $!
     [[ $(lan_address) == "$lan" ]] || exit 1
+    if ! openssl x509 -in "$cert" -noout -checkend 0 >/dev/null 2>&1; then
+        publish_console 'The LAN certificate expired. Restarting the guest services to recheck the configured identity.'
+        exit 1
+    fi
     kill -0 "$status_pid" 2>/dev/null || exit 1
     refresh_tailnet || echo 'The tailnet HTTPS listener could not be configured.' >&2
     for container in glass-appliance-app glass-appliance-tailscale glass-appliance-login; do
