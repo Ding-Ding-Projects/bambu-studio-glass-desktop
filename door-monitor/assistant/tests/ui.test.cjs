@@ -83,7 +83,7 @@ test('removing takes two turned keys and a full slide, nothing typed, and keeps 
   assert.doesNotMatch(js, /id: 'da-remove-data'[^)]*checked/, 'deleting the data volume is off by default');
   assert.match(main, /ipcMain\.handle\('da:remove-ticket'/, 'the dialog asks the main process for a one-time ticket');
   assert.match(main, /ticket === removeTicket\.id && Date\.now\(\) < removeTicket\.until/, 'removing needs that ticket, once and in time');
-  assert.match(main, /removeTicket = null;\n  if \(!valid\)/, 'a ticket works once');
+  assert.match(main, /removeTicket = null;\r?\n  if \(!valid\)/, 'a ticket works once');
 });
 
 test('secrets stay out of the saved choices and the log', () => {
