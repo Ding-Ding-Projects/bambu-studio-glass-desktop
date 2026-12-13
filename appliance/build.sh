@@ -42,7 +42,7 @@ case "$arch" in
         signer=843938DF228D22F7B3742BC0D94AA3F0EFE21092 ;;
     *) usage >&2; exit 2 ;;
 esac
-for command in curl docker gpg gpgv gzip python3 qemu-img sha256sum virt-cat virt-customize virt-resize xz; do
+for command in curl docker gpg gpgv guestfish gzip python3 qemu-img sha256sum virt-customize virt-resize xz; do
     command -v "$command" >/dev/null || { echo "Required build tool unavailable: $command" >&2; exit 1; }
 done
 (cd "$root/tailscale-login" && sha256sum --check --strict SHA256SUMS.txt)
@@ -121,8 +121,8 @@ fi
 
 # Resolve using the guest's package inventory, a native build clock and signed
 # Ubuntu indexes. Neither guestfs networking nor a guest clock is needed.
-virt-cat --format raw -a appliance.raw /var/lib/dpkg/status > guest.status
-test -s guest.status
+guestfish --ro --format=raw -a appliance.raw -i download /var/lib/dpkg/status "$scratch/guest.status"
+grep -Fxq 'Status: install ok installed' guest.status
 resolver=$(docker create --platform "$platform" "$ubuntu" bash -euc '
     . /etc/os-release
     test "$VERSION_CODENAME" = noble
