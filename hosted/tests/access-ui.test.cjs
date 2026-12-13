@@ -18,31 +18,36 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 // Run the actual access script against a controlled clock and pending responses.
 // Only HTTP methods and paths enter the request history.
 function page(lang = 'en') {
-  const calls = [], pending = [], redirects = [], timers = new Map();
+  const calls = [], pending = [], redirects = [], timers = new Map(), postedKeys = [];
   let sequence = 0;
   const element = () => ({
     textContent:'',value:'',focus(){document.activeElement=this;},
+    selectionStart:0,selectionEnd:0,selectionDirection:'none',
+    setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction;},
     setAttribute(name,value){this[name]=value;}
   });
   const controls = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1],element()]));
-  const username = element(), password = element(), button = element();
-  const form = {elements:{username,password},querySelector:() => button};
+  const username = element(), password = controls.password, button = controls.submit;
+  const confirmation = controls.confirmPassword;
+  const form = {elements:{username,password}};
   const document = {documentElement:{},body:{dataset:{},classList:{toggle(){}}},hidden:false,
     querySelector:() => form,getElementById:key => controls[key],
     addEventListener(name,fn){this[name]=fn;}};
   const fake = {
+    window:{addEventListener(name,fn){this[name]=fn;}},
     document,localStorage:{getItem:()=>lang,setItem(){}},navigator:{language:lang},location:{replace:url=>redirects.push(url)},
     matchMedia:()=>({matches:false,addEventListener(){}}),AbortController,AbortSignal,
     setTimeout(fn,delay){timers.set(++sequence,{fn,delay});return sequence;},
     clearTimeout(id){timers.delete(id);},
     fetch(url,opts) {
       calls.push([opts.method || 'GET',url]);
+      if (opts.body) postedKeys.push(Object.keys(JSON.parse(opts.body)).sort());
       return new Promise(resolve => pending.push({resolve,signal:opts.signal}));
     }
   };
   vm.runInNewContext(js,fake);
   const scheduled = () => [...timers.values()].filter(t=>t.delay === 5000);
-  return {calls,pending,redirects,form,password,username,button,controls,document,
+  return {calls,pending,redirects,form,password,confirmation,username,button,controls,document,postedKeys,
     async reply(body,status=200) {
       pending.shift().resolve({ok:status>=200 && status<300,status,json:async()=>body});
       await flush();
@@ -50,7 +55,8 @@ function page(lang = 'en') {
     poll() {assert.equal(scheduled().length,1); scheduled()[0].fn();},
     polling:()=>scheduled().length,
     visible(visible){document.hidden=!visible;document.visibilitychange();},
-    fill(){username.value='example';password.value=randomUUID();},
+    hidePage(){fake.window.pagehide();},
+    fill(){username.value='example';password.value=randomUUID();if (confirmation.required) confirmation.value=password.value;},
     submit(){return form.onsubmit({preventDefault(){}});}
   };
 }
@@ -112,7 +118,7 @@ test('Waiting checks stop in the background, discard stale responses and retry o
   assert.equal(p.controls.title.textContent,'Sign in');
   assert.equal(p.polling(),0);
 });
-test('Normal setup and sign-in keep drafts across language, visibility and connection changes',async () => {
+test('Setup and sign-in preserve drafts until explicit submit and clear sensitive fields even after a network error',async () => {
   for (const state of [signup,login]) {
     const p = page();
     await p.reply(state);
@@ -131,8 +137,9 @@ test('Normal setup and sign-in keep drafts across language, visibility and conne
     assert.equal(p.calls.length,2);
     assert.deepEqual(p.calls[1],['POST',state === signup ? '/api/register' : '/api/login']);
     await p.reply({},503);
-    assert.ok(p.password.value === original && !p.password.readOnly);
+    assert.ok(!p.password.value && !p.confirmation.value && !p.password.readOnly);
     assert.equal(p.username.value,'example');
+    p.fill();
     p.submit();
     await p.reply({authenticated:true});
     assert.deepEqual(p.redirects,['/']);
@@ -147,6 +154,7 @@ test('A competing registration winner sends the other form to explicit sign-in o
   assert.equal(b.controls.title.textContent,'Sign in');
   assert.match(b.controls.status.textContent,/already exists/);
   assert.ok(!b.password.value);
+  assert.ok(!b.confirmation.value && b.confirmation.disabled && !b.confirmation.required && b.controls.confirmField.hidden);
   assert.equal(b.username.value,'example');
   assert.equal(b.calls.length,2);
   assert.equal(b.polling(),0);
@@ -173,7 +181,94 @@ test('An authenticated response ends the waiting loop without submitting a form'
 });
 test('The narrow layout retains accessible labels and scrollable content',() => {
   assert.match(html,/id="title"[^>]*aria-live="polite"/);
-  for (const field of ['username','password']) assert.match(html,new RegExp('<label><span[^>]*></span><input[^>]*name="'+field+'"[^>]*required></label>'));
+  assert.match(html,/<label><span[^>]*><\/span><input[^>]*name="username"[^>]*required><\/label>/);
+  for (const field of ['password','confirmPassword']) {
+    assert.ok(html.includes('<label for="' + field + '"'));
+    assert.match(html,new RegExp('<button[^>]*type="button"[^>]*aria-controls="'+field+'"'));
+  }
+  assert.doesNotMatch(html.match(/<input[^>]*id="confirmPassword"[^>]*>/)[0],/name=/);
+  assert.match(html,/id="mismatch" role="alert"/);
   assert.match(read('access.css'),/main \{[^}]*overflow: auto/);
   assert.match(read('access.css'),/@media \(max-width: 440px\)/);
+  assert.match(read('access.css'),/\.secret-line \{[^}]*flex-wrap: wrap/);
+  assert.match(read('access.css'),/\.secret-line input \{[^}]*min\(8em, 100%\)/);
+  assert.match(read('access.css'),/min-height: max\(48px, 2\.6em\)/);
+  assert.match(read('access.css'),/\.g-btn:focus-visible/);
+});
+test('Confirmation compares exact text, reports a localized inline mismatch, and never enters the request',async () => {
+  for (const lang of ['en','zh-HK','both']) {
+    const p = page(lang);
+    await p.reply(signup);
+    p.fill();
+    assert.ok(!p.controls.confirmField.hidden && !p.confirmation.disabled && p.confirmation.required);
+    p.confirmation.value = '';
+    let prevented = false;
+    p.confirmation.oninvalid({preventDefault(){prevented=true;}});
+    assert.ok(prevented && p.document.activeElement === p.confirmation);
+    assert.equal(p.confirmation['aria-invalid'],'true');
+    p.confirmation.value = p.password.value;
+    p.confirmation.oninput();
+    p.confirmation.value += ' ';
+    await p.submit();
+    assert.equal(p.calls.length,1);
+    assert.ok(p.document.activeElement === p.confirmation);
+    assert.equal(p.confirmation['aria-invalid'],'true');
+    if (lang !== 'zh-HK') assert.match(p.controls.mismatch.textContent,/do not match/);
+    if (lang !== 'en') assert.match(p.controls.mismatch.textContent,/唔一致/);
+    p.confirmation.value = p.password.value;
+    p.confirmation.oninput();
+    assert.equal(p.controls.mismatch.textContent,'');
+    assert.equal(p.confirmation['aria-invalid'],'false');
+    assert.equal(p.calls.length,1);
+    p.submit();
+    assert.deepEqual(p.postedKeys,[['password','username']]);
+    assert.ok(!p.password.value && !p.confirmation.value);
+    await p.reply({authenticated:true});
+  }
+});
+test('Independent visibility controls retain keyboard focus, selection and values, then remask on hide and submit',async () => {
+  for (const state of [signup,login]) {
+    const p = page('both');
+    await p.reply(state);
+    p.fill();
+    const value = p.password.value;
+    const {togglePassword,toggleConfirm,confirmField} = p.controls;
+    assert.equal(confirmField.hidden,state === login);
+    assert.equal(toggleConfirm.disabled,state === login);
+    assert.equal(p.confirmation.required,state === signup);
+    togglePassword.focus();
+    p.password.setSelectionRange(2,4,'forward');
+    togglePassword.onclick();
+    assert.ok(p.document.activeElement === togglePassword);
+    assert.equal(p.password.type,'text');
+    assert.equal(p.confirmation.type,'password');
+    assert.equal(p.password.selectionStart,2);
+    assert.match(togglePassword['aria-label'],/Hide password.*隱藏密碼/);
+    toggleConfirm.onclick();
+    assert.equal(p.confirmation.type,state === signup ? 'text' : 'password');
+    p.hidePage();
+    assert.equal(p.password.type,'password');
+    assert.equal(p.confirmation.type,'password');
+    togglePassword.onclick();
+    toggleConfirm.onclick();
+    p.visible(false);
+    assert.equal(p.password.type,'password');
+    assert.equal(p.confirmation.type,'password');
+    assert.ok(p.password.value === value && (state === login || p.confirmation.value === value));
+    p.visible(true);
+    p.password.focus();
+    let prevented = false;
+    togglePassword.onmousedown({preventDefault(){prevented=true;}});
+    togglePassword.onclick();
+    assert.ok(prevented && p.document.activeElement === p.password);
+    toggleConfirm.onclick();
+    p.submit();
+    assert.equal(p.password.type,'password');
+    assert.equal(p.confirmation.type,'password');
+    assert.ok(!p.password.value && !p.confirmation.value);
+    assert.match(togglePassword['aria-label'],/Show password.*顯示密碼/);
+    assert.deepEqual(p.postedKeys,[['password','username']]);
+    assert.equal(p.calls[1][1],state === signup ? '/api/register' : '/api/login');
+    await p.reply({authenticated:true});
+  }
 });
