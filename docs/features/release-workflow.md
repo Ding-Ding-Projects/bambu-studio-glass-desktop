@@ -16,7 +16,7 @@ The Workflows tab on the Tools page reads every workflow file in .github/workflo
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Built in the app. Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. The website's Tools page shows what each push or run by hand starts, read from the workflow files.
+From the app's record, docs/app-features.md: Built in the app. Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. The website's Tools page shows what each push or run by hand starts, read from the workflow files. The website's Tools page shows what each push or run by hand starts, read from the workflow files.
 
 ## Settings
 

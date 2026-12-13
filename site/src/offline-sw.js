@@ -48,11 +48,14 @@ self.addEventListener('install', (e) => { e.waitUntil(self.skipWaiting()); });
 // If the new ones cannot be fetched now, the old ones stay.
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   const names = await ready;
+  let fresh = false;
   if (names.length && !names.includes(NAME)) {
-    try { await keepAll(NAME); for (const n of names) await caches.delete(n); } catch (err) { await caches.delete(NAME); }
+    try { await keepAll(NAME); for (const n of names) await caches.delete(n); fresh = true; } catch (err) { await caches.delete(NAME); }
   }
   await refresh();
   await self.clients.claim();
+  // Every open page hears that this build is now kept; a page from an older build offers to reload.
+  if (fresh) await tell({ state: 'updated', version: VERSION });
 })()));
 
 self.addEventListener('message', (e) => {
@@ -65,6 +68,9 @@ self.addEventListener('message', (e) => {
     })());
   } else if (ask === 'drop') {
     e.waitUntil((async () => { for (const n of (await caches.keys())) if (n.startsWith(PREFIX)) await caches.delete(n); answer(await state()); })());
+  } else if (ask === 'version') {
+    // a light answer for every page: which build is kept now, without counting bytes
+    e.waitUntil((async () => { const names = await refresh(); answer({ state: 'version', version: VERSION, kept: names.includes(NAME) }); })());
   } else if (ask === 'state') {
     e.waitUntil((async () => answer(await state()))());
   }

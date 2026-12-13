@@ -206,6 +206,9 @@ export async function build(opts = {}) {
   // Every build asks for its own copy of the style sheet and scripts, so a phone that kept an
   // older copy never mixes it with a newer page.
   const assetV = (commit.slice(0, 12) || builtAt).replace(/[^A-Za-z0-9]/g, '') || 'dev';
+  // The build's own name: the commit and the time it was built. The offline keeper (sw.js) carries the
+  // same name, so a page can tell when a newer build has been kept.
+  const buildId = `${assetV}-${builtAt.replace(/[^0-9]/g, '').slice(0, 14)}`;
   let release = opts.release;
   if (!release) {
     const cache = join(here, '.cache', 'release.json');
@@ -454,7 +457,7 @@ export async function build(opts = {}) {
     const bar = ['home', 'screens', 'roadmap', 'download'].map((id) => NAV.find((n) => n.id === id))
       .map((n) => `<a href="${root}${n.file}"${n.id === active ? ' aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('');
     const html = `<!doctype html>
-<html lang="en" data-theme="dark" data-accent="green" data-motion="full" data-glass="regular" data-text="regular" data-root="${root}">
+<html lang="en" data-theme="dark" data-accent="green" data-motion="full" data-glass="regular" data-text="regular" data-root="${root}" data-build="${buildId}" data-gh="${GH}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2409,6 +2412,9 @@ ${history.map(relCard).join('\n')}
     ${srow('Keep for reading offline', `Keeps the articles, the feature pages, the main pages and the PDF in this browser (__OFFLINE_FILES__ files, about __OFFLINE_MB__ MB) so they open with no connection. Screen pages and pictures are not kept. Turning it off removes them.`, psw('data-offline-switch', 'Keep for reading offline', false))}
     <span class="bar thin offbar" role="progressbar" aria-label="Files kept so far" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-offline-bar hidden><span style="width:0%"></span></span>
     <p class="cap wstat" role="status" data-offline-state>Off. Nothing is kept; every page needs a connection.</p>
+    ${srow('Tell me when a newer build is ready', 'While the pages are kept, the website keeps each new build by itself and shows a banner on the page you have open, with Reload to use it and Later. Without kept pages, every page you open is already the newest build.', psw('data-update-notify', 'Tell me when a newer build is ready', true))}
+    <div class="row updrow"><button type="button" class="btn tone" data-update-check>${icon('refresh', 's')}Check for a newer build</button></div>
+    <p class="cap wstat" role="status" data-update-state>This page is the build it was loaded as.</p>
   </section>
   <section class="card rows" id="school" aria-labelledby="h-school">
     <h2 class="ttl2" id="h-school">${icon('school', 's')}<span data-school-name>School mode</span></h2>
@@ -2756,7 +2762,7 @@ ${history.map(relCard).join('\n')}
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
   for (const f of fontFiles) OFFLINE_BYTES += (await stat(join(here, f))).size;
   for (const p of pages) if (p.html.includes('__OFFLINE_FILES__')) p.html = p.html.replace('__OFFLINE_FILES__', String(OFFLINE_KEEP.length)).replace('__OFFLINE_MB__', (OFFLINE_BYTES / 1048576).toFixed(1));
-  const swJs = (await readFile(join(here, 'src', 'offline-sw.js'), 'utf8')).replace("'__VERSION__'", JSON.stringify(assetV + '-' + builtAt.replace(/[^0-9]/g, '').slice(0, 14))).replace('__KEEP__', JSON.stringify(OFFLINE_KEEP));
+  const swJs = (await readFile(join(here, 'src', 'offline-sw.js'), 'utf8')).replace("'__VERSION__'", JSON.stringify(buildId)).replace('__KEEP__', JSON.stringify(OFFLINE_KEEP));
   const files = [
     ['site.css', css, 'css'],
     ['site.js', js, 'js'],

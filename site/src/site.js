@@ -741,7 +741,54 @@
       readLabel(true);
     });
   }
-  window.BSG = Object.freeze({ $, $$, icon, esc, toast, when, wireSearch, wireCombo, moving, confirmKeys, ready: true,
+  // ---------- a newer build of this website, kept by Read offline: a banner that stays until Reload or Later
+  // The keeper (sw.js) says when it has kept a new build; a page opened from an older kept copy asks it
+  // which build is kept now. Later hides the banner for that build until the next visit.
+  const buildNow = root.dataset.build || '';
+  function buildInfo(v) {
+    const m = /^([A-Za-z0-9]+)-(\d{14})$/.exec(String(v || ''));
+    if (!m) return null;
+    const d = m[2];
+    return { commit: m[1], short: m[1].slice(0, 7), at: Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10, 12), +d.slice(12, 14)) };
+  }
+  function showUpdate(v, force = false) {
+    if (!v || v === buildNow) return false;
+    if (!force && (localStorage.getItem('bsg-update-notify') === 'off' || sessionStorage.getItem('bsg-update-later') === v)) return false;
+    const info = buildInfo(v);
+    const old = $('.upd');
+    if (old && old.dataset.v === v) return true;
+    old?.remove();
+    const mine = buildInfo(buildNow);
+    const gh = root.dataset.gh || '';
+    const diff = gh && info && mine && info.commit !== mine.commit && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(gh) ? `${gh}/compare/${mine.commit}...${info.commit}` : '';
+    const el = document.createElement('div');
+    el.className = 'upd';
+    el.dataset.v = v;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', 'A newer build of this website');
+    el.innerHTML = `<span class="updic" aria-hidden="true">${icon('rocket')}<i class="updring"></i><i class="updring two"></i></span>
+      <div class="updtx"><b>A newer build of this website is ready</b><span class="cap">${info ? `Build <b class="updchip">${esc(info.short)}</b> from ${esc(when(info.at))}, kept in this browser.` : 'A new build is kept in this browser.'} Reloading keeps your settings; text typed on this page and not saved is lost.</span></div>
+      <span class="updbtns">${diff ? `<a class="btn text" href="${esc(diff)}" rel="noopener" target="_blank">${icon('commit', 's')}What changed</a>` : ''}<button type="button" class="btn text" data-upd="later">${icon('time', 's')}Later</button><button type="button" class="btn fill shine" data-upd="reload">${icon('refresh', 's')}Reload to use it</button></span>`;
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-upd]');
+      if (!b) return;
+      if (b.dataset.upd === 'reload') { location.reload(); return; }
+      sessionStorage.setItem('bsg-update-later', v);
+      el.classList.add('out');
+      setTimeout(() => el.remove(), moving() ? 320 : 0);
+      toast('The newer build waits. It opens the next time you load a page.', { kind: 'info' });
+    });
+    document.body.append(el);
+    return true;
+  }
+  if ('serviceWorker' in navigator && buildNow) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      const m = e.data;
+      if (m && m.bsgOffline && (m.state === 'updated' || (m.state === 'version' && m.kept)) && m.version) showUpdate(m.version);
+    });
+    navigator.serviceWorker.controller?.postMessage({ bsgOffline: 'version' });
+  }
+  window.BSG = Object.freeze({ $, $$, icon, esc, toast, when, wireSearch, wireCombo, moving, confirmKeys, ready: true, showUpdate, buildInfo, buildNow,
     // Scheduled settings lay an override over the saved choice without saving it.
     openA11y, set: save, reapply: () => apply(Object.assign({}, settings, window.BSG_OVERRIDE || {})) });
 })();

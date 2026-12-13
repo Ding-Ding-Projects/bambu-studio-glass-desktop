@@ -27,6 +27,9 @@
   if (!can) {
     sw.disabled = true;
     set('This browser cannot keep pages for reading offline here (it needs service workers on a secure address).', false);
+    for (const el of document.querySelectorAll('[data-update-notify], [data-update-check]')) el.disabled = true;
+    const us = document.querySelector('[data-update-state]');
+    if (us) us.textContent = 'Every page you open is already the newest build.';
     return;
   }
 
@@ -43,9 +46,11 @@
   };
 
   const show = (m) => {
+    if (m.state === 'version') return;
+    if (m.state === 'updated') { ask('state'); return; }
     if (m.state === 'keeping') { set(`Keeping ${m.done} of ${m.of} files…`, true, m.done / m.of); return; }
     busy = false;
-    if (m.state === 'kept') { localStorage.setItem(KEY, 'on'); set(`Kept: ${m.files} files, about ${mb(m.bytes)} MB, from this build of the website. They are kept again by themselves when the website changes. Screen pages and pictures need a connection.`, true); return; }
+    if (m.state === 'kept') { localStorage.setItem(KEY, 'on'); if (m.version) say(m.version === B.buildNow ? 'It is the build kept in this browser.' : 'A newer build is kept in this browser; reload to use it.'); set(`Kept: ${m.files} files, about ${mb(m.bytes)} MB, from this build of the website. They are kept again by themselves when the website changes. Screen pages and pictures need a connection.`, true); return; }
     if (m.state === 'old') { set('Kept from an older build. The new files are kept the next time a page opens with a connection.', true); return; }
     if (m.state === 'failed') { localStorage.removeItem(KEY); set(`Could not keep the files: ${m.reason}. Nothing was kept. Try again with a connection.`, false); B.toast('The articles could not be kept for reading offline.', { kind: 'problem' }); return; }
     localStorage.removeItem(KEY);
@@ -78,6 +83,49 @@
     if (busy) return;
     if (sw.getAttribute('aria-checked') === 'true') turnOff(); else turnOn();
   });
+
+  // Newer builds: the switch for the banner, and a check that asks the browser to look for a new keeper now.
+  const nsw = document.querySelector('[data-update-notify]');
+  const nchk = document.querySelector('[data-update-check]');
+  const nout = document.querySelector('[data-update-state]');
+  const mine = B.buildInfo?.(B.buildNow);
+  const here = mine ? `This page is build ${mine.short} from ${B.when(mine.at)}.` : 'This page is the build it was loaded as.';
+  const say = (t) => { if (nout) nout.textContent = `${here} ${t}`; };
+  const notifyOn = () => localStorage.getItem('bsg-update-notify') !== 'off';
+  if (nsw) {
+    nsw.setAttribute('aria-checked', String(notifyOn()));
+    nsw.addEventListener('click', () => {
+      const on = !notifyOn();
+      if (on) localStorage.removeItem('bsg-update-notify'); else localStorage.setItem('bsg-update-notify', 'off');
+      nsw.setAttribute('aria-checked', String(on));
+      B.toast(on ? 'A banner shows when a newer build is kept.' : 'No banner for newer builds. They are still kept, and open when a page is loaded.', { kind: 'ok' });
+    });
+  }
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || !m.bsgOffline) return;
+    if (m.state === 'updated') { checking = false; if (nchk) nchk.disabled = false; say('A newer build was kept just now.'); B.showUpdate(m.version, true); }
+    if (m.state === 'version') say(m.version === B.buildNow ? 'It is the build kept in this browser.' : 'A newer build is kept in this browser; reload to use it.');
+  });
+  let checking = false;
+  nchk?.addEventListener('click', async () => {
+    if (checking) return;
+    const reg = await navigator.serviceWorker.getRegistration(root || './');
+    if (!reg) { say('Nothing is kept, so there is nothing to update: every page you open is already the newest build.'); return; }
+    checking = true; nchk.disabled = true;
+    say('Looking for a newer build…');
+    try {
+      await reg.update();
+      const w = reg.installing || reg.waiting;
+      if (!w) { checking = false; nchk.disabled = false; say('No newer build has been published.'); return; }
+      say('A newer build was found and is being kept…');
+    } catch (err) {
+      checking = false; nchk.disabled = false;
+      say(`Could not look just now (${String(err && err.message || err)}). Try again with a connection.`);
+    }
+  });
+  if (!navigator.serviceWorker.controller) say('Nothing is kept, so every page you open is already the newest build.');
+  else navigator.serviceWorker.controller.postMessage({ bsgOffline: 'version' });
 
   (async () => {
     if (localStorage.getItem(KEY) === 'on' && (await worker())) { set('Checking what is kept…', true); await ask('state'); }
