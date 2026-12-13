@@ -74,10 +74,66 @@
       spiralMode: JSON.parse(spiral.value), firstLayerSequence: order(first.value), otherLayersSequence: parseRows() };
   }
 
+  // When the on-bed controls no longer fit, use the unoccupied side of the stage.
+  // The original command descriptors own availability and dispatch in both presentations.
+  function commandButton(cmd, locked) {
+    const b = button(cmd.icon, cmd.label, cmd.run);
+    b.disabled = !!cmd.disabled;
+    b.dataset.action = cmd.key;
+    if (cmd.key === 'lock') b.setAttribute('aria-pressed', String(locked));
+    return b;
+  }
+
+  function activeTools(layer, commands) {
+    const rail = el('div', { class: 'plate-active-tools g-hud', role: 'group', hidden: true });
+    layer.append(rail);
+    let last = '';
+    return (plate, key) => {
+      rail.hidden = !plate;
+      if (!plate) return;
+      const lang = window.bsgUi.look().language;
+      const identity = JSON.stringify([plate.id, key, lang]);
+      if (last === identity) return;
+      last = identity;
+      const focus = rail.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+      const labels = {
+        orient: ['Auto orient', '自動擺向'], arrange: ['Arrange', '排好物件'],
+        lock: plate.locked ? ['Unlock', '解鎖'] : ['Lock', '鎖定'],
+        custom: ['Customize', '自訂設定'], group: ['Group Ink', 'Ink 分組'], delete: ['Delete', '刪除'],
+      };
+      const rename = button('edit', 'Rename plate ' + plate.number, plate.rename);
+      rename.disabled = plate.locked;
+      rename.dataset.action = 'rename';
+      rename.prepend(el('b', { text: String(plate.number).padStart(2, '0') }),
+        el('span', { text: plate.name, 'data-no-words': !!plate.customName }));
+      const buttons = commands(plate.id).map((cmd) => {
+        const b = commandButton(cmd, plate.locked);
+        const [en, yue] = labels[cmd.key];
+        const label = lang === 'both' ? en + '\n' + yue : lang === 'yue' ? yue : en;
+        b.append(el('span', { text: label }));
+        return b;
+      });
+      rail.dataset.plateId = String(plate.id);
+      rail.setAttribute('aria-label', 'Actions for plate ' + plate.number);
+      rail.replaceChildren(rename, ...buttons);
+      if (focus) [rename, ...buttons].find((b) => b.dataset.action === focus && !b.disabled)?.focus({ preventScroll: true });
+    };
+  }
+
+  function labelPlateMenu() {
+    const menu = document.getElementById('btn-plate-menu');
+    if (!menu || menu.querySelector('.plate-menu-label')) return;
+    menu.setAttribute('aria-haspopup', 'menu');
+    menu.append(el('span', { class: 'plate-menu-label', text: 'Plate actions' }));
+  }
+  // The toolbar is installed by plate.js after this script, even when WebGL is unavailable.
+  document.addEventListener('DOMContentLoaded', labelPlateMenu, { once: true });
+
   function overlays(canvas, commands, menu) {
     const layer = el('div', { class: 'plate-overlays' });
     canvas.after(layer);
     const entries = new Map();
+    const showActive = activeTools(layer, commands);
     const place = (node, [x, y]) => { node.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; };
     function create(p) {
       const group = el('div', { class: 'plate-overlay', dataset: { plateId: p.id } });
@@ -92,13 +148,7 @@
         menu(p.id, r.left, r.bottom);
       });
       more.className = 'plate-more';
-      const rail = el('div', { class: 'plate-commands' }, commands(p.id).map((cmd) => {
-        const b = button(cmd.icon, cmd.label, cmd.run);
-        b.disabled = !!cmd.disabled;
-        b.dataset.action = cmd.key;
-        if (cmd.key === 'lock') b.setAttribute('aria-pressed', String(p.locked));
-        return b;
-      }), more);
+      const rail = el('div', { class: 'plate-commands' }, commands(p.id).map((cmd) => commandButton(cmd, p.locked)), more);
       const surface = el('span', { class: 'plate-surface', text: p.type });
       const nozzle = el('span', { class: 'plate-nozzle', text: 'Left nozzle only' });
       const badge = el('span', { class: 'plate-badge', 'aria-hidden': 'true' },
@@ -109,6 +159,8 @@
     }
     return (v) => {
       const { width, depth, toolAreas } = v.bed;
+      let candidate = null, candidateKey = '', occupied = 0;
+      const desktop = canvas.dataset.stageLayout !== 'narrow' && canvas.clientWidth >= 630 && canvas.clientHeight >= 380;
       const present = new Set(v.plates.map((p) => p.id));
       for (const [id, entry] of entries) if (!present.has(id)) { entry.group.remove(); entries.delete(id); }
       for (const p of v.plates) {
@@ -124,13 +176,23 @@
         const tl = v.project(x, y + depth), tr = v.project(x + width, y + depth);
         const br = v.project(x + width, y), bl = v.project(x, y);
         group.hidden = !tl || !tr || !br || !bl;
-        if (group.hidden) continue;
+        if (group.hidden) { occupied = Infinity; continue; }
         const w = tr[0] - tl[0], h = br[1] - tr[1];
         // When the plate turns away from the camera, keep its number and menu at its bounds.
         const xs = [tl[0], tr[0], br[0], bl[0]], ys = [tl[1], tr[1], br[1], bl[1]];
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const compact = w < 168 || h < 167 || Math.abs(tr[1] - tl[1]) > 22 || Math.abs(br[0] - tr[0]) > 55;
         const dense = canvas.dataset.stageLayout === 'narrow' || right - left < 108 || bottom - top < 88;
+        if (desktop) {
+          // Reserve the projected build volume, not just the flat bed. A tall object may
+          // extend farther to the right than its footprint in perspective.
+          occupied = Math.max(occupied, right + (dense ? 0 : 34));
+          if (p.height) for (const dx of [0, width]) for (const dy of [0, depth]) {
+            const point = v.project(x + dx, y + dy, p.height);
+            occupied = Math.max(occupied, point ? point[0] : Infinity);
+          }
+          if (p.active && (dense || compact)) { candidate = p; candidateKey = key; }
+        }
         group.classList.toggle('dense', dense);
         badge.hidden = !dense || right - left < 30 || bottom - top < 24;
         if (!badge.hidden) {
@@ -151,6 +213,9 @@
         nozzle.hidden = compact || toolAreas.length !== 2 || toolAreas[1].x * w / width < 14 || Math.abs(bl[0] - tl[0]) > 25;
         place(nozzle, [tl[0] + 2, (tl[1] + bl[1]) / 2]);
       }
+      const room = desktop && occupied + 250 <= canvas.clientWidth;
+      showActive(room ? candidate : null, candidateKey);
+      layer.classList.toggle('has-active-tools', !!candidate && room);
     };
   }
   window.BsgPlateControls = { edit, overlays };

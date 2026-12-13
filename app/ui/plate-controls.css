@@ -89,3 +89,41 @@
     white-space: normal; overflow-wrap: anywhere;
   }
 }
+
+/* Compact desktop fallback, positioned wholly inside the measured free side margin.
+   Four 48px rows, three 4px gaps, 12px padding and a 2px border total 218px. */
+#prepare-stage .plate-active-tools {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  display: grid; width: 224px; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 48px; gap: 4px; padding: 6px; border-radius: 18px; pointer-events: auto;
+}
+#prepare-stage .plate-active-tools[hidden] { display: none; }
+#prepare-stage .plate-active-tools button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+  background: var(--field); color: var(--text); border: 1px solid transparent;
+  border-radius: 12px; padding: 0 7px; font: inherit; font-weight: 650;
+  font-size: 11px; text-align: left; line-height: 1.25; min-width: 0; cursor: pointer;
+}
+#prepare-stage .plate-active-tools button span { white-space: pre-line; }
+#prepare-stage .plate-active-tools button .g-ic { width: 16px; height: 16px; color: var(--acc); }
+#prepare-stage .plate-active-tools button[data-action=rename] {
+  grid-column: 1 / -1; background: var(--sel); font-size: 13px; gap: 8px;
+}
+#prepare-stage .plate-active-tools button[data-action=rename] b { color: var(--acc); }
+#prepare-stage .plate-active-tools button[data-action=rename] span {
+  min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#prepare-stage .plate-active-tools [data-action=delete] .g-ic { color: var(--danger); }
+#prepare-stage .plate-active-tools button:disabled { opacity: .5; cursor: default; }
+#prepare-stage .plate-active-tools button:is(:hover, :focus-visible, [aria-pressed=true]):not(:disabled) {
+  background: var(--sel); border-color: var(--acc);
+}
+#prepare-stage .plate-active-tools [data-action=delete]:hover:not(:disabled) { border-color: var(--danger); }
+#prepare-stage .has-active-tools .plate-overlay.is-active.compact .plate-commands { display: none; }
+.plate-menu-label { display: none; }
+.plate-editor .g-combo-btn {
+  min-height: 48px; height: auto; padding-block: 7px; max-width: 100%; line-height: 1.3;
+}
+.plate-editor .g-combo-btn > span:first-child { white-space: pre-line; overflow-wrap: anywhere; }
+.plate-editor label { overflow-wrap: anywhere; }
+.plate-editor :is(select, input, textarea, .g-combo-btn):focus-visible { outline-offset: -3px; }
