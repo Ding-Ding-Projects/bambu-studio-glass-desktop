@@ -112,7 +112,7 @@ async function createServer(options = {}) {
   if (publicOrigin && new URL(publicOrigin).origin !== publicOrigin) throw new Error('BSG_PUBLIC_ORIGIN must be an origin without a trailing slash.');
   if (publicOrigin?.startsWith('https:') && !secure) throw new Error('Set BSG_SECURE_COOKIE=1 for HTTPS.');
   const pendingUploads = new Map();
-  const auth = createAuth(dataDir, { onSessionEnd(ended) {
+  const auth = await createAuth(dataDir, { onSessionEnd(ended) {
     for (const upload of pendingUploads.values()) if (upload.session === ended) upload.abort();
   } });
   const files = createFiles(fileDir);
