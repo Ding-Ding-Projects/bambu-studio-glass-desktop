@@ -42,14 +42,14 @@ test('Image selection matches target and verifies release, tag and exact checksu
   assert.throws(() => reference(sums + sums,name),/ambiguous/);
   let tagCommit = 'b'.repeat(40);
   const ctx = {temp,run:async (bin,args) => {
-    if (args[1].includes('/releases?')) return JSON.stringify([{tagName:'v1',targetCommitish:commit}]);
+    if (args[1].includes('/releases?')) return JSON.stringify({count:1,items:[{tag:'v0.1.2-ci.2',files:[name,'SHA256SUMS.txt']}]});
     if (args[1].includes('/commits/')) return JSON.stringify({sha:tagCommit});
-    if (args[0] === 'api') return JSON.stringify({target_commitish:commit,assets:[
+    if (args[0] === 'api') return JSON.stringify({draft:false,prerelease:false,tag_name:'v0.1.2-ci.2',target_commitish:commit,assets:[
       {name,state:'uploaded',size:gz.length,digest:'sha256:' + sha(gz)},
       {name:'SHA256SUMS.txt',state:'uploaded',size:sums.length}
     ]});
-    fs.writeFileSync(path.join(temp,name),gz);
-    fs.writeFileSync(path.join(temp,'SHA256SUMS.txt'),sums);
+    const requested = args.at(-1);
+    fs.writeFileSync(path.join(args[args.indexOf('--dir') + 1],requested),requested === name ? gz : sums);
   }};
   await assert.rejects(appliance(p,ctx),/tag/);
   tagCommit = commit;
