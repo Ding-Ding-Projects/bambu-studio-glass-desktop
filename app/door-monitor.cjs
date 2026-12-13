@@ -82,7 +82,8 @@ const plain = (code, status) => ERRORS[code] || (status ? `The door monitor answ
 function createDoorMonitor({ userDataDir, safeStorage, fetchImpl = globalThis.fetch, timeoutMs = 8000 }) {
   const file = path.join(userDataDir, 'door-monitor.json');
   const load = () => { try { const r = JSON.parse(fs.readFileSync(file, 'utf8')); return r && typeof r.url === 'string' ? r : null; } catch { return null; } };
-  const save = (rec) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(rec, null, 2)); };
+  let revision = 0;
+  const save = (rec) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(rec, null, 2)); revision += 1; };
   const hasAsync = typeof safeStorage.isAsyncEncryptionAvailable === 'function';
   const canEncrypt = async () => (hasAsync ? safeStorage.isAsyncEncryptionAvailable() : safeStorage.isEncryptionAvailable());
   const encrypt = async (t) => Buffer.from(await (hasAsync ? safeStorage.encryptStringAsync(t) : safeStorage.encryptString(t))).toString('base64');
@@ -110,12 +111,46 @@ function createDoorMonitor({ userDataDir, safeStorage, fetchImpl = globalThis.fe
       return { ok: false, error: `The door monitor at ${url} did not answer. Check that it is running and that this computer can reach it.` };
     } finally { clearTimeout(timer); }
   }
-  async function withSaved(fn) {
-    const rec = load();
+  const changed = () => ({ ok: false, error: 'The door monitor configuration changed. Review the job and try again.' });
+  function current(snapshot) {
+    const now = load();
+    return snapshot.revision === revision && now?.url === snapshot.rec.url && now?.pw === snapshot.rec.pw;
+  }
+
+  async function withSaved(fn, snapshot) {
+    if (snapshot && !current(snapshot)) return changed();
+    const rec = snapshot?.rec || load();
     if (!rec) return { ok: false, error: 'No door monitor is set up in this app yet.' };
     const pw = await password(rec);
     if (!pw) return { ok: false, error: 'The saved page password cannot be read on this computer. Connect to the door monitor again.' };
+    if (snapshot && !current(snapshot)) return changed();
     return fn(rec, pw);
+  }
+
+  const state = (snapshot) => withSaved(async (rec, pw) => {
+    const result = await call(rec.url, pw, 'api/state');
+    if (snapshot && !current(snapshot)) return changed();
+    return result.ok ? { ok: true, url: rec.url, state: summarize(result.data) } : { ...result, url: rec.url };
+  }, snapshot);
+
+    // Hands a sliced plate to the door monitor's queue. A .3mf goes as it is; G-code is wrapped first.
+  function queue(localPath, { plate = 1 } = {}, snapshot) {
+    return withSaved(async (rec, pw) => {
+      const ext = path.extname(localPath).toLowerCase();
+      if (ext !== '.gcode' && ext !== '.3mf') return { ok: false, error: 'Only .gcode and .3mf files can be queued.' };
+      const size = fs.statSync(localPath).size;
+      if (size > QUEUE_LIMIT) return { ok: false, error: ERRORS['File too large'] };
+      const raw = fs.readFileSync(localPath);
+      const body = ext === '.3mf' ? raw : gcodeTo3mf(raw, plate);
+      if (body.subarray(0, 2).toString('latin1') !== 'PK') return { ok: false, error: ERRORS['Not a 3MF file'] };
+      const base = path.basename(localPath).replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, '');
+      const name = `${base}.3mf`;
+      const params = Buffer.from(JSON.stringify({ source: SOURCE, meta: {} }), 'utf8').toString('base64');
+      const route = `api/queue?name=${encodeURIComponent(name)}&plate=${Number.isInteger(plate) && plate > 0 ? plate : 1}`;
+      if (snapshot && !current(snapshot)) return changed();
+      const r = await call(rec.url, pw, route, { method: 'POST', body, headers: { 'content-type': 'application/octet-stream', 'x-print-params': params } });
+      return r.ok ? { ok: true, name, position: r.data && r.data.position } : r;
+    }, snapshot);
   }
 
   return {
@@ -130,8 +165,8 @@ function createDoorMonitor({ userDataDir, safeStorage, fetchImpl = globalThis.fe
       save({ url: address, pw: await encrypt(pw) });
       return { ok: true, url: address, state: summarize(r.data) };
     },
-    forget() { try { fs.rmSync(file, { force: true }); } catch { /* already gone */ } return { ok: true }; },
-    state() { return withSaved(async (rec, pw) => { const r = await call(rec.url, pw, 'api/state'); return r.ok ? { ok: true, url: rec.url, state: summarize(r.data) } : { ...r, url: rec.url }; }); },
+    forget() { try { fs.rmSync(file, { force: true }); revision += 1; } catch { /* already gone */ } return { ok: true }; },
+    state: () => state(),
     async password() { const rec = load(); return rec ? password(rec) : null; },
     setPassword(next) {
       return withSaved(async (rec, pw) => {
@@ -149,23 +184,12 @@ function createDoorMonitor({ userDataDir, safeStorage, fetchImpl = globalThis.fe
         return r.ok ? { ok: true, cooldown: !!(r.data && r.data.settings && r.data.settings.cooldown && r.data.settings.cooldown.enabled) } : r;
       });
     },
-    // Hands a sliced plate to the door monitor's queue. A .3mf goes as it is; G-code is wrapped first.
-    queue(localPath, { plate = 1 } = {}) {
-      return withSaved(async (rec, pw) => {
-        const ext = path.extname(localPath).toLowerCase();
-        if (ext !== '.gcode' && ext !== '.3mf') return { ok: false, error: 'Only .gcode and .3mf files can be queued.' };
-        const size = fs.statSync(localPath).size;
-        if (size > QUEUE_LIMIT) return { ok: false, error: ERRORS['File too large'] };
-        const raw = fs.readFileSync(localPath);
-        const body = ext === '.3mf' ? raw : gcodeTo3mf(raw, plate);
-        if (body.subarray(0, 2).toString('latin1') !== 'PK') return { ok: false, error: ERRORS['Not a 3MF file'] };
-        const base = path.basename(localPath).replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, '');
-        const name = `${base}.3mf`;
-        const params = Buffer.from(JSON.stringify({ source: SOURCE, meta: {} }), 'utf8').toString('base64');
-        const route = `api/queue?name=${encodeURIComponent(name)}&plate=${Number.isInteger(plate) && plate > 0 ? plate : 1}`;
-        const r = await call(rec.url, pw, route, { method: 'POST', body, headers: { 'content-type': 'application/octet-stream', 'x-print-params': params } });
-        return r.ok ? { ok: true, name, position: r.data && r.data.position } : r;
-      });
+    queue,
+    operation() {
+      const rec = load();
+      if (!rec) return null;
+      const snapshot = { rec, revision };
+      return { url: rec.url, state: () => state(snapshot), queue: (localPath, options) => queue(localPath, options, snapshot) };
     },
   };
 }

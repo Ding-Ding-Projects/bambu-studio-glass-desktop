@@ -12,7 +12,7 @@ const { createPrintHistory } = require('../app/print-history.cjs');
 const { readProject } = require('../app/project.cjs');
 const { openZip } = require('../app/cloud/unzip.cjs');
 const { parseGcode, readGcodeFile } = require('../app/gcode-reader.cjs');
-const { MODELS, modelOf } = require('../app/ui/lib/farm.js');
+const { MODELS, known, modelOf } = require('../app/ui/lib/printer-models.js');
 const { reference } = require('./files.cjs');
 const { fail } = require('./auth.cjs');
 
@@ -160,13 +160,20 @@ async function verifyPrintFile(file, selectedPlate, start) {
 function assertPrintTarget(printer, id, verified) {
   const status = printer?.status;
   if (!printer || printer.id !== id || printer.serial !== id || !printer.trusted ||
-      !status || !Number.isFinite(status.updatedAt) || Math.abs(Date.now() - status.updatedAt) > STATUS_WINDOW_MS ||
+      !status || !Number.isFinite(status.stateReportedAt) || Math.abs(Date.now() - status.stateReportedAt) > STATUS_WINDOW_MS ||
       status.state === 'OFFLINE') {
     throw fail(409, 'Connect to the approved printer and wait for a fresh, verified status before sending.');
   }
   if (!IDLE.has(status.state)) throw fail(409, 'The printer is busy or needs attention. Wait until it reports idle before sending.');
-  if (verified?.model && modelOf(printer.serial).toLowerCase() !== verified.model) {
-    throw fail(422, 'This file was sliced for a different printer model.');
+  if (verified?.model) {
+    const serialModel = modelOf(printer.serial);
+    const liveModel = known(status.model);
+    if (serialModel !== 'Other model' && liveModel && liveModel !== serialModel) {
+      throw fail(422, 'The live printer model does not match the registered serial.');
+    }
+    const verifiedModel = serialModel === 'Other model' && liveModel === 'H2C' ? liveModel : serialModel;
+    if (verifiedModel === 'Other model') throw fail(422, 'This printer has an unverified printer model.');
+    if (verifiedModel.toLowerCase() !== verified.model) throw fail(422, 'This file was sliced for a different printer model.');
   }
   const nozzle = Number(status.nozzleDiameter);
   if (verified?.nozzle > 0 && nozzle > 0 && Math.abs(verified.nozzle - nozzle) > 0.001) {
@@ -371,14 +378,16 @@ function createDevices(options) {
       'monitor:set-password': withMonitor(monitor.setPassword),
       'monitor:cooldown': withMonitor(monitor.cooldown),
       'monitor:queue': withMonitor(async (ref, options) => {
+        const selected = monitor.operation();
+        if (!selected || !targets.approved('monitor', selected.url)) throw fail(409, 'The approved door monitor changed. Select it again.');
         const file = await printFile(ref);
         const job = await verifyPrintFile(file, options?.plate, true);
-        const linked = await monitor.state();
+        const linked = await selected.state();
         if (!linked.ok) return linked;
         if (!linked.state?.printerSerial || modelOf(linked.state.printerSerial).toLowerCase() !== job.model) {
           throw fail(422, 'The monitor does not report a printer matching the model in this print file.');
         }
-        return monitor.queue(file.path, options);
+        return selected.queue(file.path, options);
       }),
     },
     close: () => teardown.forEach((fn) => fn()),
