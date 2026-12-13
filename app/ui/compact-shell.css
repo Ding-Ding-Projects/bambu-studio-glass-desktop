@@ -10,6 +10,9 @@
 .g-main .dv-groupview-header-top > .dv-tabs-and-actions-container > .dv-scrollable > .dv-tabs-container {
   min-width: 0; flex: 1 1 0%;
 }
+.g-main .dv-groupview-header-top > .dv-tabs-and-actions-container > .dv-void-container {
+  flex: 0 0 4px;
+}
 @media (max-width: 1100px) {
   #titlebar { gap: 4px; padding-inline: 8px; }
   #project-name { max-width: min(22vw, 200px); min-width: 0; }

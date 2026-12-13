@@ -414,6 +414,8 @@
   "New note": "新筆記",
   "New tab": "新分頁",
   "More actions": "更多操作",
+  "Choose a printer with the saved plate dimensions before opening this layout.": "開啟呢個配置前，請揀一部打印板尺寸相同嘅打印機。",
+  "A saved preset is unavailable or incompatible. Check the printer, process and Ink profiles.": "儲存嘅預設未能使用或者唔相容。請檢查打印機、工序同耗材設定。",
   "Sign out": "登出",
   "Newest first": "最新排先",
   "Next": "下一步",

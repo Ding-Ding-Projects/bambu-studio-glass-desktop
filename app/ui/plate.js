@@ -256,7 +256,7 @@
     if (!add && state.past.length && !state.past[state.past.length - 1].all.length) state.past.pop();
   }
 
-  function importProject(plates, show, add, layout) {
+  function importProject(plates, show, add, layout, activate) {
     // Validate every face channel before changing the active document or its history.
     for (const p of plates) for (const model of p.objects) {
       if (!model.paint) continue;
@@ -270,7 +270,10 @@
       }
     }
     commit();
-    if (layout?.bed) {
+    if (activate) {
+      // Reapply the trusted profile after validation, before creating its Ink assignments.
+      activate();
+    } else if (layout?.bed) {
       state.bed = P.bedGeometry(layout.bed);
       ui.plateViewer?.setBed(state.bed);
     }

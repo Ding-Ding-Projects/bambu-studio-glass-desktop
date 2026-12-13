@@ -243,6 +243,52 @@
     renderSlots();
     renderTemps();
   }
+  // Resolve names before mutating the editor. An imported project never changes the
+  // user's default printer, loads user G-code or activates a quick startup mode.
+  async function stageLayout(layout) {
+    const { printer, process, inks = [] } = layout.presets || {};
+    if (!isFull() || !printer) {
+      const bed = ui.plate.bed();
+      if (bed.width !== layout.bed.width || bed.depth !== layout.bed.depth)
+        throw new Error('Choose a printer with the saved plate dimensions before opening this layout.');
+      return () => {
+        state.values.startupMode = 'normal';
+        renderStartup();
+      };
+    }
+    const unavailable = () => new Error('A saved preset is unavailable or incompatible. Check the printer, process and Ink profiles.');
+    if (!state.printers.some(p => p.name === printer)) throw unavailable();
+    const profiles = await api.slicer.profiles({ vendor: state.vendor, printer });
+    if (!profiles?.ok || profiles.printer !== printer ||
+        !profiles.processes?.some(p => p.name === process) || !inks.length ||
+        inks.some(name => !profiles.filaments?.some(f => f.name === name))) throw unavailable();
+    const [printerSet, baseSet, inkSets] = await Promise.all([
+      presetSettings('printer', printer), presetSettings('process', process),
+      Promise.all(inks.map(name => presetSettings('ink', name))),
+    ]);
+    const bed = P.bedSize(printerSet.printable_area);
+    if (!bed || bed.x !== layout.bed.width || bed.y !== layout.bed.depth ||
+        !baseSet.layer_height || inkSets.some(settings => !Object.keys(settings).length)) throw unavailable();
+    const values = { startupMode: 'normal' };
+    for (const def of P.SETTINGS) {
+      const value = P.normal(def, baseSet[def.key]);
+      if (value !== '') values[def.key] = value;
+    }
+    return () => {
+      Object.assign(state, { printer, process, choice: process, slots: [...inks], picked: 0, colours: [],
+        printerSet, baseSet, processSet: { ...baseSet, startupMode: 'normal' }, values, inkSets, temps: inks.map(() => ({})),
+        processes: profiles.processes, inks: profiles.filaments, offeredModes: profiles.startup_modes, lastResult: null });
+      $('opt-printer').value = printer;
+      fill($('opt-process'), processChoices(), process);
+      fill($('opt-ink'), state.inks.map(({ name }) => ({ value: name, label: name })), inks[0]);
+      checkStartupSupport();
+      applyPrinterSet();
+      renderLayerChoices();
+      renderSlots();
+      renderTemps();
+      renderProcess();
+    };
+  }
   function save() {
     if (!isFull()) return;
     api.slicer.select({ vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) }).catch(() => {});
@@ -599,6 +645,7 @@
   // ---------- What app.js asks ----------
   let savedPrinter = false;
   ui.preparePanel = {
+    stageLayout,
     async firstPrinter(owned) {
       if (!isFull() || savedPrinter) return;
       const name = window.BsgFirstStart.firstPreset(owned, state.printers);

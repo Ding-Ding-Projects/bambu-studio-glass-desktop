@@ -59,7 +59,8 @@
         const min = vertical ? 'top' : 'left', max = vertical ? 'bottom' : 'right';
         const axis = vertical ? 'scrollTop' : 'scrollLeft';
         const children = [...strip.children].filter((node) => node.matches('.dv-tab, .dv-tab-group-chip'));
-        const limit = Math.floor(edge.width) + 'px';
+        // Leave two CSS pixels for rounding the scroll position at fractional scales.
+        const limit = Math.max(1, Math.floor(edge.width) - 2) + 'px';
         strip.toggleAttribute('data-small-strip', edge.width < 200);
         if (strip.style.getPropertyValue('--g-strip-width') !== limit) strip.style.setProperty('--g-strip-width', limit);
         const pinned = children.filter((node) => node.classList.contains('dv-material-sticky-tab'));
@@ -84,7 +85,8 @@
         }
         const cuts = children.map((node) => {
           const rect = node.getBoundingClientRect();
-          return rect[min] < start(node) - 0.5 || rect[max] > edge[max] + 0.5;
+          const tolerance = node === active ? 1.5 : 0.5;
+          return rect[min] < start(node) - tolerance || rect[max] > edge[max] + tolerance;
         });
         children.forEach((node, i) => node.toggleAttribute('data-overflow-only', cuts[i]));
       }

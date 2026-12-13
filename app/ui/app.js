@@ -289,11 +289,14 @@
         Object.assign(model, { positions: mesh.positions, indices: mesh.indices, volume: mesh.volume_mm3, triangles: mesh.triangles });
         count++;
       }
-      if (!count) throw new Error('This project has no shapes that Prepare can open.');
+      if (!count && !r.layout) throw new Error('This project has no shapes that Prepare can open.');
+      if (!unchanged()) return { ok: false, cancelled: true };
+      // A saved layout names presets. Only the installed profiles supply settings and tool travel.
+      const activate = r.layout ? await ui.preparePanel.stageLayout(r.layout) : null;
       if (!unchanged()) return { ok: false, cancelled: true };
       ui.showWorkspace('prepare');
-      ui.plate.importProject(plates, show, addPlate);
-      $('project-name').textContent = name || ui.plate.title();
+      ui.plate.importProject(plates, show ?? r.layout?.activePlate, addPlate, r.layout, activate);
+      $('project-name').textContent = name || r.layout?.title || ui.plate.title();
       toast(`Opened ${count} ${count === 1 ? 'object' : 'objects'} on ${plates.length} ${plates.length === 1 ? 'plate' : 'plates'} in Prepare.`);
       return true;
     } catch (error) {
