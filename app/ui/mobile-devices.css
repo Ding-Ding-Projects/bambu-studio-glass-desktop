@@ -247,3 +247,12 @@
   .g-sp-dialog .g-sp-map .g-combo { grid-area: pick; min-width: 0; }
   .g-sp-dialog .g-sp-mel { flex-wrap: wrap; }
 }
+
+/* Printer removals list the precise entries covered by confirmation. */
+.g-pf-removal { max-height: 28vh; overflow-y: auto; overflow-wrap: anywhere; margin: 8px 0; padding-inline-start: 22px; }
+#pf-storage { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .g-dialog.g-2k:has(.g-pf-removal) .g-2k-keys { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .g-dialog.g-2k:has(.g-pf-removal) .g-2k-beam { width: 4px; height: 12px; justify-self: center; }
+  .g-dialog.g-2k:has(.g-pf-removal) .g-2k-txt :is(b, .g-cap) { white-space: normal; overflow-wrap: anywhere; }
+}
