@@ -17,6 +17,17 @@ const openssl = process.env.OPENSSL_PATH || 'openssl';
 const hasOpenSsl = spawnSync(openssl, ['version'], { stdio: 'ignore' }).status === 0;
 const hasCompose = spawnSync('docker', ['compose', 'version'], { stdio: 'ignore' }).status === 0;
 
+test('the default launcher can request a matching image even for a documentation release', async () => {
+  const read = name => fs.readFile(path.join(repo, name), 'utf8');
+  const [launcher, workflow] = await Promise.all([read('host.ps1'), read('.github/workflows/hosted.yml')]);
+  assert.match(launcher, /git -C \$PSScriptRoot rev-parse HEAD/);
+  assert.match(launcher, /bambu-studio-glass-desktop:sha-\$revision/);
+  const trigger = workflow.slice(workflow.indexOf('on:'), workflow.indexOf('permissions:')).replace(/^[ \t]*#.*$/gm, '');
+  assert.match(trigger, /push:\s+branches: \[main\]/);
+  assert.doesNotMatch(trigger, /paths(?:-ignore)?:/);
+  assert.match(workflow, /ref="\$IMAGE:sha-\$GITHUB_SHA"/);
+});
+
 test('Compose configuration keeps named volumes and LAN port bindings scoped to each project', {
   skip: !hasCompose && 'Docker Compose is unavailable',
 }, () => {

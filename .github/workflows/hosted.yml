@@ -1,13 +1,8 @@
 name: Glass container
 on:
   push:
+    # The launcher resolves the exact source revision, including documentation updates.
     branches: [main]
-    paths:
-      - 'hosted/**'
-      - 'app/**'
-      - 'engine/**'
-      - 'compose.yaml'
-      - '.github/workflows/hosted.yml'
   workflow_dispatch:
 
 permissions:
