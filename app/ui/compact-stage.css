@@ -157,3 +157,14 @@
   line-height: 1.35; overflow-wrap: anywhere;
 }
 #ws-prepare.stage-narrow.is-empty:not(.is-dragging) #drop-hint { inset: 156px 16px 156px; }
+
+/* A named sticky menu keeps every active plate action discoverable beside the mobile grid. */
+.stage-narrow #prepare-stage .g-plate-tools #btn-plate-menu {
+  width: 104px; min-width: 104px; gap: 4px; padding: 0 6px; border-radius: 14px;
+  box-shadow: 3px 0 6px #0003;
+}
+.stage-narrow #prepare-stage #btn-plate-menu .plate-menu-label {
+  display: block; max-width: 70px; font-weight: 700; font-size: 11px; text-align: left;
+  white-space: pre-line; line-height: 1.2; overflow-wrap: anywhere;
+}
+.stage-narrow #prepare-stage .g-plate-tools { scroll-padding-left: 110px; }
