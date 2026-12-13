@@ -158,6 +158,15 @@
     refresh();
   };
 
+  window.BsgTabStrip.restoreMembership = (api, saved, sections, add) => {
+    if (!Array.isArray(saved?.open)) return;
+    const open = saved.open.filter((id) => sections.has(id));
+    if (!open.length) return;
+    for (const id of open) if (!api.getPanel(id)) add(api, id);
+    for (const p of [...api.panels]) if (!open.includes(p.id)) p.api.close();
+    if (open.includes(saved.active)) api.getPanel(saved.active)?.api.setActive();
+  };
+
   // Restoring a collapsed named group can make dockview pick an adjacent panel.
   // Select the saved view in each pane after those groups exist, focusing the last pane last.
   window.BsgTabStrip.restoreSelection = (api, layout) => {
@@ -303,15 +312,53 @@
     function searchAll() {
       return choose(t('Search all tabs', '搜尋所有分頁'), [...openItems(dock.api.panels), ...(ui.sessions?.items() || [])]);
     }
+    // The material layout store keeps the split grid while the compact view uses one
+    // group. Record open destinations and focus alongside that grid, including changes
+    // made while narrow. Only known workspace IDs are eligible for restoration.
+    const selection = (api) => ({ open: api.panels.map((p) => p.id), active: api.activePanel?.id });
     let restored;
     function setup() {
+      let owner;
+      const storage = {
+        getItem: (key) => localStorage.getItem(key),
+        removeItem: (key) => localStorage.removeItem(key),
+        setItem(key, value) {
+          if (owner?.compact?.isCompact) {
+            const payload = JSON.parse(value);
+            payload.compactSelection = selection(owner.api);
+            value = JSON.stringify(payload);
+          }
+          localStorage.setItem(key, value);
+        },
+      };
       dock = dv.createMaterialDockview(host, {
+        storage,
         locale: locale(), personId: 'glass-workspace-v1', commands: tabCommands,
         dockview: { createComponent: component, defaultRenderer: 'always', createRightHeaderActionComponent: header },
         createDefaultLayout: (api) => ids.forEach((id) => add(api, id)),
       });
+      owner = dock;
       const api = dock.api;
-      if (!dock.compact?.isCompact) window.BsgTabStrip.restoreSelection(api, dock.layouts.read()?.layout);
+      const saved = dock.layouts.read();
+      if (!dock.compact?.isCompact) window.BsgTabStrip.restoreSelection(api, saved?.layout);
+      window.BsgTabStrip.restoreMembership(api, saved?.compactSelection, sections, add);
+      let wide = dock.compact?.wideLayout;
+      dock.compact?.onDidChange((event) => {
+        if (event.compact) { wide = owner.compact.wideLayout; return; }
+        // Dockview skips restoring a split when the set of open tabs changed. Reapply
+        // the grid first, then the current membership, so a close never flattens it.
+        if (!event.restored && wide && api.panels.length) {
+          const current = selection(api);
+          const before = navigating;
+          navigating = true;
+          try {
+            api.fromJSON(wide);
+            window.BsgTabStrip.restoreSelection(api, wide);
+            window.BsgTabStrip.restoreMembership(api, current, sections, add);
+          } finally { navigating = before; }
+        }
+        wide = undefined;
+      });
       let known;
       try { known = JSON.parse(localStorage.getItem(knownKey)); } catch { /* Storage is optional. */ }
       restored = Array.isArray(known);

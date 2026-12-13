@@ -45,3 +45,31 @@ test('every new workspace dock registers its own title refresh before persisting
   const setup = source.slice(source.indexOf('function setup()'), source.indexOf('    setup();'));
   assert.match(setup, /dv\.createMaterialDockview[\s\S]+BsgTabStrip\.bindTitles\(dock, title\)[\s\S]+dock\.layouts\.save\(/);
 });
+
+test('compact choices override a parked wide layout without opening unknown IDs or replacing existing panels', () => {
+  const sections = new Map(['home', 'farm', 'notes', 'preview'].map((id) => [id, {}]));
+  const api = { panels: [], getPanel(id) { return this.panels.find((p) => p.id === id); } };
+  function add(dock, id) {
+    const panel = { id, api: {
+      close() { dock.panels = dock.panels.filter((p) => p !== panel); },
+      setActive() { dock.activePanel = panel; },
+    } };
+    dock.panels.push(panel);
+    return panel;
+  }
+  const preview = add(api, 'preview');
+  add(api, 'notes');
+  add(api, 'home');
+  const reconcile = (saved) => window.BsgTabStrip.restoreMembership(api, saved, sections, add);
+  reconcile({ open: ['preview', 'farm', 'home', 'unknown'], active: 'farm' });
+  assert.equal(api.activePanel.id, 'farm');
+  assert.equal(api.getPanel('preview'), preview);
+  assert.equal(api.getPanel('unknown'), undefined);
+  assert.equal(api.getPanel('notes'), undefined);
+  reconcile({ open: ['notes', 'preview', 'farm'], active: 'notes' });
+  assert.equal(api.activePanel.id, 'notes');
+  assert.equal(api.getPanel('home'), undefined);
+  reconcile({ open: ['unknown'] });
+  assert.equal(api.panels.length, 3);
+  assert.equal(api.getPanel('preview'), preview);
+});
