@@ -838,7 +838,7 @@ ${it.shot ? `    <div class="wipe" data-wipe style="--at:50%">
     desc: `${roadmap.done} of ${roadmap.total} roadmap items are built and checked. Ticked items are built and checked; the rest are not done or not proved yet.`,
     body: `<div data-scope data-noun="items" data-pick="roadmap">
 ${head('Roadmap', 'Ticked items are built and checked. Unticked items are not done, or not proved yet.',
-      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]) + pickTools() + `<a class="btn tone" href="board.html">${icon('grid', 's')}<span>Board view</span></a>`)}
+      searchBox('Search the roadmap', 'Search the roadmap') + combo('Status', [{ value: '', label: 'Every item', icon: 'checklist' }, { value: 'done', label: 'Built and checked', icon: 'okcircle' }, { value: 'open', label: 'Not done yet', icon: 'circle' }]) + pickTools() + `<a class="btn tone" href="board.html">${icon('grid', 's')}<span>Board view</span></a><a class="btn tone" href="records.html">${icon('book', 's')}<span>Records</span></a>`)}
 ${pickBar()}
 <section class="card" style="margin:.75rem 0;display:flex;flex-direction:column;gap:.5rem">
   <strong style="font-size:1.25rem;font-weight:800"><span data-count-to="${roadmap.done}">${roadmap.done}</span> of ${roadmap.total} items built and checked</strong>
@@ -1006,6 +1006,106 @@ ${head('Instruction mirror', 'The repository keeps a copy of its working instruc
   </aside>
 </div>
 <script type="application/json" id="mr-data">${json}</script>
+</div>`,
+    });
+  }
+
+  // ---------------------------------------------------------------- Discussion records
+  // A running record of the work, built from the repository's own history each time the website is
+  // built: an announcement for each release tag with the commits it carried, a progress record for
+  // each roadmap section with the lines ticked in it, and one record for each feature with the commits
+  // that changed its article. Ideas are written here and kept in this browser (src/records.js). These
+  // are not GitHub Discussions: the repository's settings were not changed to turn them on.
+  {
+    const gitOut = (args) => { try { return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { return ''; } };
+    const recs = [];
+    // Announcements: the newest 30 release tags, each with the commits since the tag before it.
+    const tags = gitOut(['for-each-ref', '--sort=-creatordate', '--count=31', 'refs/tags', '--format=%(refname:short)%01%(creatordate:unix)%01%(objectname)'])
+      .split('\n').filter(Boolean).map((l) => { const [name, at, sha] = l.split('\x01'); return { name, at: +at, sha }; }).filter((t) => /^v\d/.test(t.name));
+    tags.slice(0, 30).forEach((t, n) => {
+      const prev = tags[n + 1];
+      const log = gitOut(['log', '--format=%ct%x01%H%x01%s', prev ? `${prev.sha}..${t.sha}` : '-1', t.sha]).split('\n').filter(Boolean)
+        .map((l) => { const [at, sha, s] = l.split('\x01'); return { at: +at, sha, s }; });
+      const m = log.slice(0, 12).reverse().map((c) => ['upload', `Pushed ${c.sha.slice(0, 7)}: ${c.s}`, c.at, `${GH}/commit/${c.sha}`]);
+      m.push(['download', `Release ${t.name} published with its installer`, t.at, `${GH}/releases/tag/${t.name}`]);
+      recs.push({ k: `rel-${t.name}`, c: 1, t: `Build ${t.name.replace(/^v/, '')} changelog`, u: t.at, p: n === 0 ? 'app' : '', h: `${GH}/releases/tag/${t.name}`, n: log.length, m });
+    });
+    recs.push({ k: 'welcome', c: 1, t: 'Welcome and how these records work', u: tags.length ? tags[tags.length - 1].at : Math.floor(Date.parse(builtAt) / 1000), p: 'owner', h: '', n: 1,
+      m: [['pinned', 'Pinned by the project. Left alone by automation: a new build never unpins it.', tags.length ? tags[tags.length - 1].at : Math.floor(Date.parse(builtAt) / 1000), '']] });
+    // Progress: one record for each roadmap section, with each ticked line as a milestone.
+    roadmap.sections.forEach((sec, sn) => {
+      const done = sec.items.filter((i) => i.done).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      if (!done.length) return;
+      const m = done.slice(-12).map((i) => ['edit', `Milestone: ${plain(i.text)}`, Math.floor(Date.parse(i.at) / 1000), i.proof ? `${GH}/commit/${i.proof}` : '']);
+      recs.push({ k: `prog-${sn + 1}`, c: 2, t: `Progress: ${plain(sec.title).replace(/\s*\([^)]*\)\s*$/, '')}`, u: m[m.length - 1][2], p: '', h: 'roadmap.html', n: done.length, open: sec.items.length - done.length, m });
+    });
+    // Feature records: the commits that changed each feature's article.
+    const byFile = new Map();
+    let cur = null;
+    for (const l of gitOut(['log', '--format=%x00%ct %H %s', '--name-only', '--', FEATURE_DOCS]).split('\n')) {
+      if (l.startsWith('\0')) { const m = l.slice(1).match(/^(\d+) ([0-9a-f]{40}) (.*)$/); cur = m ? { at: +m[1], sha: m[2], s: m[3] } : null; continue; }
+      const f = l.trim();
+      if (cur && f.startsWith(`${FEATURE_DOCS}/`)) { if (!byFile.has(f)) byFile.set(f, []); byFile.get(f).push(cur); }
+    }
+    const nowS = Math.floor(Date.parse(builtAt) / 1000);
+    for (const f of feats) {
+      const path = `${FEATURE_DOCS}/${f.id}.md`;
+      if (!existsSync(join(repo, path))) continue;
+      const hist = byFile.get(path) || [];
+      const m = hist.slice(0, 6).reverse().map((c) => ['book', `${c.s} (${c.sha.slice(0, 7)})`, c.at, `${GH}/commit/${c.sha}`]);
+      if (!hist.length) m.push(['book', 'Listed from the feature catalogue. Not committed yet.', nowS, '']);
+      m.push([f.state === 'here' ? 'check' : 'warn', `On this website: ${STATES[f.state].label}. Listing a feature does not mean the app has it.`, m.length ? m[m.length - 1][2] : nowS, f.file]);
+      recs.push({ k: `feat-${f.id}`, id: f.id, c: 3, t: `Feature record: ${f.title}`, u: hist.length ? hist[0].at : nowS, p: '', h: `${GH}/blob/main/${path}`, n: hist.length, m });
+    }
+    const cats = ['Every record', 'Announcements', 'Progress', 'Feature records', 'Ideas'];
+    const count = (c) => recs.filter((r) => !c || r.c === c).length;
+    const sorted = recs.slice().sort((a, b) => (b.p === 'owner') - (a.p === 'owner') || (b.p === 'app') - (a.p === 'app') || b.u - a.u);
+    const when = (s) => `<time datetime="${new Date(s * 1000).toISOString()}" data-local>${esc(stamp(new Date(s * 1000).toISOString(), 'hm'))}</time>`;
+    const KIND = { 1: 'upload', 2: 'edit', 3: 'book', 4: 'spark' };
+    const row = (r) => `<button type="button" class="drrow" data-item data-key="${esc(r.k)}" data-group="c${r.c}" data-u="${r.u}" data-n="${r.n}" data-text="${esc(`${r.t} ${cats[r.c]}`)}" aria-pressed="false"><span class="dric" aria-hidden="true">${icon(KIND[r.c], 's')}</span><span class="w"><strong>${esc(r.t)}</strong><span class="cap">${cats[r.c]}, ${r.n} ${r.c === 1 ? 'commit' : r.c === 2 ? (r.n === 1 ? 'line ticked' : 'lines ticked') : `change${r.n === 1 ? '' : 's'}`}${r.c === 1 && r.n !== 1 ? 's' : ''}, updated ${when(r.u)}</span></span>${r.p ? `<span class="chip ${r.p === 'owner' ? 'mute' : 'acc'} drpin">${icon('pinned', 's')}<span>${r.p === 'owner' ? 'Project' : 'Pinned'}</span></span>` : ''}</button>`;
+    const data = { recs, features: feats.map((f) => f.id), head: commit, docs: FEATURE_DOCS };
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    const featN = recs.filter((r) => r.c === 3).length;
+    page({
+      file: 'records.html', title: 'Discussion records', active: 'roadmap', scripts: ['records.js'],
+      desc: `A running record of the work from the repository's own history: ${count(1)} announcements, ${count(2)} progress records and ${featN} feature records.`,
+      body: `<div class="drpage" data-records>
+${head('Discussion records', 'A running record of the work, made from this repository\'s own history every time the website is built: one announcement per release, one progress record per roadmap section and one record per feature. They are not GitHub Discussions, which are not turned on for this repository.')}
+<div class="drgrid">
+  <aside class="drside">
+    <nav class="card drcats" aria-label="Categories">${cats.map((c, n) => `<button type="button" data-cat="${n ? `c${n}` : ''}" aria-pressed="${n === 0}">${icon(n ? KIND[n] : 'list', 's')}<span>${c}</span><b data-cat-n="${n}">${count(n)}</b></button>`).join('')}</nav>
+    <section class="card drcov" aria-labelledby="dr-cov">
+      <span class="lbl" id="dr-cov">Feature records coverage</span>
+      <strong class="big" data-dr-cov>${featN} of ${feats.length}</strong>
+      <p class="cap" data-dr-covtext>Each feature has one record, found by its id before anything is added, so a later build amends it instead of adding it again.</p>
+      <div class="drbtns"><button type="button" class="btn tone needs-js" data-dr-check>${icon('check', 's')}<span>Check coverage</span></button><button type="button" class="btn text needs-js" data-dr-build>${icon('play', 's')}<span>Simulate a new build</span></button></div>
+    </section>
+  </aside>
+  <section class="card drlist" data-scope data-noun="records" aria-label="Records">
+    <div class="head">${searchBox('Search the records', 'Search records')}${combo('Category', cats.map((c, n) => ({ value: n ? `c${n}` : '', label: c, icon: n ? KIND[n] : 'list' })))}</div>
+    <div class="drtools"><div class="combo needs-js drsort" data-dr-sort>
+      <button type="button" class="combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort">${icon('sort', 's')}<span>Newest activity</span>${icon('chev')}</button>
+      <div class="pop" hidden>${searchBox('Filter sort options', 'Filter options')}<div class="opts" role="listbox" aria-label="Sort">${[['new', 'Newest activity'], ['most', 'Most changes'], ['az', 'Title, A to Z']].map(([v, l], n) => `<button type="button" role="option" aria-selected="${n === 0}" data-value="${v}" data-label="${l}" data-icon="sort">${icon('sort', 's')}<span>${l}</span>${icon('check', 's tick')}</button>`).join('')}</div><p class="empty" hidden>No option matches.</p></div>
+    </div><span class="count" data-count role="status">${recs.length} records</span></div>
+    <div class="drrows" data-dr-rows>${sorted.map(row).join('\n')}</div>
+    <p class="empty" data-empty hidden>No record matches this category and search.</p>
+  </section>
+  <section class="card drdetail" data-dr-detail aria-live="polite" aria-labelledby="dr-title">
+    <div class="drdh"><span class="chip mute" data-dr-cat>${cats[sorted[0].c]}</span><span class="chip mute" data-dr-pin>${sorted[0].p === 'owner' ? 'Pinned by the project' : sorted[0].p ? 'Pinned by the app' : 'Not pinned'}</span></div>
+    <h2 id="dr-title" data-dr-title>${esc(sorted[0].t)}</h2>
+    <p class="cap" data-dr-about>Pick a record to read it.</p>
+    <span class="lbl" data-dr-ctitle>Comments</span>
+    <ol class="drcoms" data-dr-coms></ol>
+    <p class="note drrule">${icon('shield', 's')}<span data-dr-rule>Only the newest build announcement is pinned. An older pin is removed only when it is the app's own; the project's own pin is never touched.</span></p>
+    <form class="drnew needs-js" data-dr-idea>
+      <span class="lbl">Write an idea</span>
+      <label><span class="vh">Idea title</span><input class="tin" type="text" name="t" maxlength="120" placeholder="Idea title" autocomplete="off" required></label>
+      <label><span class="vh">The idea</span><textarea class="tin drta" name="b" rows="3" maxlength="2000" placeholder="What would help, and where"></textarea></label>
+      <div class="drbtns"><button type="submit" class="btn fill">${icon('plus', 's')}<span>Add the idea</span></button><span class="cap">Kept in this browser only, as written. Nothing is posted.</span></div>
+    </form>
+  </section>
+</div>
+<script type="application/json" id="dr-data">${json}</script>
 </div>`,
     });
   }
@@ -3002,6 +3102,7 @@ ${history.map(relCard).join('\n')}
   const boardJs = await readFile(join(here, 'src', 'board.js'), 'utf8');
   const mirrorCoreJs = await readFile(join(here, 'src', 'mirror-core.js'), 'utf8');
   const mirrorJs = await readFile(join(here, 'src', 'mirror.js'), 'utf8');
+  const recordsJs = await readFile(join(here, 'src', 'records.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -3038,7 +3139,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3089,6 +3190,7 @@ ${history.map(relCard).join('\n')}
     ['board.js', boardJs, 'js'],
     ['mirror-core.js', mirrorCoreJs, 'js'],
     ['mirror.js', mirrorJs, 'js'],
+    ['records.js', recordsJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3102,7 +3204,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

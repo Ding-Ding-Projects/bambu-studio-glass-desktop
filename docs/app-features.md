@@ -197,7 +197,7 @@ Counts: Built 40, Part 47, Not yet 30, Website 14, Not for this app 8, 139 in al
 | Wiki and website kept current (`wiki-pages-sync`) | Part | The website is rebuilt from the repository on every push, and the wiki pages in `docs/wiki` are made from the same files by `site/wiki.mjs`; GitHub's own Wiki tab is turned off for this repository. |
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
-| Discussions as a running record (`discussion-records`) | Not yet |  |
+| Discussions as a running record (`discussion-records`) | Not yet |  The website keeps the running record itself on its Discussion records page, rebuilt from git each build: an announcement per release, a progress record per roadmap section and one record per feature found by its id. GitHub Discussions are not turned on. |
 | Project board (`project-board`) | Not yet |  The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page). |
 | Repository operations card (`operational-skill`) | Built | `docs/operations.md`, one page on how to work in this repository. |
 
