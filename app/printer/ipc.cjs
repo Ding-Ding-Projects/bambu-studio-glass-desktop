@@ -47,7 +47,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, printerStore, createPrinter = (options) => new LanPrinter(options) }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, createPrinter = (options) => new LanPrinter(options) }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -109,7 +109,25 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
       if (!fs.readFileSync(file).equals(bytes)) throw new Error('Printer storage verification failed');
     } finally { fs.rmSync(tmp, { force: true }); }
   }
-  const publicView = (p) => ({ id: p.id, name: p.name, host: p.host, serial: p.serial, model: Models.modelOf(p.serial, live.get(p.id)?.status.model || p.model), trusted: !!p.fingerprint, status: live.get(p.id)?.status || { state: 'OFFLINE' } });
+  const bindings = new Map();
+  function bindingFor(record) {
+    const previous = bindings.get(record.id);
+    if (previous && ['host', 'serial', 'code'].every(key => previous[key] === record[key])) return previous.binding;
+    const { host, serial, code } = record;
+    const binding = randomUUID();
+    bindings.set(record.id, { host, serial, code, binding });
+    return binding;
+  }
+  function publicView(record) {
+    const session = sessions.get(record.id);
+    const peer = session && sameDestination(record, session.record) ? live.get(record.id) : null;
+    return {
+      id: record.id, name: record.name, host: record.host, serial: record.serial,
+      binding: bindingFor(record), connection: peer ? session.id : null,
+      model: Models.modelOf(record.serial, peer?.status.model || record.model),
+      trusted: !!record.fingerprint, status: peer?.status || { state: 'OFFLINE' },
+    };
+  }
   const nameOf = (id) => { try { const r = load().find((x) => x.id === id); return r ? r.name : ''; } catch { return ''; } };
   const emit = (ch, payload) => { const w = getWin(); if (w && !w.isDestroyed()) w.webContents.send(ch, payload); };
   const hasAsync = typeof safeStorage.isAsyncEncryptionAvailable === 'function';
@@ -123,6 +141,9 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     const r = await safeStorage.decryptStringAsync(buf);
     return typeof r === 'string' ? r : r.result;
   };
+  const savedPrinter = id => readPrinters().find(record => record.id === id);
+  const sameDestination = (saved, expected) => !!saved &&
+    ['id', 'host', 'serial', 'code', 'fingerprint'].every(key => (saved[key] ?? null) === (expected[key] ?? null));
   const secret = async (p) => (await canEncrypt()) ? decrypt(Buffer.from(p.code, 'base64')) : null;
 
   // The chamber camera: one stream per printer while the Device page asks for it.
@@ -180,41 +201,71 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
       save(records.filter((record) => record.id !== id));
     } catch { return { ok: false, error: 'The printer could not be removed from secure storage.' }; }
     lastPicture.delete(id);
+    bindings.delete(id);
     disconnect(id);
     return { ok: true };
   });
 
-  ipcMain.handle('printer:connect', async (_e, id) => {
+  ipcMain.handle('printer:connect', async (_e, id, expectedBinding, authorize) => {
     let rec;
     try { rec = readPrinters().find((record) => record.id === id); }
     catch { return { ok: false, error: 'Saved printers could not be read. Check secure storage and try again.' }; }
     if (!rec) return { ok: false, error: 'Unknown printer' };
+    if (expectedBinding !== undefined && expectedBinding !== bindingFor(rec)) return { ok: false, error: 'The saved printer changed. Select it again.' };
     disconnect(id);
-    const session = {};
+    const session = { id: randomUUID(), record: { ...rec } };
     sessions.set(id, session);
     const current = () => sessions.get(id) === session;
     const cancelled = { ok: false, error: 'The connection was cancelled.' };
+    const assertRecord = () => {
+      if (!current() || !sameDestination(savedPrinter(id), session.record)) throw new Error('The saved printer changed. Select it again.');
+      authorize?.();
+      authorizeTarget?.(session.record.host);
+    };
     let code = null; try { code = await secret(rec); } catch { code = null; }
     if (!current()) return cancelled;
     if (!code) {
       disconnect(id);
       return { ok: false, error: printerStore ? 'The saved access code could not be read. Restore the instance’s secure device storage before connecting.' : 'The saved access code cannot be read on this computer. Remove the printer and add it again.' };
     }
-    const pr = createPrinter({ host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
+    let pr;
+    try {
+      assertRecord();
+      pr = createPrinter({ assertRecord, host: rec.host, serial: rec.serial, accessCode: code, fingerprint: rec.fingerprint });
+    } catch {
+      if (current()) disconnect(id);
+      return cancelled;
+    }
     session.peer = pr;
-    pr.on('trusted', (fp) => { if (!current()) return; const list = readPrinters(); const r = list.find((x) => x.id === id); if (r) { r.fingerprint = fp; save(list); } });
+    pr.on('trusted', (fp) => {
+      assertRecord();
+      session.pendingFingerprint = fp;
+    });
+    function saveFingerprint(fp) {
+      const list = readPrinters();
+      const index = list.findIndex(x => sameDestination(x, session.record));
+      if (index < 0) throw new Error('The saved printer changed. Select it again.');
+      const updated = { ...list[index], fingerprint: fp };
+      list[index] = updated;
+      save(list);
+      session.record = updated;
+    }
     trackers.delete(id);
-    pr.on('status', (s) => { if (!current()) return; emit('printer:status', { id, status: s }); onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
+    pr.on('status', (s) => { if (!current()) return; emit('printer:status', { id, status: s }); if (live.get(id) === pr) onDoors(id, pr, s); if (history) history.observe(id, () => nameOf(id), s); });
     pr.on('error', (e) => current() && emit('printer:error', { id, error: e.message }));
     pr.on('close', () => { if (current()) { sessions.delete(id); live.delete(id); stopCamera(id); } });
-    try { await pr.connect(); } catch (e) {
+    try {
+      await pr.connect();
+      assertRecord();
+      if (session.pendingFingerprint) saveFingerprint(session.pendingFingerprint);
+    } catch (e) {
       if (!current()) return cancelled;
       disconnect(id);
       return { ok: false, error: e.message };
     }
     if (!current()) { pr.disconnect(); return cancelled; }
     live.set(id, pr);
-    return { ok: true };
+    return { ok: true, binding: bindingFor(session.record), connection: session.id };
   });
 
   ipcMain.handle('printer:disconnect', (_e, id) => { disconnect(id); return { ok: true }; });
@@ -262,29 +313,45 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     return r.canceled ? null : allow(r.filePaths[0], PRINT_EXT);
   });
 
-  ipcMain.handle('printer:send', async (_e, id, p, opts) => {
+  ipcMain.handle('printer:send', async (_e, id, p, opts, authorize) => {
+    const session = sessions.get(id);
     const pr = live.get(id); if (!pr) return { ok: false, error: 'Connect to the printer first' };
+    if (session.sending) return { ok: false, error: 'Wait for the active upload to finish.' };
     let local; try { local = checked(p); } catch (e) { return { ok: false, error: e.message }; }
+    session.sending = true;
     try {
       const o = sendOptions(opts);
+      const assertDestination = () => {
+        const rec = savedPrinter(id);
+        if (sessions.get(id) !== session || live.get(id) !== pr || session?.peer !== pr ||
+            !sameDestination(rec, session.record) || !rec.fingerprint ||
+            (opts?.binding !== undefined && opts.binding !== bindingFor(rec)) ||
+            (opts?.connection !== undefined && opts.connection !== session.id) ||
+            pr.cfg?.host !== rec.host || pr.cfg?.serial !== rec.serial ||
+            pr.cfg?.fingerprint !== rec.fingerprint || !pr.mqtt?.connected) {
+          throw new Error('The saved printer or its verified connection changed. Review the job again.');
+        }
+        authorize?.();
+        authorizeTarget?.(rec.host);
+        return rec;
+      };
       const verifyJob = async () => {
-        if (live.get(id) !== pr) throw new Error('The printer connection changed. Review the job again.');
+        const rec = assertDestination();
         if (!printJobs) return;
-        const rec = readPrinters().find((x) => x.id === id);
-        if (!rec) throw new Error('The selected printer is no longer available.');
         const mode = await printJobs.check(local, publicView(rec), opts?.startupMode);
         if (mode !== 'normal') { o.levelling = false; o.flowCali = false; }
-        if (live.get(id) !== pr) throw new Error('The printer connection changed. Review the job again.');
+        assertDestination();
       };
       await verifyJob();
-      const res = await pr.sendFile(local, { ...o, beforePrint: async () => {
+      const res = await pr.sendFile(local, { ...o, assertDestination, beforeUpload: () => beforeUpload?.(id, pr), beforePrint: async () => {
         await verifyJob();
         if (beforePrint) await beforePrint(id, pr);
       } },
         (sent, total) => emit('printer:upload', { id, sent, total }));
       if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: res && res.name, plate: o.plate, start: o.start, record: opts && opts.record });
       return { ok: true, ...res };
-    } catch (e) { return { ok: false, error: e.message }; }
+    } catch (e) { return { ok: false, error: e.message, ...(['upload-uncertain', 'uploaded-not-started', 'start-uncertain'].includes(e.code) ? { code: e.code, retryable: false } : {}) }; }
+    finally { session.sending = false; }
   });
 
   ipcMain.handle('printer:camera-start', async (_e, id) => {

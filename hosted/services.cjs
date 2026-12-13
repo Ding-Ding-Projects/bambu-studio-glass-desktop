@@ -35,12 +35,17 @@ function createServices(options) {
   }));
   let active = 0;
   return {
-    async invoke(name, args) {
+    async invoke(name, args, context) {
       const run = actions.get(name);
       if (!run) throw fail(501, 'This action is unavailable in the hosted edition.');
       if (active >= 16) throw fail(429, 'Wait for an active operation to finish.');
       active += 1;
-      try { return await run(...args); }
+      try {
+        if (name === 'printer:connect') return await run(args[0], args[1], context?.authorize);
+        if (name === 'printer:send') return await run(args[0], args[1], args[2], context?.authorize);
+        if (name === 'gcode:read' || name === 'gcode:export') return await run(args[0], args[1], context);
+        return await run(...args);
+      }
       finally { active -= 1; }
     },
     close: devices.close,

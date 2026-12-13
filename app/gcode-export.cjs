@@ -47,7 +47,7 @@ async function removeOwned(file, id) {
   // Do not remove a replacement if another writer took over the name.
   try { if (id && identity(await fileStat(file)) === id) await fs.unlink(file); } catch { /* best effort */ }
 }
-async function publish(source, destination, link) {
+async function publish(source, destination, link, authorize) {
   const stage = path.join(path.dirname(destination), '.glass-' + randomUUID() + '.partial');
   let stagedId;
   try {
@@ -62,6 +62,7 @@ async function publish(source, destination, link) {
     const copy = { ...source, file: stage, stamp: stamp(staged) };
     await scan(copy);
     check(stamp(await fileStat(source.file)) === source.stamp);
+    await authorize();
     try {
       // An exclusive link publishes the verified copy atomically, never replacing an existing name.
       await link(stage, destination);
@@ -71,6 +72,7 @@ async function publish(source, destination, link) {
       // and verify the actual destination before reporting a successful copy.
       let outputId;
       try {
+        await authorize();
         const target = await fs.open(destination, 'wx', 0o600);
         try {
           outputId = identity(await target.stat({ bigint: true }));
@@ -80,40 +82,71 @@ async function publish(source, destination, link) {
         const saved = await fileStat(destination);
         check(identity(saved) === outputId, 'write');
         await scan({ ...source, file: destination, stamp: stamp(saved) });
+        await authorize();
       } catch (error) {
         await removeOwned(destination, outputId);
         throw error;
       }
+      return;
+    }
+    try {
+      const saved = await fileStat(destination);
+      check(identity(saved) === stagedId, 'write');
+      await scan({ ...source, file: destination, stamp: stamp(saved) });
+      await authorize();
+    } catch (error) {
+      await removeOwned(destination, stagedId);
+      throw error;
     }
   } finally { await removeOwned(stage, stagedId); }
+}
+
+async function readPreview(file) {
+  const stat = await fileStat(file);
+  const hash = createHash('sha256');
+  const result = await parse(file, { onChunk: chunk => hash.update(chunk) });
+  if (!result.ok) return { result };
+  check(stamp(stat) === stamp(await fileStat(file)));
+  return { result, source: { file, stamp: stamp(stat), digest: hash.digest('hex'), size: Number(stat.size) } };
+}
+
+async function readPreviewBytes(source, maxBytes) {
+  check(source.size > 0 && source.size <= maxBytes);
+  const data = Buffer.allocUnsafe(source.size);
+  let position = 0;
+  await scan(source, { write(chunk, start, length) {
+    const bytesWritten = chunk.copy(data, position, start, start + length);
+    position += bytesWritten;
+    return { bytesWritten };
+  } });
+  return data;
 }
 
 function createGcodeExport({ choose, now = Date.now, link = fs.link }) {
   const previews = new Map();
   let current = null, busy = false;
-  async function readGcodeFile(file) {
+  async function readGcodeFile(file, owner) {
     try {
       if (!/\.(gcode|gco|g)$/i.test(file)) throw Error();
-      const stat = await fileStat(file);
-      const hash = createHash('sha256');
-      const result = await parse(file, { onChunk: chunk => hash.update(chunk) });
-      if (!result.ok) return result;
-      if (stamp(stat) !== stamp(await fileStat(file))) throw Error();
+      const { result, source } = await readPreview(file);
+      if (!source) return result;
       const exportId = randomUUID();
-      previews.set(exportId, { file, stamp: stamp(stat), digest: hash.digest('hex'), size: Number(stat.size) });
+      previews.set(exportId, { ...source, owner });
       if (previews.size > 512) previews.delete(previews.keys().next().value);
       return { ...result, exportId };
     } catch { return { ok: false, error: 'The file changed or is unavailable. Open it again.' }; }
   }
-  async function request(file, id, owner) {
+  async function request(file, id, owner, isCurrent = () => true) {
     if (busy) return failed('busy');
     const source = previews.get(id);
-    if (!source || source.file !== file) return failed('changed');
+    if (!source || source.file !== file || (source.owner !== undefined && source.owner !== owner)) return failed('changed');
     busy = true;
     current = null;
     try {
       await scan(source);
+      check(isCurrent());
       const result = await choose(file);
+      check(isCurrent());
       if (result.canceled || !result.filePath) return { ok: false, canceled: true };
       const destination = result.filePath;
       if (!path.isAbsolute(destination) || !/\.(gcode|gco|g)$/i.test(destination) ||
@@ -125,8 +158,16 @@ function createGcodeExport({ choose, now = Date.now, link = fs.link }) {
       });
       if (existing) return failed(identity(existing) === identity(await fileStat(file)) ? 'source' : 'exists');
       check(stamp(await fileStat(file)) === source.stamp);
+      const directory = path.dirname(destination);
+      const parent = await fs.realpath(directory);
+      const parentId = identity(await fs.stat(parent, { bigint: true }));
+      const authorize = async () => {
+        check(await fs.realpath(directory) === parent && identity(await fs.stat(parent, { bigint: true })) === parentId);
+        check(isCurrent());
+      };
+      await authorize();
       const ticket = randomUUID();
-      current = { ticket, owner, source, destination, expires: now() + 30000 };
+      current = { ticket, owner, source, destination: path.join(parent, path.basename(destination)), displayPath: destination, authorize, expires: now() + 30000 };
       return { ok: true, ticket };
     } catch (err) { return failed(err.reason || 'read'); }
     finally { busy = false; }
@@ -139,11 +180,12 @@ function createGcodeExport({ choose, now = Date.now, link = fs.link }) {
     if (now() >= selection.expires) return failed('expired');
     busy = true;
     try {
-      await publish(selection.source, selection.destination, link);
-      return { ok: true, path: selection.destination };
+      await selection.authorize();
+      await publish(selection.source, selection.destination, link, selection.authorize);
+      return { ok: true, path: selection.displayPath };
     } catch (err) { return failed(err.code === 'EEXIST' ? 'exists' : err.reason || 'write'); }
     finally { busy = false; }
   }
   return { readGcodeFile, request, finish };
 }
-module.exports = { createGcodeExport };
+module.exports = { createGcodeExport, readPreview, readPreviewBytes };

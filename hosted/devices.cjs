@@ -208,6 +208,12 @@ function createDevices(options) {
   bindPrinters({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, (...args) => handler(null, ...args)) },
     safeStorage, printerStore, createPrinter: options.createPrinter, history, printJobs: options.printJobs,
+    authorizeTarget(host) {
+      if (!targets.approved('printer', host)) throw fail(403, 'The saved printer address is no longer approved.');
+    },
+    beforeUpload(id) {
+      assertPrintTarget(printer(id), id, sending?.verified);
+    },
     beforePrint(id, connection) {
       let ready;
       try { ready = assertPrintTarget(printer(id), id, sending?.verified); }
@@ -280,10 +286,10 @@ function createDevices(options) {
         if (sending || connecting || modifyingPrinter) throw fail(409, 'Wait for the current printer operation before removing a target.');
         return method('printer:remove')(id);
       },
-      'printer:connect': async (id) => {
+      'printer:connect': async (id, binding, authorize) => {
         if (connecting || sending || modifyingPrinter) throw fail(429, 'Wait for the current printer connection or upload.');
         connecting = true;
-        try { return await byPrinter('printer:connect')(id); } finally { connecting = false; }
+        try { return await byPrinter('printer:connect')(id, binding, authorize); } finally { connecting = false; }
       },
       'printer:disconnect': (id) => {
         if (sending?.id === id) throw fail(409, 'Wait for the current upload before disconnecting.');
@@ -291,7 +297,7 @@ function createDevices(options) {
       },
       'printer:command': byPrinter('printer:command'),
       'printer:melody-play': byPrinter('printer:melody-play'),
-      'printer:send': async (id, ref, options) => {
+      'printer:send': async (id, ref, options, authorize) => {
         if (typeof options?.start !== 'boolean') throw fail(422, 'Choose upload only or explicitly choose to start the print.');
         if (sending || connecting || modifyingPrinter) throw fail(429, 'Wait for the current printer connection or upload.');
         const selected = assertPrintTarget(printer(id), id);
@@ -304,7 +310,8 @@ function createDevices(options) {
           sending.verified = await verifyPrintFile(file, options.plate, options.start);
           const current = assertPrintTarget(printer(id), id, sending.verified);
           if (current.host !== selected.host) throw fail(409, 'The approved printer changed. Select it again.');
-          return await byPrinter('printer:send')(id, { [fileToken]: file.path }, options);
+          authorize?.();
+          return await byPrinter('printer:send')(id, { [fileToken]: file.path }, options, authorize);
         } finally { sending = null; }
       },
       'printer:camera-start': byPrinter('printer:camera-start'),

@@ -214,9 +214,9 @@ function registerIpc() {
   });
   const editor = event => win && !win.isDestroyed() && event.sender === win.webContents &&
     event.senderFrame === win.webContents.mainFrame;
-  ipcMain.handle('gcode:read', async (e, p) => editor(e) && readGcodeFile(checked(p)));
-  ipcMain.handle('gcode:export', (e, p, id) => editor(e) && request(checked(p), id, e.sender.id));
-  ipcMain.handle('gcode:export-finish', (e, ticket, proceed) => editor(e) && finish(ticket, e.sender.id, proceed === true));
+  ipcMain.handle('gcode:read', async (e, p) => editor(e) && readGcodeFile(checked(p), e.senderFrame));
+  ipcMain.handle('gcode:export', (e, p, id) => editor(e) && request(checked(p), id, e.senderFrame, () => editor(e)));
+  ipcMain.handle('gcode:export-finish', (e, ticket, proceed) => editor(e) && finish(ticket, e.senderFrame, proceed === true));
 
   ipcMain.on('window:minimize', () => win && win.minimize());
   ipcMain.on('window:toggle-maximize', () => {
