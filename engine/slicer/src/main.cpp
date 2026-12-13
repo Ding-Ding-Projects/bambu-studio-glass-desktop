@@ -443,6 +443,27 @@ int cmd_slice(const Args &args)
     for (size_t i = 0; i < filament_names.size(); ++i)
         bundle.set_filament_preset(i, filament_names[i]);
 
+    json plate_settings;
+    if (args.has("plate-settings")) {
+        try {
+            const std::string input = args.get("plate-settings");
+            if (input.size() > 12000)
+                return fail("plate settings are too large", "bad-plate-settings");
+            plate_settings = json::parse(input);
+            if (!plate_settings.is_object())
+                return fail("plate settings must be an object", "bad-plate-settings");
+        } catch (const std::exception &e) {
+            return fail(e.what(), "bad-plate-settings");
+        }
+    }
+
+    const int tool_count = std::max(1, bundle.get_printer_extruder_count());
+    if (tool_count > 1 && plate_settings.contains("inkGrouping")) {
+        // Resolve the selected printer's offline nozzle defaults through the same inventory
+        // as Prepare. Without initialization the bundle's fallback has a single nozzle.
+        // This config describes the chosen preset, never the connected printer's hardware.
+        bundle.nozzle_inventory.select_printer(bundle.printers);
+    }
     DynamicPrintConfig config = bundle.full_config();
     ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
 
@@ -485,18 +506,14 @@ int cmd_slice(const Args &args)
         return fail("invalid plate name", "bad-arguments");
 
     try {
-        if (args.has("plate-settings")) {
-            const std::string text = args.get("plate-settings");
-            if (text.size() > 12000)
-                return fail("plate settings are too large", "bad-plate-settings");
-            const json settings = json::parse(text);
-            if (settings.contains("bedType")) {
+        if (!plate_settings.is_null()) {
+            if (plate_settings.contains("bedType")) {
                 const auto beds = supported_bed_types(bundle.printers.get_edited_preset());
-                const auto bed = settings.at("bedType").get<std::string>();
+                const auto bed = plate_settings.at("bedType").get<std::string>();
                 if (std::find(beds.begin(), beds.end(), bed) == beds.end())
                     return fail("the selected printer preset does not support this build plate", "bad-plate-settings");
             }
-            bsg_plate::apply_settings(config, settings, filament_count, std::max(1, bundle.get_printer_extruder_count()));
+            bsg_plate::apply_settings(config, plate_settings, filament_count, tool_count);
         }
     } catch (const std::exception &e) {
         return fail(e.what(), "bad-plate-settings");
