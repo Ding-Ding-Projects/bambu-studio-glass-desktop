@@ -65,6 +65,11 @@ test('unpacks the built-in source, checks every file and writes SOURCE_COMMIT', 
   fs.writeFileSync(path.join(r.dir, 'build.bat'), 'changed');
   assert.equal(core.unpackBundle(bundle, dest).reused, false, 'a changed copy is replaced');
   assert.equal(fs.readFileSync(path.join(r.dir, 'build.bat'), 'utf8'), '@echo off');
+  const previous = fs.readdirSync(dest).find(p => p.startsWith(r.commit + '.previous-'));
+  assert.equal(fs.readFileSync(path.join(dest, previous, 'build.bat'), 'utf8'), 'changed');
+  fs.writeFileSync(path.join(r.dir, 'SOURCE_COMMIT'), 'f'.repeat(40));
+  assert.equal(core.unpackBundle(bundle, dest).reused, false, 'the marker must match the verified source');
+  assert.equal(fs.readFileSync(path.join(r.dir, 'SOURCE_COMMIT'), 'utf8').trim(), r.commit);
 });
 
 test('refuses a tampered bundle and unsafe paths', () => {
@@ -130,6 +135,8 @@ test('the bundler output matches the committed files', { skip: !process.env.BA_C
   const dir = path.join(__dirname, '..', 'source-bundle');
   const m = core.readBundle(dir);
   assert.ok(m.files.some((f) => f.path === 'build.bat'));
+  assert.ok(m.files.some((f) => f.path === 'tools/build-assistant/core.cjs'));
+  assert.ok(m.files.some((f) => f.path === 'tools/deploy/scripts/bundle.cjs'));
   assert.ok(!m.files.some((f) => f.path.startsWith('.agent/')), 'local-only files are never bundled');
   assert.equal(m.schema, 2, 'the source is one archive');
   assert.ok(fs.existsSync(path.join(dir, 'source.pack')));

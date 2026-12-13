@@ -148,15 +148,18 @@ function Invoke-Checked([string]$What, [string]$File, [string[]]$ArgList, [strin
 # Source identity: a git checkout, or a source copy unpacked by the build assistant
 # (SOURCE_COMMIT written next to its file manifest).
 function Get-SourceState {
-  $git = Get-Command git -ErrorAction SilentlyContinue
-  $isRepo = $false
-  if ($git) {
-    Push-Location $script:RepoRoot
-    try { & git rev-parse --is-inside-work-tree 2>$null | Out-Null; $isRepo = ($LASTEXITCODE -eq 0) } finally { Pop-Location }
-  }
-  if ($isRepo) {
+  # A linked checkout has a .git file. An unpacked build has neither a
+  # directory nor a file and must never inherit a parent checkout's revision.
+  if (Test-Path -LiteralPath (Join-Path $script:RepoRoot '.git')) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+      Stop-Build 'Git is required for this checkout' 'Install Git or choose the built-in source.'
+    }
     Push-Location $script:RepoRoot
     try {
+      $top = & git rev-parse --show-toplevel
+      if ($LASTEXITCODE -ne 0 -or !$top -or [IO.Path]::GetFullPath($top) -ne $script:RepoRoot) {
+        Stop-Build 'Cannot verify the checkout' 'Choose the root of the Glass repository.'
+      }
       $commit = (& git rev-parse HEAD).Trim()
       $tree = (& git rev-parse 'HEAD^{tree}').Trim()
       $index = (& git write-tree).Trim()
@@ -165,8 +168,11 @@ function Get-SourceState {
     return [pscustomobject]@{ Kind = 'git'; Commit = $commit; Tree = $tree; Index = $index; Dirty = $dirty }
   }
   $marker = Join-Path $script:RepoRoot 'SOURCE_COMMIT'
-  if (Test-Path $marker) {
-    $commit = (Get-Content -Raw $marker).Trim()
+  if (Test-Path -LiteralPath $marker -PathType Leaf) {
+    $commit = ([string](Get-Content -Raw -LiteralPath $marker)).Trim()
+    if ($commit -cnotmatch '^[0-9a-f]{40}$') {
+      Stop-Build 'Invalid SOURCE_COMMIT' 'Extract the built-in source again.'
+    }
     return [pscustomobject]@{ Kind = 'unpacked'; Commit = $commit; Tree = ''; Index = ''; Dirty = @() }
   }
   Stop-Build 'Cannot tell which source this is' 'Run from a git checkout, or from a source copy that has SOURCE_COMMIT.'

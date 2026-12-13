@@ -25,7 +25,7 @@
     "files": ["*.cjs", "ui/**", "package.json"],
     "extraResources": [{ "from": "source-bundle", "to": "source" }],
     "directories": { "output": "dist" },
-    "win": { "target": "portable" },
+    "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico" },
     "portable": { "artifactName": "BambuStudio-Glass-Build-Assistant-${version}.${ext}" }
   }
 }

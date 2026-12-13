@@ -57,7 +57,9 @@ building is one click: open the exe and press Build. Nothing is cloned or
 downloaded to get the source.
 
 - The source is one archive, `resources/source/source.pack`: the committed
-  bytes of every tracked file, one after another, gzipped. Next to it,
+  bytes of the same files as the deployment tool, including both assistants.
+  The two tools honor `export-ignore` and exclude local configuration, private
+  keys and credentials. Next to the compressed archive,
   `source-manifest.json` gives the archive's SHA-256 and every file's path,
   size and SHA-256, and `SOURCE_COMMIT` gives the commit. One file instead of
   hundreds keeps the portable exe quick to start, because it unpacks its
@@ -66,7 +68,9 @@ downloaded to get the source.
   unpacks it to `%LOCALAPPDATA%\BambuStudioGlass\source\<commit>`, checks every
   file against its hash, writes `SOURCE_COMMIT` and builds there. "Use the
   source built into this app" does the same after another folder was chosen.
-  A copy that still matches is reused; one that no longer matches is replaced.
+  A copy with matching files and revision is reused. A changed copy stays in
+  a sibling folder named `<commit>.previous-<id>`. The build reads the exact
+  revision from the unpacked source even if another checkout surrounds it.
 - Each release names the assistant after the app's version
   (`BambuStudio-Glass-Build-Assistant-<version>.exe`), and the release run
   checks that the archive is inside and is that commit.

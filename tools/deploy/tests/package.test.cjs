@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const vm = require('node:vm');
+const {committedSource} = require('../../../scripts/committed-source.cjs');
 const {unpack} = require('../lib/source.cjs');
 
 test('Source packer reads committed blobs, respects directory export-ignore and unpacks verified content', t => {
@@ -30,13 +30,10 @@ test('Source packer reads committed blobs, respects directory export-ignore and 
       default: throw Error('Unexpected command');
     }
   };
-  const js = fs.readFileSync(path.resolve(__dirname,'../scripts/bundle.cjs'),'utf8');
-  vm.runInNewContext(js,{Buffer,console:{log:()=>{}},__dirname:path.join(temp,'scripts'),
-    require:id => id === 'node:child_process' ? {execFileSync} : require(id)});
-  const bundle = path.join(temp,'bundle');
-  const m = JSON.parse(fs.readFileSync(path.join(bundle,'manifest.json')));
+  const {commit: source, files, archive, digest} = committedSource(temp, execFileSync);
+  const m = {schema: 1, commit: source, files, sha256: digest};
   assert.equal(m.commit,commit);
   assert.deepEqual(m.files.map(f => f.path),entries.slice(0,3));
-  unpack(m,fs.readFileSync(path.join(bundle,'source.gz')),path.join(temp,'out'));
+  unpack(m,archive,path.join(temp,'out'));
   assert.equal(fs.readFileSync(path.join(temp,'out/appliance/build.sh'),'utf8'),'file');
 });

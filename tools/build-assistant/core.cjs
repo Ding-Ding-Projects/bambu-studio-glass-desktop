@@ -78,7 +78,7 @@ function bundleFiles(bundleDir, m) {
   if (packed.length !== m.pack.size || crypto.createHash('sha256').update(packed).digest('hex') !== m.pack.sha256) {
     throw new Error('The bundled source archive does not match its SHA-256.');
   }
-  const all = zlib.gunzipSync(packed);
+  const all = zlib.gunzipSync(packed, { maxOutputLength: 768 * 1024 * 1024 });
   const want = m.files.reduce((a, f) => a + f.size, 0);
   if (all.length !== want) throw new Error('The bundled source archive is not the size its manifest says.');
   let at = 0;
@@ -108,7 +108,9 @@ function unpackBundle(bundleDir, destRoot) {
     if (!safeRelative(f.path) || !/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size) || f.size < 0) throw new Error(`Bad entry in the source manifest: ${f.path}`);
   }
   const dest = path.join(destRoot, m.commit);
-  if (fs.existsSync(dest) && verifyTree(dest, m).length === 0 && fs.existsSync(path.join(dest, 'SOURCE_COMMIT'))) return { dir: dest, commit: m.commit, reused: true };
+  const marker = path.join(dest, 'SOURCE_COMMIT');
+  if (fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim() === m.commit &&
+      verifyTree(dest, m).length === 0) return { dir: dest, commit: m.commit, reused: true };
   const stage = `${dest}.stage-${crypto.randomUUID()}`;
   try {
     for (const [f, data] of bundleFiles(bundleDir, m)) {
@@ -119,8 +121,15 @@ function unpackBundle(bundleDir, destRoot) {
       if (sha256(to) !== f.sha256) throw new Error(`Bundled file does not match its SHA-256: ${f.path}`);
     }
     fs.writeFileSync(path.join(stage, 'SOURCE_COMMIT'), `${m.commit}\n`);
-    fs.rmSync(dest, { recursive: true, force: true });
-    fs.renameSync(stage, dest);
+    // A previous build may contain edits or outputs. Keep it intact and
+    // restore it if installing the verified replacement fails.
+    const previous = fs.existsSync(dest) ? `${dest}.previous-${crypto.randomUUID()}` : null;
+    if (previous) fs.renameSync(dest, previous);
+    try { fs.renameSync(stage, dest); }
+    catch (err) {
+      if (previous && !fs.existsSync(dest)) fs.renameSync(previous, dest);
+      throw err;
+    }
   } catch (err) {
     fs.rmSync(stage, { recursive: true, force: true });
     throw err;
