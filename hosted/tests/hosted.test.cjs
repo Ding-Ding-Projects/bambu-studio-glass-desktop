@@ -51,6 +51,8 @@ test('hosted owner, authenticated workspace, isolated files and CSRF enforcement
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const fixture = path.join(dir, 'ui');
   await fs.mkdir(fixture);
+  const handoffFiles = ['desktop-handoff.js', 'desktop-handoff.css'];
+  for (const file of handoffFiles) await fs.copyFile(path.join(__dirname, '../ui', file), path.join(fixture, file));
   await fs.writeFile(path.join(fixture, 'index.html'), '<head></head><body>Sign in</body>');
   const server = await createServer({ dataDir: path.join(dir, 'data'), authUi: fixture });
   server.listen(0, '127.0.0.1');
@@ -72,6 +74,7 @@ test('hosted owner, authenticated workspace, isolated files and CSRF enforcement
   assert.equal((await get('/')).headers.get('Location'), '/sign-in');
   assert.equal((await get('/host-api.js')).status, 401);
   assert.equal((await get('/api/session/owner')).status, 401);
+  for (const file of handoffFiles) assert.equal((await get('/host-ui/' + file)).status, 401);
   const manifest = await get('/glass.webmanifest');
   assert.equal(manifest.headers.get('content-type'), 'application/manifest+json');
   for (const icon of (await manifest.json()).icons) assert.equal((await get('/' + icon.src)).status, 200);
@@ -95,7 +98,15 @@ test('hosted owner, authenticated workspace, isolated files and CSRF enforcement
   assert.equal(await ownerCheck.text(), '');
   const app = await get('/', headers);
   assert.equal(app.status, 200);
-  assert.match(await app.text(), /<script src="\/host-api\.js"><\/script>/);
+  const html = await app.text();
+  assert.match(html, /<script src="\/host-api\.js"><\/script>/);
+  for (const file of handoffFiles) {
+    assert.ok(html.includes('/host-ui/' + file));
+    const response = await get('/host-ui/' + file, headers);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(await response.text(), await fs.readFile(path.join(fixture, file), 'utf8'));
+  }
   const bridge = await get('/host-api.js', headers);
   assert.doesNotMatch(await bridge.text(), /ipcRenderer/);
   assert.equal((await post('/api/actions', { action: 'prefs:get', args: [] }, { Cookie })).status, 403);

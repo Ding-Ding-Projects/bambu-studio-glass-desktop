@@ -89,10 +89,13 @@
     link.click();
   }
 
-  async function downloadCall(action, ...args) {
-    const result = await call(action, ...args);
+  function downloadResult(result) {
     if (result?.ok && result.path) saveLink('/api/files/' + encodeURIComponent(result.path), result.name || '');
     return result;
+  }
+
+  async function downloadCall(action, ...args) {
+    return downloadResult(await call(action, ...args));
   }
 
   function saveContent(data, name, mime = 'text/plain') {
@@ -328,7 +331,11 @@
       if (!/\.(stl|obj|3mf|gcode|gco|g)$/i.test(file?.name || '')) return { kind: 'unsupported', path: null };
       return upload(file);
     },
-    exportGcode: (ref) => downloadCall('gcode:export', ref),
+    exportGcode: async (ref, stillCurrent) => {
+      const result = await call('gcode:export', ref);
+      if (stillCurrent && !stillCurrent()) return { ok: false, stale: true };
+      return downloadResult(result);
+    },
     setZoom: (value) => { const n = Number(value); if (Number.isFinite(n)) document.documentElement.style.zoom = String(Math.max(.75, Math.min(2, n))); },
     minimize: () => {},
     toggleMaximize: () => {},

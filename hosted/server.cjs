@@ -85,7 +85,12 @@ async function serve(res, file, inject = false) {
   try {
     const data = await fsp.readFile(file);
     res.writeHead(200, { 'Content-Type': contentType });
-    res.end(inject ? data.toString('utf8').replace('</head>', '<script src="/host-api.js"></script>\n</head>') : data);
+    res.end(inject ? data.toString('utf8').replace('</head>', [
+      '<script src="/host-api.js"></script>',
+      '<link rel="stylesheet" href="/host-ui/desktop-handoff.css">',
+      '<script defer src="/host-ui/desktop-handoff.js"></script>',
+      '</head>'
+    ].join('\n')) : data);
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'EISDIR') throw fail(404, 'Page not found.');
     throw error;
@@ -190,7 +195,9 @@ async function createServer(options = {}) {
     }
     if (method === 'GET' && pathname.startsWith('/host-ui/')) {
       const file = pathname.slice(9);
-      return serve(res, servedPath(file === 'kit.css' || file.startsWith('fonts/') ? uiDir : authUi, file));
+      const kit = file === 'kit.css' || file.startsWith('fonts/');
+      if (!current && !kit && file !== 'access.css' && file !== 'access.js') throw fail(401, 'Sign in to continue.');
+      return serve(res, servedPath(kit ? uiDir : authUi, file));
     }
     if (method === 'POST' && (pathname === '/api/register' || pathname === '/api/login')) {
       if (pathname === '/api/register' && !canRegister(req)) throw fail(403, 'Complete owner registration from the selected setup computer.');

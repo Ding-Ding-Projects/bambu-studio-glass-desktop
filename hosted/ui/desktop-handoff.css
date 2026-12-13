@@ -1,0 +1,23 @@
+/* Keep hosted export controls within both the Device dialog and the command palette route. */
+.dh-panel { display: grid; gap: 12px; min-width: 0; flex: none; overflow-wrap: anywhere; }
+#cloud-card .dh-panel { margin-top: 18px; border-top: 1px solid var(--edge); padding-top: 16px; }
+#cloud-card, .dh-panel > *, .dh-export { min-width: 0; }
+.dh-panel h3 { font-size: 17px; }
+.dh-panel p { margin: 0; line-height: 1.5; }
+.dh-panel strong { color: var(--acc); }
+.dh-export { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+.dh-status { color: var(--acc); }
+.dh-status:empty { display: none; }
+#cloud-card .g-btn, .dh-panel .g-btn {
+  min-width: 0; max-width: 100%; min-height: 48px; height: auto; white-space: normal;
+  padding-block: 10px; overflow-wrap: anywhere; text-align: center;
+}
+#cloud-card .g-btn svg, .dh-panel .g-btn svg { flex: none; }
+.g-dialog:has(.dh-panel) { overflow-wrap: anywhere; }
+.g-dialog:has(.dh-panel) > * { flex: none; }
+@media (max-width: 540px) {
+  .g-scrim:has(.dh-panel), .g-scrim:has(#cloud-card) { padding: 12px; }
+  .g-dialog:has(.dh-panel), .g-dialog:has(#cloud-card) { padding: 16px; }
+  .dh-export { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #cloud-card .g-btn, .dh-panel .g-btn { width: 100%; }
+}
