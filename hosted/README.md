@@ -75,6 +75,25 @@ host.bat --check --bind 192.168.42.7 --port 8080
 host.bat --stop --bind 192.168.42.7 --port 8080
 ```
 
+The same commands can target a trusted Linux host on the LAN. Use a previously
+verified SSH host and an account with permission to use its container engine.
+For example, to host on one computer and register from another, run
+
+```bat
+host.bat --detached --ssh operator@192.168.42.7 --port 8080 --setup-from 192.168.42.10
+```
+
+The SSH option selects a per-command Docker endpoint without changing your
+default context. The host key must already be trusted. Use the same SSH target
+and project name to check, update or stop it. The optional `--setup-from`
+address limits **first registration only** to the specified computer. Leave
+it out on a network where all clients can be trusted to register first.
+Sign-in works normally from other clients after registration. Direct Compose
+users can set `GLASS_SETUP_CLIENT`. Glass verifies the direct peer and ignores
+forwarded client headers. Do not use this option behind a proxy or on a network
+that hides every client behind the same address. On such a network, restrict
+initial reachability at the network boundary until the owner has registered.
+
 Use an IPv4 address assigned to the host. Omitting the address selects it
 automatically when one private address is available. The interactive mode lets you
 choose when more than one exists. `--project NAME` selects a separate instance.

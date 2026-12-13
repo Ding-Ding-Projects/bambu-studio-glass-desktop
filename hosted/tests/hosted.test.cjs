@@ -9,6 +9,43 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { createServer } = require('../server.cjs');
 
+test('first registration can be restricted to the selected LAN client and ignores forwarded headers', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'glass-first-owner-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const input = { username: 'workspace', password: require('node:crypto').randomUUID() };
+  for (const setupClient of ['8.8.8.8', '0.0.0.0', '192.168.1.999', '192.168.1.5,192.168.1.6']) {
+    await assert.rejects(createServer({ dataDir: dir, setupClient }), /private IPv4/);
+  }
+  const withClient = async (setupClient, check) => {
+    const server = await createServer({ dataDir: dir, setupClient });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+      const origin = 'http://127.0.0.1:' + server.address().port;
+      const headers = { Origin: origin, 'X-Forwarded-For': setupClient, 'Content-Type': 'application/json' };
+      const state = await (await fetch(origin + '/api/session', { headers })).json();
+      const post = route => fetch(origin + route, { method: 'POST', headers, body: JSON.stringify(input) });
+      await check(state, post);
+    } finally {
+      server.closeAllConnections();
+      await new Promise(resolve => server.close(resolve));
+    }
+  };
+  await withClient('192.168.1.8', async (state, post) => {
+    assert.equal(state.setupRestricted, true);
+    assert.equal((await post('/api/register')).status, 403);
+  });
+  await withClient('127.0.0.1', async (state, post) => {
+    assert.equal(state.setupRequired, true);
+    assert.equal((await post('/api/register')).status, 200);
+  });
+  await withClient('192.168.1.8', async (state, post) => {
+    assert.equal(state.setupRequired, false);
+    assert.equal(state.setupRestricted, undefined);
+    assert.equal((await post('/api/login')).status, 200);
+  });
+});
+
 test('hosted owner, authenticated workspace, isolated files and CSRF enforcement', async (t) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'glass-host-test-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));

@@ -6,6 +6,7 @@ const https = require('node:https');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
+const { isIPv4 } = require('node:net');
 const { pipeline } = require('node:stream/promises');
 const { createAuth, fail } = require('./auth.cjs');
 const { createFiles, MAX_BYTES, reference } = require('./files.cjs');
@@ -92,6 +93,12 @@ async function serve(res, file, inject = false) {
 }
 
 async function createServer(options = {}) {
+  const setupClient = options.setupClient ?? process.env.BSG_SETUP_CLIENT ?? '';
+  if (setupClient && (!isIPv4(setupClient) || !/^(?:10\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.|127\.0\.0\.1$)/.test(setupClient))) {
+    throw new Error('Owner setup requires a private IPv4 client address.');
+  }
+  // Restrict only first registration. Never trust an address supplied by the browser.
+  const canRegister = req => !setupClient || req.socket.remoteAddress?.replace(/^::ffff:/, '') === setupClient;
   const dataDir = path.resolve(options.dataDir || process.env.BSG_DATA_DIR || 'hosted-data');
   await fsp.mkdir(dataDir, { recursive: true, mode: 0o700 });
   const fileDir = path.join(dataDir, 'files');
@@ -142,7 +149,11 @@ async function createServer(options = {}) {
     if (method === 'POST') requireOrigin(req);
     const current = auth.session(req);
     if (method === 'GET' && pathname === '/healthz') return json(res, 200, { status: 'ok' });
-    if (method === 'GET' && pathname === '/api/session') return json(res, 200, await sessionState(current));
+    if (method === 'GET' && pathname === '/api/session') {
+      const state = await sessionState(current);
+      if (state.setupRequired && !canRegister(req)) return json(res, 200, { authenticated: false, setupRequired: false, setupRestricted: true });
+      return json(res, 200, state);
+    }
     // The appliance proxy needs only a status code. Never forward session data or a CSRF value.
     if (method === 'GET' && pathname === '/api/session/owner') {
       res.writeHead(current ? 204 : 401);
@@ -160,6 +171,7 @@ async function createServer(options = {}) {
       return serve(res, servedPath(file === 'kit.css' || file.startsWith('fonts/') ? uiDir : authUi, file));
     }
     if (method === 'POST' && (pathname === '/api/register' || pathname === '/api/login')) {
+      if (pathname === '/api/register' && !canRegister(req)) throw fail(403, 'Complete owner registration from the selected setup computer.');
       return json(res, 200, await auth.authenticate(req, res, await readJson(req, 4096), pathname === '/api/register', secure));
     }
     if (!current) {

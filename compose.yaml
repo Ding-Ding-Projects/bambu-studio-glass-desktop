@@ -17,6 +17,7 @@ services:
       - glass_data:/data
     environment:
       BSG_TLS_HOST: "${GLASS_BIND}"
+      BSG_SETUP_CLIENT: "${GLASS_SETUP_CLIENT:-}"
       BSG_ALLOW_OWNER_TARGETS: "${BSG_ALLOW_OWNER_TARGETS:-0}"
       BSG_PRINTER_HOSTS: "${BSG_PRINTER_HOSTS:-}"
       BSG_MONITOR_URLS: "${BSG_MONITOR_URLS:-}"

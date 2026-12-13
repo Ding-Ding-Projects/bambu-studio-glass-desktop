@@ -6,9 +6,11 @@ function Read-Options([string[]] $Arguments) {
     $value = @{
         Mode = ''; Image = $env:GLASS_IMAGE; Bind = $env:GLASS_BIND
         Port = $env:GLASS_PORT; Project = $env:COMPOSE_PROJECT_NAME
+        Ssh = ''; SetupClient = $env:GLASS_SETUP_CLIENT
     }
     $modes = @('--detached', '--logs', '--stop', '--plan', '--check', '--help')
-    $parameters = @{ '--image' = 'Image'; '--bind' = 'Bind'; '--port' = 'Port'; '--project' = 'Project' }
+    $parameters = @{ '--image' = 'Image'; '--bind' = 'Bind'; '--port' = 'Port'; '--project' = 'Project'
+                     '--ssh' = 'Ssh'; '--setup-from' = 'SetupClient' }
     for ($i = 0; $i -lt $Arguments.Length; $i++) {
         $argument = $Arguments[$i]
         if ($argument -in $modes) {
@@ -93,7 +95,7 @@ function Resolve-Image([string] $Image, [bool] $Interactive) {
 }
 
 function Compose([string[]] $Command) {
-    $output = & docker compose --project-name $script:Project --file $script:ComposeFile @Command
+    $output = & docker @DockerTarget compose --project-name $script:Project --file $script:ComposeFile @Command
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose command '$($Command[0])' failed with exit code $LASTEXITCODE." }
     return $output
 }
@@ -203,16 +205,31 @@ try {
     if ($interactive) { $options.Mode = Select-Mode }
     if ($options.Mode -eq '--quit') { exit 0 }
     if ($options.Mode -eq '--help') {
-        Write-Output 'host.bat [--detached | --logs | --check | --stop | --plan] [--bind PRIVATE_IP] [--port PORT] [--project NAME] [--image SOURCE_TAG_OR_DIGEST]'
+        Write-Output 'host.bat [--detached | --logs | --check | --stop | --plan] [--ssh USER@PRIVATE_IP] [--bind PRIVATE_IP] [--setup-from CLIENT_IP] [--port PORT] [--project NAME] [--image SOURCE_TAG_OR_DIGEST]'
         exit 0
     }
     $portNumber = 0
     if ($options.Port -notmatch '^[0-9]{1,5}$' -or ![int]::TryParse($options.Port, [ref]$portNumber) -or $portNumber -lt 1024 -or $portNumber -gt 65535) { throw 'Choose a port from 1024 to 65535.' }
     if ($options.Project -cnotmatch '^[a-z0-9][a-z0-9_-]{0,62}$') { throw 'Choose a project name using lowercase letters, digits, hyphens or underscores.' }
     $script:Project = $options.Project
+    $script:DockerTarget = @()
+    if ($options.SetupClient -and !(Is-PrivateIpv4 $options.SetupClient)) { throw 'Choose a private IPv4 address for owner setup.' }
+    $env:GLASS_SETUP_CLIENT = $options.SetupClient
     $env:GLASS_PORT = [string]$portNumber
     $env:GLASS_IMAGE = Resolve-Image $options.Image $interactive
-    if ($options.Mode -eq '--plan') {
+    if ($options.Ssh) {
+        if ($options.Ssh -cnotmatch '^([a-zA-Z_][a-zA-Z0-9_.-]{0,31})@([0-9.]+)$') { throw 'Use --ssh USER@PRIVATE_IP with an existing trusted SSH connection.' }
+        $hostIp = $Matches[2]
+        if (!(Is-PrivateIpv4 $hostIp) -or ($options.Bind -and $options.Bind -ne $hostIp)) { throw 'The SSH host and published address must match on the private network.' }
+        $env:GLASS_BIND = $hostIp
+        $script:DockerTarget = @('--host', "ssh://$($options.Ssh)")
+        if ($options.Mode -ne '--plan') {
+            $peer = & ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=6 $options.Ssh 'printenv SSH_CONNECTION'
+            if ($LASTEXITCODE -ne 0 -or "$peer".Split(' ').Length -ne 4 -or "$peer".Split(' ')[2] -ne $hostIp) {
+                throw 'The trusted SSH connection did not verify the selected host.'
+            }
+        }
+    } elseif ($options.Mode -eq '--plan') {
         if (!(Is-PrivateIpv4 $options.Bind)) { throw 'A plan needs a private IPv4 address in --bind or GLASS_BIND.' }
         $env:GLASS_BIND = $options.Bind
     } else { $env:GLASS_BIND = Find-LocalLanAddress $options.Bind $interactive }
@@ -223,9 +240,13 @@ try {
     $url = "https://$($env:GLASS_BIND):$portNumber/"
     if ($options.Mode -in @('--detached', '--logs')) {
         Compose @('pull', 'glass') | Out-Host
-        $revision = & docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' $env:GLASS_IMAGE
+        $revision = & docker @DockerTarget image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' $env:GLASS_IMAGE
         if ($LASTEXITCODE -ne 0 -or $revision -cnotmatch '^[a-f0-9]{40}$') { throw 'The pulled image has no valid source revision label.' }
         if ($env:GLASS_IMAGE -cmatch ':sha-([a-f0-9]{40})$' -and $Matches[1] -cne $revision) { throw 'The image revision does not match its source SHA tag.' }
+        if ($env:GLASS_SETUP_CLIENT) {
+            $supportsSetup = & docker @DockerTarget image inspect --format '{{index .Config.Labels "org.dingdingprojects.glass.setup-client"}}' $env:GLASS_IMAGE
+            if ($LASTEXITCODE -ne 0 -or $supportsSetup -ne '1') { throw 'This image does not support restricting the setup computer. Choose a newer release.' }
+        }
         Compose @('up', '-d', '--no-build', '--pull', 'never', 'glass') | Out-Host
     }
     $verified = Check-Health $env:GLASS_BIND $portNumber

@@ -17,6 +17,7 @@ motion.addEventListener('change', appearance);
 language.value = navigator.language.startsWith('zh') ? 'zh-HK' : 'en';
 try { language.value = localStorage.getItem('glass-access-language') || language.value; } catch {}
 const words = {
+  restricted: ['Create the owner account on the computer selected during setup. Then retry here to sign in.', '請先喺設定時揀選嘅電腦建立擁有人帳戶，再返嚟重試登入。'],
   connecting: ['Connecting…', '連接緊…'],
   setup: ['Create owner account', '建立擁有人帳戶'],
   login: ['Sign in', '登入'],
@@ -36,7 +37,7 @@ let mode = 'connecting', error = '', busy = false;
 function render() {
   const t = key => language.value === 'both' ? words[key].join(' / ') : words[key][Number(language.value === 'zh-HK')];
   document.documentElement.lang = language.value === 'zh-HK' ? 'zh-HK' : 'en';
-  byId('title').textContent = t(mode);
+  byId('title').textContent = t(error === 'restricted' ? 'setup' : mode);
   document.title = t(mode) + ' · Bambu Studio Glass';
   byId('description').textContent = mode === 'connecting' ? '' : t(mode === 'setup' ? 'welcome' : 'returning');
   byId('status').textContent = error ? t(error) : '';
@@ -64,7 +65,10 @@ async function checkSession() {
     if (!response.ok) throw Error();
     const session = await response.json();
     if (session.authenticated) return location.replace('/');
-    mode = session.setupRequired ? 'setup' : 'login';
+    if (session.setupRestricted) {
+      mode = 'connecting';
+      error = 'restricted';
+    } else mode = session.setupRequired ? 'setup' : 'login';
   } catch { error = 'unavailable'; }
   render();
 }

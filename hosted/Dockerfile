@@ -65,6 +65,7 @@ ARG VERSION
 LABEL org.opencontainers.image.source="https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop" \
       org.opencontainers.image.title="Bambu Studio Glass" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
+      org.dingdingprojects.glass.setup-client="1" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.version="${VERSION}"
 RUN printf '%s\n' "$VCS_REF" | grep -Eq '^[0-9a-f]{40}$' && test -n "$VERSION" \

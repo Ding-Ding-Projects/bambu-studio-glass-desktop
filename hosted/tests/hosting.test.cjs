@@ -21,7 +21,7 @@ test('Compose configuration keeps named volumes and LAN port bindings scoped to 
   skip: !hasCompose && 'Docker Compose is unavailable',
 }, () => {
   const image = 'ghcr.io/ding-ding-projects/bambu-studio-glass-desktop:sha-' + 'a'.repeat(40);
-  const env = { ...process.env, GLASS_IMAGE: image, GLASS_PORT: '19080', GLASS_BIND: '192.168.42.7' };
+  const env = { ...process.env, GLASS_IMAGE: image, GLASS_PORT: '19080', GLASS_BIND: '192.168.42.7', GLASS_SETUP_CLIENT: '192.168.42.10' };
   const plan = (name) => JSON.parse(execFileSync('docker', ['compose', '-p', name, '-f', 'compose.yaml', 'config', '--format', 'json'], {
     cwd: repo, env, encoding: 'utf8',
   }));
@@ -31,6 +31,7 @@ test('Compose configuration keeps named volumes and LAN port bindings scoped to 
   assert.equal(service.image, image);
   assert.equal(service.container_name, undefined);
   assert.equal(service.read_only, true);
+  assert.equal(service.environment.BSG_SETUP_CLIENT, '192.168.42.10');
   assert.equal(service.ports[0].host_ip, '192.168.42.7');
   assert.equal(Number(service.ports[0].published), 19080);
   assert.equal(service.ports[0].target, 8080);
