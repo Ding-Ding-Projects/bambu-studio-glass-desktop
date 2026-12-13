@@ -497,7 +497,7 @@ test('the reader runs in the main process and its helpers load before the screen
   assert.ok(at('lib/gcodeview.js') >= 0 && at('lib/gcodeview.js') < at('preview.js'), 'the library loads before the drawing');
   assert.ok(at('preview.js') < at('previewpage.js') && at('previewpage.js') < at('app.js'), 'the drawing, then the page, then the app');
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8');
-  assert.match(main, /ipcMain\.handle\('gcode:read',[^\n]*readGcodeFile\(checked\(p\)\)/, 'opening a file checks its path, then reads it here');
+  assert.match(main, /ipcMain\.handle\('gcode:read',[^\n]*readGcodeFile\(checked\(p\)[,)]/, 'opening a file checks its path, then reads it here');
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   assert.ok(pkg.build.files.includes('*.cjs'), 'the reader ships with the app');
   const page = fs.readFileSync(path.join(ui, 'previewpage.js'), 'utf8');

@@ -62,7 +62,7 @@ test('Preferences keeps a path only while it is there, and Browse is checked the
 
 test('the chosen folders are where Export G-code and Open project start, and drops stay in the box', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.match(read('main.cjs'), /folderPref\('gcodeFolder'\) \? path\.join\(folderPref\('gcodeFolder'\)/);
+  assert.match(read('main.cjs'), /defaultPath: path\.join\(folderPref\('gcodeFolder'\)/);
   assert.match(read('main.cjs'), /folder: \(\) => folderPref\('projectFolder'\)/);
   assert.match(read('project.cjs'), /title: 'Open a project', defaultPath: folder\(\)/);
   assert.match(read('preload.cjs'), /forDrop: \(file\) =>/);

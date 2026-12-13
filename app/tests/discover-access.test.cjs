@@ -12,18 +12,21 @@ const script = fs.readFileSync(path.join(source, 'access.js'), 'utf8');
 const markup = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 
 async function render(session, answers = []) {
-  const fields = Object.fromEntries(Array.from(markup.matchAll(/id="([^"]+)"/g), m => [m[1], {}]));
-  const username = { value: 'Test.User', focus() {} };
-  const password = { value: '', focus() {} };
+  const element = () => ({ textContent: '', value: '', focus() {}, setAttribute(name, value) { this[name] = value; },
+    setSelectionRange() {} });
+  const fields = Object.fromEntries(Array.from(markup.matchAll(/id="([^"]+)"/g), m => [m[1], element()]));
+  const username = Object.assign(element(), { value: 'Test.User' });
+  const password = fields.password || element();
   const form = { elements: { username, password }, querySelector: () => ({}) };
   const requests = [], redirects = [], storage = new Map();
   const context = {
-    AbortSignal, navigator: { language: 'en' },
+    AbortSignal, AbortController, navigator: { language: 'en' }, window: { addEventListener() {} },
+    setTimeout: () => 0, clearTimeout() {},
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
     location: { replace: url => redirects.push(url) },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     document: { body: { dataset: {}, classList: { toggle() {} } }, documentElement: {},
-      getElementById: id => fields[id], querySelector: () => form },
+      getElementById: id => fields[id], querySelector: () => form, addEventListener() {} },
     fetch: async (url, options) => {
       requests.push(url);
       if (url === '/api/session') return { ok: true, json: async () => session };
@@ -37,6 +40,8 @@ async function render(session, answers = []) {
   await new Promise(resolve => setImmediate(resolve));
   const submit = async () => {
     password.value = randomUUID();
+    if (fields.confirmPassword && fields.confirmPassword.required) fields.confirmPassword.value = password.value;
+    username.value = 'Test.User';
     await form.onsubmit({ preventDefault() {} });
     assert.equal(password.value, '');
   };

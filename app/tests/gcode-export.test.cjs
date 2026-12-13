@@ -110,7 +110,7 @@ test('a failed publication leaves neither partial output nor staging files', asy
 test('the queue offers review for the correct preview only and never opens Save As itself', async () => {
   const code = await fs.readFile(path.join(__dirname, '../ui/slicequeue.js'), 'utf8');
   for (const scenario of ['success', 'cancel', 'edit', 'switch', 'skip', 'reordered']) {
-    let current = 'first', revision = 0, preview = 'earlier', review, switches;
+    let current = 'first', revision = 0, preview = 'earlier', review, switches, selection = 0;
     const window = { BsgTabText: en => en };
     vm.runInNewContext(code, { window, BsgSliceJob: Slice, document: {
       body: { classList: { contains: () => false } }, getElementById: () => ({}),
@@ -124,6 +124,8 @@ test('the queue offers review for the correct preview only and never opens Save 
     };
     const ui = {
       current: () => 'preview', jobs: { create: (_, notify) => new Queue(notify) },
+      // As in app.js: a project switch retires every earlier preview selection.
+      previewSelection: () => { const generation = selection; return () => selection === generation; },
       preparePanel: { sliceStart() {}, sliceFailed() {} },
       sessions: { current: () => current, busy: () => false, valid: owner => owner.revision === revision,
         owner: () => ({ id: current, revision, label: 'First' }) }
@@ -137,7 +139,7 @@ test('the queue offers review for the correct preview only and never opens Save 
     assert.equal(schedule(), true);
     if (scenario === 'reordered') { q.queue.move(q.queue.waiting[1], -1); release(); await new Promise(r => setImmediate(r)); }
     if (scenario === 'cancel') schedule();
-    if (scenario === 'switch') { current = 'other'; switches(); current = 'first'; }
+    if (scenario === 'switch') { current = 'other'; selection++; switches(); current = 'first'; }
     if (scenario === 'edit') { revision++; q.edited(current); }
     resolve(scenario === 'skip' ? { ok: false } : { ok: true, gcode: 'new.gcode', mode: 'full' });
     await new Promise(r => setImmediate(r));

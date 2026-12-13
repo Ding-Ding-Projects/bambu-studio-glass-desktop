@@ -119,9 +119,13 @@ test('a stale MQTT rejection and callbacks cannot affect a newer connection', as
   });
   const pending = handlers['printer:connect'](null, printer.id);
   await entered.promise;
-  assert.deepEqual(await handlers['printer:connect'](null, printer.id), { ok: true });
+  const joined = await handlers['printer:connect'](null, printer.id);
+  assert.equal(joined.ok, true);
+  assert.match(joined.binding, /^[0-9a-f-]{36}$/);
+  assert.match(joined.connection, /^[0-9a-f-]{36}$/);
   active.status = { state: 'IDLE' };
-  old.emit('trusted', 'old fingerprint');
+  // A stale peer check throws, which stops that TLS handshake; it never saves a fingerprint.
+  assert.throws(() => old.emit('trusted', 'old fingerprint'), /saved printer changed/);
   old.emit('status', { state: 'RUNNING' });
   old.emit('error', new Error('old connection'));
   old.emit('close');
@@ -137,12 +141,14 @@ test('Quick add is inline, localized and has no network or upload action', () =>
   const words = require('../ui/i18n/yue-HK.json').strings;
   const form = source.slice(source.indexOf('function openAdd()'), source.indexOf('function renderJob()'));
   assert.match(source, /id: 'sp-add-printer'.*is-tonal/);
-  assert.match(source, /Kit\.icon\('plus', 20\),\s*el\('span', \{ text: 'Quick add printer' \}\)/);
+  assert.match(source, /Kit\.icon\('plus', 20\),\s*el\('span', \{ text: text\('Quick add printer', '快速加入打印機'\) \}\)/);
   assert.match(source, /printerNote\.hidden = !p/);
-  assert.match(source, /printerSel\), addBtn\), printerNote, addPanel/);
+  assert.match(source, /printerSel\), addBtn, retryList\), printerNote, addPanel/);
   assert.match(form, /dev\.useForm/);
-  assert.match(form, /st\.printerId = lastPrinter = added\.id/);
-  assert.match(form, /fillPrinters\(\)/);
+  assert.match(form, /choose\(added\.id, list\)/);
+  const choose = source.slice(source.indexOf('function choose(id, list)'), source.indexOf('function choose(id, list)') + 400);
+  assert.match(choose, /st\.printerId = id;\s*lastPrinter = printer\(\)/);
+  assert.match(choose, /fillPrinters\(\)/);
   assert.match(form, /e\.stopImmediatePropagation/);
   assert.doesNotMatch(form, /Kit\.dialog|\.send\(|\.connect\(|\.queue\(/);
   for (const text of ['Quick add printer', 'Detect automatically', 'Printer model', 'Printer saved and selected. Review the job before sending.']) {

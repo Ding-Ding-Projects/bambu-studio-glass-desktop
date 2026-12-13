@@ -68,7 +68,8 @@ for (const { description, session, reused, fingerprint, accept } of [
       return data;
     });
     if (accept) assert.deepEqual(await uploader.upload(file, 'fixture.gcode'), { bytes: 13 });
-    else await assert.rejects(uploader.upload(file, 'fixture.gcode'), /did not match the storage certificate/);
+    // STOR is already asked for while the data channel opens, so a refused certificate leaves the outcome unknown; no byte is written.
+    else await assert.rejects(uploader.upload(file, 'fixture.gcode'), (e) => e.code === 'upload-uncertain' && /Upload completion is unknown/.test(e.message));
     assert.equal(bytes, accept ? 13 : 0);
   });
 }

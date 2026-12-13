@@ -172,7 +172,7 @@ test('the window: Print plate and Device open Send print, which sends, queues an
   assert.match(send, /'Start printing after upload'/);
   assert.match(send, /id: 'sp-send', 'data-g': 'cta'/, 'Send shines');
   assert.match(send, /report\('send-failed'/);
-  assert.match(send, /dev\.connect\(p\.id\)/, 'Send connects through the Device page');
+  assert.match(send, /dev\.connect\(p\.id[,)]/, 'Send connects through the Device page');
   assert.match(send, /'Back to Prepare'/); assert.match(send, /'Watch on Device'/);
   assert.match(ui('doorcards.js'), /ui\.doorQueue = \{/);
   assert.match(ui('device.js'), /ui\.device = \{/);

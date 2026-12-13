@@ -230,7 +230,7 @@ test('sending a plate warns only for G-code from the walls-only engine', () => {
   const preview = fs.readFileSync(path.join(__dirname, '..', 'ui', 'previewpage.js'), 'utf8');
   const send = fs.readFileSync(path.join(__dirname, '..', 'ui', 'sendprint.js'), 'utf8');
   assert.match(device, /openSend\(ui\.gcodePath\(\), ui\.gcodeFrom \? ui\.gcodeFrom\(\) : 'file'\)/);
-  assert.match(device, /openSend\(p, 'file'\)/);
+  assert.match(device, /openSend\(p, 'file'(, target)?\)/);
   assert.match(preview, /ui\.sendPrint\.open\(\{ path: ui\.gcodePath\(\), from: ui\.gcodeFrom/);
   assert.match(send, /if \(from === 'walls-only'\) \{\s*const yes = await Kit\.confirm/);
 });

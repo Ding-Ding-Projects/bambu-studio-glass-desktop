@@ -115,7 +115,10 @@ async function setupCameraIpc(t, fingerprint) {
     } } }),
   });
   const call = (name) => handlers['printer:' + name](null, rec.id);
-  assert.deepEqual(await call('connect'), { ok: true });
+  const joined = await call('connect');
+  assert.equal(joined.ok, true);
+  assert.match(joined.binding, /^[0-9a-f-]{36}$/);
+  assert.match(joined.connection, /^[0-9a-f-]{36}$/);
   t.after(() => call('disconnect'));
   return { call, safeStorage, save, emitted, frame: frame.promise };
 }

@@ -33,25 +33,26 @@ async function fixture(replies, connected = true, sendResult = () => ({ ok: true
   const ui = { gcodePath: ignore, problems: { resolve: ignore }, toast: (...args) => alerts.push(args),
     showWorkspace: (id) => opens.push(id), device: { isConnected: () => connected,
       async connect() { connected = true; return true; } } };
-  const window = { bsg: { printers }, bsgUi: ui, BsgSend: rules, Kit };
+  const window = { bsg: { printers }, bsgUi: ui, BsgSend: rules, Kit, addEventListener: ignore, removeEventListener: ignore };
   vm.runInNewContext(source, { window, document: { createElementNS: () => el('svg'),
-    addEventListener: ignore, removeEventListener: ignore }, setTimeout: (fn) => fn() });
+    addEventListener: ignore, removeEventListener: ignore }, setTimeout: (fn) => fn(), setInterval: () => 0, clearInterval: ignore });
   await ui.sendPrint.open({ path: 'cube.gcode' });
   return { alerts, opens, sent, nodes, output, click: () => nodes['sp-send'].events.click() };
 }
 
-test('empty storage opens Quick add, unavailable storage offers Device without disclosing details', async () => {
+test('empty storage opens Quick add, unavailable storage keeps Send stopped without disclosing details', async () => {
   const blank = await fixture([[]]);
   assert.equal(blank.nodes['sp-send'].disabled, true);
   assert.equal(blank.nodes['sp-add-printer'].disabled, false);
   for (const reply of [unreachable, null, {}, [null], [{ id: 'one' }], [device, device]]) {
     const f = await fixture([reply]);
-    assert.equal(f.nodes['sp-send'], undefined);
-    assert.equal(f.alerts.length, 1);
-    assert.match(f.alerts[0][0], /Cannot read saved printers/);
-    assert.doesNotMatch(f.alerts[0][0], /Internal storage detail/);
-    f.alerts[0][1].action.run();
-    assert.deepEqual(f.opens, ['device']);
+    // The window stays open with Send stopped and Refresh printers offered; nothing about storage leaks.
+    assert.equal(f.nodes['sp-send'].disabled, true);
+    assert.equal(f.nodes['sp-add-printer'].disabled, true);
+    assert.equal(f.nodes['sp-refresh'].hidden, false);
+    assert.match(f.output.textContent, /Cannot read saved printers/);
+    assert.doesNotMatch(f.output.textContent, /Internal storage detail/);
+    assert.equal(f.alerts.length, 0);
   }
 });
 
@@ -71,9 +72,12 @@ test('a disappearing, replaced or busy target stops Send while retaining the dra
 
 test('both connection refreshes fail closed and a fresh explicit retry can succeed', async () => {
   for (const sequence of [[unreachable], [[device], unreachable]]) {
-    const f = await fixture([[device], [device], ...sequence, [device]], false);
+    const f = await fixture([[device], [device], ...sequence, [device], [device]], false);
     await f.click();
     assert.equal(f.sent.length, 0);
+    assert.equal(f.nodes['sp-send'].disabled, true);
+    // Refresh printers reads the list again before Send is offered.
+    await f.nodes['sp-refresh'].onclick();
     assert.equal(f.nodes['sp-send'].disabled, false);
     await f.click();
     assert.equal(f.sent.length, 1);
