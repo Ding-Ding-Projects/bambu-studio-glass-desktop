@@ -156,12 +156,19 @@
     shownRows = F.filter(rows, { state: $('farm-state').value, model: $('farm-model').value, test: (s) => m.test(s) });
     // The count of tiles shown joins the summary only while a search or filter hides some.
     $('farm-count').textContent = rows.length && shownRows.length < rows.length ? ` ${shownRows.length} of ${rows.length} shown.` : '';
-    const grid = $('farm-grid'); grid.textContent = '';
-    const body = $('farm-rows'); body.textContent = '';
+    const grid = $('farm-grid');
+    const body = $('farm-rows');
+    // Status arrives every second or so: rebuild only when what is shown changes, and let the
+    // tiles rise in only on the first draw, so the page does not flash.
+    const drawn = JSON.stringify([view, [...sel], shownRows.map((r) => { const { updatedAt, stateReportedAt, ...rest } = r; return rest; })]);
+    const same = grid.dataset.drawn === drawn;
+    if (grid.dataset.drawn) { grid.classList.add('is-live'); body.classList.add('is-live'); }
+    grid.dataset.drawn = drawn;
+    if (!same) { grid.textContent = ''; body.textContent = ''; }
     grid.hidden = view !== 'tiles' || !shownRows.length;
     $('farm-table').hidden = view !== 'list' || !shownRows.length;
-    if (view === 'tiles') shownRows.forEach((r, i) => grid.append(tile(r, i)));
-    else for (const r of shownRows) body.append(line(r));
+    if (!same && view === 'tiles') shownRows.forEach((r, i) => grid.append(tile(r, i)));
+    else if (!same) for (const r of shownRows) body.append(line(r));
     $('farm-none').hidden = shownRows.length > 0;
     $('farm-none-text').textContent = rows.length ? 'No printer matches this search and these filters.' : 'No printers yet. Printers you add on Device show here side by side.';
     $('farm-add').hidden = rows.length > 0;

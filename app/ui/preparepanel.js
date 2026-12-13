@@ -361,6 +361,20 @@
       el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`));
       box.append(b);
     });
+    // On a two-nozzle printer, each Ink goes to the left or right nozzle, or the slicer chooses.
+    const plate = ui.plate;
+    if (isFull() && plate?.canGroup?.()) {
+      const rows = list.map((s, i) => {
+        const now = plate.inkNozzle(i + 1);
+        const seg = el('div', { class: 'g-seg g-prep-nozzle', role: 'group', 'aria-label': `Nozzle for Ink ${s.slot}` },
+          ...[[0, 'Auto'], [1, 'Left'], [2, 'Right']].map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(now === v),
+            onclick: () => { if (plate.setInkNozzle(i + 1, v, list.length)) { ui.sessions?.changed(); renderSlots(); } } }, label)));
+        return el('div', { class: 'g-prep-nozzlerow' }, el('span', { class: 'g-prep-nozzleink' }, el('i', { style: { background: s.colour } }), `Ink ${s.slot}`), seg);
+      });
+      $('ink-nozzles')?.remove();
+      box.after(el('div', { id: 'ink-nozzles', class: 'g-prep-nozzles', role: 'group', 'aria-label': 'Nozzle for each Ink' },
+        el('span', { class: 'g-cap', text: 'Nozzle for each Ink on this plate' }), ...rows));
+    } else $('ink-nozzles')?.remove();
     if (isFull() && list.length < 4) {
       box.append(el('button', { type: 'button', class: 'g-prep-slot is-add', 'aria-label': 'Add an Ink slot', title: 'Add an Ink slot',
         onclick: () => editing(async () => {

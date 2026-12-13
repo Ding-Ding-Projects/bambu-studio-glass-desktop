@@ -1359,6 +1359,22 @@
     max: P.MAX_OBJECTS,
     bed: () => structuredClone(state.bed),
     load, importProject, saveProjectCopy, undo, redo, centre, duplicate, remove, setTool,
+    // Left or right nozzle for each Ink on the current plate: 0 lets the slicer choose, 1 left, 2 right.
+    canGroup,
+    inkNozzle: (slot) => settings().inkGrouping[slot - 1] || 0,
+    setInkNozzle(slot, nozzle, slots) {
+      const s = settings();
+      if (!canGroup() || s.locked || !(slot >= 1)) return false;
+      commit();
+      if (!nozzle) s.inkGrouping = [];
+      else {
+        const next = Array.from({ length: Math.max(slots || 0, slot, s.inkGrouping.length) }, (_, i) => s.inkGrouping[i] || 1);
+        next[slot - 1] = nozzle === 2 ? 2 : 1;
+        s.inkGrouping = next;
+      }
+      render();
+      return true;
+    },
     snapshotProject() {
       return { ...snapshot(), past: [...state.past], future: [...state.future], nextId: state.nextId,
         nextPlate: state.nextPlate, camera: ui.plateViewer?.camera(), tool: state.tool,

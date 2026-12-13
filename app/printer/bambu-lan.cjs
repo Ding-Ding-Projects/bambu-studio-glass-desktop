@@ -5,7 +5,9 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { EventEmitter } = require('node:events');
+const { gcodeTo3mf } = require('../door-monitor.cjs');
 const { MqttClient } = require('./mqtt.cjs');
 const { FtpsUploader } = require('./ftps.cjs');
 const Models = require('../ui/lib/printer-models.js');
@@ -172,8 +174,10 @@ function commandPayload(kind, seq, opts = {}) {
     case 'print-3mf': return { print: {
       sequence_id: s, command: 'project_file', param: `Metadata/plate_${opts.plate || 1}.gcode`,
       project_id: '0', profile_id: '0', task_id: '0', subtask_id: '0', subtask_name: opts.name.replace(/\.3mf$/i, ''),
-      url: `file:///sdcard/${opts.name}`, md5: opts.md5 || '', timelapse: !!opts.timelapse, bed_type: 'auto',
+      url: opts.ftp ? `ftp:///${opts.name}` : `file:///sdcard/${opts.name}`, md5: opts.md5 || '', timelapse: !!opts.timelapse, bed_type: 'auto',
       bed_levelling: opts.levelling !== false, bed_leveling: opts.levelling !== false, flow_cali: !!opts.flowCali,
+      // Newer printers decide from these whole-number fields and ignore the true/false ones.
+      ...(opts.ftp ? { file: opts.name, auto_bed_leveling: opts.levelling !== false ? 1 : 0, extrude_cali_flag: opts.flowCali ? 1 : 0 } : {}),
       vibration_cali: false, layer_inspect: false, use_ams: !!opts.useAms,
       ...(opts.useAms && Array.isArray(opts.amsMapping) && opts.amsMapping.length ? { ams_mapping: opts.amsMapping.map((n) => Number(n)) } : {}),
     } };
@@ -187,8 +191,18 @@ function safeRemoteName(localPath, wanted) {
   if (ext !== '.gcode' && ext !== '.3mf') throw new Error('Only .gcode and .3mf files can be sent to the printer');
   const own = path.basename(localPath, path.extname(localPath));
   const from = typeof wanted === 'string' && wanted.trim() ? wanted.trim().replace(/\.(gcode|3mf)$/i, '') : own;
-  const base = from.replace(/[^\w.-]+/g, '_').replace(/^[._]+/, '').slice(0, 60) || 'print';
+  // Printers refuse names with extra dots ("MACETA.stl.gcode"), so model extensions go and dots become _.
+  const base = from.replace(/(\.gcode)?\.(stl|obj|step|stp|amf|3mf|gcode)$/i, '').replace(/[^\w-]+/g, '_').replace(/^[_-]+|_+$/g, '').slice(0, 60) || 'print';
   return base + ext;
+}
+
+// Printers that read print files from the SD card path (file:///sdcard/...). Every newer model
+// (H2C, H2D, H2S, P2S, X2D and later) refuses that with "unsupported print file path or name"
+// and takes ftp:/// paths, and starts plain G-code only inside a .gcode.3mf, as Bambu Studio sends it.
+const SDCARD_MODELS = new Set(['X1 Carbon', 'X1', 'X1E', 'P1P', 'P1S', 'A1', 'A1 mini']);
+function usesSdcard(serial, reportedModel) {
+  const model = Models.modelOf(serial, reportedModel);
+  return model === 'Other model' ? true : SDCARD_MODELS.has(model);
 }
 
 class LanPrinter extends EventEmitter {
@@ -218,7 +232,19 @@ class LanPrinter extends EventEmitter {
   }
   send(kind, opts) { this.mqtt.publish(`device/${this.cfg.serial}/request`, JSON.stringify(commandPayload(kind, this.seq++, opts))); }
   async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping, beforePrint, beforeUpload, assertDestination } = {}, onProgress) {
-    const name = safeRemoteName(localPath, wanted);
+    let name = safeRemoteName(localPath, wanted);
+    const ftpPaths = !usesSdcard(this.cfg.serial, this.status && this.status.model);
+    // A newer printer starts plain G-code only inside a .gcode.3mf: wrap it in a temporary file first.
+    let wrapped = null;
+    if (ftpPaths && name.endsWith('.gcode')) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-send-'));
+      wrapped = path.join(dir, 'plate.gcode.3mf');
+      fs.writeFileSync(wrapped, gcodeTo3mf(fs.readFileSync(localPath), 1));
+      name = name.replace(/\.gcode$/, '.gcode.3mf');
+      localPath = wrapped;
+      plate = 1;
+    }
+    try {
     assertDestination?.();
     const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode,
       verifyPeer: makePeerCheck(this.cfg.serial, this.cfg.fingerprint), assertDestination, beforeUpload });
@@ -234,13 +260,16 @@ class LanPrinter extends EventEmitter {
         throw Object.assign(new Error('The file was uploaded, but the print was not started. Check the printer before sending again.'), { code: 'uploaded-not-started' });
       }
       try {
-        if (project) this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping });
+        if (project) this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping, ftp: ftpPaths });
         else this.send('print-gcode', { name });
       } catch {
         throw Object.assign(new Error('The file was uploaded, but print start could not be confirmed. Check the printer before sending again.'), { code: 'start-uncertain' });
       }
     }
     return { name };
+    } finally {
+      if (wrapped) fs.rmSync(path.dirname(wrapped), { recursive: true, force: true });
+    }
   }
   disconnect() { if (this.mqtt) this.mqtt.end(); }
 }
