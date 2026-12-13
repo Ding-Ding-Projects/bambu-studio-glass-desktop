@@ -111,12 +111,19 @@ foreach ($path in $paths) {
     throw "Release asset verification failed for $($file.Name)"
   }
 }
+# Promote it to the update channel when main contains this commit and no newer build is
+# already latest. Requiring main to be unchanged meant that while pushes kept arriving, no
+# build ever became latest and installed apps saw no update at all.
 if ($env:GITHUB_REF -eq 'refs/heads/main') {
-  $current = gh api "repos/$repo/commits/main" --jq .sha
+  $status = gh api "repos/$repo/compare/$sha...main" --jq .status
   if ($LASTEXITCODE) { throw 'Could not verify the update channel' }
-  if ($current -eq $sha) {
-    gh release edit $tag -R $repo --latest
-    if ($LASTEXITCODE) { throw 'Could not promote the verified main release' }
+  if ($status -in @('ahead', 'identical')) {
+    $latestTag = gh api "repos/$repo/releases/latest" --jq .tag_name 2>$null
+    $latestRun = if ($latestTag -match '-ci\.(\d+)$') { [int]$Matches[1] } else { 0 }
+    if ([int]$env:GITHUB_RUN_NUMBER -gt $latestRun) {
+      gh release edit $tag -R $repo --latest
+      if ($LASTEXITCODE) { throw 'Could not promote the verified main release' }
+    }
   }
 }
 "Published $($view.url)"
