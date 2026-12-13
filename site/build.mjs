@@ -1534,7 +1534,7 @@ ${history.map(relCard).join('\n')}
   const DRAW_PENS = DRAW.PENS.map((p) => [p.id, p.name, p.key, PEN_ICON[p.id]]);
   const DRAW_COLOURS = DRAW.COLOURS;
   page({
-    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'statusout-core.js', 'display-core.js', 'tools.js'],
+    file: 'tools.html', title: 'Tools', active: 'tools', scripts: ['exports-core.js', 'convert-core.js', 'qr-read.js', 'types-core.js', 'draw-core.js', 'webapp-core.js', 'requests-core.js', 'installer-core.js', 'modelfile-core.js', 'buildplan-core.js', 'deps-core.js', 'icon-core.js', 'statusout-core.js', 'display-core.js', 'queue-core.js', 'tools.js'],
     desc: 'Small tools that run in your browser: Base64 for text and files with a history, a file converter that tells a file by its bytes, one-time codes, a colour picker that translates any colour, a JSON editor that writes types in nine languages, pens for drawing on pictures, and a web app builder that makes a site to run in Docker. Nothing you type or drop here leaves this device.',
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
@@ -2078,14 +2078,21 @@ ${history.map(relCard).join('\n')}
   <section class="card tcard tdpright" aria-labelledby="dp-check">
     <div class="thead"><h2 id="dp-check">Check a file</h2></div>
     <label class="tdpdrop" ${dp('drop')}>
-      <input type="file" ${dp('file')} class="vh" data-no-info>
+      <input type="file" ${dp('file')} class="vh" multiple data-no-info>
       <span class="tdpdropic">${icon('upload')}</span>
       <strong>Drop a download or a .receipt.json</strong>
       <span class="cap">or press to choose one</span>
     </label>
     <div class="tdpwork" ${dp('work')} hidden>
+      <p class="cap tdpworkname" ${dp('workname')}></p>
       <div class="tdpbar" role="progressbar" aria-label="Reading the file" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" ${dp('bar')}><span></span></div>
       <div class="trow"><span class="cap" ${dp('pct')}>0%</span>${tbtn(dp('stop'), 'x', 'Stop')}</div>
+    </div>
+    <div class="tdpqueue" ${dp('queue')} hidden>
+      <div class="thead"><h3 id="dp-queue">Files waiting their turn</h3><span class="chip mute" ${dp('qcount')}>0 waiting</span></div>
+      <ol aria-labelledby="dp-queue" aria-live="polite" data-no-info></ol>
+      <div class="trow">${tbtn(dp('qclear'), 'x', 'Cancel every file', 'btn text danger')}</div>
+      <p class="cap">One file is read at a time. A file you add while another is read waits for it, and says what it waits for.</p>
     </div>
     <div class="tdpresult" ${dp('result')} role="status" aria-live="polite" hidden></div>
     <div class="thead"><h3 id="dp-paste">Or paste a SHA-256</h3></div>
@@ -2656,6 +2663,7 @@ ${history.map(relCard).join('\n')}
   const iconCoreJs = await readFile(join(here, 'src', 'icon-core.js'), 'utf8');
   const statusOutJs = await readFile(join(here, 'src', 'statusout-core.js'), 'utf8');
   const displayJs = await readFile(join(here, 'src', 'display-core.js'), 'utf8');
+  const queueJs = await readFile(join(here, 'src', 'queue-core.js'), 'utf8');
   const drumJs = await readFile(join(here, 'src', 'drumroll.js'), 'utf8');
   const wsCoreJs = await readFile(join(here, 'src', 'workspace-core.js'), 'utf8');
   const wsJs = await readFile(join(here, 'src', 'workspace.js'), 'utf8');
@@ -2689,7 +2697,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   const keptPages = pages.filter((p) => !p.file.startsWith('screens/') && !p.file.startsWith('boards/') && p.file !== '404.html');
   const OFFLINE_KEEP = [...keptPages.map((p) => p.file), ...Object.keys(assetTexts), 'words.js', 'icons.js', 'search-index.js', 'favicon.svg', ...fontFiles, PDF_FILE];
   let OFFLINE_BYTES = pdf.bytes.length + keptPages.reduce((n, p) => n + Buffer.byteLength(p.html), 0) + Object.values(assetTexts).reduce((n, t) => n + Buffer.byteLength(t), 0) + 600000;
@@ -2720,6 +2728,7 @@ ${history.map(relCard).join('\n')}
     ['icon-core.js', iconCoreJs, 'js'],
     ['statusout-core.js', statusOutJs, 'js'],
     ['display-core.js', displayJs, 'js'],
+    ['queue-core.js', queueJs, 'js'],
     ['controls.js', controlsJs, 'js'],
     ['drumroll.js', drumJs, 'js'],
     ['workspace-core.js', wsCoreJs, 'js'],

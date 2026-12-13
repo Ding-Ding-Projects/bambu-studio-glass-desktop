@@ -2220,16 +2220,20 @@
       "id": "queue-instead-of-wait",
       "group": "nav",
       "title": "Queue an action behind a running job",
-      "state": "article",
+      "state": "here",
       "sum": "A queued action can start after its blocking job finishes. The person can see what it is waiting for and cancel it.",
-      "site": "Open the workspace guide to learn how to queue a slice or comparison. The documentation website cannot run the desktop slicing engine.",
-      "link": "docs/workspace-tabs.html",
-      "noBoard": "The queue requirement was added after the initial 136 feature boards.",
+      "site": "The website has a job queue of its own, used by the Downloads tab on the Tools page. Drop several downloads at once, or add one while another is being read, and they wait their turn: one file is read at a time, each waiting file says what it is waiting for and how many are ahead of it, and any file can be cancelled, waiting or running. A cancelled or failed file never stops the next one, and finished files show what was found. Queuing a slice or a comparison behind a running slice is the desktop app's, because the website cannot run the slicing engine.",
+      "link": "tools.html#deps",
+      "set": "Open Tools and choose Downloads. Drop several files on Check a file, or add another while one is being read. Press the cross beside a file to cancel it, or Cancel every file.",
+      "wrong": "If a file shows Could not read, the browser could not open it; the next file still goes on. Add it again to retry.",
+      "privacy": "Files are read in this browser and never sent. The queue is kept only until you leave the page.",
+      "checked": "Tests check that one job runs at a time in the order added, that a waiting job names what it waits for and how many are ahead, that cancelling a waiting job means it never starts, that cancelling the running one lets the next go, that a failing job never stops the next, and that the queue sends and keeps nothing. Three 40 MB files were dropped at once on the built page and checked in turn. Checked on desktop, phone and light theme.",
       "rel": [
         "tabs",
         "progress-recovery",
         "notifications"
-      ]
+      ],
+      "noBoard": "The queue requirement was added after the initial 136 feature boards."
     },
     {
       "id": "ci-disabled-drumroll",

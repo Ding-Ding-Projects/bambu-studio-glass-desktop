@@ -1046,6 +1046,7 @@
         hist.unshift({ what, tone, head });
         if (hist.length > 30) hist.pop();
         drawHist();
+        return head;
       };
       const drawHist = () => {
         el('hist').innerHTML = hist.map((h) => `<li class="${h.tone}">${icon(h.tone === 'ok' ? 'check' : h.tone === 'bad' ? 'warn' : 'info', 's')}<span><strong>${esc(h.what)}</strong><span class="cap">${esc(h.head)}</span></span></li>`).join('');
@@ -1059,36 +1060,57 @@
         el('pct').textContent = `${pct}% of ${size(total)}`;
       };
 
-      const check = async (file) => {
-        if (!file) return;
-        const id = ++job;
+      // Files wait their turn: one is read at a time, each waiting file says what it waits for,
+      // and any of them can be cancelled.
+      const QS = window.BSG_QUEUE;
+      const STATE = { queued: ['Waiting', 'history'], running: ['Reading', 'refresh'], done: ['Checked', 'check'], failed: ['Could not read', 'warn'], cancelled: ['Cancelled', 'x'] };
+      const drawQueue = (rows) => {
+        const q = el('queue');
+        if (!q) return;
+        const shown = rows.filter((r) => r.state !== 'done' || rows.length <= 6).slice(-8);
+        q.hidden = !rows.some((r) => r.state === 'queued' || r.state === 'running') && rows.length < 2;
+        el('qcount').textContent = `${rows.filter((r) => r.state === 'queued').length} waiting`;
+        q.querySelector('ol').innerHTML = shown.map((r, n) => `<li class="${r.state}" style="--n:${n}"><span class="tdpqic">${icon(STATE[r.state][1], 's')}</span><div><strong>${esc(r.label)}</strong><span class="cap">${esc(r.state === 'queued' ? QS.waitText(r.waitingFor) : r.state === 'running' ? `Reading, ${Math.floor(r.progress * 100)}%` : r.note || STATE[r.state][0])}</span></div>${r.state === 'queued' || r.state === 'running' ? `<button type="button" class="btn icon text" data-dp-cancel="${r.id}" aria-label="Cancel ${esc(r.label)}" title="Cancel">${icon('x', 's')}</button>` : `<span class="chip mute">${STATE[r.state][0]}</span>`}</li>`).join('');
+      };
+      const queue = QS ? QS.createQueue({ onChange: drawQueue }) : null;
+      const hashJob = (file) => async (jobh) => {
         el('result').hidden = true;
-        if (/\.json$/i.test(file.name) && file.size < 65536) {
-          show(D.readReceipt(list, await file.text()), file.name);
-          return;
-        }
         el('work').hidden = false;
+        el('workname').textContent = `Reading ${file.name}`;
         panel.classList.add('hashing');
         progress(0, file.size);
         const hash = makeSha256();
         try {
           for (let at = 0; at < file.size; at += CHUNK) {
             const part = new Uint8Array(await file.slice(at, at + CHUNK).arrayBuffer());
-            if (id !== job) return;
+            if (jobh.cancelled()) return 'Stopped while running.';
             hash.update(part);
             progress(Math.min(file.size, at + CHUNK), file.size);
+            jobh.progress(Math.min(file.size, at + CHUNK) / (file.size || 1));
             await new Promise((r) => setTimeout(r, 0));
           }
-          if (id !== job) return;
-          show(D.matchFile(list, { name: file.name, size: file.size, hex: hash.hex() }), file.name);
+          if (jobh.cancelled()) return 'Stopped while running.';
+          return show(D.matchFile(list, { name: file.name, size: file.size, hex: hash.hex() }), file.name);
         } catch (e) {
-          if (id === job) show({ kind: 'bad', text: 'This browser could not read the file.' }, file.name);
+          throw new Error('This browser could not read the file.');
         } finally {
-          if (id === job) { el('work').hidden = true; panel.classList.remove('hashing'); }
+          if (!queue.running() || queue.running().id === jobh.id) { el('work').hidden = true; panel.classList.remove('hashing'); }
         }
       };
+      const check = async (file) => {
+        if (!file) return;
+        if (/\.json$/i.test(file.name) && file.size < 65536) {
+          el('result').hidden = true;
+          show(D.readReceipt(list, await file.text()), file.name);
+          return;
+        }
+        const waiting = queue.running();
+        queue.add(file.name, hashJob(file));
+        if (waiting) toast(`${file.name} is queued. It starts once ${waiting.label} is done.`);
+      };
+      const checkAll = (files) => { for (const f of Array.from(files || [])) check(f); };
 
-      el('file').addEventListener('change', () => { check(el('file').files[0]); el('file').value = ''; });
+      el('file').addEventListener('change', () => { checkAll(el('file').files); el('file').value = ''; });
       const drop = el('drop');
       drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
       drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -1096,14 +1118,27 @@
         e.preventDefault();
         e.stopPropagation();
         drop.classList.remove('over');
-        check(e.dataTransfer && e.dataTransfer.files[0]);
+        checkAll(e.dataTransfer && e.dataTransfer.files);
       });
       el('stop').addEventListener('click', () => {
-        job++;
+        const r = queue.running();
+        if (!r) return;
+        queue.cancel(r.id);
         el('work').hidden = true;
         panel.classList.remove('hashing');
-        toast('Stopped. Nothing was checked.');
+        toast(`Stopped ${r.label}. Nothing was checked.`);
       });
+      if (el('queue')) {
+        el('queue').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-dp-cancel]');
+          if (!b) return;
+          const id = Number(b.dataset.dpCancel);
+          const r = queue.running();
+          if (queue.cancel(id) && r && r.id === id) { el('work').hidden = true; panel.classList.remove('hashing'); }
+          toast('Cancelled. The next file goes on.');
+        });
+        el('qclear').addEventListener('click', () => { const n = queue.cancelAll(); el('work').hidden = true; panel.classList.remove('hashing'); toast(n ? `Cancelled ${n} ${n === 1 ? 'file' : 'files'}.` : 'Nothing is waiting.'); });
+      }
       const compare = () => {
         const r = D.matchHex(list, el('hex').value);
         if (r.kind === 'empty') { el('hex').focus(); return; }
