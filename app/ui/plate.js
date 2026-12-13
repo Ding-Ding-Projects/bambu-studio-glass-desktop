@@ -557,34 +557,38 @@
     saveButton.setAttribute('aria-busy', String(saving));
   }
   async function saveProjectCopy() {
-    const unavailable = (message) => { Kit.toast(message, { error: true }); return { ok: false, error: message }; };
     if (saving) return { ok: false, busy: true };
+    const owner = ui.sessions?.owner?.();
+    const notify = (event, message, options) => {
+      const notice = Kit.toast(message, options);
+      if (window.bsg?.hosted) ui.transferNotice?.(owner, 'layout', event, message, notice);
+    };
+    const unavailable = (message) => { notify('failed', message, { error: true }); return { ok: false, error: message }; };
     if (!state.all.length) return unavailable('Add a model before saving a project copy.');
     if (drag || paintState.stroke || txNote.dataset.busy || ui.sessions?.busy?.()) {
       return unavailable('Finish the current edit or import before saving a project copy.');
     }
     const api = window.bsg?.project;
     if (typeof api?.saveLayout !== 'function') return unavailable('Saving a 3MF copy is unavailable here. Your edits are still open.');
-    const owner = ui.sessions?.owner?.();
     saving = true;
     updateSave();
     try {
       const result = await api.saveLayout(copyLayout());
       if (result?.canceled || result?.cancelled) {
-        Kit.toast('Save cancelled. Your open project is unchanged.', { tone: 'warn' });
+        notify('cancelled', 'Save cancelled. Your open project is unchanged.', { tone: 'warn' });
         return result;
       }
       if (!result?.ok) {
         if (result?.error) {
-          Kit.toast(result.error, { error: true });
+          notify('failed', result.error, { error: true });
           return result;
         }
         return unavailable('The project copy could not be saved. Your edits are still open.');
       }
       // The user can keep editing or change tabs while a download is in progress.
       const stale = owner && (ui.sessions.current() !== owner.id || !ui.sessions.valid(owner));
-      if (stale) Kit.toast('The copy contains the earlier layout. Newer edits were not included.', { tone: 'warn' });
-      else if (window.bsg.hosted) Kit.toast('3MF copy prepared for download. The original tab stays open.', { ms: 7000 });
+      if (stale) notify('stale', 'The copy contains the earlier layout. Newer edits were not included.', { tone: 'warn' });
+      else if (window.bsg.hosted) notify('done', '3MF copy prepared for download. The original tab stays open.', { ms: 7000 });
       else Kit.toast('3MF project copy saved. The original tab stays open.', { ms: 7000 });
       return stale ? { ...result, stale: true } : result;
     } catch {

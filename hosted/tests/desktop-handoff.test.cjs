@@ -8,12 +8,13 @@ const fs = require('node:fs');
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
 
 function setup() {
-  const view = { id: 'first', revision: 1, models: 1, busy: false, code: 'opaque/file.gcode', mode: 'en',
+  const view = { notices: [], id: 'first', revision: 1, models: 1, busy: false, code: 'opaque/file.gcode', mode: 'en',
     requests: [], downloads: [], saves: 0, result: { ok: true, path: 'layout.3mf' } };
   function el(tag, props = {}, ...children) {
     return {
       tag, ...props, textContent: props.text || '', children, isConnected: true,
-      append(child) { this.children.push(child); },
+      append(...nodes) { this.children.push(...nodes); },
+      before() {}, replaceChildren(...nodes) { this.children = nodes; }, addEventListener() {},
       setAttribute(k, v) { this[k] = v; },
       scrollIntoView() {}, remove() { this.isConnected = false; },
       click() { view.downloads.push(this.href); }
@@ -24,7 +25,8 @@ function setup() {
   const events = new Map();
   view.emit = event => { for (const fn of events.get(event) || []) fn(); };
   const document = {
-    getElementById: id => id === 'cloud-card' ? card : ['btn-slice', 'btn-slice-label'].includes(id) ? el('button') : null,
+    getElementById: id => id === 'cloud-card' ? card : ['btn-slice', 'btn-slice-label', 'file-tabs'].includes(id) ? el('button') : null,
+    dispatchEvent: e => view.emit(e.type),
     addEventListener(event, callback) {
       if (!events.has(event)) events.set(event, new Set());
       events.get(event).add(callback);
@@ -68,10 +70,18 @@ function setup() {
   const ui = window.bsgUi;
   ui.current = () => 'device';
   ui.preparePanel = { sliceStart() {}, sliceFailed() {} };
-  ui.jobs = {
-    create: (_label, notify) => new JobQueue((...args) => { notify(...args); view.emit('bsg:job-queue'); }),
-    open() {}
+  ui.toast = view.toast = (text, options) => {
+    const node = el('div', { text, options });
+    view.notices.push(node);
+    return node;
   };
+  ui.onPrefs = () => {};
+  context.CustomEvent = class { constructor(type) { this.type = type; } };
+  context.BsgJobQueue = JobQueue;
+  context.Kit = window.Kit;
+  vm.runInContext(read('../app/ui/jobqueue.js'), context);
+  ui.jobs = window.BsgJobCenter(ui);
+  view.ui = ui;
   window.bsg.slice = () => new Promise(resolve => { view.finish = resolve; });
   window.bsg.readGcode = async () => ({ ok: true });
   ui.sliceQueue = window.BsgSliceQueue({
@@ -89,6 +99,8 @@ function setup() {
     view.layout = panel.children[2].children[0];
     view.gcode = panel.children[3].children[0];
     view.status = panel.children[4];
+    view.attention = panel.children[5];
+    view.history = panel.children[6].children[0];
     view.codeHint = panel.children[3].children[1];
     view.retry = panel.children[3].children[2];
     return panel;
@@ -315,4 +327,50 @@ test('an unrelated engine job never blocks a layout copy and an editor operation
   assert.match(panel.children[2].children[1].textContent, /layout edit or import/);
   release({ ok: true });
   await estimate;
+});
+
+test('opening a handoff collects only the active transfer notices, including the slice started before it opened', async () => {
+  const view = setup();
+  const unrelated = view.toast('Other activity');
+  const otherProject = view.toast('Other project');
+  view.ui.transferNotice({ id: 'other' }, 'slice', 'started', 'Other project', otherProject);
+  view.slice();
+  const slice = view.notices.at(-1);
+  assert.match(slice.textContent, /Started.*Slice/);
+  assert.equal(slice.isConnected, true);
+  view.expand();
+  assert.equal(slice.isConnected, false);
+  await view.gcode.onclick();
+  view.expectedRef = 'opaque/current.gcode';
+  view.finish(sliced(view.expectedRef));
+  await settle();
+  assert.match(view.status.textContent, /Finished.*Download G-code/);
+  const copy = view.toast('3MF ready');
+  view.ui.transferNotice(view.ui.sessions.owner(), 'layout', 'done', '3MF ready', copy);
+  assert.equal(view.status.textContent, '3MF ready');
+  assert.deepEqual(view.notices.filter(n => n.isConnected), [unrelated, otherProject]);
+  assert.equal(view.history.hidden, false);
+  assert.equal(view.history.children[1].children.length, 6);
+  assert.equal(view.status.role, 'status');
+  assert.equal(view.attention.role, 'alert');
+});
+
+test('a paused or cancelled transfer remains actionable when another format completes', async () => {
+  const view = setup();
+  view.slice();
+  view.expand();
+  await view.gcode.onclick();
+  view.finish({ ok: false, error: 'Slice unavailable' });
+  await settle();
+  assert.match(view.attention.textContent, /Paused.*Slice unavailable/);
+  assert.equal(view.retry.hidden, false);
+  view.ui.transferNotice(view.ui.sessions.owner(), 'layout', 'done', 'Copy ready', view.toast('Copy ready'));
+  assert.match(view.attention.textContent, /Paused/);
+  assert.equal(view.status.textContent, 'Copy ready');
+  await view.gcode.onclick();
+  assert.match(view.attention.textContent, /Cancelled/);
+  assert.equal(view.notices.some(n => n.isConnected), false);
+  view.toggle.onclick();
+  view.queue.cancel(view.queue.failed);
+  assert.equal(view.notices.at(-1).isConnected, true);
 });

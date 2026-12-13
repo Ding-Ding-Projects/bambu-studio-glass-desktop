@@ -26,3 +26,12 @@
 @media (max-width: 540px) {
   .dh-export .dh-retry { justify-self: stretch; }
 }
+.dh-panel .dh-attention { color: var(--danger); font-weight: 600; }
+.dh-attention:empty { display: none; }
+.dh-activity { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.dh-history { flex: 1 1 150px; min-width: 0; }
+.dh-history[open] { flex-basis: 100%; }
+.dh-history summary { padding: 13px 4px; min-height: 48px; cursor: pointer; color: var(--acc); font-weight: 600; }
+.dh-log { margin: 0; padding: 0 0 0 24px; max-height: 10rem; overflow: auto; font-size: 13px; color: var(--muted); }
+.dh-log li { padding-block: 4px; }
+.g-dialog:has(.dh-panel) > .g-dialog-actions { position: sticky; bottom: 0; padding-block: 4px; background: var(--solid); border-radius: 18px; }

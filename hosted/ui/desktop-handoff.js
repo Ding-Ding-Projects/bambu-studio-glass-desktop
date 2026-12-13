@@ -16,6 +16,25 @@
   const queue = ui.sliceQueue?.queue;
   const owns = (job, owner) => job.owner.id === owner.id && job.owner.revision === owner.revision;
   const cancelled = () => ({ ok: false, cancelled: true });
+
+  // Kit already recorded these in Notifications and the event log. Move only
+  // this project's transfer notices into the panel, including a still-visible
+  // slice notice from before the panel opened. Other toasts keep their lifetime.
+  const notices = [];
+  const panels = new Map();
+  ui.transferNotice = (owner, kind, event, message, toast) => {
+    if (!owner || !['slice', downloadKind, 'layout'].includes(kind)) return;
+    const entry = { id: owner.id, kind, event, message, toast };
+    notices.unshift(entry);
+    if (notices.length > 40) notices.pop();
+    for (const [section, receive] of panels) {
+      if (section.isConnected) receive(entry);
+      else panels.delete(section);
+    }
+  };
+  document.addEventListener('bsg:project-close', ({ detail }) => {
+    for (let i = notices.length - 1; i >= 0; i--) if (notices[i].id === detail) notices.splice(i, 1);
+  });
   // Switches invalidate the request even if the person returns to the same tab before the response.
   document.addEventListener('bsg:project-switch', () => queue?.cancelAll(job => job.kind === downloadKind));
   function enqueue(slice, owner) {
@@ -39,6 +58,15 @@
     const prefix = 'dh-' + (++panelId);
     let offered = null;
     const status = el('p', { class: 'dh-status', role: 'status', 'aria-live': 'polite' });
+    const attention = el('p', { class: 'dh-attention', role: 'alert' });
+    const log = el('ol', { class: 'dh-log', tabindex: '0', 'aria-label': t('Transfer history', '轉移記錄') });
+    const history = el('details', { class: 'dh-history', hidden: true },
+      el('summary', { text: t('Transfer history', '轉移記錄') }), log);
+    const jobs = el('button', { class: 'g-btn is-text', type: 'button', onclick: () => {
+      // Leave this modal before opening the queue so only one keyboard trap is active.
+      const close = section.closest('.g-dialog')?.querySelector(':scope > .g-dialog-actions > button:only-child');
+      if (close) { close.click(); ui.jobs.open(); }
+    } }, icon('clock', 18), t('Job queue', '工作佇列'));
     const name = el('strong', { dataset: { noWords: '' } });
     const layoutHint = el('p', { class: 'g-cap', id: prefix + '-layout-hint' });
     const codeHint = el('p', { class: 'g-cap', id: prefix + '-code-hint', 'aria-live': 'polite' });
@@ -61,7 +89,8 @@
       name,
       el('div', { class: 'dh-export' }, layout, layoutHint),
       el('div', { class: 'dh-export' }, code, codeHint, retry),
-      status,
+      status, attention,
+      el('div', { class: 'dh-activity' }, history, jobs),
       el('h3', { text: t('On your computer', '喺電腦上繼續') }),
       el('p', { text: t('Open Bambu Studio Glass on Windows. Open the 3MF as a project and review the plates in Prepare. Check the local presets before slicing. A G-code file opens in Preview and cannot restore an editable layout.',
         '喺 Windows 開啟 Bambu Studio Glass。用專案方式開啟 3MF，再喺「準備」核對打印板同本機預設，然後先切片。G-code 只可以喺「預覽」檢視，唔可以還原可編輯嘅排版。') }),
@@ -71,8 +100,38 @@
         icon('globe', 18), el('span', { text: t('Get Glass for Windows ↗', '下載 Windows 版 Glass ↗') })),
       el('p', { class: 'g-cap', text: t('The official releases page opens in a new tab. Choose the installer or portable desktop build. Verify the checksum before opening it.',
         '官方版本頁面會喺新分頁開啟。揀安裝程式或免安裝桌面版，開啟前請核對校驗碼。') }));
+    function receive(entry) {
+      const id = ui.sessions.current();
+      if (entry && entry.id !== id) return;
+      const recent = notices.filter(n => n.id === id);
+      for (const n of recent) {
+        n.toast?.remove();
+        n.toast = null;
+      }
+      if (!recent.length) {
+        status.textContent = attention.textContent = '';
+        history.hidden = true;
+        log.replaceChildren();
+        return;
+      }
+      history.hidden = false;
+      log.replaceChildren(...recent.map(n => el('li', { text: n.message })));
+      const latest = recent[0];
+      const alert = recent.find(n => ['failed', 'cancelled', 'stale'].includes(n.event) &&
+        recent.find(other => other.kind === n.kind) === n);
+      status.textContent = latest === alert ? '' : latest.message;
+      const warning = alert?.message || '';
+      if (attention.textContent !== warning) attention.textContent = warning;
+    }
+    receive();
+    panels.set(section, receive);
+    let shownOwner = ui.sessions.current();
     function sync() {
       const owner = ui.sessions.owner();
+      if (owner.id !== shownOwner) {
+        shownOwner = owner.id;
+        receive();
+      }
       const busy = pending || ui.sessions.busy();
       const jobs = queue?.jobs || [];
       const queued = jobs.find(job => job.kind === downloadKind && owns(job, owner));
@@ -135,15 +194,22 @@
       else if (!result?.ok || !result.path) message = t('Could not prepare the file. Check the project and your connection.', '準備唔到檔案，請檢查專案同網絡。');
       else if (result.stale || !current()) message = t('The download uses the earlier version. Download again for the latest changes.', '下載嘅係之前嘅版本。要最新修改，請重新下載。');
       else message = t('Download requested. Check your browser’s downloads.', '已要求下載。請查看瀏覽器嘅下載記錄。');
-      status.textContent = message;
-      if (!section.isConnected) ui.toast(message);
+      // A queued slice can finish while a layout copy is being written.
+      // Preserve its actionable outcome separately from the latest transfer.
+      if (!isLayout || result?.busy || !result) {
+        const event = result?.cancelled || result?.canceled ? 'cancelled' : result?.ok ? 'done' : 'failed';
+        const toast = section.isConnected ? null : ui.toast(message, { error: event === 'failed' });
+        ui.transferNotice(owner, isLayout ? 'layout' : downloadKind, event, message, toast);
+      }
       sync();
+      if (attention.textContent !== message) status.textContent = message;
     }
     sync();
     document.addEventListener('bsg:job-queue', sync);
     // Editor availability also changes independently of the engine queue.
     const timer = setInterval(() => {
       if (!section.isConnected) {
+        panels.delete(section);
         document.removeEventListener('bsg:job-queue', sync);
         clearInterval(timer);
       } else sync();

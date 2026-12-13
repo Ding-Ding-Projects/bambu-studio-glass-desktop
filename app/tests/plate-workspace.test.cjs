@@ -337,3 +337,33 @@ test('Ctrl+S invokes one copy, while repeats and dialogs cannot save and stale c
   const dictionary = require('../ui/i18n/yue-HK.json').strings;
   assert.equal(dictionary['Save project copy'], '儲存專案副本');
 });
+
+test('only hosted copies offer their own recorded notice to the handoff, including failure and cancellation', async () => {
+  const { plate, ui, window } = workspace();
+  plate.load(triangle);
+  const recorded = [], received = [];
+  window.Kit.toast = text => {
+    const notice = { text };
+    recorded.push(notice);
+    return notice;
+  };
+  ui.sessions = { current: () => 'a', valid: () => true, owner: () => ({ id: 'a', revision: 3 }) };
+  ui.transferNotice = (...args) => received.push(args);
+  let result = { ok: true };
+  window.bsg = { hosted: false, project: { saveLayout: async () => result } };
+  await plate.saveProjectCopy();
+  assert.equal(recorded.length, 1);
+  assert.equal(received.length, 0);
+  window.bsg.hosted = true;
+  for (const outcome of [{ ok: true }, { cancelled: true }, { ok: false, error: 'Unavailable' }]) {
+    result = outcome;
+    await plate.saveProjectCopy();
+  }
+  assert.deepEqual(received.map(entry => entry[2]), ['done', 'cancelled', 'failed']);
+  received.forEach(([owner, kind, , text, notice], i) => {
+    assert.equal(owner.id, 'a');
+    assert.equal(kind, 'layout');
+    assert.equal(notice, recorded[i + 1]);
+    assert.equal(notice.text, text);
+  });
+});
