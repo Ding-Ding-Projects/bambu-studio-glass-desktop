@@ -12,3 +12,16 @@ option { background: var(--solid); }
 #retry { margin-top: 14px; }
 #status { color: var(--danger); }
 header strong { display: inline-flex; align-items: center; gap: 8px; }
+main, section { min-height: 0; min-width: 0; }
+section { flex: 0 0 auto; }
+input { width: 100%; }
+#retry[aria-disabled=true] { cursor: progress; }
+@media (max-width: 440px) {
+  main { padding: 10px; }
+  section { padding: 18px; border-radius: 22px; }
+  header { margin-bottom: 16px; }
+  h1 { font-size: 24px; }
+  p { line-height: 1.45; margin: 8px 0; }
+  form { gap: 14px; margin-top: 16px; }
+  .g-btn { width: 100%; }
+}

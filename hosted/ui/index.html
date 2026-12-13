@@ -24,18 +24,18 @@
           <option value="both">Both / 雙語</option>
         </select>
       </header>
-      <h1 id="title">Connecting…</h1>
+      <h1 id="title" tabindex="-1" aria-live="polite" aria-atomic="true">Connecting…</h1>
       <p id="description"></p>
-      <form method="post" hidden>
-        <label><span id="userLabel"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label><span id="passLabel"></span><input type="password" name="password" autocomplete="current-password" required></label>
+      <form method="post" aria-labelledby="title" aria-describedby="description status" hidden>
+        <label><span id="userLabel"></span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" disabled required></label>
+        <label><span id="passLabel"></span><input type="password" name="password" autocomplete="current-password" disabled required></label>
         <button type="submit" class="g-btn is-filled">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
           <span id="action"></span>
         </button>
       </form>
       <p role="status" id="status"></p>
-      <button id="retry" type="button" class="g-btn is-tonal" hidden>
+      <button id="retry" type="button" class="g-btn is-tonal" aria-describedby="description status" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
         <span id="retryLabel"></span>
       </button>
