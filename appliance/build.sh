@@ -70,16 +70,13 @@ fi
 download "$url/$media" "$media"
 printf '%s  %s\n' "$hash" "$media" | sha256sum --check --strict
 
-ubuntu=ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 golang=golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
 tailscale=tailscale/tailscale@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
 tag=$(basename "$scratch" | tr '[:upper:]' '[:lower:]' | sed 's/^\.//')
 login="glass-appliance/tailscale-login:$tag"
 app_local="glass-appliance/app:$tag"
 tailscale_local="glass-appliance/tailscale:$tag"
-package_container=
 cleanup() {
-    if [[ -n $package_container ]]; then docker rm "$package_container" >/dev/null || true; fi
     docker image rm "$login" "$app_local" "$tailscale_local" >/dev/null 2>&1 || true
     rm -rf -- "$scratch"
 }
@@ -95,18 +92,7 @@ docker buildx build --pull --platform "$platform" --load \
     --build-arg "GO_IMAGE=$golang" --build-arg "TAILSCALE_IMAGE=$tailscale" \
     --tag "$login" "$root/tailscale-login"
 
-mkdir -p payload/packages
-package_container=$(docker create --platform "$platform" "$ubuntu" bash -ec '
-    apt-get update
-    apt-get -y --no-install-recommends --download-only install docker.io nginx curl openssl python3
-    mkdir /packages
-    cp /var/cache/apt/archives/*.deb /packages/
-')
-docker start -a "$package_container"
-test "$(docker inspect --format '{{.State.ExitCode}}' "$package_container")" = 0
-docker cp "$package_container:/packages/." payload/packages
-docker rm "$package_container" >/dev/null
-package_container=
+mkdir -p payload
 docker image save --platform "$platform" "$app_local" "$tailscale_local" "$login" | gzip -1n > payload/images.tar.gz
 printf 'APP_IMAGE=%s\nTAILSCALE_IMAGE=%s\nLOGIN_IMAGE=%s\n' "$app_local" "$tailscale_local" "$login" > payload/images.env
 printf 'BASE_MEDIA=%s\nBASE_MEDIA_SHA256=%s\nSOURCE_IMAGE=%s\nTAILSCALE_SOURCE_IMAGE=%s\n' "$media" "$hash" "$image" "$tailscale" > payload/media.env
@@ -130,6 +116,13 @@ else
     mv -f -- expanded.raw appliance.raw
 fi
 
+# Install against this guest's own package database. A minimal container may
+# resolve a different set of dependencies than the cloud and Pi images.
+# Finish the network-dependent pass before introducing application payloads.
+virt-customize --network --format raw -a appliance.raw \
+    --upload "$root/guest/provision.sh:/tmp/glass-provision.sh" \
+    --run-command '/bin/bash /tmp/glass-provision.sh' \
+    --delete /tmp/glass-provision.sh
 virt-customize --no-network --format raw -a appliance.raw \
     --mkdir /opt/glass-appliance --copy-in payload:/opt/glass-appliance \
     --upload "$root/guest/start.sh:/opt/glass-appliance/start.sh" \

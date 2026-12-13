@@ -31,7 +31,11 @@ pid=
 cleanup() {
     status=$?
     if [[ -n $pid ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
-    if ((status != 0)) && [[ -f $scratch/serial.log ]]; then tail -n 80 "$scratch/serial.log" >&2; fi
+    if ((status != 0)) && [[ -f $scratch/serial.log ]]; then
+        grep -aE 'BSG_APPLIANCE_(ERROR|STEP)|glass-appliance.service|docker.service|Kernel panic|VFS:|failed to mount' "$scratch/serial.log" |
+            tail -n 50 | tr -cd '\11\12\15\40-\176' >&2 || true
+        tail -n 14 "$scratch/serial.log" | tr -cd '\11\12\15\40-\176' >&2
+    fi
     rm -rf -- "$scratch"
 }
 trap cleanup EXIT
@@ -46,7 +50,9 @@ if [[ $arch == x86_64 ]]; then
         exit 1
     fi
     cp -- "$vars" "$scratch/efi-vars.fd"
-    qemu-system-x86_64 -machine q35 -m 4096 -smp 2 "${common[@]}" \
+    accel=(-accel tcg,thread=multi)
+    if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=(-accel kvm -cpu host); fi
+    qemu-system-x86_64 -machine q35 "${accel[@]}" -m 4096 -smp 2 "${common[@]}" \
         -drive "if=pflash,format=raw,readonly=on,file=$ovmf" \
         -drive "if=pflash,format=raw,file=$scratch/efi-vars.fd" \
         -drive "if=virtio,format=raw,file=$scratch/disk.raw" -device virtio-net-pci,netdev=lan &
@@ -72,15 +78,16 @@ else
 fi
 pid=$!
 
-for ((attempt=0; attempt<180; attempt++)); do
+for ((attempt=0; attempt<240; attempt++)); do
     kill -0 "$pid" 2>/dev/null || { echo 'QEMU stopped before appliance readiness.' >&2; exit 1; }
-    if grep -Eq '^TLS certificate SHA-256: [0-9A-F:]{95}' "$scratch/serial.log" 2>/dev/null; then break; fi
+    if grep -aEq 'TLS certificate SHA-256: [0-9A-F:]{95}' "$scratch/serial.log" 2>/dev/null; then break; fi
+    if grep -aq 'BSG_APPLIANCE_ERROR' "$scratch/serial.log" 2>/dev/null; then echo 'Guest startup reported a failure.' >&2; exit 1; fi
     sleep 5
 done
-if ((attempt == 180)); then echo 'Appliance readiness timed out.' >&2; exit 1; fi
+if ((attempt == 240)); then echo 'Appliance readiness timed out.' >&2; exit 1; fi
 
-guest=$(sed -n 's/^Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | tail -1)
-fingerprint=$(sed -n 's/^TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | tail -1)
+guest=$(sed -n 's/.*Application: https:\/\/\([0-9.]*\):8080\/.*/\1/p' "$scratch/serial.log" | tail -1)
+fingerprint=$(sed -n 's/.*TLS certificate SHA-256: \([0-9A-F:]*\).*/\1/p' "$scratch/serial.log" | tail -1)
 [[ $guest =~ ^[0-9]+(\.[0-9]+){3}$ && $fingerprint =~ ^[0-9A-F]{2}(:[0-9A-F]{2}){31}$ ]]
 for port in "$app_port" "$login_port"; do
     timeout 10 openssl s_client -connect "127.0.0.1:$port" -showcerts </dev/null 2>/dev/null |

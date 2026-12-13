@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+phase=initialization
+report_error() {
+    local rc=$1 line=$2
+    printf 'BSG_APPLIANCE_ERROR phase=%s line=%s result=%s\n' "$phase" "$line" "$rc" >&2
+}
+trap 'report_error "$?" "$LINENO"' ERR
+step() { phase=$1; printf 'BSG_APPLIANCE_STEP %s\n' "$phase"; }
+step environment
 cd /opt/glass-appliance/payload
 source ./images.env
 source /opt/glass-appliance/tls.sh
 state=/var/lib/glass-appliance
 mkdir -p "$state"
 
-if [[ ! -e $state/installed ]]; then
-    # Prevent packages from starting ambient listeners while setup is incomplete.
-    DEBIAN_FRONTEND=noninteractive apt-get -y --no-download --no-install-recommends \
-        -o DPkg::Lock::Timeout=120 install "$PWD"/packages/*.deb
-    touch "$state/installed"
-fi
-systemctl start docker.service
+step docker
 if ! docker info >/dev/null; then
     echo 'Docker did not become available inside the appliance.' >&2
     exit 1
 fi
+step load-images
 if ! docker image inspect "$APP_IMAGE" "$TAILSCALE_IMAGE" "$LOGIN_IMAGE" >/dev/null 2>&1; then
     if [[ ! -s images.tar.gz ]]; then
         echo 'A required local image is missing and the offline image archive is unavailable.' >&2
@@ -35,6 +38,7 @@ lan_address() {
             exit
         }'
 }
+step private-network
 lan=
 for ((attempt=0; attempt<60; attempt++)); do
     lan=$(lan_address)
@@ -46,6 +50,7 @@ if [[ -z $lan ]]; then
     exit 1
 fi
 
+step certificate
 if [[ -d $state/custom-tls ]]; then
     tls=$state/custom-tls
 else
@@ -58,6 +63,7 @@ if ! certificate_matches "$tls" "$lan" 0; then
     exit 1
 fi
 
+step storage
 modprobe tun
 docker volume create glass-appliance-data >/dev/null
 docker volume create glass-appliance-tailscale >/dev/null
@@ -82,6 +88,7 @@ cleanup
 trap cleanup EXIT
 trap 'exit 0' TERM INT
 
+step containers
 container_options=(--pull never --label org.bambu-studio-glass.appliance-managed=1 \
     --log-driver json-file --log-opt max-size=10m --log-opt max-file=2)
 docker run -d "${container_options[@]}" --name glass-appliance-app \
@@ -104,6 +111,7 @@ docker run -d "${container_options[@]}" --name glass-appliance-login \
 login_address=$(docker inspect --format '{{(index .NetworkSettings.Networks "glass-appliance-login").IPAddress}}' glass-appliance-login)
 [[ $login_address =~ ^[0-9]+(\.[0-9]+){3}$ ]]
 
+step container-health
 health_check() { curl --noproxy '*' --connect-timeout 2 --max-time 5 --cacert "$cert" --fail --silent "$1"; }
 for ((attempt=0; attempt<60; attempt++)); do
     if health_check "https://$lan:8080/healthz" >/dev/null &&
@@ -114,10 +122,14 @@ for ((attempt=0; attempt<60; attempt++)); do
     sleep 2
 done
 if ((attempt == 60)); then
+    for container in glass-appliance-app glass-appliance-login glass-appliance-tailscale; do
+        docker inspect --format '{{.Name}} status={{.State.Status}} exit={{.State.ExitCode}}' "$container" >&2 || true
+    done
     echo 'An appliance service did not become healthy.' >&2
     exit 1
 fi
 
+step proxy
 proxy_conf=/run/glass-appliance-nginx.conf
 tailnet_conf=/run/glass-appliance-tailnet.conf
 tailnet_address=
@@ -146,6 +158,7 @@ if [[ $owner_status != 401 && $owner_status != 403 ]]; then
     exit 1
 fi
 
+step verified
 fingerprint=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d= -f2)
 message=$(printf 'BSG_APPLIANCE_READY\nApplication: https://%s:8080/\nPrivate network sign-in: https://%s:8099/\nTLS certificate SHA-256: %s' "$lan" "$lan" "$fingerprint")
 publish_console() {
