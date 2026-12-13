@@ -13,6 +13,7 @@ Every job installs what it needs; nothing is assumed to be on the runner.
 | Desktop app | package | CMake, MSVC | runner image (windows-latest) |
 | Website | build | Node.js 22.12.0 | `actions/setup-node`. The site build uses no npm package; its fonts are files in `site/fonts` |
 | Website | deploy | nothing on the runner | `actions/deploy-pages` publishes the artifact that the build job uploaded |
+| Website | cloudflare | Node.js 24.14.0 and Wrangler 4.173.1 | Locked packages in `.github/pages-publish`. Only the deployment step reads the organization configuration. The job reuses the verified static archive. |
 | Glass container | compile | Native Ubuntu 24.04 x64 and ARM64, Buildx, Node, CMake and the full engine | Buildx setup, pinned image bases, Ubuntu packages, and the source revision in `engine/slicer/fork.json` |
 | Glass container | publish | Buildx, jq and GHCR access | The Ubuntu image and scoped package-write permission. The release index binds both native builds to the exact source revision. |
 

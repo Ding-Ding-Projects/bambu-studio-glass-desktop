@@ -27,12 +27,18 @@ jobs:
   build:
     name: Build the website
     runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.revision.outputs.source }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           # The roadmap page shows when each item was added and ticked, read from git's history.
           fetch-depth: 0
+
+      - name: Bind both publishers to the same main revision
+        id: revision
+        run: echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -73,3 +79,37 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  cloudflare:
+    name: Publish the same static output on Cloudflare Pages
+    if: github.repository == 'Ding-Ding-Projects/bambu-studio-glass-desktop' && github.ref == 'refs/heads/main'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.source }}
+          persist-credentials: false
+          sparse-checkout: .github/pages-publish
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages-input
+      - name: Unpack the same static files and install the locked publisher
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/verified-site"
+          tar --extract --file "$RUNNER_TEMP/pages-input/artifact.tar" --directory "$RUNNER_TEMP/verified-site" --no-same-owner --no-same-permissions
+          npm ci --prefix .github/pages-publish --ignore-scripts --no-audit --no-fund
+      - name: Publish and compare the live guide with its source
+        env:
+          BUILT_COMMIT: ${{ needs.build.outputs.source }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
+        run: node .github/pages-publish/deploy.mjs "$RUNNER_TEMP/verified-site"
