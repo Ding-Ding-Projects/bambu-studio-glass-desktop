@@ -82,7 +82,7 @@ else
         cp -- "$scratch/vmlinuz" "$scratch/Image"
     fi
     boot_args=$(< "$scratch/cmdline")
-    attempts=324
+    attempts=480
     echo "ARM64 boot machine: $board, kernel and root filesystem from the Raspberry Pi disk"
     arm=(-kernel "$scratch/Image" -initrd "$scratch/initrd.img")
     if [[ $board == virt ]]; then
@@ -101,11 +101,16 @@ else
     qemu-system-aarch64 "${common[@]}" "${arm[@]}" &
 fi
 pid=$!
-
+last_step=
 for ((attempt=0; attempt<attempts; attempt++)); do
     kill -0 "$pid" 2>/dev/null || { echo 'QEMU stopped before appliance readiness.' >&2; exit 1; }
     for log in "$scratch"/serial*.log; do
         [[ -s $log ]] || continue
+        current=$(grep -aoE 'BSG_APPLIANCE_STEP [a-z-]+' "$log" | tail -1 || true)
+        if [[ -n $current && $current != "$last_step" ]]; then
+            printf '%s after %ss\n' "$current" "$((attempt * 5))"
+            last_step=$current
+        fi
         if grep -aEq 'TLS certificate SHA-256: [0-9A-F:]{95}' "$log"; then break 2; fi
         if grep -aq 'BSG_APPLIANCE_ERROR\|Kernel panic' "$log"; then echo 'Guest startup reported a failure.' >&2; exit 1; fi
     done
@@ -124,7 +129,7 @@ for port in "$app_port" "$login_port"; do
 done
 request() {
     local port=$1; shift
-    curl --no-progress-meter --noproxy '*' --max-time 10 --cacert "$scratch/cert-$port.pem" \
+    curl --no-progress-meter --noproxy '*' --max-time 35 --cacert "$scratch/cert-$port.pem" \
         --connect-to "$guest:$port:127.0.0.1:$port" "$@"
 }
 request "$app_port" --fail "https://$guest:$app_port/healthz" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'

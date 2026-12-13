@@ -89,7 +89,7 @@ jobs:
           sudo apt-get update -qq
           packages=(libguestfs-tools qemu-utils xz-utils gnupg gzip)
           if apt-cache show guestfs-tools >/dev/null 2>&1; then packages+=(guestfs-tools); fi
-          if [[ "$ARCH" == arm64 ]]; then packages+=(qemu-system-arm); else packages+=(qemu-system-x86 ovmf); fi
+          if [[ "$ARCH" == x86_64 ]]; then packages+=(qemu-system-x86 ovmf); fi
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y "${packages[@]}"
           # Keep the hosted kernel's permissions untouched. Supermin reads an owned copy.
           kernel="/boot/vmlinuz-$(uname -r)"
@@ -101,7 +101,7 @@ jobs:
           fi
           df -h .
           docker version
-      - name: Assemble from pinned media and verify first boot
+      - name: Assemble pinned media and boot the x86 disk
         if: steps.target.outputs.build == 'yes'
         env:
           ARCH: ${{ matrix.arch }}
@@ -109,22 +109,69 @@ jobs:
         run: |
           set -euo pipefail
           bash appliance/build.sh --arch "$ARCH" --output dist/appliances --image "$PIN"
-          bash appliance/smoke.sh "$ARCH" "dist/appliances/BambuStudio-Glass-Appliance-$ARCH.img.gz"
+          if [[ "$ARCH" == x86_64 ]]; then
+            bash appliance/smoke.sh "$ARCH" "dist/appliances/BambuStudio-Glass-Appliance-$ARCH.img.gz"
+          fi
           cat dist/appliances/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
           printf 'Source %s, image %s, platform %s\n' "$GITHUB_SHA" "$PIN" "$ARCH" >> "$GITHUB_STEP_SUMMARY"
-          if [[ -n "$RELEASE_TAG" ]]; then bash appliance/volumes.sh dist/appliances "$ARCH"; fi
+          if [[ "$ARCH" == arm64 || -n "$RELEASE_TAG" ]]; then bash appliance/volumes.sh dist/appliances "$ARCH"; fi
       - uses: actions/upload-artifact@v4
-        if: steps.target.outputs.build == 'yes' && inputs.release_tag != ''
+        if: steps.target.outputs.build == 'yes' && (matrix.arch == 'arm64' || inputs.release_tag != '')
         with:
-          name: booted-${{ matrix.arch }}-${{ github.run_id }}
+          name: media-${{ matrix.arch }}-${{ github.run_id }}
           path: dist/appliances/publish/
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
           overwrite: true
 
-  publish:
+  # Native image assembly can use most of the original job's time allowance.
+  # Boot the same, checksum-verified Pi disk in a fresh emulator on x86.
+  boot-arm:
     needs: media
+    if: github.ref == 'refs/heads/main' && inputs.architecture != 'x86_64'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: media-arm64-${{ github.run_id }}
+          path: dist/arm64
+      - name: Prepare the ARM emulator
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y guestfish qemu-system-x86 qemu-utils qemu-system-arm
+          kernel="/boot/vmlinuz-$(uname -r)"
+          if [[ -f "$kernel" && ! -r "$kernel" ]]; then
+            sudo install -o "$(id -u)" -g "$(id -g)" -m 0600 "$kernel" "$RUNNER_TEMP/guest-kernel"
+            echo "SUPERMIN_KERNEL=$RUNNER_TEMP/guest-kernel" >> "$GITHUB_ENV"
+            echo "SUPERMIN_MODULES=/lib/modules/$(uname -r)" >> "$GITHUB_ENV"
+            echo "SUPERMIN_KERNEL_VERSION=$(uname -r)" >> "$GITHUB_ENV"
+          fi
+      - name: Check each part and boot the exact release disk
+        id: verify
+        env:
+          LIBGUESTFS_BACKEND: direct
+        run: |
+          set -euo pipefail
+          disk=BambuStudio-Glass-Appliance-arm64.img.gz
+          bash appliance/join-arm.sh dist/arm64
+          digest=$(sha256sum "dist/arm64/$disk" | cut -d' ' -f1)
+          bash appliance/smoke.sh arm64 "dist/arm64/$disk"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Booted %s, SHA-256 %s\n' "$disk" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [media, boot-arm]
     if: github.ref == 'refs/heads/main' && inputs.release_tag != '' && inputs.architecture == 'both'
     runs-on: ubuntu-24.04
     permissions:
@@ -134,7 +181,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: booted-*-${{ github.run_id }}
+          pattern: media-*-${{ github.run_id }}
           path: release
           merge-multiple: true
       - name: Attach verified media to the matching normal release
@@ -142,11 +189,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          BOOTED_ARM: ${{ needs.boot-arm.outputs.digest }}
         run: |
           set -euo pipefail
           test "$REVISION" = "$GITHUB_SHA"
           test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$GITHUB_SHA"
           cat x86_64.sums arm64.sums > APPLIANCE-SHA256SUMS.txt
+          [[ "$BOOTED_ARM" =~ ^[0-9a-f]{64}$ ]]
+          grep -Fxq "$BOOTED_ARM  BambuStudio-Glass-Appliance-arm64.img.gz" arm64.sums
           for name in BambuStudio-Glass-Appliance-{x86_64,arm64}.img.gz BambuStudio-Glass-Appliance-x86_64.ova; do
             actual=$(if [[ -f "$name" ]]; then sha256sum "$name"; else cat "$name".part-* | sha256sum; fi | cut -d' ' -f1)
             grep -Fxq "$actual  $name" APPLIANCE-SHA256SUMS.txt
