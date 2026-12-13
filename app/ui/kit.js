@@ -202,6 +202,7 @@
         const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : ''), role: role === 'listbox' ? 'option' : 'menuitem',
           'aria-selected': role === 'listbox' ? String(!!it.selected) : undefined, disabled: it.disabled,
           onclick: () => onPick(it) },
+          it.icon ? icon(it.icon, 18) : null,
           el('span', { text: it.label }), it.key ? el('span', { class: 'g-kbd', text: it.key }) : null);
         opts.append(b); shown.push(b); lastWasSep = false;
       }

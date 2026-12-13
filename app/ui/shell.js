@@ -220,7 +220,7 @@
   // ---------- Notices: every toast is kept in a list behind the bell ----------
   const notices = [];
   let unseen = 0;
-  const clock = (t) => new Date(t).toLocaleTimeString('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' });
+  const clock = (t) => window.BsgTime.clock(t);
   Kit.onToast((n) => {
     notices.unshift(n);
     if (notices.length > 200) notices.pop();

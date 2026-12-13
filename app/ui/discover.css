@@ -7,6 +7,18 @@
 @media (max-width: 1100px) { .g-home.g-hm .g-hm-main { flex: none; width: 100%; } }
 #ws-discover, #home-discover, .dc-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 #home-discover:empty { display: none; }
+/* Give both catalogue rows the full width below the recent files and account area. */
+@media (min-width: 1101px) {
+  .g-home.g-hm:has(#home-discover:not(:empty)) {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px);
+    grid-template-rows: max-content max-content auto max-content; align-content: start;
+  }
+  .g-home.g-hm:has(#home-discover:not(:empty)) .g-hm-main { display: contents; }
+  .g-home.g-hm:has(#home-discover:not(:empty)) .g-hm-side {
+    grid-column: 2; grid-row: 1 / 4; width: auto; min-width: 0; align-self: start;
+  }
+  .g-home.g-hm #home-discover { grid-column: 1 / -1; grid-row: 4; scroll-margin-top: 2px; }
+}
 #ws-discover { overflow: auto; padding: 4px 6px 18px 4px; }
 #ws-discover > *, #home-discover > * { flex: none; }
 .dc-toolbar, .dc-heading, .dc-tools, .dc-filters, .dc-actions, .dc-meta {
