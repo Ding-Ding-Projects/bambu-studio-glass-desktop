@@ -89,15 +89,21 @@ function registerDiscover({ app, BrowserWindow, session, dialog, ipcMain, getWin
     isolated.on('will-download', (e, item, sender) => {
       const name = item.getFilename();
       if (pending || !valid() || sender !== page || !validDownload(name, item.getURLChain(), region, item.getTotalBytes())) {
+        const error = pending ? 'busy' : !extensions.has(path.extname(name).toLowerCase()) ? 'type'
+          : item.getTotalBytes() > MAX ? 'size' : 'source';
         e.preventDefault();
-        if (valid()) parent.webContents.send('discover:import', { error: true });
+        if (valid()) parent.webContents.send('discover:import', { error });
         return;
       }
       pending = true;
       const ext = path.extname(name).toLowerCase();
       const file = path.join(app.getPath('temp'), 'glass-' + randomUUID() + ext);
       item.setSavePath(file);
-      item.on('updated', () => { if (!valid() || item.getReceivedBytes() > MAX) item.cancel(); });
+      let oversized = false;
+      item.on('updated', () => {
+        oversized = item.getReceivedBytes() > MAX;
+        if (!valid() || oversized) item.cancel();
+      });
       item.once('done', async (_event, outcome) => {
         let keep = false;
         try {
@@ -116,7 +122,7 @@ function registerDiscover({ app, BrowserWindow, session, dialog, ipcMain, getWin
           parent.webContents.send('discover:import', { path: file, project: ext === '.3mf' });
           keep = true;
           win.close();
-        } catch { if (valid()) parent.webContents.send('discover:import', { error: true }); }
+        } catch { if (valid()) parent.webContents.send('discover:import', { error: oversized ? 'size' : 'download' }); }
         finally { pending = false; if (!keep) await fs.unlink(file).catch(() => {}); }
       });
     });

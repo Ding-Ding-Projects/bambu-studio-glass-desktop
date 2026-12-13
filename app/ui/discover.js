@@ -45,14 +45,39 @@
     renderControls();
     load();
   }
-  const importError = () => ui.toast(t('Only STL, OBJ and 3MF downloads up to 128 MiB can be imported. Check the file and try again.',
-    '只可匯入 128 MiB 或以下嘅 STL、OBJ 或 3MF 檔案。請檢查檔案再試。'), { error: true });
+  const maxMiB = api.hosted ? 64 : 128;
+  function importError(reason) {
+    const messages = {
+      type: t('Choose an STL, OBJ or 3MF file.', '請揀 STL、OBJ 或 3MF 檔案。'),
+      size: t(`Choose a file no larger than ${maxMiB} MiB.`, `請揀 ${maxMiB} MiB 或以下嘅檔案。`),
+      empty: t('The selected file is empty.', '揀咗嘅檔案係空白嘅。'),
+      source: t('Only direct downloads from supported MakerWorld addresses can be imported.', '只可直接匯入由支援嘅 MakerWorld 網址下載嘅檔案。'),
+      busy: t('Wait for the current download to finish.', '請等而家嘅下載完成。'),
+      full: t('The hosted file library is full. Free space before uploading.', '主機檔案庫已滿，請騰出空間再上載。'),
+      upload: t('Upload did not finish. Check your connection and try again.', '上載未完成，請檢查網絡再試。'),
+      download: t('The download was interrupted. Try downloading again.', '下載中斷，請重新下載。'),
+      switched: t('The active project changed. No plates were replaced.', '目前嘅專案有變，冇取代任何打印板。'),
+      read: t('The file could not be opened. Check the file and try again.', '開唔到檔案，請檢查檔案再試。')
+    };
+    ui.toast(messages[reason] || messages.read, { error: true });
+  }
   async function prepare({ path, project, error }) {
-    if (error || !path) return importError();
+    if (error || !path) return importError(error);
     try {
-      if (project) await ui.openProjectInPrepare(path);
-      else await ui.openFile('model', path);
-    } catch { importError(); }
+      if (!project) return await ui.openFile('model', path);
+      const previous = new Set(ui.sessions.dock.api.panels.map(panel => panel.id));
+      if (!await ui.openProject(path)) return importError('read');
+      const owner = ui.sessions.owner();
+      if (window.BsgTabState.key(ui.project()?.path) !== window.BsgTabState.key(path)) return importError('switched');
+      // A repeat selection is navigation. Never replace a previously opened plate.
+      if (previous.has(owner.id) || owner.revision !== 0) {
+        ui.toast(t('This project is already open. Its plates were kept.', '呢個專案已經開啟，原有嘅打印板會保留。'));
+        return;
+      }
+      const imported = await ui.openProjectInPrepare(path, { name: ui.project().title, expectedOwner: owner });
+      if (!imported && (ui.sessions.current() !== owner.id || !ui.sessions.valid(owner) ||
+        window.BsgTabState.key(ui.project()?.path) !== window.BsgTabState.key(path))) importError('switched');
+    } catch { importError('read'); }
   }
   api.onDiscoverImport?.(prepare);
   async function pick(project) {
@@ -67,7 +92,9 @@
           input.click();
         });
         if (!file) return;
-        if (!(project ? /\.3mf$/i : /\.(stl|obj)$/i).test(file.name) || !file.size || file.size > 128 * 1024 * 1024) return importError();
+        if (!(project ? /\.3mf$/i : /\.(stl|obj)$/i).test(file.name)) return importError('type');
+        if (!file.size) return importError('empty');
+        if (file.size > maxMiB * 1024 * 1024) return importError('size');
       } else {
         path = project ? await api.project.pick() : await api.pickModel();
         if (!path) return;
@@ -76,13 +103,50 @@
       if (!await Kit.confirm({ title: file ? t('Upload to this host and import into Prepare?', '上載到呢部主機並匯入準備工作區？') : t('Import into Prepare?', '匯入準備工作區？'),
         body: [el('strong', { dataset: { noWords: '' }, text: name }), t('Review the model before slicing. Nothing will print automatically.', '切片前請檢查模型，唔會自動打印。')],
         confirmLabel: t('Import', '匯入'), cancelLabel: t('Cancel', '取消') })) return;
-      if (file) path = (await api.dropped(file))?.path;
+      if (file) {
+        const uploaded = await api.dropped(file);
+        if (!uploaded?.path) return importError(uploaded?.error === 'The hosted file library is full.' ? 'full' : 'upload');
+        path = uploaded.path;
+      }
       await prepare({ path, project });
-    } catch { importError(); }
+    } catch { importError(api.hosted ? 'upload' : 'read'); }
   }
-  async function open(url) {
+  async function open(url, kind, item) {
     try {
-      if (!policy().enabled || await api.discoverOpen(url) === false) throw Error();
+      const check = () => {
+        const current = policy();
+        const origin = current.region === 'cn' ? 'https://makerworld.com.cn' : 'https://makerworld.com';
+        if (!current.enabled || !current[kind] || new URL(url).origin !== origin) throw Error();
+      };
+      check();
+      if (api.hosted && item) {
+        // Official pages require their own origin. Show only the checked catalogue data here.
+        const title = item.titleZh ? t(item.title, item.titleZh) : item.title;
+        const description = item.descriptionZh ? t(item.description, item.descriptionZh) : item.description;
+        const go = await Kit.dialog({
+          title: label(kind),
+          body: (_done, box) => {
+            box.classList.add('dc-dialog');
+            return el('div', { class: 'dc-preview' },
+              item.image ? el('img', { alt: '', src: item.image }) : null,
+              el('h3', { text: title, dataset: { noWords: '' } }),
+              item.author ? el('p', { text: item.author, dataset: { noWords: '' } }) : null,
+              description ? el('p', { text: description, dataset: { noWords: '' } }) : null,
+              item.likes != null ? el('p', { text: t('Likes', '讚好') + ' · ' + item.likes.toLocaleString() }) : null,
+              item.downloads != null ? el('p', { text: t('Downloads', '下載') + ' · ' + item.downloads.toLocaleString() }) : null,
+              el('strong', { text: new URL(url).hostname, dataset: { noWords: '' } }),
+              el('p', { text: t('Use the official page to download a model. Return here to review the file before uploading it.',
+                '請去官方網頁下載模型，然後返嚟檢查檔案，再決定係咪上載。') }));
+          },
+          actions: [
+            { label: t('Back', '返回'), value: false },
+            { label: t('Open official tab', '另開官方分頁'), icon: 'globe', kind: 'filled', cta: true, value: true }
+          ]
+        });
+        if (!go) return;
+        check();
+      }
+      if (await api.discoverOpen(url) === false) throw Error();
     } catch { ui.toast(t('Could not open MakerWorld. Check the connection or browser permissions.', '開唔到 MakerWorld。請檢查網絡或瀏覽器權限。'), { error: true }); }
   }
   function renderControls() {
@@ -105,7 +169,7 @@
       return control;
     }));
     actions.replaceChildren(el('p', { text: api.hosted
-      ? t('MakerWorld opens in a separate tab. Download a file there, then review it here. Bambu account sign-in uses the desktop edition.', 'MakerWorld 會喺新分頁開啟。下載後，返嚟呢度檢查檔案。登入 Bambu 帳戶請用桌面版。')
+      ? t('Select a card for details. Open the official tab to download a file, then review it here before uploading (64 MiB maximum). Bambu sign-in requires Glass desktop.', '揀張卡查看詳情。另開官方分頁下載，返嚟檢查先上載（上限 64 MiB）。登入 Bambu 帳戶請用桌面版。')
       : t('Review a download before importing it into Prepare. Nothing prints automatically.', '匯入準備工作區之前先檢查下載檔案，唔會自動打印。') }),
     button('folder', t('Import STL or OBJ', '匯入 STL 或 OBJ'), () => pick(false)),
     button('box', t('Import 3MF', '匯入 3MF'), () => pick(true)));
@@ -132,13 +196,13 @@
           el('span', { class: 'g-sr', text: name }), el('span', { 'aria-hidden': 'true', text: symbol }), fmt.format(value)));
       }
     }
-    return el('button', { type: 'button', class: 'dc-card', dataset: { g: 'tile', noWords: '' }, onclick: () => open(item.url) },
+    return el('button', { type: 'button', class: 'dc-card', dataset: { g: 'tile', noWords: '' }, onclick: () => open(item.url, kind, item) },
       thumb, el('strong', { text: title }), description ? el('span', { class: 'dc-description', text: description }) : null, footer);
   }
   function section(kind, list, compact) {
     const more = button('arrow', compact ? t('More', '更多') : t('Open MakerWorld', '開啟 MakerWorld'), () => {
       if (compact) { search.clear(); ui.showWorkspace('discover', kind); search.focus(); }
-      else open('https://' + (policy().region === 'cn' ? 'makerworld.com.cn/zh/' : 'makerworld.com/en/') + (kind === 'staff' ? 'models' : 'makerlab'));
+      else open('https://' + (policy().region === 'cn' ? 'makerworld.com.cn/zh/' : 'makerworld.com/en/') + (kind === 'staff' ? 'models' : 'makerlab'), kind);
     }, '');
     more.setAttribute('aria-label', label(kind) + ' · ' + more.textContent);
     return el('section', { class: 'g-card dc-section dc-' + kind },
@@ -169,7 +233,8 @@
       fresh: t('Updated', '更新時間')
     };
     const status = loading ? 'loading' : !enabled ? 'local' : result?.state || 'offline';
-    state.textContent = messages[status] + (result?.updatedAt ? ' · ' + new Date(result.updatedAt).toLocaleString() : '');
+    state.textContent = messages[status] + (result?.updatedAt ? ' · ' + new Date(result.updatedAt).toLocaleString(
+      mode() === 'en' ? 'en-CA' : 'zh-HK', { dateStyle: 'medium', timeStyle: 'short', hour12: false }) : '');
     refresh.hidden = !enabled;
     refresh.disabled = loading;
     refresh.lastChild.textContent = ['offline', 'partial', 'stale'].includes(status) ? t('Retry', '再試') : t('Refresh', '重新整理');
@@ -201,7 +266,7 @@
   ui.onShow('discover', kind => { if (kinds.includes(kind)) select(kind); load(); });
   ui.onShow('home', () => load());
   ui.cloud?.onChange(() => { if (activeKey && activeKey !== JSON.stringify(policy())) load(); });
-  ui.addCommand({ label: 'Discover', run: () => ui.showWorkspace('discover') });
+  ui.addCommand({ label: () => t('Discover', '探索'), run: () => ui.showWorkspace('discover') });
   new MutationObserver(() => { renderControls(); render(); }).observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
   renderControls();
   if (!root.hidden || !document.getElementById('ws-home').hidden) load();

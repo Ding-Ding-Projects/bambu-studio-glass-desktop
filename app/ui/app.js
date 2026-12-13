@@ -270,7 +270,11 @@
   };
 
   // Stage all instances first so a read failure cannot replace part of the open project.
-  ui.openProjectInPrepare = async (projectPath, { show = null, addPlate = false, name = '' } = {}) => {
+  ui.openProjectInPrepare = async (projectPath, { show = null, addPlate = false, name = '', expectedOwner } = {}) => {
+    // A queued Discover import must never replace edits made while it was waiting or reading meshes.
+    const unchanged = () => !expectedOwner || (ui.sessions.current() === expectedOwner.id &&
+      ui.sessions.valid(expectedOwner) && window.BsgTabState.key(ui.project()?.path) === window.BsgTabState.key(projectPath));
+    if (!unchanged()) return { ok: false, cancelled: true };
     setBusy(true, 'Reading the project');
     try {
       const bed = ui.plate.bed();
@@ -286,6 +290,7 @@
         count++;
       }
       if (!count) throw new Error('This project has no shapes that Prepare can open.');
+      if (!unchanged()) return { ok: false, cancelled: true };
       ui.showWorkspace('prepare');
       ui.plate.importProject(plates, show, addPlate);
       $('project-name').textContent = name || ui.plate.title();

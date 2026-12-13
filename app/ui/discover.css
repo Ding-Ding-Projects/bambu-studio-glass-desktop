@@ -53,3 +53,28 @@
   .bsg-anim .dc-card { transition: transform .18s var(--ease), background .18s, border-color .18s; }
   .bsg-anim .dc-card:hover { transform: translateY(-2px); }
 }
+
+/* A detail view must fit inside the available width even beside a docked tool. */
+.dc-dialog.g-dialog { min-width: 0; padding: clamp(14px, 4vw, 22px); overflow-wrap: anywhere; }
+.dc-dialog > * { flex: none; }
+.dc-preview { display: grid; gap: 10px; min-width: 0; }
+.dc-preview img { width: 100%; max-height: 32vh; border-radius: 16px; object-fit: contain; background: var(--field); }
+.dc-preview h3 { font-size: 18px; }
+.dc-preview strong { color: var(--acc); }
+.dc-dialog .g-btn,
+#ws-discover .g-btn,
+#home-discover .g-btn { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.dc-dialog .g-btn { min-height: 48px; height: auto; white-space: normal; padding-block: 10px; }
+.dc-toolbar .g-search-box, .dc-toolbar .g-search-line { min-width: 0; }
+.dc-toolbar .g-rx { width: 48px; min-height: 48px; }
+.dc-toolbar .g-search-box { min-height: 48px; }
+.dc-toolbar h1, .dc-heading h2, .dc-status, .dc-actions { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .dc-dialog .g-btn, .dc-toolbar .g-btn, .dc-actions .g-btn { width: 100%; }
+  .dc-toolbar .g-search { flex-basis: 100%; max-width: 100%; }
+  .dc-toolbar, .dc-section { padding: 10px; }
+  .dc-filters { width: 100%; }
+  .dc-filters .g-btn { flex: 1 1 auto; }
+  .dc-tools > .g-btn { margin-inline-start: auto; }
+  #ws-discover, #home-discover, .dc-content { gap: 10px; }
+}
