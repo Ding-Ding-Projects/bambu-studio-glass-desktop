@@ -3018,3 +3018,10 @@ html[data-motion=full] .tdy:not([hidden]) .tdyscreen{animation:zoom .8s cubic-be
 html[data-motion=full] .tdpqueue li{animation:ins-rise .45s cubic-bezier(.2,.8,.2,1) calc(var(--n,0)*50ms) backwards}
 .tdpqueue li>.chip{flex:none}
 @media (max-width:559.98px){.tdpqueue{padding:.625rem}.tdpqueue li{gap:.5rem;padding:.5rem .625rem}.tdpqueue li>.chip,.tdpqic{display:none}.tdpqueue li strong{word-break:break-word}}
+.tsaveto{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border-radius:1.25rem;border:1px solid var(--edge);background:color-mix(in srgb,var(--field) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tsaveto .tsavetxt{display:grid;flex:1 1 18rem;min-width:0}.tsaveto .tsavetxt .cap{margin:0}.tsaveto strong{overflow-wrap:anywhere}
+.tsaveto .trow{margin:0;flex-wrap:wrap}
+.tsaveto.chosen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.tsaveto.chosen .tdpic{background:var(--acc);color:var(--on)}
+.tsaveto [data-saveto-name]{color:var(--acc)}
+html[data-motion=full] .tsaveto.land{animation:pop .5s cubic-bezier(.2,.9,.2,1)}
+@media (max-width:559.98px){.tsaveto{padding:.75rem}.tsaveto .trow{width:100%}.tsaveto .trow .btn{flex:1 1 auto}}

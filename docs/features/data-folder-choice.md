@@ -2,7 +2,7 @@
 
 # Choosing where data is kept
 
-Finding your way · **Article only**. This website describes it and builds nothing for it.
+Finding your way · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The app lets you choose its profile folder and its save folder with a real folde
 
 ## On this website
 
-A website cannot choose folders on your disk. What it keeps is in the storage this browser gives this site.
+Every page of Tools now has a Files save to bar. In Chrome and Edge, Choose a folder opens the browser's own folder picker, and from then on every Save on the page, a GIF, an icon pack, a report, writes straight into that folder for the rest of the visit. A file of the same name is never overwritten: the new one gets a number, the way a downloads folder does it. Use Downloads goes back. Browsers without a folder picker keep saving to Downloads and the bar says so. The website keeps what it remembers in the storage this browser gives this site, and that place cannot be chosen, so the app's profile folder choice stays the app's own.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#base64)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. Preferences shows the settings folder but cannot move it.
+From the app's record, docs/app-features.md: Not built in the app yet. Preferences shows the settings folder but cannot move it. The website's Tools page lets a folder be picked with the browser's own picker, and every Save there writes into it for the visit without overwriting.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, press Choose a folder in the Files save to bar and pick a folder. Press Use Downloads to go back.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+If the browser says the page may not write there, pick another folder or press Use Downloads; the file that failed is not saved anywhere.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+The folder you pick is known to this page only until you leave it. Its name is never kept, and nothing in it is read or sent.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check safe names, numbered copies that never overwrite, a folder that refuses, and that the saver keeps and sends nothing. Checked on desktop, phone and light theme, with a picked folder and without one.
 
 ## Related
 

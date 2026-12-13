@@ -519,7 +519,7 @@
     window.addEventListener('hashchange', () => showTool(location.hash.slice(1), false));
     showTool(location.hash.slice(1), false);
 
-    const saveBlob = (blob, name) => {
+    const download = (blob, name) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = name;
@@ -528,6 +528,49 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };
+    // ================================================================ Save folder
+    // Where every Save on this page goes: the Downloads folder, or a folder chosen with the
+    // browser's own folder picker. The choice lasts for this visit; nothing is written anywhere
+    // else, and a file of the same name is never overwritten.
+    const SD = window.BSG_SAVEDIR;
+    let saveDir = null;
+    const saveBox = document.querySelector('[data-saveto]');
+    const drawSaveTo = () => {
+      if (!saveBox) return;
+      const can = !!(SD && SD.canPick(window));
+      $('[data-saveto-name]', saveBox).textContent = saveDir ? saveDir.name : 'your Downloads folder';
+      $('[data-saveto-note]', saveBox).textContent = saveDir
+        ? 'Every Save on this page writes into this folder for the rest of this visit. A file of the same name is kept, and the new one gets a number.'
+        : can ? 'Every Save on this page goes to the browser\'s Downloads folder. Choose a folder to save there instead.'
+          : 'This browser has no folder picker, so every Save goes to its Downloads folder. Chrome and Edge can choose a folder.';
+      $('[data-saveto-pick]', saveBox).hidden = !can;
+      $('[data-saveto-reset]', saveBox).hidden = !saveDir;
+      saveBox.classList.toggle('chosen', !!saveDir);
+    };
+    const saveBlob = async (blob, name) => {
+      if (!saveDir) { download(blob, name); return; }
+      try {
+        const out = await SD.write(saveDir, name, blob);
+        toast(`Saved ${out} in ${saveDir.name}.`);
+      } catch (e) {
+        toast(`${saveDir.name} could not be written to, so ${name} went to Downloads.`);
+        download(blob, name);
+      }
+    };
+    if (saveBox) {
+      $('[data-saveto-pick]', saveBox).addEventListener('click', async () => {
+        try {
+          saveDir = await window.showDirectoryPicker({ id: 'bsg-save', mode: 'readwrite', startIn: 'downloads' });
+          drawSaveTo();
+          toast(`Files now save to ${saveDir.name}.`);
+          if (B.moving()) { saveBox.classList.remove('land'); void saveBox.offsetWidth; saveBox.classList.add('land'); }
+        } catch (e) {
+          if (e && e.name !== 'AbortError') toast('That folder cannot be used. Files still go to Downloads.');
+        }
+      });
+      $('[data-saveto-reset]', saveBox).addEventListener('click', () => { saveDir = null; drawSaveTo(); toast('Files save to Downloads again.'); });
+      drawSaveTo();
+    }
     const copyText = async (text, done) => {
       try { await navigator.clipboard.writeText(text); toast(done); }
       catch { toast('Copying is blocked here. Select the text and copy it by hand.'); }
