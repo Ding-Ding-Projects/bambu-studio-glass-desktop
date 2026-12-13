@@ -118,6 +118,15 @@ test('an inactive editor receives its own result on return only and an edited do
   assert.deepEqual(applied, [{ id: 'a', file: 'first.gcode', background: true }]);
 });
 
+test('the Stop this slice button cancels the queue job without redirecting sign-in cancellation', () => {
+  const source = read('destinations.js');
+  const signIn = source.slice(source.indexOf('if (outcome.closed !== undefined)'), source.indexOf("status.textContent = 'The sign-in was stopped.'"));
+  assert.match(signIn, /await api\.cancel\(\)/);
+  assert.doesNotMatch(signIn, /sliceQueue/);
+  const stop = source.slice(source.indexOf("$('btn-slice-cancel').addEventListener"));
+  assert.match(stop, /ui\.sliceQueue\.cancelActive\(\)/);
+});
+
 test('the queue is reachable and every new local script is bundled', () => {
   const html = read('index.html');
   for (const file of ['lib/jobqueue.js', 'lib/slicejob.js', 'jobqueue.js', 'slicequeue.js']) {

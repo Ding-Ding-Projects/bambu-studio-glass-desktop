@@ -75,7 +75,8 @@
     document.body.classList.toggle('g-busy', on);
     $('btn-slice').disabled = !on && !hasModel();
     $('btn-slice-label').textContent = on ? 'Queue after ' + label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
-    if (!on) ui.sliceQueue?.updateButton();
+    if (on) $('btn-slice').setAttribute('aria-label', $('btn-slice-label').textContent);
+    else ui.sliceQueue?.updateButton();
   }
 
   const baseName = (p) => String(p).split(/[\\/]/).pop();
@@ -164,6 +165,7 @@
     if (hasOutput) ui.previewPage.restoreProject(null);
   }
   function applySlice({ source, data, result: res, info }, background) {
+    background ||= !!document.querySelector('.g-scrim:not([hidden]), .g-alarm:not([hidden])');
     state.provenance = source;
     state.gcodePath = source.path;
     state.gcodeFrom = source.from;
@@ -247,7 +249,10 @@
   ui.gcodeMode = (path) => sourceFor(path)?.mode ?? null;
   ui.gcodePrinter = (path) => sourceFor(path)?.printer ?? null;
   ui.gcodeProtocol = (path) => sourceFor(path)?.protocol ?? null;
-  ui.invalidateSlice = invalidate;
+  ui.invalidateSlice = () => {
+    if (ui.sessions) ui.sessions.changed();
+    else invalidate();
+  };
   // The 3D view for the objects list: look from the top.
   ui.prepareView = {
     topView: () => viewer && viewer.topView(),
@@ -340,7 +345,10 @@
     if (e.target.closest('#opt-layer button, .g-prep-slot.is-add')) ui.sessions.changed();
   });
   prepareWs.addEventListener('change', (e) => {
-    if (['opt-plate', 'opt-nozzle', 'opt-bed'].includes(e.target.id) && !e.target.disabled) ui.sessions.changed();
+    if (modelFields.includes(e.target.id) && !e.target.disabled) ui.sessions.changed();
+  });
+  for (const type of ['bsg:machinegcode', 'bsg:calibration']) document.addEventListener(type, () => {
+    if (state.provenance || ui.sliceQueue.owns(ui.sessions.current())) ui.sessions.changed();
   });
   document.addEventListener('DOMContentLoaded', async () => {
     await ui.ready;

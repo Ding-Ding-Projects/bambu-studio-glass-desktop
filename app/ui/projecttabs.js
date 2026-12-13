@@ -58,7 +58,7 @@
       return true;
     }
     function fresh() {
-      if (busy()) return wait();
+      if (busy()) return offer(t('New project', '新增專案'), () => select(create()));
       return select(create());
     }
     async function runExclusive(action, label = t('Import model', '匯入模型'), bound = true) {
@@ -75,16 +75,17 @@
         failure: t('The file could not be opened. Check the source or cancel this job.', '開唔到檔案。請檢查來源，或者取消工作。') });
       return result?.ok === false ? false : result;
     }
-    function requestSelect(doc) {
-      if (!busy()) return select(doc);
-      const editor = ui.jobs?.editor;
-      if (!editor?.running) return wait();
-      const label = t('Switch to ', '切換去 ') + title(doc);
-      ui.toast(t('Runs after ', '排喺呢份工作之後 ') + editor.running.label, { action: {
-        label: t('Queue', '排隊'), icon: 'clock',
-        run: () => runExclusive(() => documents.has(doc.id) && select(doc), label, false),
+    function offer(label, action) {
+      const blocker = ui.jobs?.editor.running;
+      if (!blocker) return wait();
+      ui.toast(label + ' · ' + t('Runs after ', '排喺呢份工作之後 ') + blocker.label, { action: {
+        label: t('Queue', '排隊'), icon: 'clock', run: () => runExclusive(action, label, false),
       } });
       return false;
+    }
+    function requestSelect(doc) {
+      if (!busy()) return select(doc);
+      return offer(t('Switch to ', '切換去 ') + title(doc), () => documents.has(doc.id) ? select(doc) : { ok: false, cancelled: true });
     }
     async function open(kind, path, read) {
       await ui.preparePanel.ready;
@@ -219,9 +220,8 @@
       if (key === 'w') { e.preventDefault(); close(current.id); }
       if (key === 'tab') {
         e.preventDefault();
-        if (busy()) return wait();
         const ids = api.getPanel(current.id).group.panels.map((p) => p.id);
-        select(documents.get(ids[(ids.indexOf(current.id) + (e.shiftKey ? -1 : 1) + ids.length) % ids.length]));
+        requestSelect(documents.get(ids[(ids.indexOf(current.id) + (e.shiftKey ? -1 : 1) + ids.length) % ids.length]));
       }
     });
     window.addEventListener('beforeunload', (event) => {

@@ -31,6 +31,7 @@
       chip.title = jobs.map((j) => j.label).join('\n');
       chip.setAttribute('aria-label', summary + ' ' + chip.title);
       ui.sliceQueue?.updateButton();
+      document.dispatchEvent(new CustomEvent('bsg:job-queue'));
       if (!list) return;
       const focus = [...list.querySelectorAll('button')].indexOf(document.activeElement);
       list.replaceChildren();
