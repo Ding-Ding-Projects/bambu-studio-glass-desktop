@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 40, Part 47, Not yet 30, Website 14, Not for this app 8, 139 in all.
+Counts: Built 41, Part 47, Not yet 29, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -113,7 +113,7 @@ Counts: Built 40, Part 47, Not yet 30, Website 14, Not for this app 8, 139 in al
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |
 | Publishing to GitHub from the app (`forge-publishing`) | Not yet |  |
 | Progress where it started, recovery where it broke (`progress-recovery`) | Part | The job queue shows active slices, waiting projects and retry or cancel actions. A failed slice pauses work behind it. Other operations do not all support recovery yet. |
-| Drawing on pictures (`drawesome-drawing`) | Not yet |  |
+| Drawing on pictures (`drawesome-drawing`) | Built | The Draw on pictures page (New tab on the rail, or Draw on the plate view in the command palette) draws on a picture you open, paste or drop, a capture of the plate view, or a blank board. Seven pens, line, arrow, box and ring, and an eraser that takes only the part it touches, each on a key; seven colours or any colour, width and opacity, Shift lock, a named stroke list you can search, rename and remove, Undo and Redo, three toolbar shapes, export to SVG or PNG at 1x to 3x, and Clear behind two keys and a full slide. It uses the website's drawing core, so both draw the same. Pictures and strokes stay in the window. Pen pressure was not tried with a real stylus. |
 
 ## Proof and captures
 

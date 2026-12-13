@@ -16,7 +16,7 @@ The Tools page has a Draw tab: seven pens (ballpoint, fountain, marker, highligh
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. The Draw on pictures page (New tab on the rail, or Draw on the plate view in the command palette) draws on a picture you open, paste or drop, a capture of the plate view, or a blank board. Seven pens, line, arrow, box and ring, and an eraser that takes only the part it touches, each on a key; seven colours or any colour, width and opacity, Shift lock, a named stroke list you can search, rename and remove, Undo and Redo, three toolbar shapes, export to SVG or PNG at 1x to 3x, and Clear behind two keys and a full slide. It uses the website's drawing core, so both draw the same. Pictures and strokes stay in the window. Pen pressure was not tried with a real stylus.
 
 ## Settings
 

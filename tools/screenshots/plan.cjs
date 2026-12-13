@@ -311,6 +311,31 @@ module.exports = {
     { name: 'tickets', run: click('#ws-device .g-lk-ticket'), wait: 1600 },
     { name: 'tickets-plain', run: `localStorage.setItem('bsg.ticketTone', 'plain'); await window.bsgUi.tickets.refresh(); document.querySelector('#ws-tickets .g-tk-seg button').click(); await window.bsgUi.tickets.stampNow(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 1400 },
     { run: `localStorage.removeItem('bsg.ticketTone'); await window.bsg.locks.open('ws-device', { pin: '1357' }); await window.bsg.locks.remove('ws-device'); await window.bsgUi.locks.refresh(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 300 },
+    // Drawing on pictures: the plate view captured and marked up with a ring, an arrow, a
+    // highlighter band, a fountain-pen note line and a neon squiggle; then the sliders toolbar on a
+    // blank board with pencil, brush, marker and a box. Everything is reset afterwards.
+    { run: go('draw') + `window.bsgUi.draw.reset(); window.bsgUi.draw.capturePlate();`, wait: 900 },
+    { name: 'draw', run: `{ const d = window.bsgUi.draw, p = d.state().picture || { w: 1328, h: 812 }, W = p.w, H = p.h;
+        const wave = (x0, y0, x1, amp, n) => Array.from({ length: n }, (_, i) => [x0 + (x1 - x0) * i / (n - 1), y0 + Math.sin(i / (n - 1) * Math.PI * 3) * amp, 0, i * 16]);
+        d.setColour('#ff5a5f'); d.state().width = 5;
+        d.add('ring', [[W * .38, H * .3], [W * .62, H * .62]], { label: 'Circle around the stringing' });
+        d.add('arrow', [[W * .82, H * .14], [W * .64, H * .34]], { label: 'Arrow to the stringing' });
+        d.setColour('#ffb020'); d.state().width = 7;
+        d.add('marker', [[W * .2, H * .86], [W * .8, H * .86]], { label: 'Band under the first layer', opacity: .7 });
+        d.setColour('#4fb3ff'); d.state().width = 4;
+        d.add('fountain', wave(W * .08, H * .14, W * .3, H * .03, 28), { label: 'Note: slow the outer wall' });
+        d.setColour('#7bd88f'); d.state().width = 4;
+        d.add('neon', wave(W * .66, H * .74, W * .92, H * .04, 30));
+        d.setPen('neon'); d.hover(0); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1600 },
+    { name: 'draw-sliders', run: `{ const d = window.bsgUi.draw; d.blankBoard();
+        const wave = (x0, y0, x1, amp, n) => Array.from({ length: n }, (_, i) => [x0 + (x1 - x0) * i / (n - 1), y0 + Math.cos(i / (n - 1) * Math.PI * 2) * amp, 0, i * 16]);
+        d.setColour('#16181f'); d.state().width = 3; d.add('pencil', wave(120, 200, 560, 40, 40));
+        d.setColour('#b18cff'); d.state().width = 9; d.add('brush', wave(140, 380, 620, 60, 40));
+        d.setColour('#ff5a5f'); d.state().width = 6; d.add('marker', [[720, 220], [1160, 220]]);
+        d.setColour('#4fb3ff'); d.state().width = 4; d.add('box', [[760, 340], [1180, 640]], { label: 'Area to reprint' });
+        d.setColour('#ffe14d'); d.state().width = 8; d.add('highlighter', [[740, 690], [1200, 690]], { label: 'Note for the next print' });
+        d.hover(-1); d.setTb('sliders'); d.setPen('fountain'); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1400 },
+    { run: `window.bsgUi.draw.reset(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 200 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

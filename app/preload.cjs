@@ -218,7 +218,11 @@ contextBridge.exposeInMainWorld('bsg', {
     clear: () => ipcRenderer.invoke('recents:clear'),
     open: (p) => ipcRenderer.invoke('recents:open', p),
   },
-  // Where your data lives: the profile folder (a Git repository) and the save folder.
+  // Drawing on pictures: saving an SVG or PNG export.
+  draw: {
+    save: (o) => ipcRenderer.invoke('draw:save', o),
+  },
+  // Support Tickets, the built-in authenticator and element locks, all on this computer.
   tickets: {
     list: () => ipcRenderer.invoke('tickets:list'),
     open: (o) => ipcRenderer.invoke('tickets:open', o),
@@ -251,6 +255,7 @@ contextBridge.exposeInMainWorld('bsg', {
     ladderStart: (id, rung, opts) => ipcRenderer.invoke('ladder:start', id, rung, opts),
     ladderAnswer: (challenge, reply) => ipcRenderer.invoke('ladder:answer', challenge, reply),
   },
+  // Where your data lives: the profile folder (a Git repository) and the save folder.
   storage: {
     info: () => ipcRenderer.invoke('storage:info'),
     check: (p, purpose) => ipcRenderer.invoke('storage:check', p, purpose),
