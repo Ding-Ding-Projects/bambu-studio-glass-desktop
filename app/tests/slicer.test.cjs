@@ -366,7 +366,7 @@ test('native H2C slice preserves both positioned objects, process controls and a
 });
 
 test('the native H2C driver applies a dual-tool preset and refuses unreachable positioned geometry', {
-  skip: (!real || process.env.BSG_VERIFY_TOOL_TRAVEL !== '1') && 'requires the engine with preset tool travel checks',
+  skip: !real && 'set BSG_SLICER to the pinned native build',
 }, async () => {
   const dir = tmp();
   const { writePlate } = require('../plate.cjs');
