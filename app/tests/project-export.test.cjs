@@ -74,6 +74,9 @@ test('round-trips 36 plates, empty named plates, local geometry, and editable ob
     const standard = path.join(dir, 'standard.3mf');
     await fs.writeFile(standard, zip(paths.filter((name) => name !== 'Metadata/glass_layout.json').map((name) => [name, archive.read(name)])));
     const other = projectToStl(standard, path.join(dir, 'standard'));
+    const edited = path.join(dir, 'edited.3mf');
+    await fs.writeFile(edited, zip(paths.map((name) => [name, name === '3D/3dmodel.model' ? archive.read(name).toString().replace(/transform="[^"]+"/, 'transform="1 0 0 0 1 0 0 0 1 0 0 0"') : archive.read(name)])));
+    assert.throws(() => projectToStl(edited, path.join(dir, 'edited')), /transform differs/);
     const expected = Plate.placed(Plate.cleanItem(shape), shape.mesh.positions);
     assert.ok(Math.abs(other[35].objects[0].x - (expected.min[0] + expected.max[0]) / 2) < .01);
     assert.ok(Math.abs(other[35].objects[0].y - (expected.min[1] + expected.max[1]) / 2) < .01);
@@ -87,6 +90,7 @@ test('refuses invalid edits, injection-shaped identifiers, and existing destinat
   await assert.rejects(exportProject({ ...input, presets: { ...input.presets, printer: 'C:\\Users\\person\\local.json' } }), /profile name is invalid/);
   const single = (item) => ({ ...input, activePlate: 1, plates: [{ name: 'P', objects: [item] }] });
   await assert.rejects(exportProject(single({ ...shape, mesh: { ...shape.mesh, indices: [0,1,7777] } })), /invalid mesh/);
+  await assert.rejects(exportProject(single({ ...shape, mesh: { ...shape.mesh, indices: [0,1,2] } })), /unused vertices/);
   await assert.rejects(exportProject(single({ ...shape, paint: { ...shape.paint, colour: [1] } })), /paint assignments/);
   const original = path.join(dir, 'existing.3mf');
   await fs.writeFile(original, 'original');
