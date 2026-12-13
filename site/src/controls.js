@@ -1146,6 +1146,61 @@
     draw(C.parse(current));
   }
 
+  // A cross-document snapshot cannot animate across two different viewport sizes.
+  // Let navigation finish normally in that case. Surface every other transition failure.
+  function watchNavigation(event) {
+    event.viewTransition?.ready.catch((error) => {
+      if (error.name !== 'InvalidStateError' || !/\bviewport size changed\b/i.test(error.message)) throw error;
+    });
+  }
+  addEventListener('pageswap', watchNavigation);
+  addEventListener('pagereveal', watchNavigation);
+
+  // Article pages keep their own search, regex builder, full link list and empty state.
+  // The Docs overview uses a section instead of an article and always keeps the full index.
+  function wireArticleIndex(nav) {
+    const compact = matchMedia('(max-width: 60rem)');
+    const head = $('.head', nav);
+    const input = $('input[type="search"]', head);
+    const links = $$(':scope > [data-item], :scope > [data-empty]', nav);
+    if (!input || !links.length) return;
+    const list = document.createElement('div');
+    list.className = 'article-links';
+    list.id = 'guide-articles';
+    list.append(...links);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn tone article-toggle';
+    button.setAttribute('aria-controls', list.id);
+    button.innerHTML = icon('list', 's') + '<span>All articles</span><span lang="zh-HK" data-no-words>全部文章</span>' + icon('chev', 's');
+    nav.append(button, list);
+    const show = (expanded) => {
+      list.hidden = compact.matches && !expanded;
+      button.hidden = !compact.matches;
+      button.setAttribute('aria-expanded', String(!list.hidden));
+    };
+    button.addEventListener('click', () => show(list.hidden));
+    input.addEventListener('focus', () => show(true));
+    input.addEventListener('input', () => { show(true); list.scrollTop = 0; });
+    nav.addEventListener('keydown', (e) => {
+      if (!compact.matches || e.isComposing) return;
+      if (e.key === 'Escape' && !list.hidden && !input.value && $('.rxhelp', nav)?.hidden) {
+        e.preventDefault();
+        show(false);
+        button.focus({ preventScroll: true });
+      } else if (e.key === 'ArrowDown' && (e.target === input || e.target === button)) {
+        e.preventDefault();
+        show(true);
+        $('a[data-item]:not([hidden])', list)?.focus();
+      }
+    });
+    const fit = () => show(list.contains(document.activeElement) || head.contains(document.activeElement));
+    compact.addEventListener?.('change', fit);
+    fit();
+  }
+  const index = $('.docs > nav.alist[data-noun="articles"]');
+  if (index?.nextElementSibling?.matches('article.reader')) wireArticleIndex(index);
+
   // ---------------------------------------------------------------- page tabs
   // Every page opened on this website gets a tab, like a browser: pin it, drag it or move it
   // with Alt+Shift and an arrow key, put tabs in coloured groups that fold away, and dock the
@@ -1165,6 +1220,30 @@
   const saveTabs = (next, quiet = false) => { T = next; if (write(TKEY, T)) drawTabs(); if (!quiet) syncTabsSettings(); };
   const narrow = matchMedia('(max-width: 760px)');
   let strip = null;
+  // Adjust only the strip's own scroll offset. offsetLeft/Top ignore the entrance
+  // animation, and the positioned list is the offset parent even when docked.
+  function revealPageTab(item) {
+    const list = item?.parentElement;
+    if (!list?.classList.contains('pt-list')) return;
+    const vertical = strip.getAttribute('aria-orientation') === 'vertical';
+    const start = vertical ? item.offsetTop : item.offsetLeft;
+    const extent = vertical ? item.offsetHeight : item.offsetWidth;
+    const size = vertical ? list.clientHeight : list.clientWidth;
+    if (!size || !extent) return;
+    const axis = vertical ? 'scrollTop' : 'scrollLeft';
+    const offset = list[axis];
+    if (start < offset || extent > size) list[axis] = start;
+    else if (start + extent > offset + size) list[axis] = start + extent - size;
+  }
+  function fitPageTabs() {
+    if (!strip) return;
+    const focused = strip.contains(document.activeElement) && document.activeElement.closest('.pt, .pt-gh');
+    revealPageTab(focused || $('.pt.is-here', strip));
+  }
+  const stripResize = typeof ResizeObserver === 'function' ? new ResizeObserver(fitPageTabs) : null;
+  addEventListener('pageshow', fitPageTabs);
+  addEventListener('resize', fitPageTabs);
+  document.fonts?.ready.then(fitPageTabs);
   let tmenu = null;
   const groupOf = (id) => T.groups.find((g) => g.id === id);
   const navIcon = (nav) => { const a = nav && $$('.rail a.tab').find((x) => (x.getAttribute('href') || '').replace(/^(\.\.\/)+/, '') === nav); return a ? $('svg', a)?.outerHTML || icon('article') : icon('article'); };
@@ -1178,9 +1257,11 @@
     else if (dock === 'bottom') col.append(strip);
     else if (dock === 'left') col.before(strip);
     else col.after(strip);
+    fitPageTabs();
   }
   function drawTabs() {
     const show = T.on && T.tabs.length > 1 && !/404/.test(document.title);
+    stripResize?.disconnect();
     if (!show) { strip?.remove(); strip = null; return; }
     const fresh = !strip;
     if (fresh) {
@@ -1209,7 +1290,8 @@
     strip.innerHTML = `<ol class="pt-list">${items.join('')}</ol><span class="pt-tools"><button type="button" class="pt-new" aria-label="Open another page in a tab" title="Open another page">${icon('plus', 's')}</button><button type="button" class="pt-more pt-smore" aria-haspopup="menu" aria-label="Page tab options: dock, close and turn off" title="Page tab options">${icon('tabs', 's')}</button></span>`;
     placeStrip();
     if (fresh || old !== strip.dataset.dock) { strip.classList.remove('pt-arrive'); void strip.offsetWidth; strip.classList.add('pt-arrive'); }
-    $('.pt.is-here', strip)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    for (const item of $$('.pt-list, .pt, .pt-gh', strip)) stripResize?.observe(item);
+    fitPageTabs();
   }
   function shout(text, kind = 'ok', actions) { toast(text, { kind, actions, sound: false }); }
   function go(u) { location.href = base + u; }
@@ -1356,7 +1438,22 @@
       const btn = li ? $('.pt-more', li) : $('.pt-smore', s);
       if (btn) openTabMenu(btn.classList.contains('pt-smore') ? 'strip' : li.classList.contains('pt-gh') ? 'group' : 'tab', li?.dataset.gid || li?.dataset.u, btn);
     });
+    s.addEventListener('focusin', (e) => revealPageTab(e.target.closest('.pt, .pt-gh')));
     s.addEventListener('keydown', (e) => {
+      if (e.target.matches('.pt-a, .pt-gb') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const links = $$('.pt:not([hidden]) .pt-a, .pt-gh .pt-gb:not([hidden])', s);
+        const at = links.indexOf(e.target);
+        const vertical = s.getAttribute('aria-orientation') === 'vertical';
+        const forward = vertical ? 'ArrowDown' : 'ArrowRight';
+        const back = vertical ? 'ArrowUp' : 'ArrowLeft';
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1
+          : e.key === forward ? (at + 1) % links.length : e.key === back ? (at + links.length - 1) % links.length : -1;
+        if (next >= 0) {
+          e.preventDefault();
+          links[next].focus({ preventScroll: true });
+          return;
+        }
+      }
       const li = e.target.closest('.pt');
       if (!li) return;
       if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') { e.preventDefault(); openTabMenu('tab', li.dataset.u, $('.pt-more', li)); return; }
