@@ -1051,7 +1051,23 @@ html[data-motion=full] .selbar:not([hidden]){animation:popin .35s var(--ease) ba
 .tkdialog{width:min(40rem,calc(100vw - 1.5rem))}
 .tkdialog .twokey{margin:0}
 @media (max-width:60rem){.actgrid{grid-template-columns:minmax(0,1fr)}.xfmts{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:36rem){.rowacts .btn span{display:none}.selscope .btn span{font-size:.6875rem}}
+@media (max-width:36rem) {
+  .actcard .arow {
+    display:grid;
+    grid-template-columns:auto auto minmax(0,1fr);
+    grid-template-areas:"pick mark text" "actions actions actions";
+    column-gap:.5rem;
+    row-gap:.25rem;
+  }
+  .actcard .arow>.cb{grid-area:pick}
+  .actcard .arow>:is(.aic,.kdot){grid-area:mark}
+  .actcard .arow>.atext{grid-area:text;overflow-wrap:anywhere}
+  .actcard .arow>.rowacts{grid-area:actions;flex-wrap:wrap;justify-content:flex-end;gap:.375rem}
+  .actcard .rowacts button{min-width:48px;min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .actcard .rowacts .btn{height:auto;padding-block:.5rem}
+  .actcard .arow .lbled .field{min-width:0}
+  .selscope .btn span{font-size:.6875rem}
+}
 
 /* ---------- controls on every page: menu, restyle, colour picker, locks, folds, info, logo */
 .top.stuck::before{content:"";position:absolute;inset:-.375rem -.5rem;z-index:-1;border-radius:1.5rem;background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(170%);-webkit-backdrop-filter:blur(var(--blur)) saturate(170%);border:1px solid var(--edge);box-shadow:var(--shadow)}

@@ -20,6 +20,17 @@ test('history Restore keeps its accessible name when the phone layout hides the 
   assert.match(button, /aria-label="Restore"/);
   assert.match(button, /title="Restore"/);
 });
+
+test('the history text has its own column and narrow actions have an independent row', async () => {
+  const css = await readFile(join(here, '..', 'src', 'site.css'), 'utf8');
+  const narrow = css.match(/@media \(max-width:36rem\) \{\s*\.actcard \.arow \{[\s\S]+?\n\}/)?.[0];
+  assert.ok(narrow);
+  assert.match(narrow, /grid-template-areas:"pick mark text" "actions actions actions"/);
+  assert.match(narrow, /\.arow>\.atext\{grid-area:text/);
+  assert.match(narrow, /\.arow>\.rowacts\{grid-area:actions;flex-wrap:wrap/);
+  assert.match(narrow, /\.rowacts button\{min-width:48px;min-height:48px/);
+  assert.doesNotMatch(narrow, /\.rowacts .*span\{display:none/);
+});
 const repo = join(here, '..', '..');
 const src = (f) => readFile(join(here, '..', 'src', f), 'utf8');
 let out;
