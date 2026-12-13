@@ -18,6 +18,11 @@ const cloud = p => ['ecs','ami'].includes(p.target);
 const media = p => ['usb','pi'].includes(p.target);
 const vm = p => ['vmware','virtualbox'].includes(p.target);
 const fresh = () => ({name:'Glass',target:'local',port:'8080',region:'us-east-1'});
+function clearDeviceApproval(model) {
+  delete model.allowOwnerTargets;
+  delete model.printerHosts;
+  delete model.monitorUrls;
+}
 let settings = fresh(), stage = 0, inventory, selected, review, busy = false, filter, profiles = [], adapters = [], disks = [];
 const main = $('content');
 const actions = $('actions');
@@ -43,7 +48,11 @@ function field(key,choices,model = settings,placeholder = '') {
   input.value = model[key] ?? '';
   input.oninput = () => {
     model[key] = input.value.trim();
-    if (key === 'profile' || key === 'region') { delete model.account; delete model.arn; $('awsDetails')?.remove(); }
+    if (key === 'profile' || key === 'region') {
+      delete model.account; delete model.arn;
+      clearDeviceApproval(model);
+      $('awsDetails')?.remove();
+    }
   };
   return el('label',{},text(key),input);
 }
@@ -131,10 +140,13 @@ function destinations() {
 }
 async function awsAction(action) {
   if (['logout','installCli'].includes(action) && !await confirmAction(action,text(action))) return;
-  const result = await request(action,settings,action !== 'installCli');
+  const result = await request(action,{profile:settings.profile,region:settings.region},action !== 'installCli');
   if (action === 'profiles') profiles = result;
-  if (['login','identity'].includes(action)) Object.assign(settings,result);
-  if (action === 'logout') { delete settings.account; delete settings.arn; }
+  if (['login','identity'].includes(action)) {
+    if (settings.arn !== result.arn || settings.account !== result.account) clearDeviceApproval(settings);
+    Object.assign(settings,result);
+  }
+  if (action === 'logout') { delete settings.account; delete settings.arn; clearDeviceApproval(settings); }
   render();
   if (action === 'installCli') status(result,'ok');
 }
@@ -146,11 +158,7 @@ function awsSettings() {
   const section = card(details({account:settings.account,arn:settings.arn,region:settings.region}),
     note('cloudHint'),fields(...['vpc','zone','subnetA','subnetB','privateA','privateB','domain','cert','client'].map(k => field(k))),
     toggle('public',settings,isPublic => {
-      if (isPublic) {
-        delete settings.allowOwnerTargets;
-        delete settings.printerHosts;
-        delete settings.monitorUrls;
-      }
+      if (isPublic) clearDeviceApproval(settings);
       render();
     }));
   if (settings.target === 'ecs' && !settings.public) {
@@ -195,7 +203,7 @@ function summary(p) {
     account:p.account,arn:p.arn,region:p.region,vpc:p.vpc,zone:p.zone,
     destination:p.subnets?.join(' · '),cert:p.cert,domain:p.domain,client:p.client,
     S3:p.target === 'ami' ? p.id + '-import/' + p.id + '/' + p.commit + '.img' : undefined,
-    public:cloud(p) ? text(p.public ? 'public' : 'internal') : undefined,pin:p.pin});
+    exposureMode:cloud(p) ? text(p.public ? 'public' : 'internal') : undefined,pin:p.pin});
 }
 function approvals(p,input) {
   const box = card(note(p.target + 'Cost',true),toggle('cost',input));
@@ -236,7 +244,8 @@ const confirmAction = (key,body) => Kit.confirm({title:text(key),body,confirmLab
 function manage(p) {
   $('title').textContent = p.name;
   const options = {id:p.id,account:p.account};
-  main.append(p.retired ? note('retained',true) : note('unknown'),summary(p));
+  if (p.retired) main.append(note('retained',true));
+  main.append(summary(p));
   if (cloud(p)) {
     main.append(details({Stack:p.stack,AMI:p.ami,Snapshot:p.snapshot,Import:p.task,EFS:p.outputs?.Data,ECR:p.outputs?.Registry}));
     if (!p.retired) main.append(approvals(p,options));

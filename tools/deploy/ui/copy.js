@@ -1,6 +1,7 @@
 'use strict';
 // SPDX-License-Identifier: AGPL-3.0-only
 window.words = {
+  exposureMode:['Network exposure','網絡開放範圍'],
   compareGuest:['Match the address and SHA-256 fingerprint to this guest’s console before pairing.','配對前請核對呢部客體主控台上嘅位址同 SHA-256 憑證指紋。'],
   tailnetHint:['Sign in to Glass as the owner first. Then open network sign-in in the same browser. When the console shows a tailnet address, verify it with its own certificate.','先用擁有人身分登入 Glass，再用同一個瀏覽器開啟網絡登入。主控台顯示私人網絡位址後，用佢專屬嘅憑證驗證。'],
   openLogin:['Open network sign-in','開啟網絡登入'],pairTailnet:['Verify tailnet','驗證私人網絡'],

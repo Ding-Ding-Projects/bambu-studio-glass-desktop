@@ -77,5 +77,11 @@ test('Private ECS displays a separate device confirmation and clears approvals o
   assert.equal(read('settings.printerHosts'),undefined);
   read("start({...settings,allowOwnerTargets:true,printerHosts:'10.0.0.2',monitorUrls:'https://10.0.0.5/'})");
   assert.equal(read('settings.allowOwnerTargets || settings.printerHosts || settings.monitorUrls'),undefined);
+  read("settings = {...fresh(),target:'ecs',arn:'reviewed',allowOwnerTargets:true,printerHosts:'10.0.0.2'}; render()");
+  const region = byId('content').children[1].children[1].children[1].children[1];
+  region.value = 'ca-central-1';
+  region.oninput();
+  assert.equal(read('settings.region'),'ca-central-1');
+  assert.equal(read('settings.arn || settings.allowOwnerTargets || settings.printerHosts'),undefined);
   assert.deepEqual(calls,['inventory']);
 });
