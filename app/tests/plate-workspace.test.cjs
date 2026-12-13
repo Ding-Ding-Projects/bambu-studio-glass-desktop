@@ -185,7 +185,8 @@ test('WebGL camera projects the bed grid inside narrow and wide views and ray pi
   const viewer = new window.PlateViewer(canvas);
   const bed = P.bedGeometry(330);
   viewer.setBed(bed);
-  for (const count of [1, 4, 10, 36]) for (const [w,h] of [[320, 500], [1440, 790]]) {
+  for (const count of [1, 4, 10, 36]) for (const [w,h] of [[320, 500], [360, 470], [360, 680], [980, 570], [1440, 790]]) {
+    canvas.dataset = { stageLayout: w < 630 ? 'narrow' : w < 1190 ? 'compact' : 'wide' };
     canvas.clientWidth = w;
     canvas.clientHeight = h;
     const plates = Array.from({ length: count }, (_, i) => ({ id: i + 1, active: !i, origin: P.plateOrigin(i, count, bed), height: i === 1 ? 260 : 10 }));
@@ -195,6 +196,10 @@ test('WebGL camera projects the bed grid inside narrow and wide views and ray pi
       for (const [u,v,z] of [[x,y,0],[x + 330,y + 320,height]]) {
         const [px,py] = viewer.project(u,v,z);
         assert.ok(px > 0 && px < w && py > 0 && py < h);
+        if (count === 4 && w === 360) {
+          assert.ok(py >= 165 && py <= h - 165, '2 × 2 grid leaves room for both touch toolbars and the action rows');
+          assert.ok(px > 8 && px < w - 8);
+        }
         const world = P.hitPlane(viewer.rayAt(px, py), z);
         assert.ok(Math.hypot(world[0] - u, world[1] - v) < .01);
       }
