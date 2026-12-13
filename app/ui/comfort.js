@@ -146,20 +146,32 @@
     const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), (c) => c.charCodeAt(0)), iterations: 150000 }, key, 256);
     return b64(bits);
   }
+  function lockLabels(kind) {
+    return kind === 'pin'
+      ? { label: 'PIN', show: 'Show PIN', hide: 'Hide PIN' }
+      : { label: 'Password', show: 'Show password', hide: 'Hide password' };
+  }
   async function school() {
     const s = prefs().school || { on: false, lock: null };
     const name = C.schoolName(prefs());
     if (!s.on) {
       const need = !s.lock;
       let kind = 'pin';
+      let first, repeat;
       const yes = await Kit.dialog({ title: `Turn on ${name}?`, dismissValue: false, body: (done, box) => {
         box.classList.add('g-school-box');
         const err = el('p', { class: 'g-perr', role: 'alert', hidden: true });
-        const a = el('input', { class: 'g-field', type: 'password', inputmode: 'numeric', autocomplete: 'new-password', 'aria-label': 'PIN', placeholder: '4 to 12 digits', 'data-autofocus': '' });
-        const b = el('input', { class: 'g-field', type: 'password', inputmode: 'numeric', autocomplete: 'new-password', 'aria-label': 'The same again', placeholder: 'The same again' });
+        const a = el('input', { id: 'school-lock', class: 'g-field', type: 'password', inputmode: 'numeric', 'data-autofocus': '' });
+        const b = el('input', { id: 'school-repeat', class: 'g-field', type: 'password', inputmode: 'numeric', placeholder: 'The same again' });
+        if (need) {
+          first = window.BsgPasswordField(a, lockLabels(kind));
+          repeat = window.BsgPasswordField(b, { label: 'Confirm lock', show: 'Show lock confirmation', hide: 'Hide lock confirmation' });
+        }
         const seg = el('div', { class: 'g-seg', role: 'radiogroup', 'aria-label': 'How turning it off is confirmed' });
         const pick = (k) => {
+          if (kind !== k) { first?.clear(); repeat?.clear(); }
           kind = k;
+          first?.describe(lockLabels(kind));
           for (const x of seg.children) { const on = x.dataset.v === k; x.setAttribute('aria-checked', String(on)); x.setAttribute('aria-pressed', String(on)); }
           a.placeholder = k === 'pin' ? '4 to 12 digits' : '6 to 64 characters';
           a.setAttribute('aria-label', k === 'pin' ? 'PIN' : 'Password');
@@ -169,11 +181,13 @@
         pick('pin');
         const go = async () => {
           if (need) {
+            first.mask(); repeat.mask();
             const p = C.lockProblem(kind, a.value);
             if (p) { err.textContent = p; err.hidden = false; return; }
             if (a.value !== b.value) { err.textContent = 'The two are not the same.'; err.hidden = false; return; }
             const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-            const hash = await digest(a.value, salt);
+            repeat.clear();
+            const hash = await digest(first.take(), salt);
             await ui.setPref('school', { on: true, lock: { kind, salt, hash } });
           } else await ui.setPref('school', { on: true, lock: s.lock });
           done(true);
@@ -182,33 +196,35 @@
         return [
           el('p', { text: `English only, serious wording, no words file and the shipped name, until it is turned off. The rows it leaves out are hidden in Preferences.` }),
           need ? el('div', { class: 'g-school-form' },
-            el('span', { class: 'g-lbl', text: 'How turning it off is confirmed' }), seg, a, b, err,
-            el('p', { class: 'g-cap', text: 'A comfort lock for the experience, not a security boundary. It is checked on this computer and never shown again.' }))
+            el('span', { class: 'g-lbl', text: 'How turning it off is confirmed' }), seg, first.row, repeat.row, err,
+            el('p', { class: 'g-cap', text: 'This optional lock controls School mode only. It is separate from signing in to a hosted workspace.' }))
             : el('p', { class: 'g-cap', text: 'It turns on with the lock you set before.' }),
           el('div', { class: 'g-dialog-actions' },
             el('button', { type: 'button', class: 'g-btn is-text', onclick: () => done(false) }, Kit.icon('x', 18), 'Keep it off'),
             el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: go }, Kit.icon('lock', 18), `Turn on ${name}`)),
         ];
-      }, actions: [] });
+      }, actions: [] }).finally(() => { first?.release(); repeat?.release(); });
       if (yes) Kit.toast(`${name} is on.`);
       return;
     }
+    let unlock;
     const yes = await Kit.dialog({ title: `Turn off ${name}?`, dismissValue: false, body: (done) => {
       const err = el('p', { class: 'g-perr', role: 'alert', hidden: true });
       const word = s.lock && s.lock.kind === 'password' ? 'password' : 'PIN';
-      const a = el('input', { class: 'g-field', type: 'password', autocomplete: 'current-password', 'aria-label': word, placeholder: `The ${word}`, 'data-autofocus': '', inputmode: word === 'PIN' ? 'numeric' : 'text' });
+      const a = el('input', { id: 'school-unlock', class: 'g-field', type: 'password', placeholder: `The ${word}`, 'data-autofocus': '', inputmode: word === 'PIN' ? 'numeric' : 'text' });
+      if (s.lock) unlock = window.BsgPasswordField(a, lockLabels(s.lock.kind));
       const go = async () => {
-        if (s.lock && (await digest(a.value, s.lock.salt)) !== s.lock.hash) { err.textContent = `That ${word} is not the one set for ${name}.`; err.hidden = false; a.select(); return; }
+        if (s.lock && (await digest(unlock.take(), s.lock.salt)) !== s.lock.hash) { err.textContent = `That ${word} is not the one set for ${name}.`; err.hidden = false; a.select(); return; }
         await ui.setPref('school', { on: false, lock: s.lock });
         done(true);
       };
       a.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-      return [el('p', { text: s.lock ? `Enter the ${word} set for this computer. It is checked here and never saved anywhere else.` : 'No lock was set, so it turns off at once.' }),
-        s.lock ? a : null, err,
+      return [el('p', { text: s.lock ? 'Enter the optional School mode lock. This does not sign you in to a hosted workspace.' : 'No lock was set, so it turns off at once.' }),
+        s.lock ? unlock.row : null, err,
         el('div', { class: 'g-dialog-actions' },
           el('button', { type: 'button', class: 'g-btn is-text', onclick: () => done(false) }, Kit.icon('x', 18), 'Keep it on'),
           el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: go }, Kit.icon('key', 18), 'Turn off'))];
-    }, actions: [] });
+    }, actions: [] }).finally(() => unlock?.release());
     if (yes) Kit.toast(`${name} is off. The rows it left out are back.`);
   }
 

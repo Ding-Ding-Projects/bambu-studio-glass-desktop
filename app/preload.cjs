@@ -15,7 +15,8 @@ contextBridge.exposeInMainWorld('bsg', {
   modelInfo: (p, opts) => ipcRenderer.invoke('model:info', p, opts),
   slice: (p, opts) => ipcRenderer.invoke('model:slice', p, opts),
   readGcode: (p) => ipcRenderer.invoke('gcode:read', p),
-  exportGcode: (p) => ipcRenderer.invoke('gcode:export', p),
+  exportGcode: (p, id) => ipcRenderer.invoke('gcode:export', p, id),
+  finishGcodeExport: (ticket, proceed) => ipcRenderer.invoke('gcode:export-finish', ticket, proceed),
   melodies: {
     get: () => ipcRenderer.invoke('melodies:get'),
     set: (picks) => ipcRenderer.invoke('melodies:set', picks),

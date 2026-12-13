@@ -29,9 +29,15 @@ function setup(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const handlers = {};
   const emitted = [];
+  const localCodes = new Map();
   const store = {
     isAsyncEncryptionAvailable: async () => true,
-    encryptStringAsync: async () => Buffer.from('encrypted fixture'),
+    encryptStringAsync: async (value) => {
+      const opaque = require('node:crypto').randomBytes(24);
+      localCodes.set(opaque.toString('hex'), value);
+      return opaque;
+    },
+    decryptStringAsync: async (opaque) => localCodes.get(opaque.toString('hex')),
   };
   registerPrinterIpc({
     ipcMain: { handle: (key, fn) => { handlers[key] = fn; } },
@@ -78,12 +84,14 @@ test('removing and adding the same serial invalidates a pending connection befor
   const { printer } = await add();
   const entered = Promise.withResolvers();
   const release = Promise.withResolvers();
+  const decrypt = store.decryptStringAsync;
   store.decryptStringAsync = () => { entered.resolve(); return release.promise; };
   const { LanPrinter } = require('../printer/bambu-lan.cjs');
   const connect = t.mock.method(LanPrinter.prototype, 'connect', async () => {});
   const pending = handlers['printer:connect'](null, printer.id);
   await entered.promise;
-  handlers['printer:remove'](null, printer.id);
+  assert.equal(handlers['printer:remove'](null, printer.id).ok, true);
+  store.decryptStringAsync = decrypt;
   assert.equal((await add({ name: 'Replacement' })).ok, true);
   release.resolve('fixture');
   assert.equal((await pending).ok, false);
@@ -155,4 +163,67 @@ test('a pending save locks dismissal until the shared Device form reports succes
   assert.match(send, /if \(!editor \|\| editor\.saving\) return/);
   assert.match(send, /\[cancelAdd, cancelBtn, closeBtn, addBtn, melody\][\s\S]*button\.disabled = saving/);
   assert.match(send, /\}, savingPrinter\)/);
+});
+
+test('desktop secure storage verifies the keychain round trip before publishing a private record', async (t) => {
+  const { add, handlers, file, store } = setup(t);
+  const originalDecrypt = store.decryptStringAsync;
+  store.decryptStringAsync = async () => null;
+  assert.equal((await add()).ok, false);
+  assert.equal(fs.existsSync(file), false);
+
+  store.decryptStringAsync = originalDecrypt;
+  const realRead = fs.readFileSync;
+  let published = false;
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (source, target) => {
+    rename(source, target);
+    if (target === file) published = true;
+  });
+  const read = t.mock.method(fs, 'readFileSync', (name, ...args) => {
+    if (name === file && published) throw new Error('Internal read-back detail');
+    return realRead(name, ...args);
+  });
+  const unavailable = await add();
+  assert.equal(unavailable.ok, false);
+  assert.equal(JSON.stringify(unavailable).includes('Internal read-back detail'), false);
+  read.mock.restore();
+  assert.equal(handlers['printer:list']().length, 1);
+  if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+});
+
+test('desktop removal failure keeps the prior disk record and the active connection', async (t) => {
+  const { add, file, handlers } = setup(t);
+  const { printer } = await add();
+  const { LanPrinter } = require('../printer/bambu-lan.cjs');
+  t.mock.method(LanPrinter.prototype, 'connect', async function () { this.status = { state: 'IDLE' }; });
+  const disconnected = t.mock.method(LanPrinter.prototype, 'disconnect', () => {});
+  assert.equal((await handlers['printer:connect'](null, printer.id)).ok, true);
+  const before = fs.readFileSync(file);
+  const rename = fs.renameSync;
+  const inaccessible = t.mock.method(fs, 'renameSync', (temporary, destination) => {
+    if (destination === file) throw new Error('Internal filesystem detail');
+    return rename(temporary, destination);
+  });
+  const refused = handlers['printer:remove'](null, printer.id);
+  assert.equal(refused.ok, false);
+  assert.equal(JSON.stringify(refused).includes('Internal filesystem detail'), false);
+  assert.equal(disconnected.mock.callCount(), 0);
+  assert.equal(handlers['printer:list']()[0].status.state, 'IDLE');
+  assert.equal(fs.readFileSync(file).equals(before), true);
+  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['printers.json']);
+  inaccessible.mock.restore();
+  assert.equal(handlers['printer:remove'](null, printer.id).ok, true);
+  assert.equal(disconnected.mock.callCount(), 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), []);
+});
+
+test('a damaged desktop list is an explicit bounded error, never a confirmed empty list or removal', async (t) => {
+  const { file, handlers } = setup(t);
+  const damaged = 'An internal file path in invalid JSON';
+  fs.writeFileSync(file, damaged);
+  assert.throws(() => handlers['printer:list'](), { message: 'Saved printers could not be read. Check secure storage and try again.' });
+  assert.equal(handlers['printer:remove'](null, '31B00001').ok, false);
+  assert.equal((await handlers['printer:connect'](null, '31B00001')).ok, false);
+  assert.equal(fs.readFileSync(file, 'utf8') === damaged, true);
 });

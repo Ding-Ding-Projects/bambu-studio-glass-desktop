@@ -26,7 +26,7 @@ const { registerProjectIpc } = require('./project.cjs');
 const { registerProjectHistoryIpc } = require('./project-history.cjs');
 const { registerProjectMeshIpc } = require('./project-meshes.cjs');
 const { registerMelodyIpc, registerPrinterMelodyIpc } = require('./melodies.cjs');
-const { readGcodeFile } = require('./gcode-reader.cjs');
+const { createGcodeExport } = require('./gcode-export.cjs');
 const { watchStart } = require('./start-check.cjs');
 const { writePlate } = require('./plate.cjs');
 const { plateOptions, createPrintJobs } = require('./print-jobs.cjs');
@@ -205,19 +205,18 @@ function registerIpc() {
   registerMelodyIpc({ ipcMain, app, dialog, getWin: () => win });
 
   // Preview reads G-code in the app itself, so it can show speed, fan, heat and Ink for every move.
-  ipcMain.handle('gcode:read', async (_e, p) => readGcodeFile(checked(p)));
-
-  ipcMain.handle('gcode:export', async (_e, p) => {
-    const src = checked(p);
-    const r = await dialog.showSaveDialog(win, {
-      title: 'Export G-code',
-      defaultPath: folderPref('gcodeFolder') ? path.join(folderPref('gcodeFolder'), path.basename(src)) : path.basename(src),
+  const { readGcodeFile, request, finish } = createGcodeExport({
+    choose: src => dialog.showSaveDialog(win, {
+      title: 'Export G-code · Choose a new filename / 匯出 G-code · 請用新檔名',
+      defaultPath: path.join(folderPref('gcodeFolder'), path.parse(src).name + '-copy.gcode'),
       filters: [{ name: 'G-code', extensions: ['gcode'] }],
-    });
-    if (r.canceled || !r.filePath) return { ok: false, canceled: true };
-    await fs.promises.copyFile(src, r.filePath);
-    return { ok: true, path: r.filePath };
+    })
   });
+  const editor = event => win && !win.isDestroyed() && event.sender === win.webContents &&
+    event.senderFrame === win.webContents.mainFrame;
+  ipcMain.handle('gcode:read', async (e, p) => editor(e) && readGcodeFile(checked(p)));
+  ipcMain.handle('gcode:export', (e, p, id) => editor(e) && request(checked(p), id, e.sender.id));
+  ipcMain.handle('gcode:export-finish', (e, ticket, proceed) => editor(e) && finish(ticket, e.sender.id, proceed === true));
 
   ipcMain.on('window:minimize', () => win && win.minimize());
   ipcMain.on('window:toggle-maximize', () => {

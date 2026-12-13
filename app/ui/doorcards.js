@@ -127,13 +127,30 @@
 
   $('dm-setup').addEventListener('click', () => { monitor.guide(); ui.toast('The deployment assistant guide opened in your browser.'); });
   $('dm-guide').addEventListener('click', () => monitor.guide());
+  const monitorField = window.BsgPasswordField($('dm-pw-in'), {
+    label: 'Page password', show: 'Show page password', hide: 'Hide page password',
+  });
+  const storageNote = window.bsg.hosted
+    ? 'The host stores the encrypted door monitor password. It is separate from your sign-in password.'
+    : 'This computer protects the saved door monitor password with its operating system key store.';
+  $('card-door-monitor').querySelector(':scope > .g-cap:last-child').textContent = storageNote;
+  $('dm-form').addEventListener('invalid', monitorField.clear, true);
   $('dm-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('dm-connect');
     btn.disabled = true;
-    const r = await monitor.connect({ url: $('dm-url-in').value, password: $('dm-pw-in').value });
-    btn.disabled = false;
-    if (!r.ok) { ui.toast(r.error, { error: true }); return; }
+    let r;
+    try { r = await monitor.connect({ url: $('dm-url-in').value, password: monitorField.take() }); }
+    catch { r = null; }
+    finally { btn.disabled = false; }
+    if (r?.ok !== true) {
+      const message = window.bsg.hosted
+        ? 'Check the HTTPS address in Approved devices, its certificate and the page password. Enter the password again to retry.'
+        : 'Check the monitor address and page password. Enter the password again to retry.';
+      ui.toast(message, { error: true });
+      monitorField.input.focus();
+      return;
+    }
     $('dm-form').reset();
     mon = { configured: true, url: r.url, state: r.state, error: null };
     renderMonitor();
@@ -164,20 +181,25 @@
       title: 'Set a new page password',
       dismissValue: false,
       body: () => {
-        first = Kit.el('input', { class: 'g-field', type: 'password', autocomplete: 'new-password', 'aria-label': 'New page password', 'data-autofocus': true });
-        second = Kit.el('input', { class: 'g-field', type: 'password', autocomplete: 'new-password', 'aria-label': 'The new page password again' });
-        return [
-          'The door monitor asks for this password on every device. The desktop app keeps it in the operating system\'s protected storage.',
-          Kit.el('label', { class: 'g-row' }, 'New password', first),
-          Kit.el('label', { class: 'g-row' }, 'Again', second),
-        ];
+        first = window.BsgPasswordField(Kit.el('input', { id: 'dm-new-password', class: 'g-field', type: 'password',
+          'data-autofocus': true }), { label: 'New page password', show: 'Show new page password', hide: 'Hide new page password' });
+        second = window.BsgPasswordField(Kit.el('input', { id: 'dm-confirm-password', class: 'g-field', type: 'password' }),
+          { label: 'Confirm page password', show: 'Show password confirmation', hide: 'Hide password confirmation' });
+        return [storageNote, 'Use the same password in both fields. The monitor asks for it on every device.', first.row, second.row];
       },
       actions: [{ label: 'Cancel', value: false }, { label: 'Set password', value: true, kind: 'filled', icon: 'lock', cta: true }],
     });
+    const matching = ok && first.input.value === second.input.value;
+    const valid = matching && first.input.value.length >= 8 && first.input.value.length <= 200;
+    const submit = valid ? first.take() : null;
+    first.release();
+    second.release();
     if (!ok) return;
-    if (first.value !== second.value) { ui.toast('The two passwords are not the same. Nothing was changed.', { error: true }); return; }
-    const r = await monitor.setPassword(first.value);
-    if (!r.ok) { ui.toast(r.error, { error: true }); return; }
+    if (!matching) { ui.toast('The two passwords are not the same. Nothing was changed.', { error: true }); return; }
+    if (!valid) { ui.toast('Use between 8 and 200 characters.', { error: true }); return; }
+    let r;
+    try { r = await monitor.setPassword(submit); } catch { r = null; }
+    if (r?.ok !== true) { ui.toast('The door monitor did not confirm the password change.', { error: true }); return; }
     ui.toast('The door monitor has a new page password.');
   });
   $('dm-forget').addEventListener('click', async () => {
