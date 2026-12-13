@@ -21,9 +21,16 @@ function setup() {
   }
   const row = el('div'), card = el('div');
   card.querySelector = () => row;
+  const events = new Map();
+  view.emit = event => { for (const fn of events.get(event) || []) fn(); };
   const document = {
-    getElementById: id => id === 'cloud-card' ? card : null,
-    addEventListener() {}, createElement: tag => el(tag), body: {}
+    getElementById: id => id === 'cloud-card' ? card : ['btn-slice', 'btn-slice-label'].includes(id) ? el('button') : null,
+    addEventListener(event, callback) {
+      if (!events.has(event)) events.set(event, new Set());
+      events.get(event).add(callback);
+    },
+    removeEventListener(event, callback) { events.get(event)?.delete(callback); },
+    createElement: tag => el(tag), body: { classList: { contains: () => false } }
   };
   const window = {
     Kit: { el, icon: name => el('svg', { name }), dialog: options => { view.dialog = options; } },
@@ -47,11 +54,33 @@ function setup() {
       assert.equal(url, '/api/actions');
       const input = JSON.parse(options.body);
       assert.equal(input.action, 'gcode:export');
-      assert.deepEqual(input.args, ['opaque/file.gcode']);
+      assert.deepEqual(input.args, [view.expectedRef || 'opaque/file.gcode']);
+      if (view.hold) await view.hold;
+      if (view.exportError) return { ok: false, json: async () => ({ error: 'Unavailable' }) };
       return { ok: true, json: async () => ({ result: { ok: true, path: input.args[0], name: 'file.gcode' } }) };
     }
   });
   vm.runInContext(read('browser.js'), context);
+  const JobQueue = require('../../app/ui/lib/jobqueue.js');
+  window.BsgTabText = en => en;
+  context.BsgSliceJob = require('../../app/ui/lib/slicejob.js');
+  vm.runInContext(read('../app/ui/slicequeue.js'), context);
+  const ui = window.bsgUi;
+  ui.current = () => 'device';
+  ui.preparePanel = { sliceStart() {}, sliceFailed() {} };
+  ui.jobs = {
+    create: (_label, notify) => new JobQueue((...args) => { notify(...args); view.emit('bsg:job-queue'); }),
+    open() {}
+  };
+  window.bsg.slice = () => new Promise(resolve => { view.finish = resolve; });
+  window.bsg.readGcode = async () => ({ ok: true });
+  ui.sliceQueue = window.BsgSliceQueue({
+    ui, api: window.bsg, input: () => ({ path: 'shape', opts: {} }), failed() {}, invalidate() { view.code = null; },
+    apply: result => { view.code = result.source.path; }
+  });
+  view.queue = ui.sliceQueue.queue;
+  view.slice = () => ui.sliceQueue.slice();
+  view.edit = () => { view.revision++; ui.sliceQueue.edited(view.id); };
   vm.runInContext(read('ui/desktop-handoff.js'), context);
   view.toggle = row.children[0];
   view.expand = () => {
@@ -60,6 +89,8 @@ function setup() {
     view.layout = panel.children[2].children[0];
     view.gcode = panel.children[3].children[0];
     view.status = panel.children[4];
+    view.codeHint = panel.children[3].children[1];
+    view.retry = panel.children[3].children[2];
     return panel;
   };
   return view;
@@ -135,4 +166,138 @@ test('G-code uses the session route and suppresses the file link after a project
   assert.deepEqual(view.requests, ['/api/session', '/api/actions', '/api/actions']);
   assert.deepEqual(view.downloads, ['/api/files/opaque%2Ffile.gcode']);
   assert.match(view.status.textContent, /Download requested/);
+});
+
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const sliced = gcode => ({ ok: true, gcode, mode: 'walls-only' });
+
+test('a named download follows the selected slice and 3MF remains available', async () => {
+  const view = setup();
+  view.slice();
+  view.expand();
+  assert.equal(view.gcode.children[1].textContent, 'Queue G-code download');
+  assert.equal(view.layout.disabled, false);
+  await view.layout.onclick();
+  assert.equal(view.saves, 1);
+  await view.gcode.onclick();
+  assert.equal(view.queue.jobs.length, 2);
+  assert.match(view.codeHint.textContent, /#1 .*After Slice.*Active project/);
+  assert.match(view.queue.waiting[0].label, /Download G-code.*Active project/);
+  view.expectedRef = 'opaque/new.gcode';
+  view.finish(sliced(view.expectedRef));
+  await settle();
+  assert.deepEqual(view.downloads, ['/api/files/opaque%2Fnew.gcode']);
+  assert.equal(view.queue.jobs.length, 0);
+});
+
+test('cancellation, edits, skipping a failed slice and switching away then back never export prior output', async () => {
+  for (const action of ['cancel-download', 'cancel-slice', 'edit', 'skip', 'switch']) {
+    const view = setup();
+    view.slice();
+    view.expand();
+    await view.gcode.onclick();
+    if (action === 'cancel-download') await view.gcode.onclick();
+    if (action === 'cancel-slice') view.queue.cancel(view.queue.running);
+    if (action === 'edit') view.edit();
+    if (action === 'switch') {
+      view.id = 'second'; view.emit('bsg:project-switch');
+      view.id = 'first'; view.emit('bsg:project-switch');
+    }
+    view.finish(action === 'skip' ? { ok: false } : sliced('opaque/new.gcode'));
+    await settle();
+    if (action === 'skip') { view.queue.resume(); await settle(); }
+    assert.deepEqual(view.requests, [], action);
+    assert.equal(view.queue.jobs.length, 0, action);
+  }
+});
+
+test('an earlier download cannot follow a different job when the queue is reordered', async () => {
+  const view = setup();
+  let release;
+  view.queue.submit({ kind: 'estimate', owner: { id: 'second' }, label: 'Other',
+    run: () => new Promise(resolve => { release = resolve; }) });
+  view.slice();
+  view.expand();
+  await view.gcode.onclick();
+  assert.equal(view.queue.move(view.queue.waiting[1], -1), true);
+  release({ ok: true });
+  await settle();
+  view.finish(sliced('opaque/later.gcode'));
+  await settle();
+  assert.deepEqual(view.requests, []);
+});
+
+test('only a successful retry of the same slice can unblock a download, with an independent download retry', async () => {
+  const view = setup();
+  view.slice();
+  view.expand();
+  await view.gcode.onclick();
+  view.finish({ ok: false });
+  await settle();
+  assert.equal(view.retry.hidden, false);
+  assert.deepEqual(view.requests, []);
+  view.retry.onclick();
+  view.exportError = true;
+  view.expectedRef = 'opaque/retried.gcode';
+  view.finish(sliced(view.expectedRef));
+  await settle();
+  assert.equal(view.queue.failed.kind, 'desktop-gcode');
+  assert.equal(view.retry.hidden, false);
+  assert.deepEqual(view.downloads, []);
+  view.exportError = false;
+  view.retry.onclick();
+  await settle();
+  assert.deepEqual(view.downloads, ['/api/files/opaque%2Fretried.gcode']);
+});
+
+test('a late cancellation suppresses the file link and inline and palette hint ids are distinct', async () => {
+  const view = setup();
+  view.slice();
+  view.expand();
+  view.command.run();
+  assert.notEqual(view.codeHint.id, view.dialog.body.children[3].children[1].id);
+  await view.gcode.onclick();
+  let release;
+  view.hold = new Promise(resolve => { release = resolve; });
+  view.expectedRef = 'opaque/pending.gcode';
+  view.finish(sliced(view.expectedRef));
+  await settle();
+  assert.equal(view.queue.running.kind, 'desktop-gcode');
+  await view.gcode.onclick();
+  release();
+  await settle();
+  assert.deepEqual(view.downloads, []);
+  assert.equal(view.queue.jobs.length, 0);
+});
+
+test('a newer completed slice cannot replace the intended output after reorder', async () => {
+  const view = setup();
+  view.slice();
+  view.expand();
+  await view.gcode.onclick();
+  view.slice();
+  assert.equal(view.queue.move(view.queue.waiting[1], -1), true);
+  view.finish(sliced('opaque/first.gcode'));
+  await settle();
+  view.finish(sliced('opaque/second.gcode'));
+  await settle();
+  assert.equal(view.code, 'opaque/second.gcode');
+  assert.equal(view.queue.jobs.length, 0);
+  assert.deepEqual(view.requests, []);
+});
+
+test('an unrelated engine job never blocks a layout copy and an editor operation explains its own constraint', async () => {
+  const view = setup();
+  let release;
+  const estimate = view.queue.submit({ kind: 'estimate', owner: { id: 'other' }, label: 'Other',
+    run: () => new Promise(resolve => { release = resolve; }) });
+  const panel = view.expand();
+  await view.layout.onclick();
+  assert.equal(view.saves, 1);
+  view.busy = true;
+  view.sync();
+  assert.equal(view.layout.disabled, true);
+  assert.match(panel.children[2].children[1].textContent, /layout edit or import/);
+  release({ ok: true });
+  await estimate;
 });

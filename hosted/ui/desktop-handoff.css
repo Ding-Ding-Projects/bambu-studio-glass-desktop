@@ -21,3 +21,8 @@
   .dh-export { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   #cloud-card .g-btn, .dh-panel .g-btn { width: 100%; }
 }
+.dh-export .dh-retry { grid-column: 1 / -1; justify-self: start; }
+.dh-export .g-cap, .dh-export .g-btn span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .dh-export .dh-retry { justify-self: stretch; }
+}

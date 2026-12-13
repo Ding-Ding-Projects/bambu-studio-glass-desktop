@@ -11,23 +11,56 @@
     return mode === 'both' ? en + ' / ' + zh : mode === 'yue' ? zh : en;
   };
   const title = () => t('Continue on desktop', '轉用桌面版繼續');
-  let pending = false;
+  let pending = false, panelId = 0;
+  const downloadKind = 'desktop-gcode';
+  const queue = ui.sliceQueue?.queue;
+  const owns = (job, owner) => job.owner.id === owner.id && job.owner.revision === owner.revision;
+  const cancelled = () => ({ ok: false, cancelled: true });
+  // Switches invalidate the request even if the person returns to the same tab before the response.
+  document.addEventListener('bsg:project-switch', () => queue?.cancelAll(job => job.kind === downloadKind));
+  function enqueue(slice, owner) {
+    return queue.submit({
+      kind: downloadKind, owner, slice, notify: true,
+      label: t('Download G-code', '下載 G-code') + ' · ' + slice.label,
+      failure: t('Download unavailable. Retry or cancel the download.', '未能下載，請再試或取消下載。'),
+      async run(job) {
+        const ref = slice.downloadRef;
+        const current = () => !job.cancelled && !slice.cancelled && owns(slice, owner) &&
+          ui.sessions.current() === owner.id && ui.sessions.valid(owner) && ui.gcodePath() === ref;
+        // If the predecessor was skipped or moved behind us, do not use an older file.
+        if (!ref || !current()) return cancelled();
+        const result = await api.exportGcode(ref, current);
+        if (!current() || result?.stale || result?.canceled || result?.cancelled) return cancelled();
+        return result?.ok && result.path === ref ? result : { ok: false, error: job.failure };
+      }
+    });
+  }
   function panel() {
+    const prefix = 'dh-' + (++panelId);
+    let offered = null;
     const status = el('p', { class: 'dh-status', role: 'status', 'aria-live': 'polite' });
     const name = el('strong', { dataset: { noWords: '' } });
-    const layoutHint = el('p', { class: 'g-cap', id: 'dh-layout-hint' });
-    const codeHint = el('p', { class: 'g-cap', id: 'dh-code-hint' });
+    const layoutHint = el('p', { class: 'g-cap', id: prefix + '-layout-hint' });
+    const codeHint = el('p', { class: 'g-cap', id: prefix + '-code-hint', 'aria-live': 'polite' });
     const download = (kind, label) => el('button', {
-      type: 'button', class: 'g-btn is-tonal', 'aria-describedby': 'dh-' + kind + '-hint',
+      type: 'button', class: 'g-btn is-tonal', 'aria-describedby': prefix + '-' + kind + '-hint',
       onclick: () => run(kind)
     }, icon('download', 18), el('span', { text: label }));
     const layout = download('layout', t('Download 3MF layout', '下載 3MF 排版'));
     const code = download('code', t('Download G-code', '下載 G-code'));
+    const retryLabel = el('span');
+    const retry = el('button', { type: 'button', class: 'g-btn is-tonal dh-retry', hidden: true,
+      onclick: () => {
+        const failed = queue?.failed;
+        if (failed && (failed === offered || failed === offered?.slice) && !failed.cancelled &&
+          owns(failed, ui.sessions.owner())) queue.retry(failed);
+        sync();
+      } }, icon('refresh', 18), retryLabel);
     const section = el('section', { class: 'dh-panel', 'aria-label': title() },
       el('h3', { text: t('Take a copy of your work', '下載工作副本') }),
       name,
       el('div', { class: 'dh-export' }, layout, layoutHint),
-      el('div', { class: 'dh-export' }, code, codeHint),
+      el('div', { class: 'dh-export' }, code, codeHint, retry),
       status,
       el('h3', { text: t('On your computer', '喺電腦上繼續') }),
       el('p', { text: t('Open Bambu Studio Glass on Windows. Open the 3MF as a project and review the plates in Prepare. Check the local presets before slicing. A G-code file opens in Preview and cannot restore an editable layout.',
@@ -40,26 +73,51 @@
         '官方版本頁面會喺新分頁開啟。揀安裝程式或免安裝桌面版，開啟前請核對校驗碼。') }));
     function sync() {
       const owner = ui.sessions.owner();
-      const busy = pending || ui.sessions.busy() || ui.sliceQueue?.owns(owner.id);
+      const busy = pending || ui.sessions.busy();
+      const jobs = queue?.jobs || [];
+      const queued = jobs.find(job => job.kind === downloadKind && owns(job, owner));
+      const slice = jobs.find(job => job.kind === 'slice' && owns(job, owner));
+      offered = queued || slice || null;
+      const paused = !!offered && !!queue.failed && (offered === queue.failed || offered.slice === queue.failed);
+      retry.hidden = !paused;
       const saving = document.getElementById('btn-save-project-copy')?.getAttribute('aria-busy') === 'true';
       const hasLayout = ui.plate.total() > 0;
       const hasCode = !!ui.gcodePath();
-      const wait = t('Wait for the active operation to finish.', '請等目前嘅工作完成。');
+      const wait = pending || saving ? t('A download is being prepared.', '準備緊下載。')
+        : t('Finish the current layout edit or import first.', '請先完成目前嘅排版修改或匯入。');
       const set = (n, text) => { if (n.textContent !== text) n.textContent = text; };
       set(name, owner.label);
+      if (paused) set(retryLabel, queue.failed.kind === 'slice' ? t('Retry slice', '重新切片') : t('Retry download', '重新下載'));
       layout.disabled = !!(busy || saving || !hasLayout);
-      code.disabled = !!(busy || !hasCode);
+      code.disabled = queued ? queued.cancelled : !!(busy || slice?.cancelled || (!slice && !hasCode));
+      set(code.children[1], queued ? t('Cancel G-code download', '取消下載 G-code')
+        : slice ? t('Queue G-code download', '將 G-code 下載加入佇列') : t('Download G-code', '下載 G-code'));
       set(layoutHint, busy || saving ? wait : !hasLayout ? t('Add a model in Prepare first.', '請先喺「準備」加入模型。')
         : t('Saves the current plates as a copy. Undo history stays here.', '將目前嘅打印板儲存為副本，復原記錄只會留喺呢度。'));
+      if (offered) {
+        const i = jobs.indexOf(offered);
+        const place = paused ? t('Paused', '已暫停') : offered.cancelled ? t('Stopping', '停止中')
+          : i === 0 ? t('Running', '進行中') : '#' + i + ' · ' + t('After ', '排喺呢份工作之後 ') + jobs[i - 1].label;
+        set(codeHint, place + ' · ' + offered.label + (paused ? ' · ' + queue.failed.error : ''));
+        return;
+      }
       set(codeHint, busy ? wait : !hasCode ? t('Slice a plate or open a G-code file first.', '請先切片或者開啟 G-code 檔案。')
         : ui.gcodeFrom() === 'file' ? t('Exports the G-code file you opened.', '匯出已開啟嘅 G-code 檔案。')
           : t('Exports the current slice. Check the printer and material before use.', '匯出目前切片。使用前請核對打印機同物料。'));
     }
     async function run(kind) {
       const isLayout = kind === 'layout';
+      const clicked = offered;
       sync();
-      if (pending || (isLayout ? layout : code).disabled) return;
+      if ((isLayout ? layout : code).disabled || (!isLayout && clicked !== offered)) return;
       const owner = ui.sessions.owner();
+      if (!isLayout && offered) {
+        status.textContent = '';
+        if (offered.kind === downloadKind) queue.cancel(offered);
+        else enqueue(offered, owner);
+        sync();
+        return;
+      }
       const ref = ui.gcodePath();
       const current = () => owner.id === ui.sessions.current() && ui.sessions.valid(owner) && (isLayout || ui.gcodePath() === ref);
       pending = true;
@@ -82,10 +140,13 @@
       sync();
     }
     sync();
-    // While open, keep availability current when a queued job finishes in another workspace.
+    document.addEventListener('bsg:job-queue', sync);
+    // Editor availability also changes independently of the engine queue.
     const timer = setInterval(() => {
-      if (!section.isConnected) clearInterval(timer);
-      else sync();
+      if (!section.isConnected) {
+        document.removeEventListener('bsg:job-queue', sync);
+        clearInterval(timer);
+      } else sync();
     }, 600);
     return section;
   }

@@ -44,8 +44,11 @@
         if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
         job.background = !here(job) || ui.current() !== 'prepare';
         if (!job.background) ui.preparePanel.sliceStart(job.where);
-      } else if (type === 'done' || type === 'failed') consume(job, result, false);
-      else if (type === 'cancelled' || type === 'stopping' || type === 'resumed') {
+      } else if (type === 'done' || type === 'failed') {
+        consume(job, result, false);
+        // Hosted downloads must identify the exact successful job, even after a retry or reorder.
+        if (api.hosted && type === 'done' && result?.ok && valid(job)) job.downloadRef = result.source?.path;
+      } else if (type === 'cancelled' || type === 'stopping' || type === 'resumed') {
         if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
         if (here(job) && (!queue.running || queue.running === job)) ui.preparePanel.sliceFailed();
       }
