@@ -1,0 +1,159 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The workspace host, not the browser width, decides whether panels dock or open as sheets. */
+.stage-sections, .stage-dismiss { display: none; }
+:is(#ws-prepare, #ws-preview).stage-compact {
+  flex-direction: column; gap: 6px; isolation: isolate; min-width: 0; min-height: 0;
+}
+.stage-compact .stage-sections {
+  display: flex; flex: none; gap: 6px; min-width: 0; align-items: stretch;
+}
+.stage-compact .stage-sections button {
+  flex: 1 1 0; min-width: 48px; min-height: 48px; height: auto;
+  white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.2; padding: 4px 8px;
+}
+.stage-compact > .g-stage { flex: 1 1 0; min-height: 0; border-radius: 20px; }
+.stage-compact .stage-shade { position: absolute; inset: 0; z-index: 6; border-radius: 20px; background: #05091088; }
+:is(#ws-prepare, #ws-preview).stage-compact > aside.g-panel { display: none; }
+:is(#ws-prepare, #ws-preview).stage-compact > aside.g-panel.stage-open {
+  display: flex; position: absolute; z-index: 7; inset: 0 auto 0 0; width: min(400px, 100%); max-width: 100%;
+  padding: 0 14px 16px; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  background: var(--solid); border-radius: 20px; transition: none; opacity: 1; animation: none;
+}
+:is(#ws-prepare, #ws-preview).stage-compact > aside.g-panel.stage-open:is(#prep-settings, #pv-totals) {
+  left: auto; right: 0; width: min(450px, 100%);
+}
+:is(#ws-prepare, #ws-preview).stage-compact .stage-dismiss {
+  position: sticky; top: 0; z-index: 3; display: inline-flex; flex: none; justify-content: flex-end;
+  border-radius: 0; padding: 0 6px; box-shadow: 0 1px 0 var(--edge); background: var(--solid);
+}
+.stage-compact > aside.g-panel .g-pd-docked { display: none; }
+.stage-compact > aside.g-panel .g-pd-dockhead { min-height: 30px; }
+.stage-compact > aside.g-panel .g-pd-tablabel,
+.stage-compact > aside.g-panel .g-combo-btn > span:first-child,
+.stage-compact > aside.g-panel .g-pv-key b,
+.stage-compact > aside.g-panel .g-chip {
+  max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; text-overflow: clip; overflow: visible;
+}
+.stage-compact > aside.g-panel .g-card-head { flex-wrap: wrap; height: auto; }
+.stage-compact > aside.g-panel :is(.g-search-line,.g-seg) { min-height: 54px; height: auto; }
+.stage-compact > aside.g-panel .g-row { flex-wrap: wrap; }
+.stage-compact > aside.g-panel :is(.g-pv-keys, .g-prep-list) { flex: 1 0 auto; max-height: none; }
+.stage-compact > aside.g-panel .g-pd { flex: 1 0 auto; }
+.stage-compact > aside.g-panel .g-switch input { inset-block: -8px; height: 48px; }
+.stage-compact > aside.g-panel .g-chip { padding-block: 6px; }
+.stage-compact > aside.g-panel [role=button] { min-height: 48px; }
+:is(#ws-prepare, #ws-preview).stage-compact :is(.g-ibtn, .g-plate, .g-btn, .g-combo-btn, .g-seg button, .g-field, .g-pv-key, .g-prep-objpick, .g-rx, .g-search-box input, input[type=range]) {
+  min-width: 48px; min-height: 48px;
+}
+.stage-compact :is(.g-panel,.g-toolpanel,.g-prep-slicecard) :is(.g-btn, .g-combo-btn, .g-seg button) {
+  max-width: 100%; height: auto; padding-block: 6px; white-space: normal; overflow-wrap: anywhere;
+}
+.stage-compact :is(.g-panel,.g-toolpanel) input.g-field { max-width: 100%; }
+.stage-compact #prepare-stage .g-actions { left: 6px; right: 6px; bottom: 6px; padding: 4px 6px; }
+.stage-compact #prepare-stage .g-prep-plateline { display: flex; }
+.stage-compact #prepare-stage .plate-numbers { max-width: 210px; }
+.stage-compact #prepare-stage .is-overflow .plate-numbers { max-width: 158px; }
+.stage-compact #prepare-stage .g-tools3d { top: 82px; max-height: calc(100% - 158px); }
+.stage-compact #prepare-stage .g-plate-tools { top: 8px; left: 8px; max-width: calc(100% - 16px); }
+.stage-compact #prepare-stage .g-plate-tools button { width: 48px; height: 48px; }
+.stage-compact #prepare-stage .g-toolpanel { top: 80px; left: 82px; max-height: calc(100% - 154px); }
+.stage-compact #prepare-stage .g-prep-slicing { padding: 8px; }
+.stage-compact #prepare-stage .g-prep-slicecard { max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 16px; }
+.stage-compact #prepare-stage .g-prep-slicecard > * { flex-shrink: 0; }
+.stage-compact #prepare-stage .g-prep-result span { white-space: normal; }
+.stage-compact #preview-stage .g-pv-read {
+  max-width: calc(100% - 98px); overflow-x: auto; scrollbar-width: thin; padding: 6px 10px;
+}
+.stage-compact #preview-stage .g-pv-read .g-reading { display: flex; flex: none; }
+.stage-compact #preview-stage .g-pv-read > * { flex-shrink: 0; }
+.stage-compact #preview-stage #btn-play { width: 48px; height: 48px; padding: 0; }
+.stage-compact #preview-stage #btn-play-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.stage-compact #preview-stage .g-pv-layers { padding: 6px; overflow-y: auto; }
+.stage-compact #preview-stage .g-pv-moves { padding-inline: 10px; gap: 4px; }
+.stage-compact #preview-stage .g-pv-done { max-width: calc(100% - 24px); white-space: normal; z-index: 1; }
+.stage-narrow .stage-open-code > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.stage-narrow .stage-sections .stage-open-code { flex: 0 0 48px; padding: 0; }
+.stage-narrow .stage-sections button { padding-inline: 4px; gap: 4px; font-size: 12px; }
+.stage-narrow .stage-sections button > span { min-width: 0; }
+.stage-narrow #prepare-stage .g-plate-tools, .stage-narrow #prepare-stage #tools-3d {
+  display: flex; flex-flow: row nowrap; gap: 2px; border-radius: 16px; padding: 2px;
+  left: 4px; right: 4px; top: 4px; max-width: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  height: 60px; max-height: none; align-items: center; scroll-snap-type: inline proximity;
+}
+.stage-narrow #prepare-stage #tools-3d { top: 66px; }
+.stage-narrow #prepare-stage :is(.g-plate-tools, #tools-3d) > button { scroll-snap-align: start; }
+.stage-narrow #prepare-stage :is(.g-vsep,.g-hsep) { display: none; }
+.stage-narrow #prepare-stage #plate-type-label {
+  top: 130px; left: 6px; right: 6px; text-align: center; font-size: 10px; line-height: 1.12; letter-spacing: 0; overflow-wrap: anywhere;
+}
+.stage-narrow #prepare-stage .g-actions { display: grid; grid-template-columns: auto auto auto minmax(0,1fr); gap: 4px; }
+.stage-narrow #prepare-stage .g-plates { grid-column: 1 / -1; grid-row: 1; }
+.stage-narrow #prepare-stage .g-plates .plate-numbers { flex: 1 1 auto; max-width: none; }
+.stage-narrow #prepare-stage .g-plates .plate-choose:not([hidden]) { display: grid; }
+.stage-narrow #prepare-stage .g-actions > .g-spacer { display: none; }
+.stage-narrow #prepare-stage .g-actions > button { grid-row: 2; justify-content: center; padding: 0; width: 48px; }
+.stage-narrow #prepare-stage .g-actions #btn-slice {
+  grid-column: auto / -1; width: 100%; min-width: 48px; padding: 4px 6px; height: auto;
+  white-space: normal; font-size: 13px; line-height: 1.15; gap: 3px; overflow-wrap: anywhere;
+}
+.stage-narrow #prepare-stage .g-actions .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stage-narrow #prepare-stage .g-prep-plateline { grid-row: 3; grid-column: 1 / -1; padding-inline: 6px; font-size: 11px; }
+.stage-narrow #prepare-stage .g-prep-plateline > * { font-size: 11px; font-weight: 600; line-height: 1.25; }
+.stage-narrow #prepare-stage .g-drop { inset: 154px 8px 154px; font-size: 13px; padding: 8px; text-align: center; }
+.stage-narrow #prepare-stage #tool-panel {
+  inset: auto 4px 4px; width: auto; max-height: calc(100% - 130px); background: var(--solid); z-index: 4; padding: 10px;
+}
+.stage-narrow #prepare-stage #tool-panel > * { flex-shrink: 0; }
+.stage-narrow #prepare-stage .g-tp-head { position: sticky; top: -10px; z-index: 1; background: var(--solid); }
+.stage-narrow #prepare-stage .g-tp-two, .stage-narrow #prepare-stage .g-prep-steps { grid-template-columns: minmax(0,1fr); }
+.stage-narrow #prepare-stage .g-prep-result { grid-template-columns: repeat(auto-fit,minmax(min(110px,100%),1fr)); }
+.stage-narrow #prepare-stage .g-prep-result strong { white-space: normal; overflow-wrap: anywhere; }
+.stage-narrow #preview-stage .g-pv-read { inset: 4px 60px auto 4px; min-height: 58px; max-width: none; }
+.stage-narrow #preview-stage #btn-play { top: 8px; right: 6px; }
+.stage-narrow #preview-stage .g-pv-layers { top: 70px; bottom: 130px; right: 4px; width: 56px; padding: 3px; gap: 2px; }
+.stage-narrow #preview-stage .g-pv-zoom { right: 4px; bottom: 70px; height: 54px; width: 110px; }
+.stage-narrow #preview-stage .g-pv-moves { left: 4px; right: 4px; bottom: 4px; min-height: 60px; padding-inline: 4px; }
+.stage-narrow #preview-stage .g-pv-movetext { width: min(28%, 110px); }
+.stage-narrow #preview-stage .g-pv-movetext b { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+.stage-narrow #preview-stage .g-pv-moves .g-range { width: auto; flex: 1 1 0; }
+.stage-narrow #preview-stage #layers { inset: 72px 64px 130px 0; width: calc(100% - 64px); height: calc(100% - 202px); }
+.stage-narrow.is-empty #preview-stage #layers { inset: 0; width: 100%; height: 100%; }
+.stage-narrow.stage-short > .g-stage { flex: none; min-height: 470px; }
+.stage-narrow.stage-short { overflow-y: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .bsg-anim .stage-compact > .stage-open { animation: stage-enter .2s var(--ease) both; }
+  @keyframes stage-enter { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* Crowded views use a non-intercepting caption. Select a bed on the canvas, then use
+   Plate actions in the toolbar for the same commands, including rename and focus. */
+#prepare-stage .plate-overlay.dense > :not(.plate-badge) { display: none; }
+#prepare-stage .plate-badge {
+  display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 650;
+  color: var(--text); line-height: 1.1; pointer-events: none;
+}
+#prepare-stage .plate-badge b { color: var(--plate-ink); font-variant-numeric: tabular-nums; }
+#prepare-stage .plate-badge span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stage-narrow #prepare-stage #btn-plate-menu {
+  position: sticky; right: 0; z-index: 1; order: -1; left: 0; background: var(--solid); color: var(--acc);
+}
+.stage-narrow #prepare-stage .g-plate-tools { scroll-padding-left: 52px; }
+.stage-narrow #prepare-stage .g-actions #btn-prep-print { width: 48px; padding: 0; }
+.stage-narrow #prepare-stage .g-actions #btn-slice { grid-column: 4; }
+.stage-narrow #prepare-stage .g-actions:has(#cancel-waiting-slice[hidden]) #btn-slice { grid-column: 3 / -1; }
+.stage-narrow #prepare-stage .g-actions:has(#btn-slice-where[hidden]):has(#cancel-waiting-slice[hidden]) #btn-slice { grid-column: 2 / -1; }
+
+/* On the empty dark bed, keep the drop instruction on an opaque, high-contrast label. */
+#ws-prepare.is-empty:not(.is-dragging) #drop-hint {
+  inset: 95px 16px 94px; border: 0; flex-direction: row; align-items: center; justify-content: center;
+  pointer-events: none; padding: 0;
+}
+#ws-prepare.is-empty:not(.is-dragging) #drop-hint > span:first-child { display: none; }
+#ws-prepare.is-empty:not(.is-dragging) #drop-hint > span:last-child {
+  background: var(--solid); color: var(--text); padding: 10px 16px; border: 1px dashed var(--acc);
+  border-radius: 18px; max-width: min(360px, 100%); box-shadow: var(--shadow); text-align: center;
+  line-height: 1.35; overflow-wrap: anywhere;
+}
+#ws-prepare.stage-narrow.is-empty:not(.is-dragging) #drop-hint { inset: 156px 16px 156px; }

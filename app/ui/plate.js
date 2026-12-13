@@ -107,7 +107,7 @@
       const s = settings(id);
       return { id, number: i + 1, origin: origin(id), active: id === state.plate,
         height: Math.max(0, ...objects.map((o) => bounds(o).max[2])), count: objects.length, locked: s.locked,
-        name: s.name || 'Plate ' + (i + 1), type: s.bedType || $('opt-plate').value,
+        customName: !!s.name, name: s.name || 'Plate ' + (i + 1), type: s.bedType || $('opt-plate').value,
         rename: () => editPlate(id, 'name'), focus: () => focus(id) };
     });
     v.setPlates(plates);
@@ -393,7 +393,25 @@
   // The plate strip under the view: one button for each plate, then Add plate.
   const strip = document.querySelector('#prepare-stage .g-plates');
   const addPlateBtn = el('button', { type: 'button', class: 'g-plate g-plate-add', id: 'btn-add-plate', 'aria-label': 'Add plate', title: 'Add plate' }, Kit.icon('plus', 18));
-  addPlateBtn.addEventListener('click', () => addPlate());
+  addPlateBtn.addEventListener('click', () => { addPlate(); addPlateBtn.focus({ preventScroll: true }); });
+  const numbers = el('div', { class: 'plate-numbers' });
+  const choose = el('button', { type: 'button', class: 'g-plate plate-choose', 'aria-label': 'Plates', title: 'Plates', 'aria-haspopup': 'menu' }, Kit.icon('chev', 18));
+  choose.addEventListener('click', () => {
+    const r = choose.getBoundingClientRect();
+    Kit.menu(r.left, r.top, state.plates.map((id, i) => ({
+      label: 'Plate ' + (i + 1) + (settings(id).name ? ' · ' + settings(id).name : ''),
+      run: () => showPlate(id),
+    })), { label: 'Plates' });
+  });
+  strip.replaceChildren(numbers, choose, addPlateBtn);
+  function revealPlate() {
+    const current = numbers.querySelector('[aria-current=true]');
+    if (!current || !numbers.clientWidth) return;
+    const first = numbers.getBoundingClientRect(), selected = current.getBoundingClientRect();
+    if (selected.right > first.right) numbers.scrollLeft += selected.right - first.right;
+    else if (selected.left < first.left) numbers.scrollLeft -= first.left - selected.left;
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(revealPlate).observe(numbers);
   function focus(id) {
     showPlate(id);
     ui.plateViewer?.fit(id);
@@ -460,20 +478,28 @@
       b.title = label + '. Right-click for actions.';
       b.addEventListener('click', () => { showPlate(id); strip.querySelector('[aria-current=true]')?.focus({ preventScroll: true }); });
       b.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const delta = e.key === 'ArrowRight' ? 1 : -1;
+          const next = state.plates[(i + delta + state.plates.length) % state.plates.length];
+          showPlate(next);
+          numbers.querySelector('[aria-current=true]')?.focus({ preventScroll: true });
+        }
         if (e.key === 'F2') { e.preventDefault(); editPlate(id, 'name'); }
         if (e.key === 'ArrowDown') { e.preventDefault(); const r = b.getBoundingClientRect(); plateMenu(id, r.left, r.top); }
       });
       b.addEventListener('contextmenu', (e) => { e.preventDefault(); plateMenu(id, e.clientX, e.clientY); });
       return b;
     });
-    strip.replaceChildren(...chips, addPlateBtn);
+    numbers.replaceChildren(...chips);
+    choose.hidden = state.plates.length < 2;
+    strip.classList.toggle('is-overflow', state.plates.length > 4);
     strip.classList.toggle('is-many', state.plates.length > 1);
     // With several plates the strip needs the room, so Print plate shows as its icon.
     const bar = strip.closest('.g-actions');
     if (bar) bar.classList.toggle('has-plates', state.plates.length > 1);
     addPlateBtn.disabled = state.plates.length >= MAX_PLATES;
-    const cur = strip.querySelector('[aria-current=true]');
-    if (cur && cur.scrollIntoView && state.plates.length > 4) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    revealPlate();
   }
 
   // ---------- The plate toolbar ----------
@@ -1161,6 +1187,7 @@
   // ---------- Keys ----------
   document.addEventListener('keydown', (e) => {
     if ($('ws-prepare').hidden || e.defaultPrevented || e.isComposing || ui.sessions?.busy?.()) return;
+    if (ui.current && ui.current() !== 'prepare') return;
     const t = e.target;
     if (t?.isContentEditable || t?.closest?.('input, textarea, select, [contenteditable], [role=textbox], [role=combobox], dialog, .g-dialog, .g-pop')) return;
     const dialogs = document.querySelectorAll('dialog[open], .g-dialog, [aria-modal=true], .g-pop');

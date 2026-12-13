@@ -110,8 +110,11 @@
       const bottom = Math.min(...y), top = Math.max(...y) + depth;
       const height = Math.max(0, ...plates.map((p) => p.height || 0));
       this.target = [(left + right) / 2, (bottom + top) / 2, height / 2];
-      const sx = Math.max(0.3 * c.clientWidth, c.clientWidth - 146) / Math.max(1, c.clientHeight) * Math.tan(0.35);
-      const sy = Math.max(0.28, 1 - 238 / Math.max(1, c.clientHeight)) * Math.tan(0.35);
+      const narrow = c.dataset?.stageLayout === 'narrow';
+      const horizontal = narrow ? 30 : 146;
+      const vertical = narrow ? 354 : 238;
+      const sx = Math.max(0.3 * c.clientWidth, c.clientWidth - horizontal) / Math.max(1, c.clientHeight) * Math.tan(0.35);
+      const sy = Math.max(0.2, 1 - vertical / Math.max(1, c.clientHeight)) * Math.tan(0.35);
       const a = Math.cos(this.yaw), b = Math.sin(this.yaw), u = Math.sin(this.pitch), v = Math.cos(this.pitch);
       let distance = 1;
       for (const X of [left, right]) for (const Y of [bottom, top]) for (const Z of [0, height]) {

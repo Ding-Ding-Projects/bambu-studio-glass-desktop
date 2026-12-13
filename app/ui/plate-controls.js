@@ -101,9 +101,11 @@
       }), more);
       const surface = el('span', { class: 'plate-surface', text: p.type });
       const nozzle = el('span', { class: 'plate-nozzle', text: 'Left nozzle only' });
-      group.append(rename, number, rail, surface, nozzle);
+      const badge = el('span', { class: 'plate-badge', 'aria-hidden': 'true' },
+        el('b', { text: String(p.number).padStart(2, '0') }), el('span', { text: p.name, 'data-no-words': !!p.customName }));
+      group.append(rename, number, rail, surface, nozzle, badge);
       layer.append(group);
-      return { group, rename, number, rail, surface, nozzle };
+      return { group, rename, number, rail, surface, nozzle, badge };
     }
     return (v) => {
       const { width, depth, toolAreas } = v.bed;
@@ -117,7 +119,7 @@
           entry = { ...create(p), key };
           entries.set(p.id, entry);
         }
-        const { group, rename, number, rail, surface, nozzle } = entry;
+        const { group, rename, number, rail, surface, nozzle, badge } = entry;
         const [x, y] = p.origin;
         const tl = v.project(x, y + depth), tr = v.project(x + width, y + depth);
         const br = v.project(x + width, y), bl = v.project(x, y);
@@ -128,6 +130,14 @@
         const xs = [tl[0], tr[0], br[0], bl[0]], ys = [tl[1], tr[1], br[1], bl[1]];
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const compact = w < 168 || h < 167 || Math.abs(tr[1] - tl[1]) > 22 || Math.abs(br[0] - tr[0]) > 55;
+        const dense = canvas.dataset.stageLayout === 'narrow' || right - left < 108 || bottom - top < 88;
+        group.classList.toggle('dense', dense);
+        badge.hidden = !dense || right - left < 30 || bottom - top < 24;
+        if (!badge.hidden) {
+          badge.style.maxWidth = Math.floor(right - left) + 'px';
+          badge.lastElementChild.hidden = right - left < 72;
+          place(badge, [left, top - Math.min(19, (bottom - top) * .18)]);
+        }
         group.classList.toggle('compact', compact);
         group.classList.toggle('is-active', p.active);
         rename.hidden = right - left < 85;

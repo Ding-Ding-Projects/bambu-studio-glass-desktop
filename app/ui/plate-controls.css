@@ -50,3 +50,29 @@
   #prepare-stage .g-plate-tools > button, #prepare-stage .g-plates .g-plate { min-height: 48px; min-width: 48px; }
   .plate-editor :is(input,select,textarea) { min-height: 48px; }
 }
+
+/* Scroll only the numbered buttons. Add plate and the full plate picker never scroll away. */
+#prepare-stage .g-plates {
+  display: flex; align-items: center; flex: 0 0 auto; max-width: none; min-width: 0;
+  gap: 4px; padding: 0; overflow: visible;
+}
+#prepare-stage .plate-numbers {
+  display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-inline: contain;
+  gap: 4px; padding: 3px; max-width: 194px; scroll-snap-type: x proximity;
+}
+#prepare-stage .plate-numbers > button { scroll-snap-align: start; }
+#prepare-stage .plate-numbers button:focus-visible { outline-offset: -3px; }
+#prepare-stage .g-plates:not(.is-overflow) .plate-choose { display: none; }
+#prepare-stage .g-plates.is-overflow .plate-numbers { max-width: 146px; }
+#prepare-stage #btn-add-plate { background: var(--sel); border: 1px dashed var(--acc); color: var(--acc); }
+#prepare-stage .g-actions { gap: 6px; }
+#prepare-stage .g-actions .g-prep-plateline { flex: 1 1 100px; }
+#prepare-stage .g-actions > .g-spacer { flex: 0; }
+#prepare-stage .g-tools3d { max-height: calc(100% - 170px); overflow: auto; scrollbar-width: thin; }
+#prepare-stage .g-tools3d > * { flex-shrink: 0; }
+#prepare-stage { container: plate-stage / inline-size; }
+@container plate-stage (max-width: 640px) {
+  #prepare-stage .g-plates .plate-choose:not([hidden]) { display: grid; }
+  #prepare-stage .g-plates .plate-numbers { max-width: 98px; }
+  #prepare-stage .g-actions .g-btn.is-filled { flex: 1 1 auto; min-width: 48px; padding-inline: 8px; }
+}
