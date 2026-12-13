@@ -172,7 +172,7 @@ Counts: Built 38, Part 41, Not yet 38, Website 14, Not for this app 8, 139 in al
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. The website's Tools page shows what each push or run by hand starts, read from the workflow files. The website's Tools page shows what each push or run by hand starts, read from the workflow files. |
+| A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. |
 | Build times in release notes (`release-timing`) | Not yet |  |
 | Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` writes the count into the release notes, first seen on v0.1.171-ci.171. |
 | A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
