@@ -269,6 +269,13 @@ module.exports = {
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },
+    // Change logo: the Spool preset on Accent glass with the safe area, before it is applied.
+    { name: 'logo', run: go('logo') + `document.querySelector('#ws-logo button[aria-label="Use the Spool logo"]').click(); document.querySelectorAll('#ws-logo .g-lg-swatch')[1].click();`, wait: 1200 },
+    // A refused animated picture: the drop area shakes and says nothing was applied.
+    { name: 'logo-refused', run: `await window.bsgUi.logoPage.read(new File([new Uint8Array([71,73,70,56,57,97,1,0,1,0,0,0,0,44,0,0,0,0,1,0,1,0,0,2,2,76,1,0,44,0,0,0,0,1,0,1,0,0,2,2,76,1,0,59])], 'workshop-banner.gif'));`, wait: 900 },
+    // Applied: the title bar logo changes, with the notice.
+    { name: 'logo-applied', run: `document.getElementById('logo-apply').click();`, wait: 700 },
+    { run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + pref('logo', { preset: 'glass', fit: 'fill', zoom: 100, fx: 0, fy: 0, bg: 'clear' }), wait: 300 },
     // Quick add: the clean-up reminder notice carries its own switch and Save.
     { run: pref('messReminder', false), wait: 300 },
     { name: 'quick-add', run: go('home') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); window.bsgUi.settingToast('The clean-up reminder is off.', 'messReminder');`, wait: 1200 },

@@ -3,9 +3,9 @@
 // every value before it is saved.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'));
-  else root.BsgPrefs = factory(root.BsgComfort);
-})(typeof self !== 'undefined' ? self : this, function (Comfort) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'), require('./logo.js'));
+  else root.BsgPrefs = factory(root.BsgComfort, root.BsgLogo);
+})(typeof self !== 'undefined' ? self : this, function (Comfort, Logo) {
   'use strict';
 
   const choice = (value, label) => ({ value, label });
@@ -138,6 +138,10 @@
     wordsBytes: { default: 0, check: (v) => Number.isInteger(v) && v >= 0 && v <= Comfort.LIMIT.bytes },
     school: { default: { on: false, lock: null }, check: (v) => Comfort.schoolOk(v) },
     rules: { default: [], check: (v) => Comfort.rulesOk(v) },
+    // The logo inside the app (lib/logo.js): the choice, and the user's own picture as a square PNG.
+    logo: { default: { ...Logo.DEFAULT }, check: (v) => Logo.settingsOk(v) },
+    logoImage: { default: '', check: (v) => Logo.imageOk(v) },
+    logoImageName: { default: '', check: (v) => Logo.nameOk(v) },
   };
 
   const allRows = () => CATEGORIES.flatMap((c) => c.rows.map((r) => ({ ...r, category: c.id })));

@@ -105,7 +105,7 @@ test('the page, its tab and its command are wired', () => {
   assert.match(html, /id="ws-editor"/);
   assert.match(html, /<script src="editor\.js"><\/script>/);
   assert.match(fs.readFileSync(path.join(ui, 'shell.js'), 'utf8'), /label: 'Open in your editor', icon: 'code', run: \(\) => showWorkspace\('editor'\)/);
-  assert.match(fs.readFileSync(path.join(ui, 'workspacetabs.js'), 'utf8'), /'prints', 'editor'\]/);
+  assert.match(fs.readFileSync(path.join(ui, 'workspacetabs.js'), 'utf8'), /'prints', 'editor'[,\]]/);
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8');
   assert.match(main, /registerEditorIpc\(\{ ipcMain, dialog, shell, getWin: \(\) => win, checked, lastExport/);
 });

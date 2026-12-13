@@ -16,7 +16,7 @@ Settings offers five logos, or your own picture, which is cut to a small square 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. A Change logo page (tab menu or command palette) sets the logo in the title bar: the app's own glass printer or six drawn logos, searchable, or your own PNG, JPEG, WebP or SVG, read on this computer, with animated or unknown files refused and detail lost at 16 px measured. Fit, Fill or Circle, zoom, focal point, a safe area guide and six backgrounds or any colour, previewed at 16 to 96 px and in the title bar before Apply logo. Saved with the settings; the installed app icon never changes. Not yet in appearance export or schedule rules.
 
 ## Settings
 
