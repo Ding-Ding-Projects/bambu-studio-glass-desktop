@@ -236,14 +236,37 @@
       if (window.bsg?.hosted || closing) return;
       if (busy()) return wait();
       closing = true;
-      Kit.confirm({ title: t('Quit and discard changes?', '放棄修改並離開？'),
-        body: [...[...documents.values()].filter((d) => d.dirty).map(title),
+      const dirty = [...documents.values()].filter((d) => d.dirty);
+      Kit.dialog({ title: t('Save changes before quitting?', '離開前儲存修改？'), dismissValue: 'keep',
+        body: [...dirty.map(title),
           ...(hasJobs ? [t('Outstanding jobs and queued actions will be discarded.', '未完成同排隊中嘅工作會取消。')] : [])],
-        confirmLabel: t('Discard and quit', '放棄並離開'), cancelLabel: t('Keep open', '保持開啟'), danger: true }).then((ok) => {
-        closing = false;
-        if (ok) { leaving = true; window.bsg.close(); }
+        actions: [
+          { value: 'keep', label: t('Keep open', '保持開啟'), icon: 'x' },
+          { value: 'discard', label: t('Discard and quit', '放棄並離開'), danger: true },
+          ...(dirty.length ? [{ value: 'save', label: t('Save all and quit', '全部儲存並離開'), kind: 'filled', icon: 'download', cta: true }] : []),
+        ] }).then(async (choice) => {
+        try {
+          if (choice === 'discard') { leaving = true; window.bsg.close(); }
+          else if (choice === 'save' && await saveAll(dirty)) { leaving = true; window.bsg.close(); }
+        } finally { closing = false; }
       });
     });
+    // Saves each unsaved project in turn: back to its file when it was saved before, otherwise
+    // through the save dialog. A cancelled or failed save stops and keeps the app open.
+    async function saveAll(list) {
+      for (const doc of list) {
+        if (!documents.has(doc.id)) continue;
+        if (current !== doc) select(doc);
+        const result = await ui.plate.saveProjectCopy();
+        if (!result?.ok || result.stale) {
+          ui.toast(t(`${title(doc)} was not saved, so the app stays open.`, `${title(doc)} 未儲存，所以唔會離開。`), { tone: 'warn' });
+          return false;
+        }
+        doc.dirty = false;
+        update(doc);
+      }
+      return true;
+    }
     ui.addCommand({ label: () => t('New project', '新增專案'), key: 'Ctrl+N', run: fresh });
     ui.addCommand({ label: () => t('Close project', '關閉專案'), key: 'Ctrl+W', run: () => close(current.id) });
     return { open, items, close, changed, fresh, busy, runExclusive, current: () => current.id, dock,

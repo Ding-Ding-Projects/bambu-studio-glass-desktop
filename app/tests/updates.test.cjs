@@ -166,3 +166,13 @@ test('the SHA-256 list is read as the release writes it', () => {
   assert.equal(sums['BambuStudio-Glass-Setup-0.1.95.exe'], 'a'.repeat(64));
   assert.equal(sums.RELEASES, 'b'.repeat(64));
 });
+
+test('the newest app release wins even when GitHub marks an older one as latest', () => {
+  const { newestAppRelease } = require('../updates.cjs');
+  const rel = (tag, extra = {}) => ({ tag_name: tag, draft: false, prerelease: false, assets: [{ name: `BambuStudio-Glass-Setup-${tag}.exe` }], ...extra });
+  const list = [rel('v0.1.276-ci.276'), rel('v0.1.300-ci.300'), rel('v0.1.301-ci.301', { draft: true }),
+    { tag_name: 'slicer-0.1.0-ci.999', draft: false, prerelease: false, assets: [{ name: 'bsg-slicer-windows-x64.zip' }] },
+    rel('v0.1.299-ci.299', { assets: [] })];
+  assert.equal(newestAppRelease(list).tag_name, 'v0.1.300-ci.300');
+  assert.equal(newestAppRelease([]), null);
+});

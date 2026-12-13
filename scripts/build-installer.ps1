@@ -115,7 +115,8 @@ $notes = Join-Path $outDir 'release-notes.md'
 $files = @($assets | ForEach-Object { $_.FullName }) + @($sums)
 Push-Location $script:RepoRoot
 try {
-  & gh release create $tag @files --target $src.Commit --title "Bambu Studio Glass $version ($short)" --notes-file $notes
+  # --latest: GitHub does not pick these tags as latest on its own, and older app builds ask for it.
+& gh release create $tag @files --target $src.Commit --title "Bambu Studio Glass $version ($short)" --notes-file $notes --latest
   if ($LASTEXITCODE -ne 0) { Stop-Build 'gh release create failed' "exit code $LASTEXITCODE" }
   $view = & gh release view $tag --json tagName,isDraft,isPrerelease,assets,url,targetCommitish | ConvertFrom-Json
 } finally { Pop-Location }

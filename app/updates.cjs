@@ -44,6 +44,19 @@ function runFromTag(tag) {
   return m ? Number(m[1]) : null;
 }
 
+// From a list of releases: the published app release with the highest run number and a setup file.
+// Engine packages and drafts are skipped.
+function newestAppRelease(list) {
+  let best = null;
+  for (const r of Array.isArray(list) ? list : []) {
+    if (!r || r.draft || r.prerelease || !/^v\d/.test(String(r.tag_name || ''))) continue;
+    const n = runFromTag(r.tag_name);
+    if (n === null || !(r.assets || []).some((a) => /-Setup-.*\.exe$/i.test(String(a.name || '')))) continue;
+    if (!best || n > runFromTag(best.tag_name)) best = r;
+  }
+  return best;
+}
+
 // One line per commit: the first line of its message, as written in the repository.
 function contentsFrom(compare, max = 4) {
   const commits = ((compare && compare.commits) || []).map((c) => String((c.commit && c.commit.message) || '').split('\n')[0].trim()).filter(Boolean);
@@ -169,7 +182,14 @@ function createUpdater({ fetch, pkg, getPrefs, file, base = API, repo = REPO, on
       // While a build is on the way the release is asked for each time (an unchanged answer costs
       // nothing against the limit), so the card turns to Update ready as soon as it is published.
       if (!release || state.state === 'coming' || t - releaseAt > 25 * 60000) {
-        try { release = await json(`/repos/${repo}/releases/latest`); } catch (e) { if (e.status !== 404) throw e; release = null; }
+        // The newest app release by run number. GitHub's own "latest" mark has pointed at an old
+        // release before, which hid every newer build, so it is only the fallback.
+        let list = null;
+        try { list = await json(`/repos/${repo}/releases?per_page=30`); } catch (e) { if (e.status !== 404) throw e; }
+        release = newestAppRelease(list);
+        if (!release) {
+          try { release = await json(`/repos/${repo}/releases/latest`); } catch (e) { if (e.status !== 404) throw e; release = null; }
+        }
         releaseAt = t;
       }
       const runs = await json(`/repos/${repo}/actions/workflows/release.yml/runs?branch=main&per_page=1`);
@@ -290,4 +310,4 @@ function registerUpdateIpc({ ipcMain, app, shell, getWin, getPrefs, net }) {
   return updater;
 }
 
-module.exports = { registerUpdateIpc, createUpdater, decide, stagesFrom, timingFrom, contentsFrom, parseSums, ownBuild, runFromTag, versionFor, installedBySetup, STAGES };
+module.exports = { registerUpdateIpc, createUpdater, decide, stagesFrom, timingFrom, contentsFrom, parseSums, ownBuild, runFromTag, newestAppRelease, versionFor, installedBySetup, STAGES };
