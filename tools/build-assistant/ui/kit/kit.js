@@ -201,13 +201,22 @@
       for (const it of items) {
         if (it.sep) { if (m.empty && !lastWasSep) { opts.append(el('div', { class: 'g-sep', role: 'separator' })); lastWasSep = true; } continue; }
         if (!m.test(it.label)) continue;
-        const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : '') + (it.marked ? ' is-marked' : ''), role: role === 'listbox' ? 'option' : 'menuitem',
+        // A row may carry a live state: switch (on/off) or radio (one of a set). Either may be a
+        // function, read again each time the list is drawn.
+        const live = (v) => (typeof v === 'function' ? !!v() : !!v);
+        const isSwitch = it.switch !== undefined, isRadio = it.radio !== undefined;
+        const on = isSwitch ? live(it.switch) : isRadio ? live(it.radio) : false;
+        const itemRole = role === 'listbox' ? 'option' : isSwitch ? 'menuitemcheckbox' : isRadio ? 'menuitemradio' : 'menuitem';
+        const b = el('button', { type: 'button', class: 'g-opt' + (it.danger ? ' is-danger' : '') + (it.marked ? ' is-marked' : '') + (isSwitch || isRadio ? ' is-control' : ''), role: itemRole,
           'aria-selected': role === 'listbox' ? String(!!it.selected) : undefined, disabled: it.disabled,
+          'aria-checked': isSwitch || isRadio ? String(on) : undefined,
           'aria-description': it.hint || undefined,
           onclick: () => onPick(it) },
           it.icon ? icon(it.icon, 18) : null,
           el('span', { text: it.label }), it.hint ? el('span', { class: 'g-opt-hint', text: it.hint }) : null,
-          it.key ? el('span', { class: 'g-kbd', text: it.key }) : null);
+          it.key ? el('span', { class: 'g-kbd', text: it.key }) : null,
+          isSwitch ? el('span', { class: 'g-opt-switch' + (on ? ' is-on' : ''), 'aria-hidden': 'true' }, el('i')) : null,
+          isRadio ? el('span', { class: 'g-opt-radio' + (on ? ' is-on' : ''), 'aria-hidden': 'true' }) : null);
         opts.append(b); shown.push(b); lastWasSep = false;
       }
       if (!shown.length) opts.append(el('div', { class: 'g-none', text: 'Nothing matches this filter.' }));
@@ -287,7 +296,19 @@
 
   // ---------- House right-click menu ----------
   function menu(x, y, items, { label = 'Menu' } = {}) {
-    const list = choiceList({ label, role: 'menu', items, onPick: (it) => { closePop(); it.run && it.run(); } });
+    // Switch and radio rows change their value and keep the menu open, so several can be set in
+    // one visit; every other row runs and closes the menu.
+    const list = choiceList({ label, role: 'menu', items, onPick: (it) => {
+      if (it.switch !== undefined || it.radio !== undefined) {
+        const focused = document.activeElement && document.activeElement.textContent;
+        it.run && it.run();
+        list.render();
+        const again = [...list.el.querySelectorAll('.g-opt')].find((b) => b.textContent === focused);
+        if (again) again.focus();
+        return;
+      }
+      closePop(); it.run && it.run();
+    } });
     list.el.setAttribute('aria-label', label);
     showPop(list.el, { point: { x, y }, width: 300 });
     list.search.focus();

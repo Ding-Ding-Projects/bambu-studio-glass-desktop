@@ -169,6 +169,13 @@ textarea.g-field { height: auto; padding: 10px; resize: vertical; line-height: 1
 .g-opt > span:first-child { flex: 1; min-width: 0; }
 .g-opt:hover, .g-opt.is-active { background: var(--sel); }
 .g-opt-hint { flex: 0 1 auto; min-width: 0; max-width: 55%; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-opt-switch { flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--outline); position: relative; transition: background .2s ease; }
+.g-opt-switch i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface, #fff); transition: transform .2s ease; }
+.g-opt-switch.is-on { background: var(--acc); }
+.g-opt-switch.is-on i { transform: translateX(14px); }
+.g-opt-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--outline); box-sizing: border-box; }
+.g-opt-radio.is-on { border: 5px solid var(--acc); }
+@media (prefers-reduced-motion: reduce) { .g-opt-switch, .g-opt-switch i { transition: none; } }
 .g-opt.is-marked { box-shadow: inset 3px 0 0 var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .g-opt.is-marked .g-opt-hint { color: var(--acc); }
 .g-opt.is-marked:hover, .g-opt.is-marked.is-active { background: color-mix(in srgb, var(--acc) 18%, var(--sel)); }

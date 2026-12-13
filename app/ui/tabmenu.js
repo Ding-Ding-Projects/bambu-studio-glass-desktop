@@ -42,11 +42,17 @@
         let label; let enabled = true;
         try { label = typeof c.label === 'function' ? c.label(ctx) : c.label; } catch { label = c.id; }
         try { enabled = !c.enabled || !!c.enabled(ctx); } catch { enabled = false; }
-        const on = c.id === 'pin' ? !!dock.pins?.isPinned(panel.id) : c.id === 'lock' ? !!dock.locks?.isLocked(panel.id)
-          : /^edge-/.test(c.id) ? panel.group?.api?.getHeaderPosition?.() === c.id.slice(5) : false;
-        return { section: SECTION(c.id), label: String(label || c.id) + (on && /^edge-/.test(c.id) ? ' ✓' : ''),
-          icon: on ? 'check' : iconFor(c.id), key: c.shortcut && c.shortcut.display, disabled: !enabled,
-          run: () => { try { c.run(ctx); } catch { /* the tab changed under the menu */ } } };
+        const run = () => { try { c.run(ctx); } catch { /* the tab changed under the menu */ } };
+        const row = { section: SECTION(c.id), label: String(label || c.id), icon: iconFor(c.id),
+          key: c.shortcut && c.shortcut.display, disabled: !enabled, run };
+        // Pin and Lock are live switches; the tab position is a live choice. Changing one keeps
+        // the menu open and reads the state again.
+        if (c.id === 'pin') return { ...row, label: 'Pinned', switch: () => !!dock.pins?.isPinned(panel.id) };
+        if (c.id === 'lock') return { ...row, label: 'Locked', switch: () => !!dock.locks?.isLocked(panel.id) };
+        if (/^edge-/.test(c.id)) {
+          return { ...row, radio: () => { try { return panel.group.api.getHeaderPosition() === c.id.slice(5); } catch { return false; } } };
+        }
+        return row;
       }).sort((a, b) => a.section - b.section);
       const items = [];
       rows.forEach((r, i) => { if (i && r.section !== rows[i - 1].section) items.push({ sep: true }); items.push(r); });
