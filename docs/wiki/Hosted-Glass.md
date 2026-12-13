@@ -152,3 +152,11 @@ mismatches stop the send, and the printer is checked again immediately before
 starting after upload. G-code runs with its saved preparation sequence. To
 change a startup mode, slice again. The monitor queue accepts a verified print
 file only when it names the model of the printer reported by the linked monitor.
+
+On one hostname, separate instances use different session cookie names derived
+from a randomly created identity in each persistent data directory. Keep each
+instance in its own volume. Browsers send same-host cookies across ports, so
+services sharing the hostname still belong to the same trust boundary. The
+appliance owner check forwards the complete Cookie header to Glass, which
+matches only its own cookie name. Legacy session cookie names cannot authorize
+requests, and existing account credentials still work after signing in again.

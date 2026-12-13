@@ -38,6 +38,11 @@ test('every id the scripts look up is on the page or made by a script', () => {
   for (const rel of scripts) {
     const src = stripComments(read(rel));
     for (const m of src.matchAll(/\bid:\s*'([^']+)'/g)) made.add(m[1]);
+    // The Prepare toolbar passes the first argument through to el('button', { id, ... }).
+    if (rel === 'plate.js') {
+      assert.match(src, /function viewButton\(id,[^{]+\{\s+const button = el\('button',\s*\{\s*id,/);
+      for (const m of src.matchAll(/\bviewButton\('([\w-]+)'/g)) made.add(m[1]);
+    }
     for (const m of src.matchAll(/(?:\$|getElementById)\(\s*'([A-Za-z][\w-]*)'\s*\)/g)) used.set(m[1], rel);
     for (const m of src.matchAll(/querySelector(?:All)?\(\s*'#([A-Za-z][\w-]*)/g)) used.set(m[1], rel);
   }
