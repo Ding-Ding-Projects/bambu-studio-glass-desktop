@@ -19,7 +19,7 @@ function fail(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-function createAuth(dir) {
+function createAuth(dir, { onSessionEnd = () => {} } = {}) {
   const ownerFile = path.join(dir, 'owner.json');
   const sessions = new Map();
   const limits = new Map();
@@ -43,11 +43,18 @@ function createAuth(dir) {
     return SID.test(value || '') ? value : '';
   }
 
+  function revoke(id) {
+    const ended = sessions.get(id);
+    if (!ended) return;
+    sessions.delete(id);
+    onSessionEnd(ended);
+  }
+
   function session(req) {
     const id = idFor(req);
     const value = sessions.get(id);
     if (value && value.expires > Date.now()) return value;
-    sessions.delete(id);
+    revoke(id);
     return null;
   }
 
@@ -58,9 +65,9 @@ function createAuth(dir) {
 
   function establish(res, req, username, secure) {
     const now = Date.now();
-    for (const [id, value] of sessions) if (value.expires <= now) sessions.delete(id);
-    sessions.delete(idFor(req));
-    while (sessions.size >= 64) sessions.delete(sessions.keys().next().value);
+    for (const [id, value] of sessions) if (value.expires <= now) revoke(id);
+    revoke(idFor(req));
+    while (sessions.size >= 64) revoke(sessions.keys().next().value);
     const id = newValue();
     const csrf = newValue();
     sessions.set(id, { csrf, username, expires: now + lifetime });
@@ -112,7 +119,7 @@ function createAuth(dir) {
   }
 
   function logout(req, res, secure) {
-    sessions.delete(idFor(req));
+    revoke(idFor(req));
     cookie(res, req, '', 0, secure);
   }
 

@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('node:fs/promises');
+const { writeFileSync } = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { fail } = require('./auth.cjs');
@@ -48,11 +49,16 @@ function createFiles(dir) {
     }
   }
 
-  async function finish(file) {
+  async function finish(file, authorize) {
     const info = await fs.stat(file.path);
     if (!info.isFile() || info.size < 1) throw fail(422, 'The file has no data.');
     if (info.size > MAX_BYTES) throw fail(413, 'The file exceeds the size limit.');
-    await fs.writeFile(path.join(folder(file.id), '.ready'), file.name, { mode: 0o600 });
+    const marker = path.join(folder(file.id), '.ready');
+    if (authorize) {
+      authorize();
+      // A session cannot be revoked between this final check and publishing the small marker.
+      writeFileSync(marker, file.name, { mode: 0o600, flag: 'wx' });
+    } else await fs.writeFile(marker, file.name, { mode: 0o600, flag: 'wx' });
     return file;
   }
 
