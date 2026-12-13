@@ -5,6 +5,7 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [switch]$PreflightOnly
 )
+. (Join-Path $PSScriptRoot '..\..\scripts\common.ps1')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
@@ -25,7 +26,7 @@ try {
     $name = "BambuStudio-Glass-Deploy-$Version.exe"
     $file = Get-Item -LiteralPath (Join-Path 'dist' $name)
     if ($file.Length -le 0) { throw 'Empty deployment executable.' }
-    $sha = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sha = Get-FileSha256 $file.FullName
     [IO.File]::WriteAllText((Join-Path $file.DirectoryName 'SHA256SUMS.txt'), "$sha  $name" + [Environment]::NewLine, [Text.Encoding]::ASCII)
     Write-Output $file.FullName
 } finally { Pop-Location }

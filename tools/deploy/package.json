@@ -29,7 +29,7 @@
       { "from": "../../app/ui", "to": "kit", "filter": ["kit.css", "kit.js", "lib/match.js", "fonts/**", "brand/glass-256.png"] }
     ],
     "directories": { "output": "dist" },
-    "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico" },
+    "win": { "target": "portable", "icon": "../../app/ui/brand/glass.ico", "signExecutable": false },
     "portable": { "artifactName": "BambuStudio-Glass-Deploy-${version}.${ext}" }
   }
 }
