@@ -477,6 +477,7 @@ async function readGcodeFile(file, opts) {
     let rest = '';
     stream = fs.createReadStream(file, { highWaterMark: 1 << 20 });
     for await (const chunk of stream) {
+      opts?.onChunk?.(chunk);
       const text = rest + decoder.write(chunk);
       let start = 0;
       for (;;) {

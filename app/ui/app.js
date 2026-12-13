@@ -10,7 +10,7 @@
   const toast = ui.toast;
   // gcodeFrom: which engine made the G-code on show ('full', 'walls-only'), or 'file' for a file that was opened.
   // The objects on the plate, with their places, turns and scales, are kept by plate.js.
-  const state = { gcodePath: null, gcodeFrom: null, provenance: null, busy: false };
+  const state = { exportId: null, gcodePath: null, gcodeFrom: null, provenance: null, busy: false };
   const hasModel = () => !!(ui.plate && ui.plate.count());
   // Anything on any plate: a new model then joins the plate shown now instead of starting over.
   const anyModel = () => !!(ui.plate && (ui.plate.total ? ui.plate.total() : ui.plate.count()));
@@ -105,6 +105,7 @@
     if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return null; }
     ui.problems.resolve('file-unreadable', 'gcode');
     state.gcodePath = p;
+    state.exportId = res.exportId;
     state.gcodeFrom = from;
     state.provenance = null;
     preview.bed = Number($('opt-bed').value);
@@ -132,10 +133,83 @@
     const p = await api.pickGcode();
     if (p) await ui.openFile('gcode', p);
   }
+  const tr = window.BsgTabText;
+  let exporting = false, reviewId = null, exportControl = null;
+  const exportTarget = () => !api.hosted && ui.sliceQueue?.exportTarget();
+  function exportLabel() {
+    const job = exportTarget();
+    if (exporting) return tr('Saving G-code…', '儲存緊 G-code…');
+    if (job?.kind === 'export-review') return tr('Cancel queued export', '取消匯出排隊');
+    if (job) return tr('Queue G-code export', '將 G-code 匯出加入佇列');
+    if (reviewId && state.exportId === reviewId) return tr('Save G-code as…', '另存 G-code…');
+    return tr('Export G-code', '匯出 G-code');
+  }
+  function refreshExport() {
+    if (!exportControl) return;
+    const job = exportTarget();
+    const label = exportLabel();
+    const disabled = exporting || (!job && !state.gcodePath);
+    for (const button of [exportControl, $('btn-export')]) {
+      button.disabled = disabled;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-busy', String(exporting));
+      if (button.lastChild.textContent !== label) button.lastChild.textContent = label;
+    }
+    exportControl.hidden = !job && (!reviewId || state.exportId !== reviewId);
+  }
+  function exportFailure(code) {
+    const reason = {
+      exists: tr('That file already exists. Choose a new filename to keep both copies.', '檔案已經存在。請揀新檔名保留兩份檔案。'),
+      source: tr('Choose a different file. The original cannot be replaced.', '請揀另一個檔案，唔可以取代原檔。'),
+      extension: tr('Choose a new .gcode filename.', '請揀新嘅 .gcode 檔名。'),
+      changed: tr('The preview source changed. Reopen it or slice again.', '預覽來源有變。請重新開啟或再切片。'),
+      read: tr('Cannot read the source. Reopen it or slice again.', '讀唔到來源。請重新開啟或再切片。'),
+      expired: tr('The selection expired. Choose Save As again.', '選擇已過期。請重新另存檔案。'),
+      busy: tr('Another export is in progress.', '另一個檔案匯出緊。')
+    };
+    toast(reason[code] || tr('Could not save G-code. Check free space and choose a writable location.', '儲存唔到 G-code。請檢查可用空間，再揀可寫入嘅位置。'), { error: true });
+  }
+  async function saveNative(id) {
+    if (exporting || !id || id !== state.exportId) return exportFailure('changed');
+    const owner = ui.sessions.owner();
+    const file = state.gcodePath;
+    const current = () => ui.sessions.current() === owner.id && ui.sessions.valid(owner) &&
+      file === state.gcodePath && id === state.exportId;
+    exporting = true;
+    refreshExport();
+    try {
+      let r = await api.exportGcode(file, id);
+      if (r?.ok && r.ticket) {
+        const proceed = current();
+        r = await api.finishGcodeExport(r.ticket, proceed);
+        if (!proceed) return exportFailure('changed');
+      }
+      if (r?.canceled || r?.cancelled) return toast(tr('Export cancelled. No file saved.', '已取消匯出，冇儲存檔案。'), { tone: 'warn' });
+      if (!r?.ok || !r.path) return exportFailure(r?.code);
+      if (reviewId === id) reviewId = null;
+      toast((current() ? tr('Saved', '已儲存') : tr('Saved the earlier preview', '已儲存之前嘅預覽')) + ' · ' + baseName(r.path));
+    } catch { exportFailure('write'); }
+    finally { exporting = false; refreshExport(); }
+  }
   async function exportGcode() {
-    if (!state.gcodePath) return;
-    const r = await api.exportGcode(state.gcodePath);
-    if (r.ok) toast(`Saved ${baseName(r.path)}.`);
+    if (api.hosted) {
+      if (!state.gcodePath) return;
+      const r = await api.exportGcode(state.gcodePath);
+      if (r.ok) toast(`Saved ${baseName(r.path)}.`);
+      return;
+    }
+    if (exporting) return;
+    const job = exportTarget();
+    if (!job) return saveNative(state.exportId);
+    ui.sliceQueue.queueExport(job, () => state.exportId, (id, valid) => {
+      reviewId = id;
+      refreshExport();
+      toast(tr('G-code ready. Choose Save As to select a new file.', 'G-code 已準備好。請揀另存新檔。'), {
+        ms: 10000, action: { label: tr('Save As…', '另存新檔…'), icon: 'download',
+          run: () => valid() ? saveNative(id) : exportFailure('changed') }
+      });
+    });
+    refreshExport();
   }
   // A deferred slice must use the layout, settings and destination selected at queue time.
   function sliceInput(where, estimate) {
@@ -159,7 +233,7 @@
   function invalidate() {
     if (state.gcodeFrom === 'file') return;
     const hasOutput = !!state.gcodePath;
-    state.gcodePath = state.gcodeFrom = state.provenance = null;
+    state.exportId = state.gcodePath = state.gcodeFrom = state.provenance = null;
     ui.preparePanel.clearResult();
     ui.preparePanel.sliceFailed();
     if (hasOutput) ui.previewPage.restoreProject(null);
@@ -168,6 +242,7 @@
     background ||= !!document.querySelector('.g-scrim:not([hidden]), .g-alarm:not([hidden])');
     state.provenance = source;
     state.gcodePath = source.path;
+    state.exportId = data.exportId;
     state.gcodeFrom = source.from;
     preview.bed = Number($('opt-bed').value);
     ui.previewPage.show(data, { name: baseName(source.path) });
@@ -213,7 +288,8 @@
   ui.addCommand({ label: 'Open a G-code file', context: true, run: pickGcode });
   ui.addCommand({ label: 'Add a model to the plate', context: true, run: addModel });
   ui.addCommand({ label: 'Slice the plate', when: () => hasModel() && !state.busy, run: () => slice() });
-  ui.addCommand({ label: 'Export the G-code', when: () => !!state.gcodePath, run: exportGcode });
+  ui.addCommand({ label: api.hosted ? 'Export the G-code' : exportLabel,
+    when: () => !exporting && (!!state.gcodePath || !!exportTarget()), run: exportGcode });
   ui.addCommand({ label: 'Reset the 3D view', run: () => { ui.showWorkspace('prepare'); viewer && viewer.resetView(); } });
   ui.addCommand({ label: 'Look at the plate from the top', run: () => { ui.showWorkspace('prepare'); viewer && viewer.topView(); } });
 
@@ -316,7 +392,7 @@
       plate: ui.plate.snapshotProject(),
       project: ui.projectPage.snapshotProject(),
       preview: ui.previewPage.snapshotProject(),
-      gcodePath: state.gcodePath, gcodeFrom: state.gcodeFrom, provenance: state.provenance,
+      exportId: state.exportId, gcodePath: state.gcodePath, gcodeFrom: state.gcodeFrom, provenance: state.provenance,
       settings: {
         fields: Object.fromEntries(modelFields.map((id) => [id, $(id).value])),
         layer: Number($('opt-layer').querySelector('[aria-pressed=true]')?.dataset.v || layerHeight),
@@ -337,6 +413,7 @@
     if (!saved) bedChanged();
     ui.projectPage.restoreProject(saved?.project);
     state.gcodePath = saved?.gcodePath || null;
+    state.exportId = saved?.exportId || null;
     state.gcodeFrom = saved?.gcodeFrom || null;
     state.provenance = saved?.provenance || null;
     ui.previewPage.restoreProject(saved?.preview);
@@ -346,6 +423,16 @@
   ui.sessions = window.BsgProjectTabs({ ui, snapshot, restore, isBusy: () => state.busy });
   ui.jobs = window.BsgJobCenter(ui);
   ui.sliceQueue = window.BsgSliceQueue({ ui, api, input: sliceInput, apply: applySlice, failed: sliceFailed, invalidate });
+  if (!api.hosted) {
+    exportControl = Kit.el('button', { class: 'g-btn is-tonal', type: 'button', hidden: true,
+      style: { whiteSpace: 'normal', height: 'auto', minHeight: '48px' }, onclick: exportGcode },
+      Kit.icon('download', 18), Kit.el('span'));
+    $('slice-fail').after(exportControl);
+    for (const event of ['bsg:job-queue', 'bsg:project-switch']) document.addEventListener(event, refreshExport);
+    ui.onShow('preview', refreshExport);
+    ui.onPrefs(refreshExport);
+    refreshExport();
+  }
   prepareWs.addEventListener('input', (e) => {
     if (e.target.id.startsWith('opt-') && e.isTrusted) ui.sessions.changed();
   });

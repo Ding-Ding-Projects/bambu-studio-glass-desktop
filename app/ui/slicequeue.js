@@ -47,7 +47,10 @@
       } else if (type === 'done' || type === 'failed') {
         consume(job, result, false);
         // Hosted downloads must identify the exact successful job, even after a retry or reorder.
-        if (api.hosted && type === 'done' && result?.ok && valid(job)) job.downloadRef = result.source?.path;
+        if (type === 'done' && result?.ok && valid(job)) {
+          if (api.hosted) job.downloadRef = result.source?.path;
+          else job.exportId = result.data?.exportId;
+        }
       } else if (type === 'cancelled' || type === 'stopping' || type === 'resumed') {
         if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
         if (here(job) && (!queue.running || queue.running === job)) ui.preparePanel.sliceFailed();
@@ -123,7 +126,32 @@
       const waiting = queue.waiting.find((job) => here(job) && job.kind === 'slice');
       if (waiting) queue.cancel(waiting);
     });
-    return { queue, slice, estimate, activate, forget, edited, updateButton,
+    // This queue entry has no filesystem authority. It only offers a review action
+    // when the exact successful preview is still selected in the originating tab.
+    function exportTarget() {
+      const owned = queue.jobs.filter(job => here(job) && valid(job));
+      return owned.find(job => job.kind === 'export-review') || owned.find(job => job.kind === 'slice');
+    }
+    function queueExport(target, getPreviewId, ready) {
+      if (api.hosted || !target || target !== exportTarget()) return false;
+      if (target.kind === 'export-review') return queue.cancel(target);
+      const owner = target.owner;
+      const current = () => here(target) && valid(target) && !!target.exportId && getPreviewId() === target.exportId;
+      queue.submit({
+        kind: 'export-review', owner, label: t('Review G-code export', '核對 G-code 匯出') + ' · ' + target.label,
+        run: job => {
+          if (job.cancelled || !current()) return { ok: false, cancelled: true };
+          return { ok: true };
+        }
+      }).then(result => {
+        if (result?.ok && current()) ready(target.exportId, current);
+      });
+      return true;
+    }
+    if (!api.hosted) document.addEventListener?.('bsg:project-switch', () => {
+      queue.cancelAll(job => job.kind === 'export-review');
+    });
+    return { queue, slice, estimate, activate, forget, edited, updateButton, exportTarget, queueExport,
       owns: (id) => queue.jobs.some((j) => j.owner.id === id),
       cancelActive: () => queue.cancel(queue.running),
       isEstimating: () => queue.running?.kind === 'estimate' && here(queue.running),
