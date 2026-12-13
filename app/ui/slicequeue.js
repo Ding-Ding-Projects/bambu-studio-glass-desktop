@@ -40,6 +40,9 @@
     }
     function event(type, job, result) {
       if (job.kind !== 'slice') return;
+      if (['cancelled', 'stopping', 'resumed'].includes(type)) {
+        queue.cancelAll(item => item.slice === job);
+      }
       if (type === 'started') {
         if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
         job.background = !here(job) || ui.current() !== 'prepare';
@@ -49,7 +52,7 @@
         // Hosted downloads must identify the exact successful job, even after a retry or reorder.
         if (type === 'done' && result?.ok && valid(job)) {
           if (api.hosted) job.downloadRef = result.source?.path;
-          else job.exportId = result.data?.exportId;
+          job.exportId = result.data?.exportId;
         }
       } else if (type === 'cancelled' || type === 'stopping' || type === 'resumed') {
         if (completed.get(job.owner.id)?.job === job) completed.delete(job.owner.id);
@@ -136,9 +139,10 @@
       if (api.hosted || !target || target !== exportTarget()) return false;
       if (target.kind === 'export-review') return queue.cancel(target);
       const owner = target.owner;
-      const current = () => here(target) && valid(target) && !!target.exportId && getPreviewId() === target.exportId;
+      const selected = ui.previewSelection();
+      const current = () => selected() && here(target) && valid(target) && !!target.exportId && getPreviewId() === target.exportId;
       queue.submit({
-        kind: 'export-review', owner, label: t('Review G-code export', '核對 G-code 匯出') + ' · ' + target.label,
+        kind: 'export-review', owner, slice: target, label: t('Review G-code export', '核對 G-code 匯出') + ' · ' + target.label,
         run: job => {
           if (job.cancelled || !current()) return { ok: false, cancelled: true };
           return { ok: true };

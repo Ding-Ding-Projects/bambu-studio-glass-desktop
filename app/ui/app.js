@@ -104,6 +104,8 @@
     const res = await api.readGcode(p);
     if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return null; }
     ui.problems.resolve('file-unreadable', 'gcode');
+    ++selection;
+    reviewId = null;
     state.gcodePath = p;
     state.exportId = res.exportId;
     state.gcodeFrom = from;
@@ -135,6 +137,20 @@
   }
   const tr = window.BsgTabText;
   let exporting = false, reviewId = null, exportControl = null;
+  // A round trip through another tab must retire outstanding picker callbacks.
+  let selection = 0;
+  ui.previewSelection = () => {
+    const generation = selection;
+    return () => selection === generation;
+  };
+  document.addEventListener('bsg:project-switch', () => { ++selection; reviewId = null; });
+  ui.gcodeExportId = () => state.exportId;
+  ui.previewCurrent = (owner, file, id) => {
+    const selected = ui.previewSelection();
+    const preview = state.provenance;
+    return () => selected() && preview === state.provenance && !!file && !!id && ui.sessions.current() === owner.id &&
+      ui.sessions.valid(owner) && file === state.gcodePath && id === state.exportId;
+  };
   const exportTarget = () => !api.hosted && ui.sliceQueue?.exportTarget();
   function exportLabel() {
     const job = exportTarget();
@@ -173,12 +189,12 @@
     if (exporting || !id || id !== state.exportId) return exportFailure('changed');
     const owner = ui.sessions.owner();
     const file = state.gcodePath;
-    const current = () => ui.sessions.current() === owner.id && ui.sessions.valid(owner) &&
-      file === state.gcodePath && id === state.exportId;
+    const current = ui.previewCurrent(owner, file, id);
     exporting = true;
     refreshExport();
     try {
       let r = await api.exportGcode(file, id);
+      if (r?.ok && !r.ticket) return exportFailure('expired');
       if (r?.ok && r.ticket) {
         const proceed = current();
         r = await api.finishGcodeExport(r.ticket, proceed);
@@ -192,21 +208,20 @@
     finally { exporting = false; refreshExport(); }
   }
   async function exportGcode() {
-    if (api.hosted) {
-      if (!state.gcodePath) return;
-      const r = await api.exportGcode(state.gcodePath);
-      if (r.ok) toast(`Saved ${baseName(r.path)}.`);
-      return;
-    }
     if (exporting) return;
+    if (api.hosted) {
+      if (!state.exportId || !state.gcodePath || !ui.queuePreviewDownload) return exportFailure('changed');
+      return ui.queuePreviewDownload();
+    }
     const job = exportTarget();
     if (!job) return saveNative(state.exportId);
     ui.sliceQueue.queueExport(job, () => state.exportId, (id, valid) => {
+      const current = ui.previewCurrent(job.owner, state.gcodePath, id);
       reviewId = id;
       refreshExport();
       toast(tr('G-code ready. Choose Save As to select a new file.', 'G-code 已準備好。請揀另存新檔。'), {
         ms: 10000, action: { label: tr('Save As…', '另存新檔…'), icon: 'download',
-          run: () => valid() ? saveNative(id) : exportFailure('changed') }
+          run: () => reviewId === id && valid() && current() ? saveNative(id) : exportFailure('changed') }
       });
     });
     refreshExport();
@@ -231,15 +246,18 @@
     return estimate ? ui.preparePanel.estimateOptions(opts, estimate.choice).then(request) : request(opts);
   }
   function invalidate() {
-    if (state.gcodeFrom === 'file') return;
+    reviewId = null;
+    if (state.gcodeFrom === 'file') { refreshExport(); return; }
     const hasOutput = !!state.gcodePath;
     state.exportId = state.gcodePath = state.gcodeFrom = state.provenance = null;
     ui.preparePanel.clearResult();
     ui.preparePanel.sliceFailed();
     if (hasOutput) ui.previewPage.restoreProject(null);
+    refreshExport();
   }
   function applySlice({ source, data, result: res, info }, background) {
     background ||= !!document.querySelector('.g-scrim:not([hidden]), .g-alarm:not([hidden])');
+    reviewId = null;
     state.provenance = source;
     state.gcodePath = source.path;
     state.exportId = data.exportId;

@@ -11,7 +11,16 @@ application. Apply each relevant change there and check it separately from Glass
 Native main 22799485e contains a build correction and handoff only. Do not delete
 gap/b26-quick (ee23e39f3) or gap/b26-vault (1d70e145e). Neither is integrated.
 
-Glass efbbe7b is the most recent code revision at this handoff. Local build and
+Resume the Glass Send and preview export changes based on ec7730f9. Check
+destination replacement before and during Send, offline Quick add, draft and Ink
+retention, unavailable secure storage, ambiguous transfer outcomes and the
+independent door monitor. Bind Save As and browser downloads to project, plate,
+revision and preview. Exercise cancelling export separately from slicing.
+Use only synthetic devices. Check the authenticated read, export and ticket
+steps in hosted/README.md. No new tests or screenshots accompanied these edits.
+Check the current release, deployment and installed state independently.
+
+Earlier evidence applies to Glass efbbe7b only. Local build and
 two C++ tests, 49 hosted tests and 65 companion tests passed. The 43 focused
 device checks overlap those suites. Repeat the interrupted full app test suite.
 The last verified installed version was 0.1.262. The last verified LAN revision

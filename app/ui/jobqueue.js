@@ -86,7 +86,9 @@
             failed: t('Paused', '已暫停'), cancelled: t('Cancelled', '已取消') }[event];
           if (!text) return;
           const place = event === 'queued' ? ' · #' + queue.waiting.length + ' · ' + t('Runs after ', '排喺呢份工作之後 ') + queue.jobs.at(-2).label : '';
-          const message = text + ' · ' + job.label + place + (event === 'failed' ? ' · ' + job.error : '');
+          const outcome = event === 'done' && job.kind === 'desktop-gcode'
+            ? t('Download requested. Check your browser’s downloads.', '已要求下載。請查看瀏覽器嘅下載記錄。') : text;
+          const message = outcome + ' · ' + job.label + place + (event === 'failed' ? ' · ' + job.error : '');
           const notice = ui.toast(message, {
             error: event === 'failed', action: { label: name(), run: open, icon: 'clock' },
           });

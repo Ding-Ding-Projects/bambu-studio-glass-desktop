@@ -2,6 +2,10 @@
 
 ## Current handoff, 2026-12-13
 
+The current Send changes keep the print draft while requiring a fresh selection after a saved destination changes. Check secure storage recovery, compatible Ink choices, connection replacement and uncertain upload or start outcomes with synthetic printers. Avoid live jobs. The independent door monitor remains limited to eligible G-code.
+
+Desktop Save As and the hosted handoff use the reviewed project, plate, revision and preview identity. Exercise cancellation while a slice continues and a project switch during a pending save. The authenticated browser protocol is described in [the hosted guide](hosted/README.md). No new tests or screenshots were produced for these edits. Earlier results below apply only to their named revisions. Build, release, deployment and installed-update evidence must be recorded separately.
+
 Read the [Glass handoff](https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/issues/2#issuecomment-7667542521) and [separate native handoff](https://github.com/Ding-Ding-Projects/BambuStudio/issues/66). The Windows application called BambuStudio has its own source and release history. Keep changes to that product separate from Glass desktop acceptance.
 
 `3e18d4d` was verified over the LAN with the original certificate and persistent volume. A trusted client can claim a fresh workspace until the first owner exists. Registration has a password confirmation field and two independent visibility controls. A computer-specific restriction remains optional.

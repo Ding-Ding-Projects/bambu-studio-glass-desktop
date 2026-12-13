@@ -68,26 +68,31 @@
     return { kind, plates: [], plate: 1, sum };
   }
 
-  async function open({ path, from = 'file', startupMode, printerId = null, plate = 1 } = {}) {
+  async function open({ path, from = 'file', startupMode, printerId = null, requested = null, plate = 1 } = {}) {
     if (!api) return null;
     if (!path) { ui.toast('Slice a plate first, or choose a .gcode or .3mf file on Device.'); return null; }
     const dev = ui.device;
     const preparation = S.preparation(from, startupMode);
     const slicedFor = from === 'full' ? ui.gcodePrinter?.(path) : null;
     const monitorLimit = 'Quick preparation requires a direct connection to verify the printer and nozzle.';
-    const isOn = (id) => !!(dev && dev.isConnected(id));
-    let printers = await readList();
-    if (S.savedPrinters(printers) !== 'ok') {
-      ui.toast(unavailable(), { error: true, action: {
-        label: text('Open Device', '開啟裝置'), icon: 'printer', run: () => ui.showWorkspace('device'),
-      } });
-      return null;
-    }
+    const isOn = (id) => {
+      const row = printers.find(p => p.id === id);
+      return row?.binding ? !!row.connection : !!(dev && dev.isConnected(id));
+    };
+    const expected = printerId ? requested || ui.printers?.().list.find(p => p.id === printerId) : lastPrinter;
+    const wanted = printerId || expected?.id;
     const job = await jobFacts(path, plate);
-    const pickFirst = () => [printerId, lastPrinter].find((id) => id && printers.some((p) => p.id === id))
-      || (printers.find((p) => isOn(p.id)) || printers[0] || {}).id || null;
+    const initial = await readList();
+    let offline = S.savedPrinters(initial) !== 'ok';
+    let printers = offline ? [] : initial;
+    let reselect = !!wanted && (!printers.some(p => p.id === wanted) ||
+      (expected && S.savedPrinters(printers, expected) !== 'ok'));
+    const first = wanted ? (reselect ? null : wanted) : (printers.find(p => isOn(p.id)) || printers[0])?.id;
+    let uncertain = '';
+    let generation = 0;
+    let remembered = [];
     const st = {
-      printerId: pickFirst(), plate: job.plate, job: S.jobNameFrom(path),
+      printerId: first || null, plate: job.plate, job: S.jobNameFrom(path),
       start: true, levelling: !preparation.fast, flowCali: false, timelapse: false, useAms: true, picks: null, mapQ: '',
     };
     const printer = () => printers.find((p) => p.id === st.printerId) || null;
@@ -127,11 +132,13 @@
           facts);
 
         // ---------- Right: the printer, the route, the slots and the options ----------
-        const printerSel = el('select', { id: 'sp-printer', 'aria-label': 'Printer' });
+        const printerSel = el('select', { id: 'sp-printer', 'aria-label': text('Printer', '打印機') });
+        const retryList = el('button', { type: 'button', id: 'sp-refresh', class: 'g-btn is-tonal',
+          onclick: () => syncList(true) }, Kit.icon('refresh', 18), text('Refresh printers', '重新整理打印機'));
         const printerNote = el('span', { class: 'g-chip g-sp-note', id: 'sp-printer-note' });
         const addBtn = el('button', { type: 'button', id: 'sp-add-printer', class: 'g-btn is-tonal',
           'aria-controls': 'sp-add-panel', 'aria-expanded': 'false' }, Kit.icon('plus', 20),
-          el('span', { text: 'Quick add printer' }));
+          el('span', { text: text('Quick add printer', '快速加入打印機') }));
         const cancelAdd = el('button', { type: 'button', id: 'sp-add-cancel', class: 'g-btn is-text' }, Kit.icon('x', 18), 'Cancel');
         const addPanel = el('section', { id: 'sp-add-panel', hidden: true, 'aria-label': 'Quick add printer' },
           el('div', { class: 'g-sp-addhead' }, el('strong', { text: 'Quick add printer' }), cancelAdd),
@@ -183,7 +190,7 @@
           eyebrow('Before the print starts'), preparationNote,
           el('div', { class: 'g-sp-opts' }, ...Object.values(sw).map((s) => s.row), melodyRow()), swNote);
         const printerCard = el('section', { class: 'g-sp-block', 'aria-label': 'Printer' },
-          eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), addBtn), printerNote, addPanel,
+          eyebrow('Printer'), el('div', { class: 'g-sp-printerrow' }, el('div', { class: 'g-sp-printersel' }, printerSel), addBtn, retryList), printerNote, addPanel,
           eyebrow('Connection route'), route, routeNote);
 
         // ---------- Banner and actions ----------
@@ -221,14 +228,42 @@
 
         function fillPrinters() {
           printerSel.textContent = '';
-          if (!printers.length) printerSel.append(el('option', { value: '', text: 'No printer added yet' }));
+          if (!st.printerId) printerSel.append(el('option', { value: '', selected: true, disabled: true,
+            text: offline ? text('Printers unavailable', '未能讀取打印機') : printers.length
+              ? text('Choose a printer', '請揀打印機') : text('No printer added yet', '未加入打印機') }));
           for (const p of printers) {
             const line = S.printerLine(p, isOn(p.id));
             printerSel.append(el('option', { value: p.id, text: line.label, selected: p.id === st.printerId }));
           }
           printerSel.disabled = !printers.length;
         }
-        printerSel.addEventListener('change', () => { st.printerId = printerSel.value || null; st.picks = null; lastPrinter = st.printerId; render(); });
+        function rememberSlots() {
+          const slots = trays();
+          if (!st.picks || !slots.length) return;
+          remembered = st.picks.map(index => slots.find(t => !t.empty && t.index === index) || null);
+        }
+        function restoreSlots() {
+          const available = trays();
+          st.picks = remembered.length && available.length ? remembered.map(old => {
+            const same = old && available.find(t => !t.empty && t.index === old.index &&
+              t.type === old.type && t.colour === old.colour);
+            return same ? same.index : null;
+          }) : null;
+        }
+        function choose(id, list) {
+          ++generation;
+          rememberSlots();
+          printers = list;
+          offline = reselect = false;
+          st.printerId = id;
+          lastPrinter = printer();
+          restoreSlots();
+          fillPrinters();
+          render();
+        }
+        printerSel.addEventListener('change', () => {
+          if (!busy && !editor && !offline && printers.some(p => p.id === printerSel.value)) choose(printerSel.value, printers);
+        });
 
         function closeAdd() {
           if (!editor || editor.saving) return;
@@ -246,13 +281,11 @@
           }
         }
         function openAdd() {
-          if (busy) return;
+          if (busy || offline) return;
+          ++generation;
           if (editor) { closeAdd(); return; }
           editor = dev.useForm((added, list) => {
-            printers = list;
-            st.printerId = lastPrinter = added.id;
-            st.picks = null;
-            fillPrinters();
+            choose(added.id, list);
             // Allow the submit handler to finish before releasing the shared form.
             queueMicrotask(() => {
               if (!box.isConnected) return;
@@ -277,7 +310,26 @@
           }
         }
         document.addEventListener('keydown', escapeAdd, true);
+        let reading = false;
+        async function syncList(force = false) {
+          if (reading || busy || editor || !box.isConnected || form.hidden) return;
+          const version = generation;
+          reading = true;
+          const list = await readList();
+          reading = false;
+          if (version !== generation || busy || editor || !box.isConnected || form.hidden) return;
+          const p = printer();
+          if (!force && !offline && S.savedPrinters(list, p) === 'ok' &&
+            list.length === printers.length && printers.every(old => S.savedPrinters(list, old) === 'ok' &&
+              list.find(row => row.id === old.id)?.connection === old.connection)) return;
+          reconcile(list, p);
+        }
+        const checkList = () => syncList();
+        const timer = setInterval(checkList, 5000);
+        window.addEventListener('focus', checkList);
         cleanupAdd = () => {
+          clearInterval(timer);
+          window.removeEventListener('focus', checkList);
           document.removeEventListener('keydown', escapeAdd, true);
           editor?.release();
           editor = null;
@@ -294,7 +346,7 @@
           plateRow.hidden = plateHead.hidden = job.kind !== '3mf' || job.plates.length < 2;
           for (const p of job.plates) {
             plateRow.append(el('button', { type: 'button', 'aria-pressed': String(p.index === st.plate),
-              onclick: () => { st.plate = p.index; st.picks = null; render(); } }, tick(), `Plate ${p.index}`));
+              onclick: () => { if (st.plate !== p.index) { remembered = []; st.plate = p.index; st.picks = null; render(); } } }, tick(), `Plate ${p.index}`));
           }
           renderStage(pf, sum);
           const rows = [
@@ -353,15 +405,22 @@
         }
 
         function review() {
+          const stop = message => ({ tone: 'danger', stop: true, text: message });
+          if (uncertain) return stop(uncertain);
+          if (offline) return stop(unavailable());
+          if (reselect || (!printer() && printers.length)) return stop(text('The saved printer changed or was removed. Choose a printer again or use Quick add.', '已儲存嘅打印機有變或已移除。請重新選擇，或者快速加入打印機。'));
           return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: job.kind, useAms: job.kind === '3mf' && st.useAms,
             inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from, fast: preparation.fast, slicedFor });
         }
 
         function updateActions(stop = review().stop) {
+          form.querySelector('.g-sp-split').inert = busy;
           sendBtn.disabled = busy || !!editor || stop;
-          addBtn.disabled = busy || !!editor?.saving;
-          printerSel.disabled = busy || !!editor || !printers.length;
-          queueBtn.disabled = busy || !!editor || job.kind !== 'gcode' || preparation.fast;
+          retryList.hidden = !offline && !reselect;
+          retryList.disabled = busy || !!editor;
+          addBtn.disabled = busy || offline || !!editor?.saving;
+          printerSel.disabled = busy || !!editor || offline || !printers.length;
+          queueBtn.disabled = busy || !!editor || uncertain || job.kind !== 'gcode' || preparation.fast;
         }
 
         function render() {
@@ -409,27 +468,28 @@
         async function refreshTarget(p) {
           const list = await readList();
           if (!box.isConnected || st.printerId !== p.id) return false;
-          const result = S.savedPrinters(list, p);
-          if (result !== 'ok') {
-            warn(result === 'changed'
-              ? text('The saved printer changed. Close this window and select it again.', '已儲存嘅打印機有變。請關閉視窗，再揀打印機。')
-              : unavailable());
-            return false;
+          return reconcile(list, p);
+        }
+        function reconcile(list, p) {
+          let result = S.savedPrinters(list, p);
+          if (result === 'ok' && p?.connection && list.find(row => row.id === p.id)?.connection !== p.connection) {
+            result = 'changed';
           }
-          const before = trays();
-          printers = list;
-          const after = trays();
-          // Only retain manual assignments for slots that still contain the reviewed Ink.
-          if (!before.length && after.length) st.picks = null;
-          else if (st.picks) st.picks = st.picks.map((index) => {
-            const was = before.find((slot) => slot.index === index);
-            const now = after.find((slot) => slot.index === index);
-            return was && now && !now.empty && was.type === now.type && was.colour === now.colour ? index : null;
-          });
+          offline = result === 'unavailable';
+          if (!offline) {
+            rememberSlots();
+            printers = list;
+            if (!p && printers.length && !st.printerId) reselect = true;
+            if (result === 'changed') {
+              reselect = true;
+              st.printerId = null;
+              Kit.closePop?.();
+            }
+            restoreSlots();
+          }
           fillPrinters();
-          Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
           render();
-          return true;
+          return result === 'ok';
         }
 
         async function send() {
@@ -440,16 +500,18 @@
           if (!isOn(p.id)) {
             bannerText.textContent = `Connecting to ${p.name}`;
             let ok = false;
-            try { ok = !!dev && await dev.connect(p.id); } catch { /* Show a generic failure below. */ }
-            if (!await refreshTarget(p)) return;
-            if (!ok) { warn(`Could not connect to ${p.name}. Problems has the details.`); return; }
+            let connection;
+            try { ok = !!dev && await dev.connect(p.id, p.binding, value => { connection = value; }); } catch { /* Show a generic failure below. */ }
+            if (!await refreshTarget(connection ? { ...p, connection } : p)) return;
+            if (!ok || (p.binding && !connection)) { warn(`Could not connect to ${p.name}. Problems has the details.`); return; }
             // Give the printer a moment to report its Ink Dispenser before checking the slots again.
             await new Promise((r) => setTimeout(r, 1200));
-            if (!box.isConnected || !await refreshTarget(p)) return;
+            if (!box.isConnected || !await refreshTarget(printer())) return;
           }
           if (!isOn(p.id) || review().stop) return;
           const three = job.kind === '3mf';
           const opts = {
+            binding: printer().binding, connection: printer().connection,
             start: st.start, plate: st.plate, name: st.job,
             ...S.setupOptions(preparation, three, st), timelapse: three && st.timelapse,
             useAms: three && st.useAms, amsMapping: three && st.useAms ? S.mappingArray(inks(), st.picks) : undefined,
@@ -469,10 +531,15 @@
           try { r = await api.send(p.id, path, opts); }
           catch { /* The host may already have accepted the job. Never retry automatically. */ }
           finally { onUpload = null; }
-          if (!r || typeof r.ok !== 'boolean') {
+          if (!r || typeof r.ok !== 'boolean' || r.uncertain || r.unknown || (!r.ok && r.retryable === false)) {
+            uncertain = r?.code === 'uploaded-not-started'
+              ? text('Uploaded but not started. Check the file on the printer before sending again.', '已上載，但未開始打印。請先檢查打印機上嘅檔案。')
+              : r?.code === 'start-uncertain'
+                ? text('Uploaded. Print start is unconfirmed. Check the printer before sending again.', '已上載，未能確認有冇開始打印。請先檢查打印機。')
+                : text('Upload status unknown. Check the printer before opening Send again.', '上載結果未明。請先檢查打印機，再開啟傳送視窗。');
             sending.hidden = true; form.hidden = false;
             render();
-            warn(text('Upload status unknown. Check the printer before trying again.', '上載結果未明。請先檢查打印機再試。'));
+            cancelBtn.focus();
             return;
           }
           if (!r.ok) {
@@ -484,7 +551,7 @@
             return;
           }
           ui.problems.resolve('send-failed', p.id);
-          lastPrinter = p.id;
+          lastPrinter = p;
           bar.style.width = '100%';
           sending.hidden = true; sent.hidden = false;
           sentTitle.textContent = `Sent to ${p.name}`;
@@ -494,11 +561,13 @@
         }
         sendBtn.addEventListener('click', async () => {
           if (busy || editor || sendBtn.disabled) return;
+          const reviewed = printer();
           if (from === 'walls-only') {
             const yes = await Kit.confirm({ title: 'Send this plate?', body: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.', confirmLabel: 'Send anyway' });
             if (!yes) return;
           }
-          if (!box.isConnected || busy || editor || sendBtn.disabled) return;
+          if (!box.isConnected || busy || editor || sendBtn.disabled || reviewed !== printer()) return;
+          ++generation;
           busy = true;
           render();
           try { await send(); } finally {
@@ -508,6 +577,7 @@
         });
         queueBtn.addEventListener('click', async () => {
           if (busy || editor || queueBtn.disabled || preparation.fast) return;
+          ++generation;
           busy = true;
           render();
           let r;
@@ -522,7 +592,7 @@
         fillPrinters();
         render();
         Kit.enhance(printerCard.querySelector('.g-sp-printersel'));
-        setTimeout(() => { (!printers.length ? addBtn : sendBtn.disabled ? cancelBtn : sendBtn).focus({ preventScroll: true }); box.scrollTop = 0; }, 0);
+        setTimeout(() => { (offline ? retryList : !printers.length ? addBtn : reselect ? printerCard.querySelector('.g-combo-btn') : sendBtn.disabled ? cancelBtn : sendBtn).focus({ preventScroll: true }); box.scrollTop = 0; }, 0);
         return [head, form, sending, sent];
       },
     }).finally(() => { cleanupAdd(); onUpload = null; });

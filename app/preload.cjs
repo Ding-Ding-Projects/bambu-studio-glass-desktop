@@ -137,7 +137,7 @@ contextBridge.exposeInMainWorld('bsg', {
     list: () => ipcRenderer.invoke('printer:list'),
     add: (p) => ipcRenderer.invoke('printer:add', p),
     remove: (id) => ipcRenderer.invoke('printer:remove', id),
-    connect: (id) => ipcRenderer.invoke('printer:connect', id),
+    connect: (id, binding) => ipcRenderer.invoke('printer:connect', id, binding),
     disconnect: (id) => ipcRenderer.invoke('printer:disconnect', id),
     command: (id, kind, opts) => ipcRenderer.invoke('printer:command', id, kind, opts),
     playMelody: (id, melody) => ipcRenderer.invoke('printer:melody-play', id, melody),

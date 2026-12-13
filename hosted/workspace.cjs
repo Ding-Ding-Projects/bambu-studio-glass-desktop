@@ -7,7 +7,6 @@ const { findEngine, runEngine, sliceArgs } = require('../app/engine.cjs');
 const { createSlicer, requiresFullSlice } = require('../app/slicer.cjs');
 const { writePlate } = require('../app/plate.cjs');
 const { createProfileBook } = require('../app/profiles.cjs');
-const { readGcodeFile } = require('../app/gcode-reader.cjs');
 const { readProject, readPicture, readAttachment } = require('../app/project.cjs');
 const { projectToStl } = require('../app/project-meshes.cjs');
 const { exportProject, layoutFilename } = require('../app/project-export.cjs');
@@ -22,7 +21,7 @@ function opaque(res, fallback) {
   return rest;
 }
 
-function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, printJobs, slicer: injectedSlicer }) {
+function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, printJobs, gcodeDownload, slicer: injectedSlicer }) {
   const engine = meshEngine || process.env.BSG_MESH_ENGINE || findEngine();
   const slicer = injectedSlicer || createSlicer({
     userDataDir: dataDir,
@@ -119,8 +118,8 @@ function createWorkspace({ dataDir, files, emit, meshEngine, printerMelodies, pr
     'engine:version': async () => opaque(await runEngine(engine, ['version'], { timeoutMs: 15_000 }), 'The mesh engine is unavailable.'),
     'model:info': (ref, opts) => bounded(async () => opaque(await mesh((await files.get(ref, 'model')).path, opts), 'The mesh engine could not open this model.')),
     'model:slice': slice,
-    'gcode:read': (ref) => bounded(async () => opaque(await readGcodeFile((await files.get(ref, 'gcode')).path), 'The G-code could not be read.')),
-    'gcode:export': async (ref) => { const file = await files.get(ref, 'gcode'); return { ok: true, path: reference(file), name: file.name }; },
+    'gcode:read': (ref, _unused, context) => bounded(() => gcodeDownload.preview(ref, context)),
+    'gcode:export': (ref, exportId, context) => gcodeDownload.prepare(ref, exportId, context),
     'slicer:state': async () => {
       const { path: localPath, error, ...state } = await slicer.state();
       return error ? { ...state, error: 'The full slicing engine is unavailable.' } : state;

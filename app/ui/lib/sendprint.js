@@ -27,7 +27,8 @@
       if (![p?.id, p?.host, p?.serial].every((v) => typeof v === 'string' && v.trim()) || ids.has(p.id)) return 'unavailable';
       ids.add(p.id);
     }
-    if (selected && !list.some((p) => p.id === selected.id && p.serial === selected.serial && p.host === selected.host)) return 'changed';
+    if (selected && !list.some((p) => p.id === selected.id && p.serial === selected.serial && p.host === selected.host &&
+      p.binding === selected.binding && p.model === selected.model && p.model_id === selected.model_id && p.printer_type === selected.printer_type)) return 'changed';
     return 'ok';
   }
 

@@ -13,6 +13,14 @@ The full H2C profile declares a 330 × 320 mm plate and a 325 mm maximum height.
 3. Choose **Add printer**. The new printer is selected in Device and Send print. The job name, plate and print options stay in place. Check the Ink assignments for the new printer.
 4. Review the selection before choosing **Send**. Saving alone never connects, queues or uploads the job. To cancel just the form, press Escape or choose its Cancel button. If a dropdown is open, Escape closes that list first.
 
+## If the destination changes
+
+Leave the dialog open. If the saved printer disappears, is replaced or loses its reviewed connection, **Send** stops. Choose the printer again or use **Quick add printer**. Check the displayed destination and Ink assignments. The job name, plate and print options stay in the dialog. A slot can keep its assignment when its number, Ink type and colour still match. Choose a new slot for any missing match.
+
+An unreadable printer list does not mean the workshop is empty. Restore secure storage and choose **Refresh printers**. A separately configured door monitor can still queue an eligible G-code file. Its queue does not reconnect a missing direct destination.
+
+If an upload or print start cannot be confirmed, check the file and active job on the printer before reopening Send. If the file arrived but printing did not start, check the stored file first. The dialog blocks another submission to avoid sending it twice.
+
 A duplicate serial cannot replace an existing printer or its trusted certificate. Select the existing printer instead. If secure storage is unavailable, saving stops. Access codes are encrypted by the operating system and never returned in the saved printer list. See [LAN connection details](README.md) for firmware requirements.
 
 Local checks cover model recognition, profile geometry, concurrent saves, duplicate protection, encrypted storage and simulated transfers. Physical H2C operation remains unverified.

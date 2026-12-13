@@ -31,7 +31,9 @@ function makePeerCheck(serial, knownFingerprint, onFirst) {
   return (cert) => {
     if (!cert || !cert.fingerprint256) throw new Error('The printer sent no certificate');
     const cn = cert.subject && cert.subject.CN;
-    if (cn && cn.toUpperCase() !== serial.toUpperCase()) throw new Error(`This device says it is ${cn}, not ${serial}. Check the IP address.`);
+    if (typeof cn !== 'string' || cn.toUpperCase() !== serial.toUpperCase()) {
+      throw new Error('The printer certificate identifies a different device, not ' + serial + '. Check the IP address.');
+    }
     if (knownFingerprint && knownFingerprint !== cert.fingerprint256) {
       throw new Error('The printer certificate changed since the last connection. If you reset or replaced the printer, remove it and add it again.');
     }
@@ -173,7 +175,9 @@ class LanPrinter extends EventEmitter {
   }
   async connect() {
     const c = this.cfg;
-    const verifyPeer = makePeerCheck(c.serial, c.fingerprint, (fp) => { this.cfg.fingerprint = fp; this.emit('trusted', fp); });
+    c.assertRecord?.();
+    const checkPeer = makePeerCheck(c.serial, c.fingerprint, (fp) => { this.emit('trusted', fp); c.fingerprint = fp; });
+    const verifyPeer = cert => { c.assertRecord?.(); checkPeer(cert); c.assertRecord?.(); };
     this.mqtt = new MqttClient({ host: c.host, port: c.mqttPort || 8883, username: 'bblp', password: c.accessCode, verifyPeer });
     this.mqtt.on('message', (_topic, payload) => {
       let msg; try { msg = JSON.parse(payload.toString('utf8')); } catch { return; }
@@ -183,22 +187,32 @@ class LanPrinter extends EventEmitter {
     this.mqtt.on('close', () => { this.status = { ...this.status, state: 'OFFLINE', stateReportedAt: null }; this.emit('status', this.status); this.emit('close'); });
     this.mqtt.on('error', (e) => this.emit('error', e));
     await this.mqtt.connect();
+    c.assertRecord?.();
     this.mqtt.subscribe(`device/${c.serial}/report`);
     this.send('pushall');
   }
   send(kind, opts) { this.mqtt.publish(`device/${this.cfg.serial}/request`, JSON.stringify(commandPayload(kind, this.seq++, opts))); }
-  async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping, beforePrint } = {}, onProgress) {
+  async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping, beforePrint, beforeUpload, assertDestination } = {}, onProgress) {
     const name = safeRemoteName(localPath, wanted);
-    const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode, verifyPeer: makePeerCheck(this.cfg.serial, this.cfg.fingerprint) });
+    assertDestination?.();
+    const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode,
+      verifyPeer: makePeerCheck(this.cfg.serial, this.cfg.fingerprint), assertDestination, beforeUpload });
     try { await ftp.connect(); await ftp.upload(localPath, name, onProgress); } finally { await ftp.close().catch(() => {}); }
     if (start) {
-      if (name.endsWith('.3mf')) {
-        const md5 = crypto.createHash('md5').update(fs.readFileSync(localPath)).digest('hex');
+      const project = name.endsWith('.3mf');
+      let md5;
+      try {
+        if (project) md5 = crypto.createHash('md5').update(fs.readFileSync(localPath)).digest('hex');
         if (beforePrint) await beforePrint();
-        this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping });
-      } else {
-        if (beforePrint) await beforePrint();
-        this.send('print-gcode', { name });
+        assertDestination?.();
+      } catch {
+        throw Object.assign(new Error('The file was uploaded, but the print was not started. Check the printer before sending again.'), { code: 'uploaded-not-started' });
+      }
+      try {
+        if (project) this.send('print-3mf', { name, plate, md5, useAms, levelling, flowCali, timelapse, amsMapping });
+        else this.send('print-gcode', { name });
+      } catch {
+        throw Object.assign(new Error('The file was uploaded, but print start could not be confirmed. Check the printer before sending again.'), { code: 'start-uncertain' });
       }
     }
     return { name };
