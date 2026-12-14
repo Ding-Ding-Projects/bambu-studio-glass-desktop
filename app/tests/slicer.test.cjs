@@ -371,6 +371,34 @@ test('native H2C slice preserves both positioned objects, process controls and a
   }
 });
 
+// Reported on 2026-12-14: on the H2C with 0.6 mm nozzles, Auto Ink grouping stopped with "No valid
+// nozzle found" while choosing each nozzle by hand worked. Bambu Studio sets up the nozzles of the
+// picked printer preset before every slice, so Auto groups the Inks itself on any nozzle size.
+test('native H2C 0.6 mm slice groups the Inks itself when grouping is Auto', { skip: !real && 'set BSG_SLICER to the pinned native build' }, async () => {
+  const dir = tmp();
+  const { writePlate } = require('../plate.cjs');
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    const model = await writePlate([
+      { name: 'PETG cube', mesh: nativeCubeMesh, x: 175, y: 160, inkSlot: 2 },
+      { name: 'PETG HF cube', mesh: nativeCubeMesh, x: 115, y: 160, inkSlot: 4 },
+    ], { dir, format: 'full' });
+    const out = path.join(dir, 'auto-group.gcode');
+    const result = await slicer.slice(model, out, {
+      presets: { printer: 'Bambu Lab H2C 0.6 nozzle', process: '0.30mm Standard @BBL H2C 0.6 nozzle',
+        inks: ['Bambu PC @BBL H2C 0.6 nozzle', 'Bambu PETG Translucent @BBL H2C', 'Bambu ABS @BBL H2C 0.6 nozzle', 'Bambu PETG HF @BBL H2C 0.6 nozzle'] },
+      positionedPlate: true,
+    });
+    assert.equal(result.ok, true, result.error);
+    const gcode = fs.readFileSync(out, 'utf8');
+    assert.match(gcode, /^; filament_map_mode = Auto For Flush/m);
+    assert.match(gcode, /^; filament_map = [12],[12],[12],[12]$/m);
+    assert.match(gcode, /^; nozzle_diameter = 0\.6,0\.6/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the native H2C driver applies a dual-tool preset and refuses unreachable positioned geometry', {
   skip: !real && 'set BSG_SLICER to the pinned native build',
 }, async () => {

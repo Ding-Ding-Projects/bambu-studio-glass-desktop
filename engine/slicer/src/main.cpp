@@ -461,12 +461,12 @@ int cmd_slice(const Args &args)
     }
 
     const int tool_count = std::max(1, bundle.get_printer_extruder_count());
-    if (tool_count > 1 && plate_settings.contains("inkGrouping")) {
-        // Resolve the selected printer's offline nozzle defaults through the same inventory
-        // as Prepare. Without initialization the bundle's fallback has a single nozzle.
-        // This config describes the chosen preset, never the connected printer's hardware.
-        bundle.nozzle_inventory.select_printer(bundle.printers);
-    }
+    // Resolve the selected printer's offline nozzle defaults through the same inventory as
+    // Prepare, as Bambu Studio does whenever a printer preset is picked (Tab, Plater). Without
+    // it the bundle's fallback has a single 0.4 mm nozzle, so Auto Ink grouping on a two-nozzle
+    // printer with another nozzle size found no nozzle at all ("No valid nozzle found").
+    // This config describes the chosen preset, never the connected printer's hardware.
+    bundle.nozzle_inventory.select_printer(bundle.printers);
     DynamicPrintConfig config = bundle.full_config();
     ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
 
