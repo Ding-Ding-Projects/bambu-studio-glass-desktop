@@ -1037,11 +1037,11 @@ ${head('Instruction mirror', 'The repository keeps a copy of its working instruc
     const sw = (attr, id, label, on) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="${on}" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
     const packSteps = [['Size', 'Estimates the disk from the files, with room to spare'], ['Create', 'New VHDX in this tab, never replacing a file'], ['Copy', 'Copies the files into a FAT32 volume, growing the disk without asking if needed'], ['Verify', 'Reads the disk back and checks every file by SHA-256'], ['Leave', 'Your files are only read: never moved, changed or deleted']];
     page({
-      file: 'vdisk.html', title: 'Virtual disk examples', active: 'tools', scripts: ['vdisk-core.js', 'vdisk.js'],
+      file: 'vdisk.html', title: 'Virtual disk examples', active: 'tools', scripts: ['vdisk-core.js', 'vdisk.js', 'rqpack-core.js', 'rqpack.js'],
       desc: 'The Virtual disk manager and Quick pack, working on sample disks, with real VHDX and VHD files written in this browser.',
       body: `<div class="mcpage vdpage" data-vd>
 ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in the app. Here it works on sample disks, and this browser writes real VHDX and VHD files: empty disks, and Quick pack disks that hold the files you drop.')}
-<nav class="mctabs needs-js" aria-label="Tool">${[['disks', 'database', 'Virtual disks'], ['pack', 'upload', 'Quick pack']].map(([v, ic, l], n) => `<a href="#${v}" data-vd-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
+<nav class="mctabs needs-js" aria-label="Tool">${[['disks', 'database', 'Virtual disks'], ['pack', 'upload', 'Quick pack'], ['hosted', 'cloud', 'On a hosted machine']].map(([v, ic, l], n) => `<a href="#${v}" data-vd-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
 <section class="mcsec vdsec" id="disks" aria-labelledby="h-vd">
   <h2 id="h-vd" class="mch">${icon('database', 's')}Virtual disks</h2>
   ${note('A browser cannot attach, compact or resize a disk on this computer, so the list holds sample disks and each action shows the diskpart lines that do it on Windows. Creating a disk and opening a disk file of your own are real: the file is written or read in this tab and sent nowhere.', 'In the app on Windows')}
@@ -1103,6 +1103,44 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
         <div class="mcconf" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.13) % 1.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
       </div>
       <p class="mcres" data-vd-packres role="status" hidden></p>
+    </section>
+  </div>
+</section>
+<section class="mcsec vdsec" id="hosted" aria-labelledby="h-rq" hidden>
+  <h2 id="h-rq" class="mch">${icon('cloud', 's')}Quick pack on a hosted machine</h2>
+  ${note('The app can pack on a hosted Windows build machine instead of this PC: files are encrypted here first, sent in parts, packed there and brought back. This page runs the parts that happen on your PC for real (encryption with a password made for the job, splitting, a SHA-256 for every part, the check before rejoining, decryption and the file check) and plays the hosted machine in this tab, so nothing leaves it. Signing in to GitHub and the temporary repository stay in the app.', 'Encryption and checks are real here')}
+  <div class="mcgrid rqgrid">
+    <section class="card rqjob" aria-labelledby="h-rqj">
+      <h3 id="h-rqj">This job</h3><p class="cap" data-rq-src>No files yet. Pick some, or use the sample files.</p>
+      <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('file', 's')}<span>Pick files</span><input type="file" multiple data-rq-files></label><button type="button" class="btn text needs-js" data-rq-sample>${icon('spark', 's')}<span>Use sample files</span></button></div>
+      <ul class="rqparts" data-rq-parts></ul>
+      <p class="cap rqpw">${icon('key', 's')}<span>A password is made for each job only. In the app its key stays in Windows Credential Manager and the hosted machine gets it only as the temporary repository's secret. Here it lives in this tab until you close it.</span></p>
+      <p class="cap">Encrypted parts sit in a public repository while the job runs, then the repository is deleted.</p>
+      <span class="lbl">Checked before starting</span>
+      <ul class="rqchecks" data-rq-checks></ul>
+      <div class="mcsw"><span id="rq-tamper">Simulate a tampered part</span><button type="button" class="switch needs-js" role="switch" aria-checked="false" aria-labelledby="rq-tamper" data-rq-tamper><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="cap">Changes one byte of part 2 on its way back, to show that nothing is decrypted or placed when a part fails its check.</p>
+      <button type="button" class="btn fill needs-js shiny" data-rq-run disabled>${icon('play', 's')}<span>Run the job</span></button>
+      <p class="mcres" data-rq-res role="status" hidden></p>
+    </section>
+    <section class="card rqpipe" aria-labelledby="h-rqp">
+      <h3 id="h-rqp">Hosted machine pipeline, 8 stages</h3>
+      <ol class="mcsteps rqstages" data-rq-stages>${[['Encrypt','On this PC'],['Split','On this PC'],['Upload','Temporary repository'],['Pack on runner','Hosted machine'],['Encrypt again','Hosted machine'],['Download','On this PC'],['Rejoin and check','On this PC'],['Delete repository','Temporary repository']].map(([t, w], n) => `<li data-rq-stage="${n}" style="--d:${n}"><span class="mcdot">${n + 1}</span><span class="w"><strong>${esc(t)}</strong><span class="cap" data-rq-stc>${esc(w)}</span></span><span class="chip mute" data-rq-st>Waiting</span></li>`).join('')}</ol>
+      <div class="vddone rqdone" data-rq-done hidden>
+        <div class="vddh"><span class="vdok" aria-hidden="true">${icon('verified', 's')}</span><div><strong data-rq-donet></strong><p class="cap" data-rq-donec></p></div></div>
+        <dl class="vddl"><div><dt>Files</dt><dd data-rq-match></dd></div><div><dt>Parts back</dt><dd data-rq-back></dd></div><div><dt>Repository</dt><dd data-rq-gone></dd></div><div><dt>Public log</dt><dd data-rq-names></dd></div></dl>
+        <button type="button" class="btn fill needs-js shiny" data-rq-dl>${icon('download', 's')}<span>Download the disk</span></button>
+        <div class="mcconf" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.13) % 1.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
+      </div>
+      <div class="rqfail" data-rq-fail hidden role="alert">
+        <div class="vddh"><span class="rqx" aria-hidden="true">${icon('error', 's')}</span><div><strong data-rq-failt></strong><p class="cap" data-rq-failc></p></div></div>
+        <button type="button" class="btn tone needs-js" data-rq-again>${icon('reset', 's')}<span>Run the job again</span></button>
+      </div>
+    </section>
+    <section class="card rqlog" data-scope data-noun="log lines" aria-labelledby="h-rql">
+      <div class="head"><div><h3 id="h-rql">Public run log</h3><p class="cap">No file names, ever. Part numbers, counts and sizes only.</p></div>${searchBox('Search the log', 'Search the log')}</div>
+      <ul class="rqlines" data-rq-log></ul>
+      <p class="cap" data-empty hidden>No log line matches.</p>
     </section>
   </div>
 </section>
@@ -3441,6 +3479,8 @@ ${history.map(relCard).join('\n')}
   const vdCoreJs = await readFile(join(here, 'src', 'vdisk-core.js'), 'utf8');
   const vdJs = await readFile(join(here, 'src', 'vdisk.js'), 'utf8');
   const tvCoreJs = await readFile(join(here, 'src', 'testvm-core.js'), 'utf8');
+  const rqCoreJs = await readFile(join(here, 'src', 'rqpack-core.js'), 'utf8');
+  const rqJs = await readFile(join(here, 'src', 'rqpack.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3478,7 +3518,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3536,6 +3576,8 @@ ${history.map(relCard).join('\n')}
     ['vdisk.js', vdJs, 'js'],
     ['testvm-core.js', tvCoreJs, 'js'],
     ['testvm.js', tvJs, 'js'],
+    ['rqpack-core.js', rqCoreJs, 'js'],
+    ['rqpack.js', rqJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3549,7 +3591,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

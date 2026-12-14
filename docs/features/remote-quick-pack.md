@@ -2,7 +2,7 @@
 
 # Packing on a hosted machine
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Packing a folder can run on a hosted build machine, with the files encrypted on 
 
 ## On this website
 
-A static website cannot start jobs on other machines, so this stays in the app.
+The Virtual disk examples page has an On a hosted machine tab. It runs the hosted Quick pack pipeline in eight stages on your files or sample files: they are encrypted in the tab with a password made for the job (AES-256-GCM in chunks, key from PBKDF2), cut into parts with a SHA-256 recorded for each, packed into a VHDX by the stand-in for the hosted machine, encrypted and split again, checked part by part, rejoined, decrypted and checked file by file, and offered as a download. A switch changes one byte of part 2 on its way back to show that nothing is decrypted when a part fails its check. The public run log holds no file names.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/vdisk.html#hosted)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website runs its pipeline on the On a hosted machine tab of the Virtual disk examples page, with real encryption, splitting and part checks and the hosted machine played in the browser tab.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Virtual disk examples, then the On a hosted machine tab.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A static website cannot sign in to GitHub, make a temporary repository or start a hosted Windows machine, so the hosted machine is played in this tab and nothing is uploaded. The encryption, splitting, part checks, decryption and file checks are the real ones. Jobs here stop at 100 MB and the parts are cut in three to show them; the app uses parts of up to 1.5 GB.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Files and the job password stay in this tab and are gone when it closes. Nothing is uploaded or kept.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run packed the sample files through all eight stages and downloaded the disk, then ran again with a tampered part and saw it stop at the download check; tests decrypt the stream back exactly and refuse a wrong password, a changed byte, a cut stream and changed, missing or reordered parts; captures at desktop and 320 pixels.
 
 ## Related
 
