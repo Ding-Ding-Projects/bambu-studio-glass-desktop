@@ -2,7 +2,7 @@
 
 # Minecraft server manager
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Creates and runs Minecraft servers on this PC, in Docker or over SSH.
 
 ## On this website
 
-A browser cannot run servers, so this stays in the app.
+The Minecraft rule examples page has a Server manager tab: local, Docker and SSH servers in one searchable list. You start and stop a sample server, back up its world, filter its console and send the usual commands (list, say, op, whitelist, time, weather, stop). Creating a server checks every edition, channel, version and server type against each other and names the Java a version needs; a pick with no build is refused with the reason. Each server downloads its real start files: server.properties with compose.yaml, a systemd unit or start.bat.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/minecraft.html#servers)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website shows the manager working on sample servers on its Minecraft rule examples page and makes real start files; this app hosts no game server.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Minecraft rule examples, then the Server manager tab.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A web page cannot start a process, a container or an SSH session, so the servers in the list are samples and their console answers are what a server prints. The start files are real and run a server on your own machine; the Minecraft EULA in them stays FALSE until you read and accept it yourself.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Server names and console lines stay in this tab and are gone when it closes. Nothing is sent anywhere.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run started and stopped a server, sent console commands, filtered the list, refused a version with no build and created Java and Bedrock servers; captures at desktop, phone and 320 pixels.
 
 ## Related
 

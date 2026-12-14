@@ -140,5 +140,88 @@
     return out;
   }
 
-  g.BSG_MC = Object.freeze({ md5: (s) => hex(md5(utf8(s))), offlineUuid, validName, readWhitelist, writeWhitelist, makeCode, newGate, issue, approve, VERSIONS, worldPlan, properties, terrain, seedHash });
+
+  // ---- Game server manager: versions by edition and channel, which server flavour has a build for
+  // which version, the Java a version needs, the start files for each place a server can run, and a
+  // console that answers the usual commands on a sample server.
+  const SM = {
+    java: { Release: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4'], Preview: ['25w02a', '24w46a', '24w45a'], Older: ['1.16.5', '1.12.2', '1.8.9', '1.7.10', 'Beta 1.7.3'] },
+    bedrock: { Release: ['1.21.50', '1.21.44', '1.21.40'], Preview: ['Preview 1.21.60.24', 'Preview 1.21.60.21'], Older: ['1.20.81', '1.19.83', '1.18.33'] },
+    flavours: { java: ['Vanilla', 'Paper', 'Fabric', 'Forge', 'NeoForge', 'Purpur'], bedrock: ['Vanilla Bedrock server'] },
+    places: ['This PC', 'Docker', 'SSH', 'SSH Docker'],
+  };
+  const minorOf = (v) => { const m = /^1\.(\d+)(?:\.(\d+))?/.exec(v); return m ? [+m[1], +(m[2] || 0)] : [0, 0]; };
+  function availability({ edition, channel, version, flavour }) {
+    if (edition !== 'java') return '';
+    const [mj, mn] = minorOf(version);
+    if (channel === 'Preview' && flavour !== 'Vanilla' && flavour !== 'Fabric') return `${flavour} has no build for snapshot ${version}. Vanilla and Fabric do.`;
+    if (version.startsWith('Beta') && flavour !== 'Vanilla') return `${flavour} has no build for ${version}. Only the original server exists.`;
+    if (flavour === 'Fabric' && channel === 'Older' && mj < 14) return `Fabric starts at 1.14, so ${version} is unavailable with it.`;
+    if (flavour === 'NeoForge' && (channel === 'Older' || mj < 20 || (mj === 20 && mn < 2))) return `NeoForge starts at 1.20.2, so ${version} is unavailable with it.`;
+    if (flavour === 'Purpur' && channel === 'Older' && mj < 14) return `Purpur starts at 1.14, so ${version} is unavailable with it.`;
+    if (flavour === 'Paper' && version.startsWith('1.7')) return `Paper starts at 1.8, so ${version} is unavailable with it.`;
+    return '';
+  }
+  function javaFor({ edition, channel, version }) {
+    if (edition !== 'java') return 0;
+    const [mj, mn] = minorOf(version);
+    if (channel === 'Preview' || mj > 20 || (mj === 20 && mn >= 5)) return 21;
+    if (mj >= 18) return 17;
+    if (mj === 17) return 16;
+    return 8;
+  }
+  const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'server';
+  function startFiles(sv) {
+    const name = slug(sv.name);
+    const java = sv.edition === 'java';
+    const port = java ? 25565 : 19132;
+    const mem = `${sv.memory || 2}G`;
+    const files = [{ name: 'server.properties', text: properties({ seed: sv.seed || '', levelType: 'minecraft:normal', difficulty: sv.difficulty, structures: true, chunks: 100, motd: sv.name, viewDistance: sv.view })
+      .replace('max-world-size=800\n', '').replace(/white-list=true\nenforce-whitelist=true\n/, sv.whitelist ? (java ? 'white-list=true\nenforce-whitelist=true\n' : 'allow-list=true\n') : (java ? 'white-list=false\n' : 'allow-list=false\n'))
+      .replace('online-mode=true\n', `online-mode=true\nmax-players=${sv.players}\nserver-port=${port}\n`) }];
+    const eulaNote = 'The server needs you to accept the Minecraft EULA yourself before it starts.';
+    if (sv.place === 'Docker' || sv.place === 'SSH Docker') {
+      const image = java ? 'itzg/minecraft-server' : 'itzg/minecraft-bedrock-server';
+      const type = { Vanilla: 'VANILLA', Paper: 'PAPER', Fabric: 'FABRIC', Forge: 'FORGE', NeoForge: 'NEOFORGE', Purpur: 'PURPUR' }[sv.flavour] || 'VANILLA';
+      const env = java ? [['TYPE', type], ['VERSION', sv.version], ['MEMORY', mem], ['DIFFICULTY', sv.difficulty], ['VIEW_DISTANCE', String(sv.view)], ['MAX_PLAYERS', String(sv.players)], ['ENFORCE_WHITELIST', String(!!sv.whitelist).toUpperCase()]]
+        : [['VERSION', sv.version.replace(/^Preview /, '')], ['DIFFICULTY', sv.difficulty], ['VIEW_DISTANCE', String(sv.view)], ['MAX_PLAYERS', String(sv.players)], ['ALLOW_LIST', String(!!sv.whitelist)]];
+      files.push({ name: 'compose.yaml', text: `# ${eulaNote}\n# Change EULA to "TRUE" only once you have read and accepted it.\nservices:\n  ${name}:\n    image: ${image}\n    restart: unless-stopped\n    ports:\n      - "${port}:${port}${java ? '' : '/udp'}"\n    environment:\n      EULA: "FALSE"\n${env.map(([k, v]) => `      ${k}: "${v}"`).join('\n')}\n    volumes:\n      - ./data:/data\n` });
+    } else if (sv.place === 'SSH') {
+      const exec = java ? `/usr/bin/java -Xms1G -Xmx${mem} -jar server.jar nogui` : '/opt/' + name + '/bedrock_server';
+      files.push({ name: `${name}.service`, text: `# A systemd unit for the server's own machine. ${eulaNote}\n[Unit]\nDescription=Minecraft server ${sv.name}\nAfter=network-online.target\n\n[Service]\nUser=minecraft\nWorkingDirectory=/opt/${name}\nExecStart=${exec}\nRestart=on-failure\nSuccessExitStatus=0 143\n\n[Install]\nWantedBy=multi-user.target\n` });
+    } else {
+      files.push({ name: 'start.bat', text: `@echo off\r\nrem ${eulaNote}\r\ncd /d "%~dp0"\r\n${java ? `java -Xms1G -Xmx${mem} -jar server.jar nogui` : 'bedrock_server.exe'}\r\npause\r\n` });
+    }
+    return files;
+  }
+  // The console of a sample server: what a server prints back for the usual commands.
+  function consoleRun(sv, line, clock) {
+    const t = `[${clock}]`;
+    const cmd = String(line || '').trim().replace(/^\//, '');
+    if (!cmd) return [];
+    if (!sv.running) return [[`${t} The server is stopped, so nothing was sent.`, 1]];
+    const [verb, ...rest] = cmd.split(/\s+/);
+    const arg = rest.join(' ');
+    const out = (s, k) => [[`${t} ${s}`, k || 0]];
+    switch (verb.toLowerCase()) {
+      case 'help': return out('Commands here: help, list, say, op, deop, whitelist add, whitelist remove, whitelist list, time set, weather, stop');
+      case 'list': return out(`There are ${sv.online.length} of a max of ${sv.players} players online: ${sv.online.join(', ')}`);
+      case 'say': return arg ? out(`[Server] ${arg}`) : out('Say what? Type say and a message.', 1);
+      case 'op': if (!validName(arg)) return out('Op whom? Type op and a player name.', 1); if (!sv.ops.includes(arg)) sv.ops.push(arg); return out(`Made ${arg} a server operator`, 2);
+      case 'deop': sv.ops = sv.ops.filter((x) => x !== arg); return out(`Made ${arg} no longer a server operator`);
+      case 'whitelist': {
+        const [sub, who] = rest;
+        if (sub === 'list') return out(sv.wl.length ? `There are ${sv.wl.length} whitelisted players: ${sv.wl.join(', ')}` : 'There are no whitelisted players');
+        if (!validName(who || '')) return out('Type whitelist add, remove or list, then a player name.', 1);
+        if (sub === 'add') { if (sv.wl.includes(who)) return out('Player is already whitelisted', 1); sv.wl.push(who); return out(`Added ${who} to the whitelist`, 2); }
+        if (sub === 'remove') { if (!sv.wl.includes(who)) return out('Player is not whitelisted', 1); sv.wl = sv.wl.filter((x) => x !== who); return out(`Removed ${who} from the whitelist`); }
+        return out('Type whitelist add, remove or list, then a player name.', 1);
+      }
+      case 'time': return /^set (day|night|noon|midnight|\d+)$/.test(arg) ? out(`Set the time to ${arg.slice(4)}`) : out('Type time set day, night or a number.', 1);
+      case 'weather': return /^(clear|rain|thunder)$/.test(arg) ? out(`Set the weather to ${arg}`) : out('Type weather clear, rain or thunder.', 1);
+      case 'stop': sv.running = false; sv.online = []; return [[`${t} Stopping the server`, 1], [`${t} Saving worlds`, 0], [`${t} Server stopped cleanly`, 2]];
+      default: return out(`Unknown or incomplete command: ${verb}. Type help for the list.`, 1);
+    }
+  }
+  g.BSG_MC = Object.freeze({ md5: (s) => hex(md5(utf8(s))), offlineUuid, validName, readWhitelist, writeWhitelist, makeCode, newGate, issue, approve, VERSIONS, worldPlan, properties, terrain, seedHash, SM, availability, javaFor, startFiles, consoleRun });
 }(typeof window !== 'undefined' ? window : globalThis));

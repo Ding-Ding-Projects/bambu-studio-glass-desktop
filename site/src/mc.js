@@ -256,4 +256,163 @@
   });
   $('[data-mc-dlprops]', root).addEventListener('click', () => { if (props) download(props, 'server.properties', 'text/plain'); });
   draw();
+
+  // ---- Server manager: sample servers in this tab; the version checks and start files are real
+  const clock = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const mk = (o) => Object.assign({ seed: '', memory: 2, difficulty: 'normal', view: 10, players: 20, whitelist: false, ops: [], wl: [], online: [], log: [] }, o);
+  const servers = [
+    mk({ name: 'Workshop survival', ab: 'WS', edition: 'java', channel: 'Release', version: '1.21.4', flavour: 'Paper', place: 'Docker', running: true, online: ['maker_ana', 'bench_kai', 'lab_ivy'],
+      log: [['[14:02:11] Starting minecraft server version 1.21.4', 0], ['[14:02:13] Preparing level "world"', 0], ['[14:02:19] Done (6.2s)! For help, type "help"', 2], ['[14:05:40] maker_ana joined the game', 0], ['[14:06:02] bench_kai joined the game', 0], ['[14:11:48] lab_ivy joined the game', 0]] }),
+    mk({ name: 'Bench creative', ab: 'BC', edition: 'bedrock', channel: 'Release', version: '1.21.50', flavour: 'Vanilla Bedrock server', place: 'SSH', running: false, log: [['[13:58:43] Server stopped cleanly', 2]] }),
+    mk({ name: 'Kids world', ab: 'KW', edition: 'java', channel: 'Release', version: '1.20.6', flavour: 'Fabric', place: 'This PC', running: false, whitelist: true, log: [['[09:12:03] Server stopped cleanly', 2]] }),
+    mk({ name: 'Old modpack', ab: 'OM', edition: 'java', channel: 'Older', version: '1.12.2', flavour: 'Forge', place: 'SSH Docker', running: false, log: [['[Yesterday] Server stopped cleanly', 2]] }),
+  ];
+  const TILE = ['#3fb27f', '#2aa7c9', '#e0a63a', '#8e6cf0'];
+  let selN = 0;
+  const svList = $('[data-mc-svlist]', root);
+  const where = (sv) => `${sv.edition === 'java' ? 'Java' : 'Bedrock'} ${sv.version}${sv.edition === 'java' ? `, ${sv.flavour}` : ''}, ${{ 'This PC': 'Windows process on this PC', Docker: 'Docker on this PC', SSH: 'SSH process on a server', 'SSH Docker': 'SSH Docker on a server' }[sv.place]}`;
+  const stOf = (sv) => (sv.running ? `Running, ${sv.online.length} of ${sv.players} players` : 'Stopped');
+  const drawServers = () => {
+    svList.textContent = '';
+    servers.forEach((sv, n) => {
+      const li = document.createElement('li');
+      li.dataset.item = '';
+      li.dataset.text = `${sv.name} ${where(sv)}`;
+      li.innerHTML = `<button type="button" class="mcsvbtn"><span class="mcab"></span><span class="w"><strong></strong><span class="cap"></span></span><span class="mcst">${icon('server', 's')}<span></span></span></button>`;
+      const b = li.firstChild;
+      b.setAttribute('aria-pressed', String(n === selN));
+      b.querySelector('.mcab').textContent = sv.ab;
+      b.querySelector('.mcab').style.background = TILE[n % TILE.length];
+      b.querySelector('strong').textContent = sv.name;
+      b.querySelector('.cap').textContent = where(sv);
+      b.querySelector('.mcst span').textContent = stOf(sv);
+      b.querySelector('.mcst').dataset.on = String(sv.running);
+      b.addEventListener('click', () => { selN = n; drawServers(); drawSel(); });
+      svList.append(li);
+    });
+    document.dispatchEvent(new Event('bsg:lists'));
+  };
+  const logEl = $('[data-mc-log]', root);
+  const drawSel = () => {
+    const sv = servers[selN];
+    $('[data-mc-selab]', root).textContent = sv.ab;
+    $('[data-mc-selab]', root).style.background = TILE[selN % TILE.length];
+    $('[data-mc-selname]', root).textContent = sv.name;
+    $('[data-mc-selwhere]', root).textContent = where(sv);
+    const st = $('[data-mc-selst]', root);
+    st.className = `chip ${sv.running ? 'ok' : 'mute'}`;
+    st.textContent = sv.running ? 'Running' : 'Stopped';
+    const ss = $('[data-mc-ss]', root);
+    ss.innerHTML = `${icon(sv.running ? 'x' : 'play', 's')}<span>${sv.running ? 'Stop server' : 'Start server'}</span>`;
+    $('[data-mc-pcap]', root).textContent = sv.online.length ? `${sv.online.length} of ${sv.players} online` : 'Nobody online';
+    const pl = $('[data-mc-players]', root);
+    pl.textContent = '';
+    for (const p of sv.online) { const li = document.createElement('li'); li.className = 'chip acc'; li.textContent = p; pl.append(li); }
+    logEl.textContent = '';
+    for (const [txt, k] of sv.log.slice(-40)) {
+      const li = document.createElement('li');
+      li.dataset.item = '';
+      li.dataset.text = txt;
+      li.dataset.kind = String(k);
+      li.textContent = txt;
+      logEl.append(li);
+    }
+    logEl.scrollTop = logEl.scrollHeight;
+    document.dispatchEvent(new Event('bsg:lists'));
+  };
+  const fx = $('[data-mc-fx]', root);
+  $('[data-mc-ss]', root).addEventListener('click', () => {
+    const sv = servers[selN];
+    const c = clock();
+    if (sv.running) {
+      sv.log.push(...M.consoleRun(sv, 'stop', c));
+      toast(`${sv.name} stopped and saved its world.`);
+    } else {
+      sv.running = true;
+      const port = sv.edition === 'java' ? 25565 : 19132;
+      sv.log.push([`[${c}] Starting minecraft server version ${sv.version}`, 0], [`[${c}] Preparing level "world"`, 0], [`[${c}] Done! Listening on port ${port}. For help, type "help"`, 2]);
+      $('[data-mc-fxtitle]', root).textContent = `${sv.name} is running`;
+      $('[data-mc-fxtext]', root).textContent = `Listening on port ${port}. The world loaded and the first health check answered. This is the sample server; a real one starts from its start files.`;
+      fx.hidden = false;
+      if (motion()) { fx.classList.remove('mcyay'); void fx.offsetWidth; fx.classList.add('mcyay'); }
+      $('[data-mc-fxclose]', root).focus();
+    }
+    drawServers();
+    drawSel();
+  });
+  $('[data-mc-fxclose]', root).addEventListener('click', () => { fx.hidden = true; $('[data-mc-cmd]', root).focus(); });
+  $('[data-mc-backup]', root).addEventListener('click', () => {
+    const sv = servers[selN];
+    sv.log.push([`[${clock()}] Saved the game; a backup copy of the world was made beside the server folder`, 2]);
+    drawSel();
+    toast(`${sv.name}: world backup saved beside the server folder (in the sample).`);
+  });
+  $('[data-mc-files]', root).addEventListener('click', () => {
+    const sv = servers[selN];
+    for (const f of M.startFiles(sv)) download(f.text, f.name, 'text/plain');
+    toast(`Downloaded the start files for ${sv.name}. The EULA stays yours to accept.`);
+  });
+  const send = () => {
+    const sv = servers[selN];
+    const inp = $('[data-mc-cmd]', root);
+    const line = inp.value.trim();
+    if (!line) return;
+    sv.log.push([`> ${line}`, 3], ...M.consoleRun(sv, line, clock()));
+    inp.value = '';
+    drawServers();
+    drawSel();
+  };
+  $('[data-mc-cmdform]', root).addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  $('[data-mc-send]', root).addEventListener('click', send);
+
+  // Create a server
+  const nw = { edition: 'java', channel: 'Release', place: 'Docker', difficulty: 'normal', view: 10, players: 20, whitelist: false, ver: {}, fl: {} };
+  const verKey = () => `${nw.edition} ${nw.channel}`;
+  const curVer = () => nw.ver[verKey()] || M.SM[nw.edition][nw.channel][0];
+  const curFl = () => nw.fl[nw.edition] || M.SM.flavours[nw.edition][0];
+  for (const box of $$('[data-mc-verfor]', root)) B.wireCombo($('.combo', box), (v) => { nw.ver[box.dataset.mcVerfor] = v; drawNew(); });
+  for (const box of $$('[data-mc-flfor]', root)) B.wireCombo($('.combo', box), (v) => { nw.fl[box.dataset.mcFlfor] = v; drawNew(); });
+  const gapEl = $('[data-mc-gap]', root);
+  const drawNew = () => {
+    for (const box of $$('[data-mc-verfor]', root)) box.hidden = box.dataset.mcVerfor !== verKey();
+    for (const box of $$('[data-mc-flfor]', root)) box.hidden = box.dataset.mcFlfor !== nw.edition;
+    const spec = { edition: nw.edition, channel: nw.channel, version: curVer(), flavour: curFl() };
+    const gap = M.availability(spec);
+    gapEl.className = `mcgap ${gap ? 'bad' : 'ok'}`;
+    gapEl.innerHTML = `${icon(gap ? 'warn' : 'okcircle', 's')}<span></span>`;
+    gapEl.lastChild.textContent = gap || `${spec.flavour} ${spec.version} is available and matches this runtime.`;
+    const j = M.javaFor(spec);
+    const run = { 'This PC': 'Runs as a Windows process.', Docker: 'Runs in local Docker.', SSH: 'Runs over SSH as a process.', 'SSH Docker': 'Runs in Docker over SSH.' }[nw.place];
+    $('[data-mc-runtime]', root).textContent = `${j ? `Needs Java ${j}.` : 'No Java needed: Bedrock server for Windows or Linux.'} ${run}`;
+    $('[data-mc-svwl]', root).closest('.mcsw').firstElementChild.textContent = nw.edition === 'bedrock' ? 'Allow list: only approved players can join' : 'Whitelist: only approved players can join';
+  };
+  segOf($('[data-mc-ed]', root), (v) => { nw.edition = v; drawNew(); });
+  segOf($('[data-mc-ch]', root), (v) => { nw.channel = v; drawNew(); });
+  segOf($('[data-mc-place]', root), (v) => { nw.place = v; drawNew(); });
+  segOf($('[data-mc-svdf]', root), (v) => { nw.difficulty = v; });
+  const svvd = $('[data-mc-svvd]', root);
+  svvd.addEventListener('input', () => { nw.view = Number(svvd.value); $('[data-mc-svvdout]', root).textContent = `${nw.view} chunks`; });
+  const mpOut = $('[data-mc-mp]', root);
+  const mpr = $('[data-mc-mpr]', root);
+  mpr.addEventListener('input', () => { nw.players = Number(mpr.value); mpOut.textContent = `${nw.players} player${nw.players === 1 ? '' : 's'}`; });
+  $('[data-mc-svwl]', root).addEventListener('click', (e) => { nw.whitelist = flip(e.currentTarget); });
+  $('[data-mc-create]', root).addEventListener('click', () => {
+    const name = $('[data-mc-svname]', root).value.trim();
+    const spec = { edition: nw.edition, channel: nw.channel, version: curVer(), flavour: curFl() };
+    const gap = M.availability(spec);
+    if (!name) { toast('Give the server a name first.', { kind: 'warn' }); return; }
+    if (servers.some((s) => s.name.toLowerCase() === name.toLowerCase())) { toast('A server with that name is already in the list.', { kind: 'warn' }); return; }
+    if (gap) { toast(`Not created: ${gap}`, { kind: 'warn' }); return; }
+    const ab = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'SV';
+    servers.push(mk({ name, ab, ...spec, place: nw.place, running: false, difficulty: nw.difficulty, view: nw.view, players: nw.players, whitelist: nw.whitelist, log: [[`[${clock()}] Created. Start it, or download its start files.`, 2]] }));
+    selN = servers.length - 1;
+    drawServers();
+    drawSel();
+    toast(`${name} created. Start it from the list, or download its start files.`);
+    const li = svList.lastElementChild;
+    if (li && motion()) li.classList.add('mcnewrow');
+  });
+  drawServers();
+  drawSel();
+  drawNew();
 })();

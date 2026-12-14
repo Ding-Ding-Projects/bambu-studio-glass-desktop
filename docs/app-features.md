@@ -104,7 +104,7 @@ Counts: Built 42, Part 48, Not yet 27, Website 14, Not for this app 8, 139 in al
 | Throwaway test machines (`test-vm-manager`) | Not yet |  |
 | Visual installer builder (`installer-builder`) | Not yet | The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app. |
 | Web app builder (`docker-app-builder`) | Not yet | The deployment assistant can host Glass itself. Building unrelated web apps visually is a separate, unfinished workspace. |
-| Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
+| Minecraft server manager (`minecraft-server-manager`) | Not yet |  The website shows the manager working on sample servers on its Minecraft rule examples page and makes real start files; this app hosts no game server. |
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  The website shows the rule working on a sample server on its Minecraft rule examples page; this app hosts no game server. |
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  The website makes a real server.properties and a world plan from these settings on its Minecraft rule examples page; this app hosts no game server. |
 | Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |

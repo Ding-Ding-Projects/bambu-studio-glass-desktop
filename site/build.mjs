@@ -1042,10 +1042,10 @@ ${head('Instruction mirror', 'The repository keeps a copy of its working instruc
     const opts = [['structures', 'Generate structures', 'Villages, temples and other structures appear', 'switch'], ['difficulty', 'Difficulty', 'How hard the world is from the start', 'seg'], ['view', 'View distance', 'Chunks sent to each player in every direction', 'range'], ['motd', 'Server list message', 'The line shown in the server list', 'text']];
     page({
       file: 'minecraft.html', title: 'Minecraft rule examples', active: 'tools', scripts: ['mc-core.js', 'mc.js'],
-      desc: 'Whitelist approval and world generation, as the shared rules describe them for apps that host Minecraft servers, working on samples and making the files a server reads.',
+      desc: 'Whitelist approval, world generation and a game server manager, as the shared rules describe them for apps that host Minecraft servers, working on samples and making the files a server reads.',
       body: `<div class="mcpage" data-mc>
-${head('Minecraft rule examples', 'Two shared rules are for apps that host Minecraft servers. This app slices models and drives printers, so it hosts no game server. Here both rules work on samples, and the files a real server reads are made in this browser: whitelist.json and server.properties.')}
-<nav class="mctabs needs-js" aria-label="Rule">${[['whitelist', 'lock', 'Whitelist approval'], ['worldgen', 'globe', 'World generator']].map(([v, ic, l], n) => `<a href="#${v}" data-mc-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
+${head('Minecraft rule examples', 'Three shared rules are for apps that host Minecraft servers. This app slices models and drives printers, so it hosts no game server. Here the rules work on samples, and the files a real server reads are made in this browser: whitelist.json and server.properties.')}
+<nav class="mctabs needs-js" aria-label="Rule">${[['whitelist', 'lock', 'Whitelist approval'], ['worldgen', 'globe', 'World generator'], ['servers', 'server', 'Server manager']].map(([v, ic, l], n) => `<a href="#${v}" data-mc-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
 <section class="mcsec" id="whitelist" aria-labelledby="h-wl">
   <h2 id="h-wl" class="mch">${icon('lock', 's')}Whitelist approval</h2>
   ${scope('This rule covers apps that host Minecraft servers. Bambu Studio Glass hosts no game server, so it has no whitelist to manage. The visitor flow below runs on a sample server in this tab.', 'a Minecraft server manager inside this app. Nothing in the design set plans one.')}
@@ -1119,6 +1119,45 @@ ${head('Minecraft rule examples', 'Two shared rules are for apps that host Minec
       <pre class="mcpre"><code data-mc-props></code></pre>
       <div class="mcbtns"><button type="button" class="btn tone needs-js" data-mc-dlprops>${icon('download', 's')}<span>Download server.properties</span></button></div>
       <p class="cap">Put the file beside the server jar. The server makes the world itself on its first start; pre-generating the chunks needs a server plugin or mod.</p>
+    </section>
+  </div>
+</section>
+<section class="mcsec" id="servers" aria-labelledby="h-sm">
+  <h2 id="h-sm" class="mch">${icon('server', 's')}Server manager</h2>
+  ${scope('The rule asks every app for a game server manager: local, Docker and SSH servers in one list. A web page cannot start a process, a container or an SSH session, so these servers are samples in this tab. The version checks are real, and each server you create gives you its real start files to download.', 'a Minecraft server manager in this app. None is planned.')}
+  <div class="mcgrid mcsm">
+    <section class="card mcsvl" data-scope data-noun="servers" aria-labelledby="h-svl">
+      <div class="head"><div><h3 id="h-svl">Game servers</h3><p class="cap">Local, Docker and SSH servers in one list</p></div>${searchBox('Search the servers', 'Search servers')}</div>
+      <ul class="mcsvlist" data-mc-svlist></ul>
+      <p class="empty" data-empty hidden>No server matches.</p><span class="count vh" data-count role="status"></span>
+    </section>
+    <section class="card mcsel" aria-labelledby="h-sel" data-mc-sel>
+      <div class="mcselhead"><span class="mcab" data-mc-selab>WS</span><div class="w"><h3 id="h-sel" data-mc-selname>Workshop survival</h3><p class="cap" data-mc-selwhere></p></div><span class="chip" data-mc-selst>Running</span></div>
+      <div class="mcbtns"><button type="button" class="btn fill needs-js" data-mc-ss>${icon('play', 's')}<span>Start server</span></button><button type="button" class="btn tone needs-js" data-mc-backup>${icon('save', 's')}<span>Back up world</span></button><button type="button" class="btn tone needs-js" data-mc-files>${icon('download', 's')}<span>Download its start files</span></button></div>
+      <div class="mcplayers"><span class="lbl" data-mc-pcap>Nobody online</span><ul data-mc-players></ul></div>
+      <div class="mccon" data-scope data-noun="console lines">
+        <div class="head"><div><span class="lbl">Console</span></div>${searchBox('Filter the console', 'Filter console')}</div>
+        <ol class="mclog" data-mc-log aria-live="polite"></ol>
+        <form class="mccmd needs-js" data-mc-cmdform><label class="vh" for="mc-cmd">Command</label><input class="tin mono" id="mc-cmd" type="text" value="say Plate 2 is done" autocomplete="off" spellcheck="false" data-mc-cmd><button type="button" class="btn fill" data-mc-send>${icon('arrow', 's')}<span>Send</span></button></form>
+      </div>
+      <div class="mcfx" data-mc-fx hidden><div class="mcfxin">${icon('okcircle')}<strong data-mc-fxtitle>Running</strong><p class="cap" data-mc-fxtext></p><button type="button" class="btn tone" data-mc-fxclose>${icon('x', 's')}<span>Back to the console</span></button></div><div class="mcconf" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.23) % 2.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div></div>
+    </section>
+    <section class="card mcnew" aria-labelledby="h-new">
+      <h3 id="h-new">Create a server</h3><p class="cap">Every choice is checked against the version you pick.</p>
+      <label class="mcfield"><span class="lbl">Name</span><input class="tin" type="text" value="New world" maxlength="40" data-mc-svname autocomplete="off"></label>
+      <div class="mcrow"><div class="seg needs-js" role="group" aria-label="Edition" data-mc-ed><button type="button" data-value="java" aria-pressed="true">${icon('desktop', 's')}<span>Java</span></button><button type="button" data-value="bedrock" aria-pressed="false">${icon('grid', 's')}<span>Bedrock</span></button></div>
+      <div class="seg needs-js" role="group" aria-label="Channel" data-mc-ch>${[['Release', 'verified'], ['Preview', 'spark'], ['Older', 'history']].map(([c, ic], n) => `<button type="button" data-value="${c}" aria-pressed="${n === 0}">${icon(ic, 's')}<span>${c}</span></button>`).join('')}</div></div>
+      <div class="mcrow">${[['java', ['Release', ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4']], ['Preview', ['25w02a', '24w46a', '24w45a']], ['Older', ['1.16.5', '1.12.2', '1.8.9', '1.7.10', 'Beta 1.7.3']]], ['bedrock', ['Release', ['1.21.50', '1.21.44', '1.21.40']], ['Preview', ['Preview 1.21.60.24', 'Preview 1.21.60.21']], ['Older', ['1.20.81', '1.19.83', '1.18.33']]]]
+        .flatMap(([ed, ...chs]) => chs.map(([ch, vs]) => `<div class="mccombo" data-mc-verfor="${ed} ${ch}"${ed === 'java' && ch === 'Release' ? '' : ' hidden'}>${combo(`${ed === 'java' ? 'Java' : 'Bedrock'} ${ch.toLowerCase()} version`, vs.map((v) => ({ value: v, label: `Version ${v}`, icon: 'tag' })))}</div>`)).join('')}
+      ${[['java', ['Vanilla', 'Paper', 'Fabric', 'Forge', 'NeoForge', 'Purpur']], ['bedrock', ['Vanilla Bedrock server']]].map(([ed, fl]) => `<div class="mccombo" data-mc-flfor="${ed}"${ed === 'java' ? '' : ' hidden'}>${combo(`${ed === 'java' ? 'Java' : 'Bedrock'} server type`, fl.map((f) => ({ value: f, label: /server$/.test(f) ? f : `${f} server`, icon: 'server' })))}</div>`).join('')}</div>
+      <p class="mcgap" data-mc-gap role="status"></p>
+      <p class="cap" data-mc-runtime></p>
+      <div class="seg needs-js mcplace" role="group" aria-label="Where it runs" data-mc-place>${[['This PC', 'desktop'], ['Docker', 'database'], ['SSH', 'key'], ['SSH Docker', 'cloud']].map(([c, ic], n) => `<button type="button" data-value="${c}" aria-pressed="${n === 1}">${icon(ic, 's')}<span>${c}</span></button>`).join('')}</div>
+      <label class="mclife"><span>View distance</span><input class="needs-js" type="range" min="2" max="32" value="10" data-mc-svvd aria-label="View distance in chunks"><output data-mc-svvdout>10 chunks</output></label>
+      <div class="seg needs-js" role="group" aria-label="Difficulty" data-mc-svdf>${[['peaceful', 'okcircle'], ['easy', 'check'], ['normal', 'shield'], ['hard', 'warn']].map(([d, ic]) => `<button type="button" data-value="${d}" aria-pressed="${d === 'normal'}">${icon(ic, 's')}<span>${d[0].toUpperCase() + d.slice(1)}</span></button>`).join('')}</div>
+      <label class="mclife"><span>Most players</span><input class="needs-js" type="range" min="1" max="100" value="20" data-mc-mpr aria-label="Most players allowed at once"><output data-mc-mp>20 players</output></label>
+      ${sw('data-mc-svwl', 'mc-svwl', 'Whitelist: only approved players can join', false)}
+      <button type="button" class="btn fill needs-js" data-mc-create>${icon('plus', 's')}<span>Create server</span></button>
     </section>
   </div>
 </section>

@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 20 work there in part, 20 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 21 work there in part, 19 are described only.
 
 ## Language and voice
 
@@ -101,7 +101,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [Throwaway test machines](test-vm-manager.md) | Article only | Creates and manages disposable Windows test machines in one click. |
 | [Visual installer builder](installer-builder.md) | Partly here | A studio for designing Windows installers without writing scripts. |
 | [Web app builder](docker-app-builder.md) | Partly here | A drag-and-drop studio that builds web apps which run in Docker. |
-| [Minecraft server manager](minecraft-server-manager.md) | Article only | Creates and runs Minecraft servers on this PC, in Docker or over SSH. |
+| [Minecraft server manager](minecraft-server-manager.md) | Partly here | Creates and runs Minecraft servers on this PC, in Docker or over SSH. |
 | [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Partly here | Lets server operators approve players for the whitelist. |
 | [Minecraft world generator](minecraft-world-generator.md) | Partly here | Generates Minecraft worlds with typed settings and a chosen size. |
 | [Local model manager](ollama-suite.md) | Partly here | Manages AI models that run on your own PC through Ollama. |
