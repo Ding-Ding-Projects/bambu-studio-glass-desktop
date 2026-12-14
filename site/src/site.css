@@ -4090,3 +4090,37 @@ html[data-motion=full] .ebkey[data-state=ok] .ssfp code{animation:sqGlow 1.2s ea
 @media (max-width:60rem){.ebgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:34rem){.ebroute{grid-template-columns:minmax(0,1fr)}}
 .ebview .seg button{white-space:nowrap}
+/* Local installer release */
+.lrgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lrcombos{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-width:0}
+.lrcombos .combo{min-width:0;max-width:100%}
+.lrpage .mcsteps .w{display:grid;gap:.125rem;min-width:0}
+.lrpage .mcsteps .w>*{overflow-wrap:anywhere;min-width:0}
+.lrpage .mcsteps li[data-state=idle]{opacity:.55}
+.lrpage .mcsteps li[data-state=warn] .mcdot{background:rgba(var(--acc-rgb),.18);color:var(--acc)}
+.lrpage .mcsteps .chip{flex:none}
+.lrlog{max-height:26rem;min-height:12rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.lrfiles .head{flex-wrap:wrap;gap:.5rem;min-width:0}
+.lrfiles .head>div:first-child{flex:1 1 10rem;min-width:0}
+.lrfiles .head h2{overflow-wrap:anywhere}
+.lrfiles .head .search{flex:1 1 12rem;max-width:100%;min-width:0}
+.lrlist,.lrwant{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;min-width:0}
+.lrlist li,.lrwant li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.625rem;align-items:center;padding:.625rem .75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.lrwant li{grid-template-columns:auto minmax(0,1fr)}
+.lrlist .w,.lrwant .w{display:grid;gap:.125rem;min-width:0}
+.lrlist .w>*,.lrwant .w>*{overflow-wrap:anywhere;min-width:0}
+.lrlist code,.lrwant code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.75rem}
+.lrfi{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.75rem;background:rgba(var(--acc-rgb),.14);color:var(--acc)}
+.lrwant li[data-state=ok]{border-color:rgba(var(--acc-rgb),.45)}
+.lrwant li[data-state=bad]{border-color:var(--danger);color:var(--danger)}
+.lrwant li[data-state=ok] .mcdot{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
+.lrdl dd{overflow-wrap:anywhere;min-width:0}
+.lrdl [data-lr-tag],.lrdl [data-lr-target]{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem}
+.lrpaste{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;width:100%;min-width:0;resize:vertical}
+.lrback .owfh{flex-wrap:wrap;gap:.5rem}
+html[data-motion=full] .lrpage .mcsteps li[data-new]{animation:sqOk .45s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .lrpage .mcsteps li[data-new][data-state=bad]{animation:sqBad .5s ease-in-out both}
+html[data-motion=full] .lrpage[data-lr-done=ok] .lrback .chip.ok{animation:sqGlow 1.2s ease-out}
+html[data-motion=full] .lrlist li{animation:sqOk .4s cubic-bezier(.2,.9,.3,1.3) both}
+@media (max-width:60rem){.lrgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:30rem){.lrlist li{grid-template-columns:auto minmax(0,1fr)}.lrlist li .chip{grid-column:2;justify-self:start}}

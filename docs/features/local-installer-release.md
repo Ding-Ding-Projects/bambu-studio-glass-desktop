@@ -2,7 +2,7 @@
 
 # A local build can publish a release
 
-Build and install · **Article only**. This website describes it and builds nothing for it.
+Build and install · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A build on your own PC can publish its installer as a GitHub release.
 
 ## On this website
 
-This is about the app or its repository. The website describes it and builds nothing for it.
+Tools has a Local installer release page. Run build-installer.bat picks how your PC looks (clean and pushed, uncommitted changes, HEAD not pushed, release already exists, gh not signed in, an update package missing, the source changed during the build, or a read back that differs) and runs the script's checks in its own order with its own messages, with a switch for --no-publish; a failed check stops before anything is uploaded or tagged. Console shows what the script prints, to copy. The installer folder lists the files with real SHA-256 hashes and search, and saves SHA256SUMS.txt and release-notes.md in the script's own format and copies the exact gh release create command. GitHub release shows the tag, target commit, assets and notes read back, and checks a release answer you paste from gh api against the files by tag, commit, draft state, name, size and SHA-256. Check my own installer folder hashes files you pick and shows which expected files are there.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/local-release.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The installer script prepares a source-bound release with checksums and publication controls. The local verification used --no-publish to avoid duplicating the automatic release. Full publication from the local script remains unverified.
+From the app's record, docs/app-features.md: Partly built in the app. The installer script prepares a source-bound release with checksums and publication controls. The local verification used --no-publish to avoid duplicating the automatic release. Full publication from the local script remains unverified. The website runs build-installer.bat's checks with its own messages, hashes the installer files, writes SHA256SUMS.txt, release-notes.md and the publish command, and verifies a pasted release answer on the Local installer release page.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Local installer release.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The engine and the installer build only on Windows, and publishing needs your GitHub sign-in, so the website shows those two steps without running them; the files it hashes in a run are samples.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Files you pick are hashed in the tab only and nothing is uploaded. A release answer you paste stays in the tab.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests compare the expected files and the tag prefix with build.manifest.json and the script, see every refusal stop with the script's message and nothing published, check the hashes, notes and command of a clean run and of --no-publish, and see the read back check refuse a draft, another tag and a wrong digest and accept a name GitHub changed from spaces to dots. A scripted run published the sample, verified a pasted answer, changed a size, ran HEAD not pushed, --no-publish and a missing package; captures at desktop in dark, at 320 pixels in light with larger text and at 390 pixels in dark.
 
 ## Related
 
