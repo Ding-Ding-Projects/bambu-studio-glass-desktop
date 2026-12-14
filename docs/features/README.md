@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 34 work there in part, 6 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 35 work there in part, 5 are described only.
 
 ## Language and voice
 
@@ -137,7 +137,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [A real picture when a link is shared](shared-link-embed.md) | Works here | A shared link shows a large picture of the real product, not a generic card. |
 | [Website linked from the repository](homepage-link.md) | Works here | The About box of the repository links to the live website. |
 | [Personal words stay behind sign-in](vocabulary-unlock-boundary.md) | Works here | Pages that anyone can open use ordinary wording. Personal wording appears only after signing in. |
-| [Website as a desktop app for private repositories](private-pages-app.md) | Article only | A private repository ships its website as a desktop app instead of hosting it. |
+| [Website as a desktop app for private repositories](private-pages-app.md) | Partly here | A private repository ships its website as a desktop app instead of hosting it. |
 | [PDF edition for phones](pages-pdf-edition.md) | Works here | The website also comes as a PDF sized for a phone, with every article and working links. |
 
 ## Status reporting

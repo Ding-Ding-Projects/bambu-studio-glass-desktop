@@ -140,7 +140,7 @@ Counts: Built 45, Part 53, Not yet 19, Website 14, Not for this app 8, 139 in al
 | A real picture when a link is shared (`shared-link-embed`) | Website |  |
 | Website linked from the repository (`homepage-link`) | Website |  |
 | Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Not yet |  The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock). |
-| Website as a desktop app for private repositories (`private-pages-app`) | Not for this app | The repository is public, so its website is hosted. |
+| Website as a desktop app for private repositories (`private-pages-app`) | Not for this app | The repository is public, so its website is hosted. The website checks the rule against itself, opens three real pages in a window that checks every file, and saves a desktop wrapper whose offline check passed against the built website on the Website as a desktop app page; the rule is a what-if because the repository is public. |
 | PDF edition for phones (`pages-pdf-edition`) | Website |  |
 
 ## Status reporting

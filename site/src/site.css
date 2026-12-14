@@ -4214,3 +4214,42 @@ html[data-motion=full] .bnpill[data-state=on]{animation:sqGlow 1.2s ease-out}
 html[data-motion=full] .bnidres[data-state=ok]{animation:sqGlow 1.2s ease-out}
 @media (max-width:60rem){.bngrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:34rem){.bnth{grid-template-columns:auto minmax(0,1fr)}.bnth>.chip{grid-column:2;justify-self:start}.bnlook>li{grid-template-columns:auto minmax(0,1fr)}.bnlook>li>.chip{grid-column:2;justify-self:start}}
+/* Website as a desktop app */
+.pagrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pawin,.pasave{grid-column:1/-1}
+.pahead{display:grid;gap:.5rem;justify-items:start;min-width:0}
+.pah{margin:.25rem 0 0;font-size:1rem;overflow-wrap:anywhere}
+.pavis .seg,.pawin .seg{flex-wrap:wrap;max-width:100%}
+.pavis .seg button,.pawin .seg button{min-width:0}
+.pavis p{overflow-wrap:anywhere;min-width:0}
+.parules,.pafiles{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;min-width:0}
+.parules>li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.625rem;align-items:center;padding:.5rem .75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.parules>li[data-state=ok]{border-color:rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.1)}
+.parules>li[data-state=ok] .mcsi{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on)}
+.parules>li[data-state=bad]{border-color:var(--danger)}
+.parules>li[data-state=bad] .mcsi{color:var(--danger)}
+.parules .w,.pafiles .w{display:grid;gap:.125rem;min-width:0}
+.parules .w>*,.pafiles .w>*{overflow-wrap:anywhere;min-width:0}
+.pafiles{max-height:24rem;overflow:auto}
+.pafiles>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.625rem;align-items:center;padding:.5rem .75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.pafiles code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.75rem}
+.paik{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.75rem;background:rgba(var(--acc-rgb),.14);color:var(--acc)}
+.pasave .pafiles>li{grid-template-columns:auto minmax(0,1fr)}
+.pasteps .w>*{overflow-wrap:anywhere;min-width:0}
+.panever{display:flex;gap:.5rem;align-items:flex-start;margin:0;font-size:.875rem;color:var(--warn);min-width:0}
+.panever>span{overflow-wrap:anywhere;min-width:0}
+.pachrome{display:grid;gap:.625rem;padding:.75rem;border-radius:1.25rem;border:1px solid var(--edge);background:var(--field);min-width:0;box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.pabar{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;min-width:0}
+.pabar code{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere;padding:.375rem .75rem;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem}
+.padots{display:inline-flex;gap:.375rem}
+.padots i{width:.75rem;height:.75rem;border-radius:50%;background:var(--edge)}
+.padots i:first-child{background:var(--danger)}.padots i:nth-child(2){background:var(--warn)}.padots i:last-child{background:var(--ok)}
+.paframe{width:100%;height:28rem;border:0;border-radius:1rem;background:var(--glass);min-width:0}
+.papage[data-priv=true] .pachrome{border-color:rgba(var(--acc-rgb),.55)}
+html[data-motion=full] .papage[data-priv=true] .pachrome{animation:sqGlow 1.2s ease-out}
+html[data-motion=full] .parules>li[data-state=ok]{animation:sqOk .45s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .pasteps>li{animation:sqOk .45s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d)}
+@media (max-width:60rem){.pagrid{grid-template-columns:minmax(0,1fr)}.paframe{height:22rem}}
+@media (max-width:34rem){.pafiles>li{grid-template-columns:auto minmax(0,1fr)}.pafiles>li>.chip{grid-column:2;justify-self:start}}
+/* A page shown in a preview window keeps to itself: no page tabs from the visitor's own website */
+html[data-preview=true] .ptabs{display:none}

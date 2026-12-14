@@ -464,7 +464,10 @@ export async function build(opts = {}) {
   const xdata = (o) => ` data-x="${esc(JSON.stringify(o))}"`;
   const head = (title, sub, tools = '', tag = 'h1') => `<header class="head"><div><${tag} class="ttl">${esc(title)}</${tag}><p>${sub}</p></div>${tools ? `<div class="tools">${tools}</div>` : ''}</header>`;
 
-  const INLINE_HEAD = "(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|requests-core|installer-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
+  // A page opened inside a preview window (an iframe marked data-preview, as on the Website as a
+  // desktop app page) keeps every storage write in memory, so it never adds tabs, history or
+  // settings to the visitor's own website.
+  const INLINE_HEAD = "(function(){try{var fe=window.frameElement;if(fe&&fe.hasAttribute('data-preview')){var W=new WeakMap(),P=Storage.prototype,g=P.getItem,mm=function(o){var x=W.get(o);if(!x){x=new Map();W.set(o,x)}return x};P.setItem=function(k,v){mm(this).set(String(k),String(v))};P.removeItem=function(k){mm(this).set(String(k),null)};P.clear=function(){};P.getItem=function(k){var x=mm(this);k=String(k);return x.has(k)?x.get(k):g.call(this,k)};document.documentElement.dataset.preview='true'}}catch(e){}var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('bsg-site-settings')||'{}')||{}}catch(e){}var m=function(q){return window.matchMedia&&matchMedia(q).matches};var t=s.theme||'device';d.dataset.theme=t==='device'?(m('(prefers-color-scheme: light)')?'light':'dark'):t;d.dataset.accent=s.accent||'green';var o=s.motion||'device';d.dataset.motion=o==='device'?(m('(prefers-reduced-motion: reduce)')?'reduced':'full'):o;d.dataset.glass=s.glass||'regular';d.dataset.text=s.text||'regular';d.dataset.links=s.links==='underline'?'underline':'auto';d.dataset.focus=s.focus==='strong'?'strong':'regular';var V=/^(--[a-z0-9-]+:(#[0-9a-f]{6}|[0-9]{1,3},[0-9]{1,3},[0-9]{1,3});?){4,12}$/;if(s.accent==='own'&&s.own&&typeof s.own[d.dataset.theme]==='string'&&V.test(s.own[d.dataset.theme]))d.style.cssText=s.own[d.dataset.theme];var f=function(){d.classList.add('nojs')};window.addEventListener('error',function(e){if(!e.filename||/\\/(site|tools|prefs|prefs-core|record|activity|exports-core|convert-core|controls|controls-core|qr-core|qr-read|types-core|draw-core|webapp-core|requests-core|installer-core|workspace-core|workspace|lists|offline|livechart)\\.js/.test(e.filename))f()});setTimeout(function(){if(!window.BSG||!window.BSG.ready)f()},3000)})()";
 
   const pages = [];
   const page = ({ file, title, desc, active, body, after = '', absolute = '', scripts = [], school = false }) => {
@@ -1145,6 +1148,61 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
   </div>
 </section>
 <noscript><p class="cap">The examples on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
+  // ---------------------------------------------------------------- Website as a desktop app
+  // A private repository ships its website as a desktop app instead of hosting it. This repository is
+  // public, so the rule is a what-if here; the checks and the wrapper are real (src/privapp-core.js,
+  // src/privapp.js).
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Works in part here</span></span><p>A private repository's website ships as a small desktop app that opens its pages from the files inside it, because hosting a private repository's pages needs a paid plan, and private pages are never put on a public host instead. This repository is public, so its website is hosted and the rule is a what-if.</p><p class="cap"><b>What runs here:</b> the rule checked against this website for real, its real list of pages, a window that opens three real pages and checks every file they loaded, and the desktop wrapper you can save. The wrapper was run against this website and opened all three pages with no network request, but it has not been packaged on Windows yet.</p></div></section>`;
+    page({
+      file: 'private-app.html', title: 'Website as a desktop app', active: 'tools', scripts: ['exports-core.js', 'privapp-core.js', 'privapp.js'],
+      desc: 'A private repository ships its website as a desktop app instead of hosting it. Check the rule against this website, open its pages in a window that checks every file, and save the desktop wrapper.',
+      body: `<div class="mcpage papage" data-pa>
+${head('Website as a desktop app', 'A private repository ships its website as a desktop app instead of hosting it.')}
+${scope}
+<div class="mcgrid pagrid">
+  <section class="card pavis" aria-labelledby="h-pav">
+    <div class="pahead"><span class="chip warn" data-pa-scopelbl>Out of scope for this website today</span><h2 id="h-pav">Repository visibility</h2></div>
+    <div class="seg needs-js" role="group" aria-label="Repository visibility" data-pa-vis><button type="button" aria-pressed="true">${icon('globe', 's')}<span>Public, the real setting</span></button><button type="button" aria-pressed="false">${icon('lock', 's')}<span>Private, what-if</span></button></div>
+    <p data-pa-scope>This repository is public, so its website is hosted on GitHub Pages.</p>
+    <h3 class="pah" data-pa-head>Checking</h3>
+    <ul class="parules" data-pa-rules></ul>
+  </section>
+  <section class="card painv" data-scope data-noun="pages" aria-labelledby="h-pai">
+    <div class="head"><div><span class="cap">Read from this website now</span><h2 id="h-pai">Content the website carries</h2><p class="cap" data-count></p></div>${searchBox('Search the pages', 'Search the pages')}</div>
+    <p class="cap" data-pa-invcap></p>
+    <ul class="pafiles" data-pa-inv></ul>
+    <p class="cap" data-empty hidden>No page matches this search.</p>
+  </section>
+  <section class="card paflow" aria-labelledby="h-paf">
+    <h2 id="h-paf">How it ships</h2>
+    <p class="cap" data-pa-flowcap>The route this public repository takes</p>
+    <ol class="mcsteps pasteps" data-pa-steps></ol>
+    <p class="panever">${icon('shield', 's')}<span>Private pages are never put on a public host to get around the paid plan.</span></p>
+  </section>
+  <section class="card pawin" aria-labelledby="h-paw">
+    <h2 id="h-paw" data-pa-wintitle>Hosted site on GitHub Pages</h2>
+    <p class="cap">Real pages of this website. Links inside them work in this window.</p>
+    <div class="pachrome">
+      <div class="pabar"><span class="padots" aria-hidden="true"><i></i><i></i><i></i></span><code data-pa-addr>index.html</code><span class="chip ok">${icon('cloud', 's')}<span>No remote file</span></span></div>
+      <div class="seg needs-js" role="group" aria-label="Page to open" data-pa-route><button type="button" aria-pressed="true">${icon('home', 's')}<span>Home</span></button><button type="button" aria-pressed="false">${icon('book', 's')}<span>Docs article</span></button><button type="button" aria-pressed="false">${icon('article', 's')}<span>Feature article</span></button></div>
+      <iframe class="paframe" data-pa-frame data-preview title="Website preview" loading="lazy"></iframe>
+    </div>
+    <div class="mcbtns"><button type="button" class="btn fill shine needs-js" data-pa-launch>${icon('play', 's')}<span>Open the hosted site's three pages</span></button></div>
+    <div class="bnidres" data-pa-result data-state="idle" role="status"><span class="vdicon" aria-hidden="true">${icon('verified', 's')}</span><span class="w"><strong data-pa-rt>Not opened yet</strong><span class="cap" data-pa-rs>Opens home, a docs article and a feature article and checks every file each one loaded.</span></span></div>
+  </section>
+  <section class="card pasave" aria-labelledby="h-pas">
+    <h2 id="h-pas">The desktop wrapper</h2>
+    <p class="cap">For a private copy of this repository: a small Electron app that opens the built website from its own files, refuses every other request, an offline check and one build script. Put the folder next to <code>build.bat</code> and run <code>build-private-app.bat</code>.</p>
+    <ul class="pafiles" data-pa-files></ul>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-pa-save>${icon('download', 's')}<span>Save the wrapper as a zip</span></button></div>
+  </section>
+</div>
+<noscript><p class="cap">The checks on this page need JavaScript. The list of pages is on the Docs and Features pages.</p></noscript>
 </div>`,
     });
   }
@@ -2747,7 +2805,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -4074,6 +4132,8 @@ ${history.map(relCard).join('\n')}
   const fgJs = await readFile(join(here, 'src', 'forge.js'), 'utf8');
   const bnCoreJs = await readFile(join(here, 'src', 'bundle-core.js'), 'utf8');
   const bnJs = await readFile(join(here, 'src', 'bundle.js'), 'utf8');
+  const paCoreJs = await readFile(join(here, 'src', 'privapp-core.js'), 'utf8');
+  const paJs = await readFile(join(here, 'src', 'privapp.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -4111,7 +4171,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -4191,6 +4251,8 @@ ${history.map(relCard).join('\n')}
     ['forge.js', fgJs, 'js'],
     ['bundle-core.js', bnCoreJs, 'js'],
     ['bundle.js', bnJs, 'js'],
+    ['privapp-core.js', paCoreJs, 'js'],
+    ['privapp.js', paJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -4204,7 +4266,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],
