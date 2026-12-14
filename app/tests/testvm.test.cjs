@@ -192,8 +192,8 @@ test('the page is wired in, and the app copy of the machine rules matches the we
   const read = (p) => fs.readFileSync(path.join(ui, p), 'utf8');
   assert.match(read('index.html'), /id="ws-testvm"/);
   assert.match(read('index.html'), /lib\/testvm-core\.js[\s\S]*testvm\.js/);
-  assert.match(read('shell.js'), /'extensions', 'testvm'\]/);
-  assert.match(read('workspacetabs.js'), /'extensions', 'testvm'\]/);
+  assert.match(read('shell.js'), /'extensions', 'testvm'[,\]]/);
+  assert.match(read('workspacetabs.js'), /'extensions', 'testvm'[,\]]/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /testvm: \{/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8'), /registerTestvmIpc\(/);
   const strip = (s) => s.replace(/^(\/\/.*\n)+/, '');

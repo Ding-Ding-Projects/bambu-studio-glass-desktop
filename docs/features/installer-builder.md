@@ -16,7 +16,7 @@ The Installer tab on the Tools page plans a Windows installer: the app's name, v
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app.
+From the app's record, docs/app-features.md: Partly built in the app. The Installer studio page reads the payload folder as a searchable tree, edits the seven setup pages with a live preview, and writes Inno Setup, NSIS and WiX scripts from the same plan as the website. It builds on this PC with the tools it finds (checked against their pins), writes a GitHub Actions workflow, or builds inside a test machine, and makes a portable zip and 7-Zip self-extractor; signing uses SignTool with a certificate thumbprint. Only tried with stand-in tools and a stand-in VirtualBox: no real installer has been built yet, and MSIX is not offered.
 
 ## Settings
 

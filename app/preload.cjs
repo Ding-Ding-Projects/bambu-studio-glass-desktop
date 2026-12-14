@@ -277,6 +277,17 @@ contextBridge.exposeInMainWorld('bsg', {
     onStep: (fn) => ipcRenderer.on('tvm:step', (_e, s) => fn(s)),
     onHash: (fn) => ipcRenderer.on('tvm:hash', (_e, s) => fn(s)),
   },
+  // Installer studio: the payload, the toolchains on this PC and the installers built from one plan.
+  installer: {
+    state: (again) => ipcRenderer.invoke('inst:state', again),
+    set: (patch) => ipcRenderer.invoke('inst:set', patch),
+    pickPayload: (given) => ipcRenderer.invoke('inst:pick-payload', given),
+    pickLicence: () => ipcRenderer.invoke('inst:pick-licence'),
+    pickOut: () => ipcRenderer.invoke('inst:pick-out'),
+    build: (cred) => ipcRenderer.invoke('inst:build', cred),
+    show: (p) => ipcRenderer.invoke('inst:show', p),
+    onStep: (fn) => ipcRenderer.on('inst:step', (_e, s) => fn(s)),
+  },
   ext: {
     list: () => ipcRenderer.invoke('ext:list'),
     install: (file) => ipcRenderer.invoke('ext:install', file),

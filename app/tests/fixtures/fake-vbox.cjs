@@ -141,6 +141,11 @@ switch (cmd) {
       if (process.env.FAKE_VBOX_HEALTH === 'fail') { out('SYSVOL share missing'); save(); process.exit(1); }
       out('All health checks pass.');
     } else if (/Install-ADDSForest/.test(script)) out('The operation completed successfully. The server will restart.');
+    else if (/# bsg-build/.test(script)) {
+      // The Installer studio's build: Inno Setup is "installed" in the guest, the others are not.
+      if (!(v.copied || []).some((c) => /bsg-build\.zip$/.test(c))) die('bsg-build.zip was not copied in');
+      for (const id of ['inno', 'nsis', 'wix']) if (script.includes(`built ${id}`)) out(id === 'inno' ? 'built inno' : `missing ${id}`);
+    }
     else die('unknown script');
     break;
   }

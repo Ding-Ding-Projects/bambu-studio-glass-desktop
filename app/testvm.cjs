@@ -45,7 +45,7 @@ function run(tool, args, { timeoutMs = 120000 } = {}) {
   return new Promise((resolve) => {
     if (!tool) { resolve({ code: -1, out: '', err: 'not installed' }); return; }
     let child;
-    try { child = spawn(tool.cmd, [...tool.pre, ...args], { windowsHide: true, env: { ...process.env, ...tool.env } }); }
+    try { child = spawn(tool.cmd, [...tool.pre, ...args], { windowsHide: true, cwd: tool.cwd || undefined, env: { ...process.env, ...tool.env } }); }
     catch (e) { resolve({ code: -1, out: '', err: e.message }); return; }
     let out = ''; let err = '';
     const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, timeoutMs);

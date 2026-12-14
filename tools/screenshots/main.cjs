@@ -177,6 +177,20 @@ process.env.BSG_TVM_HOME = profile;
 process.env.BSG_TVM_POLL_MS = '700';
 files.iso = path.join(profile, 'Win11_24H2_English_x64.iso');
 { const iso = Buffer.alloc(40000); iso.write('\x01CD001', 32768, 'latin1'); fs.writeFileSync(files.iso, iso); }
+// The Installer studio reads a sample build folder made here (sparse files of plausible sizes, no
+// real program) and stand-in toolchains that write small placeholder installers.
+process.env.FAKE_TOOL_DELAY = '1200';
+process.env.BSG_INST_TOOLS = require(path.join(appDir, 'tests', 'fixtures', 'fake-toolchain.cjs')).makeTools(path.join(profile, 'Stand-in toolchains'));
+process.env.BSG_INST_APP = path.join(profile, 'Sample build', 'Bambu Studio Glass');
+process.noAsar = true; // the sample app.asar is a plain file here
+for (const [rel, mb] of [['BambuStudioGlass.exe', 14.2], ['resources/app.asar', 9.1], ['resources/app/package.json', 0.002], ['resources/profiles/BBL.json', 4.1], ['resources/shaders/mesh.glsl', 0.3],
+  ['locales/en-US.pak', 0.4], ['locales/zh-HK.pak', 0.5], ['LICENSE.txt', 0.034], ['Third-party notices.txt', 0.21], ['ffmpeg.dll', 2.7], ['libGLESv2.dll', 7.4]]) {
+  const f = path.join(process.env.BSG_INST_APP, ...rel.split('/'));
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (rel === 'LICENSE.txt') fs.writeFileSync(f, 'GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3, 19 November 2007\n\nThis sample build is for screenshots only.\n');
+  else { fs.writeFileSync(f, ''); fs.truncateSync(f, Math.round(mb * 1024 * 1024)); }
+}
+process.noAsar = false;
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

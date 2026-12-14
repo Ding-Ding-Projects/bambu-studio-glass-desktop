@@ -42,6 +42,7 @@ const { registerVdiskIpc } = require('./vdisk.cjs');
 const { registerRqpackIpc } = require('./rqpack-host.cjs');
 const { registerExtensionsIpc } = require('./extensions.cjs');
 const { registerTestvmIpc } = require('./testvm.cjs');
+const { registerInstallerIpc } = require('./installer.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -245,6 +246,7 @@ function registerIpc() {
   registerRqpackIpc({ ipcMain, shell, getWin: () => win, onDone: vdiskList.addDisk, tools: rqTools });
   registerExtensionsIpc({ ipcMain, dialog, shell, app, getWin: () => win });
   registerTestvmIpc({ ipcMain, dialog, shell, app, getWin: () => win });
+  registerInstallerIpc({ ipcMain, dialog, shell, app, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
