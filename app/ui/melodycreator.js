@@ -130,10 +130,17 @@
   const stList = el('div', { class: 'g-mc-stlist', id: 'mc-st-list', role: 'list', 'aria-label': 'Print stages' });
   const stNone = el('p', { class: 'g-cap g-mc-none', id: 'mc-st-none', text: 'No stage matches this search.', hidden: true });
   const stDie = Kit.icon('dice', 18);
+  // Fill silent stages: every stage that plays nothing gets a tune from the chosen default theme.
+  const fillTheme = el('select', { id: 'mc-fill-theme', 'aria-label': 'Default theme for silent stages' },
+    ...(MS ? MS.catalog.seasons : []).map((s) => el('option', { value: s.id, text: s.name })));
+  const fillText = el('span', { id: 'mc-st-filltext', text: 'Fill silent' });
+  const fillBtn = el('button', { type: 'button', class: 'g-btn is-filled g-mc-stfillbtn', id: 'mc-st-fillsilent', dataset: { g: 'cta' } }, Kit.icon('music', 16), fillText);
   const stageCard = el('section', { class: 'g-card g-mc-stages', id: 'mc-stages', 'aria-label': 'Stage melodies', dataset: { g: 'card' } },
     el('div', { class: 'g-mc-sthead' }, el('h2', { text: 'Stage melodies' }), stCount),
     stBar,
     el('p', { class: 'g-cap g-mc-stcap', text: 'Tick a stage to give it a melody, untick it for silence. Random gives every slice a new tune.' }),
+    el('div', { class: 'g-mc-stfillrow' },
+      el('label', { class: 'g-mc-filltheme' }, el('span', { class: 'g-sr', text: 'Default theme for silent stages' }), fillTheme), fillBtn),
     stFind.el,
     el('div', { class: 'g-mc-stscroll' }, stList, stNone),
     el('div', { class: 'g-mc-stfoot' },
@@ -536,6 +543,7 @@
   // ---------- Stage melodies ----------
   const STAGE_SIDE = { start: 'start', print_finish: 'end' };
   let stFlash = '';         // the stage row to flash once after a change
+  const stFlashMany = new Set(); // the rows Fill silent just gave a tune, flashed together
   let stSlot = false;       // drop the tune lines in after Preview next slice
   function stageRows() {
     if (!ui.melodies || !MS) return [];
@@ -553,7 +561,7 @@
     stNone.hidden = shown.length > 0;
     stList.textContent = '';
     for (const r of shown) {
-      const row = el('div', { class: 'g-mc-st' + (r.on ? ' is-on' : '') + (r.random ? ' is-rnd' : '') + (stFlash === r.id ? ' is-hit' : ''), role: 'listitem', dataset: { stage: r.id } },
+      const row = el('div', { class: 'g-mc-st' + (r.on ? ' is-on' : '') + (r.random ? ' is-rnd' : '') + (stFlash === r.id || stFlashMany.has(r.id) ? ' is-hit' : ''), role: 'listitem', dataset: { stage: r.id } },
         el('button', { type: 'button', class: 'g-mc-sttick', role: 'checkbox', 'aria-checked': String(r.on), 'aria-label': r.on ? `Make ${r.name} silent` : `Give ${r.name} a melody`, onclick: () => toggleStage(r) },
           el('span', { class: 'g-mc-badge' }, Kit.icon('check', 14))),
         el('div', { class: 'g-mc-sttxt' }, el('b', { text: r.name }),
@@ -566,7 +574,14 @@
       stList.append(row);
     }
     stFlash = '';
+    stFlashMany.clear();
     stSlot = false;
+    const silent = all.filter((r) => !r.on).length;
+    const themeName = MS ? MS.seasonName(fillTheme.value) || 'Year-round' : '';
+    fillText.textContent = silent ? `Fill ${silent} silent` : 'All set';
+    fillBtn.disabled = !silent;
+    fillBtn.title = silent ? `Give ${silent} silent stage${silent === 1 ? '' : 's'} a ${themeName} tune. Stages with a melody keep theirs.` : 'Every stage has a melody. Untick one to make it silent.';
+    fillBtn.setAttribute('aria-label', silent ? `Fill ${silent} silent stage${silent === 1 ? '' : 's'} with ${themeName} tunes` : 'Every stage has a melody');
     const any = all.some((r) => r.random);
     $('mc-st-roll').disabled = !any;
     $('mc-st-roll').title = any ? 'Each Random stage picks again, never its last tune' : 'Turn on Random for a stage first';
@@ -633,6 +648,23 @@
     const first = r.stages[0];
     setStatus(`Next slice: ${MS.stageName(first)} plays ${MS.tuneName(r.next[first])}${r.stages.length > 1 ? `, and ${r.stages.length - 1} more stage${r.stages.length > 2 ? 's' : ''} pick again` : ''}. Every slice picks again.`);
   }
+  async function fillSilentStages() {
+    if (!ui.melodies || !MS) return;
+    const season = fillTheme.value || 'classic';
+    const map = MS.fillSilent(ui.melodies.picks(), ui.melodies.random(), ui.melodies.ctx(), ui.printerTunes ? ui.printerTunes() : {}, season);
+    const ids = Object.keys(map);
+    if (!ids.length) { setStatus('Every stage already has a melody. Untick one to make it silent.', true); return; }
+    fillBtn.classList.remove('is-wave');
+    void fillBtn.getBoundingClientRect();
+    fillBtn.classList.add('is-wave');
+    for (const id of ids) stFlashMany.add(id);
+    await ui.melodies.setPicks(map);
+    if (stFlashMany.size) renderStages();
+    setStatus(`Filled ${ids.length} silent stage${ids.length === 1 ? '' : 's'} with ${MS.seasonName(season) || 'Year-round'} tunes from the next slice. Stages that had a melody kept it.`);
+  }
+  fillBtn.addEventListener('click', fillSilentStages);
+  fillBtn.addEventListener('animationend', () => fillBtn.classList.remove('is-wave'));
+  fillTheme.addEventListener('change', async () => { if (ui.setPref) await ui.setPref('melodyFillTheme', fillTheme.value); renderStages(); });
   function openMelodies() { stopPreview(); ui.showWorkspace('prepare'); if (ui.melodies) ui.melodies.open(); }
   $('mc-st-roll').addEventListener('click', previewNextSlice);
   $('mc-st-melodies').addEventListener('click', openMelodies);
@@ -641,7 +673,8 @@
   $('mc-back').addEventListener('click', () => { stopPreview(); ui.showWorkspace('prepare'); if (ui.melodies) ui.melodies.open(); });
 
   // ---------- Start ----------
-  ui.onShow('melody', () => { fillPrinters(); renderAll(); loadKept(); renderStages(); });
+  const keepTheme = () => { const t = ui.prefs ? ui.prefs().melodyFillTheme : ''; if (t && [...fillTheme.options].some((o) => o.value === t)) fillTheme.value = t; };
+  ui.onShow('melody', () => { keepTheme(); fillPrinters(); renderAll(); loadKept(); renderStages(); });
   ui.melodyCreator = { open: () => ui.showWorkspace('melody') };
   ui.addCommand({ label: 'Open the Melody creator', run: () => ui.showWorkspace('melody') });
   ui.addCommand({ label: 'Melody creator: add the melody to the start G-code', run: () => { ui.showWorkspace('melody'); addTo('start'); } });
@@ -649,6 +682,7 @@
   ui.addCommand({ label: 'Melody creator: take the melody out of the start G-code', run: () => { ui.showWorkspace('melody'); takeOut('start'); } });
   ui.addCommand({ label: 'Melody creator: take the melody out of the end G-code', run: () => { ui.showWorkspace('melody'); takeOut('end'); } });
   ui.addCommand({ label: 'Melody creator: preview the next slice\'s random tunes', run: () => { ui.showWorkspace('melody'); previewNextSlice(); } });
+  ui.addCommand({ label: 'Melody creator: fill every silent stage from the default theme', run: () => { ui.showWorkspace('melody'); fillSilentStages(); } });
   ui.addCommand({ label: 'Melody creator: show the stage melodies', run: () => { ui.showWorkspace('melody'); stFind.focus(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
   ui.ready.then(async () => {

@@ -75,6 +75,30 @@
     return out;
   }
 
+  // One stage's tune in a theme. Year-round is each stage's usual tune; a season gives its pick for
+  // the stage, else another tune of that season for the stage, else the stage's usual tune.
+  function themeTune(stage, season) {
+    const s = byStage.get(stage);
+    if (!s) return null;
+    if (season && season !== 'classic') {
+      const own = C.tunes.filter((t) => t.stage === stage && t.season === season);
+      const best = own.find((t) => t.recommended) || own[0];
+      if (best) return best.id;
+    }
+    return s.defaultTune || (tunesOf(stage)[0] || null);
+  }
+  // Fill silent stages: a tune of the chosen theme for every stage that plays nothing now. A stage
+  // that already has a melody, is on Random or plays the printer's own melody keeps it.
+  function fillSilent(picks, r, ctx = {}, own = {}, season = 'classic') {
+    const out = {};
+    for (const row of checklist(picks, r, ctx, own)) {
+      if (row.on) continue;
+      const id = themeTune(row.id, season);
+      if (id) out[row.id] = id;
+    }
+    return out;
+  }
+
   // Every stage with the tune it plays now, the tune it would play after pending
   // changes, and whether that is its usual tune.
   function stages(picks, pending, ctx) {
@@ -195,5 +219,5 @@
     });
   }
 
-  return { catalog: C, FORMAT, words, tunesOf, canRandom, rollTune, cleanRandom, readyRandom, setRandom, slicePicks, afterSlice, rerollRandom, checklist, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, ms, lengthText, hz, exportText, importText, diff };
+  return { catalog: C, FORMAT, words, tunesOf, canRandom, rollTune, cleanRandom, readyRandom, setRandom, slicePicks, afterSlice, rerollRandom, checklist, themeTune, fillSilent, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, ms, lengthText, hz, exportText, importText, diff };
 });

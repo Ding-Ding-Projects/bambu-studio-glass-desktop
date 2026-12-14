@@ -490,6 +490,8 @@ module.exports = {
     // Stage melodies: Homing on Random, Set a melody open for Bed heating, then Preview next slice rolling the dice.
     { name: 'melody-creator-stages', run: click('.g-mc-st[data-stage="homing"] .g-mc-strnd') + `setTimeout(() => document.querySelector('.g-mc-st[data-stage="bed_heating"] .g-mc-stset')?.click(), 900);`, wait: 1700, after: escape },
     { name: 'melody-creator-random', run: click('#mc-st-roll'), wait: 700, after: click('.g-mc-st[data-stage="homing"] .g-mc-strnd') },
+    // Fill silent: the Spring theme gives every silent stage a tune; stages with a melody keep theirs.
+    { name: 'melody-creator-fill', run: `{ const s = document.querySelector('#mc-fill-theme'); s.value = 'spring'; s.dispatchEvent(new Event('change', { bubbles: true })); }` + `setTimeout(() => document.querySelector('#mc-st-fillsilent')?.click(), 500);`, wait: 1300 },
     { name: 'melody-creator-playing', run: click('#mc-voice-1') + click('#mc-preview'), wait: 350, after: click('#mc-preview') },
     { run: fill('#mc-quick', 'g4/8 g4/8 a4/16 g4/16 c5/16 b4/30 r/10 g4/8 g4/8 a4/16 g4/16 d5/16 c5/30') + click('#mc-quick-go'), wait: 700 },
     { run: `[...document.querySelectorAll('.g-dialog button')].find((b) => b.textContent.includes('Replace steps'))?.click();`, wait: 700 },

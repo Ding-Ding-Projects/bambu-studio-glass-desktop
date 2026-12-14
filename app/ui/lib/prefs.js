@@ -149,6 +149,8 @@
     logoImageName: { default: '', check: (v) => Logo.nameOk(v) },
     // Parts restyled from their right-click menu (lib/restyle-core.js): each look is read strictly.
     restyles: { default: [], check: (v) => Restyle.looksOk(v) },
+    // The Melody creator's default theme for Fill silent stages: one of the catalogue's tune sets.
+    melodyFillTheme: { default: 'classic', check: (v) => ['classic', 'spring', 'summer', 'autumn', 'winter'].includes(v) },
     // Where your data lives: the choice to back the profile history up to a private remote. Secret
     // files can only be included for a Git server on the local network.
     profileBackup: { default: { on: false, host: 'github', secrets: false }, check: (v) => !!v && typeof v === 'object' && !Array.isArray(v)

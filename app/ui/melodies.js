@@ -372,6 +372,12 @@
       if (random.stages.includes(stage)) random = await api.randomSet(M.setRandom(random, stage, false));
       changed();
     },
+    // Several picks at once, saved together: { stage: tune id }.
+    async setPicks(map) {
+      const next = { ...kept, ...map };
+      kept = await api.set(next);
+      changed();
+    },
     async setRandom(stage, on) { random = await api.randomSet(M.setRandom(random, stage, on)); changed(); return random; },
     // Preview next slice: each random stage picks again, unlike the tune shown and the last one.
     async reroll() { random = await api.randomSet(M.rerollRandom(random)); changed(); return random; },

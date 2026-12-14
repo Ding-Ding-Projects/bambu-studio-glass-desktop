@@ -176,3 +176,35 @@ test('the store keeps the random stages with the picks', () => {
   assert.equal(b.get()[stage], M.tunesOf(stage)[0]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('Fill silent gives every silent stage a tune of the chosen theme and leaves the rest alone', () => {
+  const ctx = { lubricateMode: false, lubricateMelody: 'truck_backup' };
+  const picks = { homing: 'silent', bed_heating: 'silent', print_begin: 'kite_launch', vibration: 'silent' };
+  const r = M.setRandom(M.cleanRandom(null), 'vibration', true, () => 0);
+  const spring = M.fillSilent(picks, r, ctx, {}, 'spring');
+  assert.deepEqual(Object.keys(spring).sort(), ['bed_heating', 'homing']);
+  assert.equal(spring.homing, 'swallow_returns');
+  assert.equal(spring.bed_heating, 'sunlit_greenhouse');
+  for (const [stage, id] of Object.entries(spring)) assert.ok(M.isPick(stage, id));
+  // Year-round is each stage's usual tune; a stage with no tune of the season keeps its usual one.
+  assert.equal(M.fillSilent(picks, r, ctx, {}, 'classic').homing, 'harbor_lights');
+  for (const s of C.stages) for (const season of C.seasons.map((x) => x.id)) assert.ok(M.isPick(s.id, M.themeTune(s.id, season)), `${s.id} ${season}`);
+  // The printer's own melody counts as a melody, so that stage is not filled.
+  const own = { start: { name: 'Mine' } };
+  assert.ok(!('start' in M.fillSilent({ start: 'silent' }, null, ctx, own, 'winter')));
+  assert.equal(M.fillSilent({ start: 'silent' }, null, ctx, {}, 'winter').start, 'solstice_bells');
+  // Nothing silent: nothing to fill.
+  const all = {}; for (const s of C.stages) all[s.id] = s.defaultTune;
+  assert.deepEqual(M.fillSilent(all, null, ctx, {}, 'summer'), {});
+});
+
+test('the Melody creator fills silent stages from a default theme that is kept', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../ui/melodycreator.js'), 'utf8');
+  assert.match(src, /id: 'mc-st-fillsilent', dataset: \{ g: 'cta' \}/);
+  assert.match(src, /MS\.fillSilent\(/);
+  assert.match(src, /setPref\('melodyFillTheme'/);
+  const P = require('../ui/lib/prefs.js');
+  assert.equal(P.validate('melodyFillTheme', 'winter').ok, true);
+  assert.notEqual(P.validate('melodyFillTheme', 'monsoon').ok, true);
+  assert.equal(P.defaults().melodyFillTheme, 'classic');
+});
