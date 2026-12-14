@@ -191,6 +191,17 @@ for (const [rel, mb] of [['BambuStudioGlass.exe', 14.2], ['resources/app.asar', 
   else { fs.writeFileSync(f, ''); fs.truncateSync(f, Math.round(mb * 1024 * 1024)); }
 }
 process.noAsar = false;
+// The Local models page talks to a stand-in Ollama (two small models already pulled, slow pulls so a
+// screenshot catches one half done) and a stand-in nvidia-smi; memory and disk are sample numbers.
+{
+  const ol = require(path.join(appDir, 'tests', 'fixtures', 'fake-ollama.cjs'));
+  const port = 40000 + (process.pid % 20000);
+  ol.start({ port, stepMs: 450, steps: 14, sizes: { 'llava:7b': 4.7e9, 'qwen2.5:7b': 4.68e9 }, models: [{ name: 'llama3.2:1b', size: 1.3e9 }, { name: 'gemma2:2b', size: 1.6e9 }] });
+  process.env.BSG_OLLAMA_HOST = `127.0.0.1:${port}`;
+  process.env.BSG_NVSMI = ol.writeSmi(path.join(profile, 'Stand-in nvidia-smi'));
+  process.env.FAKE_SMI = 'NVIDIA GeForce RTX 4060,8188,7600';
+  process.env.BSG_LLM_SAMPLE = JSON.stringify({ ram: { total: 34359738368, free: 21474836480 }, disk: { free: 412e9, total: 1000e9 } });
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

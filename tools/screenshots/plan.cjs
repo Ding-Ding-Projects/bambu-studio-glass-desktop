@@ -377,6 +377,14 @@ module.exports = {
     { name: 'installer-built', run: `await window.__inst;`, wait: 2600 },
     { name: 'installer-github', run: `[...document.querySelectorAll('.g-is-takefoot .g-btn')].pop().click(); await window.bsg.installer.set({ buildOn: 'github' }); await window.bsgUi.installer.load(); window.bsgUi.installer.setPage('licence');`, wait: 1400 },
     { run: `await window.bsg.installer.set({ buildOn: 'pc' });`, wait: 200 },
+    // Local models: the store with fit verdicts on a sample PC (stand-in Ollama and nvidia-smi), two
+    // models queued, a pull half done, the pulls finished, the offline view, and removing a model.
+    { name: 'llm', run: go('llm') + `document.querySelectorAll('.g-toast, .g-scrim').forEach((n) => n.remove()); const l = window.bsgUi.llm; await l.load(); await l.add('llava:7b'); await l.add('qwen2.5:7b');`, wait: 1800 },
+    { name: 'llm-pulling', run: `await window.bsgUi.llm.pull();`, wait: 3300 },
+    { name: 'llm-pulled', run: `await new Promise((r) => { const t = setInterval(() => { const s = window.bsgUi.llm.state(); if (!s.running && !s.queue.some((q) => q.state === 'waiting')) { clearInterval(t); r(); } }, 200); }); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 2600 },
+    { name: 'llm-offline', run: `await window.bsg.llm.offline(true); await window.bsgUi.llm.load();`, wait: 1400 },
+    { name: 'llm-remove', run: `await window.bsg.llm.offline(false); await window.bsgUi.llm.load(); window.bsgUi.llm.remove('gemma2:2b');`, wait: 1600 },
+    { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.g-dialog').forEach((d) => d.closest('.g-scrim') ? d.closest('.g-scrim').remove() : d.remove());`, wait: 400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

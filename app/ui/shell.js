@@ -73,7 +73,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -173,6 +173,7 @@
     { label: 'Extensions', icon: 'spark', run: () => showWorkspace('extensions') },
     { label: 'Test machines', icon: 'box', run: () => showWorkspace('testvm') },
     { label: 'Installer studio', icon: 'download', run: () => showWorkspace('installer') },
+    { label: 'Local models', icon: 'cube', run: () => showWorkspace('llm') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 

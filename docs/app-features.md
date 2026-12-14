@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 55, Not yet 17, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 56, Not yet 16, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -107,7 +107,7 @@ Counts: Built 45, Part 55, Not yet 17, Website 14, Not for this app 8, 139 in al
 | Minecraft server manager (`minecraft-server-manager`) | Not yet |  The website shows the manager working on sample servers on its Minecraft rule examples page and makes real start files; this app hosts no game server. |
 | Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  The website shows the rule working on a sample server on its Minecraft rule examples page; this app hosts no game server. |
 | Minecraft world generator (`minecraft-world-generator`) | Not yet |  The website makes a real server.properties and a world plan from these settings on its Minecraft rule examples page; this app hosts no game server. |
-| Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |
+| Local model manager (`ollama-suite`) | Part | The Local models page reads this computer (graphics memory through nvidia-smi, system memory, free disk where Ollama keeps models), gives every tag in a built-in, dated list of common Ollama library families a fit verdict from those numbers and the tag's size, and pulls a queue of models one at a time through Ollama's local API with progress and a stop, lists what is on this PC and removes a model with two keys. Only tried against a stand-in Ollama and a stand-in nvidia-smi; the list is not fetched from the library, AMD and Apple graphics memory are not read, and planning a Modelfile stays on the website's Tools page. |
 | API runner (`api-running-machine`) | Not yet | The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner. |
 | Open in your editor (`external-editor`) | Part | The Open in your editor page finds editors on PATH and in the usual install places, lets you add one, remembers the choice, and opens the project folder, the current file or the last G-code export, also with Ctrl+Alt+E. Checked on Linux with a stand-in editor; not yet tried with real editors on Windows or macOS, and the hosted app cannot start an editor. |
 | Downloads handed to the browser (`download-handoff`) | Part | The Home update card names the release and its file before anything downloads. |

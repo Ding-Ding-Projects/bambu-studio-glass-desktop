@@ -16,7 +16,7 @@ The Models tab on the Tools page plans a model for Ollama: the model it starts f
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app.
+From the app's record, docs/app-features.md: Partly built in the app. The Local models page reads this computer (graphics memory through nvidia-smi, system memory, free disk where Ollama keeps models), gives every tag in a built-in, dated list of common Ollama library families a fit verdict from those numbers and the tag's size, and pulls a queue of models one at a time through Ollama's local API with progress and a stop, lists what is on this PC and removes a model with two keys. Only tried against a stand-in Ollama and a stand-in nvidia-smi; the list is not fetched from the library, AMD and Apple graphics memory are not read, and planning a Modelfile stays on the website's Tools page.
 
 ## Settings
 

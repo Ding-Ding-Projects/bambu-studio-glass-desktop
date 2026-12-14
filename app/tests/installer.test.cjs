@@ -181,8 +181,8 @@ test('through IPC: the plan is kept, the payload picked, and wrong input is refu
 
 test('the page is wired in and the app copy of the shared plan matches the website', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'ui', f), 'utf8');
-  assert.match(read('shell.js'), /'testvm', 'installer'\]/);
-  assert.match(read('workspacetabs.js'), /'testvm', 'installer'\]/);
+  assert.match(read('shell.js'), /'testvm', 'installer'[,\]]/);
+  assert.match(read('workspacetabs.js'), /'testvm', 'installer'[,\]]/);
   assert.match(read('index.html'), /id="ws-installer"/);
   assert.match(read('index.html'), /lib\/installer-core\.js[\s\S]*installer\.js/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /installer: \{/);
