@@ -4186,7 +4186,7 @@ ${history.map(relCard).join('\n')}
   <section class="card actcard wide" aria-labelledby="h-io">
     <h2 class="ttl2" id="h-io">${icon('database', 's')}Your saved settings</h2>
     <p class="cap">Export what this website saved in this browser, or import an export back: settings, notifications or history, from JSON, CSV, TSV, YAML, XML or the ZIP.</p>
-    <div class="row">${abtn('data-set-export', 'download', 'Export settings')}${abtn('data-import', 'upload', 'Import a file', 'btn text')}<input type="file" accept=".json,.csv,.tsv,.yaml,.yml,.xml,.zip" data-import-file hidden></div>
+    <div class="row">${abtn('data-set-export', 'download', 'Export settings')}${abtn('data-import', 'upload', 'Import a file', 'btn text')}<input type="file" accept=".json,.csv,.tsv,.yaml,.yml,.xml,.zip,.7z" data-import-file hidden></div>
   </section>
 </div>`,
   });

@@ -60,7 +60,7 @@ const DOC = { title: 'Test rows', source: 'test', file: 'test', columns: COLS, r
 
 test('every export format that can be read back gives the same rows, types included', async () => {
   const X = await exporter();
-  for (const f of X.FORMATS.filter((f) => f.back && f.id !== 'zip')) {
+  for (const f of X.FORMATS.filter((f) => f.back && !f.archive)) {
     const text = X.write(f.id, DOC);
     const back = X.read(text, COLS, f.ext);
     assert.deepEqual(JSON.parse(JSON.stringify(back.items)), JSON.parse(JSON.stringify(ROWS)), f.id);
@@ -82,7 +82,7 @@ test('a ZIP export holds every format and a manifest, and the zip tool finds no 
   const z = X.build('zip', DOC);
   assert.match(z.name, /^test-2026-12-12-08-00-00\.zip$/);
   const names = X.unzip(z.bytes).map((f) => f.name);
-  for (const f of X.FORMATS.filter((f) => f.id !== 'zip')) assert.ok(names.includes(`test/test.${f.ext}`), f.ext);
+  for (const f of X.FORMATS.filter((f) => !f.archive)) assert.ok(names.includes(`test/test.${f.ext}`), f.ext);
   assert.ok(names.includes('test/manifest.json'));
   const back = X.unzip(z.bytes).find((f) => f.name === 'test/test.json');
   assert.equal(JSON.parse(new TextDecoder().decode(back.data)).items.length, 4);

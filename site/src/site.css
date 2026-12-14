@@ -4434,3 +4434,18 @@ html[data-motion=full] .rrpage[data-verdict=accepted] .rrinsp{animation:sqGlow 1
 @keyframes rrSpin{to{transform:rotate(360deg)}}
 @media (max-width:56rem){.rrgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:30rem){.rrfocus{max-width:none;flex-basis:100%}.rrcmp{aspect-ratio:4/3}.rrtag{top:.375rem;bottom:auto;font-size:.6875rem;min-height:0;padding:.125rem .5rem}}
+/* Encrypted 7z export and import */
+.x7z{display:grid;gap:.5rem;min-width:0}
+.x7zrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.x7zrow .tin{width:100%;min-width:0;box-sizing:border-box}
+.x7zfoot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
+.x7zfoot .cap{min-width:0;overflow-wrap:anywhere}
+.x7zfoot .cap[data-ok=true]{color:var(--ok)}.x7zfoot .cap[data-ok=false]{color:var(--warn)}
+.note.bad{border-color:color-mix(in srgb,var(--danger) 45%,var(--edge))}.note.bad svg{color:var(--danger)}
+.xpw{width:min(28rem,calc(100vw - 1.5rem))}
+.xpwform{display:grid;gap:.75rem}.xpwform .tin{width:100%;box-sizing:border-box}
+[data-x-go][data-busy]{cursor:progress}
+html[data-motion=full] .x7z:not([hidden]){animation:sqOk .45s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .xpw .note.bad{animation:sqBad .5s ease both}
+html[data-motion=full] [data-x-go][data-busy] svg{animation:sqPulse 1s ease-in-out infinite}
+@media (max-width:30rem){.x7zrow{grid-template-columns:minmax(0,1fr)}}

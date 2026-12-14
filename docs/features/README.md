@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 104 work on the website, 35 work there in part.
+Every feature this project has to account for, one article each: 139 in all. 105 work on the website, 34 work there in part.
 
 ## Language and voice
 
@@ -80,7 +80,7 @@ Every feature this project has to account for, one article each: 139 in all. 104
 | Feature | On the website | What it is |
 | --- | --- | --- |
 | [Version history on your device](local-history.md) | Works here | Changes to what you manage are kept as history on your device, so an earlier state can be brought back. |
-| [Export in every format](exports.md) | Partly here | Every list and record can be saved to a file, in each format that can carry it. |
+| [Export in every format](exports.md) | Works here | Every list and record can be saved to a file, in each format that can carry it. |
 | [Select many, act once](bulk-actions.md) | Works here | Every list lets you tick several rows, or all that match, and act on them together. |
 | [Changelog](changelog.md) | Works here | A viewer of every released version with its date, its changes and its commit. |
 | [Help that works offline](offline-docs.md) | Works here | The app carries every article inside it, so help opens with no connection. |

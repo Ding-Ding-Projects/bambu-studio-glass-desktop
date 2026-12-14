@@ -31,7 +31,12 @@
     d.innerHTML = `<div class="dhead"><strong id="x-title" tabindex="-1">${icon('download', 's')}Export ${esc(doc.what || plural(n, 'row'))}</strong><button type="button" class="ibtn" data-x-close aria-label="Close">${icon('x')}</button></div>
       <p class="cap">${esc(plural(n, 'row'))} · ${esc(doc.filter && doc.filter !== 'none' ? `Filter: ${doc.filter}` : 'No filter')} · UTF-8, LF line endings, ${X.SCHEMA}</p>
       <div class="xfmts" role="radiogroup" aria-label="Format">${X.FORMATS.map((f, i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-fmt="${f.id}" class="xfmt">${icon(f.icon, 's')}<span><b>${esc(f.label)}</b><span class="cap">${esc(f.loss)}</span></span>${icon('check', 's tick')}</button>`).join('')}
-        <div class="xfmt off" aria-disabled="true">${icon('lock', 's')}<span><b>7z with encrypted names</b><span class="cap">Not on this website yet. Use ZIP, or the app.</span></span></div></div>
+</div>
+      <div class="x7z" data-x7z hidden>
+        <p class="note">${icon('key', 's')}<span>Pick a password of 8 characters or more. Keep it safe: without it nobody can open this file, this website included.</span></p>
+        <div class="x7zrow"><label class="tfield"><span>Password</span><input class="tin" type="password" autocomplete="new-password" spellcheck="false" data-x-pw></label><label class="tfield"><span>The same password again</span><input class="tin" type="password" autocomplete="new-password" spellcheck="false" data-x-pw2></label></div>
+        <div class="x7zfoot"><button type="button" class="btn text" data-x-show aria-pressed="false">${icon('eye', 's')}<span>Show the password</span></button><span class="cap" data-x-pwsay role="status"></span></div>
+      </div>
       ${doc.omitted && doc.omitted.length ? `<p class="note">${icon('shield', 's')}<span>Left out of every format: ${esc([...new Set(doc.omitted)].join('; '))}.</span></p>` : ''}
       <div class="row"><button type="button" class="btn fill" data-g="cta" data-x-go>${icon('download', 's')}<span>Export</span></button><button type="button" class="btn text" data-x-close>${icon('x', 's')}Cancel</button></div>`;
     document.body.append(d);
@@ -39,7 +44,19 @@
     let fmt = 'json';
     const done = () => { d.close(); d.remove(); if (back && back.focus) back.focus(); };
     const radios = $$('[data-fmt]', d);
-    const pick = (b) => { fmt = b.dataset.fmt; for (const r of radios) { r.setAttribute('aria-checked', String(r === b)); r.tabIndex = r === b ? 0 : -1; } };
+    const box7z = $('[data-x7z]', d); const pw1 = $('[data-x-pw]', d); const pw2 = $('[data-x-pw2]', d); const pwSay = $('[data-x-pwsay]', d); const go = $('[data-x-go]', d);
+    const pwProblem = () => (pw1.value.length < 8 ? `Use ${8 - pw1.value.length} more character${8 - pw1.value.length === 1 ? '' : 's'}.` : pw1.value !== pw2.value ? 'The two passwords are not the same yet.' : '');
+    const pwDraw = () => {
+      if (fmt !== '7z') { go.disabled = false; return; }
+      const why = pwProblem(); pwSay.textContent = why || 'The passwords match.'; pwSay.dataset.ok = String(!why); go.disabled = !!why;
+    };
+    pw1.addEventListener('input', pwDraw); pw2.addEventListener('input', pwDraw);
+    $('[data-x-show]', d).addEventListener('click', (e) => {
+      const b = e.currentTarget; const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on)); pw1.type = pw2.type = on ? 'text' : 'password';
+      b.innerHTML = `${icon(on ? 'lock' : 'eye', 's')}<span>${on ? 'Hide the password' : 'Show the password'}</span>`;
+    });
+    const pick = (b) => { fmt = b.dataset.fmt; for (const r of radios) { r.setAttribute('aria-checked', String(r === b)); r.tabIndex = r === b ? 0 : -1; } box7z.hidden = fmt !== '7z'; pwDraw(); };
     radios.forEach((r, i) => { r.tabIndex = i ? -1 : 0; r.addEventListener('click', () => pick(r)); });
     $('.xfmts', d).addEventListener('keydown', (e) => {
       if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
@@ -49,19 +66,53 @@
     });
     for (const c of $$('[data-x-close]', d)) c.addEventListener('click', done);
     d.addEventListener('cancel', (e) => { e.preventDefault(); done(); });
-    $('[data-x-go]', d).addEventListener('click', () => {
+    go.addEventListener('click', async () => {
+      if (fmt === '7z' && pwProblem()) { pwDraw(); pw1.focus(); return; }
       try {
-        const out = X.build(fmt, doc);
+        if (fmt === '7z') { go.disabled = true; go.dataset.busy = 'true'; $('span', go).textContent = 'Encrypting'; await new Promise((r) => setTimeout(r, 40)); }
+        const out = X.build(fmt, doc, fmt === '7z' ? { password: pw1.value } : {});
         const url = URL.createObjectURL(new Blob([out.bytes], { type: out.mime }));
         const a = document.createElement('a');
         a.href = url; a.download = out.name; document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
         done();
         toast(say(`Exported ${plural(n, 'row')} as ${X.FORMATS.find((f) => f.id === fmt).label}: ${out.name}`));
-      } catch (e) { toast(say(`The export did not run: ${e.message}`), { kind: 'problem' }); }
+      } catch (e) { toast(say(`The export did not run: ${e.message}`), { kind: 'problem' }); if (d.isConnected) { delete go.dataset.busy; $('span', go).textContent = 'Export'; pwDraw(); } }
     });
     d.showModal();
     $('#x-title', d).focus();
+  }
+
+  // ---------------------------------------------------------------- the password of an encrypted 7z
+  /** Asks for a password; resolves with it, or null when cancelled. */
+  function askPassword(fileName, again) {
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'xdialog xpw';
+      d.setAttribute('aria-labelledby', 'xpw-title');
+      d.innerHTML = `<div class="dhead"><strong id="xpw-title" tabindex="-1">${icon('lock', 's')}Open ${esc(fileName)}</strong><button type="button" class="ibtn" data-pw-close aria-label="Close">${icon('x')}</button></div>
+        ${again ? `<p class="note bad">${icon('error', 's')}<span>That password did not open it. Try again.</span></p>` : '<p class="cap">This 7z is encrypted, names included. Type the password it was made with.</p>'}
+        <form method="dialog" class="xpwform"><label class="tfield"><span>Password</span><input class="tin" type="password" autocomplete="current-password" spellcheck="false" required data-pw-in></label>
+        <div class="row"><button type="submit" class="btn fill shine" data-g="cta">${icon('key', 's')}<span>Open</span></button><button type="button" class="btn text" data-pw-close>${icon('x', 's')}Cancel</button></div></form>`;
+      document.body.append(d);
+      const back = document.activeElement;
+      const end = (v) => { d.close(); d.remove(); if (back && back.focus) back.focus(); resolve(v); };
+      for (const c of $$('[data-pw-close]', d)) c.addEventListener('click', () => end(null));
+      d.addEventListener('cancel', (e) => { e.preventDefault(); end(null); });
+      $('form', d).addEventListener('submit', (e) => { e.preventDefault(); const v = $('[data-pw-in]', d).value; if (v) end(v); });
+      d.showModal();
+      $('[data-pw-in]', d).focus();
+    });
+  }
+  /** Reads an encrypted 7z export, asking for its password; returns its files, or null when cancelled. */
+  async function open7z(name, bytes) {
+    try { return X.unSevenZip(bytes); } catch (e) { if (!e.needsPassword) throw e; }
+    for (let again = false; ; again = true) {
+      const pw = await askPassword(name, again);
+      if (pw === null) return null;
+      await new Promise((r) => setTimeout(r, 30));
+      try { return X.unSevenZip(bytes, pw); } catch (e) { if (!e.wrongPassword) throw e; }
+    }
   }
 
   // ---------------------------------------------------------------- a preview before a bulk run
@@ -363,10 +414,12 @@
     const ext = (f.name.split('.').pop() || '').toLowerCase();
     try {
       let text; let hint = ext;
-      if (ext === 'zip') {
-        const files = X.unzip(new Uint8Array(await f.arrayBuffer()));
+      if (ext === 'zip' || ext === '7z') {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const files = ext === '7z' ? await open7z(f.name, bytes) : X.unzip(bytes);
+        if (!files) return;
         const j = files.find((x) => /\.json$/.test(x.name) && !/manifest\.json$/.test(x.name));
-        if (!j) throw new Error('That ZIP has no JSON export inside.');
+        if (!j) throw new Error(`That ${ext === '7z' ? '7z' : 'ZIP'} has no JSON export inside.`);
         text = new TextDecoder().decode(j.data); hint = 'json';
       } else text = await f.text();
       const head = text.slice(0, 400);

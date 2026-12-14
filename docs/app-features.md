@@ -83,7 +83,7 @@ Counts: Built 45, Part 55, Not yet 17, Website 14, Not for this app 8, 139 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | Version history on your device (`local-history`) | Part | Settings keep a backup of the last saved state, and projects show their versions; no history of every change. |
-| Export in every format (`exports`) | Part | G-code export, the melody picks file and the Melody creator file; lists do not export. |
+| Export in every format (`exports`) | Part | G-code export, the melody picks file and the Melody creator file; lists do not export. The website now also exports an encrypted 7z (AES-256, names hidden) and imports it back with its password on the Activity page. |
 | Select many, act once (`bulk-actions`) | Part | Multi-device selects all shown printers and pauses, resumes or sends to them; other lists do not. |
 | Changelog (`changelog`) | Built | Help, What is new: every release made from the repository's history when the app is built (newest first, with a Latest badge), filter with the regex builder, change-type chips and a date range, Copy this view and Export this view as Markdown, and each change's commit opens in your browser. |
 | Help that works offline (`offline-docs`) | Built | Help carries the repository's articles inside the app (147 today), grouped, searchable by title and text, with a breadcrumb, On this page, Related and three text sizes. Links between articles open in Help; web links open in your browser. Press F1. |
