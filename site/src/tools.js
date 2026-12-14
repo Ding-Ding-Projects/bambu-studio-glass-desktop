@@ -915,7 +915,7 @@
       const el = (k) => $(`[data-dy="${k}"]`, panel);
       let status = {};
       try { status = JSON.parse(($('#dy-data', panel) || {}).textContent || '{}'); } catch { status = {}; }
-      const st = { ev: D.EVENTS[0].id, idle: false, batch: false, pct: 62, reach: true, frames: [], at: 0, gif: null, playing: B.moving() };
+      const st = { ev: D.EVENTS[0].id, idle: false, batch: false, pct: 62, reach: true, frames: [], at: 0, file: null, fmt: 'webp', playing: B.moving() };
       const cv = el('canvas');
       const ctx = cv.getContext('2d');
       const rgb = D.PALETTE.map((c) => `rgb(${c[0]},${c[1]},${c[2]})`);
@@ -933,19 +933,28 @@
         }
       };
       const KB = (n) => `${(n / 1024).toFixed(1)} KiB`;
+      // The file is written and read back a moment after the last change, so dragging stays smooth.
+      let fileT = 0;
+      const fileNow = () => {
+        clearTimeout(fileT); fileT = 0;
+        const webp = st.fmt === 'webp';
+        st.file = webp ? D.encodeWebp(st.frames) : D.encodeGif(st.frames);
+        const back = webp ? D.readWebp(st.file) : D.readGif(st.file);
+        const gate = D.gate(st.file, back);
+        const over = st.file.length > D.LIMIT_BYTES;
+        el('size').textContent = `${webp ? 'WebP' : 'GIF'}, ${KB(st.file.length)} of ${D.LIMIT_BYTES / 1024} KiB, ${st.frames.length} frames`;
+        el('size').className = 'chip ' + (over ? 'bad' : 'mute');
+        el('bar').style.width = Math.min(100, Math.round((st.file.length / D.LIMIT_BYTES) * 100)) + '%';
+        el('bar').parentElement.classList.toggle('over', over);
+        el('gate').innerHTML = gate.map((g) => `<li class="${g.ok ? 'ok' : 'warn'}">${icon(g.ok ? 'check' : 'warn', 's')}<div><strong>${esc(g.label)}</strong><span class="cap">${esc(g.note)}</span></div></li>`).join('');
+        el('gif').disabled = false;
+      };
+      const writeFile = () => { clearTimeout(fileT); el('gif').disabled = true; el('size').textContent = 'Writing the file'; fileT = setTimeout(fileNow, 140); };
       const make = () => {
         const ev = eventOf();
         st.frames = D.frames({ text: ev.text, led: ev.led, pct: st.pct, idle: st.idle, batch: st.batch });
         st.at = st.idle ? 0 : Math.min(D.W, st.frames.length - 1);
-        st.gif = D.encodeGif(st.frames);
-        const back = D.readGif(st.gif);
-        const gate = D.gate(st.gif, back);
-        const over = st.gif.length > D.LIMIT_BYTES;
-        el('size').textContent = `${KB(st.gif.length)} of ${D.LIMIT_BYTES / 1024} KiB, ${st.frames.length} frames`;
-        el('size').className = 'chip ' + (over ? 'bad' : 'mute');
-        el('bar').style.width = Math.min(100, Math.round((st.gif.length / D.LIMIT_BYTES) * 100)) + '%';
-        el('bar').parentElement.classList.toggle('over', over);
-        el('gate').innerHTML = gate.map((g) => `<li class="${g.ok ? 'ok' : 'warn'}">${icon(g.ok ? 'check' : 'warn', 's')}<div><strong>${esc(g.label)}</strong><span class="cap">${esc(g.note)}</span></div></li>`).join('');
+        writeFile();
         el('chip').textContent = st.idle ? 'Idle frame' : st.batch ? '3 events in one frame' : 'One event';
         cv.setAttribute('aria-label', st.idle ? 'Idle frame, animated, progress full' : `Scrolling frame: ${D.clean(ev.text)}, progress ${st.pct} percent`);
         el('pct').disabled = st.idle;
@@ -969,8 +978,10 @@
       playBtn.addEventListener('click', () => { st.playing = !st.playing; drawPlay(); run(); });
       el('step').addEventListener('click', () => { st.playing = false; drawPlay(); stop(); st.at = (st.at + 1) % st.frames.length; paint(); });
       el('gif').addEventListener('click', () => {
-        const ok = D.gate(st.gif).every((g) => g.ok);
-        saveBlob(new Blob([st.gif], { type: 'image/gif' }), st.idle ? 'display-idle.gif' : `display-${st.ev}.gif`);
+        if (fileT) fileNow();
+        const ok = D.gate(st.file).every((g) => g.ok);
+        const ext = st.fmt === 'webp' ? 'webp' : 'gif';
+        saveBlob(new Blob([st.file], { type: `image/${ext}` }), st.idle ? `display-idle.${ext}` : `display-${st.ev}.${ext}`);
         if (!ok) toast('Saved, but the frame is past the size the display takes.');
       });
       el('png').addEventListener('click', () => {
@@ -990,6 +1001,12 @@
         make(); run();
       });
       wireSwitch(el('batch'), (on) => { st.batch = on; make(); run(); });
+      for (const b of $$('button', el('fmt'))) b.addEventListener('click', () => {
+        for (const x of $$('button', el('fmt'))) x.setAttribute('aria-pressed', String(x === b));
+        st.fmt = b.dataset.value === 'gif' ? 'gif' : 'webp';
+        $('span', el('gif')).textContent = st.fmt === 'webp' ? 'Save animated WebP' : 'Save animated GIF';
+        writeFile();
+      });
       let queued = 0;
       el('pct').addEventListener('input', (e) => {
         st.pct = Number(e.target.value) || 0;

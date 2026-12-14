@@ -3728,7 +3728,7 @@ ${history.map(relCard).join('\n')}
     <div class="thead"><h2 id="dy-prev">Display frame preview</h2><span class="chip mute" ${dy('chip')}>One event</span></div>
     <div class="tdyscreen"><canvas ${dy('canvas')} width="${DY.W * 10}" height="${DY.H * 10}" role="img" aria-label="Display frame"></canvas></div>
     <p class="cap">${DY.W} by ${DY.H} pixel display, drawn at 10 times size.</p>
-    <div class="trow">${tbtn(dy('play'), 'pause', 'Pause')}${tbtn(dy('step'), 'arrow', 'Next frame')}${tbtn(dy('png'), 'image', 'Save this frame')}${tbtn(dy('gif'), 'download', 'Save animated GIF', 'btn fill shine')}</div>
+    <div class="trow">${tbtn(dy('play'), 'pause', 'Pause')}${tbtn(dy('step'), 'arrow', 'Next frame')}${tbtn(dy('png'), 'image', 'Save this frame')}${tbtn(dy('gif'), 'download', 'Save animated WebP', 'btn fill shine')}</div>
   </section>
   <section class="card tcard tdymake" aria-labelledby="dy-make">
     <div class="thead"><h2 id="dy-make">Make a frame</h2></div>
@@ -3737,6 +3737,8 @@ ${history.map(relCard).join('\n')}
     <div class="orow"><span id="opt-dybatch">Batch events</span><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="opt-dybatch" ${dy('batch')} data-info="Up to three events share one frame, with a count of the rest."><span class="thumb">${icon('check', 's')}</span></button></div>
     <label class="tdypct"><span>Progress</span><input type="range" min="0" max="100" step="1" value="62" ${dy('pct')} aria-label="Progress" data-no-info><strong ${dy('pcttxt')}>62%</strong></label>
     <p class="cap">The idle frame stays animated at 100 percent; it is never a still picture. Progress is factual, never estimated.</p>
+    <div class="seg ctl" role="group" aria-label="File type" ${dy('fmt')}>${[['webp', 'WebP', 'image'], ['gif', 'GIF', 'image']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>
+    <p class="cap">The display takes WebP, written lossless here. GIF is for sharing the animation elsewhere.</p>
     <div class="thead"><h3 id="dy-size">Frame file</h3><span class="chip mute" ${dy('size')}>0 KiB of ${DY.LIMIT_BYTES / 1024} KiB</span></div>
     <div class="tdybar" aria-hidden="true"><span ${dy('bar')}></span></div>
     <ul class="ticgatelist" ${dy('gate')} data-no-info></ul>

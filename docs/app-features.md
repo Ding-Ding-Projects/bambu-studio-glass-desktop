@@ -150,7 +150,7 @@ Counts: Built 45, Part 56, Not yet 16, Website 14, Not for this app 8, 139 in al
 | Status Hub (`status-hub`) | Website | The website publishes the project's status report as status.json with a Status page; the shared Status Hub is a separate project. |
 | Status in Discord (`discord-status-bridge`) | Not yet | The website's Tools page builds the Discord message from the published status.json and checks it against Discord's limits; the bridge in the Status Hub posts. |
 | Alarm messages (`panic-webhooks`) | Not yet | The website's Tools page builds the fixed alarm message, runs the fail-closed guards on your destinations and simulates the dispatch order; the Status Hub sends. |
-| Status on a Tidbyt display (`tidbyt-displays`) | Not yet | The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping GIF it checks against the size limit; frames stay suspended. |
+| Status on a Tidbyt display (`tidbyt-displays`) | Not yet | The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping lossless WebP, the format the display takes, or a GIF, each read back and checked against the size limit; frames stay suspended. |
 
 ## Build and install
 

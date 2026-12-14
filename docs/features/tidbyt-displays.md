@@ -10,17 +10,17 @@ Status frames for a small pixel display.
 
 ## On this website
 
-The Pixel display tab on the Tools page draws the status frames the Status Hub's design describes for a 64 by 32 pixel display, pixel for pixel at 10 times size: an event frame that scrolls its message with a status light and a progress bar, a batch frame that counts the rest, an idle frame that stays animated at full progress, and a frame made from this site's status.json for the newest release. It plays the frames, steps through them, saves one as a PNG, and saves the whole animation as a looping GIF that it reads back pixel for pixel and checks against the display's 32 KiB limit. Display frames are suspended in the Status Hub, a separate app, so the registered displays are shown as paused and Try a send says plainly that nothing was sent. The real display takes WebP; a browser cannot write an animated WebP, so this page writes GIF.
+The Pixel display tab on the Tools page draws the status frames the Status Hub's design describes for a 64 by 32 pixel display, pixel for pixel at 10 times size: an event frame that scrolls its message with a status light and a progress bar, a batch frame that counts the rest, an idle frame that stays animated at full progress, and a frame made from this site's status.json for the newest release. It plays the frames, steps through them, saves one as a PNG, and saves the whole animation as a looping lossless WebP, the format the display takes, or as a GIF for sharing; either file is read back pixel for pixel and checked against the display's 32 KiB limit. Display frames are suspended in the Status Hub, a separate app, so the registered displays are shown as paused and Try a send says plainly that nothing was sent.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#display)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping GIF it checks against the size limit; frames stay suspended.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping lossless WebP, the format the display takes, or a GIF, each read back and checked against the size limit; frames stay suspended.
 
 ## Settings
 
-Open Tools and choose Pixel display. Pick an event or the idle frame, switch batch on or off, move the progress, then save the frame or the animated GIF.
+Open Tools and choose Pixel display. Pick an event or the idle frame, switch batch on or off, move the progress, then save the frame, or the animation as WebP or GIF.
 
 ## When it goes wrong
 
@@ -32,7 +32,7 @@ Frames are drawn in this browser from the public status.json. Nothing is sent or
 
 ## How it was checked
 
-Tests check the font, the scrolling and idle frames, the progress bar, that the GIF reads back pixel for pixel through noise and the dictionary reset, the size limit, and that the tab sends and keeps nothing. The saved GIFs were also read by a separate decoder, which agreed pixel for pixel. Checked on desktop, phone and light theme.
+Tests check the font, the scrolling and idle frames, the progress bar, that the GIF and the WebP read back pixel for pixel through noise and the dictionary reset, the size limit, and that the tab sends and keeps nothing. The saved GIFs were also read by a separate decoder, which agreed pixel for pixel. The WebP files were read by libwebp through Pillow and by the browser's own image decoder, and every frame of every file matched pixel for pixel. Checked on desktop, phone and light theme.
 
 ## Related
 
