@@ -16,7 +16,7 @@ The Minecraft rule examples page has a Server manager tab: local, Docker and SSH
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows the manager working on sample servers on its Minecraft rule examples page and makes real start files; this app hosts no game server.
+From the app's record, docs/app-features.md: Partly built in the app. The Game servers page lists every server with its state, makes a new one with edition, channel, version, server type and place checked against each other (and the Java it needs), and writes the start files the website makes into the server's own folder. A server on this PC runs as a java process with the server program the person picked; a Docker one runs with docker compose here or on another machine over SSH. Start, Stop, Back up world (a zip beside the server), online players and the console with commands all work. The EULA stays false until the person turns its switch on. Tried only with a stand-in java and a stand-in docker; a real Minecraft server has not been run. Plain SSH servers only get their start files, and downloading the server program is left to the person.
 
 ## Settings
 

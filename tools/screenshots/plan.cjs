@@ -392,6 +392,14 @@ module.exports = {
     { name: 'webapp-deployed', run: `await new Promise((r) => { const t = setInterval(() => { const d = window.bsgUi.webapp.state().dep; if (d && (d.result || d.error)) { clearInterval(t); r(); } }, 200); });`, wait: 1800 },
     { name: 'webapp-rollback', run: `const w = window.bsgUi.webapp; w.closeDeploy(); document.querySelectorAll('.g-toast').forEach((n) => n.remove()); w.rollback();`, wait: 1600 },
     { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.g-dialog').forEach((d) => d.closest('.g-scrim') ? d.closest('.g-scrim').remove() : d.remove());`, wait: 400 },
+    { name: 'mc', run: go('mc') + `document.querySelectorAll('.g-toast').forEach((n) => n.remove()); const m = window.bsgUi.mc; await m.load(); m.pick('workshop-survival'); await m.start(); await new Promise((r) => { const t = setInterval(() => { const s = m.state().v.servers.find((x) => x.id === 'workshop-survival'); if (s && s.online.length === 3) { clearInterval(t); r(); } }, 200); }); await m.send('say clip printed, coming down'); m.form({ name: 'Lab weekend', difficulty: 'peaceful' }); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1800 },
+    { name: 'mc-create-check', run: `const m = window.bsgUi.mc; m.form({ channel: 'Preview' }); m.pick('kids-world'); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1200 },
+    { name: 'mc-eula', run: `const m = window.bsgUi.mc; m.form({ channel: 'Release' }); m.pick('old-modpack');`, wait: 1000 },
+    { name: 'mcvisitor', run: go('mcvisitor') + `const m = window.bsgUi.mc; m.pick('workshop-survival'); await m.refresh(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
+    { name: 'mcvisitor-approved', run: `const m = window.bsgUi.mc; await m.play(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
+    { name: 'mcvisitor-reused', run: `const m = window.bsgUi.mc; await m.replay(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1200 },
+    { name: 'mcworld', run: go('mcworld') + `const m = window.bsgUi.mc; m.pick('kids-world'); m.world({ seed: '-4172093318', chunks: 100 }); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
+    { name: 'mcworld-amplified', run: `const m = window.bsgUi.mc; m.world({ levelType: 'minecraft:amplified', shape: 'circle', chunks: 240, gamemode: 'creative' });`, wait: 1200 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

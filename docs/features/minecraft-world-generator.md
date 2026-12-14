@@ -16,7 +16,7 @@ Tools has a World generator on the Minecraft rule examples page: server version,
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website makes a real server.properties and a world plan from these settings on its Minecraft rule examples page; this app hosts no game server.
+From the app's record, docs/app-features.md: Partly built in the app. The World generator page sets the next world of a stopped server: seed with a land and water preview, world type, game mode, difficulty, structures, spawn protection and its size as a world border, written into the server's own server.properties. An old world moves into the backups first, behind two keys. The settings can be saved as a folder or a ZIP. Pre-making the chunks before anyone plays needs a server plugin and is not done.
 
 ## Settings
 

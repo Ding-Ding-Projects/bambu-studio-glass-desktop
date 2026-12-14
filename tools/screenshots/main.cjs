@@ -217,6 +217,30 @@ process.noAsar = false;
   const first = Wc.update(Wc.sample(), 'e1', { text: 'Printers this minute' });
   seed.deploy(first, { target: 'local' }).then(() => seed.deploy(Wc.sample(), { target: 'local' })).catch((e) => console.error('web app seed:', e.message));
 }
+// Game servers: four sample servers in the profile, run by a stand-in java and the stand-in docker.
+// Their EULA files say accepted only because they are made-up test servers; no real server runs.
+{
+  process.env.BSG_JAVA = path.join(appDir, 'tests', 'fixtures', 'fake-java.cjs');
+  process.env.BSG_MC_DIR = path.join(profile, 'Game servers');
+  process.env.BSG_MC_VISITOR_PORT = String(40000 + ((process.pid + 11) % 20000));
+  process.env.FAKE_MC_JOINS = 'maker_ana,bench_kai,lab_ivy';
+  process.env.FAKE_MC_TURNED = 'visitor_lu';
+  const { makeServers } = require(path.join(appDir, 'minecraft.cjs'));
+  const seed = makeServers({ dir: process.env.BSG_MC_DIR, env: process.env });
+  if (!seed.list().length) {
+    const base = { edition: 'java', channel: 'Release', difficulty: 'normal' };
+    const a = seed.create({ ...base, name: 'Workshop survival', version: '1.21.4', flavour: 'Paper', place: 'Docker', whitelist: true });
+    seed.create({ ...base, name: 'Bench creative', edition: 'bedrock', version: '1.21.50', flavour: 'Vanilla Bedrock server', place: 'SSH', host: 'pi@bench.local' });
+    const k = seed.create({ ...base, name: 'Kids world', version: '1.20.6', flavour: 'Fabric', place: 'This PC' });
+    seed.create({ ...base, name: 'Old modpack', channel: 'Older', version: '1.12.2', flavour: 'Forge', place: 'SSH Docker', host: 'studio' });
+    seed.eula(a.id, true);
+    seed.eula(k.id, true);
+    const jar = path.join(profile, 'fabric-server.jar');
+    fs.writeFileSync(jar, Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(64)]));
+    seed.setJar(k.id, jar);
+    seed.update(a.id, { visitor: true, codeLife: 5, bans: ['griefer_x'] });
+  }
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

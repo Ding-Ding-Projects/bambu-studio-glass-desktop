@@ -16,7 +16,7 @@ Tools has a Minecraft rule examples page. On a sample server you turn the whitel
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows the rule working on a sample server on its Minecraft rule examples page; this app hosts no game server.
+From the app's record, docs/app-features.md: Partly built in the app. The Visitor approval page turns the native whitelist and the visitor page on and off per server, sets the code lifetime and the bans. When the server turns a player away, a one-time code for that player and server is made, and the visitor page (a plain form on this computer, only while some server wants it) checks the code, refuses expired, reused, rate-limited, wrong-server, wrong-player and banned tries, then has the server itself whitelist the player and reads whitelist.json back. Putting the code inside the server's own disconnect message needs a server plugin, so the code shows to the operator to pass on. Tried with stand-in servers only.
 
 ## Settings
 

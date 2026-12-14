@@ -288,7 +288,7 @@ contextBridge.exposeInMainWorld('bsg', {
     show: (p) => ipcRenderer.invoke('inst:show', p),
     onStep: (fn) => ipcRenderer.on('inst:step', (_e, s) => fn(s)),
   },
-  // Local models: what this computer has, the model store with fit verdicts, and Ollama's pull queue.
+  // Web app builder: versions in Git, deploy and roll back with docker compose.
   webapp: {
     state: () => ipcRenderer.invoke('wa:state'),
     open: (slug) => ipcRenderer.invoke('wa:open', slug),
@@ -301,6 +301,27 @@ contextBridge.exposeInMainWorld('bsg', {
     openDir: (slug) => ipcRenderer.invoke('wa:open-dir', slug),
     onStep: (fn) => ipcRenderer.on('wa:step', (_e, s) => fn(s)),
   },
+  // Game servers: Minecraft servers made, started and watched; visitor approval and the world generator.
+  mc: {
+    list: () => ipcRenderer.invoke('mc:list'),
+    create: (spec) => ipcRenderer.invoke('mc:create', spec),
+    eula: (id, on) => ipcRenderer.invoke('mc:eula', id, on),
+    pickJar: (id) => ipcRenderer.invoke('mc:pick-jar', id),
+    update: (id, patch) => ipcRenderer.invoke('mc:update', id, patch),
+    start: (id) => ipcRenderer.invoke('mc:start', id),
+    send: (id, line) => ipcRenderer.invoke('mc:send', id, line),
+    stop: (id) => ipcRenderer.invoke('mc:stop', id),
+    backup: (id) => ipcRenderer.invoke('mc:backup', id),
+    whitelist: (id) => ipcRenderer.invoke('mc:whitelist', id),
+    issue: (id, name) => ipcRenderer.invoke('mc:issue', id, name),
+    approve: (id, form) => ipcRenderer.invoke('mc:approve', id, form),
+    world: (id, opts) => ipcRenderer.invoke('mc:world', id, opts),
+    exportWorld: (id, zip) => ipcRenderer.invoke('mc:export', id, zip),
+    remove: (id) => ipcRenderer.invoke('mc:remove', id),
+    openDir: (id) => ipcRenderer.invoke('mc:open-dir', id),
+    onEvent: (fn) => ipcRenderer.on('mc:event', (_e, ev) => fn(ev)),
+  },
+  // Local models: what this computer has, the model store with fit verdicts, and Ollama's pull queue.
   llm: {
     state: (again) => ipcRenderer.invoke('llm:state', again),
     offline: (on) => ipcRenderer.invoke('llm:offline', on),
