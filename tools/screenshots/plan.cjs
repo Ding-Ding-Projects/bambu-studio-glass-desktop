@@ -413,6 +413,13 @@ module.exports = {
     { name: 'api-run', run: `const a = window.bsgUi.apiRunner; a.tab('params'); a.iterations(3); await a.run(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
     { name: 'api-ssh', run: `const a = window.bsgUi.apiRunner; a.pick('Workshop', 'Pause print'); a.tab('body'); a.place('ssh', 'pi@bench.local'); await a.send(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
     { name: 'api-door', run: `const a = window.bsgUi.apiRunner; a.place('pc'); const c = a.state().v.collections.find((x) => x.readOnly); a.pick(c.name, ''); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1200 },
+    { name: 'forge', run: go('forge') + `const f = window.bsgUi.forge; const b = window.bsg.forge; const have = (await b.list()).v.accounts;
+        if (!have.length) for (const d of [{ kind: 'github', token: 'tok-gh' }, { kind: 'gitlab', token: 'tok-gl' }, { kind: 'forgejo', host: 'codeberg.org', token: 'tok-fj' }]) { const r = await b.add(d); if (!r.ok) throw new Error(r.error); }
+        await f.load(); await f.readFiles(); f.setName('bsg-printer-profiles'); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1800 },
+    { name: 'forge-fork', run: `const f = window.bsgUi.forge; const gl = f.state().v.accounts.find((a) => a.kind === 'gitlab'); f.pick(gl.id); f.pickRoute('fork'); f.setVis('public'); f.setUpstream('print-commons/glass-profiles'); f.setName('hinge-profiles');`, wait: 1400 },
+    { name: 'forge-published', run: `const f = window.bsgUi.forge; f.pickRoute('copy'); f.setVis('private'); f.setUpstream(''); f.setName('bsg-printer-profiles-' + Date.now().toString(36)); await new Promise((r) => setTimeout(r, 700)); await f.publish(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 2400 },
+    { name: 'forge-add', run: `window.bsgUi.forge.addAccount({ kind: 'forgejo', host: 'git.workshop.lan', error: '' });`, wait: 1200 },
+    { run: `document.querySelectorAll('.g-scrim').forEach((n) => { if (n.querySelector('[aria-label="Add a forge account"]')) n.querySelector('.g-dialog-actions button').click(); });`, wait: 400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

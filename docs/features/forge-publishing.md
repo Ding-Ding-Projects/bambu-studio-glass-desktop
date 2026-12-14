@@ -16,7 +16,7 @@ Tools has a Publishing to a forge page. Accounts lists sample accounts on GitHub
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website decides the route with its reason, shows each forge's real calls and git commands, and saves the profile repository as a zip on the Publishing to a forge page; the accounts there are samples.
+From the app's record, docs/app-features.md: Partly built in the app. The Publish to a forge page (New tab, or the command search) signs in to several GitHub, GitLab and Codeberg or Forgejo accounts with a personal access token that is checked with the forge and sealed in the Windows key store (DPAPI through Electron safeStorage), never in settings or an export. It builds Bambu user presets for this project's printer, changed process settings and Ink (app/forge.cjs), checks the repository name live, and publishes as Private or Public (Public asks first) by Fork or Copy and push, showing each step and the route taken; the publish history is the only list Open will follow. Tried only against stand-in forge servers in app/tests/forge.test.cjs and the screenshots; no real forge has been called yet. The website decides the route with its reason, shows each forge's real calls and git commands, and saves the profile repository as a zip on the Publishing to a forge page; the accounts there are samples.
 
 ## Settings
 

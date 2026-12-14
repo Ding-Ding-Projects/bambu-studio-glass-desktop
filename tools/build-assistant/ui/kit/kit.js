@@ -81,6 +81,7 @@
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect>',
     filter: '<path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5z"></path>',
     chart: '<path d="M4 4v16h16"></path><path d="M7 15l4-4 3 3 5-6"></path>',
+    branch: '<circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 7v10M18 10c0 4-6 3-6 7"></path>',
   };
 
   function icon(name, size = 20) {

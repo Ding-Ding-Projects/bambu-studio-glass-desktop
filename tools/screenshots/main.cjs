@@ -306,6 +306,17 @@ process.noAsar = false;
     ], current: 'workshop-lan', globals: [{ key: 'serial', value: '01S00C-SAMPLE' }] }, null, 2));
   }
 }
+// Publish to a forge: every forge goes to a stand-in on this machine, and the plan signs in to it.
+{
+  const { standIn } = require(path.join(appDir, 'tests', 'fixtures', 'forge-stand-in.cjs'));
+  const f = standIn();
+  f.make('github', 'print-commons', 'glass-profiles', { priv: false, files: { 'README.md': '# Glass profiles\n' } });
+  f.make('github', 'maker-one', 'hinge-profiles', { priv: true });
+  const fport = 40000 + ((process.pid + 29) % 20000);
+  f.server.listen(fport, '127.0.0.1');
+  process.env.BSG_FORGE_API = `http://127.0.0.1:${fport}`;
+  process.env.BSG_FORGE_DIR = path.join(profile, 'Forge');
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.
@@ -377,6 +388,16 @@ let failedAt = '';
 if (process.platform === 'linux' && typeof safeStorage.getSelectedStorageBackend === 'function') {
   const backend = safeStorage.getSelectedStorageBackend.bind(safeStorage);
   safeStorage.getSelectedStorageBackend = () => (backend() === 'basic_text' ? 'screenshots_stand_in' : backend());
+  // The same for the pages that only ask whether a key store is there, such as Publish to a forge,
+  // whose tokens here are made up for the stand-in forges.
+  // Electron's plain fallback seals nothing, so a stand-in seal takes its place here alone.
+  const available = safeStorage.isEncryptionAvailable.bind(safeStorage);
+  const enc = safeStorage.encryptString.bind(safeStorage);
+  const dec = safeStorage.decryptString.bind(safeStorage);
+  const standIn = () => !available() && app.isReady() && backend() === 'basic_text';
+  safeStorage.isEncryptionAvailable = () => available() || standIn();
+  safeStorage.encryptString = (t) => (standIn() ? Buffer.from('shots:' + Buffer.from(String(t)).toString('base64')) : enc(t));
+  safeStorage.decryptString = (b) => (standIn() && b.toString().startsWith('shots:') ? Buffer.from(b.toString().slice(6), 'base64').toString() : dec(b));
 }
 dialog.showOpenDialog = async () => (nextPick ? { canceled: false, filePaths: [nextPick] } : { canceled: true, filePaths: [] });
 

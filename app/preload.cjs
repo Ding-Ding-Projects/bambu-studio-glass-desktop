@@ -326,6 +326,19 @@ contextBridge.exposeInMainWorld('bsg', {
     send: (r, opts) => ipcRenderer.invoke('api:send', r, opts),
     script: (job) => ipcRenderer.invoke('api:script', job),
   },
+  // Publish to a forge: signed-in accounts and a publish; tokens stay on the main side.
+  forge: {
+    list: () => ipcRenderer.invoke('forge:list'),
+    add: (d) => ipcRenderer.invoke('forge:add', d),
+    signOut: (id) => ipcRenderer.invoke('forge:sign-out', id),
+    setActive: (id) => ipcRenderer.invoke('forge:active', id),
+    refresh: () => ipcRenderer.invoke('forge:refresh'),
+    check: (q) => ipcRenderer.invoke('forge:check', q),
+    files: (p) => ipcRenderer.invoke('forge:files', p),
+    publish: (req) => ipcRenderer.invoke('forge:publish', req),
+    open: (url) => ipcRenderer.invoke('forge:open', url),
+    onStep: (fn) => ipcRenderer.on('forge:step', (_e, s) => fn(s)),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

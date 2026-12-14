@@ -1078,6 +1078,13 @@
       document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
       return true;
     },
+    // The profiles this project uses, for Publish to a forge: the presets by name and the process
+    // values changed from the preset, as Bambu Studio keeps a user preset.
+    profiles: () => ({
+      printer: state.printer, process: state.process,
+      changes: isFull() ? P.overrides(state.values, state.baseSet || state.processSet) : {},
+      inks: P.slots(state.slots, state.colours).filter((s) => s.preset).map((s) => ({ name: s.preset, colour: s.colour || '' })),
+    }),
     state: () => ({ mode: state.mode, startupMode: currentStartup(), startupModes: state.startupModes.slice(), error: state.error || '', vendor: state.vendor, printers: state.printers.map((x) => x.name), printer: state.printer, process: state.process, slots: [...state.slots], plate: state.plate, values: { ...state.values } }),
   };
 

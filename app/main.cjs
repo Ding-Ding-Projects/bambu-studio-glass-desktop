@@ -47,6 +47,7 @@ const { registerOllamaIpc } = require('./ollama.cjs');
 const { registerWebAppIpc } = require('./webapp.cjs');
 const { registerMinecraftIpc } = require('./minecraft.cjs');
 const { registerApiRunnerIpc } = require('./apirunner.cjs');
+const { registerForgeIpc } = require('./forge.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -255,6 +256,7 @@ function registerIpc() {
   registerWebAppIpc({ ipcMain, shell, app, getWin: () => win });
   registerMinecraftIpc({ ipcMain, shell, dialog, app, getWin: () => win });
   registerApiRunnerIpc({ ipcMain, dialog, app, safeStorage, getWin: () => win });
+  registerForgeIpc({ ipcMain, app, safeStorage, shell, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
