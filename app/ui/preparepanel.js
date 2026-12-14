@@ -21,7 +21,7 @@
   const state = {
     mode: 'walls-only', vendor: 'BBL', plateProtocol: 0, startupModes: ['normal'],
     printers: [], processes: [], inks: [],
-    printer: '', process: '', choice: '', slots: [''], colours: [], picked: 0, plate: 'Textured PEI Plate',
+    printer: '', process: '', choice: '', slots: [''], colours: [], trays: [], inkIds: {}, picked: 0, plate: 'Textured PEI Plate',
     printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
   };
@@ -151,7 +151,7 @@
     chip.title = isFull() ? `Slices with ${info.engine || 'the source app\'s slicing library'}` : 'Install the full slicing engine for infill, supports and the printer presets';
     $('opt-bed').disabled = isFull();
     $('opt-nozzle').disabled = isFull();
-    $('ink-note').textContent = isFull() ? 'Pick a slot, then the Ink loaded in it.' : 'The walls-only engine prints with one Ink.';
+    $('ink-note').textContent = isFull() ? 'Pick a slot to see or change its Ink. An object prints with the Ink on its chip; the buttons above move objects onto the picked slot.' : 'The walls-only engine prints with one Ink.';
   }
 
   // ---------- Printer, process and Ink presets ----------
@@ -205,6 +205,20 @@
     finally { following = false; }
   }
   document.addEventListener('bsg:printers', () => { followConnected().catch(() => {}); });
+  // Bambu's own code for each Ink preset of this printer, which the Ink Dispenser reports per spool.
+  async function inkIdsFor(inks) {
+    if (!api.presets?.inkIds || !inks.length) return {};
+    try { const r = await api.presets.inkIds({ vendor: state.vendor, names: inks.map((f) => f.name) }); return r && r.ok ? r.ids || {} : {}; } catch { return {}; }
+  }
+  // The trays the kept Inks were synced from, when the same printer and Inks come back.
+  function keptTrays(printer, slots) {
+    try {
+      const k = JSON.parse(localStorage.getItem('bsg.inkTrays') || 'null');
+      if (k && k.printer === printer && JSON.stringify(k.inks) === JSON.stringify(slots) && Array.isArray(k.trays))
+        return k.trays.slice(0, slots.length).map((t) => (typeof t === 'string' ? t.slice(0, 6) : ''));
+    } catch { /* nothing kept */ }
+    return [];
+  }
   async function choosePrinter(name, { keep = {}, persist = true } = {}) {
     const r = await api.slicer.profiles({ vendor: state.vendor, printer: name });
     if (!r || !r.ok) { Kit.toast(r && r.error ? r.error : 'The printer presets could not be read.', { error: true }); return; }
@@ -215,6 +229,7 @@
     if (currentStartup() !== previousMode) invalidateStartup();
     state.processes = r.processes || [];
     state.inks = r.filaments || [];
+    state.inkIds = await inkIdsFor(state.inks);
     showPrinter();
     const own = state.mine.selected[state.printer];
     const ownOk = own && minePresets().some((u) => u.name === own);
@@ -222,6 +237,7 @@
     const inkOpts = state.inks.map((f) => ({ value: f.name, label: f.name }));
     const wanted = (keep.inks && keep.inks.length ? keep.inks : [r.default_filament]).filter((n) => state.inks.some((f) => f.name === n));
     state.slots = wanted.length ? wanted : [inkOpts.length ? inkOpts[0].value : ''];
+    state.trays = keptTrays(state.printer, state.slots);
     state.picked = Math.min(state.picked, state.slots.length - 1);
     fill($('opt-ink'), inkOpts, state.slots[state.picked], 'No Ink presets for this printer');
     renderLayerChoices();
@@ -334,12 +350,15 @@
   }
   function save() {
     if (!isFull()) return;
-    api.slicer.select({ vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) }).catch(() => {});
+    api.slicer.select({ vendor: state.vendor, printer: state.printer, process: state.process, inks: P.sliceInks(state.slots) }).catch(() => {});
+    try { localStorage.setItem('bsg.inkTrays', JSON.stringify({ printer: state.printer, inks: state.slots, trays: state.trays })); } catch { /* storage full or off */ }
   }
   $('opt-printer').addEventListener('change', (e) => { if (e.target.value && e.target.value !== state.printer) editing(() => choosePrinter(e.target.value)); });
   $('opt-process').addEventListener('change', (e) => editing(() => chooseProcess(e.target.value)));
   $('opt-ink').addEventListener('change', (e) => editing(async () => {
     state.slots[state.picked] = e.target.value;
+    // An Ink picked by hand no longer stands for the tray it was synced from.
+    state.trays[state.picked] = '';
     state.inkSets[state.picked] = await presetSettings('ink', e.target.value);
     state.temps[state.picked] = {};
     renderSlots();
@@ -358,7 +377,9 @@
       const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. Double-click to pick its colour.`,
         onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); },
         ondblclick: () => { if (ui.colour) ui.colour.open(i); } },
-      el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`));
+      el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`),
+      ...(state.trays[i] ? [el('small', { class: 'g-prep-slottray', title: `Synced from tray ${state.trays[i]} of the Ink Dispenser`, text: state.trays[i] })] : []),
+      el('span', { class: 'g-prep-slotuse', 'data-slot': String(s.slot), 'aria-hidden': 'true' }));
       box.append(b);
     });
     // On a two-nozzle printer, each Ink goes to the left or right nozzle, or the slicer chooses.
@@ -379,6 +400,7 @@
       box.append(el('button', { type: 'button', class: 'g-prep-slot is-add', 'aria-label': 'Add an Ink slot', title: 'Add an Ink slot',
         onclick: () => editing(async () => {
           state.slots.push(state.slots[state.slots.length - 1]);
+          state.trays[state.slots.length - 1] = '';
           state.picked = state.slots.length - 1;
           await loadInkSets();
           $('opt-ink').value = state.slots[state.picked];
@@ -386,6 +408,46 @@
         }) }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
     }
     renderSelected();
+    renderInkUse();
+  }
+  // Which Inks the objects on this plate print with: a count on each slot, the heat the slice
+  // will ask for, and buttons that put the selected object, or every object, on the picked Ink.
+  // Picking a slot above only shows and edits that Ink; it does not move any object onto it.
+  function renderInkUse() {
+    const box = $('ink-use');
+    if (!box) return;
+    const use = P.inkUse(state.objects);
+    for (const dot of $('ink-slots').querySelectorAll('.g-prep-slotuse')) {
+      const n = use[Number(dot.dataset.slot)] || 0;
+      dot.textContent = n ? String(n) : '';
+      dot.title = n ? `${n === 1 ? 'One object prints' : `${n} objects print`} with this Ink` : '';
+      dot.closest('.g-prep-slot').classList.toggle('is-used', n > 0);
+    }
+    box.textContent = '';
+    if (!isFull()) return;
+    const heat = P.plateHeat({ slots: state.slots, sets: state.inkSets, use, bedKey: P.plate(state.plate).temp, temps: state.temps, heater: P.chamberHeater(state.printer) });
+    const pick = state.picked + 1;
+    const list = P.slots(state.slots, state.colours);
+    const ink = list[state.picked] || list[0];
+    const unused = state.objects.length > 0 && !use[pick];
+    const mixed = heat.types.length > 1;
+    box.append(el('p', { class: 'g-prep-heat' + (unused || mixed || heat.missing.length ? ' is-warn' : ''), id: 'ink-heat', 'aria-live': 'polite' },
+      Kit.icon(unused || mixed ? 'warn' : 'info', 16),
+      el('span', { text: heat.missing.length ? `Ink ${heat.missing.join(' and ')} is not set up, so those objects print with Ink 1. ${P.heatLine(heat)}`
+        : unused ? `No object prints with Ink ${pick} yet. ${P.heatLine(heat)}`
+        : mixed ? `${P.heatLine(heat)} The plate mixes ${heat.types.join(' and ')}, so check that the Inks suit one bed and chamber.` : P.heatLine(heat) })));
+    const sel = state.objects.find((o) => o.id === state.selected);
+    const selInk = sel ? sel.inkSlot || 1 : 0;
+    const onSel = el('button', { type: 'button', class: 'g-btn is-tonal g-prep-useink', id: 'btn-ink-selected', disabled: !sel || selInk === pick,
+      title: sel ? `${sel.name} prints with Ink ${selInk} now` : 'Select an object first',
+      dataset: sel && selInk !== pick ? { g: 'cta' } : {},
+      onclick: () => { if (ui.plate?.assignInk(pick, 'selected')) Kit.toast(`${sel.name} now prints with Ink ${pick}, ${ink.name}.`, { tone: 'ok', ms: 3500 }); } },
+    Kit.icon('brush', 18), el('span', { text: sel ? (selInk === pick ? `${sel.name} is on Ink ${pick}` : `Print ${sel.name} with Ink ${pick}`) : `Selected object to Ink ${pick}` }));
+    const allOn = state.objects.length > 0 && state.objects.every((o) => (o.inkSlot || 1) === pick);
+    const onAll = el('button', { type: 'button', class: 'g-btn is-text g-prep-useink', id: 'btn-ink-all', disabled: !state.objects.length || allOn,
+      onclick: () => { const n = ui.plate?.assignInk(pick, 'all') || 0; if (n) Kit.toast(`${n === 1 ? 'One object' : `${n} objects`} moved to Ink ${pick}, ${ink.name}.`, { tone: 'ok', ms: 3500 }); } },
+    Kit.icon('layers', 18), el('span', { text: allOn ? `Every object is on Ink ${pick}` : `Every object to Ink ${pick}` }));
+    box.append(el('div', { class: 'g-prep-userow' }, onSel, onAll));
   }
   // Sync reads the connected printer's Ink Dispenser. With none connected, it connects the
   // saved printers first and waits a few seconds for a report.
@@ -408,6 +470,7 @@
     return editing(async () => {
       state.slots = slots.map((s) => s.preset || state.slots[0]);
       state.colours = slots.map((s) => s.colour || undefined);
+      state.trays = slots.map((s) => s.label || '');
       state.picked = 0;
       await loadInkSets();
       $('opt-ink').value = state.slots[0];
@@ -424,11 +487,17 @@
     if (!isFull() || !state.inks.length || syncing || writes > 0 || state.slicing) return;
     const p = (ui.device?.connectedPrinters?.() || []).find((x) => Array.isArray(x.status?.trays) && x.status.trays.length);
     if (!p) return;
-    const slots = P.syncFromTrays(p.status.trays, state.inks.map((f) => f.name), state.printer);
+    const slots = P.syncFromTrays(p.status.trays, state.inks, state.printer, state.inkIds);
     if (!slots) return;
-    const key = `${p.id}|${state.printer}|${JSON.stringify(slots.map((s) => [s.preset, s.colour]))}`;
+    // The last report synced is kept between runs, so a restart or a preset change does not put
+    // back Inks someone changed by hand since. Only a new report from the printer syncs again.
+    const key = P.syncKey(p.id, state.printer, slots);
     if (key === autoKey) return;
     autoKey = key;
+    let kept = '';
+    try { kept = localStorage.getItem('bsg.inkSync.' + p.id) || ''; } catch { kept = ''; }
+    if (kept === key) return;
+    try { localStorage.setItem('bsg.inkSync.' + p.id, key); } catch { /* storage full or off */ }
     const same = slots.length === state.slots.length &&
       slots.every((s, i) => (s.preset || state.slots[0]) === state.slots[i] && (s.colour || undefined) === state.colours[i]);
     if (same) return;
@@ -453,9 +522,10 @@
         });
         return;
       }
-      const slots = P.syncFromTrays(printer.status.trays, state.inks.map((f) => f.name), state.printer);
+      const slots = P.syncFromTrays(printer.status.trays, state.inks, state.printer, state.inkIds);
       if (!slots) { Kit.toast(`${printer.name || 'The printer'} has no loaded Ink this printer preset knows.`, { tone: 'warn' }); return; }
       await applySync(slots);
+      try { localStorage.setItem('bsg.inkSync.' + printer.id, P.syncKey(printer.id, state.printer, slots)); } catch { /* storage full or off */ }
       const unknown = slots.filter((s) => !s.preset).length;
       Kit.toast(`Synced ${slots.length === 1 ? 'one Ink' : `${slots.length} Inks`} from ${printer.name || 'the printer'}.${unknown ? ` ${unknown} had no matching preset and kept the first Ink.` : ''}`, { ms: 5000 });
     } finally {
@@ -562,6 +632,7 @@
     if (pre.bed !== undefined || t.bed) $('opt-btemp').value = t.bed || pre.bed;
     prov('nozzle_temperature', NOZZLE, $('opt-ntemp').value, pre.nozzle, pre.ownNozzle ? 'your calibration' : 'the Ink preset');
     prov('bed_temperature', BED, $('opt-btemp').value, pre.bed, `the Ink preset for this plate`);
+    renderInkUse();
     for (const fn of listeners) fn();
   }
   $('opt-ntemp').addEventListener('change', (e) => { if (!isFull()) return; (state.temps[state.picked] ||= {}).nozzle = P.clampValue(NOZZLE, e.target.value); renderTemps(); });
@@ -651,18 +722,22 @@
   function toggleShown(id) {
     if (ui.plate) ui.plate.toggleShown(id);
   }
+  // The selected object's Ink chip belongs to the plate, which knows each object's Ink.
   function renderSelected() {
-    const slot = P.slots(state.slots, state.colours)[0];
-    const chip = $('sel-ink');
-    chip.firstElementChild.style.background = slot.colour;
-    chip.lastElementChild.textContent = slot.preset ? `Slot 1, ${slot.name}` : 'Ink slot 1';
+    if (ui.plate?.renderSelected) ui.plate.renderSelected();
+    else {
+      const slot = P.slots(state.slots, state.colours)[0];
+      const chip = $('sel-ink');
+      chip.firstElementChild.style.background = slot.colour;
+      chip.lastElementChild.textContent = slot.preset ? `Ink 1, ${slot.name}` : 'Ink 1';
+    }
     renderPlateLabel();
   }
   $('btn-obj-menu').addEventListener('click', (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     const o = state.objects.find((x) => x.id === state.selected);
     Kit.menu(r.left, r.bottom + 4, [
-      { label: 'Change Ink', run: () => { $('card-ink').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); const b = $('ink-slots').querySelector('button'); if (b) b.focus(); } },
+      { label: 'Change Ink', disabled: !o, run: () => { const c = $('sel-ink').getBoundingClientRect(); if (ui.plate?.inkMenu) ui.plate.inkMenu(c.left, c.bottom); } },
       { label: o && o.shown === false ? 'Show in the 3D view' : 'Hide in the 3D view', run: () => o && toggleShown(o.id) },
       { label: 'Look at it from the top', run: () => ui.prepareView && ui.prepareView.topView() },
       { sep: true },
@@ -784,7 +859,7 @@
     pending: () => writes > 0,
     // Preset definitions and saved user presets are shared. A tab owns its selections and edits.
     snapshotProject() {
-      const fields = ['processes', 'inks', 'printer', 'process', 'choice', 'slots', 'colours', 'picked', 'plate',
+      const fields = ['processes', 'inks', 'inkIds', 'printer', 'process', 'choice', 'slots', 'colours', 'trays', 'picked', 'plate',
         'printerSet', 'processSet', 'baseSet', 'inkSets', 'values', 'temps', 'lastResult', 'bed',
         'startupModes', 'offeredModes', 'customStart'];
       const data = structuredClone(Object.fromEntries(fields.map((key) => [key, state[key]])));
@@ -816,7 +891,7 @@
       const opts = P.wallsOnlyOptions(base);
       if (!isFull()) return opts;
       opts.startupMode = currentStartup();
-      opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: state.slots.filter(Boolean) };
+      opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: P.sliceInks(state.slots) };
       opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), ...extraOverrides() };
       return opts;
     },
@@ -841,11 +916,14 @@
       renderObjects();
       renderSelected();
       renderPlateLine();
+      renderInkUse();
     },
     sliceStart, sliceDone, sliceFailed,
     clearResult() { state.lastResult = null; $('btn-prep-print').disabled = true; $('btn-res-print').disabled = true; renderPlateLine(); },
     // The Ink slots set up now, for colour painting: [{ slot, name, short, colour }].
     inks: () => P.slots(state.slots, state.colours),
+    // The tray each Ink slot was synced from (A1, A3 ...), or '' for an Ink picked by hand.
+    trays: () => state.slots.map((_, i) => state.trays[i] || ''),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.
     setColour(i, hex) {
       if (!(i >= 0 && i < state.slots.length)) return false;

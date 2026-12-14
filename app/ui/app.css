@@ -532,7 +532,7 @@ body[data-ws=prepare] .g-toasts, body[data-ws=preview] .g-toasts { bottom: 100px
 .g-prep-step b { min-width: 26px; text-align: center; font-size: 15px; }
 .g-prep-all { width: 100%; margin-top: 12px; }
 .g-prep-sync { padding: 0 8px; font-size: 12.5px; min-height: 36px; }
-.g-prep-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.g-prep-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding-top: 4px; margin-bottom: 10px; }
 .g-prep-slot { position: relative; height: 46px; min-width: 0; padding: 0 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--field); color: var(--text); display: flex; align-items: center; gap: 10px; text-align: left; transition: border-color .2s, background .2s, box-shadow .25s, transform .2s; }
 .g-prep-slot:hover { transform: translateY(-1px); }
 .g-prep-slot i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1px solid var(--edge); box-shadow: inset 0 -3px 6px rgba(0,0,0,.18), 0 0 10px -2px currentColor; }
@@ -540,6 +540,26 @@ body[data-ws=prepare] .g-toasts, body[data-ws=preview] .g-toasts { bottom: 100px
 .g-prep-slotno { font-weight: 800; }
 .g-prep-slot[aria-pressed=true] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, var(--field)); box-shadow: 0 0 0 1px var(--acc), 0 8px 22px -12px var(--acc); }
 .g-prep-slot.is-add { border-style: dashed; color: var(--muted); justify-content: center; }
+/* Ink use (preparepanel.js renderInkUse): the tray each Ink came from, how many objects print with
+   it, the heat the slice asks for, and buttons that put objects on the picked Ink. */
+.g-prep-slottray { position: absolute; top: -7px; left: 12px; height: 15px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; color: var(--text); background: color-mix(in srgb, var(--glass) 70%, var(--field)); border: 1px solid var(--edge); backdrop-filter: blur(6px); }
+.g-prep-slotuse { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: none; place-items: center; font-size: 10.5px; font-weight: 800; color: var(--on, #fff); background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 4px 12px -4px var(--acc); }
+.g-prep-slot.is-used .g-prep-slotuse { display: grid; }
+.g-prep-slot:not(.is-used):not(.is-add) { opacity: .78; }
+.g-prep-slot:not(.is-used)[aria-pressed=true] { opacity: 1; }
+.g-prep-inkuse:empty { display: none; }
+.g-prep-inkuse { display: grid; gap: 8px; margin: 0 0 10px; }
+.g-prep-heat { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.4; color: var(--muted); background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--edge); }
+.g-prep-heat > svg { flex: none; margin-top: 1px; }
+.g-prep-heat.is-warn { color: var(--text); border-color: color-mix(in srgb, var(--warn) 55%, var(--edge)); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.g-prep-heat.is-warn > svg { color: var(--warn); }
+.g-prep-userow { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-prep-useink { min-width: 0; max-width: 100%; gap: 6px; font-size: 12.5px; min-height: 36px; }
+.g-prep-useink > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsg-anim .g-prep-slot.is-used .g-prep-slotuse { animation: g-prep-use .5s cubic-bezier(.3,1.6,.5,1); }
+.bsg-anim .g-prep-heat.is-warn { animation: g-prep-heatwarn 1.6s ease-in-out 2; }
+@keyframes g-prep-use { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes g-prep-heatwarn { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 30%, transparent); } }
 /* The print settings read as one card split into sections by lines, as on the board. */
 .g-prep-settings { gap: 0; padding: 6px 16px; }
 .g-prep-settings > .g-card { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 14px 0; backdrop-filter: none; -webkit-backdrop-filter: none; }

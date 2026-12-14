@@ -259,36 +259,96 @@
     return presetFor(groups, g.model, nozzle);
   }
 
-  // The Ink preset for one Ink Dispenser tray: the brand line it reports ("PETG Basic" becomes
-  // "Bambu PETG Basic"), then a Generic preset of its type, then any preset of that type.
+  // The Ink preset for one Ink Dispenser tray, tried in this order:
+  //   1. the filament id the tray reports (Bambu's code, such as GFG99), as Bambu Studio matches;
+  //   2. the brand line it reports ("PETG Basic" becomes "Bambu PETG Basic");
+  //   3. a Generic preset of its type, then any preset of that type.
+  // names: preset names, or { name, type } as the engine lists them; with a type, a preset of
+  // another type is never picked from a loose name match. ids: { [name]: filament id }.
   // Presets made for another printer are skipped when one for this printer exists.
-  function inkPresetFor(tray, names, printer) {
+  function inkPresetFor(tray, names, printer, ids) {
     if (!tray || tray.empty) return '';
-    const list = (names || []).map(String);
     const lower = (s) => String(s || '').trim().toLowerCase();
+    const entries = (names || []).map((n) => (n && typeof n === 'object' ? { name: String(n.name || ''), type: lower(n.type) } : { name: String(n), type: '' }));
     const model = splitPreset(printer).model;
-    const fits = list.filter((n) => !model || !/@/.test(n) || lower(n).includes(lower(model)));
-    const pool = fits.length ? fits : list;
-    const base = (n) => lower(n.split('@')[0]);
+    const fits = entries.filter((e) => !model || !/@/.test(e.name) || lower(e.name).includes(lower(model)));
+    const pool = fits.length ? fits : entries;
+    const base = (e) => lower(e.name.split('@')[0]);
     const brand = lower(tray.name);
     const type = lower(tray.type);
+    const sameType = (e) => !type || !e.type || e.type === type;
+    const idx = String(tray.idx || '');
     const tests = [
-      (n) => brand && (base(n) === brand || base(n) === 'bambu ' + brand),
-      (n) => brand && base(n).includes(brand),
-      (n) => type && base(n) === 'generic ' + type,
-      (n) => type && new RegExp(`(^|\\s)${type.replace(/[^a-z0-9]/g, '\\$&')}(\\s|$)`).test(base(n)),
+      (e) => idx && ids && ids[e.name] === idx,
+      (e) => brand && (base(e) === brand || base(e) === 'bambu ' + brand),
+      (e) => brand && sameType(e) && base(e).includes(brand),
+      (e) => type && base(e) === 'generic ' + type,
+      (e) => type && e.type === type,
+      (e) => type && sameType(e) && new RegExp(`(^|\\s)${type.replace(/[^a-z0-9]/g, '\\$&')}(\\s|$)`).test(base(e)),
     ];
-    for (const test of tests) { const hit = pool.find(test); if (hit) return hit; }
+    for (const test of tests) { const hit = pool.find(test); if (hit) return hit.name; }
     return '';
   }
   // Ink slots from what the printer reports: each loaded Dispenser tray in order, or the
   // outside spool when no Dispenser tray is loaded. null when nothing usable is reported.
-  function syncFromTrays(trays, names, printer) {
+  // Each slot keeps the tray it came from (its label, such as A3), because an empty tray is
+  // skipped and Ink numbers then differ from tray numbers.
+  function syncFromTrays(trays, names, printer, ids) {
     const all = (Array.isArray(trays) ? trays : []).filter((t) => !t.empty);
     const ams = all.filter((t) => t.index !== 254);
     const use = ams.length ? ams : all;
-    const slots = use.map((t) => ({ preset: inkPresetFor(t, names, printer), colour: t.colour || '', tray: t }));
+    const slots = use.map((t) => ({ preset: inkPresetFor(t, names, printer, ids), colour: t.colour || '', tray: t, label: trayLabel(t) }));
     return slots.length && slots.some((s) => s.preset) ? slots : null;
+  }
+  const trayLabel = (t) => (!t ? '' : t.index === 254 ? 'Ext' : String(t.label || '').slice(0, 6));
+  // What a sync remembers, so the same report never undoes an Ink someone picked by hand later.
+  function syncKey(printerId, printer, slots) {
+    return `${printerId}|${printer}|${JSON.stringify((slots || []).map((s) => [s.preset, s.colour, s.label || '']))}`;
+  }
+  // The Ink presets a slice sends, one for each slot in order. A slot with no preset takes the first
+  // slot's, so the slots after it keep their numbers (each object names its Ink by number).
+  function sliceInks(slots) {
+    const list = Array.isArray(slots) ? slots : [];
+    const fallback = list.find(Boolean) || '';
+    return fallback ? list.map((s) => s || fallback) : [];
+  }
+  // How many objects print with each Ink slot: { [slot]: count }. An object with no slot prints with Ink 1.
+  function inkUse(objects) {
+    const use = {};
+    for (const o of objects || []) { const n = Math.max(1, Math.floor(Number(o.inkSlot) || 1)); use[n] = (use[n] || 0) + 1; }
+    return use;
+  }
+  // The heat this plate's slice asks for, worked out as the slicing library does: the chamber takes
+  // the highest chamber temperature of the Inks the objects use, and the bed takes the first-layer
+  // bed temperature of the Ink that prints first. sets: each slot's Ink preset settings; bedKey:
+  // the plate type's setting, such as textured_plate_temp; temps: changed values per slot;
+  // heater: false for a printer with no chamber heater, where no chamber heat is named.
+  function plateHeat({ slots, sets, use, bedKey, temps, heater = true } = {}) {
+    const names = Array.isArray(slots) ? slots : [];
+    const used = Object.keys(use || {}).map(Number).filter((n) => n >= 1 && use[n] > 0).sort((a, b) => a - b);
+    const rows = used.map((n) => {
+      const set = (sets || [])[n - 1] || {};
+      const t = (temps || [])[n - 1] || {};
+      const bed = Number(t.bed || first(set[`${bedKey}_initial_layer`]) || first(set[bedKey]));
+      const chamber = heater ? Number(first(set.chamber_temperatures)) : NaN;
+      return { slot: n, name: shortInk(names[n - 1]), type: String(first(set.filament_type) || ''), objects: use[n], missing: n > names.length,
+        bed: Number.isFinite(bed) && bed > 0 ? bed : null, chamber: Number.isFinite(chamber) ? chamber : null };
+    });
+    const beds = rows.map((r) => r.bed).filter((v) => v !== null);
+    const chambers = rows.map((r) => r.chamber).filter((v) => v !== null);
+    const types = [...new Set(rows.map((r) => r.type).filter(Boolean))];
+    return { rows, bed: beds.length ? { min: Math.min(...beds), max: Math.max(...beds) } : null,
+      chamber: chambers.length ? Math.max(...chambers) : null, types, missing: rows.filter((r) => r.missing).map((r) => r.slot) };
+  }
+  // Printers whose start G-code heats the chamber from the Inks' chamber temperatures.
+  const chamberHeater = (printer) => /\b(?:H2[A-Z]*|X1E)\b/i.test(splitPreset(printer).model || String(printer || ''));
+  // One plain sentence for the Ink card: which Inks this plate prints with and the heat that asks for.
+  function heatLine(heat) {
+    if (!heat || !heat.rows.length) return 'No object is on this plate yet.';
+    const inks = heat.rows.map((r) => `Ink ${r.slot}${r.name ? ` ${r.name.replace(/^(?:Bambu|Generic)\s+/i, '')}` : ''}`).join(', ');
+    const bed = !heat.bed ? '' : heat.bed.min === heat.bed.max ? `bed ${heat.bed.min} °C` : `bed ${heat.bed.min} to ${heat.bed.max} °C, from whichever Ink prints first`;
+    const chamber = heat.chamber === null ? '' : heat.chamber >= 40 ? `chamber heated to ${heat.chamber} °C` : 'chamber not heated';
+    return `Prints with ${inks}${bed || chamber ? `: ${[bed, chamber].filter(Boolean).join(', ')}` : ''}.`;
   }
 
   // Process presets, thinnest layers first, as the source app lists them.
@@ -364,7 +424,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

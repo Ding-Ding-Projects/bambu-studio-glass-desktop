@@ -115,6 +115,11 @@ module.exports = {
     { name: 'process-settings-strength', run: click('#ps-sections .g-ps-sec:nth-child(2)'), wait: 1400 },
     { name: 'process-settings-ink', run: click('#ps-tab-ink'), wait: 1200, after: click('#ps-tab-process') + escape },
     { name: 'prepare-ink', run: click('#ink-slots .is-add') + `document.querySelector('#prep-settings').scrollTop = 0;`, wait: 1200 },
+    // Ink use: synced from the Ink Dispenser (each slot names its tray), an object selected and the
+    // PETG slot picked while the object is still on Ink 1, then the object moved onto that Ink.
+    { run: click('#btn-sync-ink'), wait: 4500 },
+    { name: 'prepare-ink-use', run: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slot:nth-child(3)') + `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1400 },
+    { name: 'prepare-ink-moved', run: click('#btn-ink-selected'), wait: 1200, after: `window.bsgUi.plate.assignInk(1, 'all');` },
     // Print melodies: the card, the window for one stage, a pick with its preview playing, a seasonal theme.
     { name: 'prepare-melodies', run: `document.querySelector('#card-melodies').scrollIntoView({ block: 'center' });`, wait: 500 },
     { name: 'melodies', run: click('#btn-melodies') + choose('#mel-stage', 'bed_heating'), wait: 1600 },
@@ -178,6 +183,12 @@ module.exports = {
       run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
     { name: 'device-ink', run: `document.querySelector('#card-dispenser').scrollIntoView({ block: 'center' });`, wait: 1200 },
     { name: 'device-ink-search', run: type('#dis-search input[type=search]', 'PETG'), wait: 700, after: type('#dis-search input[type=search]', '') },
+    // Back in Prepare with the printer connected: Sync names each Ink's tray, and the PETG slot
+    // is picked while the object still prints with Ink 1, so the card says so.
+    { name: 'prepare-ink-trays', run: go('prepare') + click('#btn-sync-ink'), wait: 4500,
+      after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slot:nth-child(3)') },
+    { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200,
+      after: go('device') },
     { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },
     { run: click('#cam-toggle'), wait: 500 },
     { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },

@@ -23,7 +23,7 @@ const WANTED = {
     'print_sequence', 'spiral_mode', 'enable_prime_tower',
   ],
   ink: [
-    'filament_type', 'filament_vendor', 'filament_density', 'filament_cost', 'filament_colour', 'nozzle_temperature', 'nozzle_temperature_initial_layer',
+    'filament_type', 'filament_id', 'chamber_temperatures', 'filament_vendor', 'filament_density', 'filament_cost', 'filament_colour', 'nozzle_temperature', 'nozzle_temperature_initial_layer',
     'textured_plate_temp', 'textured_plate_temp_initial_layer', 'cool_plate_temp', 'cool_plate_temp_initial_layer', 'eng_plate_temp',
     'eng_plate_temp_initial_layer', 'hot_plate_temp', 'hot_plate_temp_initial_layer', 'supertack_plate_temp', 'supertack_plate_temp_initial_layer',
   ],
@@ -96,7 +96,24 @@ function createProfileBook(resourcesDir) {
     }
   }
 
-  return { settings, resolve };
+  // The filament id (Bambu's own code for an Ink, such as GFG99) of each named Ink preset. The
+  // Ink Dispenser reports the same code for each spool, so Sync can find the preset the way
+  // Bambu Studio does. Names that cannot be read are left out.
+  function inkIds({ vendor = 'BBL', names } = {}) {
+    if (!plainVendor(vendor) || !Array.isArray(names)) return { ok: false, error: 'Ask for the Ink presets of one printer maker.' };
+    const ids = {};
+    for (const name of names.slice(0, 2000)) {
+      if (!plainName(name)) continue;
+      try {
+        const v = resolve(vendor, 'ink', name).filament_id;
+        const id = Array.isArray(v) ? v[0] : v;
+        if (typeof id === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(id)) ids[name] = id;
+      } catch { /* a preset whose file is missing has no id */ }
+    }
+    return { ok: true, vendor, ids };
+  }
+
+  return { settings, resolve, inkIds };
 }
 
 // The window asks through presets:settings; the book follows the slicing engine that was found.
@@ -106,6 +123,11 @@ function registerProfileIpc({ ipcMain, slicer }) {
     if (!slicer || !slicer.paths) return { ok: false, error: 'The full slicing engine is not installed.' };
     if (!book) book = createProfileBook(slicer.paths.resources);
     return book.settings(query && typeof query === 'object' ? query : {});
+  });
+  ipcMain.handle('presets:inkIds', (_e, query) => {
+    if (!slicer || !slicer.paths) return { ok: false, error: 'The full slicing engine is not installed.' };
+    if (!book) book = createProfileBook(slicer.paths.resources);
+    return book.inkIds(query && typeof query === 'object' ? query : {});
   });
 }
 

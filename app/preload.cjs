@@ -52,6 +52,7 @@ contextBridge.exposeInMainWorld('bsg', {
   // What a printer, process or Ink preset holds, for Prepare's defaults and its changed marks.
   presets: {
     settings: (query) => ipcRenderer.invoke('presets:settings', query),
+    inkIds: (query) => ipcRenderer.invoke('presets:inkIds', query),
     mine: () => ipcRenderer.invoke('userPresets:list'),
     saveMine: (q) => ipcRenderer.invoke('userPresets:save', q),
     removeMine: (q) => ipcRenderer.invoke('userPresets:remove', q),

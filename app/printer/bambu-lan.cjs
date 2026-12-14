@@ -88,8 +88,8 @@ function mergeStatus(prev, report) {
     const mounted = noz.find((n) => !n.rack && n.diameter > 0);
     if (mounted && next.nozzleDiameter === undefined) next.nozzleDiameter = mounted.diameter;
   }
-  // Ink Dispenser trays: a report that lists the units replaces the list; one that does not keeps it.
-  const trays = readTrays(p);
+  // Ink Dispenser trays: each report is laid over the trays known before; one that says nothing of them keeps them.
+  const trays = readTrays(p, prev.trays);
   if (trays) next.trays = trays;
   // The slot feeding the nozzle now, as the print's Ink mapping numbers it; 255 means none.
   if (p.ams && p.ams.tray_now !== undefined) { const n = Number(p.ams.tray_now); next.activeTray = n >= 0 && n < 255 ? n : null; }
@@ -133,32 +133,57 @@ function readNozzles(p) {
 
 // The Ink Dispenser trays in a report, or null when the report says nothing about them.
 // index is what a print's Ink mapping names: unit * 4 + tray, and 254 for the outside spool.
-function readTrays(p) {
+// Many printers send only what changed: a tray entry can carry just its amount left, and a unit
+// or tray left out of a report is unchanged. So each report is laid over the trays known before
+// (prev), as Bambu Studio does. A tray entry that holds nothing but its id is an empty tray, and
+// tray_exist_bits, when sent, says which trays hold a spool.
+const TRAY_FIELDS = ['tray_type', 'tray_color', 'tray_sub_brands', 'tray_info_idx', 'remain'];
+function readTrays(p, prev) {
   const units = p.ams && Array.isArray(p.ams.ams) ? p.ams.ams : null;
   const ext = p.vt_tray && typeof p.vt_tray === 'object' ? [p.vt_tray] : [];
   if (!units && !ext.length) return null;
-  const out = [];
-  const one = (t, unit, index, label) => {
-    const type = String(t.tray_type || '').slice(0, 24);
-    const hex = /^[0-9a-fA-F]{6}/.test(String(t.tray_color || '')) ? '#' + String(t.tray_color).slice(0, 6).toUpperCase() : '';
-    const remain = Number(t.remain);
-    out.push({ index, unit, label, type, colour: hex, name: String(t.tray_sub_brands || '').slice(0, 40), empty: !type, remain: remain >= 0 && remain <= 100 ? remain : null });
+  const before = new Map((Array.isArray(prev) ? prev : []).map((t) => [t.index, t]));
+  const bits = (v) => { const n = parseInt(String(v ?? ''), 16); return Number.isFinite(n) && /^[0-9a-fA-F]{1,8}$/.test(String(v)) ? n : null; };
+  const exist = p.ams ? bits(p.ams.tray_exist_bits) : null;
+  const unitsThere = p.ams ? bits(p.ams.ams_exist_bits) : null;
+  const out = new Map();
+  const one = (t, unit, index, label, hum) => {
+    const old = before.get(index);
+    const sent = TRAY_FIELDS.some((k) => t[k] !== undefined);
+    // An entry with only its id is an empty tray; one with some fields changes only those.
+    const field = (k) => (t[k] !== undefined ? t[k] : sent && old ? old.raw?.[k] : undefined);
+    const raw = Object.fromEntries(TRAY_FIELDS.map((k) => [k, field(k)]));
+    const type = String(raw.tray_type || '').slice(0, 24);
+    const hex = /^[0-9a-fA-F]{6}/.test(String(raw.tray_color || '')) ? '#' + String(raw.tray_color).slice(0, 6).toUpperCase() : '';
+    const remain = Number(raw.remain);
+    const idx = /^[A-Za-z0-9_-]{1,16}$/.test(String(raw.tray_info_idx || '')) ? String(raw.tray_info_idx) : '';
+    const held = index === 254 || exist === null || ((exist >> index) & 1) === 1;
+    const empty = !type || !held;
+    out.set(index, { index, unit, label, type: empty ? '' : type, colour: empty ? '' : hex, name: empty ? '' : String(raw.tray_sub_brands || '').slice(0, 40),
+      idx: empty ? '' : idx, empty, remain: !empty && remain >= 0 && remain <= 100 ? remain : null,
+      ...(unit !== null ? { humidity: hum !== undefined ? hum : old?.humidity ?? null } : {}), raw: empty ? {} : raw });
   };
   for (const u of units || []) {
     const unit = Number(u.id);
     if (!(unit >= 0 && unit < 16) || !Array.isArray(u.tray)) continue;
     // Newer firmware sends the unit's humidity in per cent; older firmware only a level, which is not shown.
-    const hum = u.humidity_raw === undefined || u.humidity_raw === null || u.humidity_raw === '' ? NaN : Number(u.humidity_raw);
-    const from = out.length;
+    const h = u.humidity_raw === undefined || u.humidity_raw === null || u.humidity_raw === '' ? NaN : Number(u.humidity_raw);
+    const hum = u.humidity_raw === undefined ? undefined : h >= 0 && h <= 100 ? h : null;
     for (const t of u.tray) {
       const tray = Number(t.id);
       if (!(tray >= 0 && tray < 4)) continue;
-      one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`);
+      one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`, hum);
     }
-    for (const t of out.slice(from)) t.humidity = hum >= 0 && hum <= 100 ? hum : null;
   }
   for (const t of ext) one(t, null, 254, 'Outside spool');
-  return out;
+  // Trays this report left out stay as they were, unless the unit is gone or the tray now says empty.
+  for (const [index, t] of before) {
+    if (out.has(index)) continue;
+    if (index !== 254 && unitsThere !== null && ((unitsThere >> t.unit) & 1) === 0) continue;
+    if (index !== 254 && exist !== null && ((exist >> index) & 1) === 0) { out.set(index, { ...t, type: '', colour: '', name: '', idx: '', empty: true, remain: null, raw: {} }); continue; }
+    out.set(index, t);
+  }
+  return [...out.values()].sort((a, b) => a.index - b.index);
 }
 
 // ams_mapping uses unit * 4 + slot per Ink, 254/255 for an outside spool and -1 for unused.

@@ -175,7 +175,7 @@
     let note = '';
     if (invalid.length) note = `${invalid.length} outside the printable area, in a reserved zone or beyond nozzle reach`;
     else if (overlaps.length) note = overlaps.length === 1 ? 'Two objects overlap, so they print joined' : `${overlaps.length} pairs of objects overlap, so they print joined`;
-    ui.preparePanel.setObjects(state.objects.map((o, i) => ({ id: o.id, name: o.name, size: boxes[i].size, shown: o.shown })), state.selected, { changed, note });
+    ui.preparePanel.setObjects(state.objects.map((o, i) => ({ id: o.id, name: o.name, size: boxes[i].size, shown: o.shown, inkSlot: o.inkSlot || 1 })), state.selected, { changed, note });
     renderSelected();
     renderTools();
     renderPlates();
@@ -193,7 +193,8 @@
     const b = bounds(o);
     $('obj-name').textContent = o.name;
     const inkSlot = o.inkSlot || 1, ink = slotList()[inkSlot - 1];
-    $('sel-ink').lastElementChild.textContent = 'Slot ' + inkSlot + (ink ? ', ' + ink.name : ' · unavailable');
+    const tray = ui.preparePanel.trays ? ui.preparePanel.trays()[inkSlot - 1] : '';
+    $('sel-ink').lastElementChild.textContent = 'Ink ' + inkSlot + (ink ? ', ' + ink.name + (tray ? ' (' + tray + ')' : '') : ' · unavailable');
     $('sel-ink').firstElementChild.style.background = ink?.colour || '';
     $('obj-size').textContent = `${fmt(b.size[0])} x ${fmt(b.size[1])} x ${fmt(b.size[2])} mm`;
     $('obj-size').title = $('obj-size').textContent;
@@ -638,12 +639,36 @@
   $('sel-ink').tabIndex = 0;
   $('sel-ink').title = 'Assign an Ink slot to the selected object';
   $('sel-ink').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('sel-ink').click(); } });
-  $('sel-ink').addEventListener('click', () => {
-    if (!picked() || !editable()) return;
-    const r = $('sel-ink').getBoundingClientRect();
-    Kit.menu(r.left, r.bottom, slotList().map(({ slot, name }) => ({
-      label: 'Slot ' + slot + ' · ' + name, run: () => change((o) => { o.inkSlot = slot; }),
+  // The Ink menu for the selected object: each slot by number, Ink and the tray it came from.
+  function inkMenu(x, y) {
+    const o = picked();
+    if (!o || !editable()) return;
+    const trays = ui.preparePanel.trays ? ui.preparePanel.trays() : [];
+    Kit.menu(x, y, slotList().map(({ slot, name }) => ({
+      label: 'Ink ' + slot + ' · ' + name + (trays[slot - 1] ? ' (' + trays[slot - 1] + ')' : '') + ((o.inkSlot || 1) === slot ? '  ✓' : ''),
+      run: () => assignInk(slot, 'selected'),
     })), { label: 'Object Ink' });
+  }
+  // Put objects on one Ink slot: the selected object, or every object on this plate.
+  function assignInk(slot, scope = 'selected') {
+    const n = Math.floor(Number(slot));
+    if (!(n >= 1 && n <= slotList().length) || !editable()) return 0;
+    if (scope === 'all') {
+      const list = state.objects.filter((o) => (o.inkSlot || 1) !== n);
+      if (!list.length) return 0;
+      commit();
+      for (const o of list) o.inkSlot = n;
+      render();
+      return list.length;
+    }
+    const o = picked();
+    if (!o || (o.inkSlot || 1) === n) return 0;
+    change((x) => { x.inkSlot = n; });
+    return 1;
+  }
+  $('sel-ink').addEventListener('click', () => {
+    const r = $('sel-ink').getBoundingClientRect();
+    inkMenu(r.left, r.bottom);
   });
 
   // ---------- The 3D tools ----------
@@ -1409,6 +1434,10 @@
     moveTo: (id) => moveToPlate(id),
     // Prepare's Ink slots changed: colour painting is drawn in the slots' colours.
     inksChanged: () => { drawView(); renderPaint(); renderSelected(); },
+    // Which Ink slot each object prints with, and changing it.
+    assignInk, inkMenu,
+    selectedInk: () => (picked() ? picked().inkSlot || 1 : 0),
+    renderSelected: () => renderSelected(),
     addPlate: () => addPlate(),
     showPlate: (id) => showPlate(id),
     // Where each object is on the plate, for the pictures and the tests.
