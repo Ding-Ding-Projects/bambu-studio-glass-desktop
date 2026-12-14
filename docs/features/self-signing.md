@@ -16,7 +16,7 @@ Tools has a Signing only where it is required page. Signing status lists every k
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website makes a project key in the tab, signs and checks a real CRX3 package with it, and scans files for private keys on the Signing only where it is required page.
+From the app's record, docs/app-features.md: Partly built in the app. The Signing only where it is required page lists each release output and whether its format needs a signature, makes an RSA 4096 project key in the window that never leaves it, signs a real CRX3 example package with it and checks it as a browser would, checks a CRX file from disk, saves the public key only, and scans a folder for private key material. No release output needs a signature yet, so nothing is signed in a release.
 
 ## Settings
 

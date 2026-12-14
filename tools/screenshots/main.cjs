@@ -340,6 +340,13 @@ process.noAsar = false;
     { name: 'Workshop wall', installation: 'sample-ws-01' }, { name: 'Office desk', installation: 'sample-of-02' }, { name: 'Garage shelf', installation: 'sample-gr-03' },
   ] }));
   process.env.BSG_HUB_DIR = hubDir;
+  // A stand-in project folder for the key material scan, built from the website's sample tree.
+  const signDir = path.join(hubDir, '..', 'sign-sample');
+  for (const f of require('../../app/ui/lib/selfsign-core.js').SAMPLE_FILES) {
+    fs.mkdirSync(path.dirname(path.join(signDir, f.name)), { recursive: true });
+    fs.writeFileSync(path.join(signDir, f.name), f.text);
+  }
+  process.env.BSG_SIGN_DIR = signDir;
 }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not

@@ -358,6 +358,12 @@ contextBridge.exposeInMainWorld('bsg', {
     displays: () => ipcRenderer.invoke('hub:displays'),
     saveFrame: (bytes, base) => ipcRenderer.invoke('hub:saveFrame', bytes, base),
   },
+  // Signing only where it is required: a key scan of a folder, a CRX to check, a public key to save.
+  sign: {
+    scan: (pick) => ipcRenderer.invoke('sign:scan', pick),
+    openCrx: () => ipcRenderer.invoke('sign:openCrx'),
+    savePublicKey: (pem) => ipcRenderer.invoke('sign:savePublicKey', pem),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

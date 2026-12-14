@@ -446,6 +446,11 @@ module.exports = {
     { name: 'tidbyt-idle', run: `window.bsgUi.tidbyt.set({ idle: true, format: 'gif' }); window.bsgUi.tidbyt.pause(true);`, wait: 900 },
     { name: 'tidbyt-panic', run: `window.bsgUi.tidbyt.set({ ev: 'panic', idle: false, batch: true, pct: 100, format: 'webp' }); window.bsgUi.tidbyt.pause(true);`, wait: 900 },
     { name: 'tidbyt-offline', run: `window.bsgUi.tidbyt.set({ reach: false }); window.bsgUi.tidbyt.trySend(); window.bsgUi.tidbyt.pause(true); document.querySelector('.g-tb-side').scrollTop = 99999;`, wait: 1000 },
+    // Signing only where it is required: a key made in the window, a real CRX3 check, a folder scan.
+    { name: 'signing', run: go('signing') + `await window.bsgUi.signing.load(); await window.bsgUi.signing.scan(false); await window.bsgUi.signing.verify(false); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 2600 },
+    { name: 'signing-verified', run: `document.querySelector('.g-sg-main').scrollTop = 99999;`, wait: 1600 },
+    { name: 'signing-tamper', run: `await window.bsgUi.signing.verify(true); document.querySelector('.g-sg-main').scrollTop = 99999;`, wait: 2200 },
+    { name: 'signing-leak', run: `window.bsgUi.signing.set({ leak: true, kind: 'signed' }); document.querySelector('.g-sg-side').scrollTop = 99999;`, wait: 1400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });
