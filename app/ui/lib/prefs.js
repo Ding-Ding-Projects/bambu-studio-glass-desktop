@@ -3,9 +3,9 @@
 // every value before it is saved.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'), require('./logo.js'));
-  else root.BsgPrefs = factory(root.BsgComfort, root.BsgLogo);
-})(typeof self !== 'undefined' ? self : this, function (Comfort, Logo) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'), require('./logo.js'), require('./restyle-core.js'));
+  else root.BsgPrefs = factory(root.BsgComfort, root.BsgLogo, root.BsgRestyle);
+})(typeof self !== 'undefined' ? self : this, function (Comfort, Logo, Restyle) {
   'use strict';
 
   const choice = (value, label) => ({ value, label });
@@ -35,6 +35,7 @@
       { key: 'scale', label: 'Interface size', help: 'Makes every text and control larger or smaller.', type: 'choice', default: '100',
         options: [choice('90', '90%'), choice('100', '100%'), choice('110', '110%'), choice('125', '125%'), choice('150', '150%')] },
       { key: 'compact', label: 'Compact lists', help: 'Tighter spacing in side panels and lists.', type: 'switch', default: false },
+      { key: 'restyledParts', label: 'Restyled parts', help: 'Every part given its own look from its right-click menu, with a way to put each one back, or all of them.', type: 'action', action: 'restyledParts', button: 'Show' },
     ] },
     { id: 'sound', label: 'Sound and voice', icon: 'music', rows: [
       { key: 'sounds', label: 'Play action sounds', help: 'Short cues when an action finishes, needs a look or goes wrong. Every cue also has a visible signal, and screen readers hear the same notice.', type: 'switch', default: true },
@@ -145,6 +146,8 @@
     logo: { default: { ...Logo.DEFAULT }, check: (v) => Logo.settingsOk(v) },
     logoImage: { default: '', check: (v) => Logo.imageOk(v) },
     logoImageName: { default: '', check: (v) => Logo.nameOk(v) },
+    // Parts restyled from their right-click menu (lib/restyle-core.js): each look is read strictly.
+    restyles: { default: [], check: (v) => Restyle.looksOk(v) },
     // Where your data lives: the choice to back the profile history up to a private remote. Secret
     // files can only be included for a Git server on the local network.
     profileBackup: { default: { on: false, host: 'github', secrets: false }, check: (v) => !!v && typeof v === 'object' && !Array.isArray(v)

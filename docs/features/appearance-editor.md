@@ -16,7 +16,7 @@ Restyle in the menu of any part changes its text colour, fill, edge, corners, te
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. Right-click any part and pick Edit appearance. A glass panel opens beside the part with a ring and a line to it, and changes show live. Style tab: colours, edge, corner radius, size, density, see-through and shadow. Type tab: font, weight, size, line height, letter spacing and case. Animation tab: easing and length, with a play button. Each look can be set for default, hover, pressed and focus. Undo and redo, reset one part, copy a style and paste it on another part. Preferences, Appearance lists every restyled part with Edit and Put back, and putting every part back takes the two-key confirmation. Looks are kept in preferences and checked strictly when read. A part is found by its place in the screen, so a later change to a screen can leave a look without its part; the list still shows it so it can be put back.
 
 ## Settings
 

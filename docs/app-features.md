@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 44, Part 49, Not yet 24, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 49, Not yet 23, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -35,7 +35,7 @@ Counts: Built 44, Part 49, Not yet 24, Website 14, Not for this app 8, 139 in al
 | Live print charts (`live-charts`) | Part | Charts in Preview (time per layer), Calibration (history) and Multi-device; none updates while you watch with a pulsing newest dot. |
 | Clean-up reminder (`clean-mess-reminder`) | Part | Preferences, Reminders: on or off, every 3 to 8 hours, quiet hours, Show it now; the card never takes focus and offers Done, Remind me in 1 hour and Turn off. No list of today's reminders yet. |
 | Update coming soon (`update-coming-soon`) | Built | The Home update card while a release builds and once it is ready (`app/ui/home.js`). |
-| Appearance editor for any element (`appearance-editor`) | Not yet |  |
+| Appearance editor for any element (`appearance-editor`) | Built | Right-click any part and pick Edit appearance. A glass panel opens beside the part with a ring and a line to it, and changes show live. Style tab: colours, edge, corner radius, size, density, see-through and shadow. Type tab: font, weight, size, line height, letter spacing and case. Animation tab: easing and length, with a play button. Each look can be set for default, hover, pressed and focus. Undo and redo, reset one part, copy a style and paste it on another part. Preferences, Appearance lists every restyled part with Edit and Put back, and putting every part back takes the two-key confirmation. Looks are kept in preferences and checked strictly when read. A part is found by its place in the screen, so a later change to a screen can leave a look without its part; the list still shows it so it can be put back. |
 | Colour picker and translator (`color-picker`) | Part | A Colour picker page (tab menu, or double-click an Ink slot in Prepare) sets an Ink slot's colour: a colour field and hue, saturation, brightness and see-through sliders in sRGB or OKLCH (OKLCH shows where sRGB ends), before and after, recent colours, an animated rainbow that holds when motion is reduced, and a translator that reads and writes hex, RGB, HSL, HWB, Lab, OKLCH, CMYK and colour names, checks contrast and finds the nearest Ink. The accent colour is still a list of choices, and the slot colour is not yet saved in the project. |
 | Changing the logo (`logo-customization`) | Part | A Change logo page (tab menu or command palette) sets the logo in the title bar: the app's own glass printer or six drawn logos, searchable, or your own PNG, JPEG, WebP or SVG, read on this computer, with animated or unknown files refused and detail lost at 16 px measured. Fit, Fill or Circle, zoom, focal point, a safe area guide and six backgrounds or any colour, previewed at 16 to 96 px and in the title bar before Apply logo. Saved with the settings; the installed app icon never changes. Not yet in appearance export or schedule rules. |
 | Menus and panels that stay on screen (`overlay-panels`) | Built | Kit popups, menus and dialogs are placed by their size and stay inside the window (`app/ui/kit.js`). |

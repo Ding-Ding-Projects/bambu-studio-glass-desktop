@@ -351,6 +351,14 @@ module.exports = {
     // names in What is new.
     { name: 'help-notes-dish', run: go('help', { part: 'notes' }) + `(async () => { const r = (await window.bsg.dimsum.releases()).find((f) => f.dish && f.build); if (r) await window.bsgUi.help.views().notes.select(r.id); })();`, wait: 4500 },
     { name: 'whats-new-dish', run: go('help', { part: 'new' }), wait: 2000 },
+    // The appearance editor on Prepare's Slice plate button: Style, Type and Animation with live
+    // changes, then the list of restyled parts in Preferences. Every look is put back afterwards.
+    { name: 'restyle', run: go('prepare') + `(() => { const R = window.bsgUi.restyle; R.open(document.getElementById('btn-slice'));
+        R.change('fill', 'pink'); R.change('radius', 22); R.change('size', 110); R.change('shadow', 'glow'); })();`, wait: 1600 },
+    { name: 'restyle-type', run: `(() => { const R = window.bsgUi.restyle; R.set({ tab: 'type' }); R.change('weight', '800'); R.change('letterSpacing', 1); })();`, wait: 900 },
+    { name: 'restyle-motion', run: `(() => { const R = window.bsgUi.restyle; R.set({ tab: 'motion', state: 'hover' }); R.change('easing', 'spring'); R.change('duration', 600); })();`, wait: 900 },
+    { name: 'restyle-list', run: `window.bsgUi.restyle.close(); window.bsgUi.restyle.manage();`, wait: 900 },
+    { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.bsgUi.setPref('restyles', []);`, wait: 600 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

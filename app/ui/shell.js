@@ -267,7 +267,12 @@
     items.push({ label: 'Open Preferences', key: 'Ctrl+,', run: () => showWorkspace('preferences') });
     items.push({ label: document.body.dataset.theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme', run: () => switchTheme() });
     items.push({ sep: true });
-    items.push({ label: 'Edit appearance', run: () => showWorkspace('preferences', { category: 'appearance' }) });
+    // Edit appearance restyles the part under the pointer (restyle.js); the app-wide look stays in Preferences.
+    const R = ui.restyle;
+    items.push({ label: 'Edit appearance', run: () => (R ? R.open(e.target) : showWorkspace('preferences', { category: 'appearance' })) });
+    if (R && R.canPaste()) items.push({ label: 'Paste style', run: () => R.pasteOn(e.target) });
+    if (R && R.restyledAt(e.target)) items.push({ label: 'Put this part\'s look back', run: () => R.putBackAt(e.target) });
+    items.push({ label: 'Appearance settings', run: () => showWorkspace('preferences', { category: 'appearance' }) });
     // A lock with a PIN, password or code is made and opened through its own prompt; an old
     // lock without one still toggles here.
     const L = ui.locks;
