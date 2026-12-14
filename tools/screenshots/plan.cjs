@@ -464,6 +464,10 @@ module.exports = {
     { name: 'mirror-scanned', run: `window.bsgUi.mirror.scan(false);`, wait: 1400 },
     { name: 'mirror-missed', run: `window.bsgUi.mirror.set({ leak: true }); window.bsgUi.mirror.scan(false);`, wait: 1400 },
     { name: 'mirror-repository', run: `window.bsgUi.mirror.set({ leak: false, target: 'AGENTS.md', scope: 'all' }); window.bsgUi.mirror.scan(false);`, wait: 1800 },
+    { name: 'records', run: go('records') + `window.bsgUi.records.load();`, wait: 6000 },
+    { name: 'records-coverage', run: `{ const r = window.bsgUi.records; r.set({ cat: 3, sel: 'feat-discussion-records' }); r.check(); }`, wait: 1600 },
+    { name: 'records-build', run: `{ const r = window.bsgUi.records; r.set({ cat: 0 }); r.simulate(); }`, wait: 1800 },
+    { name: 'records-progress', run: `{ const r = window.bsgUi.records; r.simulate(); const p = r.state().data.recs.find((x) => x.c === 2); r.set({ cat: 2, sort: 'most', sel: p ? p.k : '' }); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1600 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

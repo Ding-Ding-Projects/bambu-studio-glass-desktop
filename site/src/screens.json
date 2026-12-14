@@ -229,6 +229,10 @@
     {"file":"mirror.png","title":"Sanitized instruction mirror","surface":"Desktop app","theme":"dark","alt":"The Sanitized instruction mirror page with the invented private source beside its README.md mirror, every detail generalized and the private word list left out."},
     {"file":"mirror-scanned.png","title":"Instruction mirror: scan passed","surface":"Desktop app","theme":"dark","alt":"The leak scan finding nothing in the mirror."},
     {"file":"mirror-missed.png","title":"Instruction mirror: a missed detail","surface":"Desktop app","theme":"dark","alt":"A printer host left in the mirror, caught by the leak scan and held back from the push."},
-    {"file":"mirror-repository.png","title":"Instruction mirror: whole repository","surface":"Desktop app","theme":"dark","alt":"The AGENTS.md mirror with the leak scan run on a sample repository, one finding in a note and the wording rules lock matching."}
+    {"file":"mirror-repository.png","title":"Instruction mirror: whole repository","surface":"Desktop app","theme":"dark","alt":"The AGENTS.md mirror with the leak scan run on a sample repository, one finding in a note and the wording rules lock matching."},
+    {"file":"records.png","title":"Discussion records","surface":"Desktop app","theme":"dark","alt":"Discussion records read from this repository's own history: categories with counts, feature records coverage, the record list and the welcome record pinned by the project."},
+    {"file":"records-coverage.png","title":"Discussion records: coverage checked","surface":"Desktop app","theme":"dark","alt":"Feature records shown with the coverage check passed, 139 of 139, and one feature record with its commits and its state in the desktop app."},
+    {"file":"records-build.png","title":"Discussion records: simulated build","surface":"Desktop app","theme":"dark","alt":"A simulated new build announcement pinned by the app, the earlier build unpinned and the project's welcome pin kept, with nothing posted."},
+    {"file":"records-progress.png","title":"Discussion records: progress","surface":"Desktop app","theme":"dark","alt":"Progress records sorted by most changes, with one roadmap section's ticked lines shown as milestones with their commits."}
 ]
 }

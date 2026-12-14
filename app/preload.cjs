@@ -381,6 +381,14 @@ contextBridge.exposeInMainWorld('bsg', {
     save: (target, text, words) => ipcRenderer.invoke('mirror:save', target, text, words),
     readRepo: (mode, pick) => ipcRenderer.invoke('mirror:readRepo', mode, pick),
   },
+  // Discussion records: read the records of a repository folder with git, and keep ideas written here.
+  records: {
+    read: (pick) => ipcRenderer.invoke('records:read', pick),
+    ideas: () => ipcRenderer.invoke('records:ideas'),
+    addIdea: (t, b) => ipcRenderer.invoke('records:addIdea', t, b),
+    removeIdea: (id) => ipcRenderer.invoke('records:removeIdea', id),
+    restoreIdea: (idea) => ipcRenderer.invoke('records:restoreIdea', idea),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

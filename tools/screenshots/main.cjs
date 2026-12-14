@@ -359,6 +359,8 @@ process.noAsar = false;
   const sha = require('crypto').createHash('sha256').update(sec, 'utf8').digest('hex');
   fs.writeFileSync(path.join(mirDir, 'wording-rules.lock.json'), JSON.stringify({ file: 'AGENTS.md', section: 'Agent conversation vocabulary', sha256: sha, changes: [{ date: '2026-12-12', sha256: sha, reason: 'First lock' }] }, null, 2));
   process.env.BSG_MIRROR_REPO = mirDir;
+  // The discussion records are read from this repository's own history with git, on this computer.
+  process.env.BSG_RECORDS_REPO = path.resolve(__dirname, '..', '..');
 }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not

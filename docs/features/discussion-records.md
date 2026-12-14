@@ -16,7 +16,7 @@ The Discussion records page keeps a running record of the work, made from the re
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website keeps the running record itself on its Discussion records page, rebuilt from git each build: an announcement per release, a progress record per roadmap section and one record per feature found by its id. GitHub Discussions are not turned on.
+From the app's record, docs/app-features.md: Partly built in the app. Discussion records reads the record with git from a repository folder on this computer (app/ui/records.js, app/records.cjs): one announcement per release tag with its commits, the newest pinned by the app and a welcome record pinned by the project; one progress record per roadmap section with its ticked lines; and one record per feature with the commits that changed its article and its state in this list. Check coverage, Simulate a new build (only the app pin moves, nothing is posted) and ideas kept in the app profile work, and were pictured on this repository's own history (14 December 2026). Nothing is posted: GitHub Discussions are not turned on. Website: The website keeps the running record itself on its Discussion records page, rebuilt from git each build: an announcement per release, a progress record per roadmap section and one record per feature found by its id. GitHub Discussions are not turned on.
 
 ## Settings
 

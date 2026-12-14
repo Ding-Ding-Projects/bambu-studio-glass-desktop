@@ -74,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror', 'records'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -189,6 +189,7 @@
     { label: 'Choosing a build machine', icon: 'branch', run: () => showWorkspace('runners') },
     { label: 'Sealed builds on a public builder', icon: 'lock', run: () => showWorkspace('sealed') },
     { label: 'Sanitized instruction mirror', icon: 'copy', run: () => showWorkspace('mirror') },
+    { label: 'Discussion records', icon: 'file', run: () => showWorkspace('records') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
