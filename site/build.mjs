@@ -1149,6 +1149,70 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- First account owner example
+  // A shared rule says that on a fresh install with accounts, the first account created becomes the
+  // owner, with no setup code. This slicer has no accounts, so this page runs a sample print-farm
+  // server in the tab: real checks, real password hashing and a real lock around the owner check
+  // (src/owner-core.js, src/owner.js).
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Out of scope for the desktop slicer today</span></span><p>Bambu Studio Glass has no sign-in accounts, so there is no first account to protect. This rule would apply if a hosted print-farm server with accounts were ever added. Here a sample server runs in this tab, so the rule can be tried for real.</p><p class="cap"><b>What runs here:</b> the checks, PBKDF2-SHA256 password hashing, and a browser lock around the owner check. Nothing is kept or sent, and reloading gives a fresh server.</p></div></section>`;
+    const field = (k, label, type, value, auto) => `<label class="mcfield"><span class="lbl">${label}</span><input class="tin" type="${type}" value="${esc(value)}" maxlength="256" data-ow-${k} autocomplete="${auto}" spellcheck="false"></label>`;
+    const lane = (k, who) => `<li class="owlane" data-ow-lane="${k}" data-state="idle"><span class="owav" aria-hidden="true">${k.toUpperCase()}</span><span class="w"><strong>${who}</strong><span class="cap" data-ow-at></span><span class="owbar" aria-hidden="true"><i></i></span><span data-ow-out></span></span></li>`;
+    page({
+      file: 'owner.html', title: 'First account owner example', active: 'tools', scripts: ['owner-core.js', 'owner.js'],
+      desc: 'A sample print-farm server in the browser: the first account created becomes the owner, later ones are refused, and two at once race through one real lock.',
+      body: `<div class="mcpage owpage" data-ow>
+${head('First account owner example', 'On a fresh server with accounts, the first account created becomes the owner and nobody else can. There is no setup code to find or type.')}
+${scope}
+<div class="mcgrid owgrid">
+  <section class="card owform" aria-labelledby="h-owf">
+    <div class="owfh"><div><span class="cap">print-farm.local, first start</span><h2 id="h-owf">Create the owner account</h2></div><span class="chip warn" data-ow-state>${icon('flag', 's')}<span>No owner yet</span></span></div>
+    <p class="cap">Print farm server for Bambu Studio Glass. The first account created becomes the owner. There is no setup code to find or type.</p>
+    <div class="owfields" data-ow-form>
+      ${field('name', 'Display name', 'text', 'Sam', 'off')}
+      ${field('email', 'Email', 'email', 'sam@example.com', 'off')}
+      ${field('pw', 'Password', 'password', '', 'new-password')}
+      <p class="cap">At least 12 characters. It is kept only as a salted PBKDF2-SHA256 hash, in this tab.</p>
+    </div>
+    <p class="mcres" data-ow-res role="status" hidden></p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-ow-create>${icon('verified', 's')}<span>Create owner account</span></button><button type="button" class="btn text needs-js" data-ow-reset>${icon('reset', 's')}<span>Fresh server</span></button></div>
+    <div class="owdone vddone" data-ow-done hidden>
+      <div class="vddh"><span class="vdok" aria-hidden="true">${icon('verified', 's')}</span><div><strong data-ow-donet></strong><p class="cap">This was the first registration, so it became the owner. Any later attempt is refused with a way to sign in. Sample result.</p></div></div>
+      <p class="cap owhash" data-ow-hash></p>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-ow-continue>${icon('arrow', 's')}<span>Continue</span></button></div>
+      <div class="mcconf" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.21) % 2.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
+    </div>
+    <div class="owsignin" data-ow-signin hidden>
+      <h3 class="mch">Sign in instead</h3>
+      <label class="mcfield"><span class="lbl">Email</span><input class="tin" type="email" value="" maxlength="256" data-ow-siemail autocomplete="off" spellcheck="false"></label>
+      <label class="mcfield"><span class="lbl">Password</span><input class="tin" type="password" value="" maxlength="256" data-ow-sipw autocomplete="current-password"></label>
+      <p class="mcres" data-ow-sires role="status" hidden></p>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-ow-sibtn>${icon('key', 's')}<span>Sign in</span></button></div>
+    </div>
+  </section>
+  <section class="card owrace" aria-labelledby="h-owr">
+    <h2 id="h-owr">Two people press Create at once</h2><p class="cap">Checked inside one lock, so only one can win. Both really run, with real hashing.</p>
+    <span class="lbl">Arrives first</span>
+    <div class="seg needs-js" role="group" aria-label="Arrives first" data-ow-first><button type="button" data-value="a" aria-pressed="true">${icon('desktop', 's')}<span>Browser A</span></button><button type="button" data-value="b" aria-pressed="false">${icon('desktop', 's')}<span>Browser B</span></button></div>
+    <ul class="owlanes">${lane('a', 'Browser A, sam@example.com')}<li class="owlock" data-ow-lock><span class="vdicon acc" aria-hidden="true">${icon('lock', 's')}</span><span>One lock decides</span></li>${lane('b', 'Browser B, kit@example.com')}</ul>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js" data-ow-race>${icon('play', 's')}<span>Simulate two at once</span></button><button type="button" class="btn text needs-js" data-ow-racereset>${icon('reset', 's')}<span>Reset</span></button></div>
+  </section>
+  <section class="card owsaid" data-scope data-noun="places" aria-labelledby="h-ows">
+    <div class="head"><div><h2 id="h-ows">Everywhere it is said</h2><p class="cap">The same words wherever a person sets the server up.</p></div>${searchBox('Search where it is said', 'Search places')}</div>
+    <ol class="mcsteps owsaidl" data-ow-said></ol>
+    <p class="cap" data-empty hidden>No surface matches this search.</p>
+  </section>
+  <section class="card owlogc" aria-labelledby="h-owl">
+    <h2 id="h-owl">Startup log</h2><p class="cap">Setup-code files from older versions are removed when the server starts.</p>
+    <div class="seg needs-js" role="group" aria-label="Host" data-ow-host><button type="button" data-value="docker" aria-pressed="true">${icon('database', 's')}<span>Docker</span></button><button type="button" data-value="appliance" aria-pressed="false">${icon('server', 's')}<span>Appliance</span></button><button type="button" data-value="other" aria-pressed="false">${icon('desktop', 's')}<span>Other host</span></button></div>
+    <ol class="owlog" data-ow-log></ol>
+  </section>
+</div>
+<noscript><p class="cap">The example on this page needs JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Extension examples
   // The app runs extensions as separate programs that talk JSON-RPC over their standard input and
   // output, under permissions the person allows. A browser starts no programs, so this page runs the
@@ -2234,7 +2298,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3543,6 +3607,8 @@ ${history.map(relCard).join('\n')}
   const rqJs = await readFile(join(here, 'src', 'rqpack.js'), 'utf8');
   const exCoreJs = await readFile(join(here, 'src', 'ext-core.js'), 'utf8');
   const exJs = await readFile(join(here, 'src', 'ext.js'), 'utf8');
+  const owCoreJs = await readFile(join(here, 'src', 'owner-core.js'), 'utf8');
+  const owJs = await readFile(join(here, 'src', 'owner.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3580,7 +3646,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3642,6 +3708,8 @@ ${history.map(relCard).join('\n')}
     ['rqpack.js', rqJs, 'js'],
     ['ext-core.js', exCoreJs, 'js'],
     ['ext.js', exJs, 'js'],
+    ['owner-core.js', owCoreJs, 'js'],
+    ['owner.js', owJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3655,7 +3723,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

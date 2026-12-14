@@ -2,7 +2,7 @@
 
 # The first account is the owner
 
-Safety and locks · **Article only**. This website describes it and builds nothing for it.
+Safety and locks · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ On a fresh install that has accounts, the first person to register becomes the o
 
 ## On this website
 
-The website has no accounts.
+Tools has a First account owner example page with a sample print-farm server running in the tab. Create owner account checks the name, email and password, keeps the password only as a salted PBKDF2-SHA256 hash, and makes the first account the owner with no setup code; a second Create is refused and offers Sign in instead, which checks the kept hash and gives the same answer for an unknown email and a wrong password. Two people press Create at once really runs both registrations through one browser lock, with the chosen browser arriving first, so exactly one wins. Everywhere it is said lists the five places that state the rule, with search, and the startup log removes an old setup-code file for Docker, an appliance or another host.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/owner.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Nothing to build in the app. Windows uses the local operating-system account. Hosted Glass creates one owner atomically on its first registration. Each installed instance has its own session name and data volume.
+From the app's record, docs/app-features.md: Nothing to build in the app. Windows uses the local operating-system account. Hosted Glass creates one owner atomically on its first registration. Each installed instance has its own session name and data volume. The website runs a sample print-farm server on the First account owner example page, with real checks, PBKDF2 password hashing and a browser lock that lets exactly one of two registrations win.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then First account owner example.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+This slicer has no accounts, so the server is a sample that lives only in this tab: nothing is kept, a reload gives a fresh server, and the lock covers the tabs of this browser rather than a database transaction.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Names, emails and password hashes stay in this tab and are gone when it closes. The password itself is never kept, and nothing is sent anywhere.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run refused a short password, made Sam the owner and read the kept salt and hash, refused a second account, refused a wrong password and signed in with the right one, raced two registrations through the browser lock with Browser B first and saw B win, switched the startup host and searched the list; captures at desktop in dark and at 320 pixels in light with larger text.
 
 ## Related
 

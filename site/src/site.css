@@ -3831,3 +3831,43 @@ html[data-motion=full] .btn.exbusy{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
 .experms li .w{flex:1 1 9rem}
 .exrow .withinfo:has(>.switch),.experms li .withinfo:has(>.switch){margin-left:auto;flex:none}
 .exrow .vdbtn .w{flex-basis:5.5rem}
+/* First account owner example */
+.owgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.owgrid .owform{grid-column:1;grid-row:1 / span 2;align-self:start;position:relative;overflow:hidden}
+.owgrid .owrace{grid-column:2;grid-row:1;align-self:start}
+.owgrid .owlogc{grid-column:2;grid-row:2;align-self:start}
+.owgrid .owsaid{grid-column:1 / -1}
+.owgrid h2{margin:0;font-size:1.0625rem}
+.owfh{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap;min-width:0}
+.owfh>div{min-width:0;display:grid;gap:.125rem}
+.owfields{display:grid;gap:.625rem}
+.owfields .cap{margin:0}
+.owsaid .head{flex-wrap:wrap}.owsaid .head>div:first-child{flex:1 1 12rem;min-width:0}
+.owsignin{display:grid;gap:.625rem;padding:.875rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge)}
+.owsignin[hidden]{display:none}
+.owsignin .mch{margin:0}
+.owhash{font-family:var(--mono,ui-monospace,monospace);font-size:.75rem;overflow-wrap:anywhere;margin:0}
+.owlanes,.owlog{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.owlane{display:flex;align-items:flex-start;gap:.75rem;padding:.625rem .75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0;transition:border-color .3s}
+.owlane .w{flex:1 1 auto;min-width:0;display:grid;gap:.25rem;overflow-wrap:anywhere}
+.owav{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--raised,var(--field));border:1px solid var(--edge);font-weight:700}
+.owbar{display:block;height:.375rem;border-radius:1rem;background:var(--edge);overflow:hidden}
+.owbar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--edge);transition:width .6s ease}
+.owlane[data-state=run] .owbar i{width:55%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.owlane[data-state=win]{border-color:var(--ok)}
+.owlane[data-state=win] .owav{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on-acc,#08120c);border-color:transparent}
+.owlane[data-state=win] .owbar i{width:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.owlane[data-state=lose]{border-color:var(--danger)}
+.owlane[data-state=lose] .owbar i{width:100%;background:var(--danger)}
+.owlock{display:flex;align-items:center;gap:.625rem;justify-content:center;padding:.5rem .75rem;border-radius:1rem;border:1px dashed var(--edge);font-size:.875rem;text-align:center;min-width:0;overflow-wrap:anywhere}
+.owlock.on{border-style:solid;border-color:var(--acc);background:rgba(var(--acc-rgb),.12)}
+.owsaidl li .w{flex:1 1 auto;min-width:0;display:grid;gap:.125rem;overflow-wrap:anywhere}
+.owlog li{font-family:var(--mono,ui-monospace,monospace);font-size:.8125rem;padding:.375rem .625rem;border-radius:.625rem;background:var(--field);overflow-wrap:anywhere;min-width:0}
+.owlog li.warn{color:var(--warn)}
+.owlog li.ok{color:var(--ok)}
+html[data-motion=full] .owlog li{animation:pop .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 70ms)}
+html[data-motion=full] .owlane[data-state=win]{animation:wspop .6s cubic-bezier(.2,.8,.2,1)}
+html[data-motion=full] .owlane[data-state=lose]{animation:shake .5s}
+html[data-motion=full] .owlock.on .vdicon{animation:badgepop .6s cubic-bezier(.2,.8,.2,1)}
+html[data-motion=full] .owfields.nope{animation:shake .5s}
+@media (max-width:62rem){.owgrid{grid-template-columns:minmax(0,1fr)}.owgrid .owform,.owgrid .owrace,.owgrid .owlogc,.owgrid .owsaid{grid-column:auto;grid-row:auto}}

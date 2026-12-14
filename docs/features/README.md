@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 25 work there in part, 15 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 26 work there in part, 14 are described only.
 
 ## Language and voice
 
@@ -73,7 +73,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [Built-in authenticator](authenticator.md) | Works here | A place to keep one-time code secrets and read the current six-digit codes. |
 | [QR code for pairing](qr-pairing.md) | Works here | When pairing an authenticator, the secret is made on your device and drawn as a QR code with no online service. |
 | [Free, and never nagging](honest-monetization.md) | Works here | Free by default. Accessibility, language and export are never sold, and nothing nags. |
-| [The first account is the owner](first-account-owner.md) | Article only | On a fresh install that has accounts, the first person to register becomes the owner and nobody else can. |
+| [The first account is the owner](first-account-owner.md) | Partly here | On a fresh install that has accounts, the first person to register becomes the owner and nobody else can. |
 
 ## Records and history
 
