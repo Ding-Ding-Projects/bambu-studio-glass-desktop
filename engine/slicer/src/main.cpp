@@ -7,7 +7,7 @@
 //   bsg-slicer version
 //   bsg-slicer profiles --resources <dir> [--vendor BBL] [--printer <preset>]
 //   bsg-slicer slice <model> --out <file.gcode> --resources <dir> --printer <preset>
-//              [--process <preset>] [--filament <preset>]... [--set key=value]...
+//              [--process <preset>] [--filament <preset>]... [--set-json key=json]... [--set key=value]...
 //              [--vendor BBL] [--data-dir <dir>] [--plate-name <name>]
 //              [--plate-settings <json>] [--startup-mode <mode>]
 //              [--export-3mf <path>]   also write the print file Bambu Studio sends (.gcode.3mf)
@@ -299,7 +299,8 @@ int cmd_version()
                  {"engine_version", SLIC3R_VERSION},
                  {"fork_commit", BSG_FORK_COMMIT},
                  {"mode", "full"},
-                 {"plate_protocol", 1}});
+                 {"plate_protocol", 1},
+                 {"project_settings", 1}});
 }
 
 std::vector<std::string> supported_bed_types(const Preset &printer)
@@ -478,6 +479,48 @@ int cmd_slice(const Args &args)
                 // keep the library's default plate
             }
         }
+
+    // Settings a Bambu Studio project changed from its system presets, as JSON text: a string
+    // for a single value, an array of strings for a list (one per Ink, per tool or per point).
+    // Bambu Studio keeps these keys from the project and takes every other value from the
+    // system presets as they ship now (PresetCollection::load_external_preset). A key this
+    // library no longer knows is reported, not fatal, as Bambu Studio skips it too.
+    std::vector<std::string> project_skipped;
+    for (const std::string &pair : args.all("set-json")) {
+        const size_t eq = pair.find('=');
+        if (eq == std::string::npos || eq == 0)
+            return fail("--set-json expects key=json, got: " + pair, "bad-arguments");
+        const std::string key = pair.substr(0, eq);
+        const ConfigOptionDef *def = print_config_def.get(key);
+        if (key == "first_layer_print_sequence" || key == "other_layers_print_sequence" ||
+            key == "other_layers_print_sequence_nums" || key == "express_print_mode" || def == nullptr) {
+            project_skipped.push_back(key);
+            continue;
+        }
+        try {
+            const nlohmann::json value = nlohmann::json::parse(pair.substr(eq + 1));
+            std::vector<std::string> items;
+            if (value.is_string())
+                items.push_back(value.get<std::string>());
+            else if (value.is_array())
+                for (const auto &item : value)
+                    items.push_back(item.get<std::string>());
+            else
+                throw std::runtime_error("expected text or a list of text");
+            if (def->type == coString) {
+                config.set_key_value(key, new ConfigOptionString(items.empty() ? std::string() : items.front()));
+            } else if (def->type == coStrings) {
+                config.set_key_value(key, new ConfigOptionStrings(items));
+            } else {
+                std::string joined;
+                for (size_t i = 0; i < items.size(); ++i)
+                    joined += (i ? "," : "") + items[i];
+                config.set_deserialize(key, joined, substitutions);
+            }
+        } catch (const std::exception &e) {
+            project_skipped.push_back(key);
+        }
+    }
 
     // Single settings on top of the presets, for example --set layer_height=0.16
     for (const std::string &pair : args.all("set")) {
@@ -671,6 +714,7 @@ int cmd_slice(const Args &args)
                      {"prepare_seconds", normal.prepare_time},
                      {"estimated_time", stats.estimated_normal_print_time},
                      {"toolchanges", stats.total_toolchanges},
+                     {"project_settings_skipped", project_skipped},
                      {"warnings", warning_texts}});
     } catch (const std::exception &e) {
         return emit({{"ok", false}, {"code", "slice-failed"}, {"error", e.what()}, {"warnings", warning_texts}});

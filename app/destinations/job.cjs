@@ -6,6 +6,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { plateSliceArgs, sliceProtocolMatches } = require('../plate-slice.cjs');
+const { projectSettingArgs } = require('../project-presets.cjs');
 
 // A slice can run on this computer or be sent away, sliced there and fetched back.
 const KINDS = Object.freeze({
@@ -96,6 +97,15 @@ function jobSettings(sel = {}, opts = {}) {
     if (text.length > 2000 || /[\0\r\n]/.test(text)) continue;
     out.overrides[key] = text;
   }
+  // The settings a Bambu Studio project changed from its presets, kept as their JSON text.
+  const project = projectSettingArgs(opts.projectSettings);
+  if (project.length) {
+    out.projectSettings = {};
+    for (let i = 1; i < project.length; i += 2) {
+      const at = project[i].indexOf('=');
+      out.projectSettings[project[i].slice(0, at)] = JSON.parse(project[i].slice(at + 1));
+    }
+  }
   const plate = plateSliceArgs(opts);
   const value = (name) => plate.includes(name) ? plate[plate.indexOf(name) + 1] : null;
   if (opts.positionedPlate) out.positionedPlate = true;
@@ -116,6 +126,7 @@ function argsFileText({ model, out, resources, dataDir, settings }) {
   if (cleanName(s.process)) args.push('--process', s.process);
   for (const ink of s.inks || []) if (cleanName(ink)) args.push('--filament', ink);
   if (dataDir) args.push('--data-dir', dataDir);
+  args.push(...projectSettingArgs(s.projectSettings));
   for (const [key, value] of Object.entries(s.overrides || {})) args.push('--set', `${key}=${value}`);
   return `${args.concat(plateSliceArgs(s)).join('\n')}\n`;
 }

@@ -24,6 +24,8 @@
     printer: '', process: '', choice: '', slots: [''], colours: [], trays: [], inkIds: {}, picked: 0, plate: 'Textured PEI Plate',
     printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
+    // A Bambu Studio project's own changed settings, sent with each slice until a preset changes.
+    project: null,
   };
 
   // Keep the editor attached to the owner until asynchronous preset reads have settled.
@@ -266,6 +268,7 @@
     renderPlateLabel();
   }
   async function chooseProcess(name, { save: keep = true } = {}) {
+    state.project = null;
     const u = findMine(name);
     state.choice = name;
     state.process = u ? u.base : name;
@@ -297,6 +300,7 @@
     if (keep) save();
   }
   async function loadInkSets() {
+    state.project = null;
     state.inkSets = await Promise.all(state.slots.map((name) => presetSettings('ink', name)));
     state.temps = state.slots.map(() => ({}));
     renderSlots();
@@ -346,6 +350,68 @@
       renderSlots();
       renderTemps();
       renderProcess();
+    };
+  }
+  // A Bambu Studio project opens on the presets it names, with the settings it changed from them,
+  // the way Bambu Studio opens the same file: system presets as they ship now, an older Ink name
+  // renamed for the printer as Bambu Studio renames it, and only the listed changes on top.
+  // A preset that is not here keeps the one chosen in Prepare and says so.
+  async function stageProject(presets) {
+    if (!isFull() || !presets || !presets.printer) return null;
+    if (!state.printers.some((p) => p.name === presets.printer)) {
+      return () => { state.project = null; Kit.toast(`This project was made for ${presets.printer}, which has no preset here, so Prepare keeps ${state.printer}.`, { tone: 'warn' }); };
+    }
+    const profiles = await api.slicer.profiles({ vendor: state.vendor, printer: presets.printer });
+    if (!profiles?.ok || profiles.printer !== presets.printer) return null;
+    const notes = [];
+    const renames = profiles.ink_renames && typeof profiles.ink_renames === 'object' ? profiles.ink_renames : {};
+    const has = (name) => profiles.filaments?.some((f) => f.name === name);
+    let process = presets.process;
+    if (!profiles.processes?.some((p) => p.name === process)) {
+      notes.push(`its process ${process || 'preset'} is not here, so ${profiles.default_process} is used`);
+      process = profiles.default_process;
+    }
+    let inks = (presets.inks.length ? presets.inks : [profiles.default_filament]).map((name) => (typeof renames[name] === 'string' ? renames[name] : name));
+    const missing = inks.filter((name) => !has(name));
+    if (missing.length) {
+      notes.push(`${missing.length === 1 ? 'one Ink preset is' : `${missing.length} Ink presets are`} not here, so ${profiles.default_filament} is used`);
+      inks = inks.map((name) => (has(name) ? name : profiles.default_filament));
+    }
+    if (!process || !inks.length || inks.some((name) => !has(name))) return null;
+    const [printerSet, baseSet, inkSets] = await Promise.all([
+      presetSettings('printer', presets.printer), presetSettings('process', process),
+      Promise.all(inks.map((name) => presetSettings('ink', name))),
+    ]);
+    if (!baseSet.layer_height) {
+      const p = profiles.processes.find((x) => x.name === process);
+      if (p) baseSet.layer_height = String(p.layer_height);
+    }
+    // Changed process settings this panel shows go to its values, so they read as changed here.
+    const changed = { ...(presets.changed || {}) };
+    const values = { startupMode: 'normal' };
+    for (const def of P.SETTINGS) {
+      const own = typeof changed[def.key] === 'string' ? P.normal(def, changed[def.key]) : '';
+      const value = own !== '' ? own : P.normal(def, baseSet[def.key]);
+      if (own !== '') delete changed[def.key];
+      if (value !== '') values[def.key] = value;
+    }
+    const plate = P.PLATES.some((p) => p.value === presets.plate) ? presets.plate : null;
+    return () => {
+      Object.assign(state, { printer: presets.printer, process, choice: process, slots: [...inks], picked: 0, colours: [],
+        printerSet, baseSet, processSet: { ...baseSet, startupMode: 'normal' }, values, inkSets, temps: inks.map(() => ({})),
+        processes: profiles.processes, inks: profiles.filaments, offeredModes: profiles.startup_modes, lastResult: null,
+        project: Object.keys(changed).length ? { settings: changed } : null });
+      showPrinter();
+      fill($('opt-process'), processChoices(), process);
+      fill($('opt-ink'), state.inks.map(({ name }) => ({ value: name, label: name })), inks[0]);
+      checkStartupSupport();
+      applyPrinterSet();
+      if (plate) { state.plate = plate; $('opt-plate').value = plate; renderPlateLabel(); }
+      renderLayerChoices();
+      renderSlots();
+      renderTemps();
+      renderProcess();
+      if (notes.length) Kit.toast(`Opened with this project's presets, but ${notes.join(', and ')}.`, { tone: 'warn' });
     };
   }
   function save() {
@@ -574,7 +640,9 @@
     for (const key of P.ON_CARD) prov(key, P.setting(key), v[key], set[key]);
     renderStartup();
     const changed = Object.keys(P.overrides(v, set)).length + Number(currentStartup() !== set.startupMode);
-    $('all-settings-label').textContent = changed ? `All process settings, ${changed} changed` : 'All process settings';
+    const fromProject = state.project?.settings ? Object.keys(state.project.settings).length : 0;
+    const parts = [changed ? `${changed} changed` : '', fromProject ? `${fromProject} more from the project` : ''].filter(Boolean);
+    $('all-settings-label').textContent = parts.length ? `All process settings, ${parts.join(', ')}` : 'All process settings';
     for (const fn of listeners) fn();
   }
   function change(key, value) {
@@ -847,7 +915,7 @@
   // ---------- What app.js asks ----------
   let savedPrinter = false;
   ui.preparePanel = {
-    stageLayout,
+    stageLayout, stageProject,
     async firstPrinter(owned) {
       if (!isFull() || savedPrinter) return;
       const name = window.BsgFirstStart.firstPreset(owned, state.printers);
@@ -860,7 +928,7 @@
     // Preset definitions and saved user presets are shared. A tab owns its selections and edits.
     snapshotProject() {
       const fields = ['processes', 'inks', 'inkIds', 'printer', 'process', 'choice', 'slots', 'colours', 'trays', 'picked', 'plate',
-        'printerSet', 'processSet', 'baseSet', 'inkSets', 'values', 'temps', 'lastResult', 'bed',
+        'printerSet', 'processSet', 'baseSet', 'inkSets', 'values', 'temps', 'lastResult', 'bed', 'project',
         'startupModes', 'offeredModes', 'customStart'];
       const data = structuredClone(Object.fromEntries(fields.map((key) => [key, state[key]])));
       return { data, note: $('printer-note').textContent };
@@ -868,7 +936,7 @@
     restoreProject(saved) {
       state.slicing = false;
       state.remote = null;
-      Object.assign(state, structuredClone(saved.data));
+      Object.assign(state, { project: null }, structuredClone(saved.data));
       $('printer-note').textContent = saved.note;
       $('opt-plate').value = state.plate;
       if (isFull()) {
@@ -893,6 +961,7 @@
       opts.startupMode = currentStartup();
       opts.presets = { vendor: state.vendor, printer: state.printer, process: state.process, inks: P.sliceInks(state.slots) };
       opts.overrides = { ...P.overrides(state.values, state.baseSet || state.processSet), ...extraOverrides() };
+      if (state.project?.settings) opts.projectSettings = { ...state.project.settings };
       return opts;
     },
     // The same slice with another process preset in place of your values, for Compare to preset:

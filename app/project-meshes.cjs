@@ -10,6 +10,7 @@ const { openZip } = require('./cloud/unzip.cjs');
 const { parseXml } = require('./project.cjs');
 const { readGlassLayout, layoutMatrix, MAX_XML } = require('./project-export.cjs');
 const { bedGeometry, plateOrigin } = require('./ui/lib/plate.js');
+const { projectPresets } = require('./project-presets.cjs');
 
 const MAX_PART = 512 * 1024 * 1024;      // one model part inside the 3MF
 const MAX_TRIANGLES = 8 * 1000 * 1000;   // over every object written out
@@ -222,6 +223,12 @@ function projectToStl(file, dir, fallbackBed) {
     if (saved) {
       const { plates: storedPlates, format, version, ...layout } = saved;
       Object.defineProperty(out, 'layout', { value: layout });
+    } else if (zip.has('Metadata/project_settings.config')) {
+      // A Bambu Studio project: the presets and changed settings it was sliced with.
+      let presets = null;
+      try { presets = projectPresets(JSON.parse(zip.read('Metadata/project_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'))); }
+      catch { /* a project without readable settings opens with the presets chosen here */ }
+      if (presets) Object.defineProperty(out, 'presets', { value: presets });
     }
     return out.sort((a, b) => a.index - b.index);
   } finally { zip.close(); }
@@ -305,7 +312,7 @@ function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
       const dir = path.join(workDir(), 'from-project', crypto.randomUUID());
       const plates = projectToStl(file, dir, bed);
       for (const pl of plates) for (const o of pl.objects) o.path = allow(o.path, STL);
-      return { ok: true, plates, layout: plates.layout };
+      return { ok: true, plates, layout: plates.layout, presets: plates.layout ? undefined : plates.presets };
     } catch (e) { return { ok: false, error: e.message }; }
   });
 }

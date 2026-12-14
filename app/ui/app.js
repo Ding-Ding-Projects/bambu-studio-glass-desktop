@@ -387,8 +387,9 @@
       }
       if (!count && !r.layout) throw new Error('This project has no shapes that Prepare can open.');
       if (!unchanged()) return { ok: false, cancelled: true };
-      // A saved layout names presets. Only the installed profiles supply settings and tool travel.
-      const activate = r.layout ? await ui.preparePanel.stageLayout(r.layout) : null;
+      // A saved layout or a Bambu Studio project names presets. Only the installed profiles supply settings and tool travel.
+      const activate = r.layout ? await ui.preparePanel.stageLayout(r.layout)
+        : r.presets ? await ui.preparePanel.stageProject(r.presets) : null;
       if (!unchanged()) return { ok: false, cancelled: true };
       ui.showWorkspace('prepare');
       ui.plate.importProject(plates, show ?? r.layout?.activePlate, addPlate, r.layout, activate);

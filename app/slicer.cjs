@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { plateSliceArgs, requiresFullSlice, sliceProtocolMatches } = require('./plate-slice.cjs');
+const { projectSettingArgs } = require('./project-presets.cjs');
 
 const exeName = process.platform === 'win32' ? 'bsg-slicer.exe' : 'bsg-slicer';
 const DEFAULT_PRINTER = 'Bambu Lab A1 0.4 nozzle';
@@ -130,7 +131,7 @@ function sliceArgs(resources, modelPath, outPath, sel = {}, opts = {}) {
   // Also the print file Bambu Studio sends, beside the G-code; newer printers need it to start.
   // An engine without --export-3mf ignores it and Send falls back to its own wrapper.
   if (/\.gcode$/i.test(outPath)) args.push('--export-3mf', outPath.replace(/\.gcode$/i, '.gcode.3mf'));
-  return args.concat(overrideArgs(opts.overrides), plateSliceArgs(opts));
+  return args.concat(projectSettingArgs(opts.projectSettings), overrideArgs(opts.overrides), plateSliceArgs(opts));
 }
 
 // The printer, process and Ink presets the person last chose, kept in one small file.
@@ -167,6 +168,18 @@ function createSelectionStore(file) {
   };
 }
 
+// Bambu Studio's own list of Ink presets renamed for each printer, kept beside the profiles.
+function inkRenames(resources, vendor, printer) {
+  try {
+    const folder = /^[A-Za-z0-9_-]{1,40}$/.test(String(vendor || '')) ? vendor : DEFAULT_VENDOR;
+    const file = path.join(resources, 'profiles', folder, 'filament', 'filament_name_map.json');
+    const map = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const own = map && typeof map === 'object' ? map[printer] : null;
+    if (!own || typeof own !== 'object') return {};
+    return Object.fromEntries(Object.entries(own).filter(([from, to]) => cleanName(from) && cleanName(to)).slice(0, 2000));
+  } catch { return {}; }
+}
+
 // One object the main process uses for everything about the full slicing engine.
 // destinations: where a slice can run besides this computer (destinations/index.cjs).
 // Given safeStorage instead, the list is made here and kept in the user data folder.
@@ -201,7 +214,10 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
 
   async function profiles(query = {}) {
     if (!found) return { ok: false, available: false, error: 'The full slicing engine is not installed.' };
-    return runSlicer(found.exe, profileArgs(found.resources, query), { timeoutMs: 120000 });
+    const result = await runSlicer(found.exe, profileArgs(found.resources, query), { timeoutMs: 120000 });
+    // Older Ink preset names Bambu Studio renames for this printer when it opens a project.
+    if (result && result.ok && typeof result.printer === 'string') result.ink_renames = inkRenames(found.resources, query.vendor, result.printer);
+    return result;
   }
 
   function select(sel) {
@@ -216,8 +232,14 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
     if (protocolRequired && (await engineVersion()).plate_protocol !== 1) {
       return { ok: false, code: 'plate-protocol', error: 'Update the full slicing engine to use positioned plates, plate settings or startup modes.' };
     }
-    const args = sliceArgs(found.resources, modelPath, outPath, sel, { ...opts, dataDir });
+    const projectKeys = projectSettingArgs(opts.projectSettings).length / 2;
+    const projectReady = !projectKeys || (await engineVersion()).project_settings === 1;
+    const args = sliceArgs(found.resources, modelPath, outPath, sel, { ...opts, dataDir, projectSettings: projectReady ? opts.projectSettings : null });
     const result = await runSlicer(found.exe, args, { onProgress });
+    if (result && result.ok && !projectReady) {
+      result.warnings = [...(Array.isArray(result.warnings) ? result.warnings : []),
+        'This slicing engine is older than the project settings it was given. Update it to slice with the settings the project changed.'];
+    }
     if (result.ok && !sliceProtocolMatches(result, opts)) {
       return { ok: false, code: 'plate-protocol', error: 'The slicing engine did not confirm the applied plate settings.' };
     }
@@ -264,6 +286,6 @@ function registerSlicerIpc({ ipcMain, slicer }) {
 }
 
 module.exports = {
-  findSlicer, runSlicer, parseOutput, profileArgs, sliceArgs, overrideArgs,
+  findSlicer, runSlicer, parseOutput, profileArgs, sliceArgs, overrideArgs, projectSettingArgs, inkRenames,
   createSelectionStore, createSlicer, registerSlicerIpc, requiresFullSlice, exeName, DEFAULT_PRINTER, DEFAULT_VENDOR,
 };

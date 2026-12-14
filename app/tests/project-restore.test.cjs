@@ -13,7 +13,7 @@ function fixture() {
   const state = { printers: [{ name: printer }], values: { startupMode: 'super-express' }, printer: 'Previous' };
   const source = fs.readFileSync(path.join(__dirname, '../ui/preparepanel.js'), 'utf8');
   const start = source.indexOf('  async function stageLayout(');
-  const end = source.indexOf('  function save()', start);
+  const end = source.indexOf('  // A Bambu Studio project opens on the presets', start);
   assert.ok(start > 0 && end > start);
   const noop = () => {};
   const activate = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', {
