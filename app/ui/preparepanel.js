@@ -440,13 +440,18 @@
     box.textContent = '';
     const list = P.slots(state.slots, state.colours);
     list.forEach((s, i) => {
-      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. Double-click to pick its colour.`,
+      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. Double-click to pick its colour. Right-click to remove or merge it.`,
         onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); },
-        ondblclick: () => { if (ui.colour) ui.colour.open(i); } },
+        ondblclick: () => { if (ui.colour) ui.colour.open(i); },
+        oncontextmenu: (e) => { e.preventDefault(); slotMenu(i, e.clientX, e.clientY); },
+        onkeydown: (e) => { if (e.key === 'Delete' && isFull()) { e.preventDefault(); removeSlot(i + 1); } } },
       el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`),
       ...(state.trays[i] ? [el('small', { class: 'g-prep-slottray', title: `Synced from tray ${state.trays[i]} of the Ink Dispenser`, text: state.trays[i] })] : []),
       el('span', { class: 'g-prep-slotuse', 'data-slot': String(s.slot), 'aria-hidden': 'true' }));
-      box.append(b);
+      // Bambu Studio's per-row filament menu: Edit, Delete and Merge with, behind a button on each slot.
+      const more = el('button', { type: 'button', class: 'g-ibtn g-prep-slotmore', 'aria-haspopup': 'menu', 'aria-label': `Ink ${s.slot} actions`, title: 'Edit colour, remove this Ink or merge it into another',
+        hidden: !isFull(), onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); slotMenu(i, r.right - 300, r.bottom + 4); } }, Kit.icon('more', 18));
+      box.append(el('div', { class: 'g-prep-slotwrap' }, b, more));
     });
     // On a two-nozzle printer, each Ink goes to the left or right nozzle, or the slicer chooses.
     const plate = ui.plate;
@@ -476,6 +481,69 @@
     renderSelected();
     renderInkUse();
   }
+  // ---------- Removing and merging Inks, as Bambu Studio deletes a filament ----------
+  // The menu on each slot: Edit colour, Remove Ink N, and Merge with each other Ink.
+  function slotMenu(i, x, y) {
+    if (!isFull()) return;
+    const list = P.slots(state.slots, state.colours);
+    const n = i + 1;
+    const one = list.length < 2;
+    Kit.menu(Math.max(8, x), y, [
+      { label: 'Edit colour', icon: 'palette', run: () => ui.colour && ui.colour.open(i) },
+      { label: one ? 'Remove Ink (the last Ink stays)' : `Remove Ink ${n}`, icon: 'trash', disabled: one, run: () => removeSlot(n) },
+      ...list.filter((s) => s.slot !== n).map((s) => ({ label: `Merge with Ink ${s.slot} · ${s.short}`, icon: 'arrow', run: () => removeSlot(n, s.slot) })),
+    ], { label: `Ink ${n}` });
+  }
+  // Removes Ink n. Remove asks with two keys and a slide, and names the objects that use it, as
+  // Bambu Studio warns before deleting a used filament. Merge with goes straight ahead, as there.
+  async function removeSlot(n, into = 0) {
+    if (!isFull() || n < 1 || n > state.slots.length) return false;
+    if (state.slots.length < 2) { Kit.toast('A project always keeps one Ink, so the last Ink cannot be removed.', { tone: 'warn' }); return false; }
+    const list = P.slots(state.slots, state.colours);
+    const ink = list[n - 1];
+    const target = into ? list[into - 1] : null;
+    if (into && !target) return false;
+    const users = ui.plate?.inkUsers ? ui.plate.inkUsers(n) : [];
+    if (!into) {
+      const used = P.inkUsersLine(users);
+      const ok = await Kit.confirmTwoKey({ title: `Remove Ink ${n}?`, confirmLabel: `Remove Ink ${n}`,
+        body: [`Ink ${n}, ${ink.name}, leaves this project. The Inks after it move up one number.`,
+          used ? `${users.length === 1 ? 'It is' : 'They are'} used by ${used}. Those objects then print with the first Ink left, and colour painting in Ink ${n} is rubbed out.`
+            : 'No object prints with it or is painted with it.',
+          `To give its objects another Ink instead, use Merge with on the Ink's menu.`] });
+      if (!ok) return false;
+      if (state.slots.length < 2 || state.slots.length < n) return false;
+    }
+    const wrap = $('ink-slots').querySelectorAll('.g-prep-slotwrap')[n - 1];
+    if (wrap && document.body.classList.contains('bsg-anim') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      wrap.classList.add('is-leaving');
+      if (into) wrap.classList.add('is-merging');
+      await new Promise((done) => setTimeout(done, 420));
+    }
+    await editing(async () => {
+      const idx = n - 1;
+      for (const key of ['slots', 'trays', 'inkSets', 'temps', 'colours']) if (Array.isArray(state[key]) && state[key].length > idx) state[key].splice(idx, 1);
+      const moved = ui.plate?.removeInk ? ui.plate.removeInk(n, into) : 0;
+      const after = into ? (into > n ? into - 1 : into) : 0;
+      state.picked = after ? after - 1 : Math.max(0, Math.min(idx - 1, state.slots.length - 1));
+      renderSlots();
+      renderTemps();
+      $('opt-ink').value = state.slots[state.picked];
+      document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+      save();
+      ui.sessions?.changed();
+      const objs = moved === 1 ? 'One object' : `${moved} objects`;
+      Kit.toast(into ? `Ink ${n} merged into Ink ${after}, ${target.name}.${moved ? ` ${objs} moved to it.` : ''}`
+        : `Ink ${n} removed.${moved ? ` ${objs} now print with Ink 1.` : ''}${n <= state.slots.length ? ' The Inks after it moved up one number.' : ''}`, { tone: 'ok', ms: 5000 });
+    });
+    return true;
+  }
+  ui.addCommand({ label: 'Remove the picked Ink', when: () => isFull() && state.slots.length > 1, run: () => { ui.showWorkspace('prepare'); removeSlot(state.picked + 1); } });
+  ui.addCommand({ label: 'Merge the picked Ink with another Ink', when: () => isFull() && state.slots.length > 1, run: () => {
+    ui.showWorkspace('prepare');
+    const r = $('ink-slots').querySelectorAll('.g-prep-slotmore')[state.picked]?.getBoundingClientRect();
+    slotMenu(state.picked, r ? r.right - 300 : 200, r ? r.bottom + 4 : 200);
+  } });
   // Which Inks the objects on this plate print with: a count on each slot, the heat the slice
   // will ask for, and buttons that put the selected object, or every object, on the picked Ink.
   // Picking a slot above only shows and edits that Ink; it does not move any object onto it.
@@ -921,6 +989,8 @@
   // ---------- What app.js asks ----------
   let savedPrinter = false;
   ui.preparePanel = {
+    // Remove Ink n, or merge it into Ink into, as Bambu Studio deletes or merges a filament.
+    removeInk: (n, into) => removeSlot(n, into),
     stageLayout, stageProject,
     async firstPrinter(owned) {
       if (!isFull() || savedPrinter) return;

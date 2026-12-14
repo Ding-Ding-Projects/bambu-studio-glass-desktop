@@ -540,6 +540,20 @@ body[data-ws=prepare] .g-toasts, body[data-ws=preview] .g-toasts { bottom: 100px
 .g-prep-slotno { font-weight: 800; }
 .g-prep-slot[aria-pressed=true] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, var(--field)); box-shadow: 0 0 0 1px var(--acc), 0 8px 22px -12px var(--acc); }
 .g-prep-slot.is-add { border-style: dashed; color: var(--muted); justify-content: center; }
+/* Each slot carries its own menu button (Edit colour, Remove Ink, Merge with), as Bambu Studio's
+   filament rows do. The slot keeps room for it on the right. */
+.g-prep-slotwrap { position: relative; min-width: 0; display: flex; }
+.g-prep-slotwrap > .g-prep-slot { flex: 1; transition: border-color .2s, background .2s, box-shadow .25s, transform .2s, padding .25s; }
+.g-prep-slotwrap:hover > .g-prep-slot, .g-prep-slotwrap:focus-within > .g-prep-slot, .g-prep-slotwrap > .g-prep-slot[aria-pressed=true] { padding-right: 30px; }
+/* The button shows on the picked slot, and on any slot under the pointer or keyboard. */
+.g-prep-slotmore { position: absolute; top: 50%; right: 3px; width: 26px; height: 26px; min-width: 0; min-height: 0; transform: translateY(-50%) scale(.6); border-radius: 9px; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .2s, background .2s, color .2s, transform .3s cubic-bezier(.3,1.6,.5,1); }
+.g-prep-slotwrap:hover .g-prep-slotmore, .g-prep-slotwrap:focus-within .g-prep-slotmore, .g-prep-slot[aria-pressed=true] + .g-prep-slotmore { opacity: 1; pointer-events: auto; color: var(--text); transform: translateY(-50%); }
+.g-prep-slotmore:hover { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--acc); transform: translateY(-50%) rotate(90deg); }
+.g-prep-slotwrap:hover > .g-prep-slot { transform: translateY(-1px); }
+@keyframes g-prep-leave { 0% { transform: none; filter: none; opacity: 1; } 30% { transform: scale(1.06); filter: drop-shadow(0 0 14px var(--leave, var(--danger))); } 100% { transform: scale(.4) rotate(-8deg); filter: blur(6px); opacity: 0; } }
+.bsg-anim .g-prep-slotwrap.is-leaving { animation: g-prep-leave .42s cubic-bezier(.5,0,.75,0) forwards; pointer-events: none; }
+.g-prep-slotwrap.is-merging { --leave: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .bsg-anim .g-prep-slotwrap.is-leaving { animation: none; } .g-prep-slotmore:hover { transform: translateY(-50%); } }
 /* Ink use (preparepanel.js renderInkUse): the tray each Ink came from, how many objects print with
    it, the heat the slice asks for, and buttons that put objects on the picked Ink. */
 .g-prep-slottray { position: absolute; top: -7px; left: 12px; height: 15px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; color: var(--text); background: color-mix(in srgb, var(--glass) 70%, var(--field)); border: 1px solid var(--edge); backdrop-filter: blur(6px); }

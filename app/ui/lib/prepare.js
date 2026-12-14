@@ -312,6 +312,33 @@
     const fallback = list.find(Boolean) || '';
     return fallback ? list.map((s) => s || fallback) : [];
   }
+  // Removing Ink slot k (numbered from 1) as Bambu Studio deletes a filament. The Inks after it move
+  // up one number. With into (another slot's number, as before the removal) it is Bambu Studio's
+  // "Merge with": objects and colour painting on Ink k move to that Ink. Without it, objects on Ink k
+  // print with the first Ink left and colour painting in Ink k is rubbed out, so those faces print
+  // with their object's Ink. Each plate's Ink order drops Ink k, and its nozzle choice for Ink k goes.
+  function inkRemoval(k, into = 0) {
+    const n = Math.floor(Number(k));
+    if (!(n >= 1)) return null;
+    const shift = (v) => (v > n ? v - 1 : v);
+    const to = Math.floor(Number(into));
+    const target = to >= 1 && to !== n ? shift(to) : 0;
+    return {
+      slot: n, into: target,
+      object: (v) => { const s = Math.max(1, Math.floor(Number(v) || 1)); return s === n ? (target || 1) : shift(s); },
+      paint: (v) => (!v ? 0 : v === n ? target : shift(v)),
+      order: (list) => (Array.isArray(list) ? list : []).filter((v) => Number(v) !== n).map((v) => shift(Number(v))),
+      rows: (list) => (Array.isArray(list) ? list : []).map(([a, b, ...slots]) => [a, b, ...slots.filter((v) => Number(v) !== n).map((v) => shift(Number(v)))]),
+      groups: (list) => (Array.isArray(list) ? list : []).filter((_, i) => i !== n - 1),
+    };
+  }
+  // Bambu Studio's warning when a used Ink is removed: the first three object names and how many more.
+  function inkUsersLine(names) {
+    const list = [...new Set((names || []).filter(Boolean))];
+    if (!list.length) return '';
+    const shown = list.slice(0, 3).join(', ');
+    return list.length > 3 ? `${shown}, and ${list.length - 3} more` : shown;
+  }
   // How many objects print with each Ink slot: { [slot]: count }. An object with no slot prints with Ink 1.
   function inkUse(objects) {
     const use = {};
@@ -433,7 +460,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

@@ -1434,6 +1434,39 @@
     moveTo: (id) => moveToPlate(id),
     // Prepare's Ink slots changed: colour painting is drawn in the slots' colours.
     inksChanged: () => { drawView(); renderPaint(); renderSelected(); },
+    // The objects, on every plate, that print with Ink slot k or have faces painted with it.
+    inkUsers(k) {
+      return state.all.filter((o) => (o.inkSlot || 1) === k || (o.paint && o.paint.colour.includes(k))).map((o) => o.name);
+    },
+    // Ink slot k was removed from the project (into: Merge with that slot). Objects, colour painting
+    // and each plate's Ink order and nozzles follow the new numbers, in the undo history as well,
+    // so an undo never brings back an Ink number that has moved.
+    removeInk(k, into = 0) {
+      const r = window.BsgPrepare.inkRemoval(k, into);
+      if (!r) return 0;
+      let moved = 0;
+      const renumber = (s, count) => {
+        for (const o of s.all) {
+          const was = o.inkSlot || 1;
+          o.inkSlot = r.object(was);
+          if (count && was === r.slot) moved++;
+          if (o.paint) {
+            const c = o.paint.colour;
+            for (let i = 0; i < c.length; i++) if (c[i]) c[i] = r.paint(c[i]);
+            if (!Pt.anyPainted(o.paint)) o.paint = null;
+          }
+        }
+        for (const st of Object.values(s.settings || {})) {
+          st.firstLayerSequence = r.order(st.firstLayerSequence);
+          st.otherLayersSequence = r.rows(st.otherLayersSequence);
+          st.inkGrouping = r.groups(st.inkGrouping);
+        }
+      };
+      renumber(state, true);
+      for (const s of [...state.past, ...state.future]) renumber(s, false);
+      render();
+      return moved;
+    },
     // Which Ink slot each object prints with, and changing it.
     assignInk, inkMenu,
     selectedInk: () => (picked() ? picked().inkSlot || 1 : 0),

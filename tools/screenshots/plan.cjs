@@ -118,8 +118,11 @@ module.exports = {
     // Ink use: synced from the Ink Dispenser (each slot names its tray), an object selected and the
     // PETG slot picked while the object is still on Ink 1, then the object moved onto that Ink.
     { run: click('#btn-sync-ink'), wait: 4500 },
-    { name: 'prepare-ink-use', run: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slot:nth-child(3)') + `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1400 },
+    { name: 'prepare-ink-use', run: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') + `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1400 },
     { name: 'prepare-ink-moved', run: click('#btn-ink-selected'), wait: 1200, after: `window.bsgUi.plate.assignInk(1, 'all');` },
+    // Remove Ink, as Bambu Studio deletes a filament: the menu on a slot, then the two keys that guard it.
+    { name: 'prepare-ink-menu', run: click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slotmore'), wait: 900, after: escape },
+    { name: 'prepare-ink-remove', run: `window.bsgUi.preparePanel.removeInk(3);`, wait: 1200, after: escape },
     // Print melodies: the card, the window for one stage, a pick with its preview playing, a seasonal theme.
     { name: 'prepare-melodies', run: `document.querySelector('#card-melodies').scrollIntoView({ block: 'center' });`, wait: 500 },
     { name: 'melodies', run: click('#btn-melodies') + choose('#mel-stage', 'bed_heating'), wait: 1600 },
@@ -186,7 +189,7 @@ module.exports = {
     // Back in Prepare with the printer connected: Sync names each Ink's tray, and the PETG slot
     // is picked while the object still prints with Ink 1, so the card says so.
     { name: 'prepare-ink-trays', run: go('prepare') + click('#btn-sync-ink'), wait: 4500,
-      after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slot:nth-child(3)') },
+      after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') },
     { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200,
       after: go('device') },
     { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },
