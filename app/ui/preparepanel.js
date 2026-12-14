@@ -711,10 +711,16 @@
     const cal = window.BsgCalibration ? window.BsgCalibration.overrides(state.printer, state.slots, state.inkSets, state.calibration) : {};
     // Machine G-code fields changed on the Machine G-code page for this printer.
     const gcode = ui.machineGcode ? ui.machineGcode.overrides(state.printer) : {};
-    const out = { ...gcode, curr_bed_type: state.plate, ...cal, ...tempOverrides() };
+    const out = { ...gcode, curr_bed_type: state.plate, ...cal, ...tempOverrides(), ...colourOverride() };
     // The kept melody picks; stages without a pick keep their usual tune.
     if (ui.melodies) { const m = ui.melodies.serialized(); if (m) out.phase_melodies = m; }
     return out;
+  }
+  // The Ink colours shown on the Ink card go into the slice, as Bambu Studio writes each Ink's colour,
+  // so Preview, Send print and the printer's own screen show the same colours as Prepare.
+  function colourOverride() {
+    const value = P.colourSetting(state.slots, state.colours);
+    return value ? { filament_colour: value } : {};
   }
   function tempOverrides() {
     const out = {};

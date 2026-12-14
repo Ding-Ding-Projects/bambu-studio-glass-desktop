@@ -382,6 +382,15 @@
     }));
   }
 
+  // The Ink colours a slice writes, one for each slot in order, as Bambu Studio keeps filament_colour:
+  // the colours the Ink card shows, so the printed file names the same colours as Prepare.
+  function colourSetting(inks, colours = []) {
+    const list = Array.isArray(inks) && inks.length ? inks : [];
+    if (!list.length || list.length > 16) return null;
+    const hex = slots(list, colours).map((s) => String(s.colour || '').slice(0, 7).toUpperCase());
+    return hex.every((c) => /^#[0-9A-F]{6}$/.test(c)) ? hex.join(';') : null;
+  }
+
   // The objects list: name, size line and whether it shows in the 3D view.
   function objectRows(objects, matcher) {
     const test = matcher || (() => true);
@@ -424,7 +433,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

@@ -125,3 +125,16 @@ test('Prepare sends every Ink at its number and lets objects move to the picked 
   const plate = fs.readFileSync(path.join(__dirname, '..', 'ui', 'plate.js'), 'utf8');
   assert.match(plate, /inkSlot: o\.inkSlot \|\| 1 \}\)\), state\.selected/);
 });
+
+// Each slice names the colours the Ink card shows, so a slice never falls back to the presets'
+// shared default green in Preview, Send print or on the printer.
+test('the slice carries the Ink card colours, one for each slot', () => {
+  const inks = ['Bambu PC @BBL H2C 0.6 nozzle', 'Bambu PETG Translucent @BBL H2C', 'Bambu ABS @BBL H2C 0.6 nozzle'];
+  assert.strictEqual(P.colourSetting(inks, ['#101010', '#e8d8b0ff', '#E07020']), '#101010;#E8D8B0;#E07020');
+  // A slot with no synced or chosen colour takes the colour the card shows for it.
+  const shown = P.slots(inks, ['#101010']).map((s) => s.colour.toUpperCase());
+  assert.strictEqual(P.colourSetting(inks, ['#101010']), shown.join(';'));
+  assert.ok(!/#00AE42/i.test(P.colourSetting(inks, [])));
+  assert.strictEqual(P.colourSetting([], []), null);
+  assert.strictEqual(P.colourSetting(inks, ['red']), null);
+});

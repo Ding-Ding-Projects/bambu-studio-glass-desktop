@@ -514,3 +514,21 @@ test('Preview opens on the 3D layer stack and can switch to the view from above'
   const page = fs.readFileSync(path.join(ui, 'previewpage.js'), 'utf8');
   assert.match(page, /setViewMode\(view\.mode === '3d' \? 'top' : '3d'\)/);
 });
+
+// Bambu Studio writes one usage figure for each Ink the plate uses, leaving out the rest, so with
+// everything on Ink 2 its one figure is Ink 2's and Ink 1 does not show as used.
+test('Bambu Studio usage figures belong to the Inks the plate prints with', () => {
+  const header = (mm, g) => ['; HEADER_BLOCK_START', `; total filament length [mm] : ${mm}`, `; total filament weight [g] : ${g}`, '; HEADER_BLOCK_END',
+    '; filament_colour = #101010;#E8D8B0;#E07020;#808080', '; filament_type = PC;PETG;ABS;PETG',
+    '; filament_settings_id = "Bambu PC";"Bambu PETG Translucent";"Bambu ABS";"Bambu PETG HF"'];
+  const moves = (tools) => ['G90', 'M83', 'G1 Z0.2', ...tools.flatMap((t) => [`T${t}`, 'G1 X0 Y0', 'G1 X10 E2 F1200'])];
+  const one = parseGcode([...header('7904.11', '23.76'), ...moves([1])].join('\n'));
+  assert.deepStrictEqual(one.inks.map((i) => [i.slot, i.grams, i.type, i.colour, i.name]),
+    [[2, 23.76, 'PETG', '#E8D8B0', 'Bambu PETG Translucent']]);
+  assert.strictEqual(one.grams, 23.76);
+  const two = parseGcode([...header('10155.44,9238.55', '30.53,28.44'), ...moves([1, 3])].join('\n'));
+  assert.deepStrictEqual(two.inks.map((i) => [i.slot, i.mm, i.grams]), [[2, 10155.44, 30.53], [4, 9238.55, 28.44]]);
+  // A file with no tool changes keeps the figure on the first Ink, as before.
+  const plain = parseGcode([...header('500', '1.5'), 'G90', 'M83', 'G1 Z0.2', 'G1 X0 Y0', 'G1 X10 E2 F1200'].join('\n'));
+  assert.deepStrictEqual(plain.inks.map((i) => [i.slot, i.grams]), [[1, 1.5]]);
+});

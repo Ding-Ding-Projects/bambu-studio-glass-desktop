@@ -217,8 +217,14 @@ class GcodeParser {
     const key = kv[1].trim().toLowerCase(), value = kv[2].trim();
     const st = this.stated;
     switch (key) {
-      case 'filament used [mm]': case 'total filament length [mm]': { const v = numList(value); if (v.some((n) => n > 0)) st.mm = v; break; }
-      case 'filament used [g]': case 'total filament weight [g]': { const v = numList(value); if (v.some((n) => n > 0)) st.grams = v; break; }
+      // Per Ink: one figure for each tool, in tool order.
+      case 'filament used [mm]': { const v = numList(value); if (v.some((n) => n > 0)) st.mm = v; break; }
+      case 'filament used [g]': { const v = numList(value); if (v.some((n) => n > 0)) st.grams = v; break; }
+      // Bambu Studio's header: one figure for each Ink the plate uses, in Ink order, and none for
+      // an Ink it leaves out (GCodeProcessor writes them from a map of the Inks used). So with
+      // only Ink 2 on the plate, the one figure is Ink 2's; the moves say which Inks those are.
+      case 'total filament length [mm]': { const v = numList(value); if (v.some((n) => n > 0)) st.usedMm = v; break; }
+      case 'total filament weight [g]': { const v = numList(value); if (v.some((n) => n > 0)) st.usedGrams = v; break; }
       case 'total filament used [g]': { const v = Number(value); if (v > 0) st.totalGrams = v; break; }
       case 'filament cost': case 'total filament cost': { const v = numList(value).reduce((a, b) => a + b, 0); if (v > 0) st.totalCost = v; break; }
       case 'estimated printing time (normal mode)': { const v = parseDuration(value); if (v > 0) st.seconds = v; break; }
@@ -381,6 +387,25 @@ class GcodeParser {
 
     // Ink: the slicer's own figures where it wrote them, the moves otherwise.
     const used = [];
+    // Bambu Studio's figures for the Inks used: matched to the Inks the moves extrude with, in order.
+    if (!st.mm && !st.grams && (st.usedMm || st.usedGrams)) {
+      const inkOrder = [];
+      for (let t = 0; t < this.toolMm.length; t++) if (this.toolMm[t] > 0) inkOrder.push(t);
+      const count = (st.usedMm || st.usedGrams).length;
+      // A file whose moves cannot be told apart keeps the figures on the first Inks, as before.
+      const order = inkOrder.length === count ? inkOrder : count === 1 && inkOrder.length > 1 ? null : [...Array(count).keys()];
+      if (order) {
+        const place = (list) => { if (!list) return undefined; const out = []; order.forEach((t, k) => { out[t] = list[k]; }); return out; };
+        st.mm = place(st.usedMm);
+        st.grams = place(st.usedGrams);
+      } else {
+        // One total over several Inks: shared out by what each Ink's moves extrude.
+        const all = inkOrder.reduce((a, t) => a + this.toolMm[t], 0);
+        const share = (list) => list ? this.toolMm.map((v) => (v > 0 ? list[0] * v / all : 0)) : undefined;
+        st.mm = share(st.usedMm);
+        st.grams = share(st.usedGrams);
+      }
+    }
     const slots = Math.max(this.toolMm.length, st.mm ? st.mm.length : 0, st.grams ? st.grams.length : 0);
     let assumed = false;
     for (let t = 0; t < slots; t++) {
