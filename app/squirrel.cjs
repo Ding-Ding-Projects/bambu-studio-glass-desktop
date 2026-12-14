@@ -137,4 +137,4 @@ function handleSquirrelEvent(app) {
   return true;
 }
 
-module.exports = { handleSquirrelEvent, squirrelAction, addEntry, removeEntry, launcherText, samePath, COMMAND };
+module.exports = { handleSquirrelEvent, squirrelAction, addEntry, removeEntry, launcherText, samePath, binDir, readUserPath, COMMAND };

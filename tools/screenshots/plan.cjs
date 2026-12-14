@@ -359,6 +359,11 @@ module.exports = {
     { name: 'restyle-motion', run: `(() => { const R = window.bsgUi.restyle; R.set({ tab: 'motion', state: 'hover' }); R.change('easing', 'spring'); R.change('duration', 600); })();`, wait: 900 },
     { name: 'restyle-list', run: `window.bsgUi.restyle.close(); window.bsgUi.restyle.manage();`, wait: 900 },
     { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.bsgUi.setPref('restyles', []);`, wait: 600 },
+    // The bambu-studio-glass command: the Command line page, then a start that named a saved
+    // printer and a file that is not there, as a second start would hand them over.
+    { name: 'command-line', run: go('home') + `window.bsgUi.commandLine.open();`, wait: 1400 },
+    { name: 'command-line-handoff', run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const p = window.bsgUi.printers().list[0];
+      await window.bsgUi.commandLine.run({ items: [], plate: null, printer: p ? p.name : 'P1S', problems: ['Old bracket.3mf was not found.'] });`, wait: 1200 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

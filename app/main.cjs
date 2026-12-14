@@ -43,6 +43,25 @@ const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
 // reads the profile, so every later getPath('userData') gives the folder in use.
 const profileLocation = applyProfileLocation(app);
+
+// The bambu-studio-glass command (cli.cjs): --version and --help print and quit; files open in
+// the window that is already running when there is one, else in this start's window.
+const Cli = require('./cli.cjs');
+const cli = squirrelEvent ? null : Cli.parseCommandLine(process.argv, { defaultApp: !!process.defaultApp });
+const printOnly = !!cli && (cli.action === 'version' || cli.action === 'help');
+const cliRequest = (c) => (c && c.action === 'open' ? { files: Cli.resolveFiles(c.files, process.cwd()), plate: c.plate, printer: c.printer, problems: c.problems } : null);
+let cliPending = cliRequest(cli);
+let mainInstance = !squirrelEvent && !printOnly;
+if (printOnly) {
+  const text = cli.action === 'version' ? Cli.versionText(require('./package.json').version) : Cli.helpText();
+  process.stdout.write(text + '\n');
+  if (cli.problems.length) process.stderr.write(cli.problems.join('\n') + '\n');
+  app.exit(cli.problems.length ? 2 : 0);
+} else if (mainInstance && !app.requestSingleInstanceLock(cliPending || {})) {
+  // Another window is open: it takes this start's files, and this start ends.
+  mainInstance = false;
+  app.quit();
+}
 if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.BambuStudioGlass.BambuStudioGlass');
 
 const MODEL_EXT = new Set(['.stl', '.obj']);
@@ -256,10 +275,43 @@ function registerIpc() {
   ipcMain.on('window:close', () => win && win.close());
 }
 
-if (!squirrelEvent) app.whenReady().then(() => {
+// A second start of the command hands its files to this window and brings it to the front.
+app.on('second-instance', (_e, _argv, _cwd, data) => {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+  const req = data && Array.isArray(data.files) ? data : null;
+  if (req) win.webContents.send('cli:open', cliPrepare(req));
+});
+
+function cliPrepare(req) {
+  return Cli.prepare(req, { allow, exts: { model: MODEL_EXT, gcode: GCODE_EXT, project: PROJECT_EXT }, exists: (f) => fs.existsSync(f) });
+}
+
+function registerCliIpc() {
+  // The files this start was asked to open, once.
+  ipcMain.handle('cli:take', () => { const r = cliPending; cliPending = null; return r ? cliPrepare(r) : null; });
+  // The command line page: the command, its launcher and the user PATH, read only.
+  ipcMain.handle('cli:path', () => {
+    const { COMMAND, binDir, readUserPath } = require('./squirrel.cjs');
+    const windows = process.platform === 'win32';
+    const base = { platform: process.platform, command: COMMAND, version: require('./package.json').version, help: Cli.helpText(COMMAND), packaged: app.isPackaged };
+    if (!windows) return { ...base, entries: Cli.pathEntries(process.env.PATH, null, { windows: false }), launcher: null, found: false, onPath: false };
+    const local = process.env.LOCALAPPDATA || path.join(require('node:os').homedir(), 'AppData', 'Local');
+    const dir = binDir(local);
+    const launcher = path.join(dir, `${COMMAND}.cmd`);
+    let value = '', error = null;
+    try { value = readUserPath().value; } catch (e) { error = 'Your PATH could not be read.'; }
+    const entries = Cli.pathEntries(value, dir, { windows: true });
+    return { ...base, entries, launcher, dir, found: fs.existsSync(launcher), onPath: entries.some((x) => x.ours), error };
+  });
+}
+
+if (mainInstance) app.whenReady().then(() => {
   enginePath = findEngine(process.resourcesPath);
   slicer = createSlicer({ resourcesPath: process.resourcesPath, userDataDir: app.getPath('userData'), safeStorage });
   registerIpc();
+  registerCliIpc();
   createWindow();
   if (process.env.BSG_START_CHECK) watchStart(app, win, process.env.BSG_START_CHECK);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

@@ -223,6 +223,12 @@ contextBridge.exposeInMainWorld('bsg', {
   draw: {
     save: (o) => ipcRenderer.invoke('draw:save', o),
   },
+  // The bambu-studio-glass command: files a start was asked to open, and the PATH page.
+  cli: {
+    take: () => ipcRenderer.invoke('cli:take'),
+    onOpen: (fn) => ipcRenderer.on('cli:open', (_e, r) => fn(r)),
+    path: () => ipcRenderer.invoke('cli:path'),
+  },
   // Dim sum surprise: the start's draw, the launch log and one dish with its picture.
   dimsum: {
     launch: () => ipcRenderer.invoke('dimsum:launch'),

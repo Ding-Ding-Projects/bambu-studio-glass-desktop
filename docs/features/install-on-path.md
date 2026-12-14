@@ -16,7 +16,7 @@ The Download page mentions the command.
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Windows setup adds one bambu-studio-glass launcher to the user PATH and uninstalling removes only that entry (app/squirrel.cjs). The command opens 3MF, STL, OBJ and G-code files, --plate N shows that plate of a project, --printer NAME picks a saved printer, and --version and --help print and quit. A second start hands its files to the window already open. Preferences, General, Command line shows the command, an example to copy and the PATH entries with the one setup added marked; it never changes PATH. Checked on Linux: --version, --help, a wrong option and the hand-over to a running window. Not yet tried on a Windows install, so the PATH edit and the console output there are unchecked.
 
 ## Settings
 
