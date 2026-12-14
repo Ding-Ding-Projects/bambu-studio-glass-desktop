@@ -1027,6 +1027,90 @@ ${head('Instruction mirror', 'The repository keeps a copy of its working instruc
     });
   }
 
+  // ---------------------------------------------------------------- Virtual disk examples
+  // The Virtual disk manager is a Windows tool in the app. This page shows its rules on sample disks
+  // and writes real VHDX and VHD files in the browser: empty disks, and Quick pack disks holding a
+  // FAT32 volume with the files a person drops (src/vdisk-core.js, src/vdisk.js).
+  {
+    const note = (text, chip) => `<section class="card mcscope" aria-label="What the website does"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip acc">${icon('desktop', 's')}<span>${chip}</span></span><p>${text}</p></div></section>`;
+    const disks = [['Print archive 2026.vhdx', 'VHDX, dynamic'], ['Plate exports.vhd', 'VHD, fixed'], ['Calibration snapshots.vhds', 'VHD Set, 3 checkpoints'], ['Windows 11 test, child.vhdx', 'VHDX, differencing'], ['Windows 11 base.vhdx', 'VHDX, dynamic parent'], ['Bambu Studio Glass setup.iso', 'ISO, read only']];
+    const sw = (attr, id, label, on) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="${on}" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
+    const packSteps = [['Size', 'Estimates the disk from the files, with room to spare'], ['Create', 'New VHDX in this tab, never replacing a file'], ['Copy', 'Copies the files into a FAT32 volume, growing the disk without asking if needed'], ['Verify', 'Reads the disk back and checks every file by SHA-256'], ['Leave', 'Your files are only read: never moved, changed or deleted']];
+    page({
+      file: 'vdisk.html', title: 'Virtual disk examples', active: 'tools', scripts: ['vdisk-core.js', 'vdisk.js'],
+      desc: 'The Virtual disk manager and Quick pack, working on sample disks, with real VHDX and VHD files written in this browser.',
+      body: `<div class="mcpage vdpage" data-vd>
+${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in the app. Here it works on sample disks, and this browser writes real VHDX and VHD files: empty disks, and Quick pack disks that hold the files you drop.')}
+<nav class="mctabs needs-js" aria-label="Tool">${[['disks', 'database', 'Virtual disks'], ['pack', 'upload', 'Quick pack']].map(([v, ic, l], n) => `<a href="#${v}" data-vd-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
+<section class="mcsec vdsec" id="disks" aria-labelledby="h-vd">
+  <h2 id="h-vd" class="mch">${icon('database', 's')}Virtual disks</h2>
+  ${note('A browser cannot attach, compact or resize a disk on this computer, so the list holds sample disks and each action shows the diskpart lines that do it on Windows. Creating a disk and opening a disk file of your own are real: the file is written or read in this tab and sent nowhere.', 'In the app on Windows')}
+  <div class="mcgrid vdgrid">
+    <section class="card vdlist" data-scope data-noun="disks" aria-labelledby="h-vdl">
+      <div class="head"><div><h3 id="h-vdl">Disks</h3><p class="cap">VHD, VHDX, VHD Set and ISO files known to this page.</p></div>${searchBox('Search the disks', 'Search disks')}</div>
+      <div class="seg needs-js vdfilt" role="group" aria-label="Show" data-vd-filter><button type="button" data-value="all" aria-pressed="true">${icon('list', 's')}<span>All</span></button><button type="button" data-value="attached" aria-pressed="false">${icon('link', 's')}<span>Attached</span></button><button type="button" data-value="sets" aria-pressed="false">${icon('history', 's')}<span>Checkpoints</span></button></div>
+      <ul class="vditems" data-vd-items>${disks.map(([n, m], i) => `<li data-item data-text="${esc(`${n} ${m}`)}"><span>${esc(n)}</span></li>`).join('')}</ul>
+      <p class="cap" data-empty hidden>No disk matches.</p>
+      <label class="btn tone needs-js mcfile vdopen" data-no-info>${icon('upload', 's')}<span>Open a disk file of yours</span><input type="file" accept=".vhd,.vhdx,.vhds,.iso" data-vd-open></label>
+      <p class="cap">Only the start and end of the file are read, in this tab, to name its kind and size.</p>
+    </section>
+    <section class="card vdsel" aria-labelledby="h-vds" aria-live="polite">
+      <div class="vdselhead"><span class="vdicon" data-vd-icon aria-hidden="true">${icon('database', 's')}</span><div><h3 id="h-vds" data-vd-name>Print archive 2026.vhdx</h3><p class="cap" data-vd-meta></p></div></div>
+      <div class="vdchips"><span class="chip ok">${icon('okcircle', 's')}<span>Works on Windows Home</span></span><span class="chip mute">${icon('link', 's')}<span>Route: Windows virtual disk API</span></span><span class="chip mute">${icon('check', 's')}<span>Hyper-V module not needed</span></span><span class="chip warn" data-vd-uac>${icon('shield', 's')}<span>Asks for administrator</span></span></div>
+      <div class="vdtop">
+        <svg class="vdring" viewBox="0 0 160 160" role="img" aria-label="Used space" data-vd-ring><circle cx="80" cy="80" r="70" class="vdrbg"/><circle cx="80" cy="80" r="70" class="vdrfg" data-vd-arc/><text x="80" y="76" text-anchor="middle" class="vdrt" data-vd-used>41 GB</text><text x="80" y="98" text-anchor="middle" class="vdrs" data-vd-of>of 64 GB</text></svg>
+        <div class="vdchain"><span class="lbl" data-vd-chaint>Layout</span><ol data-vd-chain></ol></div>
+      </div>
+      <div class="mcbtns vdacts"><button type="button" class="btn fill needs-js" data-vd-attach>${icon('link', 's')}<span>Attach</span></button><button type="button" class="btn tone needs-js" data-vd-compact>${icon('download', 's')}<span>Compact</span></button><button type="button" class="btn tone needs-js" data-vd-merge hidden>${icon('branch', 's')}<span>Merge into its parent</span></button></div>
+      <div class="vdrow"><div class="vdconv" data-vd-conv>${combo('Convert', [['vhdx', 'To VHDX'], ['vhd', 'To VHD'], ['vhds', 'To VHD Set']].map(([v, l]) => ({ value: v, label: l, icon: 'file' })))}</div><button type="button" class="btn tone needs-js" data-vd-convert>${icon('arrow', 's')}<span>Convert</span></button></div>
+      <div class="vdsize"><label class="mclife"><span>Size</span><input class="needs-js" type="range" min="1" max="256" value="64" step="1" data-vd-gb aria-label="Disk size in GB"><output data-vd-gbout>64 GB</output></label><button type="button" class="btn tone needs-js" data-vd-resize>${icon('edit', 's')}<span>Resize</span></button></div>
+      <p class="cap vdhint" data-vd-hint>Shrinking stops at the last used block.</p>
+      <div class="vdscript"><div class="vdsh"><span class="lbl">Equivalent script, diskpart</span><button type="button" class="btn text needs-js" data-vd-copy>${icon('file', 's')}<span>Copy</span></button></div><pre class="mcpre"><code data-vd-script></code></pre></div>
+      <p class="mcres" data-vd-res role="status" hidden></p>
+    </section>
+    <section class="card vdnew" aria-labelledby="h-vdn">
+      <h3 id="h-vdn">Create a disk</h3><p class="cap">Writes a real, empty, expandable disk file in this tab. Windows asks to set it up the first time it is attached.</p>
+      <label class="mcfield"><span class="lbl">File name</span><input class="tin" type="text" value="New disk" maxlength="80" data-vd-newname autocomplete="off" spellcheck="false"></label>
+      <div class="seg needs-js" role="group" aria-label="Format" data-vd-fmt><button type="button" data-value="vhdx" aria-pressed="true">${icon('database', 's')}<span>VHDX</span></button><button type="button" data-value="vhd" aria-pressed="false">${icon('file', 's')}<span>VHD</span></button></div>
+      <label class="mclife"><span>Maximum size</span><input class="needs-js" type="range" min="1" max="2040" value="64" step="1" data-vd-newgb aria-label="Maximum size in GB"><output data-vd-newgbout>64 GB</output></label>
+      <p class="cap" data-vd-newcap>A 64 GB expandable VHDX file starts at 4 MB and grows as it is used.</p>
+      <button type="button" class="btn fill needs-js shiny" data-vd-create>${icon('plus', 's')}<span>Create and download</span></button>
+      <pre class="mcpre"><code data-vd-newscript></code></pre>
+    </section>
+  </div>
+</section>
+<section class="mcsec vdsec" id="pack" aria-labelledby="h-qp" hidden>
+  <h2 id="h-qp" class="mch">${icon('upload', 's')}Quick pack</h2>
+  ${note('Quick pack runs here for real, up to 200 MB of files: they become a VHDX disk with a FAT32 volume, made in this tab and checked by reading it back. The app on Windows packs folders of any size the same way.', 'Works in this browser')}
+  <div class="mcgrid vdpack">
+    <section class="card vddrop" aria-labelledby="h-qpd">
+      <h3 id="h-qpd">Drop files or folders</h3><p class="cap">A new VHDX appears for you to download. Your files are only read.</p>
+      <div class="vdzone" data-vd-zone data-no-info tabindex="-1"><span class="vdzi" aria-hidden="true">${icon('upload', 's')}</span><strong>Drop files or a folder here</strong><span class="cap">or pick them</span>
+        <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('file', 's')}<span>Pick files</span><input type="file" multiple data-vd-files></label><label class="btn tone needs-js mcfile">${icon('folder', 's')}<span>Pick a folder</span><input type="file" webkitdirectory multiple data-vd-folder></label></div></div>
+      ${sw('data-vd-express', 'vd-express', 'Express mode: create the disk the moment files are dropped', true)}
+      <p class="cap">Default on, as in the Quick pack settings.</p>
+      <label class="mcfield"><span class="lbl">Disk name</span><input class="tin" type="text" value="" placeholder="Named after the folder" maxlength="80" data-vd-packname autocomplete="off" spellcheck="false"></label>
+      <div class="vdsrc" data-vd-src hidden><span class="vdicon" aria-hidden="true">${icon('folder', 's')}</span><div><strong data-vd-srcname></strong><span class="cap" data-vd-srcmeta></span></div></div>
+      <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-vd-pack disabled>${icon('play', 's')}<span>Pack them</span></button><button type="button" class="btn text needs-js" data-vd-sample>${icon('spark', 's')}<span>Use sample files</span></button></div>
+    </section>
+    <section class="card vdrun" aria-labelledby="h-qpr">
+      <h3 id="h-qpr">Steps</h3>
+      <ol class="mcsteps" data-vd-steps>${packSteps.map(([t, c], n) => `<li data-vd-step="${n}" style="--d:${n}"><span class="mcdot">${n + 1}</span><span class="w"><strong>${esc(t)}</strong><span class="cap">${esc(c)}</span></span><span class="chip mute" data-vd-st>Waiting</span></li>`).join('')}</ol>
+      <div class="vddone" data-vd-done hidden>
+        <div class="vddh"><span class="vdok" aria-hidden="true">${icon('verified', 's')}</span><div><strong data-vd-donet></strong><p class="cap" data-vd-donec></p></div></div>
+        <dl class="vddl"><div><dt>Planned size</dt><dd data-vd-planned></dd></div><div><dt>Automatic growth</dt><dd data-vd-grew></dd></div><div><dt>Verified</dt><dd data-vd-verified></dd></div><div><dt>Your files</dt><dd>Nothing overwritten, moved or deleted</dd></div></dl>
+        <button type="button" class="btn fill needs-js shiny" data-vd-dl>${icon('download', 's')}<span>Download the disk</span></button>
+        <div class="mcconf" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.13) % 1.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
+      </div>
+      <p class="mcres" data-vd-packres role="status" hidden></p>
+    </section>
+  </div>
+</section>
+<noscript><p class="cap">The examples on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Minecraft rule examples
   // Two rules of the shared rule book are for apps that host Minecraft servers. This app hosts none,
   // so this page shows each rule working on samples and makes the real files a server reads
@@ -1981,7 +2065,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3283,6 +3367,8 @@ ${history.map(relCard).join('\n')}
   const recordsJs = await readFile(join(here, 'src', 'records.js'), 'utf8');
   const mcCoreJs = await readFile(join(here, 'src', 'mc-core.js'), 'utf8');
   const mcJs = await readFile(join(here, 'src', 'mc.js'), 'utf8');
+  const vdCoreJs = await readFile(join(here, 'src', 'vdisk-core.js'), 'utf8');
+  const vdJs = await readFile(join(here, 'src', 'vdisk.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -3319,7 +3405,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3373,6 +3459,8 @@ ${history.map(relCard).join('\n')}
     ['records.js', recordsJs, 'js'],
     ['mc-core.js', mcCoreJs, 'js'],
     ['mc.js', mcJs, 'js'],
+    ['vdisk-core.js', vdCoreJs, 'js'],
+    ['vdisk.js', vdJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3386,7 +3474,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

@@ -2,7 +2,7 @@
 
 # Virtual disk manager
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Creates, attaches, resizes and converts Windows virtual disk files.
 
 ## On this website
 
-A browser cannot manage disks, so this stays in the app.
+Tools has a Virtual disk examples page. Sample VHD, VHDX, VHD Set and ISO disks sit in a searchable list with attach, detach, compact, convert, resize and a two-key merge, each showing the diskpart lines that do it on Windows. Create a disk writes a real, empty, expandable VHDX or VHD file. Open a disk file reads the kind and size of one of yours. Quick pack turns dropped files or a folder, up to 200 MB, into a real VHDX with a FAT32 volume and checks every file by SHA-256 by reading the disk back.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/vdisk.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website shows it on sample disks on its Virtual disk examples page, and writes real VHDX and VHD files there, including Quick pack disks.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Virtual disk examples. Quick pack is its second tab.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A browser cannot attach, compact, resize or merge a disk on this computer, so those act on sample disks and show the diskpart lines instead. Quick pack here stops at 200 MB and writes FAT32; the app packs any size. The disk files are checked by reading them back in this page; no outside disk tool was available to check them.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Disk files you open are read in this tab, only their start and end. Files you pack are read in this tab. Nothing is uploaded or kept.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run attached, resized and merged sample disks, created a VHDX, packed the sample files and downloaded both; tests read every written disk back byte for byte; captures at desktop, phone and 320 pixels.
 
 ## Related
 

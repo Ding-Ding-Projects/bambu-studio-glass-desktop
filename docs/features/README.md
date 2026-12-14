@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 21 work there in part, 19 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 22 work there in part, 18 are described only.
 
 ## Language and voice
 
@@ -96,7 +96,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [File converter](file-converter.md) | Works here | A converter that works on your device, tells the file type by looking inside the file, and names what each conversion needs. |
 | [Base64 tools](base64-tools.md) | Works here | Encode and decode text and files as Base64, with the usual variants and the exact position of any error. |
 | [Type generator and JSON editor](quicktype-studio.md) | Works here | Turns JSON samples into typed code for many languages, with a JSON editor beside it. |
-| [Virtual disk manager](virtual-disk-manager.md) | Article only | Creates, attaches, resizes and converts Windows virtual disk files. |
+| [Virtual disk manager](virtual-disk-manager.md) | Partly here | Creates, attaches, resizes and converts Windows virtual disk files. |
 | [Packing on a hosted machine](remote-quick-pack.md) | Article only | Packing a folder can run on a hosted build machine, with the files encrypted on your PC first. |
 | [Throwaway test machines](test-vm-manager.md) | Article only | Creates and manages disposable Windows test machines in one click. |
 | [Visual installer builder](installer-builder.md) | Partly here | A studio for designing Windows installers without writing scripts. |
