@@ -1676,6 +1676,13 @@ button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); ani
 .g-hm .g-recent > small { margin-top: 2px; font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-hm-chips { margin-top: auto; display: flex; gap: 6px; padding-top: 8px; }
 .g-hm-chips .g-chip { height: 28px; }
+.g-hm-chips { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.g-hm-chips .g-chip { flex: none; }
+.g-hm-sum { gap: 6px; white-space: nowrap; }
+.g-hm-chips .g-hm-kindic { width: 28px; padding: 0; justify-content: center; }
+.g-hm-chips .g-hm-sum.is-ink { flex: 0 1 auto; min-width: 44px; }
+.g-hm-sum.is-ink .g-hm-inkname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.g-hm-swatch { width: 10px; height: 10px; border-radius: 5px; border: 1px solid var(--outline, var(--edge)); flex: none; }
 .g-hm-art { position: relative; display: block; height: 128px; flex: none; border-radius: 16px; background: var(--stage, var(--field)); border: 1px solid var(--edge); overflow: hidden; }
 .g-hm-plate { position: absolute; left: 50%; top: 62%; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 18px; background-color: var(--plate, var(--field));
   background-image: linear-gradient(var(--grid, var(--edge)) 1px, transparent 1px), linear-gradient(90deg, var(--grid, var(--edge)) 1px, transparent 1px); background-size: 17px 17px; border: 1px solid var(--outline);

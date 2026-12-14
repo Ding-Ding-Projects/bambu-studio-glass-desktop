@@ -223,6 +223,7 @@ contextBridge.exposeInMainWorld('bsg', {
     list: () => ipcRenderer.invoke('recents:list'),
     add: (p) => ipcRenderer.invoke('recents:add', p),
     pin: (p, on) => ipcRenderer.invoke('recents:pin', p, on),
+    note: (p, sum) => ipcRenderer.invoke('recents:note', p, sum),
     remove: (p) => ipcRenderer.invoke('recents:remove', p),
     clear: () => ipcRenderer.invoke('recents:clear'),
     open: (p) => ipcRenderer.invoke('recents:open', p),

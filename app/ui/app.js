@@ -100,6 +100,21 @@
     }
   }
 
+  // The print summary a recent file's card shows: time, grams and the main Ink with its colour.
+  function printSum(data) {
+    if (!data) return null;
+    const inks = (data.inks || []).filter((u) => u && u.grams > 0).sort((a, b) => b.grams - a.grams);
+    const top = inks[0] || (data.inks || [])[0];
+    const name = top ? String(top.name || '').replace(/\s*@.*$/, '').replace(/^(?:Bambu|Generic)\s+/i, '').trim() || String(top.type || '') : '';
+    const colour = top && typeof top.colour === 'string' ? top.colour.slice(0, 7) : '';
+    return { seconds: Number(data.estimated_seconds) || 0, grams: Number(data.grams) || 0, ink: name, colour, more: Math.max(0, inks.length - 1) };
+  }
+  const noteRecent = (p, data) => {
+    const sum = p && printSum(data);
+    if (!sum || !api.recents.note) return;
+    api.recents.note(p, sum).then(() => document.dispatchEvent(new CustomEvent('bsg:recents'))).catch(() => {});
+  };
+
   async function loadGcode(p, { switchTo = true, recent = false, from = 'file' } = {}) {
     const res = await api.readGcode(p);
     if (!res.ok) { ui.problems.report('file-unreadable', { key: 'gcode', name: baseName(p), error: res.error, fileKind: 'gcode' }); return null; }
@@ -113,7 +128,7 @@
     preview.bed = Number($('opt-bed').value);
     ui.previewPage.show(res, { name: baseName(p) });
     if (res.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
-    if (recent) remember(p);
+    if (recent) api.recents.add(p).then(() => { document.dispatchEvent(new CustomEvent('bsg:recents')); noteRecent(p, res); }).catch(() => {});
     if (switchTo) ui.showWorkspace('preview');
     return res;
   }
@@ -270,6 +285,7 @@
     if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
     else ui.problems.resolve('open-contours');
     ui.preparePanel.sliceDone(data, { ...info, background });
+    noteRecent(ui.project && ui.project()?.path, data);
     if (data.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
     if (background || !state.gcodePath) return;
     Kit.celebrate();

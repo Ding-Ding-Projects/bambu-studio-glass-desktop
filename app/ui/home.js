@@ -57,6 +57,7 @@
   async function removeRecent(e) { recents = await api.recents.remove(e.path); renderRecents(); }
   async function pinRecent(e) { recents = await api.recents.pin(e.path, !e.pinned); renderRecents(); }
 
+  const KIND_ICON = { model: 'cube', project: 'box', gcode: 'layers' };
   function renderRecents() {
     const m = recentSearch.matcher();
     const pool = Recents.filter(recents, mode, Date.now());
@@ -76,7 +77,13 @@
         el('strong', { text: e.name }),
         el('small', { text: e.folder || kind }),
         el('span', { class: 'g-hm-chips' },
-          el('span', { class: 'g-chip' + (e.exists ? '' : ' is-warn'), text: e.exists ? kind : 'Missing' }),
+          // With the print chips beside it, the kind shows as the same icon its Open button uses.
+          e.exists && e.sum
+            ? el('span', { class: 'g-chip g-hm-kindic', title: kind, role: 'img', 'aria-label': kind }, Kit.icon(KIND_ICON[e.kind] || 'file', 15))
+            : el('span', { class: 'g-chip' + (e.exists ? '' : ' is-warn'), text: e.exists ? kind : 'Missing' }),
+          ...Recents.sumChips(e.sum).map((c) => el('span', { class: 'g-chip g-hm-sum is-' + c.kind, title: c.kind === 'time' ? 'Print time when last sliced' : c.kind === 'grams' ? 'Ink used when last sliced' : `Main Ink when last sliced: ${c.text}` },
+            c.kind === 'time' ? Kit.icon('clock', 14) : c.kind === 'ink' ? el('span', { class: 'g-hm-swatch', style: { background: c.colour || 'var(--acc)' } }) : null,
+            c.kind === 'ink' ? el('span', { class: 'g-hm-inkname', text: c.text }) : c.text)),
           e.pinned ? el('span', { class: 'g-chip' }, Kit.icon('pin', 14), 'Pinned') : null));
       const pin = el('button', { type: 'button', class: 'g-ibtn g-hm-mini' + (e.pinned ? ' is-on' : ''), 'aria-pressed': String(e.pinned), 'aria-label': e.pinned ? `Unpin ${e.name}` : `Pin ${e.name}`, title: e.pinned ? 'Unpin' : 'Pin', onclick: () => pinRecent(e) }, Kit.icon('pin', 16));
       const drop = el('button', { type: 'button', class: 'g-ibtn g-hm-mini', 'aria-label': `Remove ${e.name} from the list`, title: 'Remove from the list', onclick: () => removeRecent(e) }, Kit.icon('x', 16));

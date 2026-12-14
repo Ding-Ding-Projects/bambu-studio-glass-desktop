@@ -29,6 +29,7 @@ function createRecents(file) {
     has: (p) => load().some((e) => e.path === p),
     add: (p, keep) => save(Recents.add(load(), p, Date.now(), keep)),
     pin: (p, on) => save(Recents.pin(load(), p, on)),
+    note: (p, sum) => save(Recents.note(load(), p, sum)),
     remove: (p) => save(Recents.remove(load(), p)),
     // A project moved to another folder keeps its place in the list.
     rename: (from, to) => save(load().map((e) => (e.path === from ? { ...e, path: to } : e))),
@@ -87,6 +88,8 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
   // Only a file that was opened in this window can be added.
   ipcMain.handle('recents:add', (_e, p) => { recents.add(checked(p), store.get().recentsKeep); return recents.list(); });
   ipcMain.handle('recents:pin', (_e, p, on) => { if (recents.has(String(p))) recents.pin(String(p), !!on); return recents.list(); });
+  // A print summary is only noted on a file that is already in the list.
+  ipcMain.handle('recents:note', (_e, p, sum) => { if (recents.has(String(p))) recents.note(String(p), sum); return true; });
   ipcMain.handle('recents:remove', (_e, p) => { recents.remove(String(p)); return recents.list(); });
   ipcMain.handle('recents:clear', () => { recents.clear(); return recents.list(); });
   ipcMain.handle('recents:open', (_e, p) => {

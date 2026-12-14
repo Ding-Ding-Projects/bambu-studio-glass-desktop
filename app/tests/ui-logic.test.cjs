@@ -110,6 +110,23 @@ test('recent files: newest first, one entry per file, pins survive', () => {
   assert.deepStrictEqual(Recents.remove(list, '/a/one.stl').map((e) => e.path), ['/a/two.gcode']);
 });
 
+test('recent files: a print summary is kept, cleaned, carried over a reopen and shown as three chips', () => {
+  let list = Recents.add([], '/p/vase.3mf', 1000, 12);
+  list = Recents.note(list, '/p/vase.3mf', { seconds: 5040, grams: 38.4, ink: 'PLA Basic', colour: '#2E9E5BFF', more: 1, stray: 'x' });
+  assert.deepStrictEqual(list[0].sum, { seconds: 5040, grams: 38.4, ink: 'PLA Basic', colour: '', more: 1 });
+  list = Recents.note(list, '/p/vase.3mf', { seconds: 5040, grams: 38.4, ink: 'PLA\u0007 Basic', colour: '#2E9E5B', more: 1 });
+  assert.strictEqual(list[0].sum.ink, 'PLA Basic');
+  assert.strictEqual(list[0].sum.colour, '#2e9e5b');
+  list = Recents.add(list, '/p/vase.3mf', 2000, 12);
+  assert.strictEqual(list[0].sum.grams, 38.4, 'reopening keeps the summary');
+  assert.deepStrictEqual(Recents.sumChips(list[0].sum), [
+    { kind: 'time', text: '1 h 24 min' }, { kind: 'grams', text: '38 g' }, { kind: 'ink', text: 'PLA Basic +1', colour: '#2e9e5b' }]);
+  assert.deepStrictEqual(Recents.sumChips({ seconds: 20, grams: 2.34, ink: '', colour: '', more: 0 }).map((c) => c.text), ['1 min', '2.3 g']);
+  assert.strictEqual(Recents.note(list, '/p/vase.3mf', { seconds: -1, grams: 'x' })[0].sum, undefined, 'a summary with nothing usable is removed');
+  assert.strictEqual(Recents.note(list, '/p/other.3mf', { seconds: 60 })[0].sum.grams, 38.4, 'a path not in the list changes nothing');
+  assert.deepStrictEqual(Recents.sumChips(null), []);
+});
+
 test('recent files: the keep count drops the oldest unpinned entries only', () => {
   let list = [];
   for (let i = 0; i < 5; i++) list = Recents.add(list, `/m/${i}.stl`, i, 50);
