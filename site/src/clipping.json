@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-14T04:16:36.120Z",
+ "checkedAt": "2026-12-14T04:39:17.086Z",
  "widths": [
   1440,
   390,
@@ -39,6 +39,7 @@
   "forge.html",
   "bundled.html",
   "private-app.html",
+  "readme-banner.html",
   "download.html",
   "changes.html",
   "settings.html",
@@ -297,6 +298,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -687,6 +698,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1077,6 +1098,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1467,6 +1498,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1857,6 +1898,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2247,6 +2298,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2637,6 +2698,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3027,6 +3098,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3417,6 +3498,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3807,6 +3898,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4197,6 +4298,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4587,6 +4698,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4977,6 +5098,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -5367,6 +5498,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -5757,6 +5898,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -6147,6 +6298,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -6537,6 +6698,16 @@
    "spill": []
   },
   {
+   "page": "readme-banner.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -6918,6 +7089,16 @@
   },
   {
    "page": "private-app.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "readme-banner.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

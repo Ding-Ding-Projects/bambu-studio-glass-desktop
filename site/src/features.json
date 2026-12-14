@@ -2270,9 +2270,14 @@
       "id": "readme-prompt-banner",
       "group": "other",
       "title": "README prompt banner",
-      "state": "article",
+      "state": "here",
       "sum": "A rule for the README of the shared rule book.",
-      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "site": "Tools has a README prompt banner page. Write or paste a README and the first-line check reads line 1 on every change: it passes only for a level one heading linking a PROMPT.md edition, and says why it fails otherwise. Run the apply step moves the banner back to line 1, puts one fresh managed word list block right beneath it from the word list you keep, and replaces any old block wherever it was; running it twice changes nothing. Trying a line above the banner is refused, Save README.md stays off while line 1 fails, and the outline lists the banner, the block and every heading with search. This repository's own README is checked the same way at build time and rightly has no banner.",
+      "link": "readme-banner.html",
+      "set": "Open Tools, then README prompt banner.",
+      "wrong": "This rule is for the shared rules repository, not for this slicer, so the website checks the README you give it rather than this project's own.",
+      "privacy": "Nothing is sent. The README stays in the tab until you save or copy it.",
+      "checked": "Tests check every first-line failure, this repository's own README, the apply step moving the banner, replacing an old block and doing nothing the second time, the refusal above line 1, the outline, and that the preview never makes a live link or runs a script. A scripted run refused a line above the banner, broke line 1, saw Save turn off, ran the apply step and got the banner back with a three-word block, at 1440, 390 and 320 pixels wide.",
       "rel": [
         "single-file-editions"
       ]

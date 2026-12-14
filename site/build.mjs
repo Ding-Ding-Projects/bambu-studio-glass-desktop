@@ -1152,6 +1152,62 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- README opens with the prompt banner
+  // The shared rules' README must open with a banner linking the prompt edition, with the managed word
+  // list block beneath it and nothing above it. The check and the apply step run here for real on any
+  // README (src/banner-core.js, src/banner.js); this repository's own line 1 is embedded at build time.
+  {
+    const ownLine = readFileSync(join(here, '..', 'README.md'), 'utf8').split(/\r?\n/)[0];
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('okcircle', 's')}<span>Works here</span></span><p>The README of the shared rules opens with a level one heading that links the prompt edition, so anyone pasting the rules into a prompt starts there. The apply step keeps the managed word list block right beneath that banner, and nothing is ever put above it.</p><p class="cap"><b>What runs here:</b> the first-line check, the apply step and the refusal, on any README you paste or write. This rule is for the shared rules, not for this slicer, whose own README is checked below and rightly has no banner.</p></div></section>`;
+    page({
+      file: 'readme-banner.html', title: 'README opens with the prompt banner', active: 'tools', scripts: ['banner-core.js', 'banner.js'],
+      desc: 'Check that a README opens with the prompt banner, keep the managed word list block beneath it with the apply step, and see a line above the banner refused.',
+      body: `<div class="mcpage rbpage" data-rb data-own="${esc(ownLine)}">
+${head('README opens with the prompt banner', 'Line 1 links the prompt edition. The word list block sits beneath it. Nothing goes above it.')}
+${scope}
+<div class="mcgrid rbgrid">
+  <section class="card rbedit" aria-labelledby="h-rbe">
+    <div class="rbhead"><div><span class="cap">Shared rules repository, README.md</span><h2 id="h-rbe">README</h2></div><div class="seg needs-js" role="group" aria-label="View" data-rb-seg><button type="button" aria-pressed="true">${icon('eye', 's')}<span>Rendered</span></button><button type="button" aria-pressed="false">${icon('edit', 's')}<span>Source</span></button></div></div>
+    <div class="rbl1"><span class="cap">Line 1, the only line the check reads</span><code data-rb-l1></code><p class="rbcheck" data-rb-check></p></div>
+    <div class="rbview" data-rb-view></div>
+    <textarea class="tin rbsrc" rows="18" spellcheck="false" maxlength="20000" aria-label="README source" data-rb-src hidden></textarea>
+    <div class="mcbtns">
+      <button type="button" class="btn fill shine needs-js" data-rb-apply>${icon('play', 's')}<span>Run the apply step</span></button>
+      <button type="button" class="btn tone needs-js" data-rb-below>${icon('plus', 's')}<span>Insert a line below the cursor</span></button>
+      <button type="button" class="btn text needs-js" data-rb-above>${icon('warn', 's')}<span>Try a line above the banner</span></button>
+    </div>
+    <div class="rbstatus" data-rb-status data-state="idle" role="status"><span data-rb-sti aria-hidden="true">${icon('info', 's')}</span><span data-rb-st>Line 1 is the banner. Edit the source, or try the buttons.</span></div>
+    <div class="mcbtns">
+      <button type="button" class="btn tone needs-js" data-rb-save>${icon('download', 's')}<span>Save README.md</span></button>
+      <button type="button" class="btn text needs-js" data-rb-copy>${icon('copy', 's')}<span>Copy</span></button>
+      <button type="button" class="btn text needs-js" data-rb-reset>${icon('reset', 's')}<span>Back to the sample</span></button>
+    </div>
+  </section>
+  <div class="rbside">
+    <section class="card rbwords" aria-labelledby="h-rbw">
+      <div class="rbhead"><h2 id="h-rbw">Managed word list block</h2><span class="chip mute" data-rb-block></span></div>
+      <p class="cap">The apply step writes these words into the block, right beneath the banner, and replaces any old block wherever it was.</p>
+      <ul class="rbwlist" data-rb-words></ul>
+      <div class="rbadd"><input class="tin" type="text" maxlength="60" placeholder="Add a word" aria-label="Add a word" autocomplete="off" spellcheck="false" data-rb-add><button type="button" class="btn tone needs-js" data-rb-addbtn>${icon('plus', 's')}<span>Add</span></button></div>
+    </section>
+    <section class="card rbout" data-scope data-noun="headings" aria-labelledby="h-rbo">
+      <div class="head"><div><h2 id="h-rbo">README outline</h2><p class="cap" data-count></p></div>${searchBox('Search the headings', 'Search the headings')}</div>
+      <ol class="rbolist" data-rb-outline></ol>
+      <p class="cap" data-empty hidden>No heading matches.</p>
+    </section>
+    <section class="card rbown" aria-labelledby="h-rbn">
+      <h2 id="h-rbn">This repository's README</h2>
+      <p class="cap">Line 1 as it was when this website was built, checked the same way.</p>
+      <code class="rbowncode" data-rb-own></code>
+      <p data-rb-ownres></p>
+    </section>
+  </div>
+</div>
+<noscript><p class="cap">The check and the apply step need JavaScript.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Website as a desktop app
   // A private repository ships its website as a desktop app instead of hosting it. This repository is
   // public, so the rule is a what-if here; the checks and the wrapper are real (src/privapp-core.js,
@@ -2805,7 +2861,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a><a class="btn text" href="readme-banner.html">${icon('article', 's')}<span>README prompt banner</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -4134,6 +4190,8 @@ ${history.map(relCard).join('\n')}
   const bnJs = await readFile(join(here, 'src', 'bundle.js'), 'utf8');
   const paCoreJs = await readFile(join(here, 'src', 'privapp-core.js'), 'utf8');
   const paJs = await readFile(join(here, 'src', 'privapp.js'), 'utf8');
+  const rbCoreJs = await readFile(join(here, 'src', 'banner-core.js'), 'utf8');
+  const rbJs = await readFile(join(here, 'src', 'banner.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -4171,7 +4229,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'banner-core.js': rbCoreJs, 'banner.js': rbJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -4253,6 +4311,8 @@ ${history.map(relCard).join('\n')}
     ['bundle.js', bnJs, 'js'],
     ['privapp-core.js', paCoreJs, 'js'],
     ['privapp.js', paJs, 'js'],
+    ['banner-core.js', rbCoreJs, 'js'],
+    ['banner.js', rbJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -4266,7 +4326,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs + rbJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

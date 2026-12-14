@@ -205,7 +205,7 @@ Counts: Built 45, Part 54, Not yet 18, Website 14, Not for this app 8, 139 in al
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| README prompt banner (`readme-prompt-banner`) | Not for this app | A rule for the shared rule book, not this app. |
+| README prompt banner (`readme-prompt-banner`) | Not for this app | A rule for the shared rule book, not this app. The website runs the first-line check, the apply step and the refusal above the banner on any README on the README prompt banner page, and checks this repository's own README, which rightly has no banner. |
 | Single-file editions (`single-file-editions`) | Not for this app | A rule for the shared rule book, not this app. The website makes this project's docs as one Markdown file and one self-contained web page, beside the phone PDF, on the Docs page; the shared rule book itself is not here. |
 | Project memory folders (`project-profile`) | Not for this app | A rule for where a project keeps notes, not a feature of this app. |
 | Roblox model catalogue (`roblox-model-catalogue`) | Not for this app | For Roblox games. |
