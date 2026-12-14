@@ -122,14 +122,16 @@
     for (const p of DATA.patterns || []) { const m = new RegExp(p.re).exec(core); if (m) return fill(p.yue, m); }
     return null;
   }
-  function voiced(core, l) {
+  // Patterns marked anywhere voice page text too; the rest voice notices only, so a button never jokes.
+  function voiced(core, l, notice = false) {
     if (school.on) return l === 'yue' ? null : null;
     const lvl = (l === 'en' ? prefs.funEn : prefs.funYue) - 1;
     const v = DATA.voice?.[core];
     if (v && v[l]) return v[l][lvl] ?? null;
     for (const p of DATA.voicePatterns || []) {
+      if (!notice && !p.anywhere) continue;
       const m = new RegExp(p.re).exec(core);
-      if (m && p[l]) return fill(p[l][lvl], m);
+      if (m && p[l]) return fill(p[l][lvl], m).replace(/([.!?])\. /g, '$1 ').replace(/([。！？])。/g, '$1');
     }
     return null;
   }
@@ -142,17 +144,21 @@
     return o;
   };
   // One shipped English string in, what this visitor sees out: { main, second }.
-  function word(core) {
-    const en = renamed(useWords(voiced(core, 'en') ?? core));
+  // Text that word() already changed is kept as it is, so a notice voiced before it was shown is never voiced twice.
+  const made = new Set();
+  const mark = (from, to) => { if (to !== from && made.size < 5000) made.add(to); return to; };
+  function word(core, notice = false) {
+    if (made.has(core)) return { main: core, second: '' };
+    const en = renamed(useWords(voiced(core, 'en', notice) ?? core));
     const l = lang();
     if (l === 'en') return { main: en, second: '' };
-    const y = voiced(core, 'yue') ?? yueOf(core);
+    const y = voiced(core, 'yue', notice) ?? yueOf(core);
     const yue = y == null ? null : renamed(useWords(y));
     if (l === 'yue') return { main: yue ?? en, second: '' };
     return { main: en, second: yue && yue !== en ? yue : '' };
   }
-  const say = (core) => word(core).main;
-  const sayBoth = (core) => { const w = word(core); return w.second ? `${w.main} · ${w.second}` : w.main; };
+  const say = (core) => mark(core, word(core).main);
+  const sayBoth = (core) => { const w = word(core); return mark(core, w.second ? `${w.main} · ${w.second}` : w.main); };
 
   const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'KBD', 'TEXTAREA', 'NOSCRIPT', 'SAMP', 'TIME']);
   const orig = new WeakMap();
@@ -167,7 +173,7 @@
     const o = orig.get(t);
     const core = o.trim();
     if (!core || !/[A-Za-z㐀-鿿]/.test(core)) return;
-    const w = word(core);
+    const w = word(core, !!p.closest('.toasts, .atext'));
     const lead = o.slice(0, o.indexOf(core));
     const next = lead + w.main + o.slice(lead.length + core.length);
     if (t.data !== next) t.data = next;

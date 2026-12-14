@@ -43,3 +43,28 @@ test('voice patterns compile and carry five levels', () => {
     assert.equal(p.yue.length, 5);
   }
 });
+
+// Notices built from a name, a number or a message are voiced by patterns that only apply inside notices.
+const BUILT = [
+  'Saved notes.txt', 'Removed Old printer.', 'Removed the stroke. Undo brings it back.',
+  "The website's accent colour is #3A7BFF now. Settings changes it back.", 'Page tabs are docked to the left now.',
+  'New group Parts. Drag tabs onto it, or use a tab\'s options.', 'Packed app.ico with 6 frames.',
+  'model.3mf is queued. It starts once plate.png is done.', 'Modelfile written: 12 lines.',
+  'Read printer-1 from the QR code', 'The code matched the next step: the two clocks differ a little',
+  'Image added after Hero. Undo takes it out.', 'Hero is already at the top.', 'Hero copied below itself.',
+  'Card saved under Your components. Add it to any page from there.', 'Data folder set to ./prints',
+  'This browser keeps up to 50 notes. Delete one to make room.', 'The SHA-256 is copied', 'Printers is copied as curl',
+  'That file could not be read: bad header', 'Downloads could not be written to, so plan.json went to Downloads.',
+];
+
+test('notices built from names and numbers match a voice pattern', () => {
+  const pats = words.voicePatterns.map((p) => new RegExp(p.re));
+  const missing = BUILT.filter((s) => !words.voice[s] && !pats.some((r) => r.test(s)));
+  assert.deepEqual(missing, []);
+  for (const p of words.voicePatterns) assert.ok(p.anywhere === undefined || p.anywhere === true, p.re);
+});
+
+test('only a few patterns voice page text, so buttons and labels never joke', () => {
+  const anywhere = words.voicePatterns.filter((p) => p.anywhere).map((p) => p.re);
+  assert.ok(anywhere.length <= 3, anywhere.join(' | '));
+});

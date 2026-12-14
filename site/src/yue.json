@@ -1135,7 +1135,51 @@
   "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.": "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。",
   "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.": "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。",
   "Your picture is the logo now": "你張圖而家係標誌",
-  "Your words are behind a lock now. This tab stays signed in.": "你嘅字詞而家鎖住。呢個分頁保持登入。"
+  "Your words are behind a lock now. This tab stays signed in.": "你嘅字詞而家鎖住。呢個分頁保持登入。",
+  "A banner shows when a newer build is kept.": "新版本留低咗就會出橫額。",
+  "A section cannot go inside another section.": "段落入面唔可以再放段落。",
+  "Copy and push route taken": "揀咗複製再推送嘅路線",
+  "Coverage checked: nothing missing, nothing recorded twice.": "檢查咗覆蓋：冇漏，冇重複。",
+  "Coverage checked: some features have no record.": "檢查咗覆蓋：有啲功能冇記錄。",
+  "Dark theme on. Settings keeps the choice, or pick another one here.": "開咗深色主題。設定會記住，或者喺度揀第二個。",
+  "Employment resume wording is on": "求職文件用字開咗",
+  "Every page opened from this website alone": "每一頁都只係由呢個網站打開",
+  "Fork route taken": "揀咗 fork 路線",
+  "Label removed": "移除咗標籤",
+  "Leak scan blocked": "洩漏掃描擋住咗",
+  "Leak scan clear": "洩漏掃描冇問題",
+  "Light theme on. Settings keeps the choice, or pick another one here.": "開咗淺色主題。設定會記住，或者喺度揀第二個。",
+  "No banner for newer builds. They are still kept, and open when a page is loaded.": "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。",
+  "Notes now save only when you press Save or Ctrl+S": "而家筆記淨係撳儲存或者 Ctrl+S 先存",
+  "Notes save two seconds after you stop typing": "停低打字兩秒，筆記就會儲存",
+  "Nothing is waiting.": "冇嘢等緊。",
+  "Packing did not work in this browser.": "喺呢個瀏覽器打包唔到。",
+  "Page tabs are off. Pages open one at a time.": "分頁關咗。頁面一次開一頁。",
+  "Page tabs are off. Settings turns them back on.": "分頁關咗。設定可以再開。",
+  "Page tabs are on.": "分頁開咗。",
+  "Some files came from another site": "有啲檔案嚟自第二個網站",
+  "That is already the name": "已經係呢個名",
+  "The Base64 is now the source": "Base64 而家係來源",
+  "The decoded result is now the source": "解碼結果而家係來源",
+  "The plain word is back": "普通用字返嚟喇",
+  "The shape is locked. Edits that change a type are flagged.": "形狀鎖咗。改類型嘅改動會標記。",
+  "The shape lock is off": "形狀鎖關咗",
+  "The website already uses its shipped name": "網站已經用緊原本個名",
+  "The words file is gone again. The website shows its own wording.": "字詞檔又冇咗。網站用返自己嘅講法。",
+  "This is already inside a section.": "呢個已經喺段落入面。",
+  "Your earlier words file is back.": "你之前嘅字詞檔返嚟喇。",
+  "This browser's own storage is in use.": "而家用緊呢個瀏覽器自己嘅儲存位。",
+  "Label saved": "儲存咗標籤",
+  "Copied": "複製咗",
+  "before": "前面",
+  "after": "後面",
+  "inside the section": "區塊入面",
+  "top": "最頂",
+  "bottom": "最底",
+  "step before": "上一步",
+  "next step": "下一步",
+  "left": "左邊",
+  "right": "右邊"
  },
  "patterns": [
   {
@@ -4123,6 +4167,566 @@
     "清咗你嘅字詞檔。網站再用返自己嘅講法。變返原廠。",
     "清咗你嘅字詞檔。網站再用返自己嘅講法。字詞清咗，網站又講返自己嘅話！"
    ]
+  },
+  "A banner shows when a newer build is kept.": {
+   "en": [
+    "A banner shows when a newer build is kept.",
+    "A banner shows when a newer build is kept.",
+    "A banner shows when a newer build is kept.",
+    "A banner shows when a newer build is kept. Handy.",
+    "A banner shows when a newer build is kept. A banner will wave at you when something new lands!"
+   ],
+   "yue": [
+    "新版本留低咗就會出橫額。",
+    "新版本留低咗就會出橫額。",
+    "新版本留低咗就會出橫額。",
+    "新版本留低咗就會出橫額。方便。",
+    "新版本留低咗就會出橫額。有新嘢到，橫額會同你揮手！"
+   ]
+  },
+  "A section cannot go inside another section.": {
+   "en": [
+    "A section cannot go inside another section.",
+    "A section cannot go inside another section.",
+    "A section cannot go inside another section.",
+    "A section cannot go inside another section. Pick another spot.",
+    "A section cannot go inside another section. No sections inside sections, that is too many boxes!"
+   ],
+   "yue": [
+    "段落入面唔可以再放段落。",
+    "段落入面唔可以再放段落。",
+    "段落入面唔可以再放段落。",
+    "段落入面唔可以再放段落。揀第二個位啦。",
+    "段落入面唔可以再放段落。段落入面唔放段落，盒中盒太多喇！"
+   ]
+  },
+  "Copy and push route taken": {
+   "en": [
+    "Copy and push route taken",
+    "Copy and push route taken",
+    "Copy and push route taken",
+    "Copy and push route taken. Off it goes.",
+    "Copy and push route taken. Copy and push it is, fresh start!"
+   ],
+   "yue": [
+    "揀咗複製再推送嘅路線",
+    "揀咗複製再推送嘅路線",
+    "揀咗複製再推送嘅路線",
+    "揀咗複製再推送嘅路線。出發。",
+    "揀咗複製再推送嘅路線。就係複製再推送，重新開始！"
+   ]
+  },
+  "Coverage checked: nothing missing, nothing recorded twice.": {
+   "en": [
+    "Coverage checked: nothing missing, nothing recorded twice.",
+    "Coverage checked: nothing missing, nothing recorded twice.",
+    "Coverage checked: nothing missing, nothing recorded twice.",
+    "Coverage checked: nothing missing, nothing recorded twice. All tidy.",
+    "Coverage checked: nothing missing, nothing recorded twice. Every feature counted once, perfect!"
+   ],
+   "yue": [
+    "檢查咗覆蓋：冇漏，冇重複。",
+    "檢查咗覆蓋：冇漏，冇重複。",
+    "檢查咗覆蓋：冇漏，冇重複。",
+    "檢查咗覆蓋：冇漏，冇重複。全部企理。",
+    "檢查咗覆蓋：冇漏，冇重複。每個功能數一次，完美！"
+   ]
+  },
+  "Coverage checked: some features have no record.": {
+   "en": [
+    "Coverage checked: some features have no record.",
+    "Coverage checked: some features have no record.",
+    "Coverage checked: some features have no record.",
+    "Coverage checked: some features have no record. Check the list.",
+    "Coverage checked: some features have no record. A few features are hiding, go find them!"
+   ],
+   "yue": [
+    "檢查咗覆蓋：有啲功能冇記錄。",
+    "檢查咗覆蓋：有啲功能冇記錄。",
+    "檢查咗覆蓋：有啲功能冇記錄。",
+    "檢查咗覆蓋：有啲功能冇記錄。睇吓張清單。",
+    "檢查咗覆蓋：有啲功能冇記錄。有幾個功能匿埋咗，去搵返佢哋！"
+   ]
+  },
+  "Dark theme on. Settings keeps the choice, or pick another one here.": {
+   "en": [
+    "Dark theme on. Settings keeps the choice, or pick another one here.",
+    "Dark theme on. Settings keeps the choice, or pick another one here.",
+    "Dark theme on. Settings keeps the choice, or pick another one here.",
+    "Dark theme on. Settings keeps the choice, or pick another one here. Easy on the eyes.",
+    "Dark theme on. Settings keeps the choice, or pick another one here. Lights off, night mode on!"
+   ],
+   "yue": [
+    "開咗深色主題。設定會記住，或者喺度揀第二個。",
+    "開咗深色主題。設定會記住，或者喺度揀第二個。",
+    "開咗深色主題。設定會記住，或者喺度揀第二個。",
+    "開咗深色主題。設定會記住，或者喺度揀第二個。對眼舒服啲。",
+    "開咗深色主題。設定會記住，或者喺度揀第二個。熄燈，夜貓模式開啟！"
+   ]
+  },
+  "Employment resume wording is on": {
+   "en": [
+    "Employment resume wording is on",
+    "Employment resume wording is on",
+    "Employment resume wording is on",
+    "Employment resume wording is on. Done.",
+    "Employment resume wording is on. Job-hunting words on, go get that job!"
+   ],
+   "yue": [
+    "求職文件用字開咗",
+    "求職文件用字開咗",
+    "求職文件用字開咗",
+    "求職文件用字開咗。搞掂。",
+    "求職文件用字開咗。求職用字開咗，去搵份好工！"
+   ]
+  },
+  "Every page opened from this website alone": {
+   "en": [
+    "Every page opened from this website alone",
+    "Every page opened from this website alone",
+    "Every page opened from this website alone",
+    "Every page opened from this website alone. All local.",
+    "Every page opened from this website alone. Every page came from home, nothing sneaky!"
+   ],
+   "yue": [
+    "每一頁都只係由呢個網站打開",
+    "每一頁都只係由呢個網站打開",
+    "每一頁都只係由呢個網站打開",
+    "每一頁都只係由呢個網站打開。全部本地。",
+    "每一頁都只係由呢個網站打開。每頁都係自己屋企嚟，冇鬼祟嘢！"
+   ]
+  },
+  "Fork route taken": {
+   "en": [
+    "Fork route taken",
+    "Fork route taken",
+    "Fork route taken",
+    "Fork route taken. Off it goes.",
+    "Fork route taken. Fork it is, branching out!"
+   ],
+   "yue": [
+    "揀咗 fork 路線",
+    "揀咗 fork 路線",
+    "揀咗 fork 路線",
+    "揀咗 fork 路線。出發。",
+    "揀咗 fork 路線。就係 fork，開枝散葉！"
+   ]
+  },
+  "Label removed": {
+   "en": [
+    "Label removed",
+    "Label removed",
+    "Label removed",
+    "Label removed. Gone.",
+    "Label removed. Label peeled off!"
+   ],
+   "yue": [
+    "移除咗標籤",
+    "移除咗標籤",
+    "移除咗標籤",
+    "移除咗標籤。冇咗。",
+    "移除咗標籤。標籤撕咗！"
+   ]
+  },
+  "Leak scan blocked": {
+   "en": [
+    "Leak scan blocked",
+    "Leak scan blocked",
+    "Leak scan blocked",
+    "Leak scan blocked. Check what it found.",
+    "Leak scan blocked. Leak alert! The scan caught something!"
+   ],
+   "yue": [
+    "洩漏掃描擋住咗",
+    "洩漏掃描擋住咗",
+    "洩漏掃描擋住咗",
+    "洩漏掃描擋住咗。睇吓佢搵到乜。",
+    "洩漏掃描擋住咗。洩漏警報！掃描捉到嘢！"
+   ]
+  },
+  "Leak scan clear": {
+   "en": [
+    "Leak scan clear",
+    "Leak scan clear",
+    "Leak scan clear",
+    "Leak scan clear. All clear.",
+    "Leak scan clear. Squeaky clean, nothing leaked!"
+   ],
+   "yue": [
+    "洩漏掃描冇問題",
+    "洩漏掃描冇問題",
+    "洩漏掃描冇問題",
+    "洩漏掃描冇問題。冇問題。",
+    "洩漏掃描冇問題。乾乾淨淨，乜都冇漏！"
+   ]
+  },
+  "Light theme on. Settings keeps the choice, or pick another one here.": {
+   "en": [
+    "Light theme on. Settings keeps the choice, or pick another one here.",
+    "Light theme on. Settings keeps the choice, or pick another one here.",
+    "Light theme on. Settings keeps the choice, or pick another one here.",
+    "Light theme on. Settings keeps the choice, or pick another one here. Bright and clear.",
+    "Light theme on. Settings keeps the choice, or pick another one here. Lights on, sunshine mode!"
+   ],
+   "yue": [
+    "開咗淺色主題。設定會記住，或者喺度揀第二個。",
+    "開咗淺色主題。設定會記住，或者喺度揀第二個。",
+    "開咗淺色主題。設定會記住，或者喺度揀第二個。",
+    "開咗淺色主題。設定會記住，或者喺度揀第二個。光猛清楚。",
+    "開咗淺色主題。設定會記住，或者喺度揀第二個。開燈，陽光模式！"
+   ]
+  },
+  "No banner for newer builds. They are still kept, and open when a page is loaded.": {
+   "en": [
+    "No banner for newer builds. They are still kept, and open when a page is loaded.",
+    "No banner for newer builds. They are still kept, and open when a page is loaded.",
+    "No banner for newer builds. They are still kept, and open when a page is loaded.",
+    "No banner for newer builds. They are still kept, and open when a page is loaded. Quiet mode.",
+    "No banner for newer builds. They are still kept, and open when a page is loaded. No more banner waving, updates sneak in quietly!"
+   ],
+   "yue": [
+    "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。",
+    "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。",
+    "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。",
+    "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。靜靜哋。",
+    "新版本唔出橫額。佢哋照樣留低，載入頁面嗰陣先開。唔再揮橫額，更新靜靜雞入嚟！"
+   ]
+  },
+  "Notes now save only when you press Save or Ctrl+S": {
+   "en": [
+    "Notes now save only when you press Save or Ctrl+S",
+    "Notes now save only when you press Save or Ctrl+S",
+    "Notes now save only when you press Save or Ctrl+S",
+    "Notes now save only when you press Save or Ctrl+S. Your call.",
+    "Notes now save only when you press Save or Ctrl+S. You are the boss of saving now!"
+   ],
+   "yue": [
+    "而家筆記淨係撳儲存或者 Ctrl+S 先存",
+    "而家筆記淨係撳儲存或者 Ctrl+S 先存",
+    "而家筆記淨係撳儲存或者 Ctrl+S 先存",
+    "而家筆記淨係撳儲存或者 Ctrl+S 先存。你話事。",
+    "而家筆記淨係撳儲存或者 Ctrl+S 先存。而家儲存由你話事！"
+   ]
+  },
+  "Notes save two seconds after you stop typing": {
+   "en": [
+    "Notes save two seconds after you stop typing",
+    "Notes save two seconds after you stop typing",
+    "Notes save two seconds after you stop typing",
+    "Notes save two seconds after you stop typing. Hands free.",
+    "Notes save two seconds after you stop typing. Stop typing and poof, it saves itself!"
+   ],
+   "yue": [
+    "停低打字兩秒，筆記就會儲存",
+    "停低打字兩秒，筆記就會儲存",
+    "停低打字兩秒，筆記就會儲存",
+    "停低打字兩秒，筆記就會儲存。唔使手。",
+    "停低打字兩秒，筆記就會儲存。一停手，噗，自己存好！"
+   ]
+  },
+  "Nothing is waiting.": {
+   "en": [
+    "Nothing is waiting.",
+    "Nothing is waiting.",
+    "Nothing is waiting.",
+    "Nothing is waiting. All clear.",
+    "Nothing is waiting. The queue is empty, nothing to cancel!"
+   ],
+   "yue": [
+    "冇嘢等緊。",
+    "冇嘢等緊。",
+    "冇嘢等緊。",
+    "冇嘢等緊。清晒。",
+    "冇嘢等緊。條隊空晒，冇嘢好取消！"
+   ]
+  },
+  "Packing did not work in this browser.": {
+   "en": [
+    "Packing did not work in this browser.",
+    "Packing did not work in this browser.",
+    "Packing did not work in this browser.",
+    "Packing did not work in this browser. Try another browser.",
+    "Packing did not work in this browser. The packing machine jammed, try another browser!"
+   ],
+   "yue": [
+    "喺呢個瀏覽器打包唔到。",
+    "喺呢個瀏覽器打包唔到。",
+    "喺呢個瀏覽器打包唔到。",
+    "喺呢個瀏覽器打包唔到。試另一個瀏覽器啦。",
+    "喺呢個瀏覽器打包唔到。打包機卡咗，試過另一個瀏覽器！"
+   ]
+  },
+  "Page tabs are off. Pages open one at a time.": {
+   "en": [
+    "Page tabs are off. Pages open one at a time.",
+    "Page tabs are off. Pages open one at a time.",
+    "Page tabs are off. Pages open one at a time.",
+    "Page tabs are off. Pages open one at a time. One at a time.",
+    "Page tabs are off. Pages open one at a time. Tabs off, one page at a time, nice and calm!"
+   ],
+   "yue": [
+    "分頁關咗。頁面一次開一頁。",
+    "分頁關咗。頁面一次開一頁。",
+    "分頁關咗。頁面一次開一頁。",
+    "分頁關咗。頁面一次開一頁。一次一頁。",
+    "分頁關咗。頁面一次開一頁。分頁關咗，一次一頁，慢慢嚟！"
+   ]
+  },
+  "Page tabs are off. Settings turns them back on.": {
+   "en": [
+    "Page tabs are off. Settings turns them back on.",
+    "Page tabs are off. Settings turns them back on.",
+    "Page tabs are off. Settings turns them back on.",
+    "Page tabs are off. Settings turns them back on. Back any time.",
+    "Page tabs are off. Settings turns them back on. Tabs off, Settings can bring them back!"
+   ],
+   "yue": [
+    "分頁關咗。設定可以再開。",
+    "分頁關咗。設定可以再開。",
+    "分頁關咗。設定可以再開。",
+    "分頁關咗。設定可以再開。隨時開返。",
+    "分頁關咗。設定可以再開。分頁關咗，設定可以叫佢返嚟！"
+   ]
+  },
+  "Page tabs are on.": {
+   "en": [
+    "Page tabs are on.",
+    "Page tabs are on.",
+    "Page tabs are on.",
+    "Page tabs are on. Juggle away.",
+    "Page tabs are on. Tabs on, juggle all the pages you like!"
+   ],
+   "yue": [
+    "分頁開咗。",
+    "分頁開咗。",
+    "分頁開咗。",
+    "分頁開咗。盡情開。",
+    "分頁開咗。分頁開咗，想開幾多頁都得！"
+   ]
+  },
+  "Some files came from another site": {
+   "en": [
+    "Some files came from another site",
+    "Some files came from another site",
+    "Some files came from another site",
+    "Some files came from another site. Have a look.",
+    "Some files came from another site. Some files snuck in from elsewhere, check them!"
+   ],
+   "yue": [
+    "有啲檔案嚟自第二個網站",
+    "有啲檔案嚟自第二個網站",
+    "有啲檔案嚟自第二個網站",
+    "有啲檔案嚟自第二個網站。睇吓。",
+    "有啲檔案嚟自第二個網站。有啲檔案由第二度偷偷入嚟，檢查吓！"
+   ]
+  },
+  "That is already the name": {
+   "en": [
+    "That is already the name",
+    "That is already the name",
+    "That is already the name",
+    "That is already the name. Nothing to change.",
+    "That is already the name. Same name already, nothing to do!"
+   ],
+   "yue": [
+    "已經係呢個名",
+    "已經係呢個名",
+    "已經係呢個名",
+    "已經係呢個名。冇嘢要改。",
+    "已經係呢個名。已經係同一個名，冇嘢做！"
+   ]
+  },
+  "The Base64 is now the source": {
+   "en": [
+    "The Base64 is now the source",
+    "The Base64 is now the source",
+    "The Base64 is now the source",
+    "The Base64 is now the source. Swapped.",
+    "The Base64 is now the source. Flip! Base64 is in charge now!"
+   ],
+   "yue": [
+    "Base64 而家係來源",
+    "Base64 而家係來源",
+    "Base64 而家係來源",
+    "Base64 而家係來源。對調咗。",
+    "Base64 而家係來源。翻轉！而家 Base64 話事！"
+   ]
+  },
+  "The decoded result is now the source": {
+   "en": [
+    "The decoded result is now the source",
+    "The decoded result is now the source",
+    "The decoded result is now the source",
+    "The decoded result is now the source. Swapped.",
+    "The decoded result is now the source. Flip! The decoded result leads now!"
+   ],
+   "yue": [
+    "解碼結果而家係來源",
+    "解碼結果而家係來源",
+    "解碼結果而家係來源",
+    "解碼結果而家係來源。對調咗。",
+    "解碼結果而家係來源。翻轉！而家解碼結果帶頭！"
+   ]
+  },
+  "The plain word is back": {
+   "en": [
+    "The plain word is back",
+    "The plain word is back",
+    "The plain word is back",
+    "The plain word is back. As shipped.",
+    "The plain word is back. Plain words are back in town!"
+   ],
+   "yue": [
+    "普通用字返嚟喇",
+    "普通用字返嚟喇",
+    "普通用字返嚟喇",
+    "普通用字返嚟喇。變返原廠。",
+    "普通用字返嚟喇。普通用字又返嚟喇！"
+   ]
+  },
+  "The shape is locked. Edits that change a type are flagged.": {
+   "en": [
+    "The shape is locked. Edits that change a type are flagged.",
+    "The shape is locked. Edits that change a type are flagged.",
+    "The shape is locked. Edits that change a type are flagged.",
+    "The shape is locked. Edits that change a type are flagged. Safe.",
+    "The shape is locked. Edits that change a type are flagged. Shape locked, no sneaky type changes!"
+   ],
+   "yue": [
+    "形狀鎖咗。改類型嘅改動會標記。",
+    "形狀鎖咗。改類型嘅改動會標記。",
+    "形狀鎖咗。改類型嘅改動會標記。",
+    "形狀鎖咗。改類型嘅改動會標記。安全。",
+    "形狀鎖咗。改類型嘅改動會標記。形狀鎖咗，唔准靜靜雞改類型！"
+   ]
+  },
+  "The shape lock is off": {
+   "en": [
+    "The shape lock is off",
+    "The shape lock is off",
+    "The shape lock is off",
+    "The shape lock is off. Free again.",
+    "The shape lock is off. Shape lock off, change away!"
+   ],
+   "yue": [
+    "形狀鎖關咗",
+    "形狀鎖關咗",
+    "形狀鎖關咗",
+    "形狀鎖關咗。又自由喇。",
+    "形狀鎖關咗。形狀鎖解咗，即管改！"
+   ]
+  },
+  "The website already uses its shipped name": {
+   "en": [
+    "The website already uses its shipped name",
+    "The website already uses its shipped name",
+    "The website already uses its shipped name",
+    "The website already uses its shipped name. Nothing to change.",
+    "The website already uses its shipped name. Already the shipped name, nothing to do!"
+   ],
+   "yue": [
+    "網站已經用緊原本個名",
+    "網站已經用緊原本個名",
+    "網站已經用緊原本個名",
+    "網站已經用緊原本個名。冇嘢要改。",
+    "網站已經用緊原本個名。已經係原本個名，冇嘢做！"
+   ]
+  },
+  "The words file is gone again. The website shows its own wording.": {
+   "en": [
+    "The words file is gone again. The website shows its own wording.",
+    "The words file is gone again. The website shows its own wording.",
+    "The words file is gone again. The website shows its own wording.",
+    "The words file is gone again. The website shows its own wording. As shipped.",
+    "The words file is gone again. The website shows its own wording. Words file gone, the website talks its own way!"
+   ],
+   "yue": [
+    "字詞檔又冇咗。網站用返自己嘅講法。",
+    "字詞檔又冇咗。網站用返自己嘅講法。",
+    "字詞檔又冇咗。網站用返自己嘅講法。",
+    "字詞檔又冇咗。網站用返自己嘅講法。變返原廠。",
+    "字詞檔又冇咗。網站用返自己嘅講法。字詞檔冇咗，網站講返自己嘅話！"
+   ]
+  },
+  "This is already inside a section.": {
+   "en": [
+    "This is already inside a section.",
+    "This is already inside a section.",
+    "This is already inside a section.",
+    "This is already inside a section. Nothing to change.",
+    "This is already inside a section. Already tucked in a section!"
+   ],
+   "yue": [
+    "呢個已經喺段落入面。",
+    "呢個已經喺段落入面。",
+    "呢個已經喺段落入面。",
+    "呢個已經喺段落入面。冇嘢要改。",
+    "呢個已經喺段落入面。已經收埋喺段落度！"
+   ]
+  },
+  "Your earlier words file is back.": {
+   "en": [
+    "Your earlier words file is back.",
+    "Your earlier words file is back.",
+    "Your earlier words file is back.",
+    "Your earlier words file is back. Welcome back.",
+    "Your earlier words file is back. Your old words are back, hello again!"
+   ],
+   "yue": [
+    "你之前嘅字詞檔返嚟喇。",
+    "你之前嘅字詞檔返嚟喇。",
+    "你之前嘅字詞檔返嚟喇。",
+    "你之前嘅字詞檔返嚟喇。歡迎返嚟。",
+    "你之前嘅字詞檔返嚟喇。你舊時啲字詞返嚟喇，又見面！"
+   ]
+  },
+  "This browser's own storage is in use.": {
+   "en": [
+    "This browser's own storage is in use.",
+    "This browser's own storage is in use.",
+    "This browser's own storage is in use.",
+    "This browser's own storage is in use. All set.",
+    "This browser's own storage is in use. Back in the browser's own cupboard!"
+   ],
+   "yue": [
+    "而家用緊呢個瀏覽器自己嘅儲存位。",
+    "而家用緊呢個瀏覽器自己嘅儲存位。",
+    "而家用緊呢個瀏覽器自己嘅儲存位。",
+    "而家用緊呢個瀏覽器自己嘅儲存位。搞掂。",
+    "而家用緊呢個瀏覽器自己嘅儲存位。返返瀏覽器自己個櫃度！"
+   ]
+  },
+  "Label saved": {
+   "en": [
+    "Label saved",
+    "Label saved",
+    "Label saved",
+    "Label saved. Done.",
+    "Label saved. Label stuck on nice and tight!"
+   ],
+   "yue": [
+    "儲存咗標籤",
+    "儲存咗標籤",
+    "儲存咗標籤",
+    "儲存咗標籤。搞掂。",
+    "儲存咗標籤。標籤貼得實一實！"
+   ]
+  },
+  "Copied": {
+   "en": [
+    "Copied",
+    "Copied",
+    "Copied",
+    "Copied. Paste away.",
+    "Copied. In your clipboard, go paste it!"
+   ],
+   "yue": [
+    "複製咗",
+    "複製咗",
+    "複製咗",
+    "複製咗。去貼啦。",
+    "複製咗。喺剪貼簿度，即管貼！"
+   ]
   }
  },
  "voicePatterns": [
@@ -4141,7 +4745,8 @@
     "顯示緊 $2 個入面 $1 個{$3}",
     "擺咗 $2 個入面 $1 個{$3}出嚟",
     "擺咗 $2 個入面 $1 個{$3}出嚟，嘩！"
-   ]
+   ],
+   "anywhere": true
   },
   {
    "re": "^(.+) is on$",
@@ -4158,6 +4763,1946 @@
     "$1開咗喇！",
     "$1開咗，搞掂！",
     "$1開咗，要乖喇！"
+   ],
+   "anywhere": true
+  },
+  {
+   "re": "^That file could not be read: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try another.",
+    "$0. That file would not open up, try another!"
+   ],
+   "yue": [
+    "讀唔到嗰個檔：$1",
+    "讀唔到嗰個檔：$1",
+    "讀唔到嗰個檔：$1",
+    "讀唔到嗰個檔：$1。試另一個啦。",
+    "讀唔到嗰個檔：$1。個檔唔肯開口，試過另一個！"
+   ]
+  },
+  {
+   "re": "^This file could not be read: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try another.",
+    "$0. That file would not open up, try another!"
+   ],
+   "yue": [
+    "讀唔到呢個檔：$1",
+    "讀唔到呢個檔：$1",
+    "讀唔到呢個檔：$1",
+    "讀唔到呢個檔：$1。試另一個啦。",
+    "讀唔到呢個檔：$1。個檔唔肯開口，試過另一個！"
+   ]
+  },
+  {
+   "re": "^That file was not imported: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Check the file.",
+    "$0. Import refused, check the file and try again!"
+   ],
+   "yue": [
+    "嗰個檔冇匯入：$1",
+    "嗰個檔冇匯入：$1",
+    "嗰個檔冇匯入：$1",
+    "嗰個檔冇匯入：$1。檢查吓個檔。",
+    "嗰個檔冇匯入：$1。匯入唔到，檢查吓個檔再試！"
+   ]
+  },
+  {
+   "re": "^The export did not run: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try again.",
+    "$0. The export tripped up, give it another go!"
+   ],
+   "yue": [
+    "匯出冇行到：$1",
+    "匯出冇行到：$1",
+    "匯出冇行到：$1",
+    "匯出冇行到：$1。再試吓。",
+    "匯出冇行到：$1。匯出絆親，再試多次！"
+   ]
+  },
+  {
+   "re": "^Reconnect did not work: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try again.",
+    "$0. Reconnect fumbled, try once more!"
+   ],
+   "yue": [
+    "重新連接唔成功：$1",
+    "重新連接唔成功：$1",
+    "重新連接唔成功：$1",
+    "重新連接唔成功：$1。再試吓。",
+    "重新連接唔成功：$1。重新連接甩手，再試一次！"
+   ]
+  },
+  {
+   "re": "^That revision could not be restored: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nothing changed.",
+    "$0. That revision would not come back, nothing changed!"
+   ],
+   "yue": [
+    "還原唔到嗰個版本：$1",
+    "還原唔到嗰個版本：$1",
+    "還原唔到嗰個版本：$1",
+    "還原唔到嗰個版本：$1。乜都冇改。",
+    "還原唔到嗰個版本：$1。嗰個版本唔肯返嚟，乜都冇改！"
+   ]
+  },
+  {
+   "re": "^The project could not be made: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Check the reason.",
+    "$0. The project would not build, see why!"
+   ],
+   "yue": [
+    "整唔到項目：$1",
+    "整唔到項目：$1",
+    "整唔到項目：$1",
+    "整唔到項目：$1。睇吓原因。",
+    "整唔到項目：$1。項目起唔到，睇吓點解！"
+   ]
+  },
+  {
+   "re": "^Not created: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Fix that first.",
+    "$0. Not yet! Fix that bit first!"
+   ],
+   "yue": [
+    "冇建立：$1",
+    "冇建立：$1",
+    "冇建立：$1",
+    "冇建立：$1。先整好嗰樣。",
+    "冇建立：$1。未得住！先整好嗰樣！"
+   ]
+  },
+  {
+   "re": "^Undone: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back as it was.",
+    "$0. Rewind! Back as it was!"
+   ],
+   "yue": [
+    "還原咗：{$1}",
+    "還原咗：{$1}",
+    "還原咗：{$1}",
+    "還原咗：{$1}。變返原本。",
+    "還原咗：{$1}。倒帶！變返原本咁！"
+   ]
+  },
+  {
+   "re": "^Undid: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back as it was.",
+    "$0. Rewind! Back as it was!"
+   ],
+   "yue": [
+    "還原咗：{$1}",
+    "還原咗：{$1}",
+    "還原咗：{$1}",
+    "還原咗：{$1}。變返原本。",
+    "還原咗：{$1}。倒帶！變返原本咁！"
+   ]
+  },
+  {
+   "re": "^(.+) deleted\\. Undo brings it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Binned! Undo can fish it out!"
+   ],
+   "yue": [
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。有還原。",
+    "刪咗 $1。還原可以攞返。丟咗！還原撈得返！"
+   ]
+  },
+  {
+   "re": "^Deleted (.+)\\. Undo brings it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Binned! Undo can fish it out!"
+   ],
+   "yue": [
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。",
+    "刪咗 $1。還原可以攞返。有還原。",
+    "刪咗 $1。還原可以攞返。丟咗！還原撈得返！"
+   ]
+  },
+  {
+   "re": "^Removed (.+)\\. Undo puts it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Gone! Undo can put it back!"
+   ],
+   "yue": [
+    "移除咗 $1。還原可以放返。",
+    "移除咗 $1。還原可以放返。",
+    "移除咗 $1。還原可以放返。",
+    "移除咗 $1。還原可以放返。有還原。",
+    "移除咗 $1。還原可以放返。冇咗！還原放得返！"
+   ]
+  },
+  {
+   "re": "^(.+) added\\. Undo takes it out\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice.",
+    "$0. Welcome aboard! Undo if you change your mind!"
+   ],
+   "yue": [
+    "加咗 $1。還原可以攞走。",
+    "加咗 $1。還原可以攞走。",
+    "加咗 $1。還原可以攞走。",
+    "加咗 $1。還原可以攞走。好嘢。",
+    "加咗 $1。還原可以攞走。歡迎上船！改變主意就還原！"
+   ]
+  },
+  {
+   "re": "^(.+) added at the end\\. Undo takes it out\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice.",
+    "$0. Tacked on the end, welcome!"
+   ],
+   "yue": [
+    "喺最尾加咗 $1。還原可以攞走。",
+    "喺最尾加咗 $1。還原可以攞走。",
+    "喺最尾加咗 $1。還原可以攞走。",
+    "喺最尾加咗 $1。還原可以攞走。好嘢。",
+    "喺最尾加咗 $1。還原可以攞走。加咗喺尾，歡迎！"
+   ]
+  },
+  {
+   "re": "^(.+) is already (?:in|on) the list\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. No need twice.",
+    "$0. Already there, no twins allowed!"
+   ],
+   "yue": [
+    "$1 已經喺清單度",
+    "$1 已經喺清單度",
+    "$1 已經喺清單度",
+    "$1 已經喺清單度。唔使兩次。",
+    "$1 已經喺清單度。已經喺度，唔准孖生！"
+   ]
+  },
+  {
+   "re": "^(.+) is added$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice.",
+    "$0. Welcome to the list!"
+   ],
+   "yue": [
+    "加咗 $1",
+    "加咗 $1",
+    "加咗 $1",
+    "加咗 $1。好嘢。",
+    "加咗 $1。歡迎加入清單！"
+   ]
+  },
+  {
+   "re": "^(.+) is removed$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Gone.",
+    "$0. Off the list, bye bye!"
+   ],
+   "yue": [
+    "移除咗 $1",
+    "移除咗 $1",
+    "移除咗 $1",
+    "移除咗 $1。冇咗。",
+    "移除咗 $1。離開清單，拜拜！"
+   ]
+  },
+  {
+   "re": "^Exported (.+) as (.+): (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Saved.",
+    "$0. Exported and saved, nice work!"
+   ],
+   "yue": [
+    "匯出咗 $1 做 $2：$3",
+    "匯出咗 $1 做 $2：$3",
+    "匯出咗 $1 做 $2：$3",
+    "匯出咗 $1 做 $2：$3。存好。",
+    "匯出咗 $1 做 $2：$3。匯出存好，做得好！"
+   ]
+  },
+  {
+   "re": "^Imported (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Done.",
+    "$0. Imported, all in!"
+   ],
+   "yue": [
+    "匯入咗 $1",
+    "匯入咗 $1",
+    "匯入咗 $1",
+    "匯入咗 $1。搞掂。",
+    "匯入咗 $1。匯入咗，全部入晒！"
+   ]
+  },
+  {
+   "re": "^Marked (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Done.",
+    "$0. Marked, all sorted!"
+   ],
+   "yue": [
+    "標記咗 $1",
+    "標記咗 $1",
+    "標記咗 $1",
+    "標記咗 $1。搞掂。",
+    "標記咗 $1。標記好，全部搞掂！"
+   ]
+  },
+  {
+   "re": "^Cleared (.+)\\. Restore it from history to put them back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. History keeps them.",
+    "$0. Swept away, history keeps a copy!"
+   ],
+   "yue": [
+    "清咗 $1。可以喺歷史還原放返。",
+    "清咗 $1。可以喺歷史還原放返。",
+    "清咗 $1。可以喺歷史還原放返。",
+    "清咗 $1。可以喺歷史還原放返。歷史有留。",
+    "清咗 $1。可以喺歷史還原放返。掃走晒，歷史留咗一份！"
+   ]
+  },
+  {
+   "re": "^Removed (\\d+) history entr(?:y|ies)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Tidier now.",
+    "$0. Spring cleaning done!"
+   ],
+   "yue": [
+    "移除咗 $1 個歷史記錄",
+    "移除咗 $1 個歷史記錄",
+    "移除咗 $1 個歷史記錄",
+    "移除咗 $1 個歷史記錄。企理咗。",
+    "移除咗 $1 個歷史記錄。大掃除完成！"
+   ]
+  },
+  {
+   "re": "^Restored (\\d+) of (\\d+)\\.(.*)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Have a look.",
+    "$0. Back from the past, have a look!"
+   ],
+   "yue": [
+    "還原咗 $2 個入面 $1 個。$3",
+    "還原咗 $2 個入面 $1 個。$3",
+    "還原咗 $2 個入面 $1 個。$3",
+    "還原咗 $2 個入面 $1 個。$3。睇吓。",
+    "還原咗 $2 個入面 $1 個。$3。由過去返嚟，睇吓！"
+   ]
+  },
+  {
+   "re": "^(\\d+) of (\\d+) checks pass$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. See the list.",
+    "$0. Check the scorecard!"
+   ],
+   "yue": [
+    "$2 項檢查入面 $1 項通過",
+    "$2 項檢查入面 $1 項通過",
+    "$2 項檢查入面 $1 項通過",
+    "$2 項檢查入面 $1 項通過。睇吓清單。",
+    "$2 項檢查入面 $1 項通過。睇吓成績表！"
+   ]
+  },
+  {
+   "re": "^(\\d+) of (\\d+) strings changed$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. See the list.",
+    "$0. Words swapped, have a look!"
+   ],
+   "yue": [
+    "$2 句入面改咗 $1 句",
+    "$2 句入面改咗 $1 句",
+    "$2 句入面改咗 $1 句",
+    "$2 句入面改咗 $1 句。睇吓清單。",
+    "$2 句入面改咗 $1 句。字詞換好，睇吓！"
+   ]
+  },
+  {
+   "re": "^Layout (.+) saved$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Saved.",
+    "$0. Layout saved, call it back any time!"
+   ],
+   "yue": [
+    "儲存咗版面 $1",
+    "儲存咗版面 $1",
+    "儲存咗版面 $1",
+    "儲存咗版面 $1。存好。",
+    "儲存咗版面 $1。版面存好，隨時叫返佢！"
+   ]
+  },
+  {
+   "re": "^Layout (.+) deleted\\. The panels stay where they are\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Panels stay put.",
+    "$0. Layout binned, the panels sit tight!"
+   ],
+   "yue": [
+    "刪咗版面 $1。面板留喺原位。",
+    "刪咗版面 $1。面板留喺原位。",
+    "刪咗版面 $1。面板留喺原位。",
+    "刪咗版面 $1。面板留喺原位。面板唔郁。",
+    "刪咗版面 $1。面板留喺原位。版面丟咗，面板坐定定！"
+   ]
+  },
+  {
+   "re": "^Locked: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Safe.",
+    "$0. Locked up tight!"
+   ],
+   "yue": [
+    "鎖咗：$1",
+    "鎖咗：$1",
+    "鎖咗：$1",
+    "鎖咗：$1。安全。",
+    "鎖咗：$1。鎖到實一實！"
+   ]
+  },
+  {
+   "re": "^The lock on (.+) is removed$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Open again.",
+    "$0. Lock gone, free as a bird!"
+   ],
+   "yue": [
+    "$1 嘅鎖移除咗",
+    "$1 嘅鎖移除咗",
+    "$1 嘅鎖移除咗",
+    "$1 嘅鎖移除咗。又開晒。",
+    "$1 嘅鎖移除咗。鎖冇咗，自由自在！"
+   ]
+  },
+  {
+   "re": "^(.+) is unfolded$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. In view.",
+    "$0. Unfolded, all on show!"
+   ],
+   "yue": [
+    "$1 打開咗",
+    "$1 打開咗",
+    "$1 打開咗",
+    "$1 打開咗。睇得到。",
+    "$1 打開咗。打開咗，全部擺出嚟！"
+   ]
+  },
+  {
+   "re": "^Restyled (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Looks good.",
+    "$0. Fresh new look!"
+   ],
+   "yue": [
+    "改咗 $1 嘅樣",
+    "改咗 $1 嘅樣",
+    "改咗 $1 嘅樣",
+    "改咗 $1 嘅樣。好睇。",
+    "改咗 $1 嘅樣。全新造型！"
+   ]
+  },
+  {
+   "re": "^Style of (.+) copied\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste it anywhere.",
+    "$0. Style grabbed, spread it around!"
+   ],
+   "yue": [
+    "複製咗 $1 嘅樣式。",
+    "複製咗 $1 嘅樣式。",
+    "複製咗 $1 嘅樣式。",
+    "複製咗 $1 嘅樣式。去貼啦。",
+    "複製咗 $1 嘅樣式。樣式到手，周圍貼啦！"
+   ]
+  },
+  {
+   "re": "^Style pasted on (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Looks good.",
+    "$0. Twinning, nice!"
+   ],
+   "yue": [
+    "將樣式貼咗喺 $1。",
+    "將樣式貼咗喺 $1。",
+    "將樣式貼咗喺 $1。",
+    "將樣式貼咗喺 $1。好睇。",
+    "將樣式貼咗喺 $1。孖公仔，正！"
+   ]
+  },
+  {
+   "re": "^Your own accent colour is on: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Looks good.",
+    "$0. Your colour, your rules!"
+   ],
+   "yue": [
+    "你自己嘅強調色開咗：$1",
+    "你自己嘅強調色開咗：$1",
+    "你自己嘅強調色開咗：$1",
+    "你自己嘅強調色開咗：$1。好睇。",
+    "你自己嘅強調色開咗：$1。你嘅顏色，你話事！"
+   ]
+  },
+  {
+   "re": "^Renamed to (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice name.",
+    "$0. New name, who dis!"
+   ],
+   "yue": [
+    "改咗名做 $1",
+    "改咗名做 $1",
+    "改咗名做 $1",
+    "改咗名做 $1。好名。",
+    "改咗名做 $1。新名，邊位呀？"
+   ]
+  },
+  {
+   "re": "^(.+) is off$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Done.",
+    "$0. Off it goes, all set!"
+   ],
+   "yue": [
+    "$1關咗",
+    "$1關咗",
+    "$1關咗",
+    "$1關咗。搞掂。",
+    "$1關咗。關咗，搞掂！"
+   ],
+   "anywhere": true
+  },
+  {
+   "re": "^Files now save to (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. All set.",
+    "$0. New home for your files!"
+   ],
+   "yue": [
+    "檔案而家存去 $1。",
+    "檔案而家存去 $1。",
+    "檔案而家存去 $1。",
+    "檔案而家存去 $1。搞掂。",
+    "檔案而家存去 $1。你啲檔案有新屋企！"
+   ]
+  },
+  {
+   "re": "^Files saved on the Tools pages now go to (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. All set.",
+    "$0. New home for your files!"
+   ],
+   "yue": [
+    "工具頁存嘅檔案而家去 $1。",
+    "工具頁存嘅檔案而家去 $1。",
+    "工具頁存嘅檔案而家去 $1。",
+    "工具頁存嘅檔案而家去 $1。搞掂。",
+    "工具頁存嘅檔案而家去 $1。你啲檔案有新屋企！"
+   ]
+  },
+  {
+   "re": "^Connected to (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. All set.",
+    "$0. Linked up, ready to go!"
+   ],
+   "yue": [
+    "連接咗 $1。",
+    "連接咗 $1。",
+    "連接咗 $1。",
+    "連接咗 $1。搞掂。",
+    "連接咗 $1。連好，準備就緒！"
+   ]
+  },
+  {
+   "re": "^Showing (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Have a look.",
+    "$0. Ta-da, take a look!"
+   ],
+   "yue": [
+    "顯示緊 $1",
+    "顯示緊 $1",
+    "顯示緊 $1",
+    "顯示緊 $1。睇吓。",
+    "顯示緊 $1。噹噹，睇吓！"
+   ]
+  },
+  {
+   "re": "^Attached (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Done.",
+    "$0. Clipped on, all set!"
+   ],
+   "yue": [
+    "附加咗 $1",
+    "附加咗 $1",
+    "附加咗 $1",
+    "附加咗 $1。搞掂。",
+    "附加咗 $1。夾好，搞掂！"
+   ]
+  },
+  {
+   "re": "^(.+) created\\. Start it from the list, or download its start files\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Ready to go.",
+    "$0. Fresh server, fire it up!"
+   ],
+   "yue": [
+    "建立咗 $1。喺清單開佢，或者下載佢嘅啟動檔。",
+    "建立咗 $1。喺清單開佢，或者下載佢嘅啟動檔。",
+    "建立咗 $1。喺清單開佢，或者下載佢嘅啟動檔。",
+    "建立咗 $1。喺清單開佢，或者下載佢嘅啟動檔。準備好。",
+    "建立咗 $1。喺清單開佢，或者下載佢嘅啟動檔。全新伺服器，開動佢！"
+   ]
+  },
+  {
+   "re": "^(.+) stopped and saved its world\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. All safe.",
+    "$0. World saved, everyone can rest!"
+   ],
+   "yue": [
+    "$1 停咗，仲存咗個世界。",
+    "$1 停咗，仲存咗個世界。",
+    "$1 停咗，仲存咗個世界。",
+    "$1 停咗，仲存咗個世界。全部安全。",
+    "$1 停咗，仲存咗個世界。世界存好，大家可以休息！"
+   ]
+  },
+  {
+   "re": "^(.+): world backup saved beside the server folder \\(in the sample\\)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Safe.",
+    "$0. Backup tucked away, just in case!"
+   ],
+   "yue": [
+    "$1：世界備份存咗喺伺服器資料夾旁邊（樣本入面）。",
+    "$1：世界備份存咗喺伺服器資料夾旁邊（樣本入面）。",
+    "$1：世界備份存咗喺伺服器資料夾旁邊（樣本入面）。",
+    "$1：世界備份存咗喺伺服器資料夾旁邊（樣本入面）。安全。",
+    "$1：世界備份存咗喺伺服器資料夾旁邊（樣本入面）。備份收好，以防萬一！"
+   ]
+  },
+  {
+   "re": "^Downloaded the start files for (.+)\\. The EULA stays yours to accept\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Your call.",
+    "$0. Start files in hand, the EULA is yours!"
+   ],
+   "yue": [
+    "下載咗 $1 嘅啟動檔。EULA 要你自己接受。",
+    "下載咗 $1 嘅啟動檔。EULA 要你自己接受。",
+    "下載咗 $1 嘅啟動檔。EULA 要你自己接受。",
+    "下載咗 $1 嘅啟動檔。EULA 要你自己接受。你話事。",
+    "下載咗 $1 嘅啟動檔。EULA 要你自己接受。啟動檔到手，EULA 由你決定！"
+   ]
+  },
+  {
+   "re": "^(.+) is downloading: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Hang on.",
+    "$0. Downloading, grab a tea!"
+   ],
+   "yue": [
+    "$1 下載緊：$2",
+    "$1 下載緊：$2",
+    "$1 下載緊：$2",
+    "$1 下載緊：$2。等等。",
+    "$1 下載緊：$2。下載緊，飲杯茶先！"
+   ]
+  },
+  {
+   "re": "^(.+) (?:is|are) downloading$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Hang on.",
+    "$0. On its way down, hold tight!"
+   ],
+   "yue": [
+    "$1 下載緊",
+    "$1 下載緊",
+    "$1 下載緊",
+    "$1 下載緊。等等。",
+    "$1 下載緊。落緊嚟，坐穩！"
+   ]
+  },
+  {
+   "re": "^(.+) added to the list, and its script is downloading$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Hang on.",
+    "$0. On the list and the script is on its way!"
+   ],
+   "yue": [
+    "$1 加咗入清單，佢嘅腳本下載緊",
+    "$1 加咗入清單，佢嘅腳本下載緊",
+    "$1 加咗入清單，佢嘅腳本下載緊",
+    "$1 加咗入清單，佢嘅腳本下載緊。等等。",
+    "$1 加咗入清單，佢嘅腳本下載緊。入咗清單，腳本嚟緊！"
+   ]
+  },
+  {
+   "re": "^Read (\\d+) (.+?)(?: into (.+))?\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Done.",
+    "$0. All read, nice and quick!"
+   ],
+   "yue": [
+    "讀咗 $1 個{$2}",
+    "讀咗 $1 個{$2}",
+    "讀咗 $1 個{$2}",
+    "讀咗 $1 個{$2}。搞掂。",
+    "讀咗 $1 個{$2}。讀晒，又快又好！"
+   ]
+  },
+  {
+   "re": "^Opened (.+?)\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Have a look.",
+    "$0. Open sesame!"
+   ],
+   "yue": [
+    "打開咗 $1",
+    "打開咗 $1",
+    "打開咗 $1",
+    "打開咗 $1。睇吓。",
+    "打開咗 $1。芝麻開門！"
+   ]
+  },
+  {
+   "re": "^Back to (.+?)\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back again.",
+    "$0. Home again, home again!"
+   ],
+   "yue": [
+    "返去 $1",
+    "返去 $1",
+    "返去 $1",
+    "返去 $1。又返嚟。",
+    "返去 $1。返到嚟喇！"
+   ]
+  },
+  {
+   "re": "^Copied (\\d+) characters$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. Characters in your pocket!"
+   ],
+   "yue": [
+    "複製咗 $1 個字元",
+    "複製咗 $1 個字元",
+    "複製咗 $1 個字元",
+    "複製咗 $1 個字元。去貼啦。",
+    "複製咗 $1 個字元。啲字袋咗喺你度！"
+   ]
+  },
+  {
+   "re": "^Copied: (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. In your clipboard, go paste it!"
+   ],
+   "yue": [
+    "複製咗：$1",
+    "複製咗：$1",
+    "複製咗：$1",
+    "複製咗：$1。去貼啦。",
+    "複製咗：$1。喺剪貼簿度，即管貼！"
+   ]
+  },
+  {
+   "re": "^Copied (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. In your clipboard, go paste it!"
+   ],
+   "yue": [
+    "複製咗 $1",
+    "複製咗 $1",
+    "複製咗 $1",
+    "複製咗 $1。去貼啦。",
+    "複製咗 $1。喺剪貼簿度，即管貼！"
+   ]
+  },
+  {
+   "re": "^Could not copy the (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Copy it by hand.",
+    "$0. The clipboard said no, grab it by hand!"
+   ],
+   "yue": [
+    "複製唔到 $1",
+    "複製唔到 $1",
+    "複製唔到 $1",
+    "複製唔到 $1。用手複製啦。",
+    "複製唔到 $1。剪貼簿唔肯，自己揀啦！"
+   ]
+  },
+  {
+   "re": "^(.+) copied\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. In your clipboard, go paste it!"
+   ],
+   "yue": [
+    "複製咗 $1",
+    "複製咗 $1",
+    "複製咗 $1",
+    "複製咗 $1。去貼啦。",
+    "複製咗 $1。喺剪貼簿度，即管貼！"
+   ]
+  },
+  {
+   "re": "^Saved as (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Saved.",
+    "$0. Saved and sound!"
+   ],
+   "yue": [
+    "儲存做 $1",
+    "儲存做 $1",
+    "儲存做 $1",
+    "儲存做 $1。存好。",
+    "儲存做 $1。安全存好！"
+   ]
+  },
+  {
+   "re": "^Saved (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Saved.",
+    "$0. Saved and sound!"
+   ],
+   "yue": [
+    "儲存咗 $1",
+    "儲存咗 $1",
+    "儲存咗 $1",
+    "儲存咗 $1。存好。",
+    "儲存咗 $1。安全存好！"
+   ]
+  },
+  {
+   "re": "^(.+) saved$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Saved.",
+    "$0. Saved and sound!"
+   ],
+   "yue": [
+    "儲存咗 $1",
+    "儲存咗 $1",
+    "儲存咗 $1",
+    "儲存咗 $1。存好。",
+    "儲存咗 $1。安全存好！"
+   ]
+  },
+  {
+   "re": "^(.+) is over (\\d+) MB, so it was not read\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Smaller please.",
+    "$0. Too big a bite, pick a smaller one!"
+   ],
+   "yue": [
+    "$1 大過 $2 MB，所以冇讀。",
+    "$1 大過 $2 MB，所以冇讀。",
+    "$1 大過 $2 MB，所以冇讀。",
+    "$1 大過 $2 MB，所以冇讀。細啲啦。",
+    "$1 大過 $2 MB，所以冇讀。太大啖，揀個細啲嘅！"
+   ]
+  },
+  {
+   "re": "^This browser keeps up to (\\d+) notes\\. Delete one to make room\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Make some room.",
+    "$0. The notebook is full, clear a page!"
+   ],
+   "yue": [
+    "呢個瀏覽器最多留 $1 篇筆記。刪一篇騰位啦。",
+    "呢個瀏覽器最多留 $1 篇筆記。刪一篇騰位啦。",
+    "呢個瀏覽器最多留 $1 篇筆記。刪一篇騰位啦。",
+    "呢個瀏覽器最多留 $1 篇筆記。刪一篇騰位啦。騰啲位。",
+    "呢個瀏覽器最多留 $1 篇筆記。刪一篇騰位啦。本簿寫滿，清一頁先！"
+   ]
+  },
+  {
+   "re": "^Setup paused at step (\\d+) of (\\d+)\\. Pick it up any time(.*)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back any time.",
+    "$0. Paused, it waits for you!"
+   ],
+   "yue": [
+    "設定停喺第 $1 步，共 $2 步。隨時可以繼續。",
+    "設定停喺第 $1 步，共 $2 步。隨時可以繼續。",
+    "設定停喺第 $1 步，共 $2 步。隨時可以繼續。",
+    "設定停喺第 $1 步，共 $2 步。隨時可以繼續。隨時返嚟。",
+    "設定停喺第 $1 步，共 $2 步。隨時可以繼續。暫停咗，佢等你！"
+   ]
+  },
+  {
+   "re": "^Settings loaded from the profile folder (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. All set.",
+    "$0. Settings home, welcome back!"
+   ],
+   "yue": [
+    "由設定檔資料夾 $1 載入咗設定。",
+    "由設定檔資料夾 $1 載入咗設定。",
+    "由設定檔資料夾 $1 載入咗設定。",
+    "由設定檔資料夾 $1 載入咗設定。搞掂。",
+    "由設定檔資料夾 $1 載入咗設定。設定返到屋企，歡迎返嚟！"
+   ]
+  },
+  {
+   "re": "^Revision (.+) is back, recorded as a new commit on top\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back again.",
+    "$0. Time travel done, safely recorded!"
+   ],
+   "yue": [
+    "版本 $1 返嚟喇，記錄做上面一個新提交。",
+    "版本 $1 返嚟喇，記錄做上面一個新提交。",
+    "版本 $1 返嚟喇，記錄做上面一個新提交。",
+    "版本 $1 返嚟喇，記錄做上面一個新提交。又返嚟。",
+    "版本 $1 返嚟喇，記錄做上面一個新提交。時光旅行完成，記錄穩陣！"
+   ]
+  },
+  {
+   "re": "^(.+) is in the note\\. Restore it from Local history if you change your mind\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. History has it.",
+    "$0. Popped into the note, history keeps the old one!"
+   ],
+   "yue": [
+    "$1 已經喺筆記入面。改變主意就喺本機歷史還原。",
+    "$1 已經喺筆記入面。改變主意就喺本機歷史還原。",
+    "$1 已經喺筆記入面。改變主意就喺本機歷史還原。",
+    "$1 已經喺筆記入面。改變主意就喺本機歷史還原。歷史有留。",
+    "$1 已經喺筆記入面。改變主意就喺本機歷史還原。放咗入筆記，歷史留住舊嗰份！"
+   ]
+  },
+  {
+   "re": "^(.+) is in (.+)\\. Undo puts it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Slotted in, Undo if you change your mind!"
+   ],
+   "yue": [
+    "$1 已經喺 $2。還原可以放返。",
+    "$1 已經喺 $2。還原可以放返。",
+    "$1 已經喺 $2。還原可以放返。",
+    "$1 已經喺 $2。還原可以放返。有還原。",
+    "$1 已經喺 $2。還原可以放返。放咗入去，改變主意就還原！"
+   ]
+  },
+  {
+   "re": "^(.+) is back to the printer default$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. As shipped.",
+    "$0. Factory fresh, like a new printer!"
+   ],
+   "yue": [
+    "$1 變返打印機預設",
+    "$1 變返打印機預設",
+    "$1 變返打印機預設",
+    "$1 變返打印機預設。變返原廠。",
+    "$1 變返打印機預設。好似新打印機咁新淨！"
+   ]
+  },
+  {
+   "re": "^\\\"(.+)\\\" is deleted$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Gone.",
+    "$0. Binned, bye bye!"
+   ],
+   "yue": [
+    "「$1」刪咗",
+    "「$1」刪咗",
+    "「$1」刪咗",
+    "「$1」刪咗。冇咗。",
+    "「$1」刪咗。丟咗，拜拜！"
+   ]
+  },
+  {
+   "re": "^(.+) is locked\\. (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Unlock it first.",
+    "$0. Locked tight, unlock it first!"
+   ],
+   "yue": [
+    "$1 鎖住咗。{$2}",
+    "$1 鎖住咗。{$2}",
+    "$1 鎖住咗。{$2}",
+    "$1 鎖住咗。{$2}。先解鎖。",
+    "$1 鎖住咗。{$2}。鎖到實，解鎖先！"
+   ]
+  },
+  {
+   "re": "^(.+) is hidden\\. (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Still here.",
+    "$0. Now you see it, now you don't!"
+   ],
+   "yue": [
+    "$1 收埋咗。{$2}",
+    "$1 收埋咗。{$2}",
+    "$1 收埋咗。{$2}",
+    "$1 收埋咗。{$2}。仲喺度。",
+    "$1 收埋咗。{$2}。一陣見一陣唔見！"
+   ]
+  },
+  {
+   "re": "^(.+) shows again\\.?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Back in view.",
+    "$0. Peekaboo, it is back!"
+   ],
+   "yue": [
+    "$1 再顯示",
+    "$1 再顯示",
+    "$1 再顯示",
+    "$1 再顯示。又睇到。",
+    "$1 再顯示。伊巴，佢返嚟喇！"
+   ]
+  },
+  {
+   "re": "^(.+) selected\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Got it.",
+    "$0. Picked, nice choice!"
+   ],
+   "yue": [
+    "揀咗 $1。",
+    "揀咗 $1。",
+    "揀咗 $1。",
+    "揀咗 $1。收到。",
+    "揀咗 $1。揀好，好眼光！"
+   ]
+  },
+  {
+   "re": "^Cancelled (\\d+) files?\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Moving on.",
+    "$0. Cancelled, the queue is lighter!"
+   ],
+   "yue": [
+    "取消咗 $1 個檔。",
+    "取消咗 $1 個檔。",
+    "取消咗 $1 個檔。",
+    "取消咗 $1 個檔。繼續落去。",
+    "取消咗 $1 個檔。取消咗，條隊輕咗！"
+   ]
+  },
+  {
+   "re": "^The website's accent colour is (#[0-9A-F]{3,8}) now\\. Settings changes it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Fresh paint.",
+    "$0. New coat of paint, looking sharp!"
+   ],
+   "yue": [
+    "網站嘅強調色而家係 $1。設定可以改返。",
+    "網站嘅強調色而家係 $1。設定可以改返。",
+    "網站嘅強調色而家係 $1。設定可以改返。",
+    "網站嘅強調色而家係 $1。設定可以改返。新油漆。",
+    "網站嘅強調色而家係 $1。設定可以改返。油過新油，靚仔晒！"
+   ]
+  },
+  {
+   "re": "^Page tabs are docked to the (.+) now\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Parked.",
+    "$0. Tabs parked neatly, captain!"
+   ],
+   "yue": [
+    "頁面分頁而家泊喺{$1}。",
+    "頁面分頁而家泊喺{$1}。",
+    "頁面分頁而家泊喺{$1}。",
+    "頁面分頁而家泊喺{$1}。泊好咗。",
+    "頁面分頁而家泊喺{$1}。分頁泊得好正，船長！"
+   ]
+  },
+  {
+   "re": "^The group (.+) is gone; its tabs stay open\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Tabs are safe.",
+    "$0. Group dissolved, the tabs live on!"
+   ],
+   "yue": [
+    "$1 組冇咗；分頁照樣開住。",
+    "$1 組冇咗；分頁照樣開住。",
+    "$1 組冇咗；分頁照樣開住。",
+    "$1 組冇咗；分頁照樣開住。分頁冇事。",
+    "$1 組冇咗；分頁照樣開住。組散咗，分頁照樣生存！"
+   ]
+  },
+  {
+   "re": "^New group (.+)\\. Drag tabs onto it, or use a tab's options\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Fill it up.",
+    "$0. A shiny new group, fill it up!"
+   ],
+   "yue": [
+    "新組 $1。將分頁拖入去，或者用分頁嘅選項。",
+    "新組 $1。將分頁拖入去，或者用分頁嘅選項。",
+    "新組 $1。將分頁拖入去，或者用分頁嘅選項。",
+    "新組 $1。將分頁拖入去，或者用分頁嘅選項。塞滿佢。",
+    "新組 $1。將分頁拖入去，或者用分頁嘅選項。新鮮出爐嘅組，快啲塞滿佢！"
+   ]
+  },
+  {
+   "re": "^Simulated: a printer host name was left in line (\\d+)\\. The scan caught it and held the mirror back\\. Nothing was written\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. The scan works.",
+    "$0. Caught red handed, the scan is on guard!"
+   ],
+   "yue": [
+    "模擬：第 $1 行留低咗一個打印機主機名。掃描捉到，鏡像冇寫出去。乜都冇寫。",
+    "模擬：第 $1 行留低咗一個打印機主機名。掃描捉到，鏡像冇寫出去。乜都冇寫。",
+    "模擬：第 $1 行留低咗一個打印機主機名。掃描捉到，鏡像冇寫出去。乜都冇寫。",
+    "模擬：第 $1 行留低咗一個打印機主機名。掃描捉到，鏡像冇寫出去。乜都冇寫。掃描有用。",
+    "模擬：第 $1 行留低咗一個打印機主機名。掃描捉到，鏡像冇寫出去。乜都冇寫。人贓並獲，掃描企好崗！"
+   ]
+  },
+  {
+   "re": "^(.+) was not used, because (.+)\\. Nothing changed\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try another.",
+    "$0. That one did not fit, try another!"
+   ],
+   "yue": [
+    "冇用 $1，因為{$2}。乜都冇改。",
+    "冇用 $1，因為{$2}。乜都冇改。",
+    "冇用 $1，因為{$2}。乜都冇改。",
+    "冇用 $1，因為{$2}。乜都冇改。試另一個。",
+    "冇用 $1，因為{$2}。乜都冇改。嗰個唔啱，試另一個！"
+   ]
+  },
+  {
+   "re": "^The profile folder could not be written to \\((.+)\\)\\. Your settings stay in this browser; Settings has Reconnect\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nothing is lost.",
+    "$0. Folder said no, but nothing is lost!"
+   ],
+   "yue": [
+    "寫唔到落個人資料夾（$1）。設定留喺呢個瀏覽器；設定有重新連接。",
+    "寫唔到落個人資料夾（$1）。設定留喺呢個瀏覽器；設定有重新連接。",
+    "寫唔到落個人資料夾（$1）。設定留喺呢個瀏覽器；設定有重新連接。",
+    "寫唔到落個人資料夾（$1）。設定留喺呢個瀏覽器；設定有重新連接。冇嘢唔見。",
+    "寫唔到落個人資料夾（$1）。設定留喺呢個瀏覽器；設定有重新連接。資料夾話唔得，但係冇嘢唔見！"
+   ]
+  },
+  {
+   "re": "^Your profile folder (.*) needs Reconnect in Settings, Where your data lives\\. Until then changes stay in this browser\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. One click.",
+    "$0. One click in Settings and you are back!"
+   ],
+   "yue": [
+    "你嘅個人資料夾 $1 要喺設定「資料放喺邊」重新連接。之前嘅改動留喺呢個瀏覽器。",
+    "你嘅個人資料夾 $1 要喺設定「資料放喺邊」重新連接。之前嘅改動留喺呢個瀏覽器。",
+    "你嘅個人資料夾 $1 要喺設定「資料放喺邊」重新連接。之前嘅改動留喺呢個瀏覽器。",
+    "你嘅個人資料夾 $1 要喺設定「資料放喺邊」重新連接。之前嘅改動留喺呢個瀏覽器。撳一下。",
+    "你嘅個人資料夾 $1 要喺設定「資料放喺邊」重新連接。之前嘅改動留喺呢個瀏覽器。去設定撳一下就返嚟！"
+   ]
+  },
+  {
+   "re": "^(.+) could not be written to, so (.+) went to Downloads\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Still saved.",
+    "$0. Plan B worked, it is in Downloads!"
+   ],
+   "yue": [
+    "寫唔到落 $1，所以 $2 去咗下載。",
+    "寫唔到落 $1，所以 $2 去咗下載。",
+    "寫唔到落 $1，所以 $2 去咗下載。",
+    "寫唔到落 $1，所以 $2 去咗下載。照樣儲存咗。",
+    "寫唔到落 $1，所以 $2 去咗下載。後備計劃得手，喺下載度！"
+   ]
+  },
+  {
+   "re": "^Removed (.+)\\. Undo brings it back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Gone! Undo can fish it out!"
+   ],
+   "yue": [
+    "移除咗 $1。還原可以攞返。",
+    "移除咗 $1。還原可以攞返。",
+    "移除咗 $1。還原可以攞返。",
+    "移除咗 $1。還原可以攞返。有還原。",
+    "移除咗 $1。還原可以攞返。冇咗！還原撈得返！"
+   ]
+  },
+  {
+   "re": "^Removed (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Gone.",
+    "$0. Poof, gone!"
+   ],
+   "yue": [
+    "移除咗 $1。",
+    "移除咗 $1。",
+    "移除咗 $1。",
+    "移除咗 $1。冇咗。",
+    "移除咗 $1。噗，冇咗！"
+   ]
+  },
+  {
+   "re": "^Packed app\\.ico with (\\d+) frames\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Packed.",
+    "$0. Icon packed tight and ready!"
+   ],
+   "yue": [
+    "app.ico 包好咗，有 $1 格。",
+    "app.ico 包好咗，有 $1 格。",
+    "app.ico 包好咗，有 $1 格。",
+    "app.ico 包好咗，有 $1 格。包好咗。",
+    "app.ico 包好咗，有 $1 格。圖示包到實晒，準備好！"
+   ]
+  },
+  {
+   "re": "^(.+) is queued\\. It starts once (.+) is done\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. In line.",
+    "$0. Queued up nicely, wait your turn!"
+   ],
+   "yue": [
+    "$1 排緊隊。等 $2 做完就開始。",
+    "$1 排緊隊。等 $2 做完就開始。",
+    "$1 排緊隊。等 $2 做完就開始。",
+    "$1 排緊隊。等 $2 做完就開始。排緊。",
+    "$1 排緊隊。等 $2 做完就開始。乖乖排隊，等吓到你！"
+   ]
+  },
+  {
+   "re": "^Stopped (.+)\\. Nothing was checked\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Stopped.",
+    "$0. Brakes on, nothing checked!"
+   ],
+   "yue": [
+    "停咗 $1。乜都冇檢查。",
+    "停咗 $1。乜都冇檢查。",
+    "停咗 $1。乜都冇檢查。",
+    "停咗 $1。乜都冇檢查。停咗。",
+    "停咗 $1。乜都冇檢查。踩咗掣，乜都冇查！"
+   ]
+  },
+  {
+   "re": "^Modelfile written: (\\d+) lines\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Ready.",
+    "$0. Modelfile hot off the press!"
+   ],
+   "yue": [
+    "Modelfile 寫好：$1 行。",
+    "Modelfile 寫好：$1 行。",
+    "Modelfile 寫好：$1 行。",
+    "Modelfile 寫好：$1 行。準備好。",
+    "Modelfile 寫好：$1 行。Modelfile 新鮮出爐！"
+   ]
+  },
+  {
+   "re": "^Read (.+) as the licence\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Noted.",
+    "$0. Licence read and filed!"
+   ],
+   "yue": [
+    "讀咗 $1 做授權。",
+    "讀咗 $1 做授權。",
+    "讀咗 $1 做授權。",
+    "讀咗 $1 做授權。記低咗。",
+    "讀咗 $1 做授權。授權讀好歸檔！"
+   ]
+  },
+  {
+   "re": "^(.+) script written: (\\d+) lines\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Ready.",
+    "$0. Script written, lights, camera!"
+   ],
+   "yue": [
+    "$1 腳本寫好：$2 行。",
+    "$1 腳本寫好：$2 行。",
+    "$1 腳本寫好：$2 行。",
+    "$1 腳本寫好：$2 行。準備好。",
+    "$1 腳本寫好：$2 行。腳本寫好，燈光攝影機！"
+   ]
+  },
+  {
+   "re": "^Read (.+) from the QR code$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Got it.",
+    "$0. Beep! QR code read!"
+   ],
+   "yue": [
+    "喺 QR 碼讀到 $1",
+    "喺 QR 碼讀到 $1",
+    "喺 QR 碼讀到 $1",
+    "喺 QR 碼讀到 $1。收到。",
+    "喺 QR 碼讀到 $1。嗶！QR 碼讀到！"
+   ]
+  },
+  {
+   "re": "^The code matched the (step before|next step): the two clocks differ a little$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Close enough.",
+    "$0. Close enough, clocks drift!"
+   ],
+   "yue": [
+    "個碼對中{$1}：兩個時鐘差少少",
+    "個碼對中{$1}：兩個時鐘差少少",
+    "個碼對中{$1}：兩個時鐘差少少",
+    "個碼對中{$1}：兩個時鐘差少少。差唔多。",
+    "個碼對中{$1}：兩個時鐘差少少。差唔多啦，時鐘都會走位！"
+   ]
+  },
+  {
+   "re": "^Drawing on (.+)\\. Undo goes back to the earlier board\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Have fun.",
+    "$0. Doodle away, Undo has your back!"
+   ],
+   "yue": [
+    "喺 $1 上面畫緊。還原會返去之前嗰塊板。",
+    "喺 $1 上面畫緊。還原會返去之前嗰塊板。",
+    "喺 $1 上面畫緊。還原會返去之前嗰塊板。",
+    "喺 $1 上面畫緊。還原會返去之前嗰塊板。玩得開心。",
+    "喺 $1 上面畫緊。還原會返去之前嗰塊板。盡情畫，還原幫你睇住！"
+   ]
+  },
+  {
+   "re": "^(.+) added (before|after|inside the section) (.+?)\\.(?: Undo takes it out\\.)?$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice.",
+    "$0. Dropped in, nice spot!"
+   ],
+   "yue": [
+    "$1 加咗喺 $3 {$2}。",
+    "$1 加咗喺 $3 {$2}。",
+    "$1 加咗喺 $3 {$2}。",
+    "$1 加咗喺 $3 {$2}。好嘢。",
+    "$1 加咗喺 $3 {$2}。放咗入去，好位！"
+   ]
+  },
+  {
+   "re": "^(.+) is in the page\\. It goes into the project as a file\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nice.",
+    "$0. In the page and packed for the trip!"
+   ],
+   "yue": [
+    "$1 已經喺頁面。佢會以檔案形式入項目。",
+    "$1 已經喺頁面。佢會以檔案形式入項目。",
+    "$1 已經喺頁面。佢會以檔案形式入項目。",
+    "$1 已經喺頁面。佢會以檔案形式入項目。好嘢。",
+    "$1 已經喺頁面。佢會以檔案形式入項目。入咗頁面，跟埋上路！"
+   ]
+  },
+  {
+   "re": "^(.+) is not inside a section\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nothing above.",
+    "$0. Top of the tree already!"
+   ],
+   "yue": [
+    "$1 唔喺任何區塊入面。",
+    "$1 唔喺任何區塊入面。",
+    "$1 唔喺任何區塊入面。",
+    "$1 唔喺任何區塊入面。上面冇嘢。",
+    "$1 唔喺任何區塊入面。已經喺樹頂！"
+   ]
+  },
+  {
+   "re": "^(.+) copied below itself\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Twins.",
+    "$0. Double trouble, a twin appears!"
+   ],
+   "yue": [
+    "$1 喺自己下面複製咗一份。",
+    "$1 喺自己下面複製咗一份。",
+    "$1 喺自己下面複製咗一份。",
+    "$1 喺自己下面複製咗一份。孖生。",
+    "$1 喺自己下面複製咗一份。雙倍麻煩，孖生出現！"
+   ]
+  },
+  {
+   "re": "^(.+) is now inside a new section\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Wrapped.",
+    "$0. Wrapped up like a gift!"
+   ],
+   "yue": [
+    "$1 而家喺新區塊入面。",
+    "$1 而家喺新區塊入面。",
+    "$1 而家喺新區塊入面。",
+    "$1 而家喺新區塊入面。包好咗。",
+    "$1 而家喺新區塊入面。包到好似禮物咁！"
+   ]
+  },
+  {
+   "re": "^(.+) is already at the (top|bottom)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nowhere to go.",
+    "$0. Already at the edge, nowhere to go!"
+   ],
+   "yue": [
+    "$1 已經喺{$2}。",
+    "$1 已經喺{$2}。",
+    "$1 已經喺{$2}。",
+    "$1 已經喺{$2}。冇得再移。",
+    "$1 已經喺{$2}。已經喺邊，冇得再郁！"
+   ]
+  },
+  {
+   "re": "^(.+) saved under Your components\\. Add it to any page from there\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Reuse it.",
+    "$0. Saved for later, reuse it anywhere!"
+   ],
+   "yue": [
+    "$1 存咗喺「你嘅組件」。喺嗰度加去任何頁。",
+    "$1 存咗喺「你嘅組件」。喺嗰度加去任何頁。",
+    "$1 存咗喺「你嘅組件」。喺嗰度加去任何頁。",
+    "$1 存咗喺「你嘅組件」。喺嗰度加去任何頁。可以再用。",
+    "$1 存咗喺「你嘅組件」。喺嗰度加去任何頁。留返遲啲用，邊度都用得！"
+   ]
+  },
+  {
+   "re": "^(.+) removed from Your components\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Gone.",
+    "$0. Cleared off the shelf!"
+   ],
+   "yue": [
+    "$1 喺「你嘅組件」移除咗。",
+    "$1 喺「你嘅組件」移除咗。",
+    "$1 喺「你嘅組件」移除咗。",
+    "$1 喺「你嘅組件」移除咗。冇咗。",
+    "$1 喺「你嘅組件」移除咗。清咗落架！"
+   ]
+  },
+  {
+   "re": "^Data folder set to \\./(.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Set.",
+    "$0. Data folder locked in!"
+   ],
+   "yue": [
+    "資料夾設定做 ./$1",
+    "資料夾設定做 ./$1",
+    "資料夾設定做 ./$1",
+    "資料夾設定做 ./$1。設定好。",
+    "資料夾設定做 ./$1。資料夾定咗！"
+   ]
+  },
+  {
+   "re": "^The clone command is copied\\. Open the folder in any editor\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. Clone command in your pocket, paste away!"
+   ],
+   "yue": [
+    "複製咗 clone 指令。喺任何編輯器打開個資料夾。",
+    "複製咗 clone 指令。喺任何編輯器打開個資料夾。",
+    "複製咗 clone 指令。喺任何編輯器打開個資料夾。",
+    "複製咗 clone 指令。喺任何編輯器打開個資料夾。貼得喇。",
+    "複製咗 clone 指令。喺任何編輯器打開個資料夾。clone 指令喺袋，即管貼！"
+   ]
+  },
+  {
+   "re": "^(.+) is copied as curl$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. curl line in your pocket!"
+   ],
+   "yue": [
+    "$1 複製咗做 curl",
+    "$1 複製咗做 curl",
+    "$1 複製咗做 curl",
+    "$1 複製咗做 curl。貼得喇。",
+    "$1 複製咗做 curl。curl 指令喺袋！"
+   ]
+  },
+  {
+   "re": "^(.+): this website now calls itself (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. New name.",
+    "$0. New name, new me!"
+   ],
+   "yue": [
+    "{$1}：呢個網站而家叫自己做 $2。",
+    "{$1}：呢個網站而家叫自己做 $2。",
+    "{$1}：呢個網站而家叫自己做 $2。",
+    "{$1}：呢個網站而家叫自己做 $2。新名。",
+    "{$1}：呢個網站而家叫自己做 $2。新名新氣象！"
+   ]
+  },
+  {
+   "re": "^The shipped name (.+) is back\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. As shipped.",
+    "$0. The original name is back in town!"
+   ],
+   "yue": [
+    "原廠名 $1 返嚟喇。",
+    "原廠名 $1 返嚟喇。",
+    "原廠名 $1 返嚟喇。",
+    "原廠名 $1 返嚟喇。原廠咁。",
+    "原廠名 $1 返嚟喇。原裝名返嚟喇！"
+   ]
+  },
+  {
+   "re": "^Back to (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. As before.",
+    "$0. Rewind, back where we were!"
+   ],
+   "yue": [
+    "返去 $1。",
+    "返去 $1。",
+    "返去 $1。",
+    "返去 $1。同之前一樣。",
+    "返去 $1。倒帶，返返原位！"
+   ]
+  },
+  {
+   "re": "^(.+) has a copy of your profile\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Backed up.",
+    "$0. A spare copy, safe and sound!"
+   ],
+   "yue": [
+    "$1 有你個人資料嘅副本。",
+    "$1 有你個人資料嘅副本。",
+    "$1 有你個人資料嘅副本。",
+    "$1 有你個人資料嘅副本。有備份。",
+    "$1 有你個人資料嘅副本。有後備，安全存好！"
+   ]
+  },
+  {
+   "re": "^Profile folder in use: (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Connected.",
+    "$0. Folder plugged in and humming!"
+   ],
+   "yue": [
+    "用緊嘅個人資料夾：$1。",
+    "用緊嘅個人資料夾：$1。",
+    "用緊嘅個人資料夾：$1。",
+    "用緊嘅個人資料夾：$1。連接好。",
+    "用緊嘅個人資料夾：$1。資料夾插好，運作緊！"
+   ]
+  },
+  {
+   "re": "^This browser's own storage is in use again\\. (.+) keeps what was written\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Nothing lost.",
+    "$0. Home again, nothing lost!"
+   ],
+   "yue": [
+    "又用返呢個瀏覽器自己嘅儲存。$1 留住寫低咗嘅嘢。",
+    "又用返呢個瀏覽器自己嘅儲存。$1 留住寫低咗嘅嘢。",
+    "又用返呢個瀏覽器自己嘅儲存。$1 留住寫低咗嘅嘢。",
+    "又用返呢個瀏覽器自己嘅儲存。$1 留住寫低咗嘅嘢。冇嘢唔見。",
+    "又用返呢個瀏覽器自己嘅儲存。$1 留住寫低咗嘅嘢。返到屋企，冇嘢唔見！"
+   ]
+  },
+  {
+   "re": "^Committed ([0-9a-f]{7}) to (.+)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Recorded.",
+    "$0. Committed and stamped!"
+   ],
+   "yue": [
+    "提交咗 $1 去 $2。",
+    "提交咗 $1 去 $2。",
+    "提交咗 $1 去 $2。",
+    "提交咗 $1 去 $2。記錄好。",
+    "提交咗 $1 去 $2。提交咗，蓋埋印！"
+   ]
+  },
+  {
+   "re": "^(.+) already has every change\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Up to date.",
+    "$0. Nothing new, already up to date!"
+   ],
+   "yue": [
+    "$1 已經有齊所有改動。",
+    "$1 已經有齊所有改動。",
+    "$1 已經有齊所有改動。",
+    "$1 已經有齊所有改動。已經最新。",
+    "$1 已經有齊所有改動。冇新嘢，已經最新！"
+   ]
+  },
+  {
+   "re": "^(.+) is unlocked\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Free to move.",
+    "$0. Unlocked, free as a bird!"
+   ],
+   "yue": [
+    "$1 解鎖咗。",
+    "$1 解鎖咗。",
+    "$1 解鎖咗。",
+    "$1 解鎖咗。郁得喇。",
+    "$1 解鎖咗。解鎖咗，自由自在！"
    ]
   }
  ]

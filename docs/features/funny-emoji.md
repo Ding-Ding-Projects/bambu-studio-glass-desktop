@@ -10,7 +10,7 @@ Two sliders from 1 (serious) to 5 (most playful), one for each language, and a s
 
 ## On this website
 
-Two playful levels from 1 (serious) to 5 (most playful), one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices. Every fixed notice the website shows, 178 of them, has its own wording at each level in both languages: at 1 it is plain, at 5 it jokes, and Both shows the two side by side.
+Two playful levels from 1 (serious) to 5 (most playful), one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices. Every fixed notice the website shows, 213 of them, has its own wording at each level in both languages, and 116 patterns give the same five levels to notices built from a name, a number or a message, such as Saved notes.txt or Removed Old printer. At 1 it is plain, at 5 it jokes, and Both shows the two side by side. The patterns only apply inside notices and the Activity list, so page text is never changed by them.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#language)
 
@@ -24,7 +24,7 @@ What can be set is named under On this website. The look, motion and text size o
 
 ## When it goes wrong
 
-Notices made from a name, a number or a message read from a file still have one wording at every level; patterns for them are next. Page text is not written in five voices.
+A few notices pass on text from another part of the website or from the browser, such as a reason a check gives or the browser's own error message; those still show one wording at every level. Page text is not written in five voices.
 
 ## Privacy
 
@@ -32,7 +32,7 @@ This website has no analytics and no sign-in, and loads no script, font or pictu
 
 ## How it was checked
 
-A test reads every fixed notice in the website's scripts and fails when one has no five voices in English and Cantonese, and checks each voice has five levels. A level 5 notice in both languages was opened at 320 and 1440 pixels with nothing cut off; captures show the sliders and switch.
+Tests read every fixed notice in the website's scripts and fail when one has no five voices in English and Cantonese, check each voice and pattern has five levels, and check a list of built notices each match a pattern. Built notices were shown at level 5 in English, Cantonese and Both at 320 and 1440 pixels with nothing cut off, a notice already given a voice was not voiced twice, and the same words placed in the page were left alone.
 
 ## Related
 
