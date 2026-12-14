@@ -90,7 +90,9 @@ test('every page loads the wording data and the settings scripts, in order', asy
   runInNewContext(words, box);
   const yue = box.window.BSG_WORDS.yue;
   assert.equal(yue.Settings, '設定');
-  assert.ok(Object.keys(yue).length > 200);
+  assert.ok(Object.keys(yue).length > 900);
+  for (const p of box.window.BSG_WORDS.patterns) assert.doesNotThrow(() => new RegExp(p.re));
+  for (const k of ['Fold the filters', 'Three language modes', 'Search articles', 'Tools and hand-off']) assert.ok(yue[k], k);
   assert.ok(box.window.BSG_DIMSUM && Array.isArray(box.window.BSG_DIMSUM.dishes));
   for (const t of [JSON.stringify(box.window.BSG_WORDS), await src('prefs.js'), await src('prefs-core.js')]) {
     assert.doesNotMatch(t, /\bAMS\b/);

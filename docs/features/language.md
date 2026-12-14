@@ -10,13 +10,13 @@ A saved choice between English, playful Hong Kong Cantonese, and both together.
 
 ## On this website
 
-Settings has English, Cantonese and both. Both keeps the English first with the Cantonese under it, also on a 320 pixel screen.
+Settings has English, Cantonese and both. Both keeps the English first with the Cantonese under it, also on a 320 pixel screen. Every feature title and summary, the group names, the menus, the Docs article list and the notes under each board have Cantonese wording.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#language)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in app/ui/i18n/yue-HK.json, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text.
+From the app's record, docs/app-features.md: Partly built in the app. Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in app/ui/i18n/yue-HK.json, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text. The website now has Cantonese for about 970 strings and 34 patterns, among them every feature title and summary, the group names, the Docs article list and the notes under each board (14 December 2026).
 
 ## Settings
 
@@ -24,7 +24,7 @@ What can be set is named under On this website. The look, motion and text size o
 
 ## When it goes wrong
 
-About 250 menu names, buttons, titles and messages have Cantonese wording; longer paragraphs and articles stay in English until they are translated.
+About 970 strings and 34 patterns have Cantonese wording, about 91 in 100 words shown across the 415 built pages; article bodies and longer paragraphs stay in English until they are translated, and no speaker has reviewed the Cantonese.
 
 ## Privacy
 
@@ -32,7 +32,7 @@ This website has no analytics and no sign-in, and loads no script, font or pictu
 
 ## How it was checked
 
-Captures show home in Cantonese and in both languages at desktop, phone and 320 pixels.
+Captures show home in Cantonese and in both languages at desktop, phone and 320 pixels. On 14 December 2026 Home and Features were opened in Cantonese at 1440 and 320 pixels with nothing cut off and no sideways scroll, and a count over every built page found about 91 in 100 words shown in Cantonese. The tests check more than 900 strings, that every pattern compiles, and four sample strings.
 
 ## Related
 
