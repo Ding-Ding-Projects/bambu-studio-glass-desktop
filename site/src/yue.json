@@ -971,7 +971,171 @@
   "A newer build is being made": "新版本起緊",
   "The website build stops when this list and the": "呢張清單同",
   "\"Works here\" means it runs on this website and keeps its data in this browser. It does not say the app has it. The": "「呢度用得」即係喺呢個網站行，資料留喺呢個瀏覽器。唔代表 App 有。",
-  "is the record of what the app has.": "先係 App 有乜嘅記錄。"
+  "is the record of what the app has.": "先係 App 有乜嘅記錄。",
+  "24 components are kept at most. Remove one first.": "最多留 24 個元件。請先移除一個。",
+  "A blank board. Undo brings back the last one.": "一塊空白板。還原可以攞返上一塊。",
+  "A new key and time.": "新嘅密鑰同時間。",
+  "A new random app id. Keep it once you publish the installer.": "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。",
+  "A server with that name is already in the list.": "清單已經有同名嘅伺服器。",
+  "Add a destination first.": "請先加一個目的地。",
+  "All strokes cleared. Undo brings them back.": "清走晒所有筆劃。還原可以攞返。",
+  "Back in To do.": "返咗去待辦。",
+  "Back to the first answers.": "返去最初嘅答案。",
+  "Back to the sample page. Undo brings yours back.": "返去樣本頁。還原可以攞返你嗰版。",
+  "Back to this browser's own storage. The folder keeps what was written.": "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。",
+  "Calls copied": "複製咗啲請求",
+  "Cancelled. Nothing was kept": "取消咗。乜都冇留",
+  "Cancelled. The next file goes on.": "取消咗。下一個檔繼續。",
+  "Choose a PNG, JPEG, WebP or GIF picture.": "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。",
+  "Clean-up reminder turned off. You can turn it back on here or in Settings.": "執拾提示已經關咗。你可以喺度或者喺設定再開。",
+  "Cleared the chart": "清咗個圖表",
+  "Commands copied.": "複製咗指令。",
+  "Copied the block": "複製咗呢段",
+  "Copied the diskpart lines": "複製咗 diskpart 指令",
+  "Copied the result": "複製咗結果",
+  "Copied the script": "複製咗腳本",
+  "Copy a style first: Ctrl+Alt+C on an element.": "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。",
+  "Copying is blocked here. Select the text and copy it by hand.": "呢度唔俾複製。請自己揀起段字再複製。",
+  "Copying was refused. Select the lines and copy them yourself.": "複製俾人拒絕咗。請自己揀起啲行再複製。",
+  "Could not copy the calls": "複製唔到啲請求",
+  "Drop a picture to pack first.": "請先拖張圖入嚟打包。",
+  "Every panel is back where it started": "每塊面板都返咗原位",
+  "Every restyled part looks as the website draws it again": "每個改過樣嘅部件都變返網站原本嘅樣",
+  "Every setting is back to its default": "每個設定都返咗預設",
+  "Everything is unfolded": "全部打開晒",
+  "Files save to Downloads again.": "檔案又再存去下載資料夾。",
+  "Fingerprint copied.": "複製咗指紋。",
+  "Give the server a name first.": "請先俾伺服器一個名。",
+  "Idea added. It is kept in this browser as you wrote it.": "加咗個主意。照你寫嘅留喺呢個瀏覽器。",
+  "Idea deleted.": "刪咗個主意。",
+  "Its look is back to how the website draws it": "佢個樣變返網站原本嘅樣",
+  "Leak scan passed. The mirror can be pushed.": "洩漏掃描通過。鏡像可以推送。",
+  "Lock a panel or a part of the page, not the whole page.": "鎖一塊面板或者頁面一部分，唔好鎖成頁。",
+  "Merge planned on the sample machine": "喺樣本機度計劃咗合併",
+  "Moved to In progress in this browser.": "喺呢個瀏覽器移咗去進行中。",
+  "No entry is older than that date.": "冇記錄早過嗰日。",
+  "No project folders found. Pick memory/projects or the folder above it.": "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。",
+  "None of your words is only yours, so there is nothing that could leak.": "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。",
+  "Note saved": "儲存咗筆記",
+  "Nothing changed. This browser keeps your data.": "乜都冇改。呢個瀏覽器保住你嘅資料。",
+  "Nothing goes above the banner": "橫額上面唔放嘢",
+  "Nothing was sent.": "乜都冇送出。",
+  "Open or start a collection first.": "請先打開或者開始一個請求集。",
+  "Packing the app’s own mark again.": "再打包 App 自己嘅標誌。",
+  "Paste at least one string.": "請最少貼一句。",
+  "Pasted as plain paragraphs": "貼咗做普通段落",
+  "Pasted, with only plain formatting kept": "貼咗，淨係留低簡單格式",
+  "Pick a PNG, JPEG or WebP picture under 12 MB.": "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。",
+  "Pick a PNG, JPEG, WebP or SVG picture.": "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。",
+  "Pick a date first: entries before it are removed.": "請先揀日期：之前嘅記錄會清走。",
+  "README copied": "複製咗 README",
+  "RELEASES was written again from the packages here.": "由呢度嘅套件重新寫咗 RELEASES。",
+  "Reading it aloud. Press Escape to stop.": "讀緊出嚟。撳 Escape 停。",
+  "Removed the files kept for reading offline.": "移除咗離線閱讀用嘅檔案。",
+  "Saved README.md": "儲存咗 README.md",
+  "Saved model-ledger.csv": "儲存咗 model-ledger.csv",
+  "Saved realism-inspection.md": "儲存咗 realism-inspection.md",
+  "Saved the launcher file. Setup writes the same file in your profile.": "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。",
+  "Saved the list without secrets": "儲存咗唔包密碼嘅清單",
+  "Saved, but the frame is past the size the display takes.": "儲存咗，但畫面大過顯示屏收得落嘅大細。",
+  "Secret files are out of the history again: they only go to a local GitLab.": "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。",
+  "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret.": "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。",
+  "Select an element first, on the page or in the layers.": "請先揀一個元素，喺頁面或者圖層度揀。",
+  "Setup can be run any time from Settings.": "隨時都可以喺設定行設定精靈。",
+  "Setup skipped. The website keeps its defaults and anything you already picked.": "跳過咗設定。網站保留預設同你揀咗嘅嘢。",
+  "Showing the whole page again. One thing at a time is off in Settings too.": "再顯示成頁。設定入面嘅一次一樣都關埋。",
+  "Signed in to your words in this tab": "喺呢個分頁登入咗你嘅字詞",
+  "Signed out of your words in this tab": "喺呢個分頁登出咗你嘅字詞",
+  "Simulated a new build: its announcement took the pin. Nothing was posted.": "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。",
+  "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md.": "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。",
+  "Text size, glass, motion, links and the focus ring are back as shipped.": "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。",
+  "That file could not be read.": "讀唔到嗰個檔。",
+  "That file is larger than 4 MB, so it was not read.": "嗰個檔大過 4 MB，所以冇讀。",
+  "That file is over 1 MB, which is far more than a whitelist.": "嗰個檔大過 1 MB，白名單唔會咁大。",
+  "That file is over 200 MB, so it was not read.": "嗰個檔大過 200 MB，所以冇讀。",
+  "That file is over 4 MB, too big for a Modelfile.": "嗰個檔大過 4 MB，Modelfile 唔會咁大。",
+  "That file is over 4 MB.": "嗰個檔大過 4 MB。",
+  "That file is over 5 MB. Open a smaller one.": "嗰個檔大過 5 MB。請開個細啲嘅。",
+  "That file is over 8 MB, too big for a collection.": "嗰個檔大過 8 MB，請求集唔會咁大。",
+  "That file is over 8 MB, too big for an installer project.": "嗰個檔大過 8 MB，安裝程式項目唔會咁大。",
+  "That folder cannot be used. Files still go to Downloads.": "用唔到嗰個資料夾。檔案照樣去下載資料夾。",
+  "That folder cannot be used. Your data stays in this browser.": "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。",
+  "That is not a picture. Open a PNG, JPEG, WebP or GIF.": "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。",
+  "That is the last page.": "已經係最後一頁。",
+  "That licence file is over 200 KB. Pick the plain text licence.": "嗰個授權檔大過 200 KB。請揀純文字授權。",
+  "That name cannot be used in a path. Type the folder path instead.": "嗰個名唔可以用喺路徑。請打資料夾路徑。",
+  "That note was deleted, so there is nothing to restore it into.": "嗰篇筆記刪咗，所以冇地方還原。",
+  "That part looks as the website draws it again": "嗰部分變返網站原本嘅樣",
+  "That picture could not be read.": "讀唔到嗰張圖。",
+  "That picture is over 20 MB. Pick a smaller one.": "嗰張圖大過 20 MB。請揀細啲嘅。",
+  "That picture is over 4 MB. Choose a smaller one so the page stays quick.": "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。",
+  "That picture is over 40 MB. Open a smaller one.": "嗰張圖大過 40 MB。請開張細啲嘅。",
+  "That source was over 256 KB, so the history did not keep it": "嗰個來源大過 256 KB，所以歷史冇留低",
+  "The .bat file is saved. Put it in the source folder and run it there.": "存咗 .bat 檔。放喺原始碼資料夾再喺度行。",
+  "The ZIP writer did not load. Save as JSON instead.": "ZIP 寫入器載入唔到。請改存 JSON。",
+  "The accounts are kept, locked with your passphrase": "帳戶留低咗，用你嘅通行句鎖住",
+  "The articles could not be kept for reading offline.": "文章留唔到嚟離線閱讀。",
+  "The browser did not allow copying.": "瀏覽器唔俾複製。",
+  "The browser did not allow the folder.": "瀏覽器唔俾用嗰個資料夾。",
+  "The browser did not allow the folder. Changes stay in this browser.": "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。",
+  "The clipboard is not open to this page; select the commands and copy them.": "呢頁用唔到剪貼簿；請揀起啲指令再複製。",
+  "The editor already holds exactly that.": "編輯器已經係一模一樣。",
+  "The editor is empty. Starting points are under it, or Undo puts the text back.": "編輯器係空嘅。下面有起點，或者還原攞返啲字。",
+  "The file is in Base64 now": "個檔而家係 Base64",
+  "The invented sample is back. Nothing was saved.": "作出嚟嘅樣本返嚟喇。乜都冇存。",
+  "The kept accounts are open": "留低嘅帳戶打開咗",
+  "The lock is gone. Your words file shows in every tab again.": "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。",
+  "The locked copy is deleted": "鎖住嘅副本刪咗",
+  "The newer build waits. It opens the next time you load a page.": "新版本等緊。下次載入頁面先開。",
+  "The package maker did not load, so only the manifest is saved.": "套件製作器載入唔到，所以淨係存咗清單檔。",
+  "The payload is empty. Undo puts the files back.": "載荷係空嘅。還原攞返啲檔案。",
+  "The plan is ready. Download server.properties to use it.": "計劃準備好。下載 server.properties 就用得。",
+  "The plan is ready. The server will not start until you accept its EULA yourself.": "計劃準備好。你自己接受咗 EULA，伺服器先會開。",
+  "The project is saved. Open it here again to carry on.": "項目存好。喺度再打開就可以繼續。",
+  "The rainbow is back to its first settings": "彩虹返咗最初嘅設定",
+  "The sample PATH is back.": "樣本 PATH 返嚟喇。",
+  "The sample list is back.": "樣本清單返嚟喇。",
+  "The sample release is back.": "樣本發佈返嚟喇。",
+  "The sample server is back to its first state.": "樣本伺服器返咗最初嘅狀態。",
+  "The simulated detail is taken out of the mirror again.": "模擬嘅細節又由鏡像攞走。",
+  "There is no text here to copy.": "呢度冇字可以複製。",
+  "There is no text here to read.": "呢度冇字可以讀。",
+  "There is no text on this page to read.": "呢頁冇字可以讀。",
+  "These five are already as the website ships them.": "呢五樣已經係網站出廠嘅樣。",
+  "This browser cannot make sounds here.": "呢個瀏覽器喺度出唔到聲。",
+  "This browser could not make the PNG.": "呢個瀏覽器整唔到 PNG。",
+  "This browser could not make the picture.": "呢個瀏覽器整唔到圖。",
+  "This browser did not let the page copy. Try the export instead.": "呢個瀏覽器唔俾頁面複製。試吓用匯出。",
+  "This browser has no speech voices, so it cannot read aloud here.": "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。",
+  "This browser would not copy. Select the source and copy it.": "呢個瀏覽器唔肯複製。請揀起原始碼再複製。",
+  "This browser would not copy. Select the text instead.": "呢個瀏覽器唔肯複製。請揀起段字。",
+  "This browser would not keep that change. Its storage for this website may be full or blocked.": "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+  "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page.": "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。",
+  "This browser would not keep the choice.": "呢個瀏覽器留唔低嗰個選擇。",
+  "This browser would not keep the component. It may be out of room.": "呢個瀏覽器留唔低嗰個元件。可能冇位。",
+  "This browser would not keep the idea.": "呢個瀏覽器留唔低嗰個主意。",
+  "This browser would not keep the lock. Its storage for this website may be full or blocked.": "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+  "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner.": "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。",
+  "This component could not be read back.": "讀唔返呢個元件。",
+  "This destination is refused by a guard, so there is nothing to copy.": "呢個目的地俾守衛拒絕咗，所以冇嘢複製。",
+  "This is a Base64 file, so the tool switched to Decode": "呢個係 Base64 檔，所以工具轉咗去解碼",
+  "This is over 5 MB, which is too long for a data: address": "呢個大過 5 MB，做 data: 地址太長",
+  "This part already has a lock.": "呢部分已經有鎖。",
+  "This part cannot be locked: it has no fixed place on the page.": "呢部分鎖唔到：佢喺頁面冇固定位置。",
+  "This part cannot be restyled: it has no fixed place on the page.": "呢部分改唔到樣：佢喺頁面冇固定位置。",
+  "This part has no style of its own to copy yet.": "呢部分未有自己嘅樣式可以複製。",
+  "This part is not inside a panel that folds.": "呢部分唔喺收埋得嘅面板入面。",
+  "This picture could not be opened.": "開唔到呢張圖。",
+  "Those files are over 100 MB, so they were not read.": "嗰啲檔大過 100 MB，所以冇讀。",
+  "Type a name first. It can be up to 40 characters.": "請先打個名。最多 40 個字。",
+  "Type a reply first.": "請先打回覆。",
+  "Unlocked until you leave this page. Right-click it to lock it again or remove the lock.": "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。",
+  "Wait cleared. The lock is still on.": "等候清咗。把鎖仍然鎖住。",
+  "Write a seed first, or press New seed.": "請先寫個種子，或者撳新種子。",
+  "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.": "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。",
+  "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.": "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。",
+  "Your picture is the logo now": "你張圖而家係標誌",
+  "Your words are behind a lock now. This tab stays signed in.": "你嘅字詞而家鎖住。呢個分頁保持登入。"
  },
  "patterns": [
   {
@@ -1238,6 +1402,2726 @@
     "搞笑程度返去 5 喇！",
     "返去 5，玩盡佢！",
     "返去 5，玩盡佢，出發！"
+   ]
+  },
+  "24 components are kept at most. Remove one first.": {
+   "en": [
+    "24 components are kept at most. Remove one first.",
+    "24 components are kept at most. Remove one first.",
+    "24 components are kept at most. Remove one first.",
+    "24 components are kept at most. Remove one first. Make a little room first.",
+    "24 components are kept at most. Remove one first. The shelf is full, clear one off and squeeze yours in!"
+   ],
+   "yue": [
+    "最多留 24 個元件。請先移除一個。",
+    "最多留 24 個元件。請先移除一個。",
+    "最多留 24 個元件。請先移除一個。",
+    "最多留 24 個元件。請先移除一個。騰啲位先。",
+    "最多留 24 個元件。請先移除一個。個架爆晒喇，拎走一個先擠到入去！"
+   ]
+  },
+  "A blank board. Undo brings back the last one.": {
+   "en": [
+    "A blank board. Undo brings back the last one.",
+    "A blank board. Undo brings back the last one.",
+    "A blank board. Undo brings back the last one.",
+    "A blank board. Undo brings back the last one. Fresh start!",
+    "A blank board. Undo brings back the last one. Squeaky clean, go wild!"
+   ],
+   "yue": [
+    "一塊空白板。還原可以攞返上一塊。",
+    "一塊空白板。還原可以攞返上一塊。",
+    "一塊空白板。還原可以攞返上一塊。",
+    "一塊空白板。還原可以攞返上一塊。重新開始！",
+    "一塊空白板。還原可以攞返上一塊。乾淨企理，盡情畫啦！"
+   ]
+  },
+  "A new key and time.": {
+   "en": [
+    "A new key and time.",
+    "A new key and time.",
+    "A new key and time.",
+    "A new key and time. All fresh.",
+    "A new key and time. Hot off the press!"
+   ],
+   "yue": [
+    "新嘅密鑰同時間。",
+    "新嘅密鑰同時間。",
+    "新嘅密鑰同時間。",
+    "新嘅密鑰同時間。全新嘅。",
+    "新嘅密鑰同時間。啱啱出爐！"
+   ]
+  },
+  "A new random app id. Keep it once you publish the installer.": {
+   "en": [
+    "A new random app id. Keep it once you publish the installer.",
+    "A new random app id. Keep it once you publish the installer.",
+    "A new random app id. Keep it once you publish the installer.",
+    "A new random app id. Keep it once you publish the installer. Keep this one safe.",
+    "A new random app id. Keep it once you publish the installer. Shiny new id, guard it like the last char siu bao!"
+   ],
+   "yue": [
+    "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。",
+    "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。",
+    "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。",
+    "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。好好保管。",
+    "一個新嘅隨機 App id。發佈安裝程式之後就要保留佢。閃令令嘅新 id，好似最後一個叉燒包咁守住佢！"
+   ]
+  },
+  "A server with that name is already in the list.": {
+   "en": [
+    "A server with that name is already in the list.",
+    "A server with that name is already in the list.",
+    "A server with that name is already in the list.",
+    "A server with that name is already in the list. Pick another name.",
+    "A server with that name is already in the list. Two with the same name? Too confusing, pick another!"
+   ],
+   "yue": [
+    "清單已經有同名嘅伺服器。",
+    "清單已經有同名嘅伺服器。",
+    "清單已經有同名嘅伺服器。",
+    "清單已經有同名嘅伺服器。揀過第二個名啦。",
+    "清單已經有同名嘅伺服器。兩個同名？搞到亂晒，揀過另一個啦！"
+   ]
+  },
+  "Add a destination first.": {
+   "en": [
+    "Add a destination first.",
+    "Add a destination first.",
+    "Add a destination first.",
+    "Add a destination first. Then try again.",
+    "Add a destination first. Nowhere to send it yet, add a destination and go!"
+   ],
+   "yue": [
+    "請先加一個目的地。",
+    "請先加一個目的地。",
+    "請先加一個目的地。",
+    "請先加一個目的地。之後再試。",
+    "請先加一個目的地。仲未有地方送，加個目的地就出發！"
+   ]
+  },
+  "All strokes cleared. Undo brings them back.": {
+   "en": [
+    "All strokes cleared. Undo brings them back.",
+    "All strokes cleared. Undo brings them back.",
+    "All strokes cleared. Undo brings them back.",
+    "All strokes cleared. Undo brings them back. Clean slate.",
+    "All strokes cleared. Undo brings them back. Whoosh, all gone! Undo if you miss them."
+   ],
+   "yue": [
+    "清走晒所有筆劃。還原可以攞返。",
+    "清走晒所有筆劃。還原可以攞返。",
+    "清走晒所有筆劃。還原可以攞返。",
+    "清走晒所有筆劃。還原可以攞返。一張白紙。",
+    "清走晒所有筆劃。還原可以攞返。咻，冇晒！唔捨得就還原啦。"
+   ]
+  },
+  "Back in To do.": {
+   "en": [
+    "Back in To do.",
+    "Back in To do.",
+    "Back in To do.",
+    "Back in To do. No rush.",
+    "Back in To do. Back in the queue, it will wait for you!"
+   ],
+   "yue": [
+    "返咗去待辦。",
+    "返咗去待辦。",
+    "返咗去待辦。",
+    "返咗去待辦。唔使急。",
+    "返咗去待辦。返去排隊，佢會等你㗎！"
+   ]
+  },
+  "Back to the first answers.": {
+   "en": [
+    "Back to the first answers.",
+    "Back to the first answers.",
+    "Back to the first answers.",
+    "Back to the first answers. Take two.",
+    "Back to the first answers. Rewind! Let's try that again."
+   ],
+   "yue": [
+    "返去最初嘅答案。",
+    "返去最初嘅答案。",
+    "返去最初嘅答案。",
+    "返去最初嘅答案。再嚟過。",
+    "返去最初嘅答案。倒帶！再試一次！"
+   ]
+  },
+  "Back to the sample page. Undo brings yours back.": {
+   "en": [
+    "Back to the sample page. Undo brings yours back.",
+    "Back to the sample page. Undo brings yours back.",
+    "Back to the sample page. Undo brings yours back.",
+    "Back to the sample page. Undo brings yours back. Yours is safe in Undo.",
+    "Back to the sample page. Undo brings yours back. Sample page is back, yours is waiting in Undo!"
+   ],
+   "yue": [
+    "返去樣本頁。還原可以攞返你嗰版。",
+    "返去樣本頁。還原可以攞返你嗰版。",
+    "返去樣本頁。還原可以攞返你嗰版。",
+    "返去樣本頁。還原可以攞返你嗰版。你嗰版喺還原度。",
+    "返去樣本頁。還原可以攞返你嗰版。樣本頁返嚟喇，你嗰版喺還原度等緊你！"
+   ]
+  },
+  "Back to this browser's own storage. The folder keeps what was written.": {
+   "en": [
+    "Back to this browser's own storage. The folder keeps what was written.",
+    "Back to this browser's own storage. The folder keeps what was written.",
+    "Back to this browser's own storage. The folder keeps what was written.",
+    "Back to this browser's own storage. The folder keeps what was written. Nothing lost.",
+    "Back to this browser's own storage. The folder keeps what was written. Home sweet home, the folder keeps its copy!"
+   ],
+   "yue": [
+    "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。",
+    "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。",
+    "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。",
+    "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。冇嘢唔見。",
+    "返去用呢個瀏覽器自己嘅儲存位。資料夾會留住已寫嘅嘢。返到屋企喇，資料夾仲留住佢嗰份！"
+   ]
+  },
+  "Calls copied": {
+   "en": [
+    "Calls copied",
+    "Calls copied",
+    "Calls copied",
+    "Calls copied. Paste away.",
+    "Calls copied. In your clipboard, go paste them!"
+   ],
+   "yue": [
+    "複製咗啲請求",
+    "複製咗啲請求",
+    "複製咗啲請求",
+    "複製咗啲請求。去貼啦。",
+    "複製咗啲請求。喺剪貼簿度，即管貼！"
+   ]
+  },
+  "Cancelled. Nothing was kept": {
+   "en": [
+    "Cancelled. Nothing was kept",
+    "Cancelled. Nothing was kept",
+    "Cancelled. Nothing was kept",
+    "Cancelled. Nothing was kept. No harm done.",
+    "Cancelled. Nothing was kept. Poof, never happened!"
+   ],
+   "yue": [
+    "取消咗。乜都冇留",
+    "取消咗。乜都冇留",
+    "取消咗。乜都冇留",
+    "取消咗。乜都冇留。冇事。",
+    "取消咗。乜都冇留。噗，當冇發生過！"
+   ]
+  },
+  "Cancelled. The next file goes on.": {
+   "en": [
+    "Cancelled. The next file goes on.",
+    "Cancelled. The next file goes on.",
+    "Cancelled. The next file goes on.",
+    "Cancelled. The next file goes on. Moving on.",
+    "Cancelled. The next file goes on. Skipped! Next one, please!"
+   ],
+   "yue": [
+    "取消咗。下一個檔繼續。",
+    "取消咗。下一個檔繼續。",
+    "取消咗。下一個檔繼續。",
+    "取消咗。下一個檔繼續。繼續落去。",
+    "取消咗。下一個檔繼續。跳過！下一位！"
+   ]
+  },
+  "Choose a PNG, JPEG, WebP or GIF picture.": {
+   "en": [
+    "Choose a PNG, JPEG, WebP or GIF picture.",
+    "Choose a PNG, JPEG, WebP or GIF picture.",
+    "Choose a PNG, JPEG, WebP or GIF picture.",
+    "Choose a PNG, JPEG, WebP or GIF picture. Those four work.",
+    "Choose a PNG, JPEG, WebP or GIF picture. Only pictures in here, please!"
+   ],
+   "yue": [
+    "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。嗰四種先得。",
+    "請揀一張 PNG、JPEG、WebP 或者 GIF 圖。呢度淨係收圖片㗎！"
+   ]
+  },
+  "Clean-up reminder turned off. You can turn it back on here or in Settings.": {
+   "en": [
+    "Clean-up reminder turned off. You can turn it back on here or in Settings.",
+    "Clean-up reminder turned off. You can turn it back on here or in Settings.",
+    "Clean-up reminder turned off. You can turn it back on here or in Settings.",
+    "Clean-up reminder turned off. You can turn it back on here or in Settings. Peace and quiet.",
+    "Clean-up reminder turned off. You can turn it back on here or in Settings. No more nagging, I promise! Well, until you turn it back on."
+   ],
+   "yue": [
+    "執拾提示已經關咗。你可以喺度或者喺設定再開。",
+    "執拾提示已經關咗。你可以喺度或者喺設定再開。",
+    "執拾提示已經關咗。你可以喺度或者喺設定再開。",
+    "執拾提示已經關咗。你可以喺度或者喺設定再開。清靜晒。",
+    "執拾提示已經關咗。你可以喺度或者喺設定再開。唔再囉嗦你，應承你！直至你再開佢為止。"
+   ]
+  },
+  "Cleared the chart": {
+   "en": [
+    "Cleared the chart",
+    "Cleared the chart",
+    "Cleared the chart",
+    "Cleared the chart. Fresh chart.",
+    "Cleared the chart. Wiped clean, ready for new numbers!"
+   ],
+   "yue": [
+    "清咗個圖表",
+    "清咗個圖表",
+    "清咗個圖表",
+    "清咗個圖表。全新圖表。",
+    "清咗個圖表。清潔溜溜，等新數字入嚟！"
+   ]
+  },
+  "Commands copied.": {
+   "en": [
+    "Commands copied.",
+    "Commands copied.",
+    "Commands copied.",
+    "Commands copied. Ready to paste.",
+    "Commands copied. Commands in your pocket, go run them!"
+   ],
+   "yue": [
+    "複製咗指令。",
+    "複製咗指令。",
+    "複製咗指令。",
+    "複製咗指令。可以貼喇。",
+    "複製咗指令。指令袋咗喺你度，去行啦！"
+   ]
+  },
+  "Copied the block": {
+   "en": [
+    "Copied the block",
+    "Copied the block",
+    "Copied the block",
+    "Copied the block. Paste away.",
+    "Copied the block. Got it, the block is yours!"
+   ],
+   "yue": [
+    "複製咗呢段",
+    "複製咗呢段",
+    "複製咗呢段",
+    "複製咗呢段。去貼啦。",
+    "複製咗呢段。收到，成段俾晒你！"
+   ]
+  },
+  "Copied the diskpart lines": {
+   "en": [
+    "Copied the diskpart lines",
+    "Copied the diskpart lines",
+    "Copied the diskpart lines",
+    "Copied the diskpart lines. Ready to paste.",
+    "Copied the diskpart lines. diskpart lines in hand, careful with those!"
+   ],
+   "yue": [
+    "複製咗 diskpart 指令",
+    "複製咗 diskpart 指令",
+    "複製咗 diskpart 指令",
+    "複製咗 diskpart 指令。可以貼喇。",
+    "複製咗 diskpart 指令。diskpart 指令到手，小心啲用！"
+   ]
+  },
+  "Copied the result": {
+   "en": [
+    "Copied the result",
+    "Copied the result",
+    "Copied the result",
+    "Copied the result. Paste away.",
+    "Copied the result. Result in your clipboard, show it off!"
+   ],
+   "yue": [
+    "複製咗結果",
+    "複製咗結果",
+    "複製咗結果",
+    "複製咗結果。去貼啦。",
+    "複製咗結果。結果喺剪貼簿，攞去曬啦！"
+   ]
+  },
+  "Copied the script": {
+   "en": [
+    "Copied the script",
+    "Copied the script",
+    "Copied the script",
+    "Copied the script. Ready to paste.",
+    "Copied the script. Script grabbed, off you go!"
+   ],
+   "yue": [
+    "複製咗腳本",
+    "複製咗腳本",
+    "複製咗腳本",
+    "複製咗腳本。可以貼喇。",
+    "複製咗腳本。腳本到手，去馬！"
+   ]
+  },
+  "Copy a style first: Ctrl+Alt+C on an element.": {
+   "en": [
+    "Copy a style first: Ctrl+Alt+C on an element.",
+    "Copy a style first: Ctrl+Alt+C on an element.",
+    "Copy a style first: Ctrl+Alt+C on an element.",
+    "Copy a style first: Ctrl+Alt+C on an element. Then paste it here.",
+    "Copy a style first: Ctrl+Alt+C on an element. Nothing to paste yet, grab a style first!"
+   ],
+   "yue": [
+    "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。",
+    "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。",
+    "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。",
+    "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。之後先貼。",
+    "請先複製一個樣式：喺元素上撳 Ctrl+Alt+C。未有嘢貼喎，先攞個樣式！"
+   ]
+  },
+  "Copying is blocked here. Select the text and copy it by hand.": {
+   "en": [
+    "Copying is blocked here. Select the text and copy it by hand.",
+    "Copying is blocked here. Select the text and copy it by hand.",
+    "Copying is blocked here. Select the text and copy it by hand.",
+    "Copying is blocked here. Select the text and copy it by hand. By hand works too.",
+    "Copying is blocked here. Select the text and copy it by hand. The page said no, but your hands still work!"
+   ],
+   "yue": [
+    "呢度唔俾複製。請自己揀起段字再複製。",
+    "呢度唔俾複製。請自己揀起段字再複製。",
+    "呢度唔俾複製。請自己揀起段字再複製。",
+    "呢度唔俾複製。請自己揀起段字再複製。用手都得。",
+    "呢度唔俾複製。請自己揀起段字再複製。頁面唔肯，但你對手仲得㗎！"
+   ]
+  },
+  "Copying was refused. Select the lines and copy them yourself.": {
+   "en": [
+    "Copying was refused. Select the lines and copy them yourself.",
+    "Copying was refused. Select the lines and copy them yourself.",
+    "Copying was refused. Select the lines and copy them yourself.",
+    "Copying was refused. Select the lines and copy them yourself. By hand works too.",
+    "Copying was refused. Select the lines and copy them yourself. Refused! Select them yourself, sneaky!"
+   ],
+   "yue": [
+    "複製俾人拒絕咗。請自己揀起啲行再複製。",
+    "複製俾人拒絕咗。請自己揀起啲行再複製。",
+    "複製俾人拒絕咗。請自己揀起啲行再複製。",
+    "複製俾人拒絕咗。請自己揀起啲行再複製。用手都得。",
+    "複製俾人拒絕咗。請自己揀起啲行再複製。俾人拒絕！自己揀起佢，扭計啲！"
+   ]
+  },
+  "Could not copy the calls": {
+   "en": [
+    "Could not copy the calls",
+    "Could not copy the calls",
+    "Could not copy the calls",
+    "Could not copy the calls. Try selecting them.",
+    "Could not copy the calls. The clipboard said no, select them by hand!"
+   ],
+   "yue": [
+    "複製唔到啲請求",
+    "複製唔到啲請求",
+    "複製唔到啲請求",
+    "複製唔到啲請求。試吓自己揀。",
+    "複製唔到啲請求。剪貼簿唔肯，自己揀啦！"
+   ]
+  },
+  "Drop a picture to pack first.": {
+   "en": [
+    "Drop a picture to pack first.",
+    "Drop a picture to pack first.",
+    "Drop a picture to pack first.",
+    "Drop a picture to pack first. Then pack away.",
+    "Drop a picture to pack first. Feed me a picture first!"
+   ],
+   "yue": [
+    "請先拖張圖入嚟打包。",
+    "請先拖張圖入嚟打包。",
+    "請先拖張圖入嚟打包。",
+    "請先拖張圖入嚟打包。之後先打包。",
+    "請先拖張圖入嚟打包。餵張圖俾我先！"
+   ]
+  },
+  "Every panel is back where it started": {
+   "en": [
+    "Every panel is back where it started",
+    "Every panel is back where it started",
+    "Every panel is back where it started",
+    "Every panel is back where it started. Tidy again.",
+    "Every panel is back where it started. Everyone back in their seats!"
+   ],
+   "yue": [
+    "每塊面板都返咗原位",
+    "每塊面板都返咗原位",
+    "每塊面板都返咗原位",
+    "每塊面板都返咗原位。又企理晒。",
+    "每塊面板都返咗原位。全部返返原位坐好！"
+   ]
+  },
+  "Every restyled part looks as the website draws it again": {
+   "en": [
+    "Every restyled part looks as the website draws it again",
+    "Every restyled part looks as the website draws it again",
+    "Every restyled part looks as the website draws it again",
+    "Every restyled part looks as the website draws it again. As shipped.",
+    "Every restyled part looks as the website draws it again. Makeover undone, back to factory fresh!"
+   ],
+   "yue": [
+    "每個改過樣嘅部件都變返網站原本嘅樣",
+    "每個改過樣嘅部件都變返網站原本嘅樣",
+    "每個改過樣嘅部件都變返網站原本嘅樣",
+    "每個改過樣嘅部件都變返網站原本嘅樣。變返原廠。",
+    "每個改過樣嘅部件都變返網站原本嘅樣。化妝卸晒，變返出廠咁新！"
+   ]
+  },
+  "Every setting is back to its default": {
+   "en": [
+    "Every setting is back to its default",
+    "Every setting is back to its default",
+    "Every setting is back to its default",
+    "Every setting is back to its default. Fresh start.",
+    "Every setting is back to its default. Factory fresh, like day one!"
+   ],
+   "yue": [
+    "每個設定都返咗預設",
+    "每個設定都返咗預設",
+    "每個設定都返咗預設",
+    "每個設定都返咗預設。重新開始。",
+    "每個設定都返咗預設。好似第一日咁新淨！"
+   ]
+  },
+  "Everything is unfolded": {
+   "en": [
+    "Everything is unfolded",
+    "Everything is unfolded",
+    "Everything is unfolded",
+    "Everything is unfolded. All in view.",
+    "Everything is unfolded. Everything out in the open!"
+   ],
+   "yue": [
+    "全部打開晒",
+    "全部打開晒",
+    "全部打開晒",
+    "全部打開晒。全部睇晒。",
+    "全部打開晒。全部攤晒出嚟！"
+   ]
+  },
+  "Files save to Downloads again.": {
+   "en": [
+    "Files save to Downloads again.",
+    "Files save to Downloads again.",
+    "Files save to Downloads again.",
+    "Files save to Downloads again. Back to normal.",
+    "Files save to Downloads again. Downloads folder is back on duty!"
+   ],
+   "yue": [
+    "檔案又再存去下載資料夾。",
+    "檔案又再存去下載資料夾。",
+    "檔案又再存去下載資料夾。",
+    "檔案又再存去下載資料夾。返返正常。",
+    "檔案又再存去下載資料夾。下載資料夾又返工喇！"
+   ]
+  },
+  "Fingerprint copied.": {
+   "en": [
+    "Fingerprint copied.",
+    "Fingerprint copied.",
+    "Fingerprint copied.",
+    "Fingerprint copied. Paste away.",
+    "Fingerprint copied. Fingerprint grabbed, no ink needed!"
+   ],
+   "yue": [
+    "複製咗指紋。",
+    "複製咗指紋。",
+    "複製咗指紋。",
+    "複製咗指紋。去貼啦。",
+    "複製咗指紋。指紋到手，唔使印泥！"
+   ]
+  },
+  "Give the server a name first.": {
+   "en": [
+    "Give the server a name first.",
+    "Give the server a name first.",
+    "Give the server a name first.",
+    "Give the server a name first. Something short.",
+    "Give the server a name first. Every server needs a name, even a silly one!"
+   ],
+   "yue": [
+    "請先俾伺服器一個名。",
+    "請先俾伺服器一個名。",
+    "請先俾伺服器一個名。",
+    "請先俾伺服器一個名。短短哋就得。",
+    "請先俾伺服器一個名。每部伺服器都要有名，傻傻地都得！"
+   ]
+  },
+  "Idea added. It is kept in this browser as you wrote it.": {
+   "en": [
+    "Idea added. It is kept in this browser as you wrote it.",
+    "Idea added. It is kept in this browser as you wrote it.",
+    "Idea added. It is kept in this browser as you wrote it.",
+    "Idea added. It is kept in this browser as you wrote it. Nice one.",
+    "Idea added. It is kept in this browser as you wrote it. Great idea, saved word for word!"
+   ],
+   "yue": [
+    "加咗個主意。照你寫嘅留喺呢個瀏覽器。",
+    "加咗個主意。照你寫嘅留喺呢個瀏覽器。",
+    "加咗個主意。照你寫嘅留喺呢個瀏覽器。",
+    "加咗個主意。照你寫嘅留喺呢個瀏覽器。好嘢。",
+    "加咗個主意。照你寫嘅留喺呢個瀏覽器。好主意，一字不漏咁留低！"
+   ]
+  },
+  "Idea deleted.": {
+   "en": [
+    "Idea deleted.",
+    "Idea deleted.",
+    "Idea deleted.",
+    "Idea deleted. Gone.",
+    "Idea deleted. Idea binned, plenty more where that came from!"
+   ],
+   "yue": [
+    "刪咗個主意。",
+    "刪咗個主意。",
+    "刪咗個主意。",
+    "刪咗個主意。冇咗。",
+    "刪咗個主意。主意丟咗，仲有大把！"
+   ]
+  },
+  "Its look is back to how the website draws it": {
+   "en": [
+    "Its look is back to how the website draws it",
+    "Its look is back to how the website draws it",
+    "Its look is back to how the website draws it",
+    "Its look is back to how the website draws it. As shipped.",
+    "Its look is back to how the website draws it. Back to its old self!"
+   ],
+   "yue": [
+    "佢個樣變返網站原本嘅樣",
+    "佢個樣變返網站原本嘅樣",
+    "佢個樣變返網站原本嘅樣",
+    "佢個樣變返網站原本嘅樣。變返原廠。",
+    "佢個樣變返網站原本嘅樣。變返原本個自己！"
+   ]
+  },
+  "Leak scan passed. The mirror can be pushed.": {
+   "en": [
+    "Leak scan passed. The mirror can be pushed.",
+    "Leak scan passed. The mirror can be pushed.",
+    "Leak scan passed. The mirror can be pushed.",
+    "Leak scan passed. The mirror can be pushed. All clear.",
+    "Leak scan passed. The mirror can be pushed. Squeaky clean, push away!"
+   ],
+   "yue": [
+    "洩漏掃描通過。鏡像可以推送。",
+    "洩漏掃描通過。鏡像可以推送。",
+    "洩漏掃描通過。鏡像可以推送。",
+    "洩漏掃描通過。鏡像可以推送。冇問題。",
+    "洩漏掃描通過。鏡像可以推送。乾乾淨淨，即管推！"
+   ]
+  },
+  "Lock a panel or a part of the page, not the whole page.": {
+   "en": [
+    "Lock a panel or a part of the page, not the whole page.",
+    "Lock a panel or a part of the page, not the whole page.",
+    "Lock a panel or a part of the page, not the whole page.",
+    "Lock a panel or a part of the page, not the whole page. Pick a smaller part.",
+    "Lock a panel or a part of the page, not the whole page. Locking the whole page would lock you out too!"
+   ],
+   "yue": [
+    "鎖一塊面板或者頁面一部分，唔好鎖成頁。",
+    "鎖一塊面板或者頁面一部分，唔好鎖成頁。",
+    "鎖一塊面板或者頁面一部分，唔好鎖成頁。",
+    "鎖一塊面板或者頁面一部分，唔好鎖成頁。揀細啲嘅部分。",
+    "鎖一塊面板或者頁面一部分，唔好鎖成頁。鎖成頁連你都鎖埋出去㗎！"
+   ]
+  },
+  "Merge planned on the sample machine": {
+   "en": [
+    "Merge planned on the sample machine",
+    "Merge planned on the sample machine",
+    "Merge planned on the sample machine",
+    "Merge planned on the sample machine. Sample only.",
+    "Merge planned on the sample machine. Merge on paper, the sample machine approves!"
+   ],
+   "yue": [
+    "喺樣本機度計劃咗合併",
+    "喺樣本機度計劃咗合併",
+    "喺樣本機度計劃咗合併",
+    "喺樣本機度計劃咗合併。只係樣本。",
+    "喺樣本機度計劃咗合併。紙上合併，樣本機批准！"
+   ]
+  },
+  "Moved to In progress in this browser.": {
+   "en": [
+    "Moved to In progress in this browser.",
+    "Moved to In progress in this browser.",
+    "Moved to In progress in this browser.",
+    "Moved to In progress in this browser. On it.",
+    "Moved to In progress in this browser. Rolling up the sleeves!"
+   ],
+   "yue": [
+    "喺呢個瀏覽器移咗去進行中。",
+    "喺呢個瀏覽器移咗去進行中。",
+    "喺呢個瀏覽器移咗去進行中。",
+    "喺呢個瀏覽器移咗去進行中。做緊。",
+    "喺呢個瀏覽器移咗去進行中。捋高衫袖開工！"
+   ]
+  },
+  "No entry is older than that date.": {
+   "en": [
+    "No entry is older than that date.",
+    "No entry is older than that date.",
+    "No entry is older than that date.",
+    "No entry is older than that date. Nothing to remove.",
+    "No entry is older than that date. Nothing that old in here, all fresh!"
+   ],
+   "yue": [
+    "冇記錄早過嗰日。",
+    "冇記錄早過嗰日。",
+    "冇記錄早過嗰日。",
+    "冇記錄早過嗰日。冇嘢要清。",
+    "冇記錄早過嗰日。冇咁舊嘅嘢，全部新鮮！"
+   ]
+  },
+  "No project folders found. Pick memory/projects or the folder above it.": {
+   "en": [
+    "No project folders found. Pick memory/projects or the folder above it.",
+    "No project folders found. Pick memory/projects or the folder above it.",
+    "No project folders found. Pick memory/projects or the folder above it.",
+    "No project folders found. Pick memory/projects or the folder above it. Try one level up.",
+    "No project folders found. Pick memory/projects or the folder above it. Empty here, try the folder one level up!"
+   ],
+   "yue": [
+    "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。",
+    "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。",
+    "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。",
+    "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。試吓上一層。",
+    "搵唔到項目資料夾。揀 memory/projects 或者佢上一層。呢度空空如也，試吓上一層！"
+   ]
+  },
+  "None of your words is only yours, so there is nothing that could leak.": {
+   "en": [
+    "None of your words is only yours, so there is nothing that could leak.",
+    "None of your words is only yours, so there is nothing that could leak.",
+    "None of your words is only yours, so there is nothing that could leak.",
+    "None of your words is only yours, so there is nothing that could leak. All public.",
+    "None of your words is only yours, so there is nothing that could leak. Nothing secret to spill, relax!"
+   ],
+   "yue": [
+    "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。",
+    "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。",
+    "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。",
+    "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。全部公開。",
+    "你嘅字詞冇一個係淨係你先有，所以冇嘢會洩漏。冇秘密可以漏，放心啦！"
+   ]
+  },
+  "Note saved": {
+   "en": [
+    "Note saved",
+    "Note saved",
+    "Note saved",
+    "Note saved. All tucked away.",
+    "Note saved. Safe and sound, like har gow in a steamer!"
+   ],
+   "yue": [
+    "儲存咗筆記",
+    "儲存咗筆記",
+    "儲存咗筆記",
+    "儲存咗筆記。收好晒。",
+    "儲存咗筆記。穩陣過蒸籠入面嘅蝦餃！"
+   ]
+  },
+  "Nothing changed. This browser keeps your data.": {
+   "en": [
+    "Nothing changed. This browser keeps your data.",
+    "Nothing changed. This browser keeps your data.",
+    "Nothing changed. This browser keeps your data.",
+    "Nothing changed. This browser keeps your data. All safe.",
+    "Nothing changed. This browser keeps your data. Nothing moved, your data is snug!"
+   ],
+   "yue": [
+    "乜都冇改。呢個瀏覽器保住你嘅資料。",
+    "乜都冇改。呢個瀏覽器保住你嘅資料。",
+    "乜都冇改。呢個瀏覽器保住你嘅資料。",
+    "乜都冇改。呢個瀏覽器保住你嘅資料。全部安全。",
+    "乜都冇改。呢個瀏覽器保住你嘅資料。乜都冇郁，你啲資料好穩陣！"
+   ]
+  },
+  "Nothing goes above the banner": {
+   "en": [
+    "Nothing goes above the banner",
+    "Nothing goes above the banner",
+    "Nothing goes above the banner",
+    "Nothing goes above the banner. Line 1 is its spot.",
+    "Nothing goes above the banner. The banner sits on top, always!"
+   ],
+   "yue": [
+    "橫額上面唔放嘢",
+    "橫額上面唔放嘢",
+    "橫額上面唔放嘢",
+    "橫額上面唔放嘢。第一行係佢嘅位。",
+    "橫額上面唔放嘢。橫額永遠坐頭位！"
+   ]
+  },
+  "Nothing was sent.": {
+   "en": [
+    "Nothing was sent.",
+    "Nothing was sent.",
+    "Nothing was sent.",
+    "Nothing was sent. All quiet.",
+    "Nothing was sent. Not a peep went out!"
+   ],
+   "yue": [
+    "乜都冇送出。",
+    "乜都冇送出。",
+    "乜都冇送出。",
+    "乜都冇送出。靜晒。",
+    "乜都冇送出。一聲都冇出過！"
+   ]
+  },
+  "Open or start a collection first.": {
+   "en": [
+    "Open or start a collection first.",
+    "Open or start a collection first.",
+    "Open or start a collection first.",
+    "Open or start a collection first. Then carry on.",
+    "Open or start a collection first. Nothing open yet, start a collection!"
+   ],
+   "yue": [
+    "請先打開或者開始一個請求集。",
+    "請先打開或者開始一個請求集。",
+    "請先打開或者開始一個請求集。",
+    "請先打開或者開始一個請求集。之後繼續。",
+    "請先打開或者開始一個請求集。仲未開嘢，開個請求集先！"
+   ]
+  },
+  "Packing the app’s own mark again.": {
+   "en": [
+    "Packing the app’s own mark again.",
+    "Packing the app’s own mark again.",
+    "Packing the app’s own mark again.",
+    "Packing the app’s own mark again. Back to the original.",
+    "Packing the app’s own mark again. The classic logo returns!"
+   ],
+   "yue": [
+    "再打包 App 自己嘅標誌。",
+    "再打包 App 自己嘅標誌。",
+    "再打包 App 自己嘅標誌。",
+    "再打包 App 自己嘅標誌。返返原本。",
+    "再打包 App 自己嘅標誌。經典標誌回歸！"
+   ]
+  },
+  "Paste at least one string.": {
+   "en": [
+    "Paste at least one string.",
+    "Paste at least one string.",
+    "Paste at least one string.",
+    "Paste at least one string. Then try again.",
+    "Paste at least one string. Give me at least one string to chew on!"
+   ],
+   "yue": [
+    "請最少貼一句。",
+    "請最少貼一句。",
+    "請最少貼一句。",
+    "請最少貼一句。之後再試。",
+    "請最少貼一句。最少俾一句我咬吓先！"
+   ]
+  },
+  "Pasted as plain paragraphs": {
+   "en": [
+    "Pasted as plain paragraphs",
+    "Pasted as plain paragraphs",
+    "Pasted as plain paragraphs",
+    "Pasted as plain paragraphs. Plain and tidy.",
+    "Pasted as plain paragraphs. Pasted nice and plain!"
+   ],
+   "yue": [
+    "貼咗做普通段落",
+    "貼咗做普通段落",
+    "貼咗做普通段落",
+    "貼咗做普通段落。簡單企理。",
+    "貼咗做普通段落。貼得簡簡單單！"
+   ]
+  },
+  "Pasted, with only plain formatting kept": {
+   "en": [
+    "Pasted, with only plain formatting kept",
+    "Pasted, with only plain formatting kept",
+    "Pasted, with only plain formatting kept",
+    "Pasted, with only plain formatting kept. Tidy.",
+    "Pasted, with only plain formatting kept. Pasted, extra frills trimmed!"
+   ],
+   "yue": [
+    "貼咗，淨係留低簡單格式",
+    "貼咗，淨係留低簡單格式",
+    "貼咗，淨係留低簡單格式",
+    "貼咗，淨係留低簡單格式。企理。",
+    "貼咗，淨係留低簡單格式。貼好，花巧嘢剪走晒！"
+   ]
+  },
+  "Pick a PNG, JPEG or WebP picture under 12 MB.": {
+   "en": [
+    "Pick a PNG, JPEG or WebP picture under 12 MB.",
+    "Pick a PNG, JPEG or WebP picture under 12 MB.",
+    "Pick a PNG, JPEG or WebP picture under 12 MB.",
+    "Pick a PNG, JPEG or WebP picture under 12 MB. Smaller is better.",
+    "Pick a PNG, JPEG or WebP picture under 12 MB. Too big a bite, pick a lighter picture!"
+   ],
+   "yue": [
+    "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。",
+    "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。",
+    "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。",
+    "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。細啲好。",
+    "請揀一張 12 MB 以下嘅 PNG、JPEG 或者 WebP 圖。太大啖，揀張輕啲嘅圖啦！"
+   ]
+  },
+  "Pick a PNG, JPEG, WebP or SVG picture.": {
+   "en": [
+    "Pick a PNG, JPEG, WebP or SVG picture.",
+    "Pick a PNG, JPEG, WebP or SVG picture.",
+    "Pick a PNG, JPEG, WebP or SVG picture.",
+    "Pick a PNG, JPEG, WebP or SVG picture. Those four work.",
+    "Pick a PNG, JPEG, WebP or SVG picture. Only pictures in here, please!"
+   ],
+   "yue": [
+    "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。",
+    "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。嗰四種先得。",
+    "請揀一張 PNG、JPEG、WebP 或者 SVG 圖。呢度淨係收圖片㗎！"
+   ]
+  },
+  "Pick a date first: entries before it are removed.": {
+   "en": [
+    "Pick a date first: entries before it are removed.",
+    "Pick a date first: entries before it are removed.",
+    "Pick a date first: entries before it are removed.",
+    "Pick a date first: entries before it are removed. Then prune.",
+    "Pick a date first: entries before it are removed. Pick a date and I will sweep before it!"
+   ],
+   "yue": [
+    "請先揀日期：之前嘅記錄會清走。",
+    "請先揀日期：之前嘅記錄會清走。",
+    "請先揀日期：之前嘅記錄會清走。",
+    "請先揀日期：之前嘅記錄會清走。之後先清。",
+    "請先揀日期：之前嘅記錄會清走。揀個日子，我幫你掃走之前嘅！"
+   ]
+  },
+  "README copied": {
+   "en": [
+    "README copied",
+    "README copied",
+    "README copied",
+    "README copied. Paste away.",
+    "README copied. README in your pocket!"
+   ],
+   "yue": [
+    "複製咗 README",
+    "複製咗 README",
+    "複製咗 README",
+    "複製咗 README。去貼啦。",
+    "複製咗 README。README 袋咗喺你度！"
+   ]
+  },
+  "RELEASES was written again from the packages here.": {
+   "en": [
+    "RELEASES was written again from the packages here.",
+    "RELEASES was written again from the packages here.",
+    "RELEASES was written again from the packages here.",
+    "RELEASES was written again from the packages here. All fresh.",
+    "RELEASES was written again from the packages here. RELEASES rewritten, crisp and tidy!"
+   ],
+   "yue": [
+    "由呢度嘅套件重新寫咗 RELEASES。",
+    "由呢度嘅套件重新寫咗 RELEASES。",
+    "由呢度嘅套件重新寫咗 RELEASES。",
+    "由呢度嘅套件重新寫咗 RELEASES。全新。",
+    "由呢度嘅套件重新寫咗 RELEASES。RELEASES 重寫好，新淨企理！"
+   ]
+  },
+  "Reading it aloud. Press Escape to stop.": {
+   "en": [
+    "Reading it aloud. Press Escape to stop.",
+    "Reading it aloud. Press Escape to stop.",
+    "Reading it aloud. Press Escape to stop.",
+    "Reading it aloud. Press Escape to stop. Sit back.",
+    "Reading it aloud. Press Escape to stop. Story time! Escape stops me."
+   ],
+   "yue": [
+    "讀緊出嚟。撳 Escape 停。",
+    "讀緊出嚟。撳 Escape 停。",
+    "讀緊出嚟。撳 Escape 停。",
+    "讀緊出嚟。撳 Escape 停。坐低聽啦。",
+    "讀緊出嚟。撳 Escape 停。講故仔時間！撳 Escape 叫停我。"
+   ]
+  },
+  "Removed the files kept for reading offline.": {
+   "en": [
+    "Removed the files kept for reading offline.",
+    "Removed the files kept for reading offline.",
+    "Removed the files kept for reading offline.",
+    "Removed the files kept for reading offline. Space freed.",
+    "Removed the files kept for reading offline. Offline copies cleared out, more room for you!"
+   ],
+   "yue": [
+    "移除咗離線閱讀用嘅檔案。",
+    "移除咗離線閱讀用嘅檔案。",
+    "移除咗離線閱讀用嘅檔案。",
+    "移除咗離線閱讀用嘅檔案。騰咗位。",
+    "移除咗離線閱讀用嘅檔案。離線副本清走晒，多咗位俾你！"
+   ]
+  },
+  "Rule changed": {
+   "en": [
+    "Rule changed",
+    "Rule changed",
+    "Rule changed",
+    "Rule changed. Done.",
+    "Rule changed. Rule tweaked, the clock obeys!"
+   ],
+   "yue": [
+    "改咗規則",
+    "改咗規則",
+    "改咗規則",
+    "改咗規則。搞掂。",
+    "改咗規則。規則改好，個鐘照做！"
+   ]
+  },
+  "Rule put back": {
+   "en": [
+    "Rule put back",
+    "Rule put back",
+    "Rule put back",
+    "Rule put back. Back in place.",
+    "Rule put back. The rule is back on the job!"
+   ],
+   "yue": [
+    "放返條規則",
+    "放返條規則",
+    "放返條規則",
+    "放返條規則。返返原位。",
+    "放返條規則。條規則又返工喇！"
+   ]
+  },
+  "Rule saved": {
+   "en": [
+    "Rule saved",
+    "Rule saved",
+    "Rule saved",
+    "Rule saved. Done.",
+    "Rule saved. Rule saved, all set!"
+   ],
+   "yue": [
+    "儲存咗規則",
+    "儲存咗規則",
+    "儲存咗規則",
+    "儲存咗規則。搞掂。",
+    "儲存咗規則。規則儲好，搞掂！"
+   ]
+  },
+  "Saved README.md": {
+   "en": [
+    "Saved README.md",
+    "Saved README.md",
+    "Saved README.md",
+    "Saved README.md. Saved.",
+    "Saved README.md. README.md safe and sound!"
+   ],
+   "yue": [
+    "儲存咗 README.md",
+    "儲存咗 README.md",
+    "儲存咗 README.md",
+    "儲存咗 README.md。存好。",
+    "儲存咗 README.md。README.md 安全落地！"
+   ]
+  },
+  "Saved model-ledger.csv": {
+   "en": [
+    "Saved model-ledger.csv",
+    "Saved model-ledger.csv",
+    "Saved model-ledger.csv",
+    "Saved model-ledger.csv. Saved.",
+    "Saved model-ledger.csv. Ledger saved, every model counted!"
+   ],
+   "yue": [
+    "儲存咗 model-ledger.csv",
+    "儲存咗 model-ledger.csv",
+    "儲存咗 model-ledger.csv",
+    "儲存咗 model-ledger.csv。存好。",
+    "儲存咗 model-ledger.csv。帳簿存好，每個模型都數晒！"
+   ]
+  },
+  "Saved realism-inspection.md": {
+   "en": [
+    "Saved realism-inspection.md",
+    "Saved realism-inspection.md",
+    "Saved realism-inspection.md",
+    "Saved realism-inspection.md. Saved.",
+    "Saved realism-inspection.md. Inspection notes saved, nice and real!"
+   ],
+   "yue": [
+    "儲存咗 realism-inspection.md",
+    "儲存咗 realism-inspection.md",
+    "儲存咗 realism-inspection.md",
+    "儲存咗 realism-inspection.md。存好。",
+    "儲存咗 realism-inspection.md。檢查筆記存好，真實又好睇！"
+   ]
+  },
+  "Saved the launcher file. Setup writes the same file in your profile.": {
+   "en": [
+    "Saved the launcher file. Setup writes the same file in your profile.",
+    "Saved the launcher file. Setup writes the same file in your profile.",
+    "Saved the launcher file. Setup writes the same file in your profile.",
+    "Saved the launcher file. Setup writes the same file in your profile. Same file both ways.",
+    "Saved the launcher file. Setup writes the same file in your profile. Launcher saved, twin file coming in setup!"
+   ],
+   "yue": [
+    "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。",
+    "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。",
+    "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。",
+    "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。兩邊一樣。",
+    "儲存咗啟動檔。設定會喺你嘅設定檔寫同一個檔。啟動檔存好，設定會整個孖生嘅！"
+   ]
+  },
+  "Saved the list without secrets": {
+   "en": [
+    "Saved the list without secrets",
+    "Saved the list without secrets",
+    "Saved the list without secrets",
+    "Saved the list without secrets. Safe to share.",
+    "Saved the list without secrets. Saved with the secrets kept secret!"
+   ],
+   "yue": [
+    "儲存咗唔包密碼嘅清單",
+    "儲存咗唔包密碼嘅清單",
+    "儲存咗唔包密碼嘅清單",
+    "儲存咗唔包密碼嘅清單。可以安心分享。",
+    "儲存咗唔包密碼嘅清單。存好，秘密繼續係秘密！"
+   ]
+  },
+  "Saved, but the frame is past the size the display takes.": {
+   "en": [
+    "Saved, but the frame is past the size the display takes.",
+    "Saved, but the frame is past the size the display takes.",
+    "Saved, but the frame is past the size the display takes.",
+    "Saved, but the frame is past the size the display takes. Shorten the message.",
+    "Saved, but the frame is past the size the display takes. A little too chunky for the display, trim the message!"
+   ],
+   "yue": [
+    "儲存咗，但畫面大過顯示屏收得落嘅大細。",
+    "儲存咗，但畫面大過顯示屏收得落嘅大細。",
+    "儲存咗，但畫面大過顯示屏收得落嘅大細。",
+    "儲存咗，但畫面大過顯示屏收得落嘅大細。縮短個訊息啦。",
+    "儲存咗，但畫面大過顯示屏收得落嘅大細。對顯示屏嚟講太肥，減吓個訊息！"
+   ]
+  },
+  "Secret files are out of the history again: they only go to a local GitLab.": {
+   "en": [
+    "Secret files are out of the history again: they only go to a local GitLab.",
+    "Secret files are out of the history again: they only go to a local GitLab.",
+    "Secret files are out of the history again: they only go to a local GitLab.",
+    "Secret files are out of the history again: they only go to a local GitLab. Kept local.",
+    "Secret files are out of the history again: they only go to a local GitLab. Secrets stay home, as they should!"
+   ],
+   "yue": [
+    "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。",
+    "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。",
+    "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。",
+    "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。留喺本機。",
+    "秘密檔案又再唔喺歷史入面：佢哋淨係去本機 GitLab。秘密留喺屋企，本應如此！"
+   ]
+  },
+  "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret.": {
+   "en": [
+    "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret.",
+    "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret.",
+    "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret.",
+    "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret. Nowhere else.",
+    "Secret value copied. Keep it only in the builder's PAYLOAD_KEY secret. Shh, only in PAYLOAD_KEY, nowhere else!"
+   ],
+   "yue": [
+    "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。",
+    "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。",
+    "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。",
+    "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。唔好放第二度。",
+    "複製咗秘密值。淨係放喺建置機嘅 PAYLOAD_KEY 秘密度。噓，淨係放 PAYLOAD_KEY，第二度唔好！"
+   ]
+  },
+  "Select an element first, on the page or in the layers.": {
+   "en": [
+    "Select an element first, on the page or in the layers.",
+    "Select an element first, on the page or in the layers.",
+    "Select an element first, on the page or in the layers.",
+    "Select an element first, on the page or in the layers. Then try again.",
+    "Select an element first, on the page or in the layers. Pick something first, I cannot read minds!"
+   ],
+   "yue": [
+    "請先揀一個元素，喺頁面或者圖層度揀。",
+    "請先揀一個元素，喺頁面或者圖層度揀。",
+    "請先揀一個元素，喺頁面或者圖層度揀。",
+    "請先揀一個元素，喺頁面或者圖層度揀。之後再試。",
+    "請先揀一個元素，喺頁面或者圖層度揀。揀咗嘢先，我唔識讀心㗎！"
+   ]
+  },
+  "Setup can be run any time from Settings.": {
+   "en": [
+    "Setup can be run any time from Settings.",
+    "Setup can be run any time from Settings.",
+    "Setup can be run any time from Settings.",
+    "Setup can be run any time from Settings. Any time.",
+    "Setup can be run any time from Settings. Setup is always waiting in Settings!"
+   ],
+   "yue": [
+    "隨時都可以喺設定行設定精靈。",
+    "隨時都可以喺設定行設定精靈。",
+    "隨時都可以喺設定行設定精靈。",
+    "隨時都可以喺設定行設定精靈。幾時都得。",
+    "隨時都可以喺設定行設定精靈。設定精靈喺設定度隨時候命！"
+   ]
+  },
+  "Setup skipped. The website keeps its defaults and anything you already picked.": {
+   "en": [
+    "Setup skipped. The website keeps its defaults and anything you already picked.",
+    "Setup skipped. The website keeps its defaults and anything you already picked.",
+    "Setup skipped. The website keeps its defaults and anything you already picked.",
+    "Setup skipped. The website keeps its defaults and anything you already picked. No worries.",
+    "Setup skipped. The website keeps its defaults and anything you already picked. Skipped! Everything stays as you like it."
+   ],
+   "yue": [
+    "跳過咗設定。網站保留預設同你揀咗嘅嘢。",
+    "跳過咗設定。網站保留預設同你揀咗嘅嘢。",
+    "跳過咗設定。網站保留預設同你揀咗嘅嘢。",
+    "跳過咗設定。網站保留預設同你揀咗嘅嘢。冇問題。",
+    "跳過咗設定。網站保留預設同你揀咗嘅嘢。跳過！全部照你鍾意嘅樣！"
+   ]
+  },
+  "Showing the whole page again. One thing at a time is off in Settings too.": {
+   "en": [
+    "Showing the whole page again. One thing at a time is off in Settings too.",
+    "Showing the whole page again. One thing at a time is off in Settings too.",
+    "Showing the whole page again. One thing at a time is off in Settings too.",
+    "Showing the whole page again. One thing at a time is off in Settings too. Full view.",
+    "Showing the whole page again. One thing at a time is off in Settings too. The whole page is back, all of it!"
+   ],
+   "yue": [
+    "再顯示成頁。設定入面嘅一次一樣都關埋。",
+    "再顯示成頁。設定入面嘅一次一樣都關埋。",
+    "再顯示成頁。設定入面嘅一次一樣都關埋。",
+    "再顯示成頁。設定入面嘅一次一樣都關埋。全部睇晒。",
+    "再顯示成頁。設定入面嘅一次一樣都關埋。成頁返晒嚟，一個都冇少！"
+   ]
+  },
+  "Signed in to your words in this tab": {
+   "en": [
+    "Signed in to your words in this tab",
+    "Signed in to your words in this tab",
+    "Signed in to your words in this tab",
+    "Signed in to your words in this tab. Welcome back.",
+    "Signed in to your words in this tab. Your words are open, speak your way!"
+   ],
+   "yue": [
+    "喺呢個分頁登入咗你嘅字詞",
+    "喺呢個分頁登入咗你嘅字詞",
+    "喺呢個分頁登入咗你嘅字詞",
+    "喺呢個分頁登入咗你嘅字詞。歡迎返嚟。",
+    "喺呢個分頁登入咗你嘅字詞。你嘅字詞開咗，照你講法講！"
+   ]
+  },
+  "Signed out of your words in this tab": {
+   "en": [
+    "Signed out of your words in this tab",
+    "Signed out of your words in this tab",
+    "Signed out of your words in this tab",
+    "Signed out of your words in this tab. Locked up.",
+    "Signed out of your words in this tab. Words locked away, see you soon!"
+   ],
+   "yue": [
+    "喺呢個分頁登出咗你嘅字詞",
+    "喺呢個分頁登出咗你嘅字詞",
+    "喺呢個分頁登出咗你嘅字詞",
+    "喺呢個分頁登出咗你嘅字詞。鎖好晒。",
+    "喺呢個分頁登出咗你嘅字詞。字詞鎖好，遲啲見！"
+   ]
+  },
+  "Simulated a new build: its announcement took the pin. Nothing was posted.": {
+   "en": [
+    "Simulated a new build: its announcement took the pin. Nothing was posted.",
+    "Simulated a new build: its announcement took the pin. Nothing was posted.",
+    "Simulated a new build: its announcement took the pin. Nothing was posted.",
+    "Simulated a new build: its announcement took the pin. Nothing was posted. Simulation only.",
+    "Simulated a new build: its announcement took the pin. Nothing was posted. Pretend pin swap done, nobody saw a thing!"
+   ],
+   "yue": [
+    "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。",
+    "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。",
+    "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。",
+    "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。只係模擬。",
+    "模擬咗新建置：佢嘅公告攞咗置頂。乜都冇發佈。扮嘢換置頂完成，冇人見到！"
+   ]
+  },
+  "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md.": {
+   "en": [
+    "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md.",
+    "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md.",
+    "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md.",
+    "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md. Simulation only.",
+    "Simulated: GitHub Projects is off. The board carries on from ROADMAP.md. No Projects? No problem, ROADMAP.md carries on!"
+   ],
+   "yue": [
+    "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。",
+    "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。",
+    "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。",
+    "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。只係模擬。",
+    "模擬：GitHub Projects 關咗。項目板繼續用 ROADMAP.md。冇 Projects？冇問題，ROADMAP.md 照做！"
+   ]
+  },
+  "Text size, glass, motion, links and the focus ring are back as shipped.": {
+   "en": [
+    "Text size, glass, motion, links and the focus ring are back as shipped.",
+    "Text size, glass, motion, links and the focus ring are back as shipped.",
+    "Text size, glass, motion, links and the focus ring are back as shipped.",
+    "Text size, glass, motion, links and the focus ring are back as shipped. As shipped.",
+    "Text size, glass, motion, links and the focus ring are back as shipped. Everything back to factory fresh!"
+   ],
+   "yue": [
+    "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。",
+    "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。",
+    "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。",
+    "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。變返原廠。",
+    "字體大細、玻璃、動畫、連結同焦點框都變返出廠設定。全部變返出廠咁新！"
+   ]
+  },
+  "That file could not be read.": {
+   "en": [
+    "That file could not be read.",
+    "That file could not be read.",
+    "That file could not be read.",
+    "That file could not be read. Try another.",
+    "That file could not be read. That file would not open up, try another!"
+   ],
+   "yue": [
+    "讀唔到嗰個檔。",
+    "讀唔到嗰個檔。",
+    "讀唔到嗰個檔。",
+    "讀唔到嗰個檔。試另一個啦。",
+    "讀唔到嗰個檔。個檔唔肯開口，試過另一個！"
+   ]
+  },
+  "That file is larger than 4 MB, so it was not read.": {
+   "en": [
+    "That file is larger than 4 MB, so it was not read.",
+    "That file is larger than 4 MB, so it was not read.",
+    "That file is larger than 4 MB, so it was not read.",
+    "That file is larger than 4 MB, so it was not read. Smaller please.",
+    "That file is larger than 4 MB, so it was not read. Too big a bite, under 4 MB please!"
+   ],
+   "yue": [
+    "嗰個檔大過 4 MB，所以冇讀。",
+    "嗰個檔大過 4 MB，所以冇讀。",
+    "嗰個檔大過 4 MB，所以冇讀。",
+    "嗰個檔大過 4 MB，所以冇讀。細啲啦。",
+    "嗰個檔大過 4 MB，所以冇讀。太大啖，4 MB 以下唔該！"
+   ]
+  },
+  "That file is over 1 MB, which is far more than a whitelist.": {
+   "en": [
+    "That file is over 1 MB, which is far more than a whitelist.",
+    "That file is over 1 MB, which is far more than a whitelist.",
+    "That file is over 1 MB, which is far more than a whitelist.",
+    "That file is over 1 MB, which is far more than a whitelist. Check the file.",
+    "That file is over 1 MB, which is far more than a whitelist. That is no whitelist, that is a novel!"
+   ],
+   "yue": [
+    "嗰個檔大過 1 MB，白名單唔會咁大。",
+    "嗰個檔大過 1 MB，白名單唔會咁大。",
+    "嗰個檔大過 1 MB，白名單唔會咁大。",
+    "嗰個檔大過 1 MB，白名單唔會咁大。檢查吓個檔。",
+    "嗰個檔大過 1 MB，白名單唔會咁大。咁大唔係白名單，係小說嚟！"
+   ]
+  },
+  "That file is over 200 MB, so it was not read.": {
+   "en": [
+    "That file is over 200 MB, so it was not read.",
+    "That file is over 200 MB, so it was not read.",
+    "That file is over 200 MB, so it was not read.",
+    "That file is over 200 MB, so it was not read. Smaller please.",
+    "That file is over 200 MB, so it was not read. Whoa, way too big, under 200 MB please!"
+   ],
+   "yue": [
+    "嗰個檔大過 200 MB，所以冇讀。",
+    "嗰個檔大過 200 MB，所以冇讀。",
+    "嗰個檔大過 200 MB，所以冇讀。",
+    "嗰個檔大過 200 MB，所以冇讀。細啲啦。",
+    "嗰個檔大過 200 MB，所以冇讀。嘩，大得滯，200 MB 以下唔該！"
+   ]
+  },
+  "That file is over 4 MB, too big for a Modelfile.": {
+   "en": [
+    "That file is over 4 MB, too big for a Modelfile.",
+    "That file is over 4 MB, too big for a Modelfile.",
+    "That file is over 4 MB, too big for a Modelfile.",
+    "That file is over 4 MB, too big for a Modelfile. Check the file.",
+    "That file is over 4 MB, too big for a Modelfile. Too big for a Modelfile, check you picked the right one!"
+   ],
+   "yue": [
+    "嗰個檔大過 4 MB，Modelfile 唔會咁大。",
+    "嗰個檔大過 4 MB，Modelfile 唔會咁大。",
+    "嗰個檔大過 4 MB，Modelfile 唔會咁大。",
+    "嗰個檔大過 4 MB，Modelfile 唔會咁大。檢查吓個檔。",
+    "嗰個檔大過 4 MB，Modelfile 唔會咁大。Modelfile 唔會咁大，睇吓揀啱未！"
+   ]
+  },
+  "That file is over 4 MB.": {
+   "en": [
+    "That file is over 4 MB.",
+    "That file is over 4 MB.",
+    "That file is over 4 MB.",
+    "That file is over 4 MB. Smaller please.",
+    "That file is over 4 MB. Too chunky, under 4 MB please!"
+   ],
+   "yue": [
+    "嗰個檔大過 4 MB。",
+    "嗰個檔大過 4 MB。",
+    "嗰個檔大過 4 MB。",
+    "嗰個檔大過 4 MB。細啲啦。",
+    "嗰個檔大過 4 MB。太肥，4 MB 以下唔該！"
+   ]
+  },
+  "That file is over 5 MB. Open a smaller one.": {
+   "en": [
+    "That file is over 5 MB. Open a smaller one.",
+    "That file is over 5 MB. Open a smaller one.",
+    "That file is over 5 MB. Open a smaller one.",
+    "That file is over 5 MB. Open a smaller one. Smaller please.",
+    "That file is over 5 MB. Open a smaller one. Too big a bite, try a smaller one!"
+   ],
+   "yue": [
+    "嗰個檔大過 5 MB。請開個細啲嘅。",
+    "嗰個檔大過 5 MB。請開個細啲嘅。",
+    "嗰個檔大過 5 MB。請開個細啲嘅。",
+    "嗰個檔大過 5 MB。請開個細啲嘅。細啲啦。",
+    "嗰個檔大過 5 MB。請開個細啲嘅。太大啖，試個細啲嘅！"
+   ]
+  },
+  "That file is over 8 MB, too big for a collection.": {
+   "en": [
+    "That file is over 8 MB, too big for a collection.",
+    "That file is over 8 MB, too big for a collection.",
+    "That file is over 8 MB, too big for a collection.",
+    "That file is over 8 MB, too big for a collection. Check the file.",
+    "That file is over 8 MB, too big for a collection. That is no collection, that is a library!"
+   ],
+   "yue": [
+    "嗰個檔大過 8 MB，請求集唔會咁大。",
+    "嗰個檔大過 8 MB，請求集唔會咁大。",
+    "嗰個檔大過 8 MB，請求集唔會咁大。",
+    "嗰個檔大過 8 MB，請求集唔會咁大。檢查吓個檔。",
+    "嗰個檔大過 8 MB，請求集唔會咁大。咁大唔係請求集，係圖書館嚟！"
+   ]
+  },
+  "That file is over 8 MB, too big for an installer project.": {
+   "en": [
+    "That file is over 8 MB, too big for an installer project.",
+    "That file is over 8 MB, too big for an installer project.",
+    "That file is over 8 MB, too big for an installer project.",
+    "That file is over 8 MB, too big for an installer project. Check the file.",
+    "That file is over 8 MB, too big for an installer project. Way too big for an installer project, check the pick!"
+   ],
+   "yue": [
+    "嗰個檔大過 8 MB，安裝程式項目唔會咁大。",
+    "嗰個檔大過 8 MB，安裝程式項目唔會咁大。",
+    "嗰個檔大過 8 MB，安裝程式項目唔會咁大。",
+    "嗰個檔大過 8 MB，安裝程式項目唔會咁大。檢查吓個檔。",
+    "嗰個檔大過 8 MB，安裝程式項目唔會咁大。安裝程式項目唔會咁大，睇吓揀啱未！"
+   ]
+  },
+  "That folder cannot be used. Files still go to Downloads.": {
+   "en": [
+    "That folder cannot be used. Files still go to Downloads.",
+    "That folder cannot be used. Files still go to Downloads.",
+    "That folder cannot be used. Files still go to Downloads.",
+    "That folder cannot be used. Files still go to Downloads. Nothing lost.",
+    "That folder cannot be used. Files still go to Downloads. That folder said no, Downloads has your back!"
+   ],
+   "yue": [
+    "用唔到嗰個資料夾。檔案照樣去下載資料夾。",
+    "用唔到嗰個資料夾。檔案照樣去下載資料夾。",
+    "用唔到嗰個資料夾。檔案照樣去下載資料夾。",
+    "用唔到嗰個資料夾。檔案照樣去下載資料夾。冇嘢唔見。",
+    "用唔到嗰個資料夾。檔案照樣去下載資料夾。嗰個資料夾唔肯，下載資料夾撐你！"
+   ]
+  },
+  "That folder cannot be used. Your data stays in this browser.": {
+   "en": [
+    "That folder cannot be used. Your data stays in this browser.",
+    "That folder cannot be used. Your data stays in this browser.",
+    "That folder cannot be used. Your data stays in this browser.",
+    "That folder cannot be used. Your data stays in this browser. Nothing lost.",
+    "That folder cannot be used. Your data stays in this browser. That folder said no, your data stays snug here!"
+   ],
+   "yue": [
+    "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。",
+    "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。",
+    "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。",
+    "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。冇嘢唔見。",
+    "用唔到嗰個資料夾。你嘅資料留喺呢個瀏覽器。嗰個資料夾唔肯，你啲資料喺度好穩陣！"
+   ]
+  },
+  "That is not a picture. Open a PNG, JPEG, WebP or GIF.": {
+   "en": [
+    "That is not a picture. Open a PNG, JPEG, WebP or GIF.",
+    "That is not a picture. Open a PNG, JPEG, WebP or GIF.",
+    "That is not a picture. Open a PNG, JPEG, WebP or GIF.",
+    "That is not a picture. Open a PNG, JPEG, WebP or GIF. Those four work.",
+    "That is not a picture. Open a PNG, JPEG, WebP or GIF. Nice try, but that is no picture!"
+   ],
+   "yue": [
+    "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。",
+    "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。",
+    "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。",
+    "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。嗰四種先得。",
+    "呢個唔係圖片。請開 PNG、JPEG、WebP 或者 GIF。幾好嘅嘗試，不過嗰個唔係圖嚟！"
+   ]
+  },
+  "That is the last page.": {
+   "en": [
+    "That is the last page.",
+    "That is the last page.",
+    "That is the last page.",
+    "That is the last page. All done.",
+    "That is the last page. The end! You made it!"
+   ],
+   "yue": [
+    "已經係最後一頁。",
+    "已經係最後一頁。",
+    "已經係最後一頁。",
+    "已經係最後一頁。睇晒。",
+    "已經係最後一頁。完！你睇晒喇！"
+   ]
+  },
+  "That licence file is over 200 KB. Pick the plain text licence.": {
+   "en": [
+    "That licence file is over 200 KB. Pick the plain text licence.",
+    "That licence file is over 200 KB. Pick the plain text licence.",
+    "That licence file is over 200 KB. Pick the plain text licence.",
+    "That licence file is over 200 KB. Pick the plain text licence. Plain text please.",
+    "That licence file is over 200 KB. Pick the plain text licence. That licence is a whole book, pick the plain text one!"
+   ],
+   "yue": [
+    "嗰個授權檔大過 200 KB。請揀純文字授權。",
+    "嗰個授權檔大過 200 KB。請揀純文字授權。",
+    "嗰個授權檔大過 200 KB。請揀純文字授權。",
+    "嗰個授權檔大過 200 KB。請揀純文字授權。純文字唔該。",
+    "嗰個授權檔大過 200 KB。請揀純文字授權。嗰份授權成本書咁厚，揀純文字嗰份啦！"
+   ]
+  },
+  "That name cannot be used in a path. Type the folder path instead.": {
+   "en": [
+    "That name cannot be used in a path. Type the folder path instead.",
+    "That name cannot be used in a path. Type the folder path instead.",
+    "That name cannot be used in a path. Type the folder path instead.",
+    "That name cannot be used in a path. Type the folder path instead. Type it instead.",
+    "That name cannot be used in a path. Type the folder path instead. Paths are picky, type the folder path instead!"
+   ],
+   "yue": [
+    "嗰個名唔可以用喺路徑。請打資料夾路徑。",
+    "嗰個名唔可以用喺路徑。請打資料夾路徑。",
+    "嗰個名唔可以用喺路徑。請打資料夾路徑。",
+    "嗰個名唔可以用喺路徑。請打資料夾路徑。打出嚟啦。",
+    "嗰個名唔可以用喺路徑。請打資料夾路徑。路徑好揀擇，打資料夾路徑啦！"
+   ]
+  },
+  "That note was deleted, so there is nothing to restore it into.": {
+   "en": [
+    "That note was deleted, so there is nothing to restore it into.",
+    "That note was deleted, so there is nothing to restore it into.",
+    "That note was deleted, so there is nothing to restore it into.",
+    "That note was deleted, so there is nothing to restore it into. Nothing to restore into.",
+    "That note was deleted, so there is nothing to restore it into. That note has left the building!"
+   ],
+   "yue": [
+    "嗰篇筆記刪咗，所以冇地方還原。",
+    "嗰篇筆記刪咗，所以冇地方還原。",
+    "嗰篇筆記刪咗，所以冇地方還原。",
+    "嗰篇筆記刪咗，所以冇地方還原。冇地方還原。",
+    "嗰篇筆記刪咗，所以冇地方還原。嗰篇筆記已經離場！"
+   ]
+  },
+  "That part looks as the website draws it again": {
+   "en": [
+    "That part looks as the website draws it again",
+    "That part looks as the website draws it again",
+    "That part looks as the website draws it again",
+    "That part looks as the website draws it again. As shipped.",
+    "That part looks as the website draws it again. Back to its old self!"
+   ],
+   "yue": [
+    "嗰部分變返網站原本嘅樣",
+    "嗰部分變返網站原本嘅樣",
+    "嗰部分變返網站原本嘅樣",
+    "嗰部分變返網站原本嘅樣。變返原廠。",
+    "嗰部分變返網站原本嘅樣。變返原本個自己！"
+   ]
+  },
+  "That picture could not be read.": {
+   "en": [
+    "That picture could not be read.",
+    "That picture could not be read.",
+    "That picture could not be read.",
+    "That picture could not be read. Try another.",
+    "That picture could not be read. That picture would not open up, try another!"
+   ],
+   "yue": [
+    "讀唔到嗰張圖。",
+    "讀唔到嗰張圖。",
+    "讀唔到嗰張圖。",
+    "讀唔到嗰張圖。試另一張啦。",
+    "讀唔到嗰張圖。嗰張圖唔肯開口，試過另一張！"
+   ]
+  },
+  "That picture is over 20 MB. Pick a smaller one.": {
+   "en": [
+    "That picture is over 20 MB. Pick a smaller one.",
+    "That picture is over 20 MB. Pick a smaller one.",
+    "That picture is over 20 MB. Pick a smaller one.",
+    "That picture is over 20 MB. Pick a smaller one. Smaller please.",
+    "That picture is over 20 MB. Pick a smaller one. Too big a bite, try a lighter one!"
+   ],
+   "yue": [
+    "嗰張圖大過 20 MB。請揀細啲嘅。",
+    "嗰張圖大過 20 MB。請揀細啲嘅。",
+    "嗰張圖大過 20 MB。請揀細啲嘅。",
+    "嗰張圖大過 20 MB。請揀細啲嘅。細啲啦。",
+    "嗰張圖大過 20 MB。請揀細啲嘅。太大啖，揀張輕啲嘅！"
+   ]
+  },
+  "That picture is over 4 MB. Choose a smaller one so the page stays quick.": {
+   "en": [
+    "That picture is over 4 MB. Choose a smaller one so the page stays quick.",
+    "That picture is over 4 MB. Choose a smaller one so the page stays quick.",
+    "That picture is over 4 MB. Choose a smaller one so the page stays quick.",
+    "That picture is over 4 MB. Choose a smaller one so the page stays quick. Smaller please.",
+    "That picture is over 4 MB. Choose a smaller one so the page stays quick. Too chunky, the page likes it light!"
+   ],
+   "yue": [
+    "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。",
+    "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。",
+    "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。",
+    "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。細啲啦。",
+    "嗰張圖大過 4 MB。揀張細啲嘅，個頁先夠快。太肥，個頁鍾意輕盈啲！"
+   ]
+  },
+  "That picture is over 40 MB. Open a smaller one.": {
+   "en": [
+    "That picture is over 40 MB. Open a smaller one.",
+    "That picture is over 40 MB. Open a smaller one.",
+    "That picture is over 40 MB. Open a smaller one.",
+    "That picture is over 40 MB. Open a smaller one. Smaller please.",
+    "That picture is over 40 MB. Open a smaller one. Whoa, way too big, try a smaller one!"
+   ],
+   "yue": [
+    "嗰張圖大過 40 MB。請開張細啲嘅。",
+    "嗰張圖大過 40 MB。請開張細啲嘅。",
+    "嗰張圖大過 40 MB。請開張細啲嘅。",
+    "嗰張圖大過 40 MB。請開張細啲嘅。細啲啦。",
+    "嗰張圖大過 40 MB。請開張細啲嘅。嘩，大得滯，試張細啲嘅！"
+   ]
+  },
+  "That source was over 256 KB, so the history did not keep it": {
+   "en": [
+    "That source was over 256 KB, so the history did not keep it",
+    "That source was over 256 KB, so the history did not keep it",
+    "That source was over 256 KB, so the history did not keep it",
+    "That source was over 256 KB, so the history did not keep it. The rest is saved.",
+    "That source was over 256 KB, so the history did not keep it. Too big for the history book, but the rest is kept!"
+   ],
+   "yue": [
+    "嗰個來源大過 256 KB，所以歷史冇留低",
+    "嗰個來源大過 256 KB，所以歷史冇留低",
+    "嗰個來源大過 256 KB，所以歷史冇留低",
+    "嗰個來源大過 256 KB，所以歷史冇留低。其他照存。",
+    "嗰個來源大過 256 KB，所以歷史冇留低。大得滯入唔到歷史書，不過其他留低咗！"
+   ]
+  },
+  "The .bat file is saved. Put it in the source folder and run it there.": {
+   "en": [
+    "The .bat file is saved. Put it in the source folder and run it there.",
+    "The .bat file is saved. Put it in the source folder and run it there.",
+    "The .bat file is saved. Put it in the source folder and run it there.",
+    "The .bat file is saved. Put it in the source folder and run it there. Off you go.",
+    "The .bat file is saved. Put it in the source folder and run it there. Batch file ready, go build something!"
+   ],
+   "yue": [
+    "存咗 .bat 檔。放喺原始碼資料夾再喺度行。",
+    "存咗 .bat 檔。放喺原始碼資料夾再喺度行。",
+    "存咗 .bat 檔。放喺原始碼資料夾再喺度行。",
+    "存咗 .bat 檔。放喺原始碼資料夾再喺度行。去馬。",
+    "存咗 .bat 檔。放喺原始碼資料夾再喺度行。.bat 檔準備好，去起嘢啦！"
+   ]
+  },
+  "The ZIP writer did not load. Save as JSON instead.": {
+   "en": [
+    "The ZIP writer did not load. Save as JSON instead.",
+    "The ZIP writer did not load. Save as JSON instead.",
+    "The ZIP writer did not load. Save as JSON instead.",
+    "The ZIP writer did not load. Save as JSON instead. JSON works too.",
+    "The ZIP writer did not load. Save as JSON instead. No ZIP today, JSON to the rescue!"
+   ],
+   "yue": [
+    "ZIP 寫入器載入唔到。請改存 JSON。",
+    "ZIP 寫入器載入唔到。請改存 JSON。",
+    "ZIP 寫入器載入唔到。請改存 JSON。",
+    "ZIP 寫入器載入唔到。請改存 JSON。JSON 都得。",
+    "ZIP 寫入器載入唔到。請改存 JSON。今日冇 ZIP，JSON 嚟救駕！"
+   ]
+  },
+  "The accounts are kept, locked with your passphrase": {
+   "en": [
+    "The accounts are kept, locked with your passphrase",
+    "The accounts are kept, locked with your passphrase",
+    "The accounts are kept, locked with your passphrase",
+    "The accounts are kept, locked with your passphrase. Safe.",
+    "The accounts are kept, locked with your passphrase. Locked up tight, only your passphrase opens it!"
+   ],
+   "yue": [
+    "帳戶留低咗，用你嘅通行句鎖住",
+    "帳戶留低咗，用你嘅通行句鎖住",
+    "帳戶留低咗，用你嘅通行句鎖住",
+    "帳戶留低咗，用你嘅通行句鎖住。安全。",
+    "帳戶留低咗，用你嘅通行句鎖住。鎖到實一實，淨係你嘅通行句開得！"
+   ]
+  },
+  "The articles could not be kept for reading offline.": {
+   "en": [
+    "The articles could not be kept for reading offline.",
+    "The articles could not be kept for reading offline.",
+    "The articles could not be kept for reading offline.",
+    "The articles could not be kept for reading offline. Try again later.",
+    "The articles could not be kept for reading offline. The offline shelf is stuck, try again soon!"
+   ],
+   "yue": [
+    "文章留唔到嚟離線閱讀。",
+    "文章留唔到嚟離線閱讀。",
+    "文章留唔到嚟離線閱讀。",
+    "文章留唔到嚟離線閱讀。遲啲再試。",
+    "文章留唔到嚟離線閱讀。離線書架卡住咗，遲啲再試！"
+   ]
+  },
+  "The browser did not allow copying.": {
+   "en": [
+    "The browser did not allow copying.",
+    "The browser did not allow copying.",
+    "The browser did not allow copying.",
+    "The browser did not allow copying. Copy it by hand.",
+    "The browser did not allow copying. The browser said no, your hands still work!"
+   ],
+   "yue": [
+    "瀏覽器唔俾複製。",
+    "瀏覽器唔俾複製。",
+    "瀏覽器唔俾複製。",
+    "瀏覽器唔俾複製。用手複製啦。",
+    "瀏覽器唔俾複製。瀏覽器唔肯，你對手仲得㗎！"
+   ]
+  },
+  "The browser did not allow the folder.": {
+   "en": [
+    "The browser did not allow the folder.",
+    "The browser did not allow the folder.",
+    "The browser did not allow the folder.",
+    "The browser did not allow the folder. Nothing changed.",
+    "The browser did not allow the folder. The browser said no to that folder!"
+   ],
+   "yue": [
+    "瀏覽器唔俾用嗰個資料夾。",
+    "瀏覽器唔俾用嗰個資料夾。",
+    "瀏覽器唔俾用嗰個資料夾。",
+    "瀏覽器唔俾用嗰個資料夾。乜都冇改。",
+    "瀏覽器唔俾用嗰個資料夾。瀏覽器唔准用嗰個資料夾！"
+   ]
+  },
+  "The browser did not allow the folder. Changes stay in this browser.": {
+   "en": [
+    "The browser did not allow the folder. Changes stay in this browser.",
+    "The browser did not allow the folder. Changes stay in this browser.",
+    "The browser did not allow the folder. Changes stay in this browser.",
+    "The browser did not allow the folder. Changes stay in this browser. Nothing lost.",
+    "The browser did not allow the folder. Changes stay in this browser. Folder refused, but your changes are safe here!"
+   ],
+   "yue": [
+    "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。",
+    "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。",
+    "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。",
+    "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。冇嘢唔見。",
+    "瀏覽器唔俾用嗰個資料夾。改動留喺呢個瀏覽器。資料夾俾人拒絕，不過你啲改動喺度好安全！"
+   ]
+  },
+  "The clipboard is not open to this page; select the commands and copy them.": {
+   "en": [
+    "The clipboard is not open to this page; select the commands and copy them.",
+    "The clipboard is not open to this page; select the commands and copy them.",
+    "The clipboard is not open to this page; select the commands and copy them.",
+    "The clipboard is not open to this page; select the commands and copy them. By hand works too.",
+    "The clipboard is not open to this page; select the commands and copy them. Clipboard closed, grab them by hand!"
+   ],
+   "yue": [
+    "呢頁用唔到剪貼簿；請揀起啲指令再複製。",
+    "呢頁用唔到剪貼簿；請揀起啲指令再複製。",
+    "呢頁用唔到剪貼簿；請揀起啲指令再複製。",
+    "呢頁用唔到剪貼簿；請揀起啲指令再複製。用手都得。",
+    "呢頁用唔到剪貼簿；請揀起啲指令再複製。剪貼簿閂咗門，自己揀起佢啦！"
+   ]
+  },
+  "The editor already holds exactly that.": {
+   "en": [
+    "The editor already holds exactly that.",
+    "The editor already holds exactly that.",
+    "The editor already holds exactly that.",
+    "The editor already holds exactly that. Nothing to change.",
+    "The editor already holds exactly that. Already spot on, nothing to do!"
+   ],
+   "yue": [
+    "編輯器已經係一模一樣。",
+    "編輯器已經係一模一樣。",
+    "編輯器已經係一模一樣。",
+    "編輯器已經係一模一樣。冇嘢要改。",
+    "編輯器已經係一模一樣。已經啱晒，冇嘢做！"
+   ]
+  },
+  "The editor is empty. Starting points are under it, or Undo puts the text back.": {
+   "en": [
+    "The editor is empty. Starting points are under it, or Undo puts the text back.",
+    "The editor is empty. Starting points are under it, or Undo puts the text back.",
+    "The editor is empty. Starting points are under it, or Undo puts the text back.",
+    "The editor is empty. Starting points are under it, or Undo puts the text back. Pick a start.",
+    "The editor is empty. Starting points are under it, or Undo puts the text back. Blank page! Grab a starting point or Undo!"
+   ],
+   "yue": [
+    "編輯器係空嘅。下面有起點，或者還原攞返啲字。",
+    "編輯器係空嘅。下面有起點，或者還原攞返啲字。",
+    "編輯器係空嘅。下面有起點，或者還原攞返啲字。",
+    "編輯器係空嘅。下面有起點，或者還原攞返啲字。揀個起點啦。",
+    "編輯器係空嘅。下面有起點，或者還原攞返啲字。白紙一張！揀個起點或者還原啦！"
+   ]
+  },
+  "The file is in Base64 now": {
+   "en": [
+    "The file is in Base64 now",
+    "The file is in Base64 now",
+    "The file is in Base64 now",
+    "The file is in Base64 now. Done.",
+    "The file is in Base64 now. Turned into Base64 soup!"
+   ],
+   "yue": [
+    "個檔而家係 Base64",
+    "個檔而家係 Base64",
+    "個檔而家係 Base64",
+    "個檔而家係 Base64。搞掂。",
+    "個檔而家係 Base64。變咗一碗 Base64 湯！"
+   ]
+  },
+  "The invented sample is back. Nothing was saved.": {
+   "en": [
+    "The invented sample is back. Nothing was saved.",
+    "The invented sample is back. Nothing was saved.",
+    "The invented sample is back. Nothing was saved.",
+    "The invented sample is back. Nothing was saved. Fresh again.",
+    "The invented sample is back. Nothing was saved. The make-believe sample is back!"
+   ],
+   "yue": [
+    "作出嚟嘅樣本返嚟喇。乜都冇存。",
+    "作出嚟嘅樣本返嚟喇。乜都冇存。",
+    "作出嚟嘅樣本返嚟喇。乜都冇存。",
+    "作出嚟嘅樣本返嚟喇。乜都冇存。又新晒。",
+    "作出嚟嘅樣本返嚟喇。乜都冇存。扮嘢樣本又返嚟喇！"
+   ]
+  },
+  "The kept accounts are open": {
+   "en": [
+    "The kept accounts are open",
+    "The kept accounts are open",
+    "The kept accounts are open",
+    "The kept accounts are open. Welcome back.",
+    "The kept accounts are open. Unlocked, your codes are ready!"
+   ],
+   "yue": [
+    "留低嘅帳戶打開咗",
+    "留低嘅帳戶打開咗",
+    "留低嘅帳戶打開咗",
+    "留低嘅帳戶打開咗。歡迎返嚟。",
+    "留低嘅帳戶打開咗。解鎖咗，你嘅驗證碼準備好！"
+   ]
+  },
+  "The lock is gone. Your words file shows in every tab again.": {
+   "en": [
+    "The lock is gone. Your words file shows in every tab again.",
+    "The lock is gone. Your words file shows in every tab again.",
+    "The lock is gone. Your words file shows in every tab again.",
+    "The lock is gone. Your words file shows in every tab again. Open again.",
+    "The lock is gone. Your words file shows in every tab again. Lock gone, your words are everywhere again!"
+   ],
+   "yue": [
+    "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。",
+    "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。",
+    "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。",
+    "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。又開晒。",
+    "把鎖冇咗。你嘅字詞檔喺每個分頁再顯示。鎖冇咗，你嘅字詞又周圍都係！"
+   ]
+  },
+  "The locked copy is deleted": {
+   "en": [
+    "The locked copy is deleted",
+    "The locked copy is deleted",
+    "The locked copy is deleted",
+    "The locked copy is deleted. Gone.",
+    "The locked copy is deleted. Locked copy binned!"
+   ],
+   "yue": [
+    "鎖住嘅副本刪咗",
+    "鎖住嘅副本刪咗",
+    "鎖住嘅副本刪咗",
+    "鎖住嘅副本刪咗。冇咗。",
+    "鎖住嘅副本刪咗。鎖住嗰份丟咗！"
+   ]
+  },
+  "The newer build waits. It opens the next time you load a page.": {
+   "en": [
+    "The newer build waits. It opens the next time you load a page.",
+    "The newer build waits. It opens the next time you load a page.",
+    "The newer build waits. It opens the next time you load a page.",
+    "The newer build waits. It opens the next time you load a page. Next load.",
+    "The newer build waits. It opens the next time you load a page. The new build waits patiently for your next visit!"
+   ],
+   "yue": [
+    "新版本等緊。下次載入頁面先開。",
+    "新版本等緊。下次載入頁面先開。",
+    "新版本等緊。下次載入頁面先開。",
+    "新版本等緊。下次載入頁面先開。下次載入。",
+    "新版本等緊。下次載入頁面先開。新版本乖乖等你下次嚟！"
+   ]
+  },
+  "The package maker did not load, so only the manifest is saved.": {
+   "en": [
+    "The package maker did not load, so only the manifest is saved.",
+    "The package maker did not load, so only the manifest is saved.",
+    "The package maker did not load, so only the manifest is saved.",
+    "The package maker did not load, so only the manifest is saved. Manifest saved.",
+    "The package maker did not load, so only the manifest is saved. Half a package today, the manifest made it!"
+   ],
+   "yue": [
+    "套件製作器載入唔到，所以淨係存咗清單檔。",
+    "套件製作器載入唔到，所以淨係存咗清單檔。",
+    "套件製作器載入唔到，所以淨係存咗清單檔。",
+    "套件製作器載入唔到，所以淨係存咗清單檔。清單檔存好。",
+    "套件製作器載入唔到，所以淨係存咗清單檔。今日得一半，清單檔成功過關！"
+   ]
+  },
+  "The payload is empty. Undo puts the files back.": {
+   "en": [
+    "The payload is empty. Undo puts the files back.",
+    "The payload is empty. Undo puts the files back.",
+    "The payload is empty. Undo puts the files back.",
+    "The payload is empty. Undo puts the files back. Undo helps.",
+    "The payload is empty. Undo puts the files back. Empty box! Undo puts the goodies back!"
+   ],
+   "yue": [
+    "載荷係空嘅。還原攞返啲檔案。",
+    "載荷係空嘅。還原攞返啲檔案。",
+    "載荷係空嘅。還原攞返啲檔案。",
+    "載荷係空嘅。還原攞返啲檔案。還原幫到你。",
+    "載荷係空嘅。還原攞返啲檔案。空盒！還原放返啲好嘢入去！"
+   ]
+  },
+  "The plan is ready. Download server.properties to use it.": {
+   "en": [
+    "The plan is ready. Download server.properties to use it.",
+    "The plan is ready. Download server.properties to use it.",
+    "The plan is ready. Download server.properties to use it.",
+    "The plan is ready. Download server.properties to use it. Go get it.",
+    "The plan is ready. Download server.properties to use it. Plan ready, grab server.properties!"
+   ],
+   "yue": [
+    "計劃準備好。下載 server.properties 就用得。",
+    "計劃準備好。下載 server.properties 就用得。",
+    "計劃準備好。下載 server.properties 就用得。",
+    "計劃準備好。下載 server.properties 就用得。去攞啦。",
+    "計劃準備好。下載 server.properties 就用得。計劃好晒，攞 server.properties 啦！"
+   ]
+  },
+  "The plan is ready. The server will not start until you accept its EULA yourself.": {
+   "en": [
+    "The plan is ready. The server will not start until you accept its EULA yourself.",
+    "The plan is ready. The server will not start until you accept its EULA yourself.",
+    "The plan is ready. The server will not start until you accept its EULA yourself.",
+    "The plan is ready. The server will not start until you accept its EULA yourself. Your call.",
+    "The plan is ready. The server will not start until you accept its EULA yourself. Plan ready! The EULA is yours to accept, not mine!"
+   ],
+   "yue": [
+    "計劃準備好。你自己接受咗 EULA，伺服器先會開。",
+    "計劃準備好。你自己接受咗 EULA，伺服器先會開。",
+    "計劃準備好。你自己接受咗 EULA，伺服器先會開。",
+    "計劃準備好。你自己接受咗 EULA，伺服器先會開。你話事。",
+    "計劃準備好。你自己接受咗 EULA，伺服器先會開。計劃好晒！EULA 要你自己接受，唔關我事！"
+   ]
+  },
+  "The project is saved. Open it here again to carry on.": {
+   "en": [
+    "The project is saved. Open it here again to carry on.",
+    "The project is saved. Open it here again to carry on.",
+    "The project is saved. Open it here again to carry on.",
+    "The project is saved. Open it here again to carry on. Saved.",
+    "The project is saved. Open it here again to carry on. Project tucked away, come back any time!"
+   ],
+   "yue": [
+    "項目存好。喺度再打開就可以繼續。",
+    "項目存好。喺度再打開就可以繼續。",
+    "項目存好。喺度再打開就可以繼續。",
+    "項目存好。喺度再打開就可以繼續。存好。",
+    "項目存好。喺度再打開就可以繼續。項目收好，隨時返嚟！"
+   ]
+  },
+  "The rainbow is back to its first settings": {
+   "en": [
+    "The rainbow is back to its first settings",
+    "The rainbow is back to its first settings",
+    "The rainbow is back to its first settings",
+    "The rainbow is back to its first settings. As shipped.",
+    "The rainbow is back to its first settings. Rainbow reset, full spectrum again!"
+   ],
+   "yue": [
+    "彩虹返咗最初嘅設定",
+    "彩虹返咗最初嘅設定",
+    "彩虹返咗最初嘅設定",
+    "彩虹返咗最初嘅設定。變返原廠。",
+    "彩虹返咗最初嘅設定。彩虹重設，七彩返晒嚟！"
+   ]
+  },
+  "The sample PATH is back.": {
+   "en": [
+    "The sample PATH is back.",
+    "The sample PATH is back.",
+    "The sample PATH is back.",
+    "The sample PATH is back. Fresh again.",
+    "The sample PATH is back. Sample PATH back on its feet!"
+   ],
+   "yue": [
+    "樣本 PATH 返嚟喇。",
+    "樣本 PATH 返嚟喇。",
+    "樣本 PATH 返嚟喇。",
+    "樣本 PATH 返嚟喇。又新晒。",
+    "樣本 PATH 返嚟喇。樣本 PATH 又企返起身！"
+   ]
+  },
+  "The sample list is back.": {
+   "en": [
+    "The sample list is back.",
+    "The sample list is back.",
+    "The sample list is back.",
+    "The sample list is back. Fresh again.",
+    "The sample list is back. Sample list back, good as new!"
+   ],
+   "yue": [
+    "樣本清單返嚟喇。",
+    "樣本清單返嚟喇。",
+    "樣本清單返嚟喇。",
+    "樣本清單返嚟喇。又新晒。",
+    "樣本清單返嚟喇。樣本清單返嚟，新淨如初！"
+   ]
+  },
+  "The sample release is back.": {
+   "en": [
+    "The sample release is back.",
+    "The sample release is back.",
+    "The sample release is back.",
+    "The sample release is back. Fresh again.",
+    "The sample release is back. Sample release back, good as new!"
+   ],
+   "yue": [
+    "樣本發佈返嚟喇。",
+    "樣本發佈返嚟喇。",
+    "樣本發佈返嚟喇。",
+    "樣本發佈返嚟喇。又新晒。",
+    "樣本發佈返嚟喇。樣本發佈返嚟，新淨如初！"
+   ]
+  },
+  "The sample server is back to its first state.": {
+   "en": [
+    "The sample server is back to its first state.",
+    "The sample server is back to its first state.",
+    "The sample server is back to its first state.",
+    "The sample server is back to its first state. Fresh again.",
+    "The sample server is back to its first state. Sample server reborn!"
+   ],
+   "yue": [
+    "樣本伺服器返咗最初嘅狀態。",
+    "樣本伺服器返咗最初嘅狀態。",
+    "樣本伺服器返咗最初嘅狀態。",
+    "樣本伺服器返咗最初嘅狀態。又新晒。",
+    "樣本伺服器返咗最初嘅狀態。樣本伺服器重生！"
+   ]
+  },
+  "The shipped name is back": {
+   "en": [
+    "The shipped name is back",
+    "The shipped name is back",
+    "The shipped name is back",
+    "The shipped name is back. As shipped.",
+    "The shipped name is back. The original name is back in town!"
+   ],
+   "yue": [
+    "原本個名返嚟喇",
+    "原本個名返嚟喇",
+    "原本個名返嚟喇",
+    "原本個名返嚟喇。變返原廠。",
+    "原本個名返嚟喇。原本個名又返嚟喇！"
+   ]
+  },
+  "The simulated detail is taken out of the mirror again.": {
+   "en": [
+    "The simulated detail is taken out of the mirror again.",
+    "The simulated detail is taken out of the mirror again.",
+    "The simulated detail is taken out of the mirror again.",
+    "The simulated detail is taken out of the mirror again. Clean again.",
+    "The simulated detail is taken out of the mirror again. Pretend leak removed, all clean!"
+   ],
+   "yue": [
+    "模擬嘅細節又由鏡像攞走。",
+    "模擬嘅細節又由鏡像攞走。",
+    "模擬嘅細節又由鏡像攞走。",
+    "模擬嘅細節又由鏡像攞走。又乾淨晒。",
+    "模擬嘅細節又由鏡像攞走。扮嘢洩漏攞走，乾乾淨淨！"
+   ]
+  },
+  "There is no text here to copy.": {
+   "en": [
+    "There is no text here to copy.",
+    "There is no text here to copy.",
+    "There is no text here to copy.",
+    "There is no text here to copy. Nothing to copy.",
+    "There is no text here to copy. Empty here, nothing to grab!"
+   ],
+   "yue": [
+    "呢度冇字可以複製。",
+    "呢度冇字可以複製。",
+    "呢度冇字可以複製。",
+    "呢度冇字可以複製。冇嘢複製。",
+    "呢度冇字可以複製。呢度空空如也，冇嘢好攞！"
+   ]
+  },
+  "There is no text here to read.": {
+   "en": [
+    "There is no text here to read.",
+    "There is no text here to read.",
+    "There is no text here to read.",
+    "There is no text here to read. Nothing to read.",
+    "There is no text here to read. Quiet here, nothing to read out!"
+   ],
+   "yue": [
+    "呢度冇字可以讀。",
+    "呢度冇字可以讀。",
+    "呢度冇字可以讀。",
+    "呢度冇字可以讀。冇嘢讀。",
+    "呢度冇字可以讀。呢度靜靜哋，冇嘢好讀！"
+   ]
+  },
+  "There is no text on this page to read.": {
+   "en": [
+    "There is no text on this page to read.",
+    "There is no text on this page to read.",
+    "There is no text on this page to read.",
+    "There is no text on this page to read. Nothing to read.",
+    "There is no text on this page to read. This page has nothing to say!"
+   ],
+   "yue": [
+    "呢頁冇字可以讀。",
+    "呢頁冇字可以讀。",
+    "呢頁冇字可以讀。",
+    "呢頁冇字可以讀。冇嘢讀。",
+    "呢頁冇字可以讀。呢頁冇嘢講！"
+   ]
+  },
+  "These five are already as the website ships them.": {
+   "en": [
+    "These five are already as the website ships them.",
+    "These five are already as the website ships them.",
+    "These five are already as the website ships them.",
+    "These five are already as the website ships them. Nothing to change.",
+    "These five are already as the website ships them. Already factory fresh, nothing to do!"
+   ],
+   "yue": [
+    "呢五樣已經係網站出廠嘅樣。",
+    "呢五樣已經係網站出廠嘅樣。",
+    "呢五樣已經係網站出廠嘅樣。",
+    "呢五樣已經係網站出廠嘅樣。冇嘢要改。",
+    "呢五樣已經係網站出廠嘅樣。已經係出廠咁新，冇嘢做！"
+   ]
+  },
+  "This browser cannot make sounds here.": {
+   "en": [
+    "This browser cannot make sounds here.",
+    "This browser cannot make sounds here.",
+    "This browser cannot make sounds here.",
+    "This browser cannot make sounds here. Silent here.",
+    "This browser cannot make sounds here. This browser lost its voice!"
+   ],
+   "yue": [
+    "呢個瀏覽器喺度出唔到聲。",
+    "呢個瀏覽器喺度出唔到聲。",
+    "呢個瀏覽器喺度出唔到聲。",
+    "呢個瀏覽器喺度出唔到聲。呢度冇聲。",
+    "呢個瀏覽器喺度出唔到聲。呢個瀏覽器失咗聲！"
+   ]
+  },
+  "This browser could not make the PNG.": {
+   "en": [
+    "This browser could not make the PNG.",
+    "This browser could not make the PNG.",
+    "This browser could not make the PNG.",
+    "This browser could not make the PNG. Try another browser.",
+    "This browser could not make the PNG. The PNG oven broke, try another browser!"
+   ],
+   "yue": [
+    "呢個瀏覽器整唔到 PNG。",
+    "呢個瀏覽器整唔到 PNG。",
+    "呢個瀏覽器整唔到 PNG。",
+    "呢個瀏覽器整唔到 PNG。試另一個瀏覽器啦。",
+    "呢個瀏覽器整唔到 PNG。PNG 焗爐壞咗，試過另一個瀏覽器！"
+   ]
+  },
+  "This browser could not make the picture.": {
+   "en": [
+    "This browser could not make the picture.",
+    "This browser could not make the picture.",
+    "This browser could not make the picture.",
+    "This browser could not make the picture. Try another browser.",
+    "This browser could not make the picture. The picture oven broke, try another browser!"
+   ],
+   "yue": [
+    "呢個瀏覽器整唔到圖。",
+    "呢個瀏覽器整唔到圖。",
+    "呢個瀏覽器整唔到圖。",
+    "呢個瀏覽器整唔到圖。試另一個瀏覽器啦。",
+    "呢個瀏覽器整唔到圖。整圖焗爐壞咗，試過另一個瀏覽器！"
+   ]
+  },
+  "This browser did not let the page copy. Try the export instead.": {
+   "en": [
+    "This browser did not let the page copy. Try the export instead.",
+    "This browser did not let the page copy. Try the export instead.",
+    "This browser did not let the page copy. Try the export instead.",
+    "This browser did not let the page copy. Try the export instead. Export works.",
+    "This browser did not let the page copy. Try the export instead. Copy refused, the export has your back!"
+   ],
+   "yue": [
+    "呢個瀏覽器唔俾頁面複製。試吓用匯出。",
+    "呢個瀏覽器唔俾頁面複製。試吓用匯出。",
+    "呢個瀏覽器唔俾頁面複製。試吓用匯出。",
+    "呢個瀏覽器唔俾頁面複製。試吓用匯出。匯出得。",
+    "呢個瀏覽器唔俾頁面複製。試吓用匯出。複製唔得，匯出撐你！"
+   ]
+  },
+  "This browser has no speech voices, so it cannot read aloud here.": {
+   "en": [
+    "This browser has no speech voices, so it cannot read aloud here.",
+    "This browser has no speech voices, so it cannot read aloud here.",
+    "This browser has no speech voices, so it cannot read aloud here.",
+    "This browser has no speech voices, so it cannot read aloud here. Silent here.",
+    "This browser has no speech voices, so it cannot read aloud here. No voices in this browser, it is shy!"
+   ],
+   "yue": [
+    "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。",
+    "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。",
+    "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。",
+    "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。呢度冇聲。",
+    "呢個瀏覽器冇語音，所以喺度讀唔到出嚟。呢個瀏覽器冇語音，佢怕醜！"
+   ]
+  },
+  "This browser has no speech voices, so the narrator cannot speak here.": {
+   "en": [
+    "This browser has no speech voices, so the narrator cannot speak here.",
+    "This browser has no speech voices, so the narrator cannot speak here.",
+    "This browser has no speech voices, so the narrator cannot speak here.",
+    "This browser has no speech voices, so the narrator cannot speak here. Silent here.",
+    "This browser has no speech voices, so the narrator cannot speak here. The narrator has no voice here, poor thing!"
+   ],
+   "yue": [
+    "呢個瀏覽器冇語音，所以旁白喺度講唔到嘢。",
+    "呢個瀏覽器冇語音，所以旁白喺度講唔到嘢。",
+    "呢個瀏覽器冇語音，所以旁白喺度講唔到嘢。",
+    "呢個瀏覽器冇語音，所以旁白喺度講唔到嘢。呢度冇聲。",
+    "呢個瀏覽器冇語音，所以旁白喺度講唔到嘢。旁白喺度冇聲，好慘！"
+   ]
+  },
+  "This browser would not copy. Select the source and copy it.": {
+   "en": [
+    "This browser would not copy. Select the source and copy it.",
+    "This browser would not copy. Select the source and copy it.",
+    "This browser would not copy. Select the source and copy it.",
+    "This browser would not copy. Select the source and copy it. By hand works too.",
+    "This browser would not copy. Select the source and copy it. Copy refused, grab it by hand!"
+   ],
+   "yue": [
+    "呢個瀏覽器唔肯複製。請揀起原始碼再複製。",
+    "呢個瀏覽器唔肯複製。請揀起原始碼再複製。",
+    "呢個瀏覽器唔肯複製。請揀起原始碼再複製。",
+    "呢個瀏覽器唔肯複製。請揀起原始碼再複製。用手都得。",
+    "呢個瀏覽器唔肯複製。請揀起原始碼再複製。複製唔得，用手揀起佢！"
+   ]
+  },
+  "This browser would not copy. Select the text instead.": {
+   "en": [
+    "This browser would not copy. Select the text instead.",
+    "This browser would not copy. Select the text instead.",
+    "This browser would not copy. Select the text instead.",
+    "This browser would not copy. Select the text instead. By hand works too.",
+    "This browser would not copy. Select the text instead. Copy refused, select it by hand!"
+   ],
+   "yue": [
+    "呢個瀏覽器唔肯複製。請揀起段字。",
+    "呢個瀏覽器唔肯複製。請揀起段字。",
+    "呢個瀏覽器唔肯複製。請揀起段字。",
+    "呢個瀏覽器唔肯複製。請揀起段字。用手都得。",
+    "呢個瀏覽器唔肯複製。請揀起段字。複製唔得，用手揀起佢！"
+   ]
+  },
+  "This browser would not keep that change. Its storage for this website may be full or blocked.": {
+   "en": [
+    "This browser would not keep that change. Its storage for this website may be full or blocked.",
+    "This browser would not keep that change. Its storage for this website may be full or blocked.",
+    "This browser would not keep that change. Its storage for this website may be full or blocked.",
+    "This browser would not keep that change. Its storage for this website may be full or blocked. Check its storage.",
+    "This browser would not keep that change. Its storage for this website may be full or blocked. The browser's cupboard is full or locked!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。檢查吓儲存位。",
+    "呢個瀏覽器留唔低嗰個改動。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。瀏覽器個櫃滿咗或者鎖咗！"
+   ]
+  },
+  "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page.": {
+   "en": [
+    "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page.",
+    "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page.",
+    "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page.",
+    "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page. Make some room.",
+    "This browser would not keep that change: its storage for this website is full. Remove old notes or prune history on the Activity page. The cupboard is stuffed, time for a clear-out!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。",
+    "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。",
+    "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。",
+    "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。騰啲位。",
+    "呢個瀏覽器留唔低嗰個改動：佢為呢個網站嘅儲存位滿咗。請移除舊筆記或者喺活動頁修剪歷史。個櫃塞爆，係時候執吓！"
+   ]
+  },
+  "This browser would not keep the choice.": {
+   "en": [
+    "This browser would not keep the choice.",
+    "This browser would not keep the choice.",
+    "This browser would not keep the choice.",
+    "This browser would not keep the choice. Check its storage.",
+    "This browser would not keep the choice. The browser forgot already, check its storage!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低嗰個選擇。",
+    "呢個瀏覽器留唔低嗰個選擇。",
+    "呢個瀏覽器留唔低嗰個選擇。",
+    "呢個瀏覽器留唔低嗰個選擇。檢查吓儲存位。",
+    "呢個瀏覽器留唔低嗰個選擇。瀏覽器即刻忘記咗，檢查吓儲存位！"
+   ]
+  },
+  "This browser would not keep the component. It may be out of room.": {
+   "en": [
+    "This browser would not keep the component. It may be out of room.",
+    "This browser would not keep the component. It may be out of room.",
+    "This browser would not keep the component. It may be out of room.",
+    "This browser would not keep the component. It may be out of room. Make some room.",
+    "This browser would not keep the component. It may be out of room. No room on the shelf, clear one first!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低嗰個元件。可能冇位。",
+    "呢個瀏覽器留唔低嗰個元件。可能冇位。",
+    "呢個瀏覽器留唔低嗰個元件。可能冇位。",
+    "呢個瀏覽器留唔低嗰個元件。可能冇位。騰啲位。",
+    "呢個瀏覽器留唔低嗰個元件。可能冇位。個架冇位，清咗一個先！"
+   ]
+  },
+  "This browser would not keep the idea.": {
+   "en": [
+    "This browser would not keep the idea.",
+    "This browser would not keep the idea.",
+    "This browser would not keep the idea.",
+    "This browser would not keep the idea. Check its storage.",
+    "This browser would not keep the idea. The idea slipped away, check the storage!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低嗰個主意。",
+    "呢個瀏覽器留唔低嗰個主意。",
+    "呢個瀏覽器留唔低嗰個主意。",
+    "呢個瀏覽器留唔低嗰個主意。檢查吓儲存位。",
+    "呢個瀏覽器留唔低嗰個主意。個主意溜走咗，檢查吓儲存位！"
+   ]
+  },
+  "This browser would not keep the lock. Its storage for this website may be full or blocked.": {
+   "en": [
+    "This browser would not keep the lock. Its storage for this website may be full or blocked.",
+    "This browser would not keep the lock. Its storage for this website may be full or blocked.",
+    "This browser would not keep the lock. Its storage for this website may be full or blocked.",
+    "This browser would not keep the lock. Its storage for this website may be full or blocked. Check its storage.",
+    "This browser would not keep the lock. Its storage for this website may be full or blocked. The lock would not stick, the cupboard is full or locked!"
+   ],
+   "yue": [
+    "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。",
+    "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。檢查吓儲存位。",
+    "呢個瀏覽器留唔低把鎖。佢為呢個網站嘅儲存位可能滿咗或者俾人封咗。把鎖黐唔實，個櫃滿咗或者鎖咗！"
+   ]
+  },
+  "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner.": {
+   "en": [
+    "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner.",
+    "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner.",
+    "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner.",
+    "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner. Ctrl+V works.",
+    "This browser would not let the page read the clipboard. Click in the note and press Ctrl+V (Cmd+V on a Mac) instead: it goes through the same cleaner. Clipboard shy! Ctrl+V does the same job!"
+   ],
+   "yue": [
+    "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。",
+    "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。",
+    "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。",
+    "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。Ctrl+V 都得。",
+    "呢個瀏覽器唔俾頁面讀剪貼簿。請撳入筆記再撳 Ctrl+V（Mac 係 Cmd+V）：會經同一個清潔器。剪貼簿怕醜！Ctrl+V 一樣做到！"
+   ]
+  },
+  "This component could not be read back.": {
+   "en": [
+    "This component could not be read back.",
+    "This component could not be read back.",
+    "This component could not be read back.",
+    "This component could not be read back. Try again.",
+    "This component could not be read back. That component got lost on the way back!"
+   ],
+   "yue": [
+    "讀唔返呢個元件。",
+    "讀唔返呢個元件。",
+    "讀唔返呢個元件。",
+    "讀唔返呢個元件。再試吓。",
+    "讀唔返呢個元件。嗰個元件喺返嚟路上蕩失咗！"
+   ]
+  },
+  "This destination is refused by a guard, so there is nothing to copy.": {
+   "en": [
+    "This destination is refused by a guard, so there is nothing to copy.",
+    "This destination is refused by a guard, so there is nothing to copy.",
+    "This destination is refused by a guard, so there is nothing to copy.",
+    "This destination is refused by a guard, so there is nothing to copy. Fix the reason first.",
+    "This destination is refused by a guard, so there is nothing to copy. The guard said no, nothing gets past!"
+   ],
+   "yue": [
+    "呢個目的地俾守衛拒絕咗，所以冇嘢複製。",
+    "呢個目的地俾守衛拒絕咗，所以冇嘢複製。",
+    "呢個目的地俾守衛拒絕咗，所以冇嘢複製。",
+    "呢個目的地俾守衛拒絕咗，所以冇嘢複製。先修好原因。",
+    "呢個目的地俾守衛拒絕咗，所以冇嘢複製。守衛話唔得，冇嘢過到關！"
+   ]
+  },
+  "This is a Base64 file, so the tool switched to Decode": {
+   "en": [
+    "This is a Base64 file, so the tool switched to Decode",
+    "This is a Base64 file, so the tool switched to Decode",
+    "This is a Base64 file, so the tool switched to Decode",
+    "This is a Base64 file, so the tool switched to Decode. Switched.",
+    "This is a Base64 file, so the tool switched to Decode. Base64 spotted, decode mode on!"
+   ],
+   "yue": [
+    "呢個係 Base64 檔，所以工具轉咗去解碼",
+    "呢個係 Base64 檔，所以工具轉咗去解碼",
+    "呢個係 Base64 檔，所以工具轉咗去解碼",
+    "呢個係 Base64 檔，所以工具轉咗去解碼。轉好。",
+    "呢個係 Base64 檔，所以工具轉咗去解碼。發現 Base64，解碼模式啟動！"
+   ]
+  },
+  "This is over 5 MB, which is too long for a data: address": {
+   "en": [
+    "This is over 5 MB, which is too long for a data: address",
+    "This is over 5 MB, which is too long for a data: address",
+    "This is over 5 MB, which is too long for a data: address",
+    "This is over 5 MB, which is too long for a data: address. Too long.",
+    "This is over 5 MB, which is too long for a data: address. Way too long for a data: address!"
+   ],
+   "yue": [
+    "呢個大過 5 MB，做 data: 地址太長",
+    "呢個大過 5 MB，做 data: 地址太長",
+    "呢個大過 5 MB，做 data: 地址太長",
+    "呢個大過 5 MB，做 data: 地址太長。太長。",
+    "呢個大過 5 MB，做 data: 地址太長。做 data: 地址長到離譜！"
+   ]
+  },
+  "This part already has a lock.": {
+   "en": [
+    "This part already has a lock.",
+    "This part already has a lock.",
+    "This part already has a lock.",
+    "This part already has a lock. Already safe.",
+    "This part already has a lock. Already locked tight!"
+   ],
+   "yue": [
+    "呢部分已經有鎖。",
+    "呢部分已經有鎖。",
+    "呢部分已經有鎖。",
+    "呢部分已經有鎖。已經安全。",
+    "呢部分已經有鎖。已經鎖到實一實！"
+   ]
+  },
+  "This part cannot be locked: it has no fixed place on the page.": {
+   "en": [
+    "This part cannot be locked: it has no fixed place on the page.",
+    "This part cannot be locked: it has no fixed place on the page.",
+    "This part cannot be locked: it has no fixed place on the page.",
+    "This part cannot be locked: it has no fixed place on the page. Pick another part.",
+    "This part cannot be locked: it has no fixed place on the page. It keeps wandering, nothing to lock!"
+   ],
+   "yue": [
+    "呢部分鎖唔到：佢喺頁面冇固定位置。",
+    "呢部分鎖唔到：佢喺頁面冇固定位置。",
+    "呢部分鎖唔到：佢喺頁面冇固定位置。",
+    "呢部分鎖唔到：佢喺頁面冇固定位置。揀另一部分。",
+    "呢部分鎖唔到：佢喺頁面冇固定位置。佢周圍走，鎖唔到！"
+   ]
+  },
+  "This part cannot be restyled: it has no fixed place on the page.": {
+   "en": [
+    "This part cannot be restyled: it has no fixed place on the page.",
+    "This part cannot be restyled: it has no fixed place on the page.",
+    "This part cannot be restyled: it has no fixed place on the page.",
+    "This part cannot be restyled: it has no fixed place on the page. Pick another part.",
+    "This part cannot be restyled: it has no fixed place on the page. It keeps wandering, nothing to restyle!"
+   ],
+   "yue": [
+    "呢部分改唔到樣：佢喺頁面冇固定位置。",
+    "呢部分改唔到樣：佢喺頁面冇固定位置。",
+    "呢部分改唔到樣：佢喺頁面冇固定位置。",
+    "呢部分改唔到樣：佢喺頁面冇固定位置。揀另一部分。",
+    "呢部分改唔到樣：佢喺頁面冇固定位置。佢周圍走，改唔到樣！"
+   ]
+  },
+  "This part has no style of its own to copy yet.": {
+   "en": [
+    "This part has no style of its own to copy yet.",
+    "This part has no style of its own to copy yet.",
+    "This part has no style of its own to copy yet.",
+    "This part has no style of its own to copy yet. Restyle it first.",
+    "This part has no style of its own to copy yet. Nothing to copy yet, give it some style first!"
+   ],
+   "yue": [
+    "呢部分未有自己嘅樣式可以複製。",
+    "呢部分未有自己嘅樣式可以複製。",
+    "呢部分未有自己嘅樣式可以複製。",
+    "呢部分未有自己嘅樣式可以複製。先改樣。",
+    "呢部分未有自己嘅樣式可以複製。未有嘢複製，俾啲型佢先！"
+   ]
+  },
+  "This part is not inside a panel that folds.": {
+   "en": [
+    "This part is not inside a panel that folds.",
+    "This part is not inside a panel that folds.",
+    "This part is not inside a panel that folds.",
+    "This part is not inside a panel that folds. Nothing to fold.",
+    "This part is not inside a panel that folds. This one does not fold, it stands tall!"
+   ],
+   "yue": [
+    "呢部分唔喺收埋得嘅面板入面。",
+    "呢部分唔喺收埋得嘅面板入面。",
+    "呢部分唔喺收埋得嘅面板入面。",
+    "呢部分唔喺收埋得嘅面板入面。冇嘢收。",
+    "呢部分唔喺收埋得嘅面板入面。呢個唔摺得，佢企得好直！"
+   ]
+  },
+  "This picture could not be opened.": {
+   "en": [
+    "This picture could not be opened.",
+    "This picture could not be opened.",
+    "This picture could not be opened.",
+    "This picture could not be opened. Try another.",
+    "This picture could not be opened. That picture would not open up, try another!"
+   ],
+   "yue": [
+    "開唔到呢張圖。",
+    "開唔到呢張圖。",
+    "開唔到呢張圖。",
+    "開唔到呢張圖。試另一張啦。",
+    "開唔到呢張圖。嗰張圖唔肯開口，試過另一張！"
+   ]
+  },
+  "Those files are over 100 MB, so they were not read.": {
+   "en": [
+    "Those files are over 100 MB, so they were not read.",
+    "Those files are over 100 MB, so they were not read.",
+    "Those files are over 100 MB, so they were not read.",
+    "Those files are over 100 MB, so they were not read. Smaller please.",
+    "Those files are over 100 MB, so they were not read. Too big a bite, under 100 MB please!"
+   ],
+   "yue": [
+    "嗰啲檔大過 100 MB，所以冇讀。",
+    "嗰啲檔大過 100 MB，所以冇讀。",
+    "嗰啲檔大過 100 MB，所以冇讀。",
+    "嗰啲檔大過 100 MB，所以冇讀。細啲啦。",
+    "嗰啲檔大過 100 MB，所以冇讀。太大啖，100 MB 以下唔該！"
+   ]
+  },
+  "Type a name first. It can be up to 40 characters.": {
+   "en": [
+    "Type a name first. It can be up to 40 characters.",
+    "Type a name first. It can be up to 40 characters.",
+    "Type a name first. It can be up to 40 characters.",
+    "Type a name first. It can be up to 40 characters. Short is fine.",
+    "Type a name first. It can be up to 40 characters. Every thing needs a name, keep it under 40!"
+   ],
+   "yue": [
+    "請先打個名。最多 40 個字。",
+    "請先打個名。最多 40 個字。",
+    "請先打個名。最多 40 個字。",
+    "請先打個名。最多 40 個字。短短哋得。",
+    "請先打個名。最多 40 個字。樣樣都要有名，40 個字以內！"
+   ]
+  },
+  "Type a reply first.": {
+   "en": [
+    "Type a reply first.",
+    "Type a reply first.",
+    "Type a reply first.",
+    "Type a reply first. Then send.",
+    "Type a reply first. Say something first!"
+   ],
+   "yue": [
+    "請先打回覆。",
+    "請先打回覆。",
+    "請先打回覆。",
+    "請先打回覆。之後先送。",
+    "請先打回覆。講啲嘢先啦！"
+   ]
+  },
+  "Unlocked until you leave this page. Right-click it to lock it again or remove the lock.": {
+   "en": [
+    "Unlocked until you leave this page. Right-click it to lock it again or remove the lock.",
+    "Unlocked until you leave this page. Right-click it to lock it again or remove the lock.",
+    "Unlocked until you leave this page. Right-click it to lock it again or remove the lock.",
+    "Unlocked until you leave this page. Right-click it to lock it again or remove the lock. Until you leave.",
+    "Unlocked until you leave this page. Right-click it to lock it again or remove the lock. Unlocked for now, it locks again when you go!"
+   ],
+   "yue": [
+    "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。",
+    "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。",
+    "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。",
+    "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。直至你離開。",
+    "解鎖咗，直至你離開呢頁。右撳佢再鎖或者移除把鎖。暫時解鎖，你一走佢又鎖返！"
+   ]
+  },
+  "Wait cleared. The lock is still on.": {
+   "en": [
+    "Wait cleared. The lock is still on.",
+    "Wait cleared. The lock is still on.",
+    "Wait cleared. The lock is still on.",
+    "Wait cleared. The lock is still on. Lock still on.",
+    "Wait cleared. The lock is still on. Wait gone, but the lock holds firm!"
+   ],
+   "yue": [
+    "等候清咗。把鎖仍然鎖住。",
+    "等候清咗。把鎖仍然鎖住。",
+    "等候清咗。把鎖仍然鎖住。",
+    "等候清咗。把鎖仍然鎖住。鎖仲喺度。",
+    "等候清咗。把鎖仍然鎖住。等候冇咗，但把鎖照樣實！"
+   ]
+  },
+  "Write a seed first, or press New seed.": {
+   "en": [
+    "Write a seed first, or press New seed.",
+    "Write a seed first, or press New seed.",
+    "Write a seed first, or press New seed.",
+    "Write a seed first, or press New seed. Then generate.",
+    "Write a seed first, or press New seed. No seed, no world, plant one first!"
+   ],
+   "yue": [
+    "請先寫個種子，或者撳新種子。",
+    "請先寫個種子，或者撳新種子。",
+    "請先寫個種子，或者撳新種子。",
+    "請先寫個種子，或者撳新種子。之後先產生。",
+    "請先寫個種子，或者撳新種子。冇種子冇世界，種一粒先！"
+   ]
+  },
+  "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.": {
+   "en": [
+    "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.",
+    "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.",
+    "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed.",
+    "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed. It asks first.",
+    "Your browser asks before it opens VS Code. Nothing opens if VS Code is not installed. The browser knocks before opening VS Code!"
+   ],
+   "yue": [
+    "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。",
+    "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。",
+    "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。",
+    "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。佢會先問。",
+    "你嘅瀏覽器開 VS Code 之前會問。冇裝 VS Code 就乜都唔會開。瀏覽器開 VS Code 之前會先敲門！"
+   ]
+  },
+  "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.": {
+   "en": [
+    "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.",
+    "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.",
+    "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page.",
+    "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page. Make some room.",
+    "Your change was saved, but its history entry was not: this browser's storage for the website is full. Prune old history on the Activity page. Change saved, history book full, time for a clear-out!"
+   ],
+   "yue": [
+    "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。",
+    "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。",
+    "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。",
+    "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。騰啲位。",
+    "你嘅改動存咗，但歷史記錄冇存：呢個瀏覽器為網站嘅儲存位滿咗。請喺活動頁修剪舊歷史。改動存好，歷史書寫滿，係時候執吓！"
+   ]
+  },
+  "Your picture is the logo now": {
+   "en": [
+    "Your picture is the logo now",
+    "Your picture is the logo now",
+    "Your picture is the logo now",
+    "Your picture is the logo now. Looks great.",
+    "Your picture is the logo now. Your picture is the star now!"
+   ],
+   "yue": [
+    "你張圖而家係標誌",
+    "你張圖而家係標誌",
+    "你張圖而家係標誌",
+    "你張圖而家係標誌。好睇。",
+    "你張圖而家係標誌。你張圖而家係主角！"
+   ]
+  },
+  "Your words are behind a lock now. This tab stays signed in.": {
+   "en": [
+    "Your words are behind a lock now. This tab stays signed in.",
+    "Your words are behind a lock now. This tab stays signed in.",
+    "Your words are behind a lock now. This tab stays signed in.",
+    "Your words are behind a lock now. This tab stays signed in. Safe.",
+    "Your words are behind a lock now. This tab stays signed in. Words under lock and key, this tab keeps the key!"
+   ],
+   "yue": [
+    "你嘅字詞而家鎖住。呢個分頁保持登入。",
+    "你嘅字詞而家鎖住。呢個分頁保持登入。",
+    "你嘅字詞而家鎖住。呢個分頁保持登入。",
+    "你嘅字詞而家鎖住。呢個分頁保持登入。安全。",
+    "你嘅字詞而家鎖住。呢個分頁保持登入。字詞上咗鎖，呢個分頁攞住鎖匙！"
+   ]
+  },
+  "Your words file was cleared. The website shows its own wording again.": {
+   "en": [
+    "Your words file was cleared. The website shows its own wording again.",
+    "Your words file was cleared. The website shows its own wording again.",
+    "Your words file was cleared. The website shows its own wording again.",
+    "Your words file was cleared. The website shows its own wording again. As shipped.",
+    "Your words file was cleared. The website shows its own wording again. Words cleared, the website talks its own way again!"
+   ],
+   "yue": [
+    "清咗你嘅字詞檔。網站再用返自己嘅講法。",
+    "清咗你嘅字詞檔。網站再用返自己嘅講法。",
+    "清咗你嘅字詞檔。網站再用返自己嘅講法。",
+    "清咗你嘅字詞檔。網站再用返自己嘅講法。變返原廠。",
+    "清咗你嘅字詞檔。網站再用返自己嘅講法。字詞清咗，網站又講返自己嘅話！"
    ]
   }
  },

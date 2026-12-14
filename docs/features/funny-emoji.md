@@ -10,7 +10,7 @@ Two sliders from 1 (serious) to 5 (most playful), one for each language, and a s
 
 ## On this website
 
-Two playful levels from 1 to 5, one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices.
+Two playful levels from 1 (serious) to 5 (most playful), one for English and one for Cantonese, each with its own Back to 5, and the emoji switch for notices. Every fixed notice the website shows, 178 of them, has its own wording at each level in both languages: at 1 it is plain, at 5 it jokes, and Both shows the two side by side.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/settings.html#language)
 
@@ -24,7 +24,7 @@ What can be set is named under On this website. The look, motion and text size o
 
 ## When it goes wrong
 
-The levels change the wording of the website's messages and notices; page text is not written in five voices.
+Notices made from a name, a number or a message read from a file still have one wording at every level; patterns for them are next. Page text is not written in five voices.
 
 ## Privacy
 
@@ -32,7 +32,7 @@ This website has no analytics and no sign-in, and loads no script, font or pictu
 
 ## How it was checked
 
-A test reads the voice table; captures show the sliders and switch.
+A test reads every fixed notice in the website's scripts and fails when one has no five voices in English and Cantonese, and checks each voice has five levels. A level 5 notice in both languages was opened at 320 and 1440 pixels with nothing cut off; captures show the sliders and switch.
 
 ## Related
 
