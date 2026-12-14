@@ -4449,3 +4449,6 @@ html[data-motion=full] .x7z:not([hidden]){animation:sqOk .45s cubic-bezier(.2,.9
 html[data-motion=full] .xpw .note.bad{animation:sqBad .5s ease both}
 html[data-motion=full] [data-x-go][data-busy] svg{animation:sqPulse 1s ease-in-out infinite}
 @media (max-width:30rem){.x7zrow{grid-template-columns:minmax(0,1fr)}}
+
+/* Cantonese tab labels keep whole words together and only break when they must */
+html[lang="zh-HK"] .mctabs a span { word-break: keep-all; overflow-wrap: anywhere; }
