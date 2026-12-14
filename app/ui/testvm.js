@@ -1,7 +1,8 @@
-// The Test machines page: the machines VirtualBox knows on this PC in colour-coded groups with pins and
-// search; start, shut down, revert to clean and a two-key delete for the ones this app made; a new
-// throwaway machine made from a checked ISO, installed unattended and snapshotted clean; and the lab
-// domain controller's scripts, copied into the machine and its health checks run there.
+// The Test machines page: the machines VirtualBox and VMware know on this PC in colour-coded groups
+// with pins and search; start, shut down, revert to clean and a two-key delete for the ones this app
+// made; a new throwaway machine in one click, its media fetched or found and checked, installed
+// unattended with a password made and sealed here, then snapshotted clean; and lab-dc01 set up as a
+// domain controller in one run, from install to health checks. Steps only the person can take come last.
 // SPDX-License-Identifier: AGPL-3.0-only
 (() => {
   'use strict';
@@ -18,12 +19,14 @@
   const st = {
     platform: 'win32', providers: { virtualbox: {}, vmware: {} }, machines: [], error: '', folder: '', material: false, loaded: false,
     sel: '', group: 'all', mode: 'new', steps: [], made: null, busy: '', hashF: 0,
-    form: { provider: 'virtualbox', name: '', guest: 'win11', cpu: 4, memGb: 8, diskGb: 64, throwaway: true, material: true, password: '', iso: null, matched: false, group: '' },
-    dc: { domain: 'lab.local', check: VM.domainCheck('lab.local'), saved: null, copied: false, health: null, busy: '' },
+    sealed: true, host: null, hostAuto: false, hostF: -1, hostErr: '', media: {}, shaIn: '',
+    form: { provider: 'virtualbox', name: '', guest: 'win11', cpu: 4, memGb: 8, diskGb: 64, throwaway: true, material: true, licence: false, group: '' },
+    dc: { domain: 'lab.local', check: VM.domainCheck('lab.local'), saved: null, copied: false, health: null, busy: '', steps: [], licence: false },
   };
   const put = (node, ...kids) => node.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
   const motion = () => document.body.classList.contains('bsg-anim') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const provName = (p) => VM.PROVIDERS[p] || p;
+  const cssVars = (node, vars) => { for (const [k, v] of Object.entries(vars)) node.style.setProperty(k, String(v)); return node; };
   const selected = () => st.machines.find((m) => m.id === st.sel) || null;
   const dcMachine = () => st.machines.find((m) => m.name.toLowerCase() === 'lab-dc01' && m.mine) || null;
   const host = () => (st.platform === 'win32' ? 'Windows host' : st.platform === 'darwin' ? 'macOS host' : 'Linux host');
@@ -107,7 +110,7 @@
   const memS = stepper('Memory GB', 'memGb', 1, 128);
   const diskS = stepper('Disk GB', 'diskGb', 16, 2048, 8);
   const nameIn = el('input', { type: 'text', class: 'g-field', 'aria-label': 'Machine name', spellcheck: 'false', autocomplete: 'off', oninput: () => { st.form.name = nameIn.value; drawCheck(); } });
-  const pwIn = el('input', { type: 'password', class: 'g-field', 'aria-label': 'Password for the test account', autocomplete: 'new-password', placeholder: 'At least 8 characters, typed each time', oninput: () => { st.form.password = pwIn.value; drawCheck(); } });
+  const shaIn = el('input', { type: 'text', class: 'g-field g-tv-shain', 'aria-label': 'SHA-256 the publisher lists', spellcheck: 'false', autocomplete: 'off', placeholder: 'Paste the SHA-256 from the download page', oninput: () => { st.shaIn = shaIn.value; pasteSha(); } });
   const guestSel = el('select', { 'aria-label': 'Guest', onchange: () => setGuest(guestSel.value) }, VM.GUESTS.map((g) => el('option', { value: g.id, text: g.label })));
   const checkLine = el('p', { class: 'g-tv-check', role: 'status' });
   const createBtn = el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => create() }, Kit.icon('plus', 18), 'Create machine');
@@ -119,18 +122,23 @@
     st.form.guest = id; st.form.diskGb = Math.max(st.form.diskGb, DISK[id] || 32);
     if (VM.guestOf(id).id === 'win11') st.form.memGb = Math.max(st.form.memGb, 4);
     if (auto) st.form.name = freeName(id);
-    drawCentre();
+    st.form.licence = false; st.shaIn = ''; shaIn.value = '';
+    drawCentre(); loadMedia(id);
   }
+  const isWin = () => VM.guestOf(st.form.guest).os === 'windows';
+  // VMware Workstation drives Windows guests here; anything else on VMware is written as files.
+  const writesFiles = () => st.form.provider === 'vmware' && (!st.providers.vmware.drives || !isWin());
   function problem() {
     const f = st.form;
     const bad = VM.nameCheck(f.name, st.machines.map((m) => m.name)) || VM.sizeCheck(f);
     if (bad) return bad;
-    if (f.provider === 'virtualbox') {
-      if (!st.providers.virtualbox.found) return 'VirtualBox is not installed on this PC.';
-      if (!f.iso) return 'Pick the install ISO.';
-      if (!f.matched) return 'Compare the ISO\'s SHA-256 with the publisher\'s and tick that it matches.';
-      if (f.password.length < 8) return 'Type a password of at least 8 characters for the test account.';
-    }
+    if (writesFiles()) return '';
+    if (!st.providers[f.provider].found) return `Install ${provName(f.provider)}, under Yours to do.`;
+    const md = st.media[f.guest];
+    if (!md || md.state === 'busy') return 'Looking for the install media.';
+    if (md.state === 'yours') return `Download the ISO from ${md.host}, under Yours to do. It is found and checked by itself once it lands.`;
+    if (md.state === 'check') return `Paste the SHA-256 ${md.host} lists for ${md.name}, under Yours to do.`;
+    if (isWin() && !f.licence) return `Accept Microsoft's licence terms for ${VM.guestOf(f.guest).label}, the last step under Yours to do.`;
     return '';
   }
   function drawCheck() {
@@ -138,41 +146,71 @@
     checkLine.textContent = p;
     checkLine.hidden = !p;
     createBtn.disabled = !!p || !!st.busy;
-    createBtn.lastChild.textContent = st.form.provider === 'vmware' ? 'Write the machine' : 'Create machine';
+    createBtn.lastChild.textContent = writesFiles() ? 'Write the machine' : 'Create machine';
   }
+  // One row of What this needs: ok (here and checked), auto (fetched and checked by itself) or yours.
+  const needRow = (kind, label, sub, ...extra) => {
+    const btns = extra.filter((x) => x && x.classList?.contains('g-btn'));
+    const rest = extra.filter((x) => x && !x.classList?.contains('g-btn'));
+    // The person's own steps put their buttons under the words, so long text never runs under them.
+    return el('li', { class: `g-tv-need is-${kind}` },
+      el('span', { class: 'g-tv-mark', 'aria-hidden': 'true' }, Kit.icon(kind === 'ok' ? 'check' : kind === 'auto' ? 'download' : 'user', 14)),
+      el('span', { class: 'g-grow' }, el('b', { text: label }), sub ? el('span', { class: 'g-cap', text: sub }) : null, ...rest,
+        kind === 'yours' && btns.length ? el('span', { class: 'g-tv-needacts' }, ...btns) : null),
+      ...(kind === 'yours' ? [] : btns));
+  };
+  const pageBtn = (key, label) => el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => api.openPage(key) }, Kit.icon('globe', 16), label);
   function needsList() {
-    const f = st.form;
-    const found = { provider: !!st.providers[f.provider].found, iso: f.provider === 'vmware' || !!f.iso };
-    const items = VM.needs({ provider: f.provider, guest: f.guest, found });
-    const ver = st.providers[f.provider].version;
-    if (found.provider) items[0].label = `${provName(f.provider)}${ver && ver !== 'found' ? ` ${ver}` : ''} found on this PC`;
+    const f = st.form; const g = VM.guestOf(f.guest);
+    const rows = [];
+    // The provider.
+    const pv = st.providers[f.provider]; const ver = pv.version;
+    if (pv.found && (f.provider === 'virtualbox' || pv.drives || !isWin())) rows.push(['ok', `${provName(f.provider)}${ver && ver !== 'found' ? ` ${ver}` : ''} found on this PC`]);
+    else if (f.provider === 'vmware' && pv.found) rows.push(['ok', `VMware Workstation ${ver || ''} found`.trim(), 'vmware-vdiskmanager is not beside it, so the machine is written as files.']);
+    else if (f.provider === 'vmware') rows.push(['yours', 'VMware Workstation: download it from Broadcom', 'Broadcom asks for your sign-in, so that download is yours. Without it the machine is written as files.', pageBtn('vmware', 'Open Broadcom')]);
+    else if (st.host) rows.push(['yours', `Install VirtualBox ${st.host.version}`, `${st.host.name} is here, checked against virtualbox.org's SHA-256 list. Running the installer is your press.`,
+      el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => hostInstall() }, Kit.icon('shield', 16), 'Install VirtualBox')]);
+    else if (st.hostAuto) rows.push(['auto', st.hostF >= 0 ? `VirtualBox: downloading from virtualbox.org, ${Math.round(st.hostF * 100)}%` : 'VirtualBox: fetched from virtualbox.org and checked', st.hostErr || 'Its SHA-256 is checked against virtualbox.org\'s own list before you install it.',
+      st.hostF < 0 ? el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => hostGet() }, Kit.icon('download', 16), st.hostErr ? 'Try again' : 'Get it now') : null]);
+    else rows.push(['yours', 'VirtualBox: install it from your system\'s package manager', 'On this system VirtualBox comes from the package manager, which asks for your password.', pageBtn('virtualbox', 'Open virtualbox.org')]);
+    // The install media.
+    const md = st.media[f.guest];
+    if (writesFiles()) rows.push(['ok', `${g.iso.split(',')[0]}: the script asks for it and checks its SHA-256`]);
+    else if (!md || md.state === 'busy') rows.push(['auto', `${g.iso.split(',')[0]}: looking in Downloads and the Test machines folder`, st.hashF ? `Checking, ${Math.round(st.hashF * 100)}%` : '']);
+    else if (md.state === 'ready') rows.push(['ok', `${md.name}, checksum matches`, `Checked against ${md.source}.`]);
+    else if (md.state === 'auto') rows.push(['auto', `${md.name || g.iso.split(',')[0]}: downloaded from ${md.host} and checked`, md.note ? `${md.note} It is tried again when you create.` : `Its SHA-256 is checked against ${md.host}'s own list before it is used.`]);
+    else if (md.state === 'check') {
+      if (shaIn.value !== st.shaIn) shaIn.value = st.shaIn;
+      rows.push(['yours', `${md.name} found. Paste the SHA-256 ${md.host} lists for it`, md.mismatch ? 'It does not match the SHA-256 you pasted. Download it again, or paste the line for your language.' : 'It is compared with this file by itself as you paste.',
+        el('span', { class: 'g-tv-sha', text: `This file: ${md.sha256}` }), shaIn, pageBtn(f.guest, `Open ${md.host}`)]);
+    } else rows.push(['yours', `${g.iso.split(',')[0]}: download it`, md.why, pageBtn(f.guest, `Open ${md.host}`),
+      el('button', { type: 'button', class: 'g-btn is-text', disabled: st.busy === 'hash', onclick: () => pickIso() }, Kit.icon('folder', 16), 'Use one I have')]);
+    // The password, the machines left alone, and the licence.
+    if (!writesFiles()) rows.push(['ok', 'A strong password for the account tester is made for this machine', st.sealed ? 'Kept sealed by this PC\'s key store. Copy it from the machine when you need it.' : 'This PC has no key store, so it is kept only until the app closes.']);
+    rows.push(['ok', 'Only machines made by this app are changed. Others are left alone.']);
+    if (g.os === 'windows' && !writesFiles()) {
+      rows.push(f.licence ? ['ok', `Microsoft's licence terms for ${g.label}: you accepted them`, 'Evaluation media or your own key, never a shared one.']
+        : ['yours', `Accept Microsoft's licence terms for ${g.label}`, 'Evaluation media or your own key, never a shared one. Setup then runs without asking.',
+          el('label', { class: 'g-tv-match' }, el('input', { type: 'checkbox', checked: f.licence, onchange: (e) => { f.licence = e.target.checked; drawCentre(); } }), 'I accept them')]);
+    } else if (g.os !== 'windows') rows.push(['ok', 'Licence: free to use, no key needed']);
+    // Everything the app does by itself first; the steps only the person can take last.
     const list = el('ul', { class: 'g-tv-needs' });
-    items.forEach((it, i) => {
-      const row = el('li', { class: `g-tv-need${it.ok ? ' is-ok' : ' is-warn'}` },
-        el('span', { class: 'g-tv-mark', 'aria-hidden': 'true' }, Kit.icon(it.ok ? 'check' : 'warn', 14)),
-        el('span', { class: 'g-grow' }, el('b', { text: it.label }), it.ok ? null : el('span', { class: 'g-cap', text: it.fix })));
-      if (i === 1 && f.provider === 'vmware') row.querySelector('b').textContent = `${VM.guestOf(f.guest).iso.split(',')[0]}: the script asks for it and shows its SHA-256`;
-      if (i === 1 && f.provider === 'virtualbox') {
-        if (f.iso) {
-          row.querySelector('b').textContent = f.iso.name;
-          row.querySelector('.g-grow').append(el('code', { class: 'g-tv-sha', text: `SHA-256 ${f.iso.sha256}` }),
-            el('label', { class: 'g-tv-match' }, el('input', { type: 'checkbox', checked: f.matched, onchange: (e) => { f.matched = e.target.checked; drawCentre(); } }), 'It matches the publisher\'s SHA-256'));
-        } else if (st.busy === 'hash') row.querySelector('.g-grow').append(el('span', { class: 'g-cap', text: `Reading the ISO, ${Math.round(st.hashF * 100)}%` }));
-        row.append(el('button', { type: 'button', class: 'g-btn is-tonal', disabled: st.busy === 'hash', onclick: () => pickIso() }, Kit.icon('folder', 16), f.iso ? 'Another' : 'Pick ISO'));
-      }
-      list.append(row);
-    });
+    const mine = rows.filter((r) => r[0] !== 'yours'); const yours = rows.filter((r) => r[0] === 'yours');
+    for (const r of mine) list.append(needRow(...r));
+    if (yours.length) {
+      list.append(el('li', { class: 'g-tv-yours', text: yours.length === 1 ? 'Yours to do' : `Yours to do, ${yours.length} steps` }));
+      for (const r of yours) list.append(needRow(...r));
+    }
     return list;
   }
   function drawForm() {
     const f = st.form;
     if (nameIn.value !== f.name) nameIn.value = f.name;
-    if (pwIn.value !== f.password) pwIn.value = f.password;
     guestSel.value = f.guest; guestSel.dispatchEvent(new Event('g-sync'));
     cpuS.val.textContent = String(f.cpu); memS.val.textContent = String(f.memGb); diskS.val.textContent = String(f.diskGb);
     const seg = el('div', { class: 'g-seg g-tv-seg', role: 'group', 'aria-label': 'Where the machine runs' });
     for (const p of ['vmware', 'virtualbox']) {
-      seg.append(el('button', { type: 'button', 'aria-pressed': String(f.provider === p), onclick: () => { f.provider = p; drawCentre(); } },
+      seg.append(el('button', { type: 'button', 'aria-pressed': String(f.provider === p), onclick: () => { f.provider = p; drawCentre(); hostAuto(); } },
         el('span', { class: 'g-ck', 'aria-hidden': 'true' }, Kit.icon('check', 14)), provName(p)));
     }
     const vbox = f.provider === 'virtualbox';
@@ -193,26 +231,30 @@
         el('div', { class: 'g-grow' }, el('b', { text: 'Open in Material VirtualBox' }),
           el('span', { class: 'g-cap', text: 'Hands the new machine to the Material VirtualBox app when it is installed.' }),
           el('span', { class: 'g-cap g-tv-dim', text: st.material ? 'Default from the provider you picked' : 'Not installed on this PC' })),
-        sw(f.material && st.material, 'Open in Material VirtualBox', (on) => { f.material = on; }, !st.material)) : null,
+        sw(f.material && st.material, 'Open in Material VirtualBox', (on) => { f.material = on; }, !st.material))
+        : el('div', { class: 'g-tv-toggle' },
+          el('div', { class: 'g-grow' }, el('b', { text: 'Open in VMware Workstation' }),
+            el('span', { class: 'g-cap', text: 'Starts the new machine in a VMware Workstation window once its clean snapshot is taken.' }),
+            el('span', { class: 'g-cap g-tv-dim', text: st.providers.vmware.found ? 'Default from the provider you picked' : 'Not installed on this PC' })),
+          sw(f.material && st.providers.vmware.found, 'Open in VMware Workstation', (on) => { f.material = on; }, !st.providers.vmware.found)),
       el('p', { class: 'g-tv-label', text: 'What this needs' }),
       needsList(),
-      vbox ? el('label', { class: 'g-tv-row2' }, el('span', { class: 'g-tv-flabel', text: 'Password' }), pwIn) : null,
-      vbox ? el('p', { class: 'g-cap g-tv-dim', text: 'For the account tester inside the machine. It is handed to VirtualBox for the install and is not kept.' }) : null,
       checkLine,
       el('div', { class: 'g-tv-foot' },
-        el('p', { class: 'g-cap', text: vbox ? 'Missing pieces come from their publisher, and the ISO is checked here by its SHA-256 first. Licences and consent stay yours.' : 'The .vmx file and its script go to the Test machines folder. Run the script on this PC to make the disk and the clean snapshot.' }),
+        el('p', { class: 'g-cap', text: writesFiles() ? 'The .vmx file and its script go to the Test machines folder. Run the script on this PC to make the disk and the clean snapshot.' : 'Missing pieces are downloaded from their publisher and checked first. Licences and consent stay yours.' }),
         createBtn));
     drawCheck();
   }
   const stepsBox = el('ol', { class: 'g-tv-steps' });
   function drawMaking() {
     stepsBox.textContent = '';
-    const names = ['Make the machine', 'Install the guest', 'Network reachable', 'Guest tools answer', 'Snapshot clean taken'];
+    const names = ['Get and check the install media', 'Make the machine', 'Install the guest', 'Network reachable', 'Guest tools answer', 'Snapshot clean taken'];
     names.forEach((n, i) => {
       const s = st.steps[i] || { state: '', text: 'Waiting' };
       stepsBox.append(el('li', { class: `g-tv-stepi${s.state ? ` is-${s.state}` : ''}` },
         el('span', { class: 'g-tv-num', 'aria-hidden': 'true' }, s.state === 'done' ? Kit.icon('check', 14) : String(i + 1)),
-        el('b', { class: 'g-tv-sname', text: n }), el('span', { class: `g-chip${s.state === 'done' ? ' is-ok' : ''}`, text: s.text })));
+        el('b', { class: 'g-tv-sname', text: n }), el('span', { class: `g-chip${s.state === 'done' ? ' is-ok' : ''}`, text: s.text, title: s.text }),
+        s.state === 'now' && s.f >= 0 ? cssVars(el('span', { class: 'g-tv-bar2' }), { '--f': s.f }) : null));
     });
     const f = st.form;
     return [el('div', { class: 'g-tv-top' }, el('div', { class: 'g-grow' }, el('h1', { text: `Making ${f.name}` }),
@@ -234,16 +276,26 @@
           el('button', { type: 'button', class: 'g-btn is-filled', onclick: () => newForm() }, Kit.icon('arrow', 16), 'Back to the list')))];
     }
     const m = r.machine;
-    return [el('div', { class: 'g-tv-ready' },
-      el('span', { class: 'g-tv-big g-halo', 'aria-hidden': 'true' }, Kit.icon('check', 38)),
+    const confetti = el('div', { class: 'g-tv-confetti', 'aria-hidden': 'true' });
+    if (motion()) for (let i = 0; i < 18; i++) confetti.append(cssVars(el('i', { style: { left: `${(i * 53) % 100}%` } }), { '--d': `${(i % 6) * 0.12}s`, '--c': `var(--${['acc', 'acc2', 'acc3', 'warn'][i % 4]})` }));
+    const g = VM.guestOf(m.guest || st.form.guest);
+    const facts = [['Why', r.why || m.why || 'Testing'], ['Type', `${g.label} on ${provName(m.provider)}`], ['Host', host().replace(/ host$/, '')], ['IP', m.ip || 'Not answered yet']];
+    return [el('div', { class: 'g-tv-made', role: 'dialog', 'aria-label': `${m.name} is ready`, dataset: { g: 'dialog' } },
+      confetti,
+      el('div', { class: 'g-tv-screen', 'aria-hidden': 'true' }, el('span', { class: 'g-tv-screenglow' }), Kit.icon(g.os === 'windows' ? 'grid' : 'terminal', 40)),
+      el('div', { class: 'g-tv-fill', 'aria-hidden': 'true' }, el('span')),
+      el('p', { class: 'g-tv-kicker', text: 'New test machine created' }),
       el('h1', { text: `${m.name} is ready` }),
-      el('ul', { class: 'g-tv-oks' },
-        el('li', {}, Kit.icon('check', 16), el('b', { text: 'Network reachable' }), el('span', { class: 'g-cap', text: m.ip })),
-        el('li', {}, Kit.icon('check', 16), el('b', { text: 'Guest tools answer' }), el('span', { class: 'g-cap', text: `Version ${m.tools}` })),
-        el('li', {}, Kit.icon('check', 16), el('b', { text: 'Snapshot clean taken' }), el('span', { class: 'g-cap', text: m.throwaway ? 'It goes back to it on every shut down' : 'Revert to it any time' }))),
+      el('div', { class: 'g-tv-chips' },
+        el('span', { class: 'g-chip is-ok' }, Kit.icon('check', 14), 'Network reachable'),
+        el('span', { class: 'g-chip is-ok' }, Kit.icon('check', 14), 'Guest tools answer'),
+        el('span', { class: 'g-chip is-ok' }, Kit.icon('check', 14), 'Snapshot clean taken')),
+      el('dl', { class: 'g-tv-facts g-tv-madefacts' }, facts.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
+      el('p', { class: 'g-cap g-tv-dim', text: `Signs in as tester with a password made for it${st.sealed ? ', kept sealed on this PC' : ', kept until the app closes'}. ${m.throwaway ? 'It goes back to its clean snapshot on every shut down.' : 'Revert to its clean snapshot any time.'}` }),
       el('div', { class: 'g-tv-acts' },
+        el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => copyPw(m) }, Kit.icon('key', 16), 'Copy password'),
         el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => act(m.id, 'start') }, Kit.icon('play', 16), 'Start it'),
-        el('button', { type: 'button', class: 'g-btn is-filled', onclick: () => newForm() }, Kit.icon('arrow', 16), 'Back to the list')))];
+        el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => newForm() }, Kit.icon('arrow', 16), 'Back to the list')))];
   }
   function drawMachine(m) {
     const running = m.state === 'running' || m.state === 'paused';
@@ -265,6 +317,7 @@
         m.mine ? el('span', { class: 'g-chip', text: m.throwaway ? 'Throwaway' : 'Kept between runs' }) : el('span', { class: 'g-chip is-warn', text: 'Not made by this app' }),
         m.mine ? el('span', { class: `g-chip${m.clean ? ' is-ok' : ''}`, text: m.clean ? 'Snapshot clean' : 'No clean snapshot' }) : null),
       el('dl', { class: 'g-tv-facts' }, facts.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
+      m.why ? el('p', { class: 'g-tv-why' }, el('span', { class: 'g-tv-label', text: 'Why' }), el('b', { text: m.why })) : null,
       m.mine ? el('p', { class: 'g-tv-label', text: 'Group' }) : null,
       m.mine ? groups : el('p', { class: 'g-tv-note', text: 'This machine was made outside this app, so it is listed and left alone. Start or change it in VirtualBox.' }),
       m.mine ? el('div', { class: 'g-tv-acts' },
@@ -272,6 +325,7 @@
         m.provider === 'virtualbox' ? b('Open window', 'max', 'window', 'is-tonal', running) : null,
         b('Shut down', 'stop', 'shutdown', 'is-tonal', !running),
         b('Revert to clean', 'undo', 'revert', 'is-tonal', !m.clean),
+        m.hasCred ? el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => copyPw(m) }, Kit.icon('key', 16), 'Copy password') : null,
         el('button', { type: 'button', class: 'g-btn is-text is-danger', disabled: !!st.busy, onclick: () => remove(m) }, Kit.icon('trash', 16), 'Delete')) : null,
       m.mine && m.throwaway ? el('p', { class: 'g-cap g-tv-dim', text: 'Shut down takes it back to the clean snapshot, so nothing from this run is kept.' }) : null,
     ];
@@ -293,50 +347,77 @@
     if (!st.dc.check.error) await api.domain(d);
     drawRight();
   }
+  const DC_NAMES = ['Create lab-dc01 from Server 2025', 'Install the AD DS role', 'Promote to domain controller', 'Point DNS at itself', 'Run health checks'];
   function drawRight() {
     const dc = st.dc; const c = dc.check; const m = dcMachine();
     const ready = m && m.state === 'running';
     const pass = dc.health && dc.health.pass;
-    const steps = [
-      ['Create lab-dc01 from Server 2025', m ? 'done' : 'now', m ? (ready ? 'Running' : m.stateText) : ''],
-      ['Install the AD DS role', pass ? 'done' : dc.copied ? 'now' : '', ''],
-      ['Promote to domain controller', pass ? 'done' : dc.copied ? 'now' : '', ''],
-      ['Point DNS at itself', pass ? 'done' : dc.copied ? 'now' : '', ''],
-      ['Run health checks', pass ? 'done' : dc.health ? 'warn' : '', dc.health ? (pass ? 'Pass' : 'Problems') : ''],
-    ];
+    const running = dc.busy === 'run';
+    const mark = (s) => (s === 'done' ? Kit.icon('check', 14) : s === 'warn' ? Kit.icon('warn', 14) : s === 'now' ? el('span', { class: 'g-tv-pulse' }) : null);
+    const steps = DC_NAMES.map((label, i) => {
+      const live = dc.steps[i];
+      if (live) return [label, live.state, live.text];
+      if (pass) return [label, 'done', i === 4 ? 'Pass' : ''];
+      if (i === 0 && m) return [label, 'done', ready ? 'Running' : m.stateText];
+      if (i === 4 && dc.health) return [label, 'warn', 'Problems'];
+      return [label, '', ''];
+    });
     if (document.activeElement !== domIn) domIn.value = dc.domain;
     const health = VM.HEALTH(c.domain || dc.domain);
+    const winLabel = VM.guestOf('srv2025').label;
+    const needVbox = !st.providers.virtualbox.found;
+    const needLic = !m && !dc.licence;
+    const runOff = !!c.error || !!dc.busy || !!st.busy || needVbox || needLic || (m && !m.hasCred);
     right.textContent = '';
     put(right,
       el('div', { class: 'g-tv-head' }, el('div', { class: 'g-grow' }, el('h2', { text: 'Domain controller setup' }), el('p', { class: 'g-cap', text: 'One guided run for lab-dc01, from install to health checks.' }))),
       el('p', { class: 'g-tv-label', text: 'Domain name' }), domIn,
       c.error ? el('p', { class: 'g-tv-err', role: 'alert', text: c.error }) : el('p', { class: 'g-cap', text: `NetBIOS name ${c.netbios}.${c.advice ? ` ${c.advice}` : ''}` }),
       el('ol', { class: 'g-tv-dcsteps' }, steps.map(([label, s, note], i) => el('li', { class: `g-tv-dcstep${s ? ` is-${s}` : ''}` },
-        el('span', { class: 'g-tv-num', 'aria-hidden': 'true' }, s === 'done' ? Kit.icon('check', 14) : s === 'warn' ? Kit.icon('warn', 14) : s === 'now' ? Kit.icon('more', 14) : String(i + 1)),
-        el('b', { class: 'g-grow', text: label }),
-        i === 0 && !m ? el('button', { type: 'button', class: 'g-btn is-text', onclick: () => newForm({ guest: 'srv2025', name: 'lab-dc01', group: 'domain', cpu: 2, memGb: 4 }) }, 'Set up') : note ? el('span', { class: 'g-cap', text: note }) : null))),
-      el('div', { class: 'g-tv-dcacts' },
-        el('button', { type: 'button', class: 'g-btn is-tonal', disabled: !!c.error, onclick: () => dcSave() }, Kit.icon('download', 16), 'Save scripts'),
-        el('button', { type: 'button', class: 'g-btn is-tonal', disabled: !!c.error || !ready || !!dc.busy, title: ready ? '' : 'Start lab-dc01 first', onclick: () => dcCopy() }, Kit.icon('upload', 16), 'Copy into lab-dc01')),
-      dc.copied ? el('p', { class: 'g-cap', text: 'promote-dc.ps1 and dc-health.ps1 are on the desktop of lab-dc01. Run promote-dc.ps1 there as administrator; it asks for the restore password and restarts the server.' }) : null,
+        el('span', { class: 'g-tv-num', 'aria-hidden': 'true' }, mark(s) || String(i + 1)),
+        el('span', { class: 'g-grow' }, el('b', { text: label }), note ? el('span', { class: 'g-cap', text: note }) : null)))),
+      m && !m.hasCred ? el('p', { class: 'g-cap g-tv-dim', text: 'lab-dc01 was made before passwords were kept here, so the whole run cannot sign in. Save the scripts and run them inside it, or delete it and run again.' }) : null,
+      needVbox ? el('p', { class: 'g-cap g-tv-dim', text: 'VirtualBox runs lab-dc01. Get it from the steps in the middle first.' }) : null,
+      !m ? el('label', { class: 'g-tv-match g-tv-yourlic' }, el('input', { type: 'checkbox', checked: dc.licence, disabled: running, onchange: (e) => { dc.licence = e.target.checked; drawRight(); } }), `Yours: I accept Microsoft's licence terms for ${winLabel}`) : null,
+      el('button', { type: 'button', class: 'g-btn is-filled g-tv-runall', dataset: { g: 'cta' }, disabled: runOff, onclick: () => dcRun() }, Kit.icon(pass ? 'refresh' : 'play', 18),
+        running ? 'Setting up lab-dc01' : pass ? 'Run the whole setup again' : 'Run the whole setup'),
       el('div', { class: 'g-tv-health' },
         el('p', { class: 'g-tv-label', text: 'Health checks' }),
         el('ul', {}, health.map((h, i) => {
           const r = dc.health && dc.health.checks[i];
-          return el('li', { class: r ? (r.ok ? 'is-ok' : 'is-bad') : '' }, el('span', { class: 'g-grow', text: h }), el('span', { class: 'g-tv-hst', text: r ? (r.ok ? 'Pass' : 'Fails') : dc.busy === 'health' ? 'Running' : 'Not run' }));
+          return el('li', { class: r ? (r.ok ? 'is-ok' : 'is-bad') : '' }, el('span', { class: 'g-grow', text: h }), el('span', { class: 'g-tv-hst', text: r ? (r.ok ? 'Passed' : 'Fails') : dc.busy === 'health' || (running && dc.steps[4]) ? 'Running' : 'Not run' }));
         }))),
-      el('button', { type: 'button', class: 'g-btn is-tonal g-tv-runh', disabled: !!c.error || !ready || !!dc.busy, onclick: () => dcHealth() }, Kit.icon('check', 18), dc.busy === 'health' ? 'Running health checks' : 'Run health checks'));
+      el('div', { class: 'g-tv-dcacts' },
+        el('button', { type: 'button', class: 'g-btn is-tonal', disabled: !!c.error || !ready || !!dc.busy, onclick: () => dcHealth() }, Kit.icon('check', 16), dc.busy === 'health' ? 'Running health checks' : dc.health ? 'Run the checks again' : 'Run health checks'),
+        el('button', { type: 'button', class: 'g-btn is-text', disabled: !!c.error, onclick: () => dcSave() }, Kit.icon('download', 16), 'Save scripts')),
+      ready && !m.hasCred ? el('button', { type: 'button', class: 'g-btn is-text', disabled: !!c.error || !!dc.busy, onclick: () => dcCopy() }, Kit.icon('upload', 16), 'Copy into lab-dc01') : null,
+      dc.copied ? el('p', { class: 'g-cap', text: 'promote-dc.ps1 and dc-health.ps1 are on the desktop of lab-dc01. Run promote-dc.ps1 there as administrator; it asks for the restore password and restarts the server.' }) : null);
   }
-  // The test account's name and password, typed for each run inside the machine and not kept.
+  // The kept password signs in when this app made the machine; otherwise it is asked for once and not kept.
   async function askCred(what) {
+    const m = dcMachine();
+    if (m && m.hasCred) return { kept: true };
     const user = el('input', { type: 'text', class: 'g-field', value: 'tester', 'aria-label': 'Account', autocomplete: 'off' });
     const pw = el('input', { type: 'password', class: 'g-field', 'aria-label': 'Password', autocomplete: 'current-password', 'data-autofocus': '' });
     const ok = await Kit.dialog({ title: `Sign in to lab-dc01 to ${what}`, body: [
-      el('p', { text: 'The guest tools run this as an account inside the machine. The password is used once and is not kept.' }),
+      el('p', { text: 'This lab-dc01 was not given a password here. The guest tools run this as an account inside it; the password is used once and is not kept.' }),
       el('label', { class: 'g-tv-dlg' }, el('span', { text: 'Account' }), user), el('label', { class: 'g-tv-dlg' }, el('span', { text: 'Password' }), pw),
     ], actions: [{ label: 'Cancel', value: false }, { label: 'Go on', value: true, kind: 'filled', icon: 'key' }] });
     return ok && pw.value ? { user: user.value.trim() || 'tester', password: pw.value } : null;
   }
+  async function dcRun() {
+    const dc = st.dc;
+    dc.busy = 'run'; dc.steps = []; dc.health = null; drawRight();
+    const r = await api.dcRun(dc.domain, { licence: dc.licence });
+    dc.busy = '';
+    if (r.ok) {
+      dc.health = { pass: r.pass, checks: r.checks };
+      if (r.pass && motion()) { const b = right.getBoundingClientRect(); Kit.celebrate(b.left + b.width / 2, b.bottom - 80); }
+      Kit.toast(r.pass ? `${r.domain} is up on lab-dc01 and passes every health check.` : `${r.checks.filter((x) => !x.ok).length} health checks fail on lab-dc01.`, { error: !r.pass });
+    } else Kit.toast(r.error, { error: true });
+    await load();
+  }
+  api.onDcStep((s) => { st.dc.steps[s.n] = s; for (let i = 0; i < s.n; i++) if (!st.dc.steps[i]) st.dc.steps[i] = { state: 'done', text: '' }; drawRight(); });
   async function dcSave() {
     const r = await api.dcSave(st.dc.domain);
     if (!r.ok) { Kit.toast(r.error, { error: true }); return; }
@@ -346,6 +427,7 @@
   async function dcCopy(cred) {
     const m = dcMachine(); if (!m) return;
     cred = cred || await askCred('copy the scripts'); if (!cred) return;
+    if (cred.kept) cred = undefined;
     st.dc.busy = 'copy'; drawRight();
     const r = await api.dcCopy(m.id, st.dc.domain, cred);
     st.dc.busy = '';
@@ -355,6 +437,7 @@
   async function dcHealth(cred) {
     const m = dcMachine(); if (!m) return;
     cred = cred || await askCred('run the health checks'); if (!cred) return;
+    if (cred.kept) cred = undefined;
     st.dc.busy = 'health'; drawRight();
     const r = await api.dcHealth(m.id, st.dc.domain, cred);
     st.dc.busy = '';
@@ -369,13 +452,66 @@
   // ---------- Actions ----------
   async function load() {
     const s = await api.state();
-    Object.assign(st, { platform: s.platform, providers: s.providers, machines: s.machines, error: s.error, folder: s.folder, material: s.materialVbox, loaded: true });
+    Object.assign(st, { platform: s.platform, providers: s.providers, machines: s.machines, error: s.error, folder: s.folder, material: s.materialVbox, loaded: true,
+      sealed: s.sealed !== false, host: s.host || null, hostAuto: !!s.hostAuto });
     if (!st.dc.domain || st.dc.domain === 'lab.local') { st.dc.domain = s.domain; st.dc.check = VM.domainCheck(s.domain); }
     if (st.sel && !selected()) st.sel = '';
     if (!st.form.name) st.form.name = freeName(st.form.guest);
     if (!st.providers.virtualbox.found && st.providers.vmware.found) st.form.provider = 'vmware';
     if (s.error) Kit.toast(`VirtualBox did not list its machines: ${s.error}`, { error: true });
     drawList(); drawCentre(); drawRight();
+    loadMedia(st.form.guest); hostAuto();
+  }
+  // The install media for one guest: found, checked, fetched by itself, or the person's download.
+  async function loadMedia(guest) {
+    if (!st.media[guest]) st.media[guest] = { state: 'busy' };
+    const r = await api.media(guest);
+    if (r && r.ok) st.media[guest] = r.media;
+    if (st.mode === 'new' && st.form.guest === guest) drawCentre();
+  }
+  // While a download is the person's step, the Downloads folder is looked at again every few seconds.
+  setInterval(() => {
+    const md = st.media[st.form.guest];
+    if (st.mode === 'new' && !st.sel && root.offsetParent !== null && md && (md.state === 'yours' || (md.state === 'check' && md.mismatch))) loadMedia(st.form.guest);
+  }, 5000);
+  let shaT = 0;
+  function pasteSha() {
+    clearTimeout(shaT);
+    const s = st.shaIn.trim().toLowerCase().replace(/^sha256[:\s]*/, '');
+    if (!/^[0-9a-f]{64}$/.test(s)) return;
+    shaT = setTimeout(async () => {
+      const r = await api.mediaExpect(st.form.guest, s);
+      if (r.ok) { st.media[st.form.guest] = r.media; if (r.media.state === 'ready') { st.shaIn = ''; Kit.toast(`${r.media.name} matches. It is ready.`); } }
+      else Kit.toast(r.error, { error: true });
+      drawCentre();
+    }, 250);
+  }
+  // VirtualBox's installer is fetched and checked by itself; running it stays the person's press.
+  let hostTried = false;
+  function hostAuto() {
+    if (hostTried || !st.loaded || st.providers.virtualbox.found || st.host || !st.hostAuto || st.form.provider !== 'virtualbox') return;
+    hostTried = true; hostGet();
+  }
+  async function hostGet() {
+    st.hostF = 0; st.hostErr = ''; drawCentre();
+    const r = await api.hostGet();
+    st.hostF = -1;
+    if (r.ok) st.host = { name: r.name, version: r.version };
+    else st.hostErr = `The download stopped: ${r.error}`;
+    drawCentre();
+  }
+  api.onHost((h) => { st.hostF = h.f; if (st.mode === 'new' && !st.sel) drawCentre(); });
+  async function hostInstall() {
+    const r = await api.hostInstall();
+    if (r.ok) Kit.toast(`${r.name} opened. Finish it, then this page finds VirtualBox by itself.`);
+    else { Kit.toast(r.error, { error: true }); st.host = null; hostTried = false; }
+    drawCentre();
+  }
+  setInterval(() => { if (st.host && !st.providers.virtualbox.found && root.offsetParent !== null) load(); }, 8000);
+  async function copyPw(m) {
+    const r = await api.copyPassword(m.id);
+    if (r.ok) Kit.toast(`The password for ${r.user} on ${m.name} is copied. It leaves the clipboard after ${r.seconds} seconds.`);
+    else Kit.toast(r.error, { error: true });
   }
   function pick(id) { st.sel = id; if (st.mode !== 'making') st.mode = 'machine'; drawList(); drawCentre(); }
   function newForm(over) {
@@ -385,32 +521,32 @@
     drawList(); drawCentre();
   }
   async function pickIso(file) {
+    const g = st.form.guest;
     st.busy = 'hash'; st.hashF = 0; drawCentre();
-    const r = await api.pickIso(typeof file === 'string' ? file : undefined);
+    const r = await api.pickIso(typeof file === 'string' ? file : undefined, g);
     st.busy = '';
-    if (r && r.ok) { st.form.iso = r; st.form.matched = false; } else if (r) Kit.toast(r.error, { error: true });
-    drawCentre();
+    if (r && r.ok) {
+      if (r.match) Kit.toast(`${r.name} matches ${r.against}. It is ready.`);
+      else if (r.match === false) Kit.toast(`${r.name} does not match ${r.against}. Download it again.`, { error: true });
+      else Kit.toast(`${r.name} is found. Paste the SHA-256 from its download page.`);
+    } else if (r) Kit.toast(r.error, { error: true });
+    await loadMedia(g);
   }
   api.onHash((h) => { st.hashF = h.f; if (st.busy === 'hash') drawCentre(); });
+  // One click: media fetched and checked, the machine made, installed, checked and snapshotted.
   async function create() {
     if (problem()) { drawCheck(); return; }
     const f = st.form;
-    if (f.provider === 'virtualbox') {
-      const go = await Kit.dialog({ title: `Make ${f.name}?`, body: [
-        el('p', { text: `VirtualBox makes ${VM.guestOf(f.guest).label} with ${f.cpu} cores, ${f.memGb} GB memory and a ${f.diskGb} GB disk, in the Test machines folder, and installs it from ${f.iso.name} without asking anything more.` }),
-        el('p', { text: 'Only this machine is changed. It shows in VirtualBox with a note that this app made it.' }),
-      ], actions: [{ label: 'Cancel', value: false }, { label: 'Create machine', value: true, kind: 'filled', icon: 'plus' }] });
-      if (!go) return;
-    }
-    st.busy = 'create'; st.mode = f.provider === 'virtualbox' ? 'making' : 'new'; st.steps = []; drawCentre();
-    const r = await api.create({ provider: f.provider, name: f.name, guest: f.guest, cpu: f.cpu, memGb: f.memGb, diskGb: f.diskGb, throwaway: f.throwaway, group: f.group,
-      iso: f.iso && f.iso.file, isoSha: f.iso && f.iso.sha256, matched: f.matched, password: f.password });
-    st.busy = ''; f.password = '';
+    const files = writesFiles();
+    st.busy = 'create'; st.mode = files ? 'new' : 'making'; st.steps = []; drawCentre();
+    const r = await api.create({ provider: f.provider, name: f.name, guest: f.guest, cpu: f.cpu, memGb: f.memGb, diskGb: f.diskGb, throwaway: f.throwaway, group: f.group, licence: f.licence, write: files });
+    st.busy = '';
     if (r.ok) {
       st.made = r; st.mode = 'made';
-      if (motion()) { const b = centre.getBoundingClientRect(); requestAnimationFrame(() => Kit.celebrate(b.left + b.width / 2, b.top + 120)); }
+      if (motion() && !r.written) { const b = centre.getBoundingClientRect(); requestAnimationFrame(() => Kit.celebrate(b.left + b.width / 2, b.top + 140)); }
       if (r.machine && f.provider === 'virtualbox' && f.material && st.material) api.openMaterial();
-      f.iso = null; f.matched = false; f.group = '';
+      if (r.machine && f.provider === 'vmware' && f.material) api.action(r.machine.id, 'window');
+      f.group = ''; f.licence = false;
       await load();
       f.name = freeName(f.guest);
     } else { st.mode = 'new'; Kit.toast(r.error, { error: true }); }
@@ -434,7 +570,8 @@
   root.append(el('div', { class: 'g-tv-grid' }, left, centre, right));
   drawList(); drawCentre(); drawRight();
   load();
-  ui.testvm = { state: () => st, load, pick, newForm, pickIso, create, act, remove, setDomain, dcSave, dcCopy, dcHealth, setForm: (o) => { Object.assign(st.form, o); drawCentre(); } };
+  ui.testvm = { state: () => st, load, pick, newForm, pickIso, create, act, remove, setDomain, dcSave, dcCopy, dcHealth, dcRun, loadMedia, hostGet, copyPw,
+    setForm: (o) => { Object.assign(st.form, o); drawCentre(); if (o.guest) loadMedia(o.guest); }, setDc: (o) => { Object.assign(st.dc, o); drawRight(); } };
   ui.addCommand({ label: 'Test machines', run: () => ui.showWorkspace('testvm') });
   ui.addCommand({ label: 'New throwaway test machine', run: () => { ui.showWorkspace('testvm'); newForm(); } });
 })();

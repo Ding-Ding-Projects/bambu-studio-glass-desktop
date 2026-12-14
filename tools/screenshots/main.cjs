@@ -175,8 +175,27 @@ process.env.FAKE_VBOX_DIR = path.join(profile, 'Stand-in VirtualBox');
 process.env.FAKE_VBOX_SEED = '1';
 process.env.BSG_TVM_HOME = profile;
 process.env.BSG_TVM_POLL_MS = '700';
-files.iso = path.join(profile, 'Win11_24H2_English_x64.iso');
-{ const iso = Buffer.alloc(40000); iso.write('\x01CD001', 32768, 'latin1'); fs.writeFileSync(files.iso, iso); }
+// VMware Workstation's vmrun and vmware-vdiskmanager are stand-ins too.
+process.env.BSG_VMRUN = path.join(appDir, 'tests', 'fixtures', 'fake-vmware.cjs');
+process.env.BSG_VMDISK = process.env.BSG_VMRUN;
+process.env.FAKE_VMWARE_DIR = path.join(profile, 'Stand-in VMware');
+fs.mkdirSync(process.env.FAKE_VMWARE_DIR, { recursive: true });
+// Windows ISOs wait in a Downloads folder; the publishers' download sites are a local folder laid out
+// by host, with a small Ubuntu image and its SHA256SUMS, so nothing is fetched from the internet.
+process.env.BSG_TVM_DOWNLOADS = path.join(profile, 'Downloads');
+process.env.BSG_TVM_MEDIA_BASE = path.join(profile, 'Publishers');
+{
+  const disc = (n) => { const b = Buffer.alloc(40000 + n); b.write('\x01CD001', 32768, 'latin1'); return b; };
+  fs.mkdirSync(process.env.BSG_TVM_DOWNLOADS, { recursive: true });
+  files.iso = path.join(process.env.BSG_TVM_DOWNLOADS, 'Win11_24H2_English_x64.iso');
+  fs.writeFileSync(files.iso, disc(0));
+  fs.writeFileSync(path.join(process.env.BSG_TVM_DOWNLOADS, '26100.1742.240906-0331.ge_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso'), disc(1));
+  const ub = path.join(process.env.BSG_TVM_MEDIA_BASE, 'releases.ubuntu.com', '24.04');
+  fs.mkdirSync(ub, { recursive: true });
+  const img = disc(2);
+  fs.writeFileSync(path.join(ub, 'ubuntu-24.04.1-desktop-amd64.iso'), img);
+  fs.writeFileSync(path.join(ub, 'SHA256SUMS'), `${require('node:crypto').createHash('sha256').update(img).digest('hex')} *ubuntu-24.04.1-desktop-amd64.iso\n`);
+}
 // The Installer studio reads a sample build folder made here (sparse files of plausible sizes, no
 // real program) and stand-in toolchains that write small placeholder installers.
 process.env.FAKE_TOOL_DELAY = '1200';

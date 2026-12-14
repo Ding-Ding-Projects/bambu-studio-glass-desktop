@@ -249,7 +249,7 @@ function registerIpc() {
   const rqTools = process.env.BSG_RQ_GH ? { gh: process.execPath, ghPre: [process.env.BSG_RQ_GH], env: { ELECTRON_RUN_AS_NODE: '1' } } : {};
   registerRqpackIpc({ ipcMain, shell, getWin: () => win, onDone: vdiskList.addDisk, tools: rqTools });
   registerExtensionsIpc({ ipcMain, dialog, shell, app, getWin: () => win });
-  registerTestvmIpc({ ipcMain, dialog, shell, app, getWin: () => win });
+  registerTestvmIpc({ ipcMain, dialog, shell, app, safeStorage, clipboard, getWin: () => win, fetch: (url, opts) => net.fetch(url, opts) });
   registerInstallerIpc({ ipcMain, dialog, shell, app, getWin: () => win });
   registerOllamaIpc({ ipcMain, shell, getWin: () => win });
   registerWebAppIpc({ ipcMain, shell, app, getWin: () => win });

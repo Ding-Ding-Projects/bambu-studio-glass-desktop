@@ -94,6 +94,8 @@ switch (cmd) {
   case 'guestproperty': {
     const v = find(args[1]);
     const prop = args[2];
+    // A domain controller restarting after its promotion: no guest tools for a few looks.
+    if (v.rebooting > 0) { v.rebooting -= 1; out('No value set!'); break; }
     if (v.installing && v.state === 'running') {
       v.guestPolls += 1;
       if (v.guestPolls >= 2) { v.tools = '7.1.4r165100'; v.net = '10.0.2.31'; v.installing = false; }
@@ -127,7 +129,7 @@ switch (cmd) {
   }
   case 'guestcontrol': {
     const v = find(args[0]);
-    if (v.state !== 'running' || !v.tools) die('The guest execution service is not ready (yet)');
+    if (v.state !== 'running' || !v.tools || v.rebooting > 0) die('The guest execution service is not ready (yet)');
     const pw = opt(args, '--passwordfile');
     if (!opt(args, '--username') || !pw || !fs.existsSync(pw)) die('No credentials');
     if (args[1] === 'copyto') {
@@ -137,7 +139,16 @@ switch (cmd) {
     }
     const enc = args[args.indexOf('-EncodedCommand') + 1] || '';
     const script = Buffer.from(enc, 'base64').toString('utf16le');
-    if (/dcdiag/.test(script)) {
+    if (/^# bsg-dc-role/.test(script)) { v.role = true; out('AD DS role installed.'); }
+    else if (/^# bsg-dc-promote/.test(script)) {
+      // The restore password must have been copied in as a file, never on the command line.
+      if (!v.role) die('The AD DS role is not installed');
+      if (!(v.copied || []).some((c) => /bsg-dsrm\.txt$/.test(c))) die('bsg-dsrm.txt was not copied in');
+      v.promoted = true; v.rebooting = 2; out('The operation completed successfully. The server will restart.');
+    } else if (/^# bsg-dc-dns/.test(script)) {
+      if (!v.promoted || !opt(args, '--domain')) die('Logon failure: unknown user name or bad password');
+      out('DNS points at itself.');
+    } else if (/dcdiag/.test(script)) {
       if (process.env.FAKE_VBOX_HEALTH === 'fail') { out('SYSVOL share missing'); save(); process.exit(1); }
       out('All health checks pass.');
     } else if (/Install-ADDSForest/.test(script)) out('The operation completed successfully. The server will restart.');

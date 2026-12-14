@@ -361,12 +361,17 @@ module.exports = {
     { name: 'extensions-run', run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); window.bsgUi.extensions.pick('plate-label'); await window.bsgUi.extensions.run();`, wait: 1400 },
     { name: 'extensions-refused', pick: 'extBad', run: `window.bsgUi.extensions.install();`, wait: 1400 },
     { name: 'extensions-allow', run: `document.querySelectorAll('.g-scrim, .g-alarm, .g-toast').forEach((n) => n.remove()); const x = window.bsgUi.extensions; x.pick('spool-sync'); await x.allow(); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); await x.run();`, wait: 1600 },
-    // Test machines: a new throwaway Windows 11 machine with its ISO picked and checked, made through the
-    // stand-in VirtualBox, ready with its clean snapshot; then the domain controller passing its checks.
-    { name: 'testvm', pick: 'iso', run: go('testvm') + `document.querySelectorAll('.g-toast, .g-scrim').forEach((n) => n.remove()); const t = window.bsgUi.testvm; await t.load(); t.newForm(); t.setForm({ name: 'Win11 24H2 smoke', group: 'release' }); await t.pickIso(); t.setForm({ matched: true, password: 'shots only' });`, wait: 1600 },
-    { name: 'testvm-making', run: `window.__tvm = window.bsgUi.testvm.create(); await new Promise((r) => setTimeout(r, 600)); [...document.querySelectorAll('.g-dialog')].pop().querySelector('.g-btn.is-filled').click();`, wait: 1700 },
-    { name: 'testvm-ready', run: `await window.__tvm; document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 1800 },
-    { name: 'testvm-dc', run: `const t = window.bsgUi.testvm; const dc = t.state().machines.find((m) => m.name === 'lab-dc01'); t.pick(dc.id); await t.dcHealth({ user: 'tester', password: 'shots only' }); document.querySelectorAll('.g-toast').forEach((x) => x.remove());`, wait: 1800 },
+    // Test machines: a new throwaway Windows 11 machine whose ISO waits in Downloads, the steps that
+    // are the owner's last; then those done and the machine made through the stand-in VirtualBox, ready
+    // with its clean snapshot; Ubuntu fetched and checked by itself; VMware; and the one-run domain controller.
+    { name: 'testvm', run: go('testvm') + `document.querySelectorAll('.g-toast, .g-scrim').forEach((n) => n.remove()); const t = window.bsgUi.testvm; await t.load(); t.newForm(); t.setForm({ name: 'Win11 24H2 smoke', group: 'release' }); await t.loadMedia('win11');`, wait: 1600 },
+    { name: 'testvm-yours', run: `document.querySelector('#ws-testvm .g-tv-centre').scrollTop = 1e5;`, wait: 900 },
+    { name: 'testvm-yours-done', run: `document.querySelector('#ws-testvm .g-tv-centre').scrollTop = 0; const t = window.bsgUi.testvm; const md = t.state().media.win11; await window.bsg.testvm.mediaExpect('win11', md.sha256); await t.loadMedia('win11'); t.setForm({ licence: true });`, wait: 1600 },
+    { name: 'testvm-making', run: `window.__tvm = window.bsgUi.testvm.create();`, wait: 2600 },
+    { name: 'testvm-ready', run: `await window.__tvm; document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 2200 },
+    { name: 'testvm-linux', run: `const t = window.bsgUi.testvm; t.newForm(); t.setForm({ guest: 'ubuntu', name: 'Ubuntu test', diskGb: 32 }); await t.loadMedia('ubuntu');`, wait: 1600 },
+    { name: 'testvm-vmware', run: `const t = window.bsgUi.testvm; t.setForm({ provider: 'vmware', guest: 'win11', name: 'Win11 on VMware', diskGb: 64, licence: true }); await t.loadMedia('win11');`, wait: 1600 },
+    { name: 'testvm-dc', run: `const t = window.bsgUi.testvm; const api = window.bsg.testvm; const old = t.state().machines.find((m) => m.name === 'lab-dc01'); if (old) { await api.action(old.id, 'shutdown'); await api.action(old.id, 'delete'); } await t.load(); t.setForm({ provider: 'virtualbox' }); const md = (await api.media('srv2025')).media; if (md.state === 'check') await api.mediaExpect('srv2025', md.sha256); t.setDc({ licence: true }); await t.dcRun(); document.querySelectorAll('.g-toast').forEach((x) => x.remove()); const dc = t.state().machines.find((m) => m.name === 'lab-dc01'); if (dc) t.pick(dc.id);`, wait: 2200 },
     { name: 'testvm-other', run: `const t = window.bsgUi.testvm; t.pick(t.state().machines.find((m) => !m.mine).id);`, wait: 1000 },
     // Installer studio: the sample build as the payload, the setup flow and the toolchains, then a
     // build with stand-in tools, and the workflow written for GitHub Actions.
