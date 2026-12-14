@@ -2,7 +2,7 @@
 
 # Minecraft world generator
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Generates Minecraft worlds with typed settings and a chosen size.
 
 ## On this website
 
-Out of scope for this project, as its design board says.
+Tools has a World generator on the Minecraft rule examples page: server version, size in chunks, square or circle, seed, level type and world options. It draws a map from the seed with the world border and spawn, and makes a real server.properties with a plan of chunks, region files and disk size. The EULA box is yours to tick; the example never writes eula.txt.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/minecraft.html#worldgen)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website makes a real server.properties and a world plan from these settings on its Minecraft rule examples page; this app hosts no game server.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open the World generator tab, pick the size and seed, then press Generate the world plan.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+This app hosts no Minecraft server, so no world is generated here. The map is drawn from the seed to show size and shape; the server draws its own land from the same seed on its first start.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Seeds and settings stay in this tab. Nothing is sent anywhere.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run changed size, shape and level type and made the plan; captures at desktop, phone and 320 pixels.
 
 ## Related
 

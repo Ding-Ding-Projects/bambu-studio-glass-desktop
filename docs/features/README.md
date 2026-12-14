@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 18 work there in part, 22 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 20 work there in part, 20 are described only.
 
 ## Language and voice
 
@@ -102,8 +102,8 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [Visual installer builder](installer-builder.md) | Partly here | A studio for designing Windows installers without writing scripts. |
 | [Web app builder](docker-app-builder.md) | Partly here | A drag-and-drop studio that builds web apps which run in Docker. |
 | [Minecraft server manager](minecraft-server-manager.md) | Article only | Creates and runs Minecraft servers on this PC, in Docker or over SSH. |
-| [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Article only | Lets server operators approve players for the whitelist. |
-| [Minecraft world generator](minecraft-world-generator.md) | Article only | Generates Minecraft worlds with typed settings and a chosen size. |
+| [Minecraft whitelist approval](minecraft-whitelist-approval.md) | Partly here | Lets server operators approve players for the whitelist. |
+| [Minecraft world generator](minecraft-world-generator.md) | Partly here | Generates Minecraft worlds with typed settings and a chosen size. |
 | [Local model manager](ollama-suite.md) | Partly here | Manages AI models that run on your own PC through Ollama. |
 | [API runner](api-running-machine.md) | Partly here | Sends web requests and keeps them in collections, like a request workbench. |
 | [Open in your editor](external-editor.md) | Partly here | Finds the code editors you have and opens a project or a file in the one you choose. |

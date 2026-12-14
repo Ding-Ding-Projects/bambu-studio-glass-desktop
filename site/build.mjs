@@ -1027,6 +1027,105 @@ ${head('Instruction mirror', 'The repository keeps a copy of its working instruc
     });
   }
 
+  // ---------------------------------------------------------------- Minecraft rule examples
+  // Two rules of the shared rule book are for apps that host Minecraft servers. This app hosts none,
+  // so this page shows each rule working on samples and makes the real files a server reads
+  // (whitelist.json and server.properties) without running anything (src/mc-core.js, src/mc.js).
+  {
+    const reqs = ['Real enable, configure and disable per server', 'Visitor page opens without management sign-in', 'One-time code inside the disconnect message', 'No link inside the disconnect message',
+      'Expired, rate-limited and replayed codes refused', 'Wrong server or wrong profile refused', 'Bans and privileged identities preserved', 'Native readback, then an ordinary reconnect'];
+    const servers = [['survival', 'Sample server: survival, 1.21.4'], ['creative', 'Sample server: creative, 1.21.1'], ['modded', 'Sample server: modded, 1.20.1']];
+    const steps = [['Disconnect message shows a code', 'The code works once, for this server and this player, and holds no link'], ['Visitor opens the approval page', 'Its address is shared separately, with no management sign-in'],
+      ['Native whitelist readback', 'The entry is read back from whitelist.json for this server and player'], ['Ordinary reconnect', 'The visitor joins like any listed player']];
+    const sw = (attr, id, label, on) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="${on}" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
+    const scope = (what, bring) => `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Out of scope for this slicer</span></span><p>${what}</p><p class="cap"><b>What would bring it in scope:</b> ${bring}</p></div></section>`;
+    const opts = [['structures', 'Generate structures', 'Villages, temples and other structures appear', 'switch'], ['difficulty', 'Difficulty', 'How hard the world is from the start', 'seg'], ['view', 'View distance', 'Chunks sent to each player in every direction', 'range'], ['motd', 'Server list message', 'The line shown in the server list', 'text']];
+    page({
+      file: 'minecraft.html', title: 'Minecraft rule examples', active: 'tools', scripts: ['mc-core.js', 'mc.js'],
+      desc: 'Whitelist approval and world generation, as the shared rules describe them for apps that host Minecraft servers, working on samples and making the files a server reads.',
+      body: `<div class="mcpage" data-mc>
+${head('Minecraft rule examples', 'Two shared rules are for apps that host Minecraft servers. This app slices models and drives printers, so it hosts no game server. Here both rules work on samples, and the files a real server reads are made in this browser: whitelist.json and server.properties.')}
+<nav class="mctabs needs-js" aria-label="Rule">${[['whitelist', 'lock', 'Whitelist approval'], ['worldgen', 'globe', 'World generator']].map(([v, ic, l], n) => `<a href="#${v}" data-mc-tab="${v}" aria-current="${n === 0 ? 'true' : 'false'}">${icon(ic, 's')}<span>${l}</span></a>`).join('')}</nav>
+<section class="mcsec" id="whitelist" aria-labelledby="h-wl">
+  <h2 id="h-wl" class="mch">${icon('lock', 's')}Whitelist approval</h2>
+  ${scope('This rule covers apps that host Minecraft servers. Bambu Studio Glass hosts no game server, so it has no whitelist to manage. The visitor flow below runs on a sample server in this tab.', 'a Minecraft server manager inside this app. Nothing in the design set plans one.')}
+  <div class="mcgrid">
+    <section class="card mcreq" data-scope data-noun="requirements" aria-labelledby="h-req">
+      <div class="head"><div><h3 id="h-req">What the rule asks for</h3><p class="cap">${reqs.length} items</p></div>${searchBox('Search the requirements', 'Search requirements')}</div>
+      <ul class="mclist">${reqs.map((r) => `<li data-item data-text="${esc(r)}">${icon('okcircle', 's')}<span>${esc(r)}</span><span class="chip ok" data-mc-req>Shown below</span></li>`).join('')}</ul>
+      <p class="empty" data-empty hidden>No requirement matches this search.</p><span class="count vh" data-count role="status"></span>
+    </section>
+    <section class="card mcops" aria-labelledby="h-ops">
+      <h3 id="h-ops">Operator controls</h3><p class="cap">Per server, on the server's own whitelist</p>
+      <div data-mc-srv>${combo('Server', servers.map(([v, l]) => ({ value: v, label: l, icon: 'server' })))}</div>
+      ${sw('data-mc-wl', 'mc-wl', 'Whitelist: only listed players can join', true)}
+      ${sw('data-mc-va', 'mc-va', 'Visitor approval page: off until an operator turns it on', false)}
+      <label class="mclife"><span>Code lifetime</span><input class="needs-js" type="range" min="1" max="15" value="5" step="1" data-mc-life aria-label="Code lifetime in minutes"><output data-mc-lifeout>5 min</output></label>
+      <p class="cap">Short on purpose: a code works once, for one server and one player.</p>
+      <div class="mcalways"><span class="lbl">Always protected</span><span class="chip ok">${icon('shield', 's')}<span>Bans stay in force</span></span><span class="chip ok">${icon('key', 's')}<span>Operators untouched</span></span></div>
+      <label class="mcfield"><span class="lbl">Banned players on this server</span><input class="tin" type="text" value="Griefer_Sample" data-mc-bans autocomplete="off" spellcheck="false"></label>
+      <p class="mcop" data-mc-op role="status">Whitelist on, visitor page off: only operators add players.</p>
+    </section>
+    <section class="card mcflow" aria-labelledby="h-flow">
+      <h3 id="h-flow">Visitor flow</h3><p class="cap">An approval counts only after the whitelist reads back and the visitor reconnects normally.</p>
+      <label class="mcfield"><span class="lbl">Player name</span><input class="tin" type="text" value="Steve_Sample" maxlength="16" data-mc-name autocomplete="off" spellcheck="false"></label>
+      <ol class="mcsteps" data-mc-steps>${steps.map(([t, c], n) => `<li data-mc-step="${n}" style="--d:${n}"><span class="mcdot">${n + 1}</span><span class="w"><strong>${esc(t)}</strong><span class="cap">${esc(c)}</span></span><span class="chip mute" data-mc-st>Waiting</span></li>`).join('')}</ol>
+      <div class="mcmsg" data-mc-msg hidden><span class="lbl">Disconnect message</span><p data-mc-msgtext></p></div>
+      <label class="mcfield"><span class="lbl">Code on the visitor page</span><input class="tin mono" type="text" maxlength="7" placeholder="ABC-DEF" data-mc-code autocomplete="off" spellcheck="false"></label>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-mc-join>${icon('server', 's')}<span>Join the server</span></button><button type="button" class="btn tone needs-js" data-mc-approve>${icon('key', 's')}<span>Approve with the code</span></button></div>
+      <div class="mcbtns"><button type="button" class="btn fill needs-js" data-mc-play>${icon('play', 's')}<span>Play the visitor flow</span></button><button type="button" class="btn text needs-js" data-mc-reuse>${icon('undo', 's')}<span>Try a reused code</span></button><button type="button" class="btn text needs-js" data-mc-reset>${icon('reset', 's')}<span>Reset</span></button></div>
+      <p class="mcres" data-mc-res role="status" hidden></p>
+      <div class="mcconf" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.13) % 1.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
+    </section>
+    <section class="card mcwl" aria-labelledby="h-wlj">
+      <h3 id="h-wlj">whitelist.json</h3><p class="cap" data-mc-wlcount>No players listed yet.</p>
+      <pre class="mcpre"><code data-mc-wljson>[]</code></pre>
+      <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('upload', 's')}<span>Import whitelist.json</span><input type="file" accept=".json,application/json" data-mc-import></label><button type="button" class="btn tone needs-js" data-mc-export>${icon('download', 's')}<span>Download whitelist.json</span></button></div>
+      <p class="cap">Ids here are the ones an offline-mode server gives a name. An online-mode server lists each account's own id, which only Mojang can say, so add those players on the server itself.</p>
+    </section>
+  </div>
+</section>
+<section class="mcsec" id="worldgen" aria-labelledby="h-wg">
+  <h2 id="h-wg" class="mch">${icon('globe', 's')}World generator</h2>
+  ${scope('The rule asks every Minecraft server tab for a world generator. This slicer has no server tabs and runs no game server. The settings below make a real server.properties and a plan of the world, and the preview is drawn from the seed in this tab.', 'a Minecraft server manager in this app. None is planned.')}
+  <div class="mcgrid mcwg">
+    <section class="card mcprev" aria-labelledby="h-prev">
+      <h3 id="h-prev">Preview</h3>
+      <div class="mcchips"><span class="chip acc" data-mc-size>100 by 100 chunks</span><span class="chip mute" data-mc-blocks>1600 by 1600 blocks</span><span class="chip mute" data-mc-shapecap>Square, spawn at the centre</span></div>
+      <canvas class="mccanvas" width="256" height="256" data-mc-canvas role="img" aria-label="A map of land and water drawn from the seed, with the world border">A map drawn from the seed.</canvas>
+      <p class="cap">Drawn from the seed in this browser to show the size and shape. A real server draws its own land from the same seed.</p>
+    </section>
+    <section class="card mcset" aria-labelledby="h-set">
+      <h3 id="h-set">Generator settings</h3>
+      <div data-mc-ver>${combo('Server version', [['1.21.4', 'Server version 1.21.4'], ['1.21.1', 'Server version 1.21.1'], ['1.20.1', 'Server version 1.20.1']].map(([v, l]) => ({ value: v, label: l, icon: 'server' })))}</div>
+      <label class="mclife"><span>Size in chunks</span><input class="needs-js" type="range" min="16" max="512" value="100" step="4" data-mc-chunks aria-label="Size in chunks, each side"><output data-mc-chunksout>100</output></label>
+      <div class="seg needs-js mcshape" role="group" aria-label="Area" data-mc-shape><button type="button" data-value="square" aria-pressed="true">${icon('grid', 's')}<span>Square</span></button><button type="button" data-value="circle" aria-pressed="false">${icon('circle', 's')}<span>Circle</span></button></div>
+      <div class="mcseed"><label class="mcfield"><span class="lbl">Seed</span><input class="tin mono" type="text" value="glass-sample-42" maxlength="64" data-mc-seed autocomplete="off" spellcheck="false"></label><button type="button" class="btn tone needs-js" data-mc-newseed>${icon('spark', 's')}<span>New seed</span></button></div>
+      <div data-mc-type>${combo('Level type', [['minecraft:normal', 'Level type: normal'], ['minecraft:flat', 'Level type: flat'], ['minecraft:large_biomes', 'Level type: large biomes'], ['minecraft:amplified', 'Level type: amplified']].map(([v, l]) => ({ value: v, label: l, icon: 'globe' })))}</div>
+      <div class="mcopts" data-scope data-noun="options">
+        <div class="head"><div><span class="lbl">World options</span></div>${searchBox('Search the world options', 'Search options')}</div>
+        ${opts.map(([k, t, c, kind]) => `<div class="mcopt" data-item data-text="${esc(`${t} ${c}`)}"><span class="w"><strong id="mco-${k}">${esc(t)}</strong><span class="cap">${esc(c)}</span></span>${kind === 'switch' ? `<button type="button" class="switch needs-js" role="switch" aria-checked="true" aria-labelledby="mco-${k}" data-mc-opt="${k}"><span class="thumb">${icon('check', 's')}</span></button>`
+          : kind === 'seg' ? `<div class="seg needs-js" role="group" aria-labelledby="mco-${k}" data-mc-opt="${k}">${[['peaceful', 'okcircle'], ['easy', 'check'], ['normal', 'shield'], ['hard', 'warn']].map(([d, ic]) => `<button type="button" data-value="${d}" aria-pressed="${d === 'normal'}">${icon(ic, 's')}<span>${d[0].toUpperCase() + d.slice(1)}</span></button>`).join('')}</div>`
+            : kind === 'range' ? `<label class="mcmini"><input type="range" min="2" max="32" value="10" data-mc-opt="${k}" aria-labelledby="mco-${k}"><output data-mc-viewout>10</output></label>`
+              : `<input class="tin" type="text" maxlength="59" value="A world made with the generator example" data-mc-opt="${k}" aria-labelledby="mco-${k}">`}</div>`).join('')}
+        <p class="empty" data-empty hidden>No option matches this search.</p><span class="count vh" data-count role="status"></span>
+      </div>
+      <label class="mceula"><input type="checkbox" data-mc-eula><span>I accept the server EULA<span class="cap">The server needs this before it runs. It stays off until you tick it here, and the example never writes eula.txt for you.</span></span></label>
+      <button type="button" class="btn fill needs-js" data-mc-gen>${icon('spark', 's')}<span>Generate the world plan</span></button>
+    </section>
+    <section class="card mcout" data-mc-out aria-labelledby="h-out" hidden>
+      <h3 id="h-out">World plan</h3>
+      <div class="mcstats" data-mc-stats></div>
+      <pre class="mcpre"><code data-mc-props></code></pre>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-mc-dlprops>${icon('download', 's')}<span>Download server.properties</span></button></div>
+      <p class="cap">Put the file beside the server jar. The server makes the world itself on its first start; pre-generating the chunks needs a server plugin or mod.</p>
+    </section>
+  </div>
+</section>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Discussion records
   // A running record of the work, built from the repository's own history each time the website is
   // built: an announcement for each release tag with the commits it carried, a progress record for
@@ -1843,6 +1942,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3142,6 +3242,8 @@ ${history.map(relCard).join('\n')}
   const mirrorCoreJs = await readFile(join(here, 'src', 'mirror-core.js'), 'utf8');
   const mirrorJs = await readFile(join(here, 'src', 'mirror.js'), 'utf8');
   const recordsJs = await readFile(join(here, 'src', 'records.js'), 'utf8');
+  const mcCoreJs = await readFile(join(here, 'src', 'mc-core.js'), 'utf8');
+  const mcJs = await readFile(join(here, 'src', 'mc.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -3178,7 +3280,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3230,6 +3332,8 @@ ${history.map(relCard).join('\n')}
     ['mirror-core.js', mirrorCoreJs, 'js'],
     ['mirror.js', mirrorJs, 'js'],
     ['records.js', recordsJs, 'js'],
+    ['mc-core.js', mcCoreJs, 'js'],
+    ['mc.js', mcJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3243,7 +3347,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

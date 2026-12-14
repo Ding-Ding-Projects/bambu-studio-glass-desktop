@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-13T22:55:43.336Z",
+ "checkedAt": "2026-12-14T01:10:34.331Z",
  "widths": [
   1440,
   390,
@@ -25,6 +25,7 @@
   "docs.html",
   "mirror.html",
   "records.html",
+  "minecraft.html",
   "download.html",
   "changes.html",
   "settings.html",
@@ -143,6 +144,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -393,6 +404,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -643,6 +664,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -893,6 +924,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1143,6 +1184,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1393,6 +1444,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1643,6 +1704,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -1893,6 +1964,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2143,6 +2224,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2393,6 +2484,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -2643,6 +2744,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -2893,6 +3004,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3143,6 +3264,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -3393,6 +3524,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -3643,6 +3784,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -3893,6 +4044,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -4143,6 +4304,16 @@
    "spill": []
   },
   {
+   "page": "minecraft.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -4384,6 +4555,16 @@
   },
   {
    "page": "records.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "minecraft.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

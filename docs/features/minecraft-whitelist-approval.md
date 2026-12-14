@@ -2,7 +2,7 @@
 
 # Minecraft whitelist approval
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Lets server operators approve players for the whitelist.
 
 ## On this website
 
-Out of scope for this project, as its design board says.
+Tools has a Minecraft rule examples page. On a sample server you turn the whitelist and the visitor page on or off, set the code lifetime, list banned players, and play the visitor flow: a disconnect message with a one-time code and no link, the approval page, the read-back from whitelist.json, then an ordinary reconnect. Reused, expired, wrong-player, wrong-server, banned and too-many-tries codes are all refused. You can import and download a real whitelist.json.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/minecraft.html#whitelist)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website shows the rule working on a sample server on its Minecraft rule examples page; this app hosts no game server.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Turn on the visitor page in Operator controls, then press Play the visitor flow.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+This app hosts no Minecraft server, so nothing here changes a real server. The ids written are the ones an offline-mode server gives a name; an online-mode server needs each account's id from Mojang, which the website does not ask for.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Player names and codes stay in this tab and are gone when it closes. Nothing is sent anywhere.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run played the flow and tried a reused code, the wrong player, the wrong server, a banned player and six quick tries; captures at desktop, phone and 320 pixels.
 
 ## Related
 

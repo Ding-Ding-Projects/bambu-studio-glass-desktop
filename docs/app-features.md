@@ -105,8 +105,8 @@ Counts: Built 41, Part 47, Not yet 29, Website 14, Not for this app 8, 139 in al
 | Visual installer builder (`installer-builder`) | Not yet | The website's Tools page writes Inno Setup, NSIS and WiX scripts from a plan; building the installer stays in the app. |
 | Web app builder (`docker-app-builder`) | Not yet | The deployment assistant can host Glass itself. Building unrelated web apps visually is a separate, unfinished workspace. |
 | Minecraft server manager (`minecraft-server-manager`) | Not yet |  |
-| Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  |
-| Minecraft world generator (`minecraft-world-generator`) | Not yet |  |
+| Minecraft whitelist approval (`minecraft-whitelist-approval`) | Not yet |  The website shows the rule working on a sample server on its Minecraft rule examples page; this app hosts no game server. |
+| Minecraft world generator (`minecraft-world-generator`) | Not yet |  The website makes a real server.properties and a world plan from these settings on its Minecraft rule examples page; this app hosts no game server. |
 | Local model manager (`ollama-suite`) | Not yet | The website's Tools page writes and reads Modelfiles; managing models through Ollama stays in the app. |
 | API runner (`api-running-machine`) | Not yet | The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner. |
 | Open in your editor (`external-editor`) | Part | The Open in your editor page finds editors on PATH and in the usual install places, lets you add one, remembers the choice, and opens the project folder, the current file or the last G-code export, also with Ctrl+Alt+E. Checked on Linux with a stand-in editor; not yet tried with real editors on Windows or macOS, and the hosted app cannot start an editor. |
