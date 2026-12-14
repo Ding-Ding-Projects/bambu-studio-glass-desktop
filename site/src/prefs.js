@@ -127,7 +127,8 @@
     if (school.on) return l === 'yue' ? null : null;
     const lvl = (l === 'en' ? prefs.funEn : prefs.funYue) - 1;
     const v = DATA.voice?.[core];
-    if (v && v[l]) return v[l][lvl] ?? null;
+    // A voice marked notice is a reason a check gives; the same words shown in the page stay plain.
+    if (v && v[l] && (notice || !v.notice)) return v[l][lvl] ?? null;
     for (const p of DATA.voicePatterns || []) {
       if (!notice && !p.anywhere) continue;
       const m = new RegExp(p.re).exec(core);

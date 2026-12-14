@@ -54,7 +54,8 @@ const BUILT = [
   'Image added after Hero. Undo takes it out.', 'Hero is already at the top.', 'Hero copied below itself.',
   'Card saved under Your components. Add it to any page from there.', 'Data folder set to ./prints',
   'This browser keeps up to 50 notes. Delete one to make room.', 'The SHA-256 is copied', 'Printers is copied as curl',
-  'That file could not be read: bad header', 'Downloads could not be written to, so plan.json went to Downloads.',
+  'That file could not be read: bad header', 'Line 3: a second FROM. The last one is kept.', 'Inspect Ground contact first. The checks go one by one.',
+  'Verified: Discord. Nothing was sent.', 'A VHDX file holds at most 64 TB.', 'app/x.exe is listed twice.', 'Downloads could not be written to, so plan.json went to Downloads.',
 ];
 
 test('notices built from names and numbers match a voice pattern', () => {
@@ -67,4 +68,16 @@ test('notices built from names and numbers match a voice pattern', () => {
 test('only a few patterns voice page text, so buttons and labels never joke', () => {
   const anywhere = words.voicePatterns.filter((p) => p.anywhere).map((p) => p.re);
   assert.ok(anywhere.length <= 3, anywhere.join(' | '));
+});
+
+// Reasons a check gives reach notices too. They joke there, and stay plain when the same words are in the page.
+test('reasons that checks pass into notices have notice-only voices', async () => {
+  const reasons = [];
+  for (const f of ['banner-core.js', 'rbxcat-core.js', 'rbxreal-core.js']) {
+    const text = await readFile(new URL(f, SRC), 'utf8');
+    for (const m of text.matchAll(/reason: '((?:[^'\\]|\\.)*)'/g)) reasons.push(m[1]);
+  }
+  const fails = reasons.filter((s) => !/heading linking the prompt edition/.test(s));
+  assert.ok(fails.length >= 10, `found ${fails.length}`);
+  for (const s of fails) assert.equal(words.voice[s]?.notice, true, s);
 });

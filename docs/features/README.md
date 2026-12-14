@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 105 work on the website, 34 work there in part.
+Every feature this project has to account for, one article each: 139 in all. 106 work on the website, 33 work there in part.
 
 ## Language and voice
 
@@ -10,7 +10,7 @@ Every feature this project has to account for, one article each: 139 in all. 105
 | --- | --- | --- |
 | [A label for employment documents](job-experience-document-label.md) | Works here | A rule about what a job history document is called in apps that handle job applications. |
 | [Three language modes](language.md) | Partly here | A saved choice between English, playful Hong Kong Cantonese, and both together. |
-| [Playful levels and the emoji switch](funny-emoji.md) | Partly here | Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages. |
+| [Playful levels and the emoji switch](funny-emoji.md) | Works here | Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages. |
 | [Your own words file](personal-vocabulary.md) | Works here | A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones. |
 | [Drop a words file onto the window](vocabulary-drop-apply.md) | Works here | Dropping a words file anywhere on the window checks it and applies it at once. |
 | [School mode](school-mode.md) | Works here | One switch, which you can rename, that keeps playful extras out of the way while it is on. |

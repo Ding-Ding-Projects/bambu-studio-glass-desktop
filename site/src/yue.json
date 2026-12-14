@@ -1179,7 +1179,57 @@
   "step before": "上一步",
   "next step": "下一步",
   "left": "左邊",
-  "right": "右邊"
+  "right": "右邊",
+  "Line 1 is empty.": "第 1 行係空嘅。",
+  "Line 1 is a heading, but not level one.": "第 1 行係標題，但唔係第一級。",
+  "Line 1 is not a heading.": "第 1 行唔係標題。",
+  "Line 1 is a level one heading with no link.": "第 1 行係第一級標題，但冇連結。",
+  "Line 1 links somewhere other than a PROMPT.md edition.": "第 1 行連去 PROMPT.md 版本以外嘅地方。",
+  "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first.": "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。",
+  "Refused: nothing is ever put above the banner. The first-line check would fail.": "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。",
+  "Refused: a storage-only row never proves use.": "唔得：淨係儲存嘅一行永遠證明唔到有用。",
+  "There is no such check.": "冇呢個檢查。",
+  "A check passes or fails.": "檢查只有過或者唔過。",
+  "Attach a native capture first: nothing can be inspected without one.": "先附上原生截圖：冇截圖乜都檢查唔到。",
+  "Squirrel packs the built app with its own tool; the desktop app runs it.": "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。",
+  "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it.": "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。",
+  "A portable zip holds the files themselves; the desktop app makes it.": "便攜 zip 裝住檔案本身；桌面程式會整。",
+  "MSIX needs a signing certificate and the Windows SDK, so it is not offered.": "MSIX 要簽署證書同 Windows SDK，所以冇提供。",
+  "Give the app a name.": "幫個程式改個名。",
+  "Write the version as numbers with dots, such as 1.2.0.": "版本要用數字加點寫，例如 1.2.0。",
+  "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less.": "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。",
+  "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one.": "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。",
+  "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself.": "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。",
+  "The setup file name keeps to letters, numbers, dots, dashes and underscores.": "安裝檔名只可以用字母、數字、點、橫線同底線。",
+  "The web address starts with https:// and has no spaces.": "網址要用 https:// 開頭，而且冇空格。",
+  "Add the files the installer puts on the PC.": "加入安裝程式會放落部電腦嘅檔案。",
+  "Pick the program that the shortcuts start.": "揀捷徑要開嘅程式。",
+  "The program to start is not among the files.": "要開嘅程式唔喺檔案入面。",
+  "The Licence page is on: add the licence text, or turn the page off.": "授權頁開咗：加入授權文字，或者閂咗嗰頁。",
+  "This file has no FROM line, so it does not say which model to start from.": "呢個檔冇 FROM 行，所以冇講由邊個模型開始。",
+  "Pick a size above 0 GB.": "揀一個大過 0 GB 嘅大小。",
+  "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.": "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。",
+  "The command is copied. Run it in the source folder on your Windows PC.": "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。",
+  "The command is copied. Run it where Ollama is installed.": "複製咗指令。喺裝咗 Ollama 嘅地方行佢。",
+  "Command copied. Put your own owner and repository in it.": "複製咗指令。入面放你自己嘅擁有者同倉庫。",
+  "That entry is no longer in the history.": "嗰項已經唔喺歷史入面。",
+  "A prune cannot be undone: the removed entries were not kept.": "修剪還原唔到：移除咗嘅項目冇保留。",
+  "Clear those notifications again from the list instead.": "改為喺清單度再清走嗰啲通知。",
+  "That value was too large to keep a copy of, so it cannot be put back.": "嗰個值太大冇留副本，所以放唔返。",
+  "That value is already the one in use.": "嗰個值已經係用緊嗰個。",
+  "Verified": "核實咗",
+  "Suspected": "懷疑",
+  "Every tab that is not pinned is closed, except this page.": "冇釘住嘅分頁全部閂咗，除咗呢頁。",
+  "The other tabs are closed. Pinned tabs stay.": "其他分頁閂咗。釘住嘅分頁留低。",
+  "Nothing to undo yet.": "未有嘢可以還原。",
+  "Nothing to redo.": "冇嘢可以重做。",
+  "Copy a style first, from another element.": "先喺另一個元素複製樣式。",
+  "A VHD Set file points at its own checkpoint files.": "VHD Set 檔指向佢自己嘅檢查點檔案。",
+  "The region table is missing, so the file looks damaged.": "區域表唔見咗，所以個檔睇落壞咗。",
+  "The first region table fails its checksum.": "第一個區域表校驗和唔對。",
+  "No metadata region was found.": "搵唔到中繼資料區域。",
+  "The footer fails its checksum.": "檔尾校驗和唔對。",
+  "This is not a VHD, VHDX, VHD Set or ISO file.": "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。"
  },
  "patterns": [
   {
@@ -4727,6 +4777,817 @@
     "複製咗。去貼啦。",
     "複製咗。喺剪貼簿度，即管貼！"
    ]
+  },
+  "Line 1 is empty.": {
+   "en": [
+    "Line 1 is empty.",
+    "Line 1 is empty.",
+    "Line 1 is empty.",
+    "Line 1 is empty. Add the banner.",
+    "Line 1 is empty. Line 1 is a blank page, give it a banner!"
+   ],
+   "yue": [
+    "第 1 行係空嘅。",
+    "第 1 行係空嘅。",
+    "第 1 行係空嘅。",
+    "第 1 行係空嘅。加返個橫額。",
+    "第 1 行係空嘅。第 1 行白紙一張，畀個橫額佢！"
+   ],
+   "notice": true
+  },
+  "Line 1 is a heading, but not level one.": {
+   "en": [
+    "Line 1 is a heading, but not level one.",
+    "Line 1 is a heading, but not level one.",
+    "Line 1 is a heading, but not level one.",
+    "Line 1 is a heading, but not level one. Use one #.",
+    "Line 1 is a heading, but not level one. Close, but it needs just one # up front!"
+   ],
+   "yue": [
+    "第 1 行係標題，但唔係第一級。",
+    "第 1 行係標題，但唔係第一級。",
+    "第 1 行係標題，但唔係第一級。",
+    "第 1 行係標題，但唔係第一級。用一個 #。",
+    "第 1 行係標題，但唔係第一級。差少少，前面一個 # 就夠！"
+   ],
+   "notice": true
+  },
+  "Line 1 is not a heading.": {
+   "en": [
+    "Line 1 is not a heading.",
+    "Line 1 is not a heading.",
+    "Line 1 is not a heading.",
+    "Line 1 is not a heading. Start with #.",
+    "Line 1 is not a heading. Line 1 needs a # hat to be a heading!"
+   ],
+   "yue": [
+    "第 1 行唔係標題。",
+    "第 1 行唔係標題。",
+    "第 1 行唔係標題。",
+    "第 1 行唔係標題。用 # 開頭。",
+    "第 1 行唔係標題。第 1 行要戴頂 # 帽先係標題！"
+   ],
+   "notice": true
+  },
+  "Line 1 is a level one heading with no link.": {
+   "en": [
+    "Line 1 is a level one heading with no link.",
+    "Line 1 is a level one heading with no link.",
+    "Line 1 is a level one heading with no link.",
+    "Line 1 is a level one heading with no link. Add the link.",
+    "Line 1 is a level one heading with no link. Nice heading, now give it its link!"
+   ],
+   "yue": [
+    "第 1 行係第一級標題，但冇連結。",
+    "第 1 行係第一級標題，但冇連結。",
+    "第 1 行係第一級標題，但冇連結。",
+    "第 1 行係第一級標題，但冇連結。加返條連結。",
+    "第 1 行係第一級標題，但冇連結。標題靚，畀返條連結佢！"
+   ],
+   "notice": true
+  },
+  "Line 1 links somewhere other than a PROMPT.md edition.": {
+   "en": [
+    "Line 1 links somewhere other than a PROMPT.md edition.",
+    "Line 1 links somewhere other than a PROMPT.md edition.",
+    "Line 1 links somewhere other than a PROMPT.md edition.",
+    "Line 1 links somewhere other than a PROMPT.md edition. Point it home.",
+    "Line 1 links somewhere other than a PROMPT.md edition. That link wandered off, point it back to PROMPT.md!"
+   ],
+   "yue": [
+    "第 1 行連去 PROMPT.md 版本以外嘅地方。",
+    "第 1 行連去 PROMPT.md 版本以外嘅地方。",
+    "第 1 行連去 PROMPT.md 版本以外嘅地方。",
+    "第 1 行連去 PROMPT.md 版本以外嘅地方。指返屋企。",
+    "第 1 行連去 PROMPT.md 版本以外嘅地方。條連結行咗去第度，指返 PROMPT.md！"
+   ],
+   "notice": true
+  },
+  "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first.": {
+   "en": [
+    "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first.",
+    "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first.",
+    "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first.",
+    "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first. Banner first.",
+    "No prompt banner anywhere in the README, so there is nothing to keep on line 1. Add the banner first. No banner to guard yet, add one first!"
+   ],
+   "yue": [
+    "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。",
+    "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。",
+    "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。",
+    "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。橫額先。",
+    "README 入面冇提示橫額，所以第 1 行冇嘢可以保留。先加橫額。未有橫額要守，先加一個！"
+   ],
+   "notice": true
+  },
+  "Refused: nothing is ever put above the banner. The first-line check would fail.": {
+   "en": [
+    "Refused: nothing is ever put above the banner. The first-line check would fail.",
+    "Refused: nothing is ever put above the banner. The first-line check would fail.",
+    "Refused: nothing is ever put above the banner. The first-line check would fail.",
+    "Refused: nothing is ever put above the banner. The first-line check would fail. Banner stays on top.",
+    "Refused: nothing is ever put above the banner. The first-line check would fail. The banner is king of line 1, nothing goes above!"
+   ],
+   "yue": [
+    "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。",
+    "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。",
+    "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。",
+    "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。橫額企頂。",
+    "唔得：橫額上面永遠唔放嘢。第一行檢查會唔過。橫額係第 1 行大佬，上面乜都唔放！"
+   ],
+   "notice": true
+  },
+  "Refused: a storage-only row never proves use.": {
+   "en": [
+    "Refused: a storage-only row never proves use.",
+    "Refused: a storage-only row never proves use.",
+    "Refused: a storage-only row never proves use.",
+    "Refused: a storage-only row never proves use. Show real use.",
+    "Refused: a storage-only row never proves use. Storage alone proves nothing, show it in use!"
+   ],
+   "yue": [
+    "唔得：淨係儲存嘅一行永遠證明唔到有用。",
+    "唔得：淨係儲存嘅一行永遠證明唔到有用。",
+    "唔得：淨係儲存嘅一行永遠證明唔到有用。",
+    "唔得：淨係儲存嘅一行永遠證明唔到有用。要見到真用。",
+    "唔得：淨係儲存嘅一行永遠證明唔到有用。淨係儲存證明唔到乜，要見到真係用緊！"
+   ],
+   "notice": true
+  },
+  "There is no such check.": {
+   "en": [
+    "There is no such check.",
+    "There is no such check.",
+    "There is no such check.",
+    "There is no such check. Pick a listed one.",
+    "There is no such check. That check does not exist, pick one from the list!"
+   ],
+   "yue": [
+    "冇呢個檢查。",
+    "冇呢個檢查。",
+    "冇呢個檢查。",
+    "冇呢個檢查。揀清單入面嘅。",
+    "冇呢個檢查。冇呢樣檢查，喺清單度揀返一個！"
+   ],
+   "notice": true
+  },
+  "A check passes or fails.": {
+   "en": [
+    "A check passes or fails.",
+    "A check passes or fails.",
+    "A check passes or fails.",
+    "A check passes or fails. Pick one.",
+    "A check passes or fails. Pass or fail, no maybe allowed!"
+   ],
+   "yue": [
+    "檢查只有過或者唔過。",
+    "檢查只有過或者唔過。",
+    "檢查只有過或者唔過。",
+    "檢查只有過或者唔過。揀一個。",
+    "檢查只有過或者唔過。過定唔過，唔准話可能！"
+   ],
+   "notice": true
+  },
+  "Attach a native capture first: nothing can be inspected without one.": {
+   "en": [
+    "Attach a native capture first: nothing can be inspected without one.",
+    "Attach a native capture first: nothing can be inspected without one.",
+    "Attach a native capture first: nothing can be inspected without one.",
+    "Attach a native capture first: nothing can be inspected without one. Capture first.",
+    "Attach a native capture first: nothing can be inspected without one. No capture, no inspection, snap one first!"
+   ],
+   "yue": [
+    "先附上原生截圖：冇截圖乜都檢查唔到。",
+    "先附上原生截圖：冇截圖乜都檢查唔到。",
+    "先附上原生截圖：冇截圖乜都檢查唔到。",
+    "先附上原生截圖：冇截圖乜都檢查唔到。截圖先。",
+    "先附上原生截圖：冇截圖乜都檢查唔到。冇截圖冇得查，影一張先！"
+   ],
+   "notice": true
+  },
+  "Squirrel packs the built app with its own tool; the desktop app runs it.": {
+   "en": [
+    "Squirrel packs the built app with its own tool; the desktop app runs it.",
+    "Squirrel packs the built app with its own tool; the desktop app runs it.",
+    "Squirrel packs the built app with its own tool; the desktop app runs it.",
+    "Squirrel packs the built app with its own tool; the desktop app runs it. Use the desktop app.",
+    "Squirrel packs the built app with its own tool; the desktop app runs it. That one needs the desktop app's muscles!"
+   ],
+   "yue": [
+    "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。",
+    "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。",
+    "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。",
+    "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。用桌面程式。",
+    "Squirrel 用自己嘅工具包起好嘅程式；桌面程式會行佢。呢樣要桌面程式出力！"
+   ],
+   "notice": true
+  },
+  "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it.": {
+   "en": [
+    "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it.",
+    "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it.",
+    "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it.",
+    "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it. Use the desktop app.",
+    "A self-extracting file needs the files themselves and 7-Zip; the desktop app makes it. That one needs the desktop app's muscles!"
+   ],
+   "yue": [
+    "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。",
+    "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。",
+    "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。",
+    "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。用桌面程式。",
+    "自解壓檔要有檔案本身同 7-Zip；桌面程式會整。呢樣要桌面程式出力！"
+   ],
+   "notice": true
+  },
+  "A portable zip holds the files themselves; the desktop app makes it.": {
+   "en": [
+    "A portable zip holds the files themselves; the desktop app makes it.",
+    "A portable zip holds the files themselves; the desktop app makes it.",
+    "A portable zip holds the files themselves; the desktop app makes it.",
+    "A portable zip holds the files themselves; the desktop app makes it. Use the desktop app.",
+    "A portable zip holds the files themselves; the desktop app makes it. That one needs the desktop app's muscles!"
+   ],
+   "yue": [
+    "便攜 zip 裝住檔案本身；桌面程式會整。",
+    "便攜 zip 裝住檔案本身；桌面程式會整。",
+    "便攜 zip 裝住檔案本身；桌面程式會整。",
+    "便攜 zip 裝住檔案本身；桌面程式會整。用桌面程式。",
+    "便攜 zip 裝住檔案本身；桌面程式會整。呢樣要桌面程式出力！"
+   ],
+   "notice": true
+  },
+  "MSIX needs a signing certificate and the Windows SDK, so it is not offered.": {
+   "en": [
+    "MSIX needs a signing certificate and the Windows SDK, so it is not offered.",
+    "MSIX needs a signing certificate and the Windows SDK, so it is not offered.",
+    "MSIX needs a signing certificate and the Windows SDK, so it is not offered.",
+    "MSIX needs a signing certificate and the Windows SDK, so it is not offered. Pick another format.",
+    "MSIX needs a signing certificate and the Windows SDK, so it is not offered. MSIX wants a certificate we do not have, pick another!"
+   ],
+   "yue": [
+    "MSIX 要簽署證書同 Windows SDK，所以冇提供。",
+    "MSIX 要簽署證書同 Windows SDK，所以冇提供。",
+    "MSIX 要簽署證書同 Windows SDK，所以冇提供。",
+    "MSIX 要簽署證書同 Windows SDK，所以冇提供。揀另一種格式。",
+    "MSIX 要簽署證書同 Windows SDK，所以冇提供。MSIX 要張我哋冇嘅證書，揀過另一種！"
+   ],
+   "notice": true
+  },
+  "Give the app a name.": {
+   "en": [
+    "Give the app a name.",
+    "Give the app a name.",
+    "Give the app a name.",
+    "Give the app a name. Every app needs one.",
+    "Give the app a name. Every app deserves a name!"
+   ],
+   "yue": [
+    "幫個程式改個名。",
+    "幫個程式改個名。",
+    "幫個程式改個名。",
+    "幫個程式改個名。每個程式都要名。",
+    "幫個程式改個名。每個程式都值得有個名！"
+   ],
+   "notice": true
+  },
+  "Write the version as numbers with dots, such as 1.2.0.": {
+   "en": [
+    "Write the version as numbers with dots, such as 1.2.0.",
+    "Write the version as numbers with dots, such as 1.2.0.",
+    "Write the version as numbers with dots, such as 1.2.0.",
+    "Write the version as numbers with dots, such as 1.2.0. Numbers and dots.",
+    "Write the version as numbers with dots, such as 1.2.0. Numbers and dots only, like 1.2.0!"
+   ],
+   "yue": [
+    "版本要用數字加點寫，例如 1.2.0。",
+    "版本要用數字加點寫，例如 1.2.0。",
+    "版本要用數字加點寫，例如 1.2.0。",
+    "版本要用數字加點寫，例如 1.2.0。數字同點。",
+    "版本要用數字加點寫，例如 1.2.0。淨係數字同點，好似 1.2.0！"
+   ],
+   "notice": true
+  },
+  "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less.": {
+   "en": [
+    "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less.",
+    "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less.",
+    "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less.",
+    "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less. Smaller numbers.",
+    "An MSI version keeps the first two numbers at 255 or less and the others at 65535 or less. MSI likes its numbers small, trim them down!"
+   ],
+   "yue": [
+    "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。",
+    "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。",
+    "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。",
+    "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。數字細啲。",
+    "MSI 版本頭兩個數要 255 或以下，其餘要 65535 或以下。MSI 鍾意細數，減細佢！"
+   ],
+   "notice": true
+  },
+  "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one.": {
+   "en": [
+    "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one.",
+    "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one.",
+    "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one.",
+    "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one. New id helps.",
+    "The app id is a GUID such as 3F2504E0-4F89-41D3-9A0C-0305E82C3301. Press New id for one. Press New id and a fresh one pops out!"
+   ],
+   "yue": [
+    "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。",
+    "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。",
+    "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。",
+    "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。新 id 幫到你。",
+    "程式 id 係一個 GUID，例如 3F2504E0-4F89-41D3-9A0C-0305E82C3301。撳新 id 攞一個。撳新 id 就彈個新嘅出嚟！"
+   ],
+   "notice": true
+  },
+  "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself.": {
+   "en": [
+    "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself.",
+    "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself.",
+    "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself.",
+    "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself. Try a plain name.",
+    "The folder name cannot be empty, hold \\ / : * ? \" < > | or be a name Windows keeps for itself. Windows is picky about folder names, try a plain one!"
+   ],
+   "yue": [
+    "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。",
+    "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。",
+    "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。",
+    "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。試個簡單名。",
+    "資料夾名唔可以空、唔可以有 \\ / : * ? \" < > |，亦唔可以係 Windows 自己留用嘅名。Windows 揀飲擇食，試個簡單名！"
+   ],
+   "notice": true
+  },
+  "The setup file name keeps to letters, numbers, dots, dashes and underscores.": {
+   "en": [
+    "The setup file name keeps to letters, numbers, dots, dashes and underscores.",
+    "The setup file name keeps to letters, numbers, dots, dashes and underscores.",
+    "The setup file name keeps to letters, numbers, dots, dashes and underscores.",
+    "The setup file name keeps to letters, numbers, dots, dashes and underscores. Plain characters.",
+    "The setup file name keeps to letters, numbers, dots, dashes and underscores. Keep it plain, no fancy characters!"
+   ],
+   "yue": [
+    "安裝檔名只可以用字母、數字、點、橫線同底線。",
+    "安裝檔名只可以用字母、數字、點、橫線同底線。",
+    "安裝檔名只可以用字母、數字、點、橫線同底線。",
+    "安裝檔名只可以用字母、數字、點、橫線同底線。用普通字。",
+    "安裝檔名只可以用字母、數字、點、橫線同底線。簡簡單單，唔好花巧字！"
+   ],
+   "notice": true
+  },
+  "The web address starts with https:// and has no spaces.": {
+   "en": [
+    "The web address starts with https:// and has no spaces.",
+    "The web address starts with https:// and has no spaces.",
+    "The web address starts with https:// and has no spaces.",
+    "The web address starts with https:// and has no spaces. https only.",
+    "The web address starts with https:// and has no spaces. https and no spaces, like a tidy address!"
+   ],
+   "yue": [
+    "網址要用 https:// 開頭，而且冇空格。",
+    "網址要用 https:// 開頭，而且冇空格。",
+    "網址要用 https:// 開頭，而且冇空格。",
+    "網址要用 https:// 開頭，而且冇空格。淨係 https。",
+    "網址要用 https:// 開頭，而且冇空格。https 加冇空格，整齊網址！"
+   ],
+   "notice": true
+  },
+  "Add the files the installer puts on the PC.": {
+   "en": [
+    "Add the files the installer puts on the PC.",
+    "Add the files the installer puts on the PC.",
+    "Add the files the installer puts on the PC.",
+    "Add the files the installer puts on the PC. Files first.",
+    "Add the files the installer puts on the PC. An empty installer installs nothing, add files!"
+   ],
+   "yue": [
+    "加入安裝程式會放落部電腦嘅檔案。",
+    "加入安裝程式會放落部電腦嘅檔案。",
+    "加入安裝程式會放落部電腦嘅檔案。",
+    "加入安裝程式會放落部電腦嘅檔案。檔案先。",
+    "加入安裝程式會放落部電腦嘅檔案。空安裝程式乜都裝唔到，加檔案！"
+   ],
+   "notice": true
+  },
+  "Pick the program that the shortcuts start.": {
+   "en": [
+    "Pick the program that the shortcuts start.",
+    "Pick the program that the shortcuts start.",
+    "Pick the program that the shortcuts start.",
+    "Pick the program that the shortcuts start. Pick one.",
+    "Pick the program that the shortcuts start. The shortcuts need someone to point at!"
+   ],
+   "yue": [
+    "揀捷徑要開嘅程式。",
+    "揀捷徑要開嘅程式。",
+    "揀捷徑要開嘅程式。",
+    "揀捷徑要開嘅程式。揀一個。",
+    "揀捷徑要開嘅程式。捷徑要有人指住！"
+   ],
+   "notice": true
+  },
+  "The program to start is not among the files.": {
+   "en": [
+    "The program to start is not among the files.",
+    "The program to start is not among the files.",
+    "The program to start is not among the files.",
+    "The program to start is not among the files. Add it to the files.",
+    "The program to start is not among the files. That program is missing from the files!"
+   ],
+   "yue": [
+    "要開嘅程式唔喺檔案入面。",
+    "要開嘅程式唔喺檔案入面。",
+    "要開嘅程式唔喺檔案入面。",
+    "要開嘅程式唔喺檔案入面。加入檔案。",
+    "要開嘅程式唔喺檔案入面。嗰個程式喺檔案入面搵唔到！"
+   ],
+   "notice": true
+  },
+  "The Licence page is on: add the licence text, or turn the page off.": {
+   "en": [
+    "The Licence page is on: add the licence text, or turn the page off.",
+    "The Licence page is on: add the licence text, or turn the page off.",
+    "The Licence page is on: add the licence text, or turn the page off.",
+    "The Licence page is on: add the licence text, or turn the page off. One or the other.",
+    "The Licence page is on: add the licence text, or turn the page off. A licence page with no licence? Fill it or switch it off!"
+   ],
+   "yue": [
+    "授權頁開咗：加入授權文字，或者閂咗嗰頁。",
+    "授權頁開咗：加入授權文字，或者閂咗嗰頁。",
+    "授權頁開咗：加入授權文字，或者閂咗嗰頁。",
+    "授權頁開咗：加入授權文字，或者閂咗嗰頁。二揀一。",
+    "授權頁開咗：加入授權文字，或者閂咗嗰頁。授權頁冇授權？填佢或者閂佢！"
+   ],
+   "notice": true
+  },
+  "This file has no FROM line, so it does not say which model to start from.": {
+   "en": [
+    "This file has no FROM line, so it does not say which model to start from.",
+    "This file has no FROM line, so it does not say which model to start from.",
+    "This file has no FROM line, so it does not say which model to start from.",
+    "This file has no FROM line, so it does not say which model to start from. Add FROM.",
+    "This file has no FROM line, so it does not say which model to start from. Every Modelfile starts FROM somewhere!"
+   ],
+   "yue": [
+    "呢個檔冇 FROM 行，所以冇講由邊個模型開始。",
+    "呢個檔冇 FROM 行，所以冇講由邊個模型開始。",
+    "呢個檔冇 FROM 行，所以冇講由邊個模型開始。",
+    "呢個檔冇 FROM 行，所以冇講由邊個模型開始。加 FROM。",
+    "呢個檔冇 FROM 行，所以冇講由邊個模型開始。每個 Modelfile 都要由某處 FROM 起！"
+   ],
+   "notice": true
+  },
+  "Pick a size above 0 GB.": {
+   "en": [
+    "Pick a size above 0 GB.",
+    "Pick a size above 0 GB.",
+    "Pick a size above 0 GB.",
+    "Pick a size above 0 GB. Bigger than zero.",
+    "Pick a size above 0 GB. A zero size disk holds nothing, go bigger!"
+   ],
+   "yue": [
+    "揀一個大過 0 GB 嘅大小。",
+    "揀一個大過 0 GB 嘅大小。",
+    "揀一個大過 0 GB 嘅大小。",
+    "揀一個大過 0 GB 嘅大小。大過零。",
+    "揀一個大過 0 GB 嘅大小。零大小嘅磁碟乜都裝唔到，大啲！"
+   ],
+   "notice": true
+  },
+  "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.": {
+   "en": [
+    "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.",
+    "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.",
+    "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL.",
+    "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL. Paste away.",
+    "The curl command is copied. It reads the address from DISCORD_WEBHOOK_URL. curl line in your pocket, paste away!"
+   ],
+   "yue": [
+    "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。",
+    "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。",
+    "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。",
+    "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。貼得喇。",
+    "複製咗 curl 指令。佢由 DISCORD_WEBHOOK_URL 讀地址。curl 指令喺袋，即管貼！"
+   ],
+   "notice": true
+  },
+  "The command is copied. Run it in the source folder on your Windows PC.": {
+   "en": [
+    "The command is copied. Run it in the source folder on your Windows PC.",
+    "The command is copied. Run it in the source folder on your Windows PC.",
+    "The command is copied. Run it in the source folder on your Windows PC.",
+    "The command is copied. Run it in the source folder on your Windows PC. Paste away.",
+    "The command is copied. Run it in the source folder on your Windows PC. Command in your pocket, off to Windows!"
+   ],
+   "yue": [
+    "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。",
+    "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。",
+    "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。",
+    "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。貼得喇。",
+    "複製咗指令。喺你 Windows 電腦嘅原始碼資料夾行佢。指令喺袋，去 Windows 行！"
+   ],
+   "notice": true
+  },
+  "The command is copied. Run it where Ollama is installed.": {
+   "en": [
+    "The command is copied. Run it where Ollama is installed.",
+    "The command is copied. Run it where Ollama is installed.",
+    "The command is copied. Run it where Ollama is installed.",
+    "The command is copied. Run it where Ollama is installed. Paste away.",
+    "The command is copied. Run it where Ollama is installed. Command in your pocket, off to Ollama!"
+   ],
+   "yue": [
+    "複製咗指令。喺裝咗 Ollama 嘅地方行佢。",
+    "複製咗指令。喺裝咗 Ollama 嘅地方行佢。",
+    "複製咗指令。喺裝咗 Ollama 嘅地方行佢。",
+    "複製咗指令。喺裝咗 Ollama 嘅地方行佢。貼得喇。",
+    "複製咗指令。喺裝咗 Ollama 嘅地方行佢。指令喺袋，去 Ollama 行！"
+   ],
+   "notice": true
+  },
+  "Command copied. Put your own owner and repository in it.": {
+   "en": [
+    "Command copied. Put your own owner and repository in it.",
+    "Command copied. Put your own owner and repository in it.",
+    "Command copied. Put your own owner and repository in it.",
+    "Command copied. Put your own owner and repository in it. Fill in yours.",
+    "Command copied. Put your own owner and repository in it. Copied! Swap in your own owner and repository!"
+   ],
+   "yue": [
+    "複製咗指令。入面放你自己嘅擁有者同倉庫。",
+    "複製咗指令。入面放你自己嘅擁有者同倉庫。",
+    "複製咗指令。入面放你自己嘅擁有者同倉庫。",
+    "複製咗指令。入面放你自己嘅擁有者同倉庫。填返你嘅。",
+    "複製咗指令。入面放你自己嘅擁有者同倉庫。複製咗！換返你自己嘅擁有者同倉庫！"
+   ],
+   "notice": true
+  },
+  "That entry is no longer in the history.": {
+   "en": [
+    "That entry is no longer in the history.",
+    "That entry is no longer in the history.",
+    "That entry is no longer in the history.",
+    "That entry is no longer in the history. Nothing to restore.",
+    "That entry is no longer in the history. That one already left the building!"
+   ],
+   "yue": [
+    "嗰項已經唔喺歷史入面。",
+    "嗰項已經唔喺歷史入面。",
+    "嗰項已經唔喺歷史入面。",
+    "嗰項已經唔喺歷史入面。冇嘢可以還原。",
+    "嗰項已經唔喺歷史入面。嗰項已經走咗！"
+   ]
+  },
+  "A prune cannot be undone: the removed entries were not kept.": {
+   "en": [
+    "A prune cannot be undone: the removed entries were not kept.",
+    "A prune cannot be undone: the removed entries were not kept.",
+    "A prune cannot be undone: the removed entries were not kept.",
+    "A prune cannot be undone: the removed entries were not kept. Gone for good.",
+    "A prune cannot be undone: the removed entries were not kept. Pruned for good, no take backs!"
+   ],
+   "yue": [
+    "修剪還原唔到：移除咗嘅項目冇保留。",
+    "修剪還原唔到：移除咗嘅項目冇保留。",
+    "修剪還原唔到：移除咗嘅項目冇保留。",
+    "修剪還原唔到：移除咗嘅項目冇保留。永久冇咗。",
+    "修剪還原唔到：移除咗嘅項目冇保留。剪咗就剪咗，冇得反悔！"
+   ]
+  },
+  "Clear those notifications again from the list instead.": {
+   "en": [
+    "Clear those notifications again from the list instead.",
+    "Clear those notifications again from the list instead.",
+    "Clear those notifications again from the list instead.",
+    "Clear those notifications again from the list instead. Use the list.",
+    "Clear those notifications again from the list instead. The list is the place for that!"
+   ],
+   "yue": [
+    "改為喺清單度再清走嗰啲通知。",
+    "改為喺清單度再清走嗰啲通知。",
+    "改為喺清單度再清走嗰啲通知。",
+    "改為喺清單度再清走嗰啲通知。用清單。",
+    "改為喺清單度再清走嗰啲通知。去清單度搞掂佢！"
+   ]
+  },
+  "That value was too large to keep a copy of, so it cannot be put back.": {
+   "en": [
+    "That value was too large to keep a copy of, so it cannot be put back.",
+    "That value was too large to keep a copy of, so it cannot be put back.",
+    "That value was too large to keep a copy of, so it cannot be put back.",
+    "That value was too large to keep a copy of, so it cannot be put back. Too big to keep.",
+    "That value was too large to keep a copy of, so it cannot be put back. Too chunky to keep a copy, sorry no undo!"
+   ],
+   "yue": [
+    "嗰個值太大冇留副本，所以放唔返。",
+    "嗰個值太大冇留副本，所以放唔返。",
+    "嗰個值太大冇留副本，所以放唔返。",
+    "嗰個值太大冇留副本，所以放唔返。太大留唔到。",
+    "嗰個值太大冇留副本，所以放唔返。太大件留唔到副本，冇得還原！"
+   ]
+  },
+  "That value is already the one in use.": {
+   "en": [
+    "That value is already the one in use.",
+    "That value is already the one in use.",
+    "That value is already the one in use.",
+    "That value is already the one in use. Nothing to change.",
+    "That value is already the one in use. Already in use, nothing to do!"
+   ],
+   "yue": [
+    "嗰個值已經係用緊嗰個。",
+    "嗰個值已經係用緊嗰個。",
+    "嗰個值已經係用緊嗰個。",
+    "嗰個值已經係用緊嗰個。唔使改。",
+    "嗰個值已經係用緊嗰個。已經用緊，唔使做嘢！"
+   ]
+  },
+  "Every tab that is not pinned is closed, except this page.": {
+   "en": [
+    "Every tab that is not pinned is closed, except this page.",
+    "Every tab that is not pinned is closed, except this page.",
+    "Every tab that is not pinned is closed, except this page.",
+    "Every tab that is not pinned is closed, except this page. Tidy.",
+    "Every tab that is not pinned is closed, except this page. Tab sweep done, only the pinned survive!"
+   ],
+   "yue": [
+    "冇釘住嘅分頁全部閂咗，除咗呢頁。",
+    "冇釘住嘅分頁全部閂咗，除咗呢頁。",
+    "冇釘住嘅分頁全部閂咗，除咗呢頁。",
+    "冇釘住嘅分頁全部閂咗，除咗呢頁。企理。",
+    "冇釘住嘅分頁全部閂咗，除咗呢頁。分頁大掃除，淨返釘住嘅！"
+   ],
+   "notice": true
+  },
+  "The other tabs are closed. Pinned tabs stay.": {
+   "en": [
+    "The other tabs are closed. Pinned tabs stay.",
+    "The other tabs are closed. Pinned tabs stay.",
+    "The other tabs are closed. Pinned tabs stay.",
+    "The other tabs are closed. Pinned tabs stay. Tidy.",
+    "The other tabs are closed. Pinned tabs stay. Just you and the pinned ones now!"
+   ],
+   "yue": [
+    "其他分頁閂咗。釘住嘅分頁留低。",
+    "其他分頁閂咗。釘住嘅分頁留低。",
+    "其他分頁閂咗。釘住嘅分頁留低。",
+    "其他分頁閂咗。釘住嘅分頁留低。企理。",
+    "其他分頁閂咗。釘住嘅分頁留低。而家淨返你同釘住嘅！"
+   ],
+   "notice": true
+  },
+  "Nothing to undo yet.": {
+   "en": [
+    "Nothing to undo yet.",
+    "Nothing to undo yet.",
+    "Nothing to undo yet.",
+    "Nothing to undo yet. All fresh.",
+    "Nothing to undo yet. Nothing to undo, you are spotless!"
+   ],
+   "yue": [
+    "未有嘢可以還原。",
+    "未有嘢可以還原。",
+    "未有嘢可以還原。",
+    "未有嘢可以還原。全新。",
+    "未有嘢可以還原。冇嘢還原，乾乾淨淨！"
+   ],
+   "notice": true
+  },
+  "Nothing to redo.": {
+   "en": [
+    "Nothing to redo.",
+    "Nothing to redo.",
+    "Nothing to redo.",
+    "Nothing to redo. All caught up.",
+    "Nothing to redo. Nothing left to redo, all caught up!"
+   ],
+   "yue": [
+    "冇嘢可以重做。",
+    "冇嘢可以重做。",
+    "冇嘢可以重做。",
+    "冇嘢可以重做。跟上晒。",
+    "冇嘢可以重做。冇嘢重做，追晒！"
+   ],
+   "notice": true
+  },
+  "Copy a style first, from another element.": {
+   "en": [
+    "Copy a style first, from another element.",
+    "Copy a style first, from another element.",
+    "Copy a style first, from another element.",
+    "Copy a style first, from another element. Copy first.",
+    "Copy a style first, from another element. Grab a style first, then paste away!"
+   ],
+   "yue": [
+    "先喺另一個元素複製樣式。",
+    "先喺另一個元素複製樣式。",
+    "先喺另一個元素複製樣式。",
+    "先喺另一個元素複製樣式。複製先。",
+    "先喺另一個元素複製樣式。攞咗樣式先，之後即管貼！"
+   ],
+   "notice": true
+  },
+  "A VHD Set file points at its own checkpoint files.": {
+   "en": [
+    "A VHD Set file points at its own checkpoint files.",
+    "A VHD Set file points at its own checkpoint files.",
+    "A VHD Set file points at its own checkpoint files.",
+    "A VHD Set file points at its own checkpoint files. Open those instead.",
+    "A VHD Set file points at its own checkpoint files. This one is a signpost, open its checkpoints!"
+   ],
+   "yue": [
+    "VHD Set 檔指向佢自己嘅檢查點檔案。",
+    "VHD Set 檔指向佢自己嘅檢查點檔案。",
+    "VHD Set 檔指向佢自己嘅檢查點檔案。",
+    "VHD Set 檔指向佢自己嘅檢查點檔案。改開嗰啲。",
+    "VHD Set 檔指向佢自己嘅檢查點檔案。呢個係路牌，開佢啲檢查點！"
+   ],
+   "notice": true
+  },
+  "The region table is missing, so the file looks damaged.": {
+   "en": [
+    "The region table is missing, so the file looks damaged.",
+    "The region table is missing, so the file looks damaged.",
+    "The region table is missing, so the file looks damaged.",
+    "The region table is missing, so the file looks damaged. Try another copy.",
+    "The region table is missing, so the file looks damaged. That file looks banged up, try another copy!"
+   ],
+   "yue": [
+    "區域表唔見咗，所以個檔睇落壞咗。",
+    "區域表唔見咗，所以個檔睇落壞咗。",
+    "區域表唔見咗，所以個檔睇落壞咗。",
+    "區域表唔見咗，所以個檔睇落壞咗。試另一份。",
+    "區域表唔見咗，所以個檔睇落壞咗。個檔睇落撞爛咗，試另一份！"
+   ],
+   "notice": true
+  },
+  "The first region table fails its checksum.": {
+   "en": [
+    "The first region table fails its checksum.",
+    "The first region table fails its checksum.",
+    "The first region table fails its checksum.",
+    "The first region table fails its checksum. Try another copy.",
+    "The first region table fails its checksum. Checksum says no, try another copy!"
+   ],
+   "yue": [
+    "第一個區域表校驗和唔對。",
+    "第一個區域表校驗和唔對。",
+    "第一個區域表校驗和唔對。",
+    "第一個區域表校驗和唔對。試另一份。",
+    "第一個區域表校驗和唔對。校驗和話唔得，試另一份！"
+   ],
+   "notice": true
+  },
+  "No metadata region was found.": {
+   "en": [
+    "No metadata region was found.",
+    "No metadata region was found.",
+    "No metadata region was found.",
+    "No metadata region was found. Try another copy.",
+    "No metadata region was found. No metadata in sight, try another copy!"
+   ],
+   "yue": [
+    "搵唔到中繼資料區域。",
+    "搵唔到中繼資料區域。",
+    "搵唔到中繼資料區域。",
+    "搵唔到中繼資料區域。試另一份。",
+    "搵唔到中繼資料區域。睇唔到中繼資料，試另一份！"
+   ],
+   "notice": true
+  },
+  "The footer fails its checksum.": {
+   "en": [
+    "The footer fails its checksum.",
+    "The footer fails its checksum.",
+    "The footer fails its checksum.",
+    "The footer fails its checksum. Try another copy.",
+    "The footer fails its checksum. The footer fails the test, try another copy!"
+   ],
+   "yue": [
+    "檔尾校驗和唔對。",
+    "檔尾校驗和唔對。",
+    "檔尾校驗和唔對。",
+    "檔尾校驗和唔對。試另一份。",
+    "檔尾校驗和唔對。檔尾唔合格，試另一份！"
+   ],
+   "notice": true
+  },
+  "This is not a VHD, VHDX, VHD Set or ISO file.": {
+   "en": [
+    "This is not a VHD, VHDX, VHD Set or ISO file.",
+    "This is not a VHD, VHDX, VHD Set or ISO file.",
+    "This is not a VHD, VHDX, VHD Set or ISO file.",
+    "This is not a VHD, VHDX, VHD Set or ISO file. Pick a disk file.",
+    "This is not a VHD, VHDX, VHD Set or ISO file. That is not a disk file, pick another!"
+   ],
+   "yue": [
+    "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。",
+    "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。",
+    "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。",
+    "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。揀磁碟檔。",
+    "呢個唔係 VHD、VHDX、VHD Set 或者 ISO 檔。呢個唔係磁碟檔，揀過另一個！"
+   ],
+   "notice": true
   }
  },
  "voicePatterns": [
@@ -6703,6 +7564,295 @@
     "$1 解鎖咗。",
     "$1 解鎖咗。郁得喇。",
     "$1 解鎖咗。解鎖咗，自由自在！"
+   ]
+  },
+  {
+   "re": "^Inspect (.+) first\\. The checks go one by one\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. One by one.",
+    "$0. One at a time, no skipping the queue!"
+   ],
+   "yue": [
+    "先檢查{$1}。檢查要一個一個嚟。",
+    "先檢查{$1}。檢查要一個一個嚟。",
+    "先檢查{$1}。檢查要一個一個嚟。",
+    "先檢查{$1}。檢查要一個一個嚟。一個一個。",
+    "先檢查{$1}。檢查要一個一個嚟。一個一個嚟，唔准打尖！"
+   ]
+  },
+  {
+   "re": "^Line (\\d+): a second FROM\\. The last one is kept\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. One FROM is enough.",
+    "$0. Two FROMs? The last one wins!"
+   ],
+   "yue": [
+    "第 $1 行：第二個 FROM。保留最後嗰個。",
+    "第 $1 行：第二個 FROM。保留最後嗰個。",
+    "第 $1 行：第二個 FROM。保留最後嗰個。",
+    "第 $1 行：第二個 FROM。保留最後嗰個。一個 FROM 夠。",
+    "第 $1 行：第二個 FROM。保留最後嗰個。兩個 FROM？最後嗰個贏！"
+   ]
+  },
+  {
+   "re": "^Line (\\d+): the message role (.+) is not system, user or assistant\\. It was left out\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Three roles only.",
+    "$0. Only three roles in this play!"
+   ],
+   "yue": [
+    "第 $1 行：訊息角色 $2 唔係 system、user 或者 assistant。冇用到。",
+    "第 $1 行：訊息角色 $2 唔係 system、user 或者 assistant。冇用到。",
+    "第 $1 行：訊息角色 $2 唔係 system、user 或者 assistant。冇用到。",
+    "第 $1 行：訊息角色 $2 唔係 system、user 或者 assistant。冇用到。得三個角色。",
+    "第 $1 行：訊息角色 $2 唔係 system、user 或者 assistant。冇用到。呢套戲得三個角色！"
+   ]
+  },
+  {
+   "re": "^Line (\\d+): this page does not know the parameter (.+)\\. It was left out\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Check the spelling.",
+    "$0. Never heard of that parameter, check the spelling!"
+   ],
+   "yue": [
+    "第 $1 行：呢頁唔識參數 $2。冇用到。",
+    "第 $1 行：呢頁唔識參數 $2。冇用到。",
+    "第 $1 行：呢頁唔識參數 $2。冇用到。",
+    "第 $1 行：呢頁唔識參數 $2。冇用到。檢查串法。",
+    "第 $1 行：呢頁唔識參數 $2。冇用到。未聽過呢個參數，檢查吓串法！"
+   ]
+  },
+  {
+   "re": "^Line (\\d+): (.+) is not a Modelfile instruction\\. It was left out\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Check the word.",
+    "$0. That word is not in the Modelfile book!"
+   ],
+   "yue": [
+    "第 $1 行：$2 唔係 Modelfile 指令。冇用到。",
+    "第 $1 行：$2 唔係 Modelfile 指令。冇用到。",
+    "第 $1 行：$2 唔係 Modelfile 指令。冇用到。",
+    "第 $1 行：$2 唔係 Modelfile 指令。冇用到。檢查個字。",
+    "第 $1 行：$2 唔係 Modelfile 指令。冇用到。Modelfile 本書冇呢個字！"
+   ]
+  },
+  {
+   "re": "^Line (\\d+): (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Fix that line.",
+    "$0. That line needs a little fix!"
+   ],
+   "yue": [
+    "第 $1 行：{$2}",
+    "第 $1 行：{$2}",
+    "第 $1 行：{$2}",
+    "第 $1 行：{$2}。改吓嗰行。",
+    "第 $1 行：{$2}。嗰行要整整！"
+   ]
+  },
+  {
+   "re": "^Shrinking stops at the last used block, so ([\\d.]+) GB is the smallest this disk can be\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Not smaller.",
+    "$0. Cannot squeeze past the data, that is the floor!"
+   ],
+   "yue": [
+    "縮細會停喺最後用緊嘅區塊，所以 $1 GB 係呢個磁碟最細嘅大小。",
+    "縮細會停喺最後用緊嘅區塊，所以 $1 GB 係呢個磁碟最細嘅大小。",
+    "縮細會停喺最後用緊嘅區塊，所以 $1 GB 係呢個磁碟最細嘅大小。",
+    "縮細會停喺最後用緊嘅區塊，所以 $1 GB 係呢個磁碟最細嘅大小。唔可以再細。",
+    "縮細會停喺最後用緊嘅區塊，所以 $1 GB 係呢個磁碟最細嘅大小。數據擋住，呢度係地板！"
+   ]
+  },
+  {
+   "re": "^A (.+) file holds at most ([\\d.]+ [GT]B)\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Go smaller.",
+    "$0. That is bigger than the format can hold, go smaller!"
+   ],
+   "yue": [
+    "一個 $1 檔最多裝 $2。",
+    "一個 $1 檔最多裝 $2。",
+    "一個 $1 檔最多裝 $2。",
+    "一個 $1 檔最多裝 $2。細啲。",
+    "一個 $1 檔最多裝 $2。大過格式裝得落，細返啲！"
+   ]
+  },
+  {
+   "re": "^(.+): a file path cannot step out of its folder\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Stay inside.",
+    "$0. No escaping the folder!"
+   ],
+   "yue": [
+    "$1：檔案路徑唔可以走出自己嘅資料夾。",
+    "$1：檔案路徑唔可以走出自己嘅資料夾。",
+    "$1：檔案路徑唔可以走出自己嘅資料夾。",
+    "$1：檔案路徑唔可以走出自己嘅資料夾。留喺入面。",
+    "$1：檔案路徑唔可以走出自己嘅資料夾。唔准走出資料夾！"
+   ]
+  },
+  {
+   "re": "^(.+): Windows cannot use this name\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Rename it.",
+    "$0. Windows says no to that name, rename it!"
+   ],
+   "yue": [
+    "$1：Windows 用唔到呢個名。",
+    "$1：Windows 用唔到呢個名。",
+    "$1：Windows 用唔到呢個名。",
+    "$1：Windows 用唔到呢個名。改個名。",
+    "$1：Windows 用唔到呢個名。Windows 唔收呢個名，改過佢！"
+   ]
+  },
+  {
+   "re": "^(.+) is listed twice\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Once is enough.",
+    "$0. Double booked, once is plenty!"
+   ],
+   "yue": [
+    "$1 列咗兩次。",
+    "$1 列咗兩次。",
+    "$1 列咗兩次。",
+    "$1 列咗兩次。一次夠。",
+    "$1 列咗兩次。重複咗，一次夠晒！"
+   ]
+  },
+  {
+   "re": "^The data: address is copied \\((\\d+) characters\\)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Paste away.",
+    "$0. Data address in your pocket!"
+   ],
+   "yue": [
+    "複製咗 data: 地址（$1 個字元）",
+    "複製咗 data: 地址（$1 個字元）",
+    "複製咗 data: 地址（$1 個字元）",
+    "複製咗 data: 地址（$1 個字元）。貼得喇。",
+    "複製咗 data: 地址（$1 個字元）。data 地址喺袋！"
+   ]
+  },
+  {
+   "re": "^(Verified|Suspected): (.+)\\. Nothing was sent\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. A dry run.",
+    "$0. Dry run only, nothing left the building!"
+   ],
+   "yue": [
+    "{$1}：$2。乜都冇送出。",
+    "{$1}：$2。乜都冇送出。",
+    "{$1}：$2。乜都冇送出。",
+    "{$1}：$2。乜都冇送出。淨係試行。",
+    "{$1}：$2。乜都冇送出。淨係試行，乜都冇出門！"
+   ]
+  },
+  {
+   "re": "^The group (.+) and its tabs are closed\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Group packed away, Undo can bring it back!"
+   ],
+   "yue": [
+    "$1 組同佢嘅分頁閂咗。",
+    "$1 組同佢嘅分頁閂咗。",
+    "$1 組同佢嘅分頁閂咗。",
+    "$1 組同佢嘅分頁閂咗。有還原。",
+    "$1 組同佢嘅分頁閂咗。組收埋咗，還原攞得返！"
+   ]
+  },
+  {
+   "re": "^(.+) is closed\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Undo is there.",
+    "$0. Closed, Undo can open it again!"
+   ],
+   "yue": [
+    "$1 閂咗。",
+    "$1 閂咗。",
+    "$1 閂咗。",
+    "$1 閂咗。有還原。",
+    "$1 閂咗。閂咗，還原開得返！"
+   ]
+  },
+  {
+   "re": "^(.+) is locked\\. Unlock it first\\.$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Unlock first.",
+    "$0. Locked tight, unlock it first!"
+   ],
+   "yue": [
+    "$1 鎖住咗。先解鎖。",
+    "$1 鎖住咗。先解鎖。",
+    "$1 鎖住咗。先解鎖。",
+    "$1 鎖住咗。先解鎖。解鎖先。",
+    "$1 鎖住咗。先解鎖。鎖到實，解鎖先！"
+   ]
+  },
+  {
+   "re": "^(.+\\.(?:vhdx?|avhdx|vhds|iso|img)): (.+)$",
+   "en": [
+    "$0",
+    "$0",
+    "$0",
+    "$0. Try another.",
+    "$0. That disk would not cooperate, try another!"
+   ],
+   "yue": [
+    "$1：{$2}",
+    "$1：{$2}",
+    "$1：{$2}",
+    "$1：{$2}。試另一個。",
+    "$1：{$2}。個磁碟唔合作，試另一個！"
    ]
   }
  ]
