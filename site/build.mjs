@@ -1149,6 +1149,67 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Signing only where it is required
+  // Outputs are signed only when their format or runtime refuses them unsigned, and then with a key the
+  // project made itself. This page makes such a key in the tab, signs a real CRX3 package with it and
+  // checks it the way a browser does, and scans files for private key material (src/selfsign-core.js,
+  // src/selfsign.js).
+  {
+    const S_STORES = [{ value: 'tab', label: 'This tab only', note: 'The private key cannot be read out of this tab and is gone when it closes. This is where the website keeps it.' }, { value: 'secret', label: 'Release build secret' }, { value: 'cred', label: 'Windows Credential Manager' }];
+    const sw = (attr, id, label) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="false" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Not in the app's release yet</span></span><p>Nothing in today's release has a format that demands a signature, so nothing is signed. If an output that needs one is added, such as a browser extension package, it is signed with a key this project makes itself, never with a paid certificate or a signing service.</p><p class="cap"><b>What runs here:</b> a real RSA 4096 project key made in this tab, a real CRX3 package signed with it and checked the way a browser checks one, and a scan of files for private key material.</p></div></section>`;
+    page({
+      file: 'signing.html', title: 'Signing only where it is required', active: 'tools', scripts: ['exports-core.js', 'selfsign-core.js', 'selfsign.js'],
+      desc: 'Outputs are signed only when their format demands it, with a project key made in the tab. Sign and check a real CRX3 package, and scan files for private keys.',
+      body: `<div class="mcpage sspage" data-ss>
+${head('Signing only where it is required', 'An output is signed only when its format or runtime refuses it unsigned, and then with a key this project owns.')}
+${scope}
+<div class="mcgrid ssgrid">
+  <section class="card ssouts" data-scope data-noun="outputs" aria-labelledby="h-sso">
+    <div class="head"><div><h2 id="h-sso">Signing status</h2><p class="cap" data-ss-outcount></p></div>${searchBox('Search outputs', 'Search outputs')}</div>
+    <div class="ssshow" data-ss-show><span class="lbl">Show</span>${combo('Show', [{ value: 'all', label: 'All outputs', icon: 'list' }, { value: 'need', label: 'Must be signed', icon: 'lock' }, { value: 'none', label: 'Left unsigned', icon: 'circle' }, { value: 'example', label: 'Examples only', icon: 'info' }])}</div>
+    <ul class="mcsteps sslist" data-ss-outs></ul>
+    <p class="cap" data-empty hidden>No output matches this search and filter.</p>
+    <p class="sssay"><span class="vdicon" aria-hidden="true">${icon('flag', 's')}</span><span data-ss-statement></span></p>
+  </section>
+  <section class="card sskey" data-ss-key data-state="idle" aria-labelledby="h-ssk">
+    <h2 id="h-ssk">Project key</h2><p class="cap" data-ss-made>No key yet. Make one to sign with.</p>
+    <div class="ssfp"><span class="lbl">Public key fingerprint, SHA-256</span><code data-ss-fp>None yet</code></div>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-ss-make>${icon('key', 's')}<span>Make a project key</span></button><button type="button" class="btn text needs-js" data-ss-copy data-ss-needkey disabled>${icon('copy', 's')}<span>Copy fingerprint</span></button><button type="button" class="btn text needs-js" data-ss-pub data-ss-needkey disabled>${icon('download', 's')}<span>Save public key</span></button></div>
+    <div class="ssstore" data-ss-store><span class="lbl">Where the private key is kept</span>${combo('Where the private key is kept', S_STORES.map((s, n) => ({ value: s.value, label: s.label, icon: ['lock', 'cloud', 'desktop'][n] })))}<p class="cap" data-ss-storenote>${esc(S_STORES[0].note)}</p></div>
+    <h3 class="mch">Never used for signing</h3>
+    <ul class="ssnever">${['Public certificate authority', 'Paid certificate', 'Signing service', 'Timestamp service'].map((n) => `<li>${icon('x', 's')}<span>${n}</span></li>`).join('')}</ul>
+  </section>
+  <section class="card sscrx" aria-labelledby="h-ssc">
+    <h2 id="h-ssc">Sign and check a CRX3 package</h2><p class="cap">A browser extension package must carry a signature. This one is real: a browser would read it the same way. Example only: applies if an extension package is added.</p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js" data-ss-sign data-ss-needkey disabled>${icon('edit', 's')}<span>Sign the sample package</span></button><button type="button" class="btn tone needs-js" data-ss-verify data-ss-needcrx disabled>${icon('verified', 's')}<span>Check signature</span></button><button type="button" class="btn text needs-js" data-ss-savecrx data-ss-needcrx disabled>${icon('download', 's')}<span>Save the .crx</span></button></div>
+    <p class="cap" data-ss-crxinfo>Make a project key first.</p>
+    ${sw('data-ss-flip', 'ss-flip', 'Change one byte of the contents')}
+    <ol class="mcsteps sscsteps">
+      <li data-ss-cstep data-state="idle"><span class="mcdot" aria-hidden="true">1</span><span class="w"><strong>Starts with Cr24, version 3</strong></span></li>
+      <li data-ss-cstep data-state="idle"><span class="mcdot" aria-hidden="true">2</span><span class="w"><strong>The key gives the extension id</strong></span></li>
+      <li data-ss-cstep data-state="idle"><span class="mcdot" aria-hidden="true">3</span><span class="w"><strong>The signature matches the contents</strong></span></li>
+    </ol>
+    <p class="mcres" data-ss-crxres role="status" hidden></p>
+    <div class="mcbtns"><button type="button" class="btn text needs-js" data-ss-own>${icon('upload', 's')}<span>Check a .crx of my own</span></button></div>
+    <input type="file" accept=".crx,application/x-chrome-extension" data-ss-file hidden>
+    <p class="mcres" data-ss-ownres role="status" hidden></p>
+  </section>
+  <section class="card ssscan" data-scope data-noun="files" aria-labelledby="h-sss">
+    <div class="head"><div><h2 id="h-sss">Key material scan</h2><p class="cap" data-ss-scansrc>Sample project files.</p></div>${searchBox('Search scanned files', 'Search files')}</div>
+    <span class="chip ok" data-ss-scanchip>${icon('verified', 's')}<span>No key material found</span></span>
+    <ul class="mcsteps ssscanl" data-ss-scan></ul>
+    <p class="cap" data-empty hidden>No scanned place matches this search.</p>
+    ${sw('data-ss-leak', 'ss-leak', 'Add a file with a leaked key')}
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-ss-scanown>${icon('folder', 's')}<span>Scan a folder of my own</span></button><button type="button" class="btn text needs-js" data-ss-scanreset>${icon('reset', 's')}<span>Sample files</span></button></div>
+    <input type="file" multiple webkitdirectory data-ss-scanfile hidden>
+    <p class="cap">Files are read in this tab only. A finding names the file, the line and the kind of key, never the key itself.</p>
+  </section>
+</div>
+<noscript><p class="cap">The example on this page needs JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
   // ---------------------------------------------------------------- Windows installer release check
   // The release packages a Squirrel.Windows setup and is published only when its checks pass
   // (.github/workflows/release.yml, .github/scripts/publish-release.ps1). This page runs those checks
@@ -2408,7 +2469,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3723,6 +3784,8 @@ ${history.map(relCard).join('\n')}
   const pcJs = await readFile(join(here, 'src', 'pathcmd.js'), 'utf8');
   const sqCoreJs = await readFile(join(here, 'src', 'sqrl-core.js'), 'utf8');
   const sqJs = await readFile(join(here, 'src', 'sqrl.js'), 'utf8');
+  const ssCoreJs = await readFile(join(here, 'src', 'selfsign-core.js'), 'utf8');
+  const ssJs = await readFile(join(here, 'src', 'selfsign.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3760,7 +3823,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3828,6 +3891,8 @@ ${history.map(relCard).join('\n')}
     ['pathcmd.js', pcJs, 'js'],
     ['sqrl-core.js', sqCoreJs, 'js'],
     ['sqrl.js', sqJs, 'js'],
+    ['selfsign-core.js', ssCoreJs, 'js'],
+    ['selfsign.js', ssJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3841,7 +3906,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

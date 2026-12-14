@@ -235,6 +235,7 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] Website: a sample server shows the first account becoming the owner, with a real lock for two at once
 - [x] Website: the installer's PATH rules and the command run on a sample PATH with a sample terminal
 - [x] Website: the Windows installer release check runs with real hashes on a sample release or your own files
+- [x] Website: a project key made in the tab signs and checks a real CRX3 package, and a scan finds private keys in files
 - [x] Release notes carry the lines of code, the change since the release before and a person-time estimate (12 December 2026: read on the published notes of v0.1.171-ci.171, 74,264 lines of code and 1,015 changed since v0.1.168-ci.168)
 - [x] Website: file converter on the Tools page that tells the type from the first bytes and runs in this browser (pictures, tables, STL, hex and bits, text encodings, GZIP, ZIP and 3MF contents; missing libraries listed in grey with what they need), with progress and fix buttons in its own card, and a Base64 history with Undo and JSON or ZIP export (`site/src/convert-core.js`, `site/tests/convert.test.mjs`)
 - [x] Website: one-time codes to the board: search, the QR code of the setup address, adding only after one current code is typed back, and accounts kept in this browser sealed with a passphrase (AES-256-GCM, PBKDF2 with 600,000 rounds), locked and unlocked again (`site/tests/otp-keep.test.mjs`)
