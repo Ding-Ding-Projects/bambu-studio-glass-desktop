@@ -261,9 +261,16 @@
     } catch (e) { pubNote.textContent = e.message; if (!quiet) Kit.toast(e.message, { error: true }); }
     drawAll();
   }
-  async function readInbox() {
+  // The timer reads the inbox every few seconds. It redraws only when what it read changed, so the
+  // lists keep still and their entry animation plays once instead of every few seconds.
+  let drawnSig = '';
+  const inboxSig = () => JSON.stringify([st.view && st.view.sessions, st.answers, st.presence]);
+  async function readInbox(fromTimer) {
     try { st.answers = await call(hub.answers()); } catch { st.answers = []; }
     try { st.presence = await call(hub.presence()); } catch { st.presence = null; }
+    const sig = inboxSig();
+    if (fromTimer && sig === drawnSig) return;
+    drawnSig = sig;
     drawAll();
   }
   async function sendReply() {
@@ -285,7 +292,7 @@
     build();
     const sig = JSON.stringify(st.view.sessions);
     if (prefs().hubAuto && sig !== lastSig) { lastSig = sig; publish(true); }
-    else if (showing) { readInbox(); }
+    else if (showing) { readInbox(true); }
   }, 4000);
 
   ui.hub = { load: async () => { await loadFolder(); build(); await readInbox(); }, publish, pick: (id) => { st.sel = id; drawAll(); },

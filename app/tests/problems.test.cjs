@@ -130,3 +130,13 @@ test('rectangular plate reports use both dimensions and distinguish restricted a
   assert.match(limited.happened, /height limit.*excluded zone.*nozzle/);
   assert.doesNotMatch(limited.title, /edge/);
 });
+
+test('a printer connection error code is said in plain words, and the code stays in what happened', () => {
+  const p = Problems.make('printer-connect', { name: 'Garage A1', host: '127.0.0.2', error: 'connect ECONNREFUSED 127.0.0.2:8883' });
+  assert.strictEqual(p.summary, 'The printer refused the connection.');
+  assert.match(p.happened, /ECONNREFUSED/);
+  assert.strictEqual(Problems.make('printer-connect', { error: 'connect ETIMEDOUT 10.0.0.9:8883' }).summary, 'The printer did not answer in time.');
+  assert.strictEqual(Problems.make('printer-connect', { error: 'Connection refused: Not authorized' }).summary, 'The printer did not accept the access code.');
+  assert.strictEqual(Problems.make('printer-connect', { error: 'Not authorized' }).summary, 'The printer did not accept the access code.');
+  assert.strictEqual(Problems.make('printer-connect', { error: 'The printer is busy' }).summary, 'The printer is busy.');
+});

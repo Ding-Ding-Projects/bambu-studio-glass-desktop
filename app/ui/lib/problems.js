@@ -23,6 +23,21 @@
   // A sentence taken from an error message ends with one full stop.
   const stop = (t) => (/[.!?]$/.test(t) ? t : `${t}.`);
   const mm = (n) => String(Math.round(Number(n) * 10) / 10);
+  // A network error code such as ECONNREFUSED says nothing to most people. The short line says what
+  // it means; the code itself stays in what happened, for anyone who wants it.
+  const NET = [
+    [/not authori[sz]ed|bad user ?name or password|access code/i, 'The printer did not accept the access code'],
+    [/ECONNREFUSED|connection refused/i, 'The printer refused the connection'],
+    [/ETIMEDOUT|timed? ?out/i, 'The printer did not answer in time'],
+    [/EHOSTUNREACH|ENETUNREACH|EHOSTDOWN/i, 'The printer cannot be reached on this network'],
+    [/ENOTFOUND|EAI_AGAIN/i, 'The printer address was not found'],
+    [/ECONNRESET|socket hang up/i, 'The printer closed the connection'],
+  ];
+  const netWords = (v, fallback) => {
+    const t = say(v, '');
+    const hit = t && NET.find(([re]) => re.test(t));
+    return hit ? hit[1] : say(v, fallback);
+  };
 
   // Bambu printers report a fault as one number; their screens show it as two groups of four hex digits.
   function faultCode(n) {
@@ -126,7 +141,7 @@
     'printer-connect': {
       code: 'BSG-DEV-01', severity: 'needs', where: 'Device',
       title: (d) => `Could not connect to ${say(d.name, 'the printer')}`,
-      summary: (d) => stop(say(d.error, 'The printer did not answer')),
+      summary: (d) => stop(netWords(d.error, 'The printer did not answer')),
       happened: (d) => `The printer${d.host ? ` at ${say(d.host)}` : ''} did not accept the connection. The message was: ${stop(say(d.error, 'none'))}`,
       kept: () => 'The saved printer and its access code are unchanged.',
       recover: () => 'Check that the printer is on, on the same network, and in LAN mode with the access code shown on its screen. Then connect again.',

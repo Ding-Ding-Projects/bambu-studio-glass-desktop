@@ -216,7 +216,9 @@ module.exports = {
     // (the picture is taken before the go-ahead fires, and Escape closes it).
     { name: 'two-key-turning', run: `document.querySelectorAll('.g-2k-key')[0].click();`, wait: 700 },
     { name: 'two-key-sliding', run: `document.querySelectorAll('.g-2k-key')[1].click(); { const r = document.querySelector('.g-2k-range'); r.value = '72'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 900 },
-    { name: 'two-key-open', run: `{ const r = document.querySelector('.g-2k-range'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 300, after: escape },
+    { name: 'two-key-open', run: `{ const r = document.querySelector('.g-2k-range'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); }`, wait: 300,
+      // The full slide resets every setting, so the dark theme the plan opens with is put back.
+      after: escape + `await window.bsgUi.setPref("theme", "dark");` },
     // Comfort and focus: the group, a words file dragged over the window, then in use, its list,
     // School mode being turned on and then on, the schedule rules, and the focus modes on Prepare.
     { name: 'preferences-comfort', run: go('preferences', { category: 'comfort' }), wait: 900 },
@@ -536,13 +538,15 @@ module.exports = {
     // Multi-device: two more printers that are not on this network, beside the stand-in printer.
     { run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Garage A1') + fill('#pf-host', '127.0.0.2') + fill('#pf-serial', '03900A1GARAGE01') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
     { run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Bench P1S') + fill('#pf-host', '127.0.0.3') + fill('#pf-serial', '01P00B2BENCH001') + fill('#pf-code', '87654321') + click('#printer-form button[type=submit]'), wait: 1200 },
-    { name: 'farm', run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + go('farm'), wait: 1600 },
+    // Both added printers fail to connect a moment after they are added. Their notices are cleared
+    // once they have come, so the farm screens show the farm.
+    { name: 'farm', run: `await new Promise((r) => setTimeout(r, 3000)); document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + go('farm'), wait: 1600 },
     { name: 'farm-selected', run: `document.querySelectorAll('#farm-grid .g-farm-check').forEach((b) => b.click());`, wait: 900 },
     { name: 'farm-list', run: click('#farm-list'), wait: 900, after: click('#farm-tiles') + click('#farm-all') },
     // Preview the moments: the finish burst and the jam alarm on the first printer's tile. Nothing goes to a printer.
     { name: 'farm-moment-finish', run: click('#farm-m-finish'), wait: 700 },
     { name: 'farm-moment-jam', run: click('#farm-m-jam'), wait: 900, after: click('#farm-m-reset') },
-    { name: 'calibration', run: go('calib'), wait: 1800 },
+    { name: 'calibration', run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + go('calib'), wait: 1800 },
     { name: 'calibration-print', run: click('#cal-next'), wait: 1800 },
     { name: 'calibration-result', run: click('#cal-next'), wait: 1600 },
     { name: 'calibration-save', run: click('#cal-next'), wait: 1200 },
