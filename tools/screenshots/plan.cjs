@@ -451,6 +451,11 @@ module.exports = {
     { name: 'signing-verified', run: `document.querySelector('.g-sg-main').scrollTop = 99999;`, wait: 1600 },
     { name: 'signing-tamper', run: `await window.bsgUi.signing.verify(true); document.querySelector('.g-sg-main').scrollTop = 99999;`, wait: 2200 },
     { name: 'signing-leak', run: `window.bsgUi.signing.set({ leak: true, kind: 'signed' }); document.querySelector('.g-sg-side').scrollTop = 99999;`, wait: 1400 },
+    // Choosing a build machine: the sample inventory, a runner going down, a pull_request, a pasted list.
+    { name: 'runners', run: go('runners') + `window.bsgUi.runners.set({ source: 'sample', trigger: 'push', job: 'build-installer', off: [], sent: '' }); window.bsgUi.runners.dispatch();`, wait: 1600 },
+    { name: 'runners-fallback', run: `window.bsgUi.runners.set({ off: ['workshop-win-01'], sent: '' }); window.bsgUi.runners.dispatch();`, wait: 1400 },
+    { name: 'runners-pull-request', run: `window.bsgUi.runners.set({ off: [], trigger: 'pull_request', job: 'package', sent: '' });`, wait: 1400 },
+    { name: 'runners-pasted', run: `window.bsgUi.runners.set({ source: 'mine', trigger: 'workflow_dispatch', job: 'publish-release' }); window.bsgUi.runners.paste(JSON.stringify({ total_count: 2, runners: [{ name: 'garage-win-01', os: 'Windows', status: 'online', busy: false, labels: [{ name: 'self-hosted' }, { name: 'windows' }, { name: 'x64' }] }, { name: 'garage-linux-01', os: 'Linux', status: 'offline', busy: false, labels: [{ name: 'self-hosted' }, { name: 'linux' }, { name: 'arm64' }] }] }));`, wait: 1400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

@@ -364,6 +364,11 @@ contextBridge.exposeInMainWorld('bsg', {
     openCrx: () => ipcRenderer.invoke('sign:openCrx'),
     savePublicKey: (pem) => ipcRenderer.invoke('sign:savePublicKey', pem),
   },
+  // Choosing a build machine: a saved runner list to open, a workflow file to save.
+  runners: {
+    open: () => ipcRenderer.invoke('runners:open'),
+    saveWorkflow: (text, job) => ipcRenderer.invoke('runners:saveWorkflow', text, job),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

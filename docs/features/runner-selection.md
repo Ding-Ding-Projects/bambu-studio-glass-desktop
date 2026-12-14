@@ -16,7 +16,7 @@ Tools has a Choosing a build machine page. Self-hosted runner inventory lists fo
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page lists the fixed machine each job asks for. The website makes the runner choice live on a sample runner list or a pasted gh api list, and saves a workflow file that makes it at run time, on the Choosing a build machine page.
+From the app's record, docs/app-features.md: Partly built in the app. The Choosing a build machine page reads the runner list that the gh api command prints (a sample, pasted text or a saved file), shows live where each job would run for each trigger, keeps a pull\_request on a public repository off self-hosted runners, and saves a workflow file that makes the same choice at run time. The app never calls GitHub itself, and a dispatch is only a preview.
 
 ## Settings
 

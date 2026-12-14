@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 67, Not yet 5, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 68, Not yet 4, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -178,7 +178,7 @@ Counts: Built 45, Part 67, Not yet 5, Website 14, Not for this app 8, 139 in all
 | A dim sum photo in each release (`release-dim-sum-photo`) | Built | Help, Notes opens each kept release with its dish photo, taken only from the public dim sum catalogue named in its release notes and kept on this computer after the first time, with a small photo beside each release in the list. A release with no photo shows No picture and the reason, never a made-up one. School mode leaves the photos out. |
 | Dim sum code names (`dim-sum-code-names`) | Built | Help, Notes names each kept release by its dish in English and Cantonese, with jyutping once the catalogue is kept, and What is new puts the dish beside each version. Home shows this copy's code name when its release notes are kept, and a press opens them. The dim sum surprise draws from the same dishes. School mode shows the plain version name. |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. The website's Tools page lists what each job installs first and its steps. |
-| Choosing a build machine (`runner-selection`) | Not yet | The website's Tools page lists the fixed machine each job asks for. The website makes the runner choice live on a sample runner list or a pasted gh api list, and saves a workflow file that makes it at run time, on the Choosing a build machine page. |
+| Choosing a build machine (`runner-selection`) | Part | The Choosing a build machine page reads the runner list that the gh api command prints (a sample, pasted text or a saved file), shows live where each job would run for each trigger, keeps a pull_request on a public repository off self-hosted runners, and saves a workflow file that makes the same choice at run time. The app never calls GitHub itself, and a dispatch is only a preview. |
 | Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  The website seals a real payload with AES-256-GCM under an opaque id, opens it with the builder's own script rules, and scans the builder's public files for private names on the Sealed builds on a public builder page. |
 | A drumroll when the build service is turned off (`ci-disabled-drumroll`) | Website |  |
 

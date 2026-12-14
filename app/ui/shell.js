@@ -74,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -186,6 +186,7 @@
     { label: 'Alarm messages', icon: 'bell', run: () => showWorkspace('alarms') },
     { label: 'Tidbyt status frames', icon: 'grid', run: () => showWorkspace('tidbyt') },
     { label: 'Signing only where it is required', icon: 'key', run: () => showWorkspace('signing') },
+    { label: 'Choosing a build machine', icon: 'branch', run: () => showWorkspace('runners') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
