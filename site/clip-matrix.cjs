@@ -16,7 +16,7 @@ const args = process.argv.slice(process.argv.findIndex((a) => /clip-matrix\.cjs$
 const origin = args[0] || 'http://127.0.0.1:4173';
 const out = resolve(args[1] || 'site/src/clipping.json');
 const BASE = '/bambu-studio-glass-desktop/';
-const PAGES = ['index.html', 'screens.html', 'roadmap.html', 'board.html', 'features.html', 'tools.html', 'move-map.html', 'docs.html', 'mirror.html', 'records.html', 'minecraft.html', 'vdisk.html',
+const PAGES = ['index.html', 'screens.html', 'roadmap.html', 'board.html', 'features.html', 'tools.html', 'move-map.html', 'docs.html', 'mirror.html', 'records.html', 'minecraft.html', 'vdisk.html', 'testvm.html',
   'download.html', 'changes.html', 'settings.html', 'activity.html', 'workspace.html', 'status.html', 'recording.html', 'readme.html', 'api.html', '404.html',
   'features/exports.html', 'docs/building.html', 'docs/move-map.html', 'boards.html', 'boards/home.html'];
 const WIDTHS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }, { w: 320, h: 640 }];

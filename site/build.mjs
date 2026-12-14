@@ -1111,6 +1111,77 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Test machine examples
+  // Throwaway test machines are made by the app on Windows with VirtualBox or VMware Workstation. A
+  // browser cannot run a machine, so this page keeps sample machines in their groups and writes the
+  // real scripts that make one, and the scripts that promote and check a lab domain controller
+  // (src/testvm-core.js, src/testvm.js).
+  {
+    const note = (text, chip, kind = 'acc', ic = 'desktop') => `<section class="card mcscope" aria-label="What the website does"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ${kind}">${icon(ic, 's')}<span>${chip}</span></span><p>${text}</p></div></section>`;
+    const sw = (attr, id, label, on) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="${on}" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
+    const guests = [['win11', 'Windows 11 Pro 24H2'], ['srv2025', 'Windows Server 2025 Desktop'], ['srv2025core', 'Windows Server 2025 Core'], ['ubuntu', 'Ubuntu 24.04 Desktop'], ['ubuntusrv', 'Ubuntu 24.04 Server'], ['debian', 'Debian 12 Desktop'], ['debiansrv', 'Debian 12 Server']];
+    const dcSteps = ['Create lab-dc01 from Server 2025', 'Install the AD DS role', 'Promote to domain controller', 'Point DNS at itself', 'Run health checks'];
+    page({
+      file: 'testvm.html', title: 'Test machine examples', active: 'tools', scripts: ['testvm-core.js', 'testvm.js'],
+      desc: 'Throwaway test machines in named groups, with the real scripts that make one on VirtualBox or VMware Workstation and set up a lab domain controller.',
+      body: `<div class="mcpage tvpage" data-tv>
+${head('Test machine examples', 'The app makes throwaway Windows and Linux test machines on your PC. Here the list holds sample machines, and this browser writes the real scripts that make a new one and set up a lab domain controller.')}
+${note('A browser cannot start a virtual machine, so the machines below are samples and Start, Stop and Revert change only this page. Create machine and the domain controller scripts are real: PowerShell files written in this tab, sent nowhere, for you to read and run on your own PC. Passwords are asked for when a script runs and are never written into it.', 'Machines run in the app on Windows')}
+<div class="mcgrid tvgrid">
+  <section class="card tvlist" data-scope data-noun="machines" aria-labelledby="h-tvl">
+    <div class="head"><div><h2 id="h-tvl">Test machines</h2><p class="cap">Throwaway guests in named, colour-coded groups.</p></div>${searchBox('Search the machines', 'Search machines')}</div>
+    <div class="tvgrp" data-tv-grp>${combo('Group', [['all', 'All groups', 'list'], ['release', 'Release checks', 'checklist'], ['domain', 'Domain lab', 'server'], ['linux', 'Linux targets', 'desktop'], ['pinned', 'Pinned only', 'pinned']].map(([value, label, ic]) => ({ value, label, icon: ic })))}</div>
+    <ul class="tvitems" data-tv-items></ul>
+    <p class="cap" data-empty hidden>No machine matches.</p>
+    <div class="tvsel" data-tv-sel aria-live="polite">
+      <div class="tvselh"><span class="vdicon" data-tv-icon aria-hidden="true">${icon('desktop', 's')}</span><div><strong data-tv-name></strong><span class="cap" data-tv-meta></span></div></div>
+      <div class="mcbtns"><button type="button" class="btn fill needs-js" data-tv-power>${icon('play', 's')}<span>Start</span></button><button type="button" class="btn tone needs-js" data-tv-revert>${icon('reset', 's')}<span>Revert to clean</span></button><button type="button" class="btn text needs-js" data-tv-remove>${icon('trash', 's')}<span>Delete machine</span></button></div>
+      <p class="mcres" data-tv-res role="status" hidden></p>
+    </div>
+  </section>
+  <section class="card tvnew" aria-labelledby="h-tvn">
+    <h2 id="h-tvn">New throwaway machine</h2><p class="cap">One click from nothing to a checked, snapshotted guest.</p>
+    <span class="lbl">Windows host</span>
+    <div class="seg needs-js tvprov" role="group" aria-label="Windows host" data-tv-prov><button type="button" data-value="vmware" aria-pressed="false">${icon('desktop', 's')}<span>VMware Workstation</span></button><button type="button" data-value="virtualbox" aria-pressed="true">${icon('server', 's')}<span>VirtualBox</span></button></div>
+    <div class="tvguest" data-tv-guest><span class="lbl">Guest</span>${combo('Guest', guests.map(([value, label]) => ({ value, label, icon: value.startsWith('win') || value.startsWith('srv') ? 'desktop' : 'server' })))}</div>
+    <label class="mcfield"><span class="lbl">Machine name</span><input class="tin" type="text" value="Win11 clean install 2" maxlength="64" data-tv-name-in autocomplete="off" spellcheck="false"></label>
+    <div class="tvsizes">
+      <label class="mclife"><span>Cores</span><input class="needs-js" type="range" min="1" max="16" value="4" step="1" data-tv-cpu aria-label="Cores"><output data-tv-cpuout>4</output></label>
+      <label class="mclife"><span>Memory GB</span><input class="needs-js" type="range" min="2" max="64" value="8" step="2" data-tv-mem aria-label="Memory in GB"><output data-tv-memout>8</output></label>
+      <label class="mclife"><span>Disk GB</span><input class="needs-js" type="range" min="16" max="512" value="64" step="8" data-tv-disk aria-label="Disk in GB"><output data-tv-diskout>64</output></label>
+    </div>
+    ${sw('data-tv-throw', 'tv-throw', 'Throw away on shut down', true)}
+    <p class="cap">Reverts to the clean snapshot every time it stops. Default on, from the test machine settings.</p>
+    ${sw('data-tv-open', 'tv-open', 'Open in VirtualBox', true)}
+    <p class="cap" data-tv-opencap>Opens the new machine in VirtualBox once the script has taken its snapshot.</p>
+    <div class="tvneeds"><span class="lbl">What this needs</span><ul data-tv-needs></ul><p class="cap">Missing pieces are downloaded from their publisher and checked first. Licences and consent stay yours.</p></div>
+    <p class="mcres" data-tv-newres role="status" hidden></p>
+    <button type="button" class="btn fill needs-js shiny" data-tv-create>${icon('plus', 's')}<span>Create machine</span></button>
+    <div class="tvmade vddone" data-tv-made hidden>
+      <div class="vddh"><span class="vdok" aria-hidden="true">${icon('verified', 's')}</span><div><strong data-tv-madet></strong><p class="cap" data-tv-madec></p></div></div>
+      <ul class="tvchk"><li>${icon('globe', 's')}<span>The script checks the network once the guest is up</span></li><li>${icon('okcircle', 's')}<span>It waits for the guest tools to answer</span></li><li>${icon('history', 's')}<span>It takes the snapshot clean</span></li></ul>
+      <div class="vdsh"><span class="lbl" data-tv-madef></span><button type="button" class="btn text needs-js" data-tv-copy>${icon('file', 's')}<span>Copy</span></button></div>
+      <pre class="mcpre"><code data-tv-script></code></pre>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-tv-dlagain>${icon('download', 's')}<span>Download again</span></button><button type="button" class="btn text needs-js" data-tv-back>${icon('arrow', 's')}<span>Back to the list</span></button></div>
+      <div class="mcconf" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.13) % 1.6).toFixed(2)}s;--c:var(${['--acc', '--acc2', '--ok', '--warn'][i % 4]})"></i>`).join('')}</div>
+    </div>
+  </section>
+  <section class="card tvdc" aria-labelledby="h-tvd">
+    <h2 id="h-tvd">Domain controller setup</h2><p class="cap">One guided run for lab-dc01, from install to health checks.</p>
+    <label class="mcfield"><span class="lbl">Domain name</span><input class="tin" type="text" value="lab.local" maxlength="253" data-tv-dom autocomplete="off" spellcheck="false"></label>
+    <p class="mcres" data-tv-domres role="status" hidden></p>
+    <ol class="mcsteps tvsteps">${dcSteps.map((t, n) => `<li style="--d:${n}"><span class="mcdot">${n + 1}</span><span class="w"><strong>${esc(t)}</strong></span><span class="chip mute">${n < 4 ? 'promote-dc.ps1' : 'dc-health.ps1'}</span></li>`).join('')}</ol>
+    <span class="lbl">Health checks</span>
+    <ul class="tvhealth" data-tv-health></ul>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-tv-dcdl>${icon('download', 's')}<span>Download the two scripts</span></button><button type="button" class="btn text needs-js" data-tv-dcshow aria-expanded="false">${icon('eye', 's')}<span>Show the scripts</span></button></div>
+    <div class="tvdcpre" data-tv-dcpre hidden><pre class="mcpre"><code data-tv-dcscript></code></pre></div>
+  </section>
+</div>
+<noscript><p class="cap">The examples on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Minecraft rule examples
   // Two rules of the shared rule book are for apps that host Minecraft servers. This app hosts none,
   // so this page shows each rule working on samples and makes the real files a server reads
@@ -2065,7 +2136,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3369,6 +3440,8 @@ ${history.map(relCard).join('\n')}
   const mcJs = await readFile(join(here, 'src', 'mc.js'), 'utf8');
   const vdCoreJs = await readFile(join(here, 'src', 'vdisk-core.js'), 'utf8');
   const vdJs = await readFile(join(here, 'src', 'vdisk.js'), 'utf8');
+  const tvCoreJs = await readFile(join(here, 'src', 'testvm-core.js'), 'utf8');
+  const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
   const workflowsJs = await readFile(join(here, 'src', 'workflows-core.js'), 'utf8');
@@ -3405,7 +3478,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3461,6 +3534,8 @@ ${history.map(relCard).join('\n')}
     ['mc.js', mcJs, 'js'],
     ['vdisk-core.js', vdCoreJs, 'js'],
     ['vdisk.js', vdJs, 'js'],
+    ['testvm-core.js', tvCoreJs, 'js'],
+    ['testvm.js', tvJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3474,7 +3549,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

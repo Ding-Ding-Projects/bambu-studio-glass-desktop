@@ -2,7 +2,7 @@
 
 # Throwaway test machines
 
-Tools and hand-off · **Article only**. This website describes it and builds nothing for it.
+Tools and hand-off · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ Creates and manages disposable Windows test machines in one click.
 
 ## On this website
 
-A browser cannot run virtual machines, so this stays in the app.
+Tools has a Test machine examples page. Seven sample machines sit in colour-coded groups (Release checks, Domain lab, Linux targets) with search, a group picker, pins, Start, Shut down, Revert to clean and a two-key Delete. New throwaway machine checks the name and sizes for the guest, then writes the real script that makes it: a VBoxManage PowerShell script for VirtualBox, or a .vmx file and its script for VMware Workstation, which checks the ISO's SHA-256 with you, asks for the password, waits for the guest tools and takes the snapshot clean. Domain controller setup checks the domain name and writes promote-dc.ps1 and dc-health.ps1.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/testvm.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website shows it on sample machines on its Test machine examples page, and writes the real scripts that make a machine on VirtualBox or VMware Workstation and set up a lab domain controller.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Test machine examples.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A browser cannot start, stop or snapshot a virtual machine, so the list holds sample machines and its buttons change only the page. The scripts are written here for you to run on your own PC; they were checked by tests that read them, not by running them on VirtualBox, VMware or Windows Server, which this website's tools do not have.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Everything is made in this tab and nothing is uploaded or kept. The scripts ask for passwords when they run and never hold one.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run pinned, filtered, started and deleted sample machines, refused a taken name, made a VMware machine and downloaded its two files, refused a one-part domain and downloaded both domain controller scripts; captures at desktop in dark and light, and at 320 pixels.
 
 ## Related
 
