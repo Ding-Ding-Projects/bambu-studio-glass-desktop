@@ -115,7 +115,8 @@
     const printing = on && (s.state === 'RUNNING' || s.state === 'PREPARE');
     const paused = on && s.state === 'PAUSE';
     const active = printing || paused;
-    const pct = Math.max(0, Math.min(100, Number(s.percent) || 0));
+    // A printer that is not connected has no progress to show: its last reading may be old.
+    const pct = on ? Math.max(0, Math.min(100, Number(s.percent) || 0)) : 0;
     $('d-job').textContent = !on ? `${p.name} is not connected`
       : active ? (s.job || 'Printing')
       : s.state === 'FINISH' ? `${s.job || 'The print'} finished`
@@ -125,6 +126,8 @@
       : active ? `Layer ${fmt(s.layer)} of ${fmt(s.totalLayers)}${s.nozzleDiameter ? `, ${s.nozzleDiameter} mm nozzle` : ''}`
       : 'Nothing is printing.';
     $('d-pct').textContent = `${fmt(pct)}%`;
+    $('d-pct').hidden = !on;
+    $('d-progress').hidden = !on;
     $('d-bar').style.width = `${pct}%`;
     $('d-progress').setAttribute('aria-valuenow', String(Math.round(pct)));
     $('d-progress').classList.toggle('is-busy', printing);
