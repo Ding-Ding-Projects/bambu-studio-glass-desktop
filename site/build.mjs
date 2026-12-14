@@ -1149,6 +1149,66 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Extension examples
+  // The app runs extensions as separate programs that talk JSON-RPC over their standard input and
+  // output, under permissions the person allows. A browser starts no programs, so this page runs the
+  // six samples' own handlers in a locked-down worker, with the same permission, secret, time and
+  // size rules, and checks a package picked from this computer without running it
+  // (src/ext-core.js, src/ext.js).
+  {
+    const note = (text, chip) => `<section class="card mcscope" aria-label="What the website does"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip acc">${icon('desktop', 's')}<span>${chip}</span></span><p>${text}</p></div></section>`;
+    page({
+      file: 'extensions.html', title: 'Extension examples', active: 'tools', scripts: ['exports-core.js', 'ext-core.js', 'ext.js'],
+      desc: 'Six sample extensions with their permissions, version review, manifest check, call limits and process log; Run now runs each one for real in a locked-down worker.',
+      body: `<div class="mcpage expage" data-ex>
+${head('Extension examples', 'The app runs extensions as separate programs that only get what you allow. Here six sample extensions run for real in a locked-down worker in this tab, under the same permissions, time limit and answer size limit.')}
+${note('Run now starts the sample in a separate worker with no network, storage or page access, sends only what its allowed permissions cover with every secret removed, stops it at the time limit and refuses an answer over the size limit. A package you pick from this computer is checked and listed, but never run: only the app starts programs. Nothing is kept after you leave.', 'Programs run in the app')}
+<div class="mcgrid exgrid">
+  <section class="card exlist" data-scope data-noun="extensions" aria-labelledby="h-exl">
+    <div class="head"><div><h2 id="h-exl">Extensions</h2><p class="cap" data-ex-count>6 extensions</p></div>${searchBox('Search the extensions', 'Search extensions')}</div>
+    <div class="exshow" data-ex-show><span class="lbl">Show</span>${combo('Show', [['all', 'All extensions', 'list'], ['builtin', 'Built-in', 'verified'], ['added', 'Added by you', 'spark'], ['review', 'Needs your review', 'warn']].map(([value, label, ic]) => ({ value, label, icon: ic })))}<span class="cap" data-ex-showcount></span></div>
+    <ul class="tvitems exitems" data-ex-items></ul>
+    <p class="cap" data-empty hidden>No extension matches this search and filter.</p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-ex-install>${icon('upload', 's')}<span>Install from file</span></button><button type="button" class="btn text needs-js" data-ex-trybad>${icon('shield', 's')}<span>Try a refused package</span></button><input type="file" accept=".bsgx,.zip,.json,application/json,application/zip" data-ex-file hidden aria-label="Choose an extension package"></div>
+    <div class="exown"><span class="vdicon acc2" aria-hidden="true">${icon('book', 's')}</span><div><strong>Write your own</strong><p class="cap">A manifest and a program that reads one JSON-RPC call per line. The author guide has Python, Node and C# samples.</p></div><button type="button" class="btn text needs-js" data-ex-sample>${icon('download', 's')}<span>Starter package</span></button></div>
+  </section>
+  <section class="card exdet" data-ex-det aria-labelledby="h-exd" aria-live="polite">
+    <div class="exdh"><span class="vdicon acc" aria-hidden="true">${icon('spark', 's')}</span><div><h2 id="h-exd" data-ex-name>Spool inventory sync</h2><p class="cap" data-ex-ver></p></div></div>
+    <p data-ex-desc></p><p class="cap" data-ex-by></p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-ex-allow hidden>${icon('verified', 's')}<span>Allow 1.0.0</span></button><button type="button" class="btn tone needs-js" data-ex-run>${icon('play', 's')}<span>Run now</span></button><button type="button" class="btn text needs-js" data-ex-remove>${icon('trash', 's')}<span>Remove</span></button></div>
+    <p class="mcres" data-ex-res role="status" hidden></p>
+    <pre class="mcpre exout" data-ex-out hidden><code></code></pre>
+    <div class="exsec"><h3 class="mch">Permissions</h3><span class="chip mute" data-ex-permcount></span></div>
+    <p class="mcres warn exrev" data-ex-review hidden>${icon('warn', 's')}<span></span></p>
+    <ul class="experms" data-ex-perms></ul>
+    <div class="exnever"><span class="vdicon warn" aria-hidden="true">${icon('lock', 's')}</span><div><strong>Never sent to any extension</strong><p class="cap">Printer access codes, cloud sign-in tokens, Wi-Fi passwords and the serial numbers of your printers. A manifest that asks for one is refused.</p></div></div>
+  </section>
+  <section class="card exman" aria-labelledby="h-exm">
+    <div class="exsec"><h2 id="h-exm">Manifest and limits</h2><span class="chip ok">${icon('okcircle', 's')}<span>Valid</span></span></div>
+    <dl class="exkv" data-ex-manifest></dl>
+    <label class="mclife"><span>Time limit per call</span><input class="needs-js" type="range" min="1" max="30" value="5" step="1" data-ex-tl aria-label="Time limit per call in seconds"><output data-ex-tlout>5 s</output></label>
+    <p class="cap">Calls that run longer are stopped. Default from the app: 5 s.</p>
+    <label class="mclife"><span>Answer size limit</span><input class="needs-js" type="range" min="0" max="8" value="4" step="1" data-ex-al aria-label="Answer size limit"><output data-ex-alout>256 KB</output></label>
+    <p class="cap">Larger answers are refused, not cut. Default from the app: 256 KB.</p>
+    <div class="exbeh" data-ex-beh><span class="lbl">Next calls behave</span>${combo('Next calls behave', [['normal', 'Normally', 'okcircle'], ['slow', 'Never answer', 'time'], ['huge', 'Answer with 600 KB', 'database'], ['error', 'Fail with an error', 'error']].map(([value, label, ic]) => ({ value, label, icon: ic })))}</div>
+    <p class="cap">For trying the limits: the sample's own code is swapped for code that misbehaves.</p>
+  </section>
+  <section class="card exlog" data-scope data-noun="log lines" aria-labelledby="h-exlog">
+    <div class="head"><div><h2 id="h-exlog">Process log</h2><span class="chip mute" data-ex-runstate>Idle</span></div>${searchBox('Search the log', 'Search the log')}</div>
+    <ol class="exlines" data-ex-log aria-live="polite"></ol>
+    <p class="cap" data-empty hidden>No log line matches this search.</p>
+  </section>
+</div>
+<dialog class="card dlg exdlg" data-ex-refused aria-labelledby="h-exr">
+  <div class="exdh"><span class="vdicon warn exshake" aria-hidden="true">${icon('shield', 's')}</span><div><h2 id="h-exr">Install refused</h2><p class="cap" data-ex-rname></p></div></div>
+  <ul class="exrlist" data-ex-rlist></ul>
+  <div class="mcbtns"><button type="button" class="btn fill needs-js" data-ex-rclose>${icon('x', 's')}<span>Close</span></button></div>
+</dialog>
+<noscript><p class="cap">The examples on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Test machine examples
   // Throwaway test machines are made by the app on Windows with VirtualBox or VMware Workstation. A
   // browser cannot run a machine, so this page keeps sample machines in their groups and writes the
@@ -2174,7 +2234,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3481,6 +3541,8 @@ ${history.map(relCard).join('\n')}
   const tvCoreJs = await readFile(join(here, 'src', 'testvm-core.js'), 'utf8');
   const rqCoreJs = await readFile(join(here, 'src', 'rqpack-core.js'), 'utf8');
   const rqJs = await readFile(join(here, 'src', 'rqpack.js'), 'utf8');
+  const exCoreJs = await readFile(join(here, 'src', 'ext-core.js'), 'utf8');
+  const exJs = await readFile(join(here, 'src', 'ext.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3518,7 +3580,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3578,6 +3640,8 @@ ${history.map(relCard).join('\n')}
     ['testvm.js', tvJs, 'js'],
     ['rqpack-core.js', rqCoreJs, 'js'],
     ['rqpack.js', rqJs, 'js'],
+    ['ext-core.js', exCoreJs, 'js'],
+    ['ext.js', exJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3591,7 +3655,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

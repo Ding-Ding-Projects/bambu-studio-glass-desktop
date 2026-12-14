@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 24 work there in part, 16 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 25 work there in part, 15 are described only.
 
 ## Language and voice
 
@@ -46,7 +46,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | Feature | On the website | What it is |
 | --- | --- | --- |
 | [First-run setup](onboarding-wizard.md) | Works here | A first-run guide that really sets things up, step by step, and can be skipped or picked up again. |
-| [Extensions](extension-support.md) | Article only | A manager for add-ons that checks what each one asks for and gets your consent first. |
+| [Extensions](extension-support.md) | Partly here | A manager for add-ons that checks what each one asks for and gets your consent first. |
 | [Browser-style tabs](tabs.md) | Works here | Content opens in tabs that can be pinned, reordered, grouped and docked to any edge. |
 | [Search with patterns](regex-search.md) | Works here | Every search field takes regular expressions and has a builder that writes them for you. |
 | [Search everything with Ctrl+Shift+F](command-palette.md) | Works here | One window, opened with Ctrl+Shift+F, that finds every page, article, setting and command. |

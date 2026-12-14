@@ -2,7 +2,7 @@
 
 # Extensions
 
-Finding your way · **Article only**. This website describes it and builds nothing for it.
+Finding your way · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A manager for add-ons that checks what each one asks for and gets your consent f
 
 ## On this website
 
-A static website loads no add-ons, so there is nothing to manage here.
+Tools has an Extension examples page. Six sample extensions sit in a list with search, a Show picker (all, built-in, added by you, needs your review) and on and off switches. Run now really runs the picked sample in a separate locked-down worker with no network, storage or page access: only the data its allowed permissions cover is sent, with printer access codes, serials and passwords removed, changes it may not make are refused, a call over the time limit is stopped and an answer over the size limit is refused whole, all written to a searchable process log. Spool inventory sync 1.0.0 waits for review because it asks for one new permission. Install from file checks a .bsgx package or manifest.json for real and lists it; Try a refused package shows the Install refused dialog with its three reasons; Starter package saves a real package with a manifest and a Python program; Remove takes two keys.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/extensions.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website runs six sample extensions on the Extension examples page in a locked-down worker, with real permission, secret, time limit and answer size rules, and checks a picked package without running it.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Extension examples.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+A browser starts no programs, so the samples run as small handlers written for this page instead of their own programs, a package picked from this computer is checked but never run, and the network permission is shown but never used. Nothing is kept: reloading the page brings the six samples back.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Everything happens in this tab. Nothing is uploaded or kept, and the sample printer's codes and serial are taken out before any extension sees the data.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+A scripted run allowed the Spool inventory sync update, ran it, took away a write permission and saw the change refused, stopped a call that never answered at a 1 s limit, refused a 600 KB answer, filtered and searched the list, opened the refused package dialog, saved the starter package, installed a stored and a compressed package through the file picker, removed one with two keys and searched the log; captures at desktop in dark and light, and at 320 pixels.
 
 ## Related
 

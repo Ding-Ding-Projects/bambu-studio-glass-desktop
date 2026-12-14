@@ -231,6 +231,7 @@ The source fork sets up a separate web app, the Printer Door Monitor, from its D
 - [x] Website: the Virtual disk manager works on sample disks and writes real VHDX and VHD files, and Quick pack packs dropped files into a checked VHDX
 - [x] Website: throwaway test machines work on samples, with real VirtualBox and VMware scripts and the domain controller setup scripts
 - [x] Website: packing on a hosted machine runs its pipeline in the tab, with real encryption and part checks
+- [x] Website: sample extensions run in a locked-down worker under real permission, secret and limit rules
 - [x] Release notes carry the lines of code, the change since the release before and a person-time estimate (12 December 2026: read on the published notes of v0.1.171-ci.171, 74,264 lines of code and 1,015 changed since v0.1.168-ci.168)
 - [x] Website: file converter on the Tools page that tells the type from the first bytes and runs in this browser (pictures, tables, STL, hex and bits, text encodings, GZIP, ZIP and 3MF contents; missing libraries listed in grey with what they need), with progress and fix buttons in its own card, and a Base64 history with Undo and JSON or ZIP export (`site/src/convert-core.js`, `site/tests/convert.test.mjs`)
 - [x] Website: one-time codes to the board: search, the QR code of the setup address, adding only after one current code is typed back, and accounts kept in this browser sealed with a passphrase (AES-256-GCM, PBKDF2 with 600,000 rounds), locked and unlocked again (`site/tests/otp-keep.test.mjs`)

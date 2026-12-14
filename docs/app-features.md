@@ -49,7 +49,7 @@ Counts: Built 45, Part 50, Not yet 22, Website 14, Not for this app 8, 139 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | First-run setup (`onboarding-wizard`) | Built | First start in six steps, run again from Preferences (`app/ui/firststart.js`). |
-| Extensions (`extension-support`) | Not yet |  |
+| Extensions (`extension-support`) | Not yet |  The website runs six sample extensions on the Extension examples page in a locked-down worker, with real permission, secret, time limit and answer size rules, and checks a picked package without running it. |
 | Queue an action behind a running job (`queue-instead-of-wait`) | Part | Prepare queues slices and comparisons per project, with cancellation, ordering and recovery. Import can defer a project switch. Other waits and restart persistence are unfinished. The website's Tools page queues downloads to check behind the one being read, says what each waits for and lets any be cancelled. |
 | Browser-style tabs (`tabs`) | Built | Workspace and project strips have search, keyboard navigation, pinning, grouping, close and reopen actions. A restored wide layout keeps the current language and all compact tab choices. Reopen saved files from Home after a restart. |
 | Search with patterns (`regex-search`) | Built | Search fields made by `Kit.search` take regular expressions and have a pattern builder. |

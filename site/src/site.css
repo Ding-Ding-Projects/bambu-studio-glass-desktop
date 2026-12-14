@@ -3769,3 +3769,65 @@ html[data-motion=full] .rqlines li{animation:pop .35s cubic-bezier(.2,.8,.2,1) b
 html[data-motion=full] .rqfail.shake{animation:shake .45s}
 html[data-motion=full] .rqstages li[data-state=acc]{box-shadow:0 0 0 .25rem rgba(var(--acc-rgb),.14)}
 @media (max-width:62rem){.rqgrid{grid-template-columns:minmax(0,1fr)}.rqgrid .rqjob{grid-row:auto}}
+/* Extension examples */
+.exgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.exgrid .exlist{grid-column:1;grid-row:1 / span 2;align-self:start}
+.exgrid .exdet{grid-column:2;grid-row:1;align-self:start}
+.exgrid .exman{grid-column:2;grid-row:2;align-self:start}
+.exgrid .exlog{grid-column:1 / -1}
+.exgrid h2{margin:0;font-size:1.0625rem}
+.exlist .head,.exlog .head{flex-wrap:wrap}.exlist .head>div:first-child,.exlog .head>div:first-child{flex:1 1 12rem;min-width:0}
+.exlog .head>div:first-child{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
+.exshow,.exbeh{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap;min-width:0}
+.exshow .combo,.exbeh .combo,.withinfo:has(>.combo){flex:1 1 12rem;min-width:0}
+.exrow .vdbtn .chip{flex:none}
+.exrow .switch{flex:none}
+.exown,.exnever{display:flex;align-items:flex-start;gap:.75rem;flex-wrap:wrap;padding:.75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.exown>div,.exnever>div{flex:1 1 12rem;min-width:0;display:grid;gap:.125rem}
+.exown .cap,.exnever .cap{margin:0}
+.exown .btn{flex:none}
+.exdh{display:flex;align-items:center;gap:.75rem;min-width:0}
+.exdh>div{min-width:0;display:grid;gap:.125rem;overflow-wrap:anywhere}
+.exdh .cap{margin:0}
+.exdet>p{margin:0;overflow-wrap:anywhere}
+.exsec{display:flex;align-items:center;justify-content:space-between;gap:.625rem;flex-wrap:wrap;min-width:0}
+.exsec .mch,.exsec h2{margin:0}
+.experms,.exrlist,.exlines{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.experms li{display:flex;align-items:center;gap:.625rem;padding:.5rem .625rem;border-radius:.875rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.experms li .w{flex:1 1 auto;min-width:0;display:grid;gap:.125rem;overflow-wrap:anywhere}
+.experms li .switch{flex:none}
+.experms li.new{border-color:var(--warn);background:rgba(255,196,107,.1)}
+.exrev{align-items:flex-start}
+.exkv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.375rem .75rem;margin:0;padding:.75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);font-family:var(--mono,ui-monospace,monospace);font-size:.8125rem}
+.exkv dt{color:var(--muted)}
+.exkv dd{margin:0;overflow-wrap:anywhere}
+.exout{max-height:16rem;overflow:auto}
+.exout[hidden]{display:none}
+.exlines{max-height:20rem;overflow:auto}
+.exlines li{display:flex;gap:.625rem;align-items:baseline;font-family:var(--mono,ui-monospace,monospace);font-size:.8125rem;padding:.375rem .625rem;border-radius:.625rem;background:var(--field);min-width:0}
+.exlines li time{flex:none;color:var(--muted)}
+.exlines li span{min-width:0;overflow-wrap:anywhere}
+.exlines li.ok{box-shadow:inset .1875rem 0 0 var(--ok)}
+.exlines li.bad{box-shadow:inset .1875rem 0 0 var(--danger)}
+dialog.exdlg{width:min(30rem,calc(100vw - 1.5rem));flex-direction:column;gap:.875rem}
+dialog.exdlg[open]{display:flex}
+.exrlist li{display:flex;gap:.5rem;align-items:flex-start;padding:.5rem .625rem;border-radius:.875rem;background:rgba(220,60,80,.1);border:1px solid var(--danger);overflow-wrap:anywhere;min-width:0}
+.exrlist li svg{flex:none;color:var(--danger);margin-top:.125rem}
+.exdlg .mcbtns{justify-content:flex-end}
+.btn.exbusy svg{opacity:.5}
+html[data-motion=full] .exlines li:first-child{animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+html[data-motion=full] .experms li{animation:mcstep .4s cubic-bezier(.2,.8,.2,1) both}
+html[data-motion=full] .experms li.new .vdicon{animation:badgepop .6s cubic-bezier(.2,.8,.2,1) .2s both}
+html[data-motion=full] dialog.exdlg[open]{animation:dialog .6s var(--spring) both}
+html[data-motion=full] dialog.exdlg[open] .exshake{animation:shake .5s .35s both}
+html[data-motion=full] dialog.exdlg[open] .exrlist li{animation:mcstep .4s cubic-bezier(.2,.8,.2,1) both}
+html[data-motion=full] dialog.exdlg[open] .exrlist li:nth-child(2){animation-delay:.12s}
+html[data-motion=full] dialog.exdlg[open] .exrlist li:nth-child(3){animation-delay:.24s}
+html[data-motion=full] .btn.exyay{animation:wspop .7s cubic-bezier(.2,.8,.2,1)}
+html[data-motion=full] .btn.exbusy{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@media (max-width:62rem){.exgrid{grid-template-columns:minmax(0,1fr)}.exgrid .exlist,.exgrid .exdet,.exgrid .exman,.exgrid .exlog{grid-column:auto;grid-row:auto}}
+.exrow,.experms li{flex-wrap:wrap}
+.exrow .vdbtn{flex:1 1 13rem}
+.experms li .w{flex:1 1 9rem}
+.exrow .withinfo:has(>.switch),.experms li .withinfo:has(>.switch){margin-left:auto;flex:none}
+.exrow .vdbtn .w{flex-basis:5.5rem}
