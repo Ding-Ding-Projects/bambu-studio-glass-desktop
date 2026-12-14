@@ -128,6 +128,41 @@ if (realProject) {
 }
 // A sliced file as Bambu Studio writes one, with line types, two Ink slots, fan and temperature changes.
 files.gcode = require(path.join(appDir, 'tests', 'make-gcode.cjs')).writeGcode(path.join(profile, 'Hinge bracket.gcode'), { layers: 60 });
+// Sample disks for the Virtual disks page: an empty VHD, a differencing child of it, an attached
+// VHDX, an ISO, and a folder of prints for Quick pack. The list is written before the app reads it.
+const vdDir = path.join(profile, 'Virtual disks');
+fs.mkdirSync(vdDir);
+const vdisk = require(path.join(appDir, 'vdisk.cjs'));
+const vdBase = path.join(vdDir, 'Windows 11 test base.vhd');
+const vdChild = path.join(vdDir, 'Windows 11 test.vhd');
+const vdResin = path.join(vdDir, 'Resin library.vhdx');
+const vdIso = path.join(vdDir, 'Tools install.iso');
+const vdReady = Promise.all([
+  vdisk.create({ folder: vdDir, name: 'Windows 11 test base', format: 'vhd', gb: 40 }),
+  vdisk.create({ folder: vdDir, name: 'Resin library', format: 'vhdx', gb: 8 }),
+]);
+{
+  // A differencing VHD by hand: a dynamic one with its type set to 4 and the parent's name in its header.
+  const made = vdisk.VD.vhd(40 * 1024 * 1024 * 1024);
+  const b = Buffer.concat(made.parts.map((x) => Buffer.from(x)));
+  const sum = (from, len, at) => { b.writeUInt32BE(0, at); let t = 0; for (let i = from; i < from + len; i++) t += b[i]; b.writeUInt32BE((~t) >>> 0, at); };
+  for (const f of [0, b.length - 512]) { b.writeUInt32BE(4, f + 60); sum(f, 512, f + 64); }
+  const name = path.basename(vdBase);
+  for (let i = 0; i < name.length; i++) b.writeUInt16BE(name.charCodeAt(i), 512 + 64 + i * 2);
+  sum(512, 1024, 512 + 36);
+  fs.writeFileSync(vdChild, b);
+  const iso = Buffer.alloc(40000); iso.write('\x01CD001', 32768, 'latin1'); fs.writeFileSync(vdIso, iso);
+}
+fs.writeFileSync(path.join(profile, 'vdisks.json'), JSON.stringify({ express: true, disks: [
+  { path: vdChild, attached: false, readonly: false, last: null },
+  { path: vdBase, attached: false, readonly: false, last: { text: 'Created', at: Date.now() - 26 * 3600e3 } },
+  { path: vdResin, attached: true, readonly: false, last: { text: 'Attached', at: Date.now() - 3600e3 } },
+  { path: vdIso, attached: false, readonly: false, last: null },
+] }));
+files.packFolder = path.join(profile, 'Hinge bracket set prints');
+fs.mkdirSync(path.join(files.packFolder, 'G-code'), { recursive: true });
+for (const f of [files.project, files.model, files.model2]) fs.copyFileSync(f, path.join(files.packFolder, path.basename(f)));
+fs.copyFileSync(files.gcode, path.join(files.packFolder, 'G-code', path.basename(files.gcode)));
 // A real door monitor from door-monitor/ on this machine, when a plan asks for one and its packages
 // are installed, so the Door monitor card has something to connect to.
 const monitorDir = path.resolve(__dirname, '..', '..', 'door-monitor', 'server');
@@ -170,6 +205,7 @@ app.on('browser-window-created', (_e, win) => {
     try {
       fs.mkdirSync(outDir, { recursive: true });
       await monitorReady;
+      await vdReady;
       const vars = `const PRINTER = ${JSON.stringify({ name: 'Workshop X1C', host: '127.0.0.1', serial: fake.SERIAL, accessCode: fake.CODE })}; const MONITOR = ${JSON.stringify(MONITOR)};`;
       const run = (code) => win.webContents.executeJavaScript(`(async () => { ${vars} ${code} })()`, true);
       win.setContentSize(plan.size.width, plan.size.height);

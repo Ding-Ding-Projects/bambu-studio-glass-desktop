@@ -16,7 +16,7 @@ Tools has a Virtual disk examples page. Sample VHD, VHDX, VHD Set and ISO disks 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows it on sample disks on its Virtual disk examples page, and writes real VHDX and VHD files there, including Quick pack disks.
+From the app's record, docs/app-features.md: Partly built in the app. Virtual disks page: lists VHD, VHDX and ISO files with their differencing chain and usage ring, creates new disks, converts VHD and VHDX by copying used blocks and comparing each one, and shows the diskpart lines for each action. Quick pack makes a VHDX from dropped files or folders (up to 256 GB, files under 4 GB, FAT32), reads it back and checks every file by SHA-256, and Express mode packs the moment files are dropped. Attach, detach, compact, resize and merge run diskpart with administrator rights on Windows only and have not been tried on Windows yet; no outside disk tool has opened the files made here.
 
 ## Settings
 

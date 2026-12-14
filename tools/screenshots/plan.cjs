@@ -349,6 +349,10 @@ module.exports = {
     { run: `window.bsgUi.draw.reset(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 200 },
     // Dim sum surprise: the dishes from the release notes, a few simulated starts with one
     // condition on, a real card from the public catalogue, then the switch that springs back on.
+    { name: 'vdisks', run: go('vdisks') + `await window.bsgUi.vdisks.load(); window.bsgUi.vdisks.pick([...window.bsgUi.vdisks.state().disks].find((d) => d.type === 'differencing').path);`, wait: 1600 },
+    { name: 'vdisks-merge-script', run: `window.bsgUi.vdisks.drawScript('merge');`, wait: 900 },
+    { name: 'vdisks-pack', pick: 'packFolder', run: `await window.bsgUi.vdisks.pickPack(); for (let i = 0; i < 60 && !window.bsgUi.vdisks.state().result; i++) await new Promise((r) => setTimeout(r, 250));`, wait: 1600 },
+    { name: 'vdisks-convert', run: `{ document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const v = window.bsgUi.vdisks; v.pick(v.state().disks.find((d) => /Resin/.test(d.name)).path); await v.convert(); }`, wait: 1400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

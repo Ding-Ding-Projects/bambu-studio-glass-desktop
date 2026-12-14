@@ -38,6 +38,7 @@ const { registerAuthenticatorIpc } = require('./authenticator.cjs');
 const { registerTicketsIpc } = require('./tickets.cjs');
 const { registerDrawIpc } = require('./draw.cjs');
 const { registerDimSumIpc } = require('./dimsum.cjs');
+const { registerVdiskIpc } = require('./vdisk.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -235,6 +236,7 @@ function registerIpc() {
   registerTicketsIpc({ ipcMain, app, shell, clipboard, dialog, getWin: () => win });
   registerDrawIpc({ ipcMain, dialog, getWin: () => win });
   registerDimSumIpc({ ipcMain, app, net, nativeImage });
+  registerVdiskIpc({ ipcMain, dialog, shell, app, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });

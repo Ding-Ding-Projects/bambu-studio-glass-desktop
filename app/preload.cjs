@@ -230,6 +230,23 @@ contextBridge.exposeInMainWorld('bsg', {
     onOpen: (fn) => ipcRenderer.on('cli:open', (_e, r) => fn(r)),
     path: () => ipcRenderer.invoke('cli:path'),
   },
+  // Virtual disks: the list, new disks, Quick pack and convert on any computer; diskpart actions on Windows.
+  vdisk: {
+    list: () => ipcRenderer.invoke('vdisk:list'),
+    add: (paths) => ipcRenderer.invoke('vdisk:add', paths),
+    addDropped: (files) => ipcRenderer.invoke('vdisk:add', [...files].map((f) => webUtils.getPathForFile(f))),
+    forget: (p) => ipcRenderer.invoke('vdisk:forget', p),
+    show: (p) => ipcRenderer.invoke('vdisk:show', p),
+    create: (o) => ipcRenderer.invoke('vdisk:create', o),
+    pickPack: () => ipcRenderer.invoke('vdisk:pick-pack'),
+    droppedPaths: (files) => [...files].map((f) => webUtils.getPathForFile(f)),
+    summary: (paths) => ipcRenderer.invoke('vdisk:summary', paths),
+    pack: (paths) => ipcRenderer.invoke('vdisk:pack', paths),
+    express: (on) => ipcRenderer.invoke('vdisk:express', on),
+    convert: (p, to) => ipcRenderer.invoke('vdisk:convert', p, to),
+    act: (p, action, o) => ipcRenderer.invoke('vdisk:act', p, action, o),
+    onStep: (fn) => ipcRenderer.on('vdisk:step', (_e, s) => fn(s)),
+  },
   // Dim sum surprise: the start's draw, the launch log and one dish with its picture.
   dimsum: {
     launch: () => ipcRenderer.invoke('dimsum:launch'),
