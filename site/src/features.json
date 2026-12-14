@@ -72,9 +72,14 @@
       "id": "job-experience-document-label",
       "group": "language",
       "title": "A label for employment documents",
-      "state": "article",
+      "state": "here",
       "sum": "A rule about what a job history document is called in apps that handle job applications.",
-      "site": "Nothing in this project handles job applications, so there is nothing to build. Its design board says the same.",
+      "site": "Tools has an Employment resume label page. The example job app follows the rule live: its window title, navigation, heading, upload button and the button's screen-reader name say employment resume, while the uploaded file name never changes. The Use employment resume wording toggle is on by default, brings the plain word back when off, and is kept on your next visit. Every string shows before and after with the reason, filtered to all, changed or never renamed. Paste any app's strings as kind: text lines and the same check runs on them, keeping file names, technical names and the verb resume (as in resume the upload) as they are. A scan made when the website is built reads the slicer's eight workspaces and finds 0 carry job wording: every Resume there is the verb.",
+      "link": "job-label.html",
+      "set": "Open Tools, then Employment resume label.",
+      "wrong": "This slicer handles no job applications, so the rule runs on the example job app and on strings you paste, not on the slicer's own screens, where Resume means carrying on with something paused.",
+      "privacy": "Nothing is sent. Only the toggle is kept, in this browser.",
+      "checked": "Tests check the wording with case and plurals, a CV in owned wording, file names, technical names and the verb staying unchanged, applying twice changing nothing, the toggle bringing the plain word back, and the scan telling the verb from the job document. A scripted run turned the toggle off and on, saw it kept, checked four pasted strings and searched the workspace scan, at 1440, 390 and 320 pixels wide.",
       "rel": [
         "language",
         "personal-vocabulary"
@@ -2303,9 +2308,14 @@
       "id": "project-profile",
       "group": "other",
       "title": "Project memory folders",
-      "state": "article",
+      "state": "here",
       "sum": "A rule about where the notes of a project are kept.",
-      "site": "This belongs to the shared rule book, not to this project. It is listed so that the list is complete.",
+      "site": "Tools has a Project memory folders page. Pick a memory/projects folder from your computer, or use the four samples, and every project folder is listed with search. Each folder shows its README.md (required), lessons.md and private/ (both optional), filtered to all, required or optional files, in the repository view or the public mirror view, where private snapshots are left out. Run the layout check reads every folder for real: a scoped profile README in each, a Scope section in each profile, no wording that speaks for every project, plain lower-case folder names, and no private snapshot in the mirror. Save the public mirror saves the folders without their private snapshots, and New project folder makes a README.md with a Scope section and an optional lessons.md, refusing a bad name or a scope that speaks for every project.",
+      "link": "project-memory.html",
+      "set": "Open Tools, then Project memory folders.",
+      "wrong": "This rule is for the shared rules repository, not for this slicer, so the website checks the folder you give it, and this project has no memory folder of its own.",
+      "privacy": "Nothing is sent. The folder you pick is read in the tab and forgotten when you leave; the mirror and new folders are saved only when you press Save or Make.",
+      "checked": "Tests check reading folders from memory/projects or from a picked projects folder, all four checks passing and failing, the mirror leaving out every private snapshot, and the new folder maker passing its own check and refusing a bad name or a scope for every project. A scripted run picked folders, switched to the public mirror view and saw the private snapshot left out, filtered to required files, ran the check, saved the mirror, and made a new folder after two refusals, at 1440, 390 and 320 pixels wide.",
       "rel": [
         "single-file-editions"
       ]

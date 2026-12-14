@@ -2,13 +2,13 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 100 work on the website, 35 work there in part, 4 are described only.
+Every feature this project has to account for, one article each: 139 in all. 102 work on the website, 35 work there in part, 2 are described only.
 
 ## Language and voice
 
 | Feature | On the website | What it is |
 | --- | --- | --- |
-| [A label for employment documents](job-experience-document-label.md) | Article only | A rule about what a job history document is called in apps that handle job applications. |
+| [A label for employment documents](job-experience-document-label.md) | Works here | A rule about what a job history document is called in apps that handle job applications. |
 | [Three language modes](language.md) | Partly here | A saved choice between English, playful Hong Kong Cantonese, and both together. |
 | [Playful levels and the emoji switch](funny-emoji.md) | Partly here | Two sliders from 1 (serious) to 5 (most playful), one for each language, and a switch for emoji in messages. |
 | [Your own words file](personal-vocabulary.md) | Works here | A setting that loads a JSON file of your own words, keeps it on your device, and uses those words in place of the standard ones. |
@@ -204,6 +204,6 @@ Every feature this project has to account for, one article each: 139 in all. 100
 | --- | --- | --- |
 | [README prompt banner](readme-prompt-banner.md) | Works here | A rule for the README of the shared rule book. |
 | [Single-file editions](single-file-editions.md) | Works here | The shared rules also come as single files. |
-| [Project memory folders](project-profile.md) | Article only | A rule about where the notes of a project are kept. |
+| [Project memory folders](project-profile.md) | Works here | A rule about where the notes of a project are kept. |
 | [Roblox model catalogue](roblox-model-catalogue.md) | Article only | A shared catalogue of models for Roblox games. |
 | [Roblox visual realism](roblox-visual-realism.md) | Article only | Rules for realistic visuals in Roblox games. |

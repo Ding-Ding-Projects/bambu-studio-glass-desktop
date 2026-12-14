@@ -11,7 +11,7 @@ Counts: Built 45, Part 54, Not yet 18, Website 14, Not for this app 8, 139 in al
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| A label for employment documents (`job-experience-document-label`) | Not for this app | Nothing in the app handles job documents. |
+| A label for employment documents (`job-experience-document-label`) | Not for this app | Nothing in the app handles job documents. The website runs the employment resume wording check and its kept toggle on an example job app and on pasted strings on the Employment resume label page, and a build-time scan shows 0 of the app's 8 workspaces carry job wording. |
 | Three language modes (`language`) | Part | Preferences, Language and region picks English, Cantonese (廣東話) or both, with the Cantonese under, beside or on hover. The wording is in `app/ui/i18n/yue-HK.json`, apart from the code, and Check wording shows how much of a screen has Cantonese. About 340 texts have Cantonese so far; the rest shows its English text. |
 | Playful levels and the emoji switch (`funny-emoji`) | Part | Preferences, Comfort and focus: English and Cantonese levels 1 to 5, set apart, and one face beside dialog titles and notices that screen readers skip (`app/ui/lib/comfort.js`, `app/ui/comfort.js`). 13 notices have a voice at each level so far; the rest keep their one text. |
 | Your own words file (`personal-vocabulary`) | Built | Comfort and focus: choose a JSON words file (schema version 1, at most 256 KiB and 5000 words). It is checked in full before anything changes, shown in a searchable list, kept on this computer, cleared with the two keys, and Undo puts the old file back. Tried: Objects became Things and Slice plate became Cook Tray on Prepare. |
@@ -207,6 +207,6 @@ Counts: Built 45, Part 54, Not yet 18, Website 14, Not for this app 8, 139 in al
 | --- | --- | --- |
 | README prompt banner (`readme-prompt-banner`) | Not for this app | A rule for the shared rule book, not this app. The website runs the first-line check, the apply step and the refusal above the banner on any README on the README prompt banner page, and checks this repository's own README, which rightly has no banner. |
 | Single-file editions (`single-file-editions`) | Not for this app | A rule for the shared rule book, not this app. The website makes this project's docs as one Markdown file and one self-contained web page, beside the phone PDF, on the Docs page; the shared rule book itself is not here. |
-| Project memory folders (`project-profile`) | Not for this app | A rule for where a project keeps notes, not a feature of this app. |
+| Project memory folders (`project-profile`) | Not for this app | A rule for where a project keeps notes, not a feature of this app. The website runs the layout check, the public mirror view and save, and the new folder maker on any memory/projects folder you pick on the Project memory folders page; this project has no memory folder of its own. |
 | Roblox model catalogue (`roblox-model-catalogue`) | Not for this app | For Roblox games. |
 | Roblox visual realism (`roblox-visual-realism`) | Not for this app | For Roblox games. |

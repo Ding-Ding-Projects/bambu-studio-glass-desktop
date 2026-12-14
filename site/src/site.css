@@ -4301,3 +4301,69 @@ html[data-motion=full] .rbcheck[data-state=ok]{animation:sqOk .45s cubic-bezier(
 @media (max-width:60rem){.rbgrid{grid-template-columns:minmax(0,1fr)}}
 .rbhead .seg button{min-width:0;flex:0 1 auto}
 @media (max-width:30rem){.rbhead>*{flex:1 1 100%}.rbhead .seg{flex:1 1 0}.rbhead .seg button{flex:1 1 0;padding-inline:.75rem}}
+/* Project memory folders */
+.pmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem;align-items:start}
+.pmside{display:grid;gap:1rem;min-width:0}
+.pmsrc{display:flex;gap:.375rem;align-items:center;min-width:0;overflow-wrap:anywhere}
+.pmdirs{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.375rem}
+.pmdir{display:flex;gap:.625rem;align-items:center;width:100%;min-width:0;text-align:start;padding:.625rem .75rem;border-radius:1rem;border:1px solid var(--edge);background:var(--glass);color:inherit;font:inherit;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.pmdir .w,.pmfl .w{display:grid;min-width:0;overflow-wrap:anywhere}
+.pmdir[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--glass))}
+.pmdir:hover{transform:translateY(-1px)}
+.pmcombo{min-width:0}
+.pmcombo .combo-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pmfl{list-style:none;margin:.75rem 0;padding:0;display:grid;gap:.5rem}
+.pmfl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.625rem;align-items:center;padding:.625rem .75rem;border-radius:1rem;background:var(--glass);border:1px solid var(--edge)}
+.pmfl li[data-state=off]{opacity:.7;border-style:dashed}
+.pmfl li[data-state=bad]{border-color:var(--danger)}
+.pmscope{padding:.75rem 1rem;border-radius:1rem;background:var(--glass);border:1px solid var(--edge);min-width:0;overflow-wrap:anywhere}
+.pmscope p{margin:.25rem 0 0}
+.pmres{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.pmres[data-state=ok],.pmmade[data-state=ok]{color:var(--ok)}
+.pmres[data-state=bad],.pmmade[data-state=bad]{color:var(--danger)}
+.pmsteps .w{display:grid;min-width:0;overflow-wrap:anywhere}
+.pmlab{display:grid;gap:.25rem;margin:.5rem 0}
+.pmta{resize:vertical;min-height:4.5rem}
+.pmmade{min-width:0;overflow-wrap:anywhere}
+html[data-motion=full] .pmsteps li[data-anim]{animation:sqOk .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
+html[data-motion=full] .pmsteps li[data-anim][data-state=bad]{animation-name:sqBad}
+html[data-motion=full] .pmdir[aria-pressed=true]{animation:sqGlow 1.2s ease both}
+@media (max-width:56rem){.pmgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:30rem){.pmfl li{grid-template-columns:auto minmax(0,1fr)}.pmfl li .chip{grid-column:2;justify-self:start}}
+.pmlab{grid-template-columns:minmax(0,1fr);min-width:0}.pmlab .tin{width:100%;min-width:0;box-sizing:border-box}.pmnew{min-width:0;overflow-wrap:anywhere}
+/* Employment resume label */
+.jlgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem;align-items:start}
+.jlmain,.jlside{display:grid;gap:1rem;min-width:0}
+.jlwin{display:grid;grid-template-columns:auto minmax(0,1fr);border-radius:1.25rem;border:1px solid var(--edge);background:var(--glass);overflow:hidden;margin:.75rem 0}
+.jlnav{display:grid;gap:.25rem;align-content:start;padding:.75rem;border-inline-end:1px solid var(--edge)}
+.jlnav>span{display:flex;gap:.5rem;align-items:center;padding:.5rem .75rem;border-radius:999px;font-size:.875rem;min-width:0}
+.jlnav>span.on{background:color-mix(in srgb,var(--acc) 22%,transparent);font-weight:700}
+.jlbody{padding:1rem;display:grid;gap:.625rem;align-content:start;min-width:0;overflow-wrap:anywhere}
+.jlbody h3{margin:0}
+.jlbody .btn{justify-self:start;max-width:100%}
+.jlfile{display:flex;gap:.625rem;align-items:center;padding:.625rem .75rem;border-radius:1rem;border:1px dashed var(--edge);min-width:0}
+.jlfile .w,.jlkl .w,.jlws .w{display:grid;min-width:0;overflow-wrap:anywhere}
+.jlrows{list-style:none;margin:.75rem 0;padding:0;display:grid;gap:.5rem}
+.jlrows>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:.375rem .625rem;align-items:center;padding:.625rem .75rem;border-radius:1rem;background:var(--glass);border:1px solid var(--edge);overflow-wrap:anywhere}
+.jlrows>li[data-state=acc]{border-color:var(--acc)}
+.jlrows .jlwhy{grid-column:1/-1}
+.jlafter strong{color:var(--acc)}
+.jlta{width:100%;min-width:0;box-sizing:border-box;resize:vertical;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem}
+.jlkl{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.5rem}
+.jlkl>li{display:flex;gap:.625rem;align-items:center;min-width:0}
+.jlres{font-weight:700;margin:.25rem 0}
+.jlres[data-state=ok]{color:var(--ok)}.jlres[data-state=warn]{color:var(--warn)}
+.jlwsl{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.5rem}
+.jlws{border-radius:1rem;border:1px solid var(--edge);background:var(--glass);min-width:0}
+.jlws>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.625rem;align-items:center;padding:.625rem .75rem;cursor:pointer;list-style:none}
+.jlws>summary::-webkit-details-marker{display:none}
+.jlhits{list-style:none;margin:0;padding:0 .75rem .75rem;display:grid;gap:.375rem}
+.jlhits>li{display:grid;gap:.25rem;min-width:0}
+.jlhits code{font-size:.75rem;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+.jlsw{margin-top:.5rem}
+.jlshared{margin-top:.5rem}
+html[data-motion=full] .jlrows>li[data-anim]{animation:sqOk .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
+html[data-motion=full] .jlpage[data-flip] .jlbody [data-jl-uplabel],html[data-motion=full] .jlpage[data-flip] [data-jl-head]{animation:sqOk .6s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .jlwsl>li{animation:sqOk .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
+@media (max-width:56rem){.jlgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:36rem){.jlwin{grid-template-columns:minmax(0,1fr)}.jlnav{display:flex;flex-wrap:wrap;border-inline-end:0;border-bottom:1px solid var(--edge)}.jlrows>li{grid-template-columns:auto minmax(0,1fr)}.jlrows .jlarrow{display:none}.jlrows .jlafter{grid-column:1/-1}.jlws>summary{grid-template-columns:auto minmax(0,1fr)}.jlws>summary .chip{grid-column:2;justify-self:start}}

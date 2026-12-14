@@ -1152,6 +1152,137 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Employment resume label
+  // In apps that handle job applications, owned labels say "employment resume"; file names and technical
+  // names never change; a toggle brings the plain word back and is kept. The wording check runs on any
+  // app's strings (src/joblabel-core.js, src/joblabel.js). This slicer has no job workflow: its workspaces
+  // are scanned at build time, and every "Resume" in them is the verb, as in carrying on with something paused.
+  {
+    const JL = createRequire(import.meta.url)('./src/joblabel-core.js');
+    const ui = join(here, '..', 'app', 'ui');
+    const html = readFileSync(join(ui, 'index.html'), 'utf8');
+    const part = (id) => { const a = html.indexOf(`<section id="ws-${id}"`); if (a < 0) return ''; const b = html.indexOf('<section id="ws-', a + 10); return html.slice(a, b < 0 ? undefined : b); };
+    const file = (n) => { try { return { path: `app/ui/${n}`, text: readFileSync(join(ui, n), 'utf8') }; } catch { return null; } };
+    const WS = [
+      ['Home', 'Recent projects and the start page', 'home', ['home.js']],
+      ['Prepare', 'Plates, models and slicing settings', 'prepare', ['preparepanel.js', 'editor.js', 'plate.js', 'plate-controls.js', 'slicequeue.js']],
+      ['Preview', 'The sliced result, layer by layer', 'preview', ['preview.js', 'previewpage.js']],
+      ['Device', 'One printer, its camera and print job', 'device', ['device.js', 'camera.js', 'doorcards.js', 'jobqueue.js']],
+      ['Multi-device', 'Many printers at once', 'farm', ['farm.js']],
+      ['Project', 'Project files, notes and history', 'project', ['project.js', 'projecttabs.js', 'notes.js']],
+      ['Calibration', 'Printer and Ink calibration', 'calib', ['calibration.js']],
+      ['Tools', 'Converters and helpers', 'tools', ['tools.js', 'convert.js']],
+    ].map(([name, what, id, js]) => ({ name, what, files: [{ path: `app/ui/index.html#ws-${id}`, text: part(id) }, ...js.map(file).filter(Boolean)] }));
+    const scan = JL.scan(WS);
+    const shared = JL.scan([{ name: 'Shared window and first start', what: 'The window around the workspaces', files: ['firststart.js', 'shell.js', 'app.js', 'voice.js'].map(file).filter(Boolean) }]).rows[0];
+    const rowHtml = (r, n) => `<li data-item data-text="${esc(`${r.name} ${r.what} ${r.job ? 'job wording' : 'no job wording'}`)}" style="--d:${(n * 0.05).toFixed(2)}s"><details class="jlws"><summary><span class="jlwi" aria-hidden="true">${icon(r.job ? 'warn' : 'okcircle', 's')}</span><span class="w"><strong>${esc(r.name)}</strong><span class="cap">${esc(r.what)}. ${r.files} file${r.files === 1 ? '' : 's'} scanned, ${r.verb} use${r.verb === 1 ? '' : 's'} of the verb resume.</span></span><span class="chip ${r.job ? 'warn' : 'ok'}">${r.job ? `${r.job} to look at` : 'No job wording'}</span></summary>${r.hits.length ? `<ul class="jlhits">${r.hits.slice(0, 8).map((h) => `<li><span class="chip ${h.kind === 'verb' ? 'mute' : 'warn'}">${h.kind === 'verb' ? 'Verb' : h.kind === 'job' ? 'Job document' : 'Unclear'}</span><code>${esc(h.ctx.trim())}</code><span class="cap">${esc(h.file)}</span></li>`).join('')}</ul>` : '<p class="cap">The word does not appear here.</p>'}</details></li>`;
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('okcircle', 's')}<span>Works here</span></span><p>In apps that handle job applications, every owned label, action and screen-reader name says employment resume, on by default and kept across visits, with a toggle back to the plain word. The person's own file names and technical names are never renamed.</p><p class="cap"><b>What runs here:</b> the wording check and the toggle on the example job app and on any strings you paste. This slicer has no job workflow, so the rule does not touch it: the scan below reads its workspaces as they were when this website was built, and every Resume there means carrying on with something paused, such as a print.</p></div></section>`;
+    page({
+      file: 'job-label.html', title: 'Employment resume label', active: 'tools', scripts: ['joblabel-core.js', 'joblabel.js'],
+      desc: 'Check job app wording for the employment resume label, with a kept toggle, file names never renamed, and a scan showing this slicer has no job wording.',
+      body: `<div class="mcpage jlpage" data-jl>
+${head('Employment resume label', 'A wording rule for job-related apps. Here it runs on an example job app and on any strings you paste.')}
+${scope}
+<div class="mcgrid jlgrid">
+  <div class="jlmain">
+    <section class="card jlapp" aria-labelledby="h-jla">
+      <div class="rbhead"><div><span class="cap">Illustration, another kind of app</span><h2 id="h-jla">Example job app</h2></div><span class="chip mute">${icon('desktop', 's')}<span data-jl-wintitle></span></span></div>
+      <div class="jlwin">
+        <nav class="jlnav" aria-label="Example job app"><span>${icon('home', 's')}<span>Overview</span></span><span>${icon('search', 's')}<span>Openings</span></span><span>${icon('checklist', 's')}<span>Applications</span></span><span class="on">${icon('file', 's')}<span data-jl-nav></span></span></nav>
+        <div class="jlbody">
+          <h3 data-jl-head></h3>
+          <p class="cap" data-jl-sub></p>
+          <div class="jlfile"><span class="jlfi" aria-hidden="true">${icon('pdf', 's')}</span><span class="w"><strong data-jl-fname></strong><span class="cap">File name stays exactly as uploaded. PDF, 182 KB</span></span></div>
+          <button type="button" class="btn fill shine needs-js" data-jl-upload>${icon('upload', 's')}<span data-jl-uplabel></span></button>
+          <p class="cap">Screen reader name: <q data-jl-aria></q></p>
+        </div>
+      </div>
+      <div class="mrhlrow jlsw"><span id="jl-on">Use employment resume wording</span><button type="button" class="switch needs-js" role="switch" aria-checked="true" aria-labelledby="jl-on" data-jl-on><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="cap" data-jl-kept>Default: on in every job-related app, kept on your next visit.</p>
+    </section>
+    <section class="card jlstrings" aria-labelledby="h-jls">
+      <div class="rbhead"><h2 id="h-jls">Every string, before and after</h2><span class="chip mute" data-jl-changed></span></div>
+      <div class="mcfield" data-jl-show><span class="cap">Show</span><div class="pmcombo">${combo('Strings to show', [{ value: 'all', label: 'All strings', icon: 'list' }, { value: 'changed', label: 'Changed wording', icon: 'edit' }, { value: 'kept', label: 'Never renamed', icon: 'lock' }])}</div></div>
+      <ul class="jlrows" data-jl-rows></ul>
+      <label class="pmlab"><span class="cap">Your app's strings, one per line, as kind: text. Kinds are label, action, aria, title, file and id.</span><textarea class="tin jlta" rows="7" spellcheck="false" maxlength="20000" aria-label="Your app's strings" data-jl-src></textarea></label>
+      <div class="mcbtns"><button type="button" class="btn fill shine needs-js" data-jl-check>${icon('play', 's')}<span>Check these strings</span></button><button type="button" class="btn tone needs-js" data-jl-copy>${icon('copy', 's')}<span>Copy the result</span></button><button type="button" class="btn text needs-js" data-jl-reset>${icon('reset', 's')}<span>Back to the example</span></button></div>
+    </section>
+  </div>
+  <div class="jlside">
+    <section class="card jlkeep" aria-labelledby="h-jlk">
+      <h2 id="h-jlk">Never renamed</h2>
+      <ul class="jlkl"><li><span class="jlwi" aria-hidden="true">${icon('lock', 's')}</span><span class="w"><strong>File names</strong><span class="cap">The person's own documents keep the name they uploaded.</span></span></li><li><span class="jlwi" aria-hidden="true">${icon('lock', 's')}</span><span class="w"><strong>Technical interfaces</strong><span class="cap">Names such as resume_id in data and code stay as they are.</span></span></li></ul>
+    </section>
+    <section class="card jlscan" data-scope data-noun="workspaces" aria-labelledby="h-jlw">
+      <div class="head"><div><h2 id="h-jlw">Workspaces in this slicer</h2><p class="cap" data-count></p></div>${searchBox('Search the workspaces', 'Search the workspaces')}</div>
+      <p class="jlres" data-state="${scan.carrying ? 'warn' : 'ok'}">${scan.carrying} of ${scan.total} workspaces carry job wording</p>
+      <p class="cap">Scanned when this website was built: ${scan.verbs} uses of resume, all the verb, as in carrying on with a paused print or queue. Renaming those would be wrong, which is why the rule stays with job apps.</p>
+      <ul class="jlwsl" data-jl-ws>${scan.rows.map(rowHtml).join('')}</ul>
+      <p class="cap" data-empty hidden>No workspace matches this search.</p>
+      <p class="cap jlshared">Also scanned: ${esc(shared.name.toLowerCase())}, ${shared.verb} use${shared.verb === 1 ? '' : 's'} of the verb and ${shared.job} of the job document.</p>
+    </section>
+    <section class="card jlwhat" aria-labelledby="h-jlx">
+      <h2 id="h-jlx">What would bring it in scope</h2>
+      <ul class="jlkl"><li><span class="jlwi" aria-hidden="true">${icon('flag', 's')}</span><span class="w">A job-related workflow inside the app, such as applying for work or managing a CV.</span></li><li><span class="jlwi" aria-hidden="true">${icon('label', 's')}</span><span class="w">An owned label, button or screen-reader name that says Resume and means the document.</span></li><li><span class="jlwi" aria-hidden="true">${icon('checklist', 's')}</span><span class="w">Then the rule needs: default on, a visible toggle back, and the choice kept after restart.</span></li></ul>
+    </section>
+  </div>
+</div>
+<noscript><p class="cap">The wording check needs JavaScript. The scan above is complete without it.</p></noscript>
+</div>`,
+    });
+  }
+
+  // ---------------------------------------------------------------- Project memory folders
+  // Each project keeps a scoped profile under memory/projects/<name>/: README.md (required),
+  // lessons.md (optional) and private/ (optional, never mirrored). The layout check, the public mirror
+  // and the new folder maker run here for real on a folder the visitor picks (src/projmem-core.js,
+  // src/projmem.js). Nothing is sent anywhere.
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('okcircle', 's')}<span>Works here</span></span><p>Each project gets its own folder under memory/projects, with a scoped profile README, optional verified lessons, and an optional private snapshot that stays with the repository and never reaches the public mirror. Project folders never speak for every project: that belongs in the shared rules.</p><p class="cap"><b>What runs here:</b> pick a memory/projects folder from your computer, or use the samples. The layout check, the mirror view, saving the public mirror and making a new project's folder all run in this tab. This rule is for the shared rules repository, so this slicer has no folder of its own here.</p></div></section>`;
+    page({
+      file: 'project-memory.html', title: 'Project memory folders', active: 'tools', scripts: ['exports-core.js', 'projmem-core.js', 'projmem.js'],
+      desc: 'Check a memory/projects folder layout for real: scoped profile READMEs, verified lessons, private snapshots kept out of the public mirror, and a maker for a new project folder.',
+      body: `<div class="mcpage pmpage" data-pm>
+${head('Project memory folders', 'One folder per project, a scoped profile in each, and private snapshots that never reach the mirror.')}
+${scope}
+<div class="mcgrid pmgrid">
+  <section class="card pmlist" data-scope data-noun="folders" aria-labelledby="h-pml">
+    <div class="head"><div><h2 id="h-pml">memory/projects</h2><p class="cap" data-count></p></div>${searchBox('Search the project folders', 'Search the folders')}</div>
+    <p class="cap pmsrc"><span>${icon('folder', 's')}</span><span data-pm-src>The samples</span></p>
+    <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('folder', 's')}<span>Pick a folder</span><input type="file" webkitdirectory multiple data-pm-pickdir></label><button type="button" class="btn text needs-js" data-pm-sample>${icon('reset', 's')}<span>Use the samples</span></button></div>
+    <ul class="pmdirs" data-pm-dirs></ul>
+    <p class="cap" data-empty hidden>No folder matches.</p>
+  </section>
+  <div class="pmside">
+    <section class="card pmfiles" aria-labelledby="h-pmf">
+      <div class="rbhead"><div><span class="cap">Project folder</span><h2 id="h-pmf" data-pm-sel>garden-planner</h2></div><div class="seg needs-js" role="group" aria-label="View" data-pm-view><button type="button" aria-pressed="true">${icon('database', 's')}<span>Repository</span></button><button type="button" aria-pressed="false">${icon('globe', 's')}<span>Public mirror</span></button></div></div>
+      <p class="cap" data-pm-viewnote>Repository view: everything the folders hold.</p>
+      <div class="mcfield" data-pm-show><span class="cap">Show</span><div class="pmcombo">${combo('Files to show', [{ value: 'all', label: 'All files', icon: 'list' }, { value: 'req', label: 'Required only', icon: 'check' }, { value: 'opt', label: 'Optional only', icon: 'circle' }])}</div></div>
+      <ul class="pmfl" data-pm-files></ul>
+      <div class="pmscope"><span class="cap">Scope this profile states</span><p data-pm-scope></p></div>
+    </section>
+    <section class="card pmcheck" aria-labelledby="h-pmc">
+      <div class="rbhead"><h2 id="h-pmc">Layout check</h2><button type="button" class="btn fill shine needs-js" data-pm-run>${icon('play', 's')}<span>Run the layout check</span></button></div>
+      <p class="pmres" data-pm-res role="status"></p>
+      <ol class="mcsteps pmsteps" data-pm-checks></ol>
+      <div class="mcbtns"><button type="button" class="btn tone needs-js" data-pm-mirror>${icon('download', 's')}<span>Save the public mirror</span></button></div>
+    </section>
+    <section class="card pmnew" aria-labelledby="h-pmn">
+      <h2 id="h-pmn">New project folder</h2>
+      <p class="cap">Makes memory/projects/&lt;name&gt;/README.md with a Scope section, and lessons.md if you want it. A scope that speaks for every project is refused.</p>
+      <label class="pmlab"><span class="cap">Folder name</span><input class="tin" type="text" maxlength="63" placeholder="label-maker" autocomplete="off" spellcheck="false" data-pm-name></label>
+      <label class="pmlab"><span class="cap">Scope</span><textarea class="tin pmta" rows="3" maxlength="600" spellcheck="false" placeholder="What this one project covers." data-pm-scopein></textarea></label>
+      <div class="mrhlrow"><span id="pm-ls">Add lessons.md for verified methods</span><button type="button" class="switch needs-js" role="switch" aria-checked="true" aria-labelledby="pm-ls" data-pm-lessons><span class="thumb">${icon('check', 's')}</span></button></div>
+      <div class="mcbtns"><button type="button" class="btn fill shine needs-js" data-pm-make>${icon('plus', 's')}<span>Make the folder</span></button></div>
+      <p class="pmmade" data-pm-made role="status"></p>
+    </section>
+  </div>
+</div>
+<noscript><p class="cap">The check and the folder maker need JavaScript.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- README opens with the prompt banner
   // The shared rules' README must open with a banner linking the prompt edition, with the managed word
   // list block beneath it and nothing above it. The check and the apply step run here for real on any
@@ -2861,7 +2992,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a><a class="btn text" href="readme-banner.html">${icon('article', 's')}<span>README prompt banner</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a><a class="btn text" href="readme-banner.html">${icon('article', 's')}<span>README prompt banner</span></a><a class="btn text" href="project-memory.html">${icon('folder', 's')}<span>Project memory folders</span></a><a class="btn text" href="job-label.html">${icon('label', 's')}<span>Employment resume label</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -4192,6 +4323,10 @@ ${history.map(relCard).join('\n')}
   const paJs = await readFile(join(here, 'src', 'privapp.js'), 'utf8');
   const rbCoreJs = await readFile(join(here, 'src', 'banner-core.js'), 'utf8');
   const rbJs = await readFile(join(here, 'src', 'banner.js'), 'utf8');
+  const pmCoreJs = await readFile(join(here, 'src', 'projmem-core.js'), 'utf8');
+  const pmJs = await readFile(join(here, 'src', 'projmem.js'), 'utf8');
+  const jlCoreJs = await readFile(join(here, 'src', 'joblabel-core.js'), 'utf8');
+  const jlJs = await readFile(join(here, 'src', 'joblabel.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -4229,7 +4364,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'banner-core.js': rbCoreJs, 'banner.js': rbJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'banner-core.js': rbCoreJs, 'banner.js': rbJs, 'projmem-core.js': pmCoreJs, 'projmem.js': pmJs, 'joblabel-core.js': jlCoreJs, 'joblabel.js': jlJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -4313,6 +4448,10 @@ ${history.map(relCard).join('\n')}
     ['privapp.js', paJs, 'js'],
     ['banner-core.js', rbCoreJs, 'js'],
     ['banner.js', rbJs, 'js'],
+    ['projmem-core.js', pmCoreJs, 'js'],
+    ['projmem.js', pmJs, 'js'],
+    ['joblabel-core.js', jlCoreJs, 'js'],
+    ['joblabel.js', jlJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -4326,7 +4465,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs + rbJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs + rbJs + pmJs + jlJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],
