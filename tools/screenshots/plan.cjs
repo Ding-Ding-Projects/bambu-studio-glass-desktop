@@ -420,6 +420,15 @@ module.exports = {
     { name: 'forge-published', run: `const f = window.bsgUi.forge; f.pickRoute('copy'); f.setVis('private'); f.setUpstream(''); f.setName('bsg-printer-profiles-' + Date.now().toString(36)); await new Promise((r) => setTimeout(r, 700)); await f.publish(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 2400 },
     { name: 'forge-add', run: `window.bsgUi.forge.addAccount({ kind: 'forgejo', host: 'git.workshop.lan', error: '' });`, wait: 1200 },
     { run: `document.querySelectorAll('.g-scrim').forEach((n) => { if (n.querySelector('[aria-label="Add a forge account"]')) n.querySelector('.g-dialog-actions button').click(); });`, wait: 400 },
+    // Words behind a lock: a words file with no lock and its leak scan, the seal dialog, the lock open
+    // with a clean scan, then locked. The words and the lock are cleared again at the end.
+    { name: 'wordlock-plain', run: pref('wordsLock', null) + `await window.bsgUi.comfort.useWordsText(JSON.stringify({ schemaVersion: 1, entries: { 'build plate': 'Griddle', 'Textured PEI': 'Rough Pan', printer: 'Big Box', 'print job': 'Bake', Slice: 'Chop' } }), 'my-kitchen-words.json', 120);` + go('wordlock') + `await window.bsgUi.wordLock.scan(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
+    { name: 'wordlock-seal', run: `window.bsgUi.wordLock.setLock(); await new Promise((r) => setTimeout(r, 500));` + fill('#wl-new', '4821') + fill('#wl-repeat', '4821'), wait: 900 },
+    { run: `document.querySelectorAll('.g-scrim').forEach((n) => { const b = n.querySelector('.g-wl-dialog [data-g=cta]'); if (b) b.click(); }); await new Promise((r) => setTimeout(r, 2500)); if (!window.bsgUi.wordLock.isOpen()) throw new Error('the lock did not seal');`, wait: 400 },
+    { name: 'wordlock-open', run: `await window.bsgUi.wordLock.scan(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1800 },
+    { name: 'wordlock-scan', run: `document.querySelector('.g-wl-right').scrollTop = 9999;`, wait: 900 },
+    { name: 'wordlock-locked', run: `document.querySelector('.g-wl-right').scrollTop = 0; window.bsgUi.wordLock.lockNow(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
+    { run: `window.bsgUi.setOpenWords(null);` + pref('wordsLock', null) + pref('wordsEntries', null) + pref('wordsFileName', '') + pref('wordsBytes', 0), wait: 300 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

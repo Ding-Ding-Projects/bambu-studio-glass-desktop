@@ -3,9 +3,9 @@
 // every value before it is saved.
 // SPDX-License-Identifier: AGPL-3.0-only
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'), require('./logo.js'), require('./restyle-core.js'));
-  else root.BsgPrefs = factory(root.BsgComfort, root.BsgLogo, root.BsgRestyle);
-})(typeof self !== 'undefined' ? self : this, function (Comfort, Logo, Restyle) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comfort.js'), require('./logo.js'), require('./restyle-core.js'), require('./wordlock.js'));
+  else root.BsgPrefs = factory(root.BsgComfort, root.BsgLogo, root.BsgRestyle, root.BsgWordLock);
+})(typeof self !== 'undefined' ? self : this, function (Comfort, Logo, Restyle, WordLock) {
   'use strict';
 
   const choice = (value, label) => ({ value, label });
@@ -141,6 +141,9 @@
     wordsEntries: { default: null, check: (v) => v === null || Comfort.entriesOk(v) },
     wordsFileName: { default: '', check: (v) => typeof v === 'string' && v.length <= 200 && !/[\u0000-\u001f<>]/.test(v) },
     wordsBytes: { default: 0, check: (v) => Number.isInteger(v) && v >= 0 && v <= Comfort.LIMIT.bytes },
+    // Words behind a lock (lib/wordlock.js): the words file sealed with a PIN or password. While it
+    // is set, wordsEntries stays empty and the words live only in this sealed box.
+    wordsLock: { default: null, check: (v) => v === null || WordLock.lockOk(v) },
     school: { default: { on: false, lock: null }, check: (v) => Comfort.schoolOk(v) },
     rules: { default: [], check: (v) => Comfort.rulesOk(v) },
     // The logo inside the app (lib/logo.js): the choice, and the user's own picture as a square PNG.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 
-const { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, net, safeStorage, session, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, net, powerMonitor, safeStorage, session, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -103,6 +103,7 @@ function workDir() {
   return dir;
 }
 
+let systemLockWatched = false;
 function createWindow() {
   win = new BrowserWindow({
     icon: path.join(__dirname, 'ui', 'brand', 'glass-256.png'),
@@ -128,6 +129,11 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('maximize', () => win.webContents.send('window:state', { maximized: true }));
   win.on('unmaximize', () => win.webContents.send('window:state', { maximized: false }));
+  // Words behind a lock close again when this computer locks its screen or goes to sleep.
+  if (!systemLockWatched) {
+    systemLockWatched = true;
+    for (const ev of ['lock-screen', 'suspend']) powerMonitor.on(ev, () => { if (win && !win.isDestroyed()) win.webContents.send('wordlock:system-lock', ev); });
+  }
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
 }
 

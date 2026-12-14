@@ -52,6 +52,11 @@
     try { entries = C.checkWords(text); }
     catch (err) { Kit.toast(`${name} was refused: ${err.message}. Nothing changed.`, { error: true, ms: 9000 }); return false; }
     if (ui.inForce().school) { Kit.toast(`${C.schoolName(prefs())} is on, and it leaves your words file out. The file was not used.`, { tone: 'warn' }); return false; }
+    // Behind a lock, a new file is sealed with the open lock; a closed lock has to be opened first.
+    if (prefs().wordsLock) {
+      if (!ui.wordLock || !ui.wordLock.isOpen()) { Kit.toast('Your words are behind a lock. Open it on Words behind a lock first; the new file was not used.', { tone: 'warn', ms: 9000 }); return false; }
+      return ui.wordLock.replace(entries, { name: String(name).slice(0, 200).replace(/[\u0000-\u001f<>]/g, ' '), bytes });
+    }
     const before = { entries: prefs().wordsEntries, name: prefs().wordsFileName, bytes: prefs().wordsBytes };
     const r = await ui.setPref('wordsEntries', entries);
     if (!r.ok) return false;
@@ -107,6 +112,7 @@
   }, true);
 
   async function wordsClear() {
+    if (prefs().wordsLock) { if (ui.wordLock) await ui.wordLock.clearAll(); return; }
     const e = prefs().wordsEntries;
     if (!e) { Kit.toast('There is no words file to clear.', { tone: 'warn' }); return; }
     const n = Object.keys(e).length;
@@ -119,6 +125,7 @@
   }
 
   function wordsList() {
+    if (prefs().wordsLock) { ui.showWorkspace('wordlock'); return; }
     const e = prefs().wordsEntries;
     if (!e) { Kit.toast('There is no words file yet. Choose one, or drop it on the window.', { tone: 'warn' }); return; }
     const pairs = Object.entries(e);
@@ -331,6 +338,7 @@
     const p = prefs();
     if (kind === 'words') {
       if (ui.inForce().school) return `Kept, left out while ${C.schoolName(p)} is on`;
+      if (p.wordsLock) return `${p.wordsLock.name || 'A words file'}: ${count(p.wordsLock.count, 'word', 'words')} behind a lock, ${ui.openWords() ? 'open' : 'locked'}`;
       return p.wordsEntries ? `${p.wordsFileName || 'A words file'}: ${count(Object.keys(p.wordsEntries).length, 'word', 'words')}, ${kib(p.wordsBytes || 0)}` : 'No file yet';
     }
     if (kind === 'school') return ui.inForce().school ? `${C.schoolName(p)} is on` : `${C.schoolName(p)} is off`;

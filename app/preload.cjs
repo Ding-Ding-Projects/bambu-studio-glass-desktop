@@ -207,6 +207,11 @@ contextBridge.exposeInMainWorld('bsg', {
     browse: (opts) => ipcRenderer.invoke('paths:browse', opts),
     forDrop: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },
   },
+  wordlock: {
+    files: () => ipcRenderer.invoke('wordlock:files'),
+    freshBackup: () => ipcRenderer.invoke('wordlock:fresh-backup'),
+    onSystemLock: (fn) => { const h = (_e, why) => fn(why); ipcRenderer.on('wordlock:system-lock', h); return () => ipcRenderer.removeListener('wordlock:system-lock', h); },
+  },
   prefs: {
     get: () => ipcRenderer.invoke('prefs:get'),
     set: (key, value) => ipcRenderer.invoke('prefs:set', key, value),

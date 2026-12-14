@@ -16,7 +16,7 @@ Settings, Words behind a lock: your words file can be locked with a PIN, a passw
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock).
+From the app's record, docs/app-features.md: Partly built in the app. The Words behind a lock page (New tab, the command search, or the Own words line in Comfort) seals your own words file in the settings file with a PIN or a password (PBKDF2, then AES-GCM in app/ui/lib/wordlock.js); the PIN itself is never kept, the backup is replaced with a fresh copy when the lock is set, and while locked every screen, title, dialog and accessible name uses the app's own words. Lock now, Open, Change PIN and Take the lock off are there, and a switch locks the words again when the computer locks or sleeps. A leak scan reads seven places someone could see without the lock (the window, its title, the settings file, its backup, a damaged file set aside, problem reports and the lock dialogs) for a word only you use, and offers a fix for each. Sealing, opening, locking and the scan were tried in the app in the screenshots and app/tests/wordlock.test.cjs; locking again on a real computer's lock screen or sleep has not been tried, and there is no security key option yet. The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock).
 
 ## Settings
 

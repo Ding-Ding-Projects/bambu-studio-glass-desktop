@@ -280,7 +280,8 @@
   // why: a schedule rule, Low stimulation, or School mode. Later rules win over earlier ones,
   // Low stimulation wins over rules, and School mode wins over both.
   const FOCUS = ['focusDim', 'focusLow', 'focusTime', 'focusOne', 'focusMomentum'];
-  function effective(prefs, now = new Date()) {
+  // opened: the entries of an open words lock, or null while it is locked.
+  function effective(prefs, now = new Date(), opened = null) {
     const values = Object.assign({}, prefs);
     const because = {};
     const rules = rulesOk(prefs.rules) ? prefs.rules : [];
@@ -288,6 +289,10 @@
     for (const r of active) { values[r.setting] = r.value; because[r.setting] = `Schedule: ${r.label || describeRule(r)}`; }
     if (prefs.focusLow) {
       for (const [k, v] of [['motion', 'reduced'], ['sounds', false], ['messReminder', false]]) { values[k] = v; because[k] = 'Low stimulation'; }
+    }
+    if (prefs.wordsLock && typeof prefs.wordsLock === 'object') {
+      values.wordsEntries = opened && entriesOk(opened) ? opened : null;
+      if (!values.wordsEntries) because.wordsEntries = 'Words behind a lock';
     }
     const school = schoolOk(prefs.school) && prefs.school.on;
     if (school) {

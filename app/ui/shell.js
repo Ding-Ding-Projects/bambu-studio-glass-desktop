@@ -19,12 +19,13 @@
   // What is in force now: the saved settings, changed by schedule rules, Low stimulation or
   // School mode (lib/comfort.js). The saved settings themselves never change.
   const Comfort = window.BsgComfort;
+  let opened = null;   // the words of an open words lock, kept only in this window's memory
   let now = Comfort.effective(prefs);
   let nowKey = Comfort.lookKey(now);
 
   function applyPrefs() {
     const b = document.body;
-    now = Comfort.effective(prefs, new Date());
+    now = Comfort.effective(prefs, new Date(), opened);
     nowKey = Comfort.lookKey(now);
     const look = now.values;
     b.dataset.theme = look.theme === 'system' ? (media.matches ? 'dark' : 'light') : look.theme;
@@ -46,7 +47,7 @@
   media.addEventListener('change', applyPrefs);
   // A schedule rule starts or ends on the minute; the window looks every 20 seconds and redraws
   // only when something in force changed.
-  setInterval(() => { if (Comfort.lookKey(Comfort.effective(prefs, new Date())) !== nowKey) applyPrefs(); }, 20000);
+  setInterval(() => { if (Comfort.lookKey(Comfort.effective(prefs, new Date(), opened)) !== nowKey) applyPrefs(); }, 20000);
 
   function take(r) {
     if (r && r.values) { prefs = r.values; prefState = r.state || prefState; applyPrefs(); }
@@ -73,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -180,6 +181,7 @@
     { label: 'World generator', icon: 'grid', run: () => showWorkspace('mcworld') },
     { label: 'API runner', icon: 'code', run: () => showWorkspace('api') },
     { label: 'Publish to a forge', icon: 'branch', run: () => showWorkspace('forge') },
+    { label: 'Words behind a lock', icon: 'lock', run: () => showWorkspace('wordlock') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
@@ -346,6 +348,9 @@
     onShow: (name, fn) => { (showHooks[name] = showHooks[name] || []).push(fn); },
     prefs: () => prefs,
     look: () => now.values,
+    // Words behind a lock: the window's memory of an open lock. null locks it again.
+    setOpenWords: (entries) => { opened = entries || null; applyPrefs(); },
+    openWords: () => opened,
     inForce: () => now,
     prefState: () => prefState,
     setPref,

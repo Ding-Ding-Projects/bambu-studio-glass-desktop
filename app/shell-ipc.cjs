@@ -71,6 +71,15 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
     return { ok: true, ...snapshot() };
   });
   ipcMain.handle('prefs:restore-backup', () => { const r = store.restoreBackup(); return { ok: r.ok, error: r.error, ...snapshot() }; });
+  // Words behind a lock: the settings files as they are on disk, for the leak scan, and a fresh
+  // backup once the words were sealed, so no older copy keeps them as plain text.
+  ipcMain.handle('wordlock:files', () => {
+    const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
+    return { settings: read(store.file), backup: read(store.backup), aside: read(store.aside) };
+  });
+  ipcMain.handle('wordlock:fresh-backup', () => {
+    try { if (fs.existsSync(store.file)) fs.copyFileSync(store.file, store.backup); return { ok: true }; } catch (e) { return { ok: false, error: `The backup could not be refreshed: ${e.message}` }; }
+  });
   ipcMain.handle('prefs:acknowledge-damage', () => { store.acknowledgeDamage(); return { ok: true, ...snapshot() }; });
 
   const recents = createRecents(path.join(app.getPath('userData'), 'recents.json'));

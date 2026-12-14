@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 62, Not yet 10, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 63, Not yet 9, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -139,7 +139,7 @@ Counts: Built 45, Part 62, Not yet 10, Website 14, Not for this app 8, 139 in al
 | Fonts that ship with the website (`vendored-fonts`) | Built | The fonts are in `app/ui/fonts`; nothing loads from a font service. |
 | A real picture when a link is shared (`shared-link-embed`) | Website |  |
 | Website linked from the repository (`homepage-link`) | Website |  |
-| Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Not yet |  The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock). |
+| Personal words stay behind sign-in (`vocabulary-unlock-boundary`) | Part | The Words behind a lock page (New tab, the command search, or the Own words line in Comfort) seals your own words file in the settings file with a PIN or a password (PBKDF2, then AES-GCM in `app/ui/lib/wordlock.js`); the PIN itself is never kept, the backup is replaced with a fresh copy when the lock is set, and while locked every screen, title, dialog and accessible name uses the app's own words. Lock now, Open, Change PIN and Take the lock off are there, and a switch locks the words again when the computer locks or sleeps. A leak scan reads seven places someone could see without the lock (the window, its title, the settings file, its backup, a damaged file set aside, problem reports and the lock dialogs) for a word only you use, and offers a fix for each. Sealing, opening, locking and the scan were tried in the app in the screenshots and `app/tests/wordlock.test.cjs`; locking again on a real computer's lock screen or sleep has not been tried, and there is no security key option yet. The website locks a words file per tab with a PIN, password or security key, and its release gate scans every signed-out page for the words only you use (Settings, Words behind a lock). |
 | Website as a desktop app for private repositories (`private-pages-app`) | Not for this app | The repository is public, so its website is hosted. The website checks the rule against itself, opens three real pages in a window that checks every file, and saves a desktop wrapper whose offline check passed against the built website on the Website as a desktop app page; the rule is a what-if because the repository is public. |
 | PDF edition for phones (`pages-pdf-edition`) | Website |  |
 
