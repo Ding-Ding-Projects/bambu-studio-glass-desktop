@@ -16,7 +16,7 @@ The Changes page names every release by its dish, in English and Cantonese, with
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. Help, Notes names each kept release by its dish in English and Cantonese, with jyutping once the catalogue is kept, and What is new puts the dish beside each version. Home shows this copy's code name when its release notes are kept, and a press opens them. The dim sum surprise draws from the same dishes. School mode shows the plain version name.
 
 ## Settings
 

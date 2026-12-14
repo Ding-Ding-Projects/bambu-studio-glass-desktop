@@ -347,6 +347,10 @@ module.exports = {
         await d.show(true); })()`, wait: 3200 },
     { run: `window.bsgUi.dimsum.closeCard();` + go('preferences', { category: 'reminders' }), wait: 900 },
     { name: 'dimsum-prefs', run: `{ const i = document.querySelector('.g-ds-pspring input'); i.scrollIntoView({ block: 'center' }); i.click(); }`, wait: 450 },
+    // Release notes now kept: a release's code name with its dish photo and build time, and the dish
+    // names in What is new.
+    { name: 'help-notes-dish', run: go('help', { part: 'notes' }) + `(async () => { const r = (await window.bsg.dimsum.releases()).find((f) => f.dish && f.build); if (r) await window.bsgUi.help.views().notes.select(r.id); })();`, wait: 4500 },
+    { name: 'whats-new-dish', run: go('help', { part: 'new' }), wait: 2000 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

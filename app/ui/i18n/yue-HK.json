@@ -1,7 +1,182 @@
 {
+ "Code name": "代號",
+ "From its release notes": "嚟自佢嘅發佈說明",
+ "How long the build took": "建置用咗幾耐",
+ "No photo could be shown.": "冇相可以顯示。",
+ "No picture": "冇相",
+ "Photo from the public dim sum catalogue, kept on this computer after the first time.": "相片嚟自公開點心目錄，第一次之後就留喺呢部電腦。",
+ "The build time was not given": "冇講建置用咗幾耐",
+ "The release notes give no start or end time.": "發佈說明冇寫開始或者完成時間。",
+ "This release's code name, from its release notes": "呢個版本嘅代號，嚟自佢嘅發佈說明",
+ "This version's code name. Opens its release notes.": "呢個版本嘅代號。打開佢嘅發佈說明。",
  "format": "bambu-studio-glass-wording",
- "version": 1,
  "locale": "yue-HK",
+ "patterns": [
+  {
+   "re": "^Rename plate (\\d+)$",
+   "yue": "幫第 $1 塊板改名"
+  },
+  {
+   "re": "^Customize plate (\\d+)$",
+   "yue": "自訂第 $1 塊板"
+  },
+  {
+   "re": "^Group Ink on plate (\\d+)$",
+   "yue": "幫第 $1 塊板嘅 Ink 分組"
+  },
+  {
+   "re": "^Group Ink on plate (\\d+) \\(requires two nozzles\\)$",
+   "yue": "幫第 $1 塊板嘅 Ink 分組（需要雙噴嘴）"
+  },
+  {
+   "re": "^Focus plate (\\d+)$",
+   "yue": "放大第 $1 塊板"
+  },
+  {
+   "re": "^Actions for plate (\\d+)$",
+   "yue": "第 $1 塊板嘅操作"
+  },
+  {
+   "re": "^Delete plate (\\d+)$",
+   "yue": "刪除第 $1 塊板"
+  },
+  {
+   "re": "^Auto orient objects on plate (\\d+)$",
+   "yue": "自動調整第 $1 塊板上物件嘅方向"
+  },
+  {
+   "re": "^Arrange plate (\\d+)$",
+   "yue": "排好第 $1 塊板"
+  },
+  {
+   "re": "^Lock plate (\\d+)$",
+   "yue": "鎖定第 $1 塊板"
+  },
+  {
+   "re": "^Unlock plate (\\d+)$",
+   "yue": "解鎖第 $1 塊板"
+  },
+  {
+   "re": "^Plate (\\d+) is locked\\. Unlock it to make changes\\.$",
+   "yue": "第 $1 塊板鎖咗。解鎖先可以改。"
+  },
+  {
+   "re": "^Plate (\\d+), (\\d+) objects?$",
+   "yue": "第 $1 塊板，$2 件物件"
+  },
+  {
+   "re": "^List each Ink slot once \\(([\\d, ]+)\\)\\. Leave empty for automatic order\\.$",
+   "yue": "逐個列出 Ink 槽（$1），每個一次。留空就會自動排序。"
+  },
+  {
+   "re": "^(\\d+) outside the printable area, in a reserved zone or beyond nozzle reach$",
+   "yue": "有 $1 件物件超出可打印範圍、入咗禁印區或者噴嘴去唔到"
+  },
+  {
+   "re": "^([\\d. ×]+) mm · (\\d+) excluded areas$",
+   "yue": "$1 毫米 · $2 個禁印區"
+  },
+  {
+   "re": "^Nozzle (\\d+) · (.+) mm$",
+   "yue": "噴嘴 $1 · $2 毫米"
+  },
+  {
+   "re": "^Opened (\\d+) objects? on (\\d+) plates? in Prepare\\.$",
+   "yue": "已經喺準備工作區打開咗 $2 塊板，共 $1 件物件。"
+  },
+  {
+   "re": "^Deleted plate (\\d+)\\.$",
+   "yue": "刪除咗第 $1 塊板。"
+  },
+  {
+   "re": "^Deleted plate (\\d+) and its (\\d+) objects?\\.$",
+   "yue": "刪除咗第 $1 塊板同上面嘅 $2 件物件。"
+  },
+  {
+   "re": "^A project holds up to (\\d+) plates\\.$",
+   "yue": "一個專案最多可以有 $1 塊板。"
+  },
+  {
+   "re": "^A plate holds up to (\\d+) objects here\\.$",
+   "yue": "每塊板最多可以有 $1 件物件。"
+  },
+  {
+   "re": "^Show plate (\\d+)$",
+   "yue": "顯示第 $1 塊板"
+  },
+  {
+   "re": "^Plate (\\d+)$",
+   "yue": "第 $1 塊板"
+  },
+  {
+   "re": "^Layer (\\d+) of (\\d+)$",
+   "yue": "第 $1 層，共 $2 層"
+  },
+  {
+   "re": "^Slot (\\d+)$",
+   "yue": "第 $1 槽"
+  },
+  {
+   "re": "^Category (\\d+) of (\\d+)$",
+   "yue": "第 $1 類，共 $2 類"
+  },
+  {
+   "re": "^(\\d+) of (\\d+) shown$",
+   "yue": "顯示緊 $2 個入面 $1 個"
+  },
+  {
+   "re": "^(\\d+) objects?$",
+   "yue": "$1 件物件"
+  },
+  {
+   "re": "^(\\d+) changed by you$",
+   "yue": "你改咗 $1 個"
+  },
+  {
+   "re": "^Version (.+)$",
+   "yue": "版本 $1"
+  },
+  {
+   "re": "^Reminder, (\\d\\d:\\d\\d)$",
+   "yue": "提醒，$1"
+  },
+  {
+   "re": "^Engine (\\S+)$",
+   "yue": "引擎 $1"
+  },
+  {
+   "re": "^(\\d+) lines$",
+   "yue": "$1 行"
+  },
+  {
+   "re": "^(\\d+) of (\\d+) prints shown$",
+   "yue": "顯示緊 $2 個打印入面 $1 個"
+  },
+  {
+   "re": "^Page (\\d+) of (\\d+), (\\d+) per page$",
+   "yue": "第 $1 頁，共 $2 頁，每頁 $3 個"
+  },
+  {
+   "re": "^Folded, (\\d+) active$",
+   "yue": "摺埋咗，$1 個開住"
+  },
+  {
+   "re": "^(\\d+) hidden filters? active$",
+   "yue": "$1 個隱藏篩選開住"
+  },
+  {
+   "re": "^(\\d+) ended$",
+   "yue": "$1 個完結咗"
+  },
+  {
+   "re": "^(\\d+) h (\\d+) m$",
+   "yue": "$1 小時 $2 分鐘"
+  },
+  {
+   "re": "^Drop one (folder|file) at a time\\. (\\d+) were dropped, so nothing changed\\.$",
+   "yue": "一次拖放一個。拖放咗 $2 個，所以乜都冇改。"
+  }
+ ],
  "strings": {
   ", preview only": "，只限試聽",
   "30 days": "30 日",
@@ -1227,170 +1402,5 @@
   "or press to browse": "或者撳一下去瀏覽",
   "seconds": "秒"
  },
- "patterns": [
-  {
-   "re": "^Rename plate (\\d+)$",
-   "yue": "幫第 $1 塊板改名"
-  },
-  {
-   "re": "^Customize plate (\\d+)$",
-   "yue": "自訂第 $1 塊板"
-  },
-  {
-   "re": "^Group Ink on plate (\\d+)$",
-   "yue": "幫第 $1 塊板嘅 Ink 分組"
-  },
-  {
-   "re": "^Group Ink on plate (\\d+) \\(requires two nozzles\\)$",
-   "yue": "幫第 $1 塊板嘅 Ink 分組（需要雙噴嘴）"
-  },
-  {
-   "re": "^Focus plate (\\d+)$",
-   "yue": "放大第 $1 塊板"
-  },
-  {
-   "re": "^Actions for plate (\\d+)$",
-   "yue": "第 $1 塊板嘅操作"
-  },
-  {
-   "re": "^Delete plate (\\d+)$",
-   "yue": "刪除第 $1 塊板"
-  },
-  {
-   "re": "^Auto orient objects on plate (\\d+)$",
-   "yue": "自動調整第 $1 塊板上物件嘅方向"
-  },
-  {
-   "re": "^Arrange plate (\\d+)$",
-   "yue": "排好第 $1 塊板"
-  },
-  {
-   "re": "^Lock plate (\\d+)$",
-   "yue": "鎖定第 $1 塊板"
-  },
-  {
-   "re": "^Unlock plate (\\d+)$",
-   "yue": "解鎖第 $1 塊板"
-  },
-  {
-   "re": "^Plate (\\d+) is locked\\. Unlock it to make changes\\.$",
-   "yue": "第 $1 塊板鎖咗。解鎖先可以改。"
-  },
-  {
-   "re": "^Plate (\\d+), (\\d+) objects?$",
-   "yue": "第 $1 塊板，$2 件物件"
-  },
-  {
-   "re": "^List each Ink slot once \\(([\\d, ]+)\\)\\. Leave empty for automatic order\\.$",
-   "yue": "逐個列出 Ink 槽（$1），每個一次。留空就會自動排序。"
-  },
-  {
-   "re": "^(\\d+) outside the printable area, in a reserved zone or beyond nozzle reach$",
-   "yue": "有 $1 件物件超出可打印範圍、入咗禁印區或者噴嘴去唔到"
-  },
-  {
-   "re": "^([\\d. ×]+) mm · (\\d+) excluded areas$",
-   "yue": "$1 毫米 · $2 個禁印區"
-  },
-  {
-   "re": "^Nozzle (\\d+) · (.+) mm$",
-   "yue": "噴嘴 $1 · $2 毫米"
-  },
-  {
-   "re": "^Opened (\\d+) objects? on (\\d+) plates? in Prepare\\.$",
-   "yue": "已經喺準備工作區打開咗 $2 塊板，共 $1 件物件。"
-  },
-  {
-   "re": "^Deleted plate (\\d+)\\.$",
-   "yue": "刪除咗第 $1 塊板。"
-  },
-  {
-   "re": "^Deleted plate (\\d+) and its (\\d+) objects?\\.$",
-   "yue": "刪除咗第 $1 塊板同上面嘅 $2 件物件。"
-  },
-  {
-   "re": "^A project holds up to (\\d+) plates\\.$",
-   "yue": "一個專案最多可以有 $1 塊板。"
-  },
-  {
-   "re": "^A plate holds up to (\\d+) objects here\\.$",
-   "yue": "每塊板最多可以有 $1 件物件。"
-  },
-  {
-   "re": "^Show plate (\\d+)$",
-   "yue": "顯示第 $1 塊板"
-  },
-  {
-   "re": "^Plate (\\d+)$",
-   "yue": "第 $1 塊板"
-  },
-  {
-   "re": "^Layer (\\d+) of (\\d+)$",
-   "yue": "第 $1 層，共 $2 層"
-  },
-  {
-   "re": "^Slot (\\d+)$",
-   "yue": "第 $1 槽"
-  },
-  {
-   "re": "^Category (\\d+) of (\\d+)$",
-   "yue": "第 $1 類，共 $2 類"
-  },
-  {
-   "re": "^(\\d+) of (\\d+) shown$",
-   "yue": "顯示緊 $2 個入面 $1 個"
-  },
-  {
-   "re": "^(\\d+) objects?$",
-   "yue": "$1 件物件"
-  },
-  {
-   "re": "^(\\d+) changed by you$",
-   "yue": "你改咗 $1 個"
-  },
-  {
-   "re": "^Version (.+)$",
-   "yue": "版本 $1"
-  },
-  {
-   "re": "^Reminder, (\\d\\d:\\d\\d)$",
-   "yue": "提醒，$1"
-  },
-  {
-   "re": "^Engine (\\S+)$",
-   "yue": "引擎 $1"
-  },
-  {
-   "re": "^(\\d+) lines$",
-   "yue": "$1 行"
-  },
-  {
-   "re": "^(\\d+) of (\\d+) prints shown$",
-   "yue": "顯示緊 $2 個打印入面 $1 個"
-  },
-  {
-   "re": "^Page (\\d+) of (\\d+), (\\d+) per page$",
-   "yue": "第 $1 頁，共 $2 頁，每頁 $3 個"
-  },
-  {
-   "re": "^Folded, (\\d+) active$",
-   "yue": "摺埋咗，$1 個開住"
-  },
-  {
-   "re": "^(\\d+) hidden filters? active$",
-   "yue": "$1 個隱藏篩選開住"
-  },
-  {
-   "re": "^(\\d+) ended$",
-   "yue": "$1 個完結咗"
-  },
-  {
-   "re": "^(\\d+) h (\\d+) m$",
-   "yue": "$1 小時 $2 分鐘"
-  },
-  {
-   "re": "^Drop one (folder|file) at a time\\. (\\d+) were dropped, so nothing changed\\.$",
-   "yue": "一次拖放一個。拖放咗 $2 個，所以乜都冇改。"
-  }
- ]
+ "version": 1
 }

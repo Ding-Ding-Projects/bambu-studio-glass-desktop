@@ -39,6 +39,33 @@ function dishesFromNotes(notes) {
   return out;
 }
 
+const STAMP = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [A-Z]{2,5}$/;
+
+/** What one release's notes say about it: its dish (code name and photo) and how long its build took. */
+function releaseFacts(note) {
+  const body = String(note && note.body || '');
+  let dish = null;
+  const m = /^Code name: (.+)$/m.exec(body);
+  if (m) {
+    const photo = (PHOTO.exec(m[1]) || [])[1] || null;
+    const [en, zh] = m[1].replace(/\s*\(\[photo\].*$/, '').replace(/\.$/, '').split(' · ').map((s) => clip(s, 120));
+    if (en && zh) dish = { en, zh, photo };
+  }
+  const line = (k) => { const x = new RegExp(`^Workflow ${k}: (.+)$`, 'm').exec(body); return x ? x[1].trim() : ''; };
+  const started = STAMP.test(line('started')) ? line('started') : null;
+  const completed = STAMP.test(line('completed')) ? line('completed') : null;
+  const d = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(line('duration'));
+  const seconds = d ? Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3]) : null;
+  return { id: clip(note && note.id, 80), dish, build: seconds !== null || started || completed ? { started, completed, seconds } : null };
+}
+
+/** The kept release whose tag is this version, such as v0.1.325-ci.325 for 0.1.325. */
+function releaseFor(version, notes) {
+  const v = String(version || '');
+  if (!/^\d+\.\d+\.\d+$/.test(v)) return null;
+  return (Array.isArray(notes) ? notes : []).find((n) => n && (n.id === `v${v}` || String(n.id).startsWith(`v${v}-`))) || null;
+}
+
 /** The catalogue's words for the wanted dishes only: jyutping, description and picture text. */
 function catalogFor(catalog, wanted) {
   const out = {};
@@ -202,7 +229,34 @@ function createDimSum({ dir, notesFile, fetchFn, shrink = null, now = () => Date
     return d ? (await picture(d)).data : null;
   }
 
-  return { launch, outcome, launches, dish, list, thumb, notes };
+  // Release facts read only from the notes already kept on this computer: nothing new is fetched for the list.
+  function releases() {
+    const saved = readJson(notesFile, null);
+    return (saved && Array.isArray(saved.notes) ? saved.notes : []).map(releaseFacts);
+  }
+  // One kept release with its dish photo (from the public catalogue, kept after the first time) and its jyutping when known.
+  async function release(id) {
+    const saved = readJson(notesFile, null);
+    const n = saved && Array.isArray(saved.notes) ? saved.notes.find((x) => x && x.id === id) : null;
+    if (!n) return null;
+    const f = releaseFacts(n);
+    if (f.dish) {
+      const kept = readJson(file('catalogue.json'), null);
+      const w = kept && kept.dishes && kept.dishes[f.dish.en];
+      f.dish.jyutping = w && w.jyutping ? w.jyutping : null;
+      const p = await picture(f.dish);
+      f.dish.picture = p.data;
+      f.dish.why = p.why || null;
+    }
+    return f;
+  }
+  function mine(version) {
+    const saved = readJson(notesFile, null);
+    const n = releaseFor(version, saved && saved.notes);
+    return n ? releaseFacts(n) : null;
+  }
+
+  return { launch, outcome, launches, dish, list, thumb, notes, releases, release, mine };
 }
 
 function registerDimSumIpc({ ipcMain, app, net, nativeImage }) {
@@ -221,8 +275,11 @@ function registerDimSumIpc({ ipcMain, app, net, nativeImage }) {
   ipcMain.handle('dimsum:log', () => ds.launches());
   ipcMain.handle('dimsum:list', () => ds.list());
   ipcMain.handle('dimsum:thumb', (_e, en) => (typeof en === 'string' && en.length <= 120 ? ds.thumb(en) : null));
+  ipcMain.handle('dimsum:releases', () => ds.releases());
+  ipcMain.handle('dimsum:release', (_e, id) => (typeof id === 'string' && id.length <= 80 ? ds.release(id) : null));
+  ipcMain.handle('dimsum:mine', () => ds.mine(app.getVersion()));
   ipcMain.handle('dimsum:dish', (_e, q) => ds.dish(q && typeof q.pick === 'string' ? q.pick.slice(0, 120) : null));
   return ds;
 }
 
-module.exports = { PHOTO, CATALOG, SOURCE, CHANCE, dishesFromNotes, catalogFor, imageKind, draw, outcomeOk, createDimSum, registerDimSumIpc };
+module.exports = { PHOTO, CATALOG, SOURCE, CHANCE, dishesFromNotes, releaseFacts, releaseFor, catalogFor, imageKind, draw, outcomeOk, createDimSum, registerDimSumIpc };

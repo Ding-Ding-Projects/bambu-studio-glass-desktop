@@ -25,6 +25,50 @@
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const openWeb = (url) => { if (/^https:\/\//.test(url)) window.open(url); };
 
+  // ---------- Each release's dish and build time, read from the notes kept on this computer ----------
+  const dsApi = window.bsg.dimsum || null;
+  const school = () => !!(ui.inForce && ui.inForce().school);
+  // School mode names a release by its version only: the dish after the dot is left out.
+  const plainTitle = (t) => (school() ? String(t).replace(/ · .*$/, '') : t);
+  function took(sec) {
+    if (sec === null || sec === undefined) return '';
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+    return h ? `${h} h ${m} min` : m ? `${m} min ${x} s` : `${x} s`;
+  }
+  const facts = new Map();
+  async function loadFacts() {
+    if (!dsApi) return facts;
+    try { for (const f of await dsApi.releases()) if (f && f.id) facts.set(f.id, f); } catch { /* none kept */ }
+    return facts;
+  }
+  // Photos are asked for one at a time, and each only once.
+  const photos = new Map();
+  let photoQueue = Promise.resolve();
+  function photoFor(id) {
+    if (!photos.has(id)) photos.set(id, (photoQueue = photoQueue.then(() => dsApi.release(id)).catch(() => null)));
+    return photos.get(id);
+  }
+  function dishPic(id, cls) {
+    const box = el('span', { class: cls, 'aria-hidden': 'true' }, Kit.icon('image', 16));
+    photoFor(id).then((r) => {
+      if (r && r.dish && r.dish.picture) box.replaceChildren(el('img', { src: r.dish.picture, alt: '', loading: 'lazy', decoding: 'async' }));
+      else box.classList.add('is-none');
+    });
+    return box;
+  }
+  function buildBar(f, all) {
+    if (!f.build) return null;
+    const longest = Math.max(1, ...[...all.values()].map((x) => (x.build && x.build.seconds) || 0));
+    const share = f.build.seconds ? Math.max(4, Math.round((f.build.seconds / longest) * 100)) : 0;
+    const times = [f.build.started && `started ${f.build.started}`, f.build.completed && `done ${f.build.completed}`].filter(Boolean).join(', ');
+    return el('div', { class: 'g-help-build', role: 'group', 'aria-label': 'How long the build took' },
+      el('span', { class: 'g-help-build-i' }, Kit.icon('clock', 18)),
+      el('div', { class: 'g-grow' },
+        el('b', { text: f.build.seconds !== null ? `The build took ${took(f.build.seconds)}` : 'The build time was not given' }),
+        el('span', { class: 'g-cap', text: times ? `From the release notes: ${times}.` : 'The release notes give no start or end time.' }),
+        share ? el('span', { class: 'g-help-build-bar', title: `Against the longest of the ${all.size} kept releases` }, el('i', { style: { width: `${share}%` } })) : null));
+  }
+
   // ---------- Drawing Markdown blocks as nodes ----------
   function drawInline(kids, opts) {
     const out = [];
@@ -225,6 +269,8 @@
         listBox.append(el('section', { class: `g-card g-help-ver${n === 0 ? ' is-latest' : ''}`, dataset: { g: 'card' } },
           el('div', { class: 'g-help-vhead' },
             el('b', { class: 'g-help-vnum', text: v.unreleased ? v.ver : `Version ${v.ver}` }),
+            v.tag && facts.get(v.tag) && facts.get(v.tag).dish && !school() ? el('span', { class: 'g-chip g-help-vdish', title: 'This release\'s code name, from its release notes' }, Kit.icon('spark', 12), el('span', { text: facts.get(v.tag).dish.en }), el('span', { lang: 'zh-HK', text: facts.get(v.tag).dish.zh })) : null,
+            v.tag && facts.get(v.tag) && facts.get(v.tag).build && facts.get(v.tag).build.seconds !== null ? el('span', { class: 'g-chip', title: 'From its release notes' }, Kit.icon('clock', 12), `Built in ${took(facts.get(v.tag).build.seconds)}`) : null,
             el('span', { class: 'g-cap', text: stamp(v.date) }),
             n === 0 && !v.unreleased ? el('span', { class: 'g-chip is-ok', text: 'Latest' }) : null,
             v.unreleased ? el('span', { class: 'g-chip', text: 'On main' }) : null,
@@ -246,8 +292,10 @@
     return {
       el: view,
       async shown() {
-        if (data.versions.length || data.error) return;
+        // Shown again: the kept release notes may have grown, so the dish names are read again.
+        if (data.versions.length || data.error) { await loadFacts(); draw(); return; }
         data = await api.changelog();
+        await loadFacts();
         for (const v of data.versions) for (const e of v.entries) kinds.add(e.cat);
         drawChips();
         draw();
@@ -259,7 +307,7 @@
   function notesView() {
     let saved = { notes: [], at: null };
     let current = null;
-    let loaded = false;
+    let loadedAt = null;
     const extra = [];
     let emoji = ui.look ? ui.look().emoji !== false : true;
     let showBlocked = true;
@@ -292,6 +340,27 @@
         el('div', { class: 'g-help-row' }, el('div', { class: 'g-grow' }, el('b', { text: 'Draw emoji shortcodes' }), el('span', { class: 'g-cap', text: 'Off shows the shortcode text, such as :tada:. Follows the emoji switch in Preferences, Comfort and focus.' })), sw(emoji, 'Draw emoji shortcodes', (v) => { emoji = v; drawNote(); })),
         el('div', { class: 'g-help-row' }, el('div', { class: 'g-grow' }, el('b', { text: 'Show what was blocked' }), el('span', { class: 'g-cap', text: 'A list above the note of everything that was not drawn as written.' })), sw(showBlocked, 'Show what was blocked', (v) => { showBlocked = v; drawNote(); }))));
 
+    // The release's code name with its dish photo. School mode leaves the dish out.
+    function dishCard(f) {
+      if (!f.dish || school()) return [];
+      const pic = el('figure', { class: 'g-help-dish-pic' }, el('span', { class: 'g-help-dish-wait' }, Kit.icon('image', 26)));
+      const jp = el('span', { class: 'g-cap', hidden: true });
+      const src = el('span', { class: 'g-cap', text: 'Photo from the public dim sum catalogue, kept on this computer after the first time.' });
+      const id = f.id;
+      photoFor(id).then((r) => {
+        if (!current || current.id !== id || !r || !r.dish) return;
+        if (r.dish.picture) pic.replaceChildren(el('img', { src: r.dish.picture, alt: `${r.dish.en}, the dish this release is named after` }));
+        else { pic.replaceChildren(el('span', { class: 'g-help-dish-wait is-none' }, Kit.icon('box', 26), el('b', { text: 'No picture' }))); src.textContent = r.dish.why || 'No photo could be shown.'; }
+        if (r.dish.jyutping) { jp.textContent = `Cantonese: ${r.dish.jyutping}`; jp.hidden = false; }
+      });
+      return [el('div', { class: 'g-help-dish', role: 'group', 'aria-label': 'Code name' },
+        pic,
+        el('div', { class: 'g-grow' },
+          el('span', { class: 'g-lbl', text: 'Code name' }),
+          el('b', { class: 'g-help-dish-en', text: f.dish.en }),
+          el('span', { class: 'g-help-dish-zh', lang: 'zh-HK', text: f.dish.zh }),
+          jp, src))];
+    }
     function drawList() {
       const m = s.matcher();
       listBox.textContent = '';
@@ -299,8 +368,12 @@
       for (const x of saved.notes) {
         if (!m.empty && !m.test(`${x.title} ${x.body}`)) continue;
         n++;
-        listBox.append(el('button', { type: 'button', class: `g-help-item${current && current.id === x.id ? ' is-on' : ''}`, role: 'listitem', onclick: () => { current = x; drawList(); drawNote(); } },
-          el('b', { text: x.title }), el('span', { class: 'g-cap', text: `${x.kind}, by ${x.by}${x.date ? `, ${day(x.date)}` : ''}` })));
+        const f = facts.get(x.id);
+        const dish = f && f.dish && !school() ? f.dish : null;
+        const words = el('span', { class: 'g-help-itxt' }, el('b', { text: plainTitle(x.title) }),
+          el('span', { class: 'g-cap', text: `${x.kind}, by ${x.by}${x.date ? `, ${day(x.date)}` : ''}${f && f.build && f.build.seconds !== null ? `, built in ${took(f.build.seconds)}` : ''}` }));
+        listBox.append(el('button', { type: 'button', class: `g-help-item${dish ? ' has-dish' : ''}${current && current.id === x.id ? ' is-on' : ''}`, role: 'listitem', onclick: () => { current = x; drawList(); drawNote(); } },
+          dish ? dishPic(x.id, 'g-help-ithumb') : null, words));
       }
       none.hidden = n > 0 || !saved.notes.length;
       if (!saved.notes.length) listBox.append(el('p', { class: 'g-cap', text: 'No notes kept yet. Get the newest notes reads the project\'s public releases on GitHub once and keeps them on this computer.' }));
@@ -309,7 +382,10 @@
     function drawNote() {
       head.textContent = ''; blockedBox.textContent = ''; noteBody.textContent = '';
       if (!current) { noteBody.append(el('p', { class: 'g-cap', text: 'Pick a note on the left.' })); return; }
-      head.append(el('span', { class: 'g-chip', text: current.kind }), el('h2', { text: current.title }), el('span', { class: 'g-cap', text: `By ${current.by}${current.date ? `, ${stamp(current.date)}` : ''}` }));
+      head.append(el('span', { class: 'g-chip', text: current.kind }), el('h2', { text: plainTitle(current.title) }), el('span', { class: 'g-cap', text: `By ${current.by}${current.date ? `, ${stamp(current.date)}` : ''}` }));
+      const f = facts.get(current.id);
+      const bar = f ? buildBar(f, facts) : null;
+      if (f) head.append(...dishCard(f), ...(bar ? [bar] : []));
       if (!current.body.trim()) {
         noteBody.append(el('div', { class: 'g-help-empty' }, Kit.icon('file', 28), el('b', { text: 'No notes were provided with this release.' }), el('span', { class: 'g-cap', text: 'The publisher sent an empty text. Nothing is made up to fill the space.' })));
         return;
@@ -328,6 +404,7 @@
       getBtn.disabled = true;
       const got = await api.notes({ refresh: true });
       saved = { ...got, notes: [...extra, ...got.notes] };
+      await loadFacts();
       getBtn.disabled = false;
       if (saved.error) Kit.toast(`The notes could not be read: ${saved.error}`, { error: true });
       if (!current && saved.notes.length) current = saved.notes[0];
@@ -336,19 +413,32 @@
     return {
       el: view,
       async shown() {
-        if (loaded) return;
-        loaded = true;
-        const got = await api.notes();
-        saved = { ...got, notes: [...extra, ...got.notes] };
-        if (!current && saved.notes.length) current = saved.notes[0];
-        drawList(); drawNote();
+        // Read the kept notes each time the page is shown: another part of the app may have kept newer ones.
+        loadedAt = (async () => {
+          const got = await api.notes();
+          saved = { ...got, notes: [...extra, ...got.notes] };
+          await loadFacts();
+          if (current && !saved.notes.some((n) => n.id === current.id)) current = null;
+          if (!current && saved.notes.length) current = saved.notes[0];
+          drawList(); drawNote();
+        })();
+        return loadedAt;
+      },
+      // Open one kept note by its release tag, such as from Home's code name.
+      async select(id) {
+        await (loadedAt || this.shown());
+        const x = saved.notes.find((n) => n.id === id);
+        if (x) { current = x; drawList(); drawNote(); }
       },
       // A note handed in by another part of the app (or a picture of this page), listed first.
       showNote(note) { extra.unshift(note); saved = { ...saved, notes: [note, ...saved.notes] }; current = note; drawList(); drawNote(); },
     };
   }
 
-  ui.onShow('help', (detail) => show((detail && detail.part) || part));
+  ui.onShow('help', (detail) => {
+    show((detail && detail.part) || part);
+    if (detail && detail.note && part === 'notes') views.notes.select(String(detail.note));
+  });
 
   // ---------- This copy's version on Home ----------
   let about = null;
@@ -373,6 +463,13 @@
         when ? `Updated ${updated(when)}` : 'Update time unknown'),
       el('span', { class: 'g-prov-sha', title: 'The commit this copy was built from' }, about.commit ? `Build ${about.commit.slice(0, 7)}` : 'Build unknown'),
       el('button', { type: 'button', class: 'g-btn is-text g-prov-new', onclick: () => ui.showWorkspace('help', { part: 'new' }) }, Kit.icon('spark', 14), 'What is new')));
+    // This copy's code name, when its release notes are kept on this computer. School mode leaves it out.
+    const mine = dsApi && !school() ? await dsApi.mine().catch(() => null) : null;
+    const prov = head.querySelector('.g-prov');
+    if (mine && mine.dish && prov && !prov.querySelector('.g-prov-dish')) {
+      prov.insertBefore(el('button', { type: 'button', class: 'g-prov-dish', title: 'This version\'s code name. Opens its release notes.', onclick: () => ui.showWorkspace('help', { part: 'notes', note: mine.id }) },
+        Kit.icon('spark', 12), el('span', { text: mine.dish.en }), el('span', { lang: 'zh-HK', text: mine.dish.zh })), prov.querySelector('.g-prov-time'));
+    }
   }
   ui.onShow('home', () => { provenance(); });
   provenance();

@@ -3903,3 +3903,39 @@ body.bsg-anim .g-ds-lrow:first-child { animation: g-rise .4s ease backwards; }
 .g-ds-omit[hidden] { display: none; }
 @media (max-width: 1100px) { .g-ds-page { flex-direction: column; overflow: auto; } .g-ds-side { width: auto; } .g-ds-stage { min-height: 420px; } }
 @media (prefers-reduced-motion: reduce) { .g-ds, .g-ds.is-out { transition: opacity .2s ease; transform: none; filter: none; } .g-ds-steam, .g-ds-burst { display: none; } }
+
+/* Release code names and build times in Help (help.js) */
+.g-help-item.has-dish { flex-direction: row; align-items: center; gap: 10px; }
+.g-help-itxt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.g-help-ithumb { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--field); border: 1px solid var(--edge); color: var(--muted); }
+.g-help-ithumb img { width: 100%; height: 100%; object-fit: cover; }
+.bsg-anim .g-help-ithumb img { animation: g-help-pop .5s cubic-bezier(.2, .9, .3, 1.3) both; }
+.g-help-item.is-on .g-help-ithumb { border-color: var(--acc); box-shadow: 0 0 0 2px var(--sel); }
+.g-help-dish { flex: 1 0 100%; display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 18px; border: 1px solid var(--edge); background: linear-gradient(120deg, var(--sel), transparent 70%), var(--field); position: relative; overflow: hidden; }
+.g-help-dish::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .22) 48%, transparent 66%); transform: translateX(-100%); pointer-events: none; }
+.bsg-anim .g-help-dish { animation: g-help-dish-in .7s cubic-bezier(.2, .9, .3, 1.2) both; }
+.bsg-anim .g-help-dish::after { animation: g-help-sheen 1.6s .4s ease-out both; }
+.g-help-dish-pic { flex: none; margin: 0; width: 132px; height: 96px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: var(--glass); border: 1px solid var(--edge); box-shadow: 0 10px 26px rgba(0, 0, 0, .18); }
+.g-help-dish-pic img { width: 100%; height: 100%; object-fit: cover; }
+.bsg-anim .g-help-dish-pic img { animation: g-help-pop .6s cubic-bezier(.2, .9, .3, 1.3) both; }
+.g-help-dish-wait { display: grid; place-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.bsg-anim .g-help-dish-wait:not(.is-none) { animation: g-help-breathe 1.2s ease-in-out infinite; }
+.g-help-dish .g-grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.g-help-dish-en { font-size: 18px; }
+.g-help-dish-zh { font-size: 16px; color: var(--acc); font-weight: 700; }
+.g-help-build { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--edge); background: var(--field); }
+.g-help-build-i { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--sel); color: var(--acc); }
+.g-help-build .g-grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.g-help-build-bar { display: block; height: 8px; border-radius: 4px; background: var(--glass); border: 1px solid var(--edge); overflow: hidden; margin-top: 3px; }
+.g-help-build-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--acc), var(--ok)); transform-origin: left; }
+.bsg-anim .g-help-build-bar i { animation: g-help-grow 1s .2s cubic-bezier(.2, .9, .3, 1) both; }
+.g-help-vdish { gap: 5px; }
+.g-help-vdish span[lang] { color: var(--acc); font-weight: 700; }
+.g-prov > .g-prov-dish { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--acc); background: var(--sel); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.g-prov-dish span[lang] { color: var(--acc); }
+.g-prov-dish:hover { box-shadow: 0 0 0 3px var(--sel); }
+@keyframes g-help-dish-in { from { opacity: 0; transform: translateY(10px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes g-help-sheen { to { transform: translateX(100%) } }
+@keyframes g-help-pop { from { opacity: 0; transform: scale(.8) } to { opacity: 1; transform: none } }
+@keyframes g-help-breathe { 50% { opacity: .45 } }
+@keyframes g-help-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }

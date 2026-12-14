@@ -16,7 +16,7 @@ Every release on the Changes page shows the photo of the dish it is named after,
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. Help, Notes opens each kept release with its dish photo, taken only from the public dim sum catalogue named in its release notes and kept on this computer after the first time, with a small photo beside each release in the list. A release with no photo shows No picture and the reason, never a made-up one. School mode leaves the photos out.
 
 ## Settings
 

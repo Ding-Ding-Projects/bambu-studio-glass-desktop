@@ -130,6 +130,44 @@ test('a picture that cannot be fetched, or is not a picture, is never made up', 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('a release\'s code name and build time come from its notes, and nothing else is believed', () => {
+  const timed = `${body('Har Gow', '蝦餃', PHOTO_URL)}\nWorkflow started: 2026-12-13 19:12:21 EST\nWorkflow completed: 2026-12-13 19:24:29 EST\nWorkflow duration: 00:12:08\n`;
+  const f = DS.releaseFacts({ id: 'v0.1.325-ci.325', body: timed });
+  assert.deepStrictEqual(f.dish, { en: 'Har Gow', zh: '蝦餃', photo: PHOTO_URL });
+  assert.deepStrictEqual(f.build, { started: '2026-12-13 19:12:21 EST', completed: '2026-12-13 19:24:29 EST', seconds: 728 });
+  assert.deepStrictEqual(DS.releaseFacts({ id: 'v1', body: body('Siu Mai', '燒賣', null) }).dish, { en: 'Siu Mai', zh: '燒賣', photo: null });
+  const odd = DS.releaseFacts({ id: 'v2', body: 'Workflow started: soon <b>now</b>\nWorkflow duration: 99:99:99\nWorkflow completed: 2026-12-13 19:24:29 EST' });
+  assert.strictEqual(odd.dish, null);
+  assert.deepStrictEqual(odd.build, { started: null, completed: '2026-12-13 19:24:29 EST', seconds: null });
+  assert.deepStrictEqual(DS.releaseFacts({ id: 'v3', body: 'Nothing here.' }), { id: 'v3', dish: null, build: null });
+  const notes = [{ id: 'v0.1.32-ci.32' }, { id: 'v0.1.325-ci.325' }, { id: 'v0.1.3' }];
+  assert.strictEqual(DS.releaseFor('0.1.325', notes).id, 'v0.1.325-ci.325');
+  assert.strictEqual(DS.releaseFor('0.1.3', notes).id, 'v0.1.3');
+  assert.strictEqual(DS.releaseFor('0.1.4', notes), null);
+  assert.strictEqual(DS.releaseFor('0.1.3-ci.3', notes), null, 'only a plain version is matched');
+});
+
+test('release facts read only the kept notes, and one release brings its photo', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-dimsum-'));
+  const calls = [];
+  const ds = DS.createDimSum({ dir, notesFile: path.join(dir, 'release-notes.json'), fetchFn: fakeFetch({ [PHOTO_URL]: PNG }, calls) });
+  assert.deepStrictEqual(ds.releases(), []);
+  assert.strictEqual(ds.mine('0.1.9'), null);
+  fs.writeFileSync(path.join(dir, 'release-notes.json'), JSON.stringify({ at: new Date().toISOString(), notes: [
+    { id: 'v0.1.9-ci.9', body: `${body('Har Gow', '蝦餃', PHOTO_URL)}\nWorkflow duration: 00:05:00` },
+    { id: 'v0.1.8-ci.8', body: 'No dish.' },
+  ] }));
+  assert.deepStrictEqual(ds.releases().map((f) => [f.id, f.dish && f.dish.en, f.build && f.build.seconds]), [['v0.1.9-ci.9', 'Har Gow', 300], ['v0.1.8-ci.8', null, null]]);
+  assert.strictEqual(calls.length, 0, 'the list is read from this computer only');
+  assert.strictEqual(ds.mine('0.1.9').dish.zh, '蝦餃');
+  const one = await ds.release('v0.1.9-ci.9');
+  assert.ok(one.dish.picture.startsWith('data:image/png;base64,'));
+  assert.strictEqual(one.dish.jyutping, null);
+  assert.strictEqual(await ds.release('v7'), null);
+  assert.strictEqual((await ds.release('v0.1.8-ci.8')).dish, null);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('the card, the page and the springing switch are wired in, and School mode leaves them out', () => {
   assert.match(read('app/main.cjs'), /registerDimSumIpc\(\{ ipcMain, app, net, nativeImage \}\)/);
   const pre = read('app/preload.cjs');
@@ -150,4 +188,9 @@ test('the card, the page and the springing switch are wired in, and School mode 
   assert.match(ui, /role: 'status', 'aria-live': 'polite'/);
   assert.ok(!/\.focus\(\)/.test(ui), 'the card never takes focus');
   assert.match(ui, /const SHOW_MS = 8000;/);
+  for (const ch of ['dimsum:releases', 'dimsum:release', 'dimsum:mine']) assert.ok(pre.includes(`'${ch}'`), ch);
+  const help = read('app/ui/help.js');
+  assert.match(help, /const plainTitle = \(t\) => \(school\(\) \? String\(t\)\.replace/, 'School mode names a release by its version only');
+  assert.match(help, /if \(!f\.dish \|\| school\(\)\) return \[\];/, 'School mode leaves the dish card out');
+  assert.match(help, /dsApi && !school\(\) \? await dsApi\.mine\(\)/, 'Home names this copy\'s dish outside School mode only');
 });

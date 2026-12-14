@@ -16,7 +16,7 @@ Each release on the Changes page says how long its whole build took, read from i
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. Help, Notes shows each kept release's build time from its release notes: how long it took, when it started and finished, and a bar against the longest kept build. The list and What is new say "built in" beside each release. How long each part of the build took is not shown, because the release notes give the total only.
 
 ## Settings
 

@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 42, Part 48, Not yet 27, Website 14, Not for this app 8, 139 in all.
+Counts: Built 44, Part 49, Not yet 24, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -173,10 +173,10 @@ Counts: Built 42, Part 48, Not yet 27, Website 14, Not for this app 8, 139 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A release on every push (`release-workflow`) | Built | Every push to main builds and publishes a release when its checks pass. The website's Tools page shows what each push or run by hand starts, read from the workflow files. |
-| Build times in release notes (`release-timing`) | Not yet |  |
+| Build times in release notes (`release-timing`) | Part | Help, Notes shows each kept release's build time from its release notes: how long it took, when it started and finished, and a bar against the longest kept build. The list and What is new say "built in" beside each release. How long each part of the build took is not shown, because the release notes give the total only. |
 | Line counts in releases (`release-line-counts`) | Website | The website counts lines of code at each release commit with git and shows them on Changes and Download; `scripts/release-lines.mjs` writes the count into the release notes, first seen on v0.1.171-ci.171. |
-| A dim sum photo in each release (`release-dim-sum-photo`) | Not yet |  |
-| Dim sum code names (`dim-sum-code-names`) | Not yet |  |
+| A dim sum photo in each release (`release-dim-sum-photo`) | Built | Help, Notes opens each kept release with its dish photo, taken only from the public dim sum catalogue named in its release notes and kept on this computer after the first time, with a small photo beside each release in the list. A release with no photo shows No picture and the reason, never a made-up one. School mode leaves the photos out. |
+| Dim sum code names (`dim-sum-code-names`) | Built | Help, Notes names each kept release by its dish in English and Cantonese, with jyutping once the catalogue is kept, and What is new puts the dish beside each version. Home shows this copy's code name when its release notes are kept, and a press opens them. The dim sum surprise draws from the same dishes. School mode shows the plain version name. |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. The website's Tools page lists what each job installs first and its steps. |
 | Choosing a build machine (`runner-selection`) | Not yet | The website's Tools page lists the fixed machine each job asks for. |
 | Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  |

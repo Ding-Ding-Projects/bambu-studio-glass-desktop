@@ -231,6 +231,9 @@ contextBridge.exposeInMainWorld('bsg', {
     dish: (q) => ipcRenderer.invoke('dimsum:dish', q),
     list: () => ipcRenderer.invoke('dimsum:list'),
     thumb: (en) => ipcRenderer.invoke('dimsum:thumb', en),
+    releases: () => ipcRenderer.invoke('dimsum:releases'),
+    release: (id) => ipcRenderer.invoke('dimsum:release', id),
+    mine: () => ipcRenderer.invoke('dimsum:mine'),
   },
   // Support Tickets, the built-in authenticator and element locks, all on this computer.
   tickets: {
