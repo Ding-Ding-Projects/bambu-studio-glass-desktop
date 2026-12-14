@@ -1149,6 +1149,65 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Windows installer release check
+  // The release packages a Squirrel.Windows setup and is published only when its checks pass
+  // (.github/workflows/release.yml, .github/scripts/publish-release.ps1). This page runs those checks
+  // on a sample release, or on release files read in the tab, with real hashes, plus the updater's
+  // SHA-256 check and Setup.exe's first run (src/sqrl-core.js, src/sqrl.js).
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('verified', 's')}<span>Built into every release</span></span><p>Each release packages a Squirrel.Windows Setup.exe with its RELEASES list and packages, and is published only when every required file is there and every package matches RELEASES. A failed check blocks the release; no other installer is offered in its place.</p><p class="cap"><b>What runs here:</b> the same checks with real SHA-1 and SHA-256 hashes, on a sample release made in this tab or on release files of your own. Building a real Setup.exe needs Windows, so the website does not build one.</p></div></section>`;
+    page({
+      file: 'squirrel.html', title: 'Windows installer release check', active: 'tools', scripts: ['sqrl-core.js', 'sqrl.js'],
+      desc: 'The release check for the Squirrel.Windows installer: required files, the RELEASES list with real hashes, SHA256SUMS.txt, the updater check and Setup.exe first run.',
+      body: `<div class="mcpage sqpage" data-sq data-version="${esc(version)}">
+${head('Windows installer release check', 'A release ships a Squirrel installer only when its checks pass. Run them on a sample release, or on release files of your own.')}
+${scope}
+<div class="mcgrid sqgrid">
+  <section class="card sqfiles" data-scope data-noun="files" aria-labelledby="h-sqf">
+    <div class="head"><div><span class="cap">Release ${esc(version)}</span><h2 id="h-sqf">Release files</h2><p class="cap" data-sq-count></p></div>${searchBox('Search release files', 'Search files')}</div>
+    <div class="sqscn" data-sq-scn><span class="lbl">Sample release</span>${combo('Sample release', [{ value: 'ok', label: 'Complete', icon: 'okcircle' }, { value: 'missing-delta', label: 'Delta missing', icon: 'warn' }, { value: 'missing-asset', label: 'Portable missing', icon: 'warn' }, { value: 'changed', label: 'Changed byte', icon: 'bug' }])}</div>
+    <p class="cap" data-sq-source></p>
+    <ul class="mcsteps sqlist" data-sq-list></ul>
+    <p class="cap" data-empty hidden>No file matches this search.</p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-sq-own>${icon('upload', 's')}<span>Check my own files</span></button><button type="button" class="btn text needs-js" data-sq-sample>${icon('reset', 's')}<span>Sample release</span></button></div>
+    <input type="file" multiple data-sq-file hidden>
+    <p class="cap">Pick every file of a release, RELEASES included. They are read and hashed in this tab, never uploaded.</p>
+  </section>
+  <section class="card sqcheck" aria-labelledby="h-sqc">
+    <h2 id="h-sqc">Release check</h2><p class="cap">The same order the release runs it. The first step that fails blocks the release.</p>
+    <ol class="mcsteps sqsteps">
+      <li data-sq-step data-state="idle"><span class="mcdot" aria-hidden="true">1</span><span class="w"><strong>Every required file is there</strong><span class="cap">Setup.exe, RELEASES, the full package, the portable app, Build Assistant, the deployment tool and the PDF</span></span></li>
+      <li data-sq-step data-state="idle"><span class="mcdot" aria-hidden="true">2</span><span class="w"><strong>Every package matches RELEASES</strong><span class="cap">Each line's file is there, with the same size and SHA-1</span></span></li>
+      <li data-sq-step data-state="idle"><span class="mcdot" aria-hidden="true">3</span><span class="w"><strong>SHA256SUMS.txt is written</strong><span class="cap">One SHA-256 for every file, for the updater and for you</span></span></li>
+    </ol>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-sq-check>${icon('play', 's')}<span>Run the release check</span></button></div>
+    <p class="mcres" data-sq-res role="status" hidden></p>
+    <ul class="sqreasons" data-sq-reasons></ul>
+    <div class="mcbtns" data-sq-dl hidden><button type="button" class="btn tone needs-js" data-sq-sums>${icon('download', 's')}<span>Save SHA256SUMS.txt</span></button></div>
+    <label class="mcfield"><span class="lbl">RELEASES, one package a line: SHA-1, file, size</span><textarea class="tin sqrel" data-sq-rel rows="4" spellcheck="false" maxlength="20000"></textarea></label>
+    <div class="mcbtns"><button type="button" class="btn text needs-js" data-sq-make>${icon('edit', 's')}<span>Write RELEASES from the packages</span></button><button type="button" class="btn text needs-js" data-sq-relsave>${icon('download', 's')}<span>Save RELEASES</span></button></div>
+  </section>
+  <section class="card squpd" aria-labelledby="h-squ">
+    <h2 id="h-squ">The app's own updater</h2><p class="cap">It downloads Setup.exe and starts it only if the file matches SHA256SUMS.txt.</p>
+    <span class="lbl">The downloaded Setup.exe</span>
+    <div class="seg needs-js" role="group" aria-label="The downloaded Setup.exe" data-sq-transit><button type="button" data-value="same" aria-pressed="true">${icon('okcircle', 's')}<span>As released</span></button><button type="button" data-value="changed" aria-pressed="false">${icon('bug', 's')}<span>Changed</span></button><button type="button" data-value="missing" aria-pressed="false">${icon('warn', 's')}<span>Not listed</span></button></div>
+    <p class="mcres" data-sq-upd role="status" hidden></p>
+    <h3 class="mch">Who can install updates itself</h3>
+    <ul class="mcsteps sqwho" data-sq-who></ul>
+  </section>
+  <section class="card sqrun" aria-labelledby="h-sqr">
+    <h2 id="h-sqr">Setup.exe, first run</h2><p class="cap">Squirrel installs for the current user, with no administrator rights.</p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js" data-sq-start>${icon('desktop', 's')}<span>Open Setup.exe</span></button></div>
+    <div class="sqwarn" data-sq-warnbox hidden><span class="vdicon" aria-hidden="true">${icon('warn', 's')}</span><div><strong>Windows may warn before this runs</strong><p class="cap" data-sq-warntext></p><p class="cap">Same wording as the release notes.</p><div class="mcbtns"><button type="button" class="btn tone needs-js" data-sq-anyway>${icon('play', 's')}<span>Run anyway</span></button><button type="button" class="btn text needs-js" data-sq-cancel>${icon('x', 's')}<span>Don't run</span></button></div></div></div>
+    <ol class="mcsteps sqrunl" data-sq-run></ol>
+    <p class="mcres" data-sq-runres role="status" hidden></p>
+    <div class="sqev" data-scope data-noun="events"><div class="head"><div><h3 class="mch">What the app does for each Squirrel event</h3></div>${searchBox('Search events', 'Search events')}</div><ul class="mcsteps sqevl" data-sq-events></ul><p class="cap" data-empty hidden>No event matches this search.</p></div>
+  </section>
+</div>
+<noscript><p class="cap">The checks on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
   // ---------------------------------------------------------------- Command on PATH example
   // Windows setup puts one bambu-studio-glass command on the user PATH (app/squirrel.cjs) and the
   // command reads its arguments with app/cli.cjs. This page runs those same rules on a sample user
@@ -2349,7 +2408,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3662,6 +3721,8 @@ ${history.map(relCard).join('\n')}
   const owJs = await readFile(join(here, 'src', 'owner.js'), 'utf8');
   const pcCoreJs = await readFile(join(here, 'src', 'pathcmd-core.js'), 'utf8');
   const pcJs = await readFile(join(here, 'src', 'pathcmd.js'), 'utf8');
+  const sqCoreJs = await readFile(join(here, 'src', 'sqrl-core.js'), 'utf8');
+  const sqJs = await readFile(join(here, 'src', 'sqrl.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3699,7 +3760,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3765,6 +3826,8 @@ ${history.map(relCard).join('\n')}
     ['owner.js', owJs, 'js'],
     ['pathcmd-core.js', pcCoreJs, 'js'],
     ['pathcmd.js', pcJs, 'js'],
+    ['sqrl-core.js', sqCoreJs, 'js'],
+    ['sqrl.js', sqJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3778,7 +3841,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

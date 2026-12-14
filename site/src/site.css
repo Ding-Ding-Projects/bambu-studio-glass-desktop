@@ -3922,3 +3922,40 @@ html[data-motion=full] .pcout li:last-child{animation:pcLine .35s ease-out both}
 .pcentries{grid-template-columns:minmax(0,1fr)}
 .pcentries .head{min-width:0}
 .pcentries .head .search{flex:1 1 12rem;max-width:100%}
+
+/* Windows installer release check */
+.sqgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sqfiles .head,.sqev .head{flex-wrap:wrap;gap:.5rem;min-width:0}
+.sqfiles .head>div:first-child,.sqev .head>div:first-child{flex:1 1 10rem;min-width:0}
+.sqfiles .head .search,.sqev .head .search{flex:1 1 12rem;max-width:100%;min-width:0}
+.sqscn{display:grid;gap:.375rem;min-width:0}
+.sqlist{max-height:26rem;overflow:auto}
+.sqf .w,.sqwho .w{display:grid;gap:.125rem;min-width:0}
+.sqf strong{overflow-wrap:anywhere}
+.sqh{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+.sqsteps li[data-state=run]{border-color:rgba(var(--acc-rgb),.55)}
+.sqsteps li[data-state=skip]{opacity:.55}
+.sqsteps li[data-state=bad] .mcdot{background:var(--danger);color:#fff}
+.sqrel{width:100%;box-sizing:border-box;min-height:6rem;resize:vertical}
+.sqreasons{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
+.sqreasons:empty{display:none}
+.sqreasons li{display:flex;gap:.5rem;align-items:flex-start;padding:.5rem .75rem;border-radius:.875rem;background:rgba(220,60,80,.1);border:1px solid rgba(220,60,80,.35);font-size:.875rem;min-width:0;overflow-wrap:anywhere}
+.sqreasons svg{color:var(--danger);flex:none;margin-top:.125rem}
+.sqwarn{display:flex;gap:.75rem;align-items:flex-start;padding:.875rem 1rem;border-radius:1rem;border:1px solid rgba(var(--warn-rgb,230,170,40),.5);background:rgba(230,170,40,.1);min-width:0}
+.sqwarn>div{min-width:0;display:grid;gap:.375rem}
+.sqwarn .vdicon{color:var(--warn)}
+.sqevl li code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;flex:1 1 100%;overflow-wrap:anywhere}
+.sqevl li .w{flex:1 1 12rem;min-width:0}
+.sqev{display:grid;gap:.5rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+html[data-motion=full] .sqsteps li[data-state=run] .mcdot{animation:sqPulse .5s ease-in-out both}
+html[data-motion=full] .sqsteps li[data-state=ok]{animation:sqOk .6s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .sqsteps li[data-state=bad]{animation:sqBad .5s ease-in-out both}
+html[data-motion=full] .sqrunl li[data-state=ok]{animation:sqOk .6s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .sqpage.sqwin .sqcheck{animation:sqGlow 1.4s ease-out both}
+html[data-motion=full] .sqreasons li{animation:pcLine .35s ease-out both}
+@keyframes sqPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3);box-shadow:0 0 0 .5rem rgba(var(--acc-rgb),.18)}}
+@keyframes sqOk{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
+@keyframes sqBad{0%,100%{transform:none}20%{transform:translateX(-.375rem)}40%{transform:translateX(.375rem)}60%{transform:translateX(-.25rem)}80%{transform:translateX(.25rem)}}
+@keyframes sqGlow{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.6)}60%{box-shadow:0 0 2.5rem .5rem rgba(var(--acc-rgb),.25)}100%{box-shadow:none}}
+@media (max-width:60rem){.sqgrid{grid-template-columns:minmax(0,1fr)}}
+.sqpage .mcsteps .w>*{overflow-wrap:anywhere;min-width:0}
