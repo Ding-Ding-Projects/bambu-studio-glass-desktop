@@ -1149,6 +1149,57 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Command on PATH example
+  // Windows setup puts one bambu-studio-glass command on the user PATH (app/squirrel.cjs) and the
+  // command reads its arguments with app/cli.cjs. This page runs those same rules on a sample user
+  // PATH in the tab, with a terminal that splits a typed line the Windows way (src/pathcmd-core.js,
+  // src/pathcmd.js). Nothing on the computer changes.
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('verified', 's')}<span>Built into the Windows installer</span></span><p>Setup.exe adds one folder to your user PATH and puts a small launcher in it, so <code>bambu-studio-glass</code> works in any new terminal. Uninstalling removes only that entry. Here the installer's own rules run on a sample PATH in this tab.</p><p class="cap"><b>What runs here:</b> the same add and remove rules, the same argument reading and help text, and the Windows rules for splitting a command line. A website cannot change the PATH on your computer, so nothing there is touched.</p></div></section>`;
+    page({
+      file: 'path.html', title: 'Command on PATH example', active: 'tools', scripts: ['pathcmd-core.js', 'pathcmd.js'],
+      desc: 'Setup puts the bambu-studio-glass command on PATH: try install, update and uninstall on a sample PATH, then run the command in a sample terminal.',
+      body: `<div class="mcpage pcpage" data-pc data-version="${esc(version)}">
+${head('Command on PATH example', 'Setup puts one command on your PATH by itself. There is nothing to tick. Try it on a sample PATH, then run the command in a terminal.')}
+${scope}
+<div class="mcgrid pcgrid">
+  <section class="card pcsetup" aria-labelledby="h-pcs">
+    <div class="owfh"><div><span class="cap">Bambu Studio Glass Setup ${esc(version)}</span><h2 id="h-pcs">Your PATH</h2></div><span class="chip warn" data-pc-state>${icon('flag', 's')}<span>Not on PATH</span></span></div>
+    <div class="pckind" data-pc-kind><span class="lbl">Install type</span>${combo('Install type', [{ value: 'user', label: 'Per-user setup', icon: 'download' }, { value: 'portable', label: 'Portable .exe', icon: 'folder' }])}<p class="cap" data-pc-kindcap>Setup.exe installs for you alone, with no administrator rights, and puts one command on your PATH.</p></div>
+    <div class="pcbin"><span class="lbl">Folder setup adds</span><code data-pc-bin></code></div>
+    <label class="mcfield"><span class="lbl">User PATH value, as Windows keeps it</span><textarea class="tin pcarea" data-pc-path rows="5" spellcheck="false" maxlength="40000"></textarea></label>
+    <p class="cap">Edit it as you like. Variables such as %USERPROFILE% stay unexpanded, the way the registry keeps them.</p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-pc-act="install">${icon('download', 's')}<span>Install</span></button><button type="button" class="btn tone needs-js" data-pc-act="update">${icon('history', 's')}<span>Update</span></button><button type="button" class="btn tone needs-js" data-pc-act="remove">${icon('trash', 's')}<span>Uninstall</span></button><button type="button" class="btn text needs-js" data-pc-reset>${icon('reset', 's')}<span>Sample PATH</span></button></div>
+    <p class="mcres" data-pc-res role="status" hidden></p>
+    <div class="pcentries" data-scope data-noun="entries">
+      <div class="head"><div><h3>Entries</h3><p class="cap" data-pc-count></p></div>${searchBox('Search PATH entries', 'Search entries')}</div>
+      <ol class="pclist" data-pc-entries></ol>
+      <p class="cap" data-empty hidden>No PATH entry matches this search.</p>
+    </div>
+  </section>
+  <section class="card pcterm" aria-labelledby="h-pct">
+    <div class="owfh"><div><span class="cap">Sample terminal, in ${esc('C:\\Users\\you\\Prints')}</span><h2 id="h-pct">Run the command</h2></div><span class="chip" data-pc-win>${icon('circle', 's')}<span>App window closed</span></span></div>
+    <ol class="pcout" data-pc-out aria-live="polite" aria-label="Terminal output"></ol>
+    <div class="pcprompt" data-no-info><label class="field"><span class="pcps" aria-hidden="true">PS&gt;</span><span class="vh">Command line</span><input class="pcline" type="text" data-pc-line value="bambu-studio-glass --version" maxlength="2000" autocomplete="off" spellcheck="false"></label><button type="button" class="btn fill needs-js" data-pc-run>${icon('play', 's')}<span>Run</span></button></div>
+    <div class="pcex"><span class="lbl">Try</span>${[['--version', 'bambu-studio-glass --version'], ['--help', 'bambu-studio-glass --help'], ['A project on plate 2', 'bambu-studio-glass "Cable clip x12.3mf" --plate 2 --printer "P1S, office"'], ['Two models', 'bambu-studio-glass bracket.stl ..\\Parts\\hinge.obj'], ['A wrong option', 'bambu-studio-glass --frobnicate']].map(([l, c]) => `<button type="button" class="btn text needs-js" data-pc-ex="${esc(c)}">${icon('arrow', 's')}<span>${esc(l)}</span></button>`).join('')}</div>
+    <p class="cap" data-pc-termnote></p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-pc-newterm>${icon('plus', 's')}<span>Open a new terminal</span></button><button type="button" class="btn text needs-js" data-pc-close hidden>${icon('x', 's')}<span>Close the app window</span></button><button type="button" class="btn text needs-js" data-pc-clear>${icon('reset', 's')}<span>Clear</span></button></div>
+    <div class="pcargsbox" data-pc-args></div>
+  </section>
+  <section class="card pclaunch" aria-labelledby="h-pcl">
+    <h2 id="h-pcl">The launcher setup writes</h2><p class="cap">One small file in the folder above. It passes every argument to the app unchanged. Uninstall removes it only if it is still ours.</p>
+    <pre class="pcpre" data-pc-launcher></pre>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-pc-dl>${icon('download', 's')}<span>Save the launcher file</span></button></div>
+  </section>
+  <section class="card pchelp" aria-labelledby="h-pch">
+    <h2 id="h-pch">What --help prints</h2><p class="cap">The app's own help text, word for word.</p>
+    <pre class="pcpre" data-pc-help></pre>
+  </section>
+</div>
+<noscript><p class="cap">The example on this page needs JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
   // ---------------------------------------------------------------- First account owner example
   // A shared rule says that on a fresh install with accounts, the first account created becomes the
   // owner, with no setup code. This slicer has no accounts, so this page runs a sample print-farm
@@ -2298,7 +2349,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3609,6 +3660,8 @@ ${history.map(relCard).join('\n')}
   const exJs = await readFile(join(here, 'src', 'ext.js'), 'utf8');
   const owCoreJs = await readFile(join(here, 'src', 'owner-core.js'), 'utf8');
   const owJs = await readFile(join(here, 'src', 'owner.js'), 'utf8');
+  const pcCoreJs = await readFile(join(here, 'src', 'pathcmd-core.js'), 'utf8');
+  const pcJs = await readFile(join(here, 'src', 'pathcmd.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3646,7 +3699,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3710,6 +3763,8 @@ ${history.map(relCard).join('\n')}
     ['ext.js', exJs, 'js'],
     ['owner-core.js', owCoreJs, 'js'],
     ['owner.js', owJs, 'js'],
+    ['pathcmd-core.js', pcCoreJs, 'js'],
+    ['pathcmd.js', pcJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3723,7 +3778,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

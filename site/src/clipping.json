@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-14T02:28:17.380Z",
+ "checkedAt": "2026-12-14T02:38:41.813Z",
  "widths": [
   1440,
   390,
@@ -30,6 +30,7 @@
   "testvm.html",
   "extensions.html",
   "owner.html",
+  "path.html",
   "download.html",
   "changes.html",
   "settings.html",
@@ -198,6 +199,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -498,6 +509,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -798,6 +819,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1098,6 +1129,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1398,6 +1439,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1698,6 +1749,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1998,6 +2059,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2298,6 +2369,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2598,6 +2679,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2898,6 +2989,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3198,6 +3299,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3498,6 +3609,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3798,6 +3919,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -4098,6 +4229,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -4398,6 +4539,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -4698,6 +4849,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -4998,6 +5159,16 @@
    "spill": []
   },
   {
+   "page": "path.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -5289,6 +5460,16 @@
   },
   {
    "page": "owner.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "path.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

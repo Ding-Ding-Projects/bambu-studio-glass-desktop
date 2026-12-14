@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 26 work there in part, 14 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 27 work there in part, 13 are described only.
 
 ## Language and voice
 
@@ -159,7 +159,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [Fetching what a build needs](dependency-fetcher.md) | Partly here | One step fetches the tools and libraries that a build needs. |
 | [Everything bundled, works offline](bundled-dependencies.md) | Article only | The app carries every tool it needs, so it works with no connection. |
 | [Windows installer](squirrel-installer.md) | Article only | The app is packaged as a Squirrel.Windows installer with its release files. |
-| [A command on PATH after installing](install-on-path.md) | Article only | Installing adds a command to your PATH, and uninstalling removes it. |
+| [A command on PATH after installing](install-on-path.md) | Partly here | Installing adds a command to your PATH, and uninstalling removes it. |
 | [A local build can publish a release](local-installer-release.md) | Article only | A build on your own PC can publish its installer as a GitHub release. |
 | [Signing only where it is required](self-signing.md) | Article only | Files are self-signed only where a format demands a signature. |
 | [Automatic updates](auto-updates.md) | Works here | The app updates itself and shows a banner when an update is ready. |
