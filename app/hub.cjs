@@ -2,7 +2,8 @@
 // project; this app never holds a Discord token. It writes its sessions to one session view file in
 // a folder the Hub reads, and reads answers from that folder's inbox, which is where the Hub's
 // replies route puts a reply made in Discord. A presence file the Hub may write is read for display
-// only. Nothing here opens a network connection.
+// only, and so is the alarm file, where the Hub lists its alarm destinations and the last dispatch it
+// made. Nothing here opens a network connection.
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
 const fs = require('fs');
@@ -49,6 +50,26 @@ function cleanPresence(p) {
   return { present: b.present === true, readReplyOnly: b.permissions === 'read-reply', separate: b.separate === true, setAt: str(b.setAt, 40) };
 }
 
+const ALARM_KINDS = ['ha', 'discord', 'webhook'];
+const ALARM_RESULTS = ['delivered', 'failed', 'refused', 'held'];
+const ALARM_CONDITIONS = ['destroyed', 'intrusion_attempt', 'reset', 'unavailable', 'vocabulary_leak'];
+
+/** The Hub's alarm file, read for display only: names, kinds and addresses, never a secret's value. */
+function cleanAlarms(a) {
+  if (!a || typeof a !== 'object') return null;
+  const destinations = (Array.isArray(a.destinations) ? a.destinations : []).filter((d) => d && ALARM_KINDS.includes(d.kind)).slice(0, 20).map((d) => ({
+    name: str(d.name, 80) || 'Destination', kind: d.kind, address: str(d.address, 300), secret: d.secret === true || d.secretPresent === true,
+  }));
+  const l = a.last;
+  let last = null;
+  if (l && typeof l === 'object' && ALARM_CONDITIONS.includes(l.condition)) {
+    last = { condition: l.condition, verified: l.verified === true, at: str(l.at, 40),
+      results: (Array.isArray(l.results) ? l.results : []).filter((r) => r && ALARM_RESULTS.includes(r.result)).slice(0, 20).map((r) => ({
+        name: str(r.name, 80), result: r.result, attempts: Number.isFinite(r.attempts) ? Math.max(0, Math.min(10, Math.round(r.attempts))) : 0, note: str(r.note, 200) })) };
+  }
+  return { destinations, last, setAt: str(a.setAt, 40) };
+}
+
 function makeHub({ folder }) {
   let dir = folder;
   const inbox = () => path.join(dir, INBOX);
@@ -87,6 +108,9 @@ function makeHub({ folder }) {
       return file;
     },
     presence() { try { return cleanPresence(JSON.parse(fs.readFileSync(path.join(dir, 'hub.json'), 'utf8'))); } catch { return null; } },
+    alarms() {
+      try { const raw = fs.readFileSync(path.join(dir, 'alarms.json'), 'utf8'); return raw.length <= 65536 ? cleanAlarms(JSON.parse(raw)) : null; } catch { return null; }
+    },
   };
 }
 
@@ -105,7 +129,8 @@ function registerHubIpc({ ipcMain, app, dialog, shell, getWin, env = process.env
   h('hub:take', (file) => hub.take(file));
   h('hub:sample', (a) => hub.sample(a || {}));
   h('hub:presence', () => hub.presence());
+  h('hub:alarms', () => hub.alarms());
   return hub;
 }
 
-module.exports = { makeHub, registerHubIpc, cleanView, cleanAnswer, cleanPresence, SCHEMA, VIEW };
+module.exports = { makeHub, registerHubIpc, cleanView, cleanAnswer, cleanPresence, cleanAlarms, SCHEMA, VIEW };

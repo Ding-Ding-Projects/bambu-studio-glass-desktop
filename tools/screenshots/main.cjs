@@ -323,6 +323,18 @@ process.noAsar = false;
   const hubDir = path.join(profile, 'Status Hub');
   fs.mkdirSync(path.join(hubDir, 'inbox'), { recursive: true });
   fs.writeFileSync(path.join(hubDir, 'hub.json'), JSON.stringify({ bridge: { present: true, permissions: 'read-reply', separate: true, setAt: '2 Dec 2026 by the owner' } }));
+  // The Hub's alarm file: its destinations, with only whether a secret is set, and its last dispatch.
+  fs.writeFileSync(path.join(hubDir, 'alarms.json'), JSON.stringify({ setAt: '3 Dec 2026 by the owner', destinations: [
+    { name: 'Workshop pager', kind: 'webhook', address: 'https://pager.example.invalid/hooks/sample', secret: true },
+    { name: 'Discord bridge', kind: 'discord', address: 'hub-bridge' },
+    { name: 'Home Assistant', kind: 'ha', address: 'https://ha.example.invalid/api/webhook/sample-panic', secret: true },
+    { name: 'Shed relay', kind: 'webhook', address: 'http://192.168.1.20/in/sample', secret: false },
+  ], last: { condition: 'unavailable', verified: true, at: '2026-12-14T19:40:00Z', results: [
+    { name: 'Home Assistant', result: 'delivered', attempts: 1, note: 'HTTP 200' },
+    { name: 'Discord bridge', result: 'delivered', attempts: 1, note: 'Posted to #print-status' },
+    { name: 'Workshop pager', result: 'failed', attempts: 3, note: 'Timed out, the same key on each try' },
+    { name: 'Shed relay', result: 'refused', attempts: 0, note: 'Private address, failed closed' },
+  ] } }));
   process.env.BSG_HUB_DIR = hubDir;
 }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its

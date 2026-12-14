@@ -86,8 +86,8 @@ test('publish, a sample reply, the inbox and taking an answer work on a real fol
 
 test('the page is wired in, holds no Discord token and the core matches the website', () => {
   assert.match(ui('index.html'), /lib\/statusout-core\.js[\s\S]*lib\/hubview\.js[\s\S]*hub\.js/);
-  assert.match(ui('shell.js'), /'wordlock', 'hub'\]/);
-  assert.match(ui('workspacetabs.js'), /'wordlock', 'hub'\]/);
+  assert.match(ui('shell.js'), /'wordlock', 'hub'[,\]]/);
+  assert.match(ui('workspacetabs.js'), /'wordlock', 'hub'[,\]]/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /hub: \{/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8'), /registerHubIpc\(/);
   const main = fs.readFileSync(path.join(__dirname, '..', 'hub.cjs'), 'utf8');

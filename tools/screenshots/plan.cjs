@@ -436,6 +436,11 @@ module.exports = {
     { name: 'hub-answer', run: `await window.bsgUi.hub.reply('Try again please'); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
     { name: 'hub-denied', run: `window.bsgUi.hub.simulateShared(true);`, wait: 1100 },
     { name: 'hub-used', run: `window.bsgUi.hub.simulateShared(false); await window.bsgUi.hub.useAnswer(0); await new Promise((r) => setTimeout(r, 600)); await window.bsgUi.hub.load(); window.bsgUi.hub.pick('queue-file-operations');`, wait: 1400 },
+    // Alarm messages: the Hub's destinations and last dispatch, then a verified and a suspected simulation.
+    { name: 'alarms', run: go('alarms') + `await window.bsgUi.alarms.load(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1300 },
+    { name: 'alarms-verified', run: `window.bsgUi.alarms.set({ condition: 'intrusion_attempt', verified: true }); window.bsgUi.alarms.simulate();`, wait: 2200 },
+    { name: 'alarms-held', run: `window.bsgUi.alarms.set({ condition: 'vocabulary_leak', verified: false }); window.bsgUi.alarms.simulate();`, wait: 1800 },
+    { name: 'alarms-last', run: `document.querySelector('.g-al-side').scrollTop = 99999; document.querySelector('.g-al-main').scrollTop = 99999;`, wait: 900 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

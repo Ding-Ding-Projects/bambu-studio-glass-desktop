@@ -16,7 +16,7 @@ The Alarms tab on the Tools page builds the one fixed panic.v1 message the Statu
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page builds the fixed alarm message, runs the fail-closed guards on your destinations and simulates the dispatch order; the Status Hub sends.
+From the app's record, docs/app-features.md: Partly built in the app. The Alarm messages page reads the destinations and the last dispatch the Status Hub writes in its folder, shows the fixed alarm message, the fail-closed guards and the dispatch order, and simulates a verified or suspected dispatch. The Status Hub sends; this app never does. Only a stand-in Hub folder was used, no real Hub or destination.
 
 ## Settings
 
