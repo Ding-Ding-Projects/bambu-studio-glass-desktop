@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 30 work there in part, 10 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 31 work there in part, 9 are described only.
 
 ## Language and voice
 
@@ -176,7 +176,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [Dim sum code names](dim-sum-code-names.md) | Works here | Each version carries the name of a dim sum dish. |
 | [Build machines that set themselves up](ci-bootstrap.md) | Partly here | The build machines install what they need first and publish only checked outputs. |
 | [Choosing a build machine](runner-selection.md) | Partly here | The build picks a machine that is available at that moment. |
-| [Encrypted builds on public machines](encrypted-public-builder.md) | Article only | A build can run on public machines with its inputs encrypted. |
+| [Encrypted builds on public machines](encrypted-public-builder.md) | Partly here | A build can run on public machines with its inputs encrypted. |
 | [A drumroll when the build service is turned off](ci-disabled-drumroll.md) | Works here | When GitHub Actions is disabled for an account, the app plays a full drumroll and then reveals which account it was. |
 
 ## Repository records

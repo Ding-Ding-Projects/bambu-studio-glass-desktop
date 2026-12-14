@@ -4045,3 +4045,48 @@ html[data-motion=full] .rnroute.sent{animation:rnSend .9s cubic-bezier(.2,.9,.3,
 @keyframes rnSend{0%{transform:scale(1)}35%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(var(--acc-rgb),.35)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(var(--acc-rgb),0)}}
 @media (max-width:60rem){.rngrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:34rem){.rnhead{display:none}.rnrow{grid-template-columns:auto minmax(0,1fr) auto}.rnrow .w{grid-column:1/-1}.rncombos{grid-template-columns:minmax(0,1fr)}}
+/* Sealed builds on a public builder */
+.ebview{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-width:0}
+.ebview .cap{margin:0;flex:1 1 14rem;min-width:0}
+.ebgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ebpub .head{flex-wrap:wrap;gap:.5rem;min-width:0}
+.ebpub .head>div:first-child{flex:1 1 10rem;min-width:0}
+.ebpub .head .search{flex:1 1 12rem;max-width:100%;min-width:0}
+.ebpub h2 code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:1.125rem}
+.ebpage .mcsteps .w{display:grid;gap:.125rem;min-width:0}
+.ebpage .mcsteps .w>*{overflow-wrap:anywhere;min-width:0}
+.ebshow,.ebpick{display:grid;gap:.375rem;min-width:0}
+.eblist{max-height:28rem;overflow:auto}
+.ebfile.sealed{border-color:rgba(var(--acc-rgb),.45);background:rgba(var(--acc-rgb),.07)}
+.ebland{display:grid;gap:.25rem;padding:.75rem;border-radius:1rem;background:var(--field);border:1px solid var(--edge);min-width:0}
+.ebland strong{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.ebland-state{font-size:.875rem;font-weight:600}
+.ebland-state.ok{color:var(--ok)}.ebland-state.bad{color:var(--danger)}
+.ebroute{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.ebroute li{display:flex;gap:.5rem;align-items:center;padding:.625rem;border-radius:1rem;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-size:.8125rem;font-weight:600;min-width:0}
+.ebroute li span:last-child{overflow-wrap:anywhere;min-width:0}
+.ebroute .mcdot{background:rgba(255,255,255,.25);color:inherit;flex:none}
+.ebroute li[data-state=bad]{background:var(--field);color:var(--danger);border:1px solid var(--danger)}
+.ebnote{display:flex;gap:.625rem;align-items:flex-start;margin:0;font-size:.875rem;min-width:0}
+.ebnote span:last-child{overflow-wrap:anywhere;min-width:0}
+.ebres{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;border-radius:1rem;border:1px solid var(--edge);background:var(--field);min-width:0}
+.ebres .w{display:grid;gap:.125rem;min-width:0}
+.ebres .w>*{overflow-wrap:anywhere;min-width:0}
+.ebres[data-state=ok]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);border-color:transparent}
+.ebres[data-state=ok] .cap{color:inherit;opacity:.85}
+.ebres[data-state=bad]{border-color:var(--danger);color:var(--danger)}
+.ebnames{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.8125rem}
+.ebfiles .rnyaml{max-height:30rem}
+.ebres[data-state=ok] .vdicon{color:var(--on);background:rgba(255,255,255,.22)}
+.ebres[data-state=bad] .vdicon{color:var(--danger)}
+.ebkey[data-state=ok] .ssfp code{border-color:rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.08)}
+html[data-motion=full] .ebroute li{animation:sqOk .5s cubic-bezier(.2,.9,.3,1.3) both}
+html[data-motion=full] .ebroute li:nth-child(2){animation-delay:.08s}
+html[data-motion=full] .ebroute li:nth-child(3){animation-delay:.16s}
+html[data-motion=full] .ebroute li[data-state=bad]{animation:sqBad .5s ease-in-out both}
+html[data-motion=full] .ebres[data-state=ok]{animation:sqGlow 1.2s ease-out}
+html[data-motion=full] .ebres[data-state=bad]{animation:sqBad .5s ease-in-out both}
+html[data-motion=full] .ebkey[data-state=ok] .ssfp code{animation:sqGlow 1.2s ease-out}
+@media (max-width:60rem){.ebgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:34rem){.ebroute{grid-template-columns:minmax(0,1fr)}}
+.ebview .seg button{white-space:nowrap}

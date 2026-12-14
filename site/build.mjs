@@ -1149,6 +1149,64 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Sealed builds on a public builder
+  // A private project can build on a public builder: the payload is sealed with AES-256-GCM on the
+  // owner's side under an opaque id, the builder opens it with a key kept as a secret, seals its output
+  // the same way and returns it to the private repository, and a scan checks that no public file names
+  // the private side (src/encbuild-core.js, src/encbuild.js).
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Not in the app's release yet</span></span><p>The app's own repository is public, so its builds do not need this. If a product's repository is private, it can still build on a public builder that sees only sealed payloads and an opaque id, and the release goes back to the private repository. If the builder is not there, the run stops and says so. It never builds an unsealed installer instead.</p><p class="cap"><b>What runs here:</b> a real AES-256-GCM payload key made in this tab, a real sealed payload under an opaque id, the builder's own script that opens it, and a scan of every public file for private names. Starting a run on a builder needs a GitHub sign-in, so the website does not start one.</p></div></section>`;
+    const fileOpts = [{ value: 'all', label: 'All files', icon: 'list' }, { value: 'public', label: 'Public', icon: 'globe' }, { value: 'sealed', label: 'Sealed', icon: 'lock' }];
+    const sw = (attr, id, label) => `<div class="mcsw"><span id="${id}">${esc(label)}</span><button type="button" class="switch needs-js" role="switch" aria-checked="false" aria-labelledby="${id}" ${attr}><span class="thumb">${icon('check', 's')}</span></button></div>`;
+    page({
+      file: 'sealed-builds.html', title: 'Sealed builds on a public builder', active: 'tools', scripts: ['exports-core.js', 'encbuild-core.js', 'encbuild.js'],
+      desc: 'A private project builds on a public builder that sees only sealed payloads and an opaque id. Seal a real payload, open it the way the builder does, and scan the builder for private names.',
+      body: `<div class="mcpage ebpage" data-eb data-view="owner">
+${head('Sealed builds on a public builder', 'A private repository builds on a public builder that never sees its name, its source or where the release goes.')}
+${scope}
+<div class="ebview"><div class="seg needs-js" role="group" aria-label="View" data-eb-view><button type="button" data-value="owner" aria-pressed="true">${icon('key', 's')}<span>Owner view</span></button><button type="button" data-value="visitor" aria-pressed="false">${icon('eye', 's')}<span>Public visitor</span></button></div><p class="cap" data-eb-viewcap>Owner view: the private repository and its public builder, sample.</p></div>
+<div class="mcgrid ebgrid">
+  <section class="card ebpriv" data-eb-owner aria-labelledby="h-ebp">
+    <div class="owfh"><div><span class="cap">If this product's repository is private, it builds this way</span><h2 id="h-ebp">Private repository</h2></div><span class="chip ok">${icon('lock', 's')}<span>Private</span></span></div>
+    <ul class="mcsteps ebfacts">${['.github/workflows is absent|No workflow file lives in the private source', 'Payload sealed before upload|Sealed on the owner side, no names inside', 'Opaque id kept here|The id to repository mapping is kept only here', 'Release goes back to this repository|The builder never publishes anywhere public'].map((x) => { const [t, c] = x.split('|'); return `<li data-state="ok"><span class="vdicon acc" aria-hidden="true">${icon('okcircle', 's')}</span><span class="w"><strong>${esc(t)}</strong><span class="cap">${esc(c)}</span></span></li>`; }).join('')}</ul>
+    <div class="ebland"><span class="lbl">Where the release lands</span><strong>v0.0.14-sample</strong><span class="cap">Releases of the private repository only. Nothing has been published: this tag is sample data.</span><span class="ebland-state" data-eb-land></span></div>
+    <ol class="ebroute" data-eb-route></ol>
+    <div class="mcbtns"><button type="button" class="btn text needs-js" data-eb-down>${icon('warn', 's')}<span>Simulate builder unavailable</span></button></div>
+    <p class="ebnote"><span class="vdicon" aria-hidden="true">${icon('eye', 's')}</span><span><strong>Not visible to the public.</strong> A visitor sees no trace of this repository: not its name, products, build details or release target.</span></p>
+  </section>
+  <section class="card ebkey" data-eb-owner data-state="idle" aria-labelledby="h-ebk">
+    <h2 id="h-ebk">Payload key and sealed payload</h2><p class="cap" data-eb-made>No key yet. The builder keeps the same key as a secret named PAYLOAD_KEY.</p>
+    <div class="ssfp"><span class="lbl">Key print, SHA-256</span><code data-eb-print>None yet</code></div>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-eb-make>${icon('key', 's')}<span>Make a payload key</span></button><button type="button" class="btn text needs-js" data-eb-copykey data-eb-needkey disabled>${icon('copy', 's')}<span>Copy the secret value</span></button></div>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-eb-seal data-eb-needkey disabled>${icon('lock', 's')}<span>Seal the sample payload</span></button><button type="button" class="btn text needs-js" data-eb-sealown data-eb-needkey disabled>${icon('folder', 's')}<span>Seal files of my own</span></button></div>
+    <input type="file" multiple data-eb-file hidden>
+    <p class="cap" data-eb-info>Make a payload key first.</p>
+    ${sw('data-eb-flip', 'eb-flip', 'Change one byte of the sealed payload')}
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-eb-open data-eb-needseal disabled>${icon('verified', 's')}<span>Open it as the builder would</span></button><button type="button" class="btn text needs-js" data-eb-save data-eb-needseal disabled>${icon('download', 's')}<span>Save the .enc</span></button></div>
+    <p class="mcres" data-eb-openres role="status" hidden></p>
+    <p class="cap">Files you seal are read in this tab only. Nothing is uploaded.</p>
+  </section>
+  <section class="card ebpub" data-scope data-noun="files" aria-labelledby="h-ebb">
+    <div class="head"><div><span class="cap">Public builder, seen the same by anyone</span><h2 id="h-ebb"><code>qelvo-tarn-8x</code></h2></div>${searchBox('Search public files', 'Search public files')}</div>
+    <div class="ebshow" data-eb-show><span class="lbl">Show</span>${combo('Show', fileOpts)}</div>
+    <ul class="mcsteps eblist" data-eb-files></ul>
+    <p class="cap" data-empty hidden>No public file matches this search.</p>
+    ${sw('data-eb-leak', 'eb-leak', 'Add a README line that names the project')}
+    <label class="mcfield" data-eb-owner><span class="lbl">Private names to look for, one a line</span><textarea class="tin ebnames" data-eb-names rows="4" spellcheck="false" maxlength="4000"></textarea></label>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js" data-eb-scan>${icon('search', 's')}<span>Scan public files for private names</span></button></div>
+    <div class="ebres" data-eb-res data-state="idle"><span class="vdicon" aria-hidden="true">${icon('shield', 's')}</span><span class="w"><strong data-eb-reshead>Leak scan not run yet</strong><span class="cap" data-eb-restext>Checks every public file of the builder for anything that names the private side.</span></span></div>
+  </section>
+  <section class="card ebfiles" aria-labelledby="h-ebf">
+    <h2 id="h-ebf">The builder's own files</h2><p class="cap">The workflow takes one opaque id. The script opens the payload with PAYLOAD_KEY, seals the output the same way and stops on any blocker.</p>
+    <div class="ebpick" data-eb-pick><span class="lbl">File</span>${combo('File', [{ value: 'wf', label: 'build.yml', icon: 'file' }, { value: 'script', label: 'payload.mjs', icon: 'text' }])}</div>
+    <pre class="rnyaml" tabindex="0"><code data-eb-code></code></pre>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-eb-copyfile>${icon('copy', 's')}<span>Copy this file</span></button><button type="button" class="btn text needs-js" data-eb-savefile>${icon('download', 's')}<span>Save this file</span></button></div>
+  </section>
+</div>
+<noscript><p class="cap">The example on this page needs JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
   // ---------------------------------------------------------------- Choosing a build machine
   // A job runs on a self-hosted runner that is online, idle and carries every label it asks for, and
   // otherwise on a pinned GitHub-hosted image; a pull_request on this public repository never runs
@@ -2518,7 +2576,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3837,6 +3895,8 @@ ${history.map(relCard).join('\n')}
   const ssJs = await readFile(join(here, 'src', 'selfsign.js'), 'utf8');
   const rnCoreJs = await readFile(join(here, 'src', 'runners-core.js'), 'utf8');
   const rnJs = await readFile(join(here, 'src', 'runners.js'), 'utf8');
+  const ebCoreJs = await readFile(join(here, 'src', 'encbuild-core.js'), 'utf8');
+  const ebJs = await readFile(join(here, 'src', 'encbuild.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3874,7 +3934,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3946,6 +4006,8 @@ ${history.map(relCard).join('\n')}
     ['selfsign.js', ssJs, 'js'],
     ['runners-core.js', rnCoreJs, 'js'],
     ['runners.js', rnJs, 'js'],
+    ['encbuild-core.js', ebCoreJs, 'js'],
+    ['encbuild.js', ebJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3959,7 +4021,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

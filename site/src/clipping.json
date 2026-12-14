@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-14T03:20:16.967Z",
+ "checkedAt": "2026-12-14T03:31:03.761Z",
  "widths": [
   1440,
   390,
@@ -34,6 +34,7 @@
   "squirrel.html",
   "signing.html",
   "runners.html",
+  "sealed-builds.html",
   "download.html",
   "changes.html",
   "settings.html",
@@ -242,6 +243,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -582,6 +593,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -922,6 +943,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1262,6 +1293,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1602,6 +1643,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -1942,6 +1993,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2282,6 +2343,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2622,6 +2693,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -2962,6 +3043,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3302,6 +3393,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3642,6 +3743,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -3982,6 +4093,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4322,6 +4443,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -4662,6 +4793,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -5002,6 +5143,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -5342,6 +5493,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -5682,6 +5843,16 @@
    "spill": []
   },
   {
+   "page": "sealed-builds.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -6013,6 +6184,16 @@
   },
   {
    "page": "runners.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "sealed-builds.html",
    "width": 320,
    "theme": "light",
    "text": "larger",

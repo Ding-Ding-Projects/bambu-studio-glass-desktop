@@ -179,7 +179,7 @@ Counts: Built 45, Part 52, Not yet 20, Website 14, Not for this app 8, 139 in al
 | Dim sum code names (`dim-sum-code-names`) | Built | Help, Notes names each kept release by its dish in English and Cantonese, with jyutping once the catalogue is kept, and What is new puts the dish beside each version. Home shows this copy's code name when its release notes are kept, and a press opens them. The dim sum surprise draws from the same dishes. School mode shows the plain version name. |
 | Build machines that set themselves up (`ci-bootstrap`) | Part | The release machines install what they need; the release publishes only after its start check passes. The website's Tools page lists what each job installs first and its steps. |
 | Choosing a build machine (`runner-selection`) | Not yet | The website's Tools page lists the fixed machine each job asks for. The website makes the runner choice live on a sample runner list or a pasted gh api list, and saves a workflow file that makes it at run time, on the Choosing a build machine page. |
-| Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  |
+| Encrypted builds on public machines (`encrypted-public-builder`) | Not yet |  The website seals a real payload with AES-256-GCM under an opaque id, opens it with the builder's own script rules, and scans the builder's public files for private names on the Sealed builds on a public builder page. |
 | A drumroll when the build service is turned off (`ci-disabled-drumroll`) | Website |  |
 
 ## Repository records

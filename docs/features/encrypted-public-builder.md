@@ -2,7 +2,7 @@
 
 # Encrypted builds on public machines
 
-Releases · **Article only**. This website describes it and builds nothing for it.
+Releases · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ A build can run on public machines with its inputs encrypted.
 
 ## On this website
 
-This is about how releases are made. The website builds nothing for it.
+Tools has a Sealed builds on a public builder page, with an Owner view and a Public visitor view. Private repository shows the private side: no workflow files, a payload sealed before upload, an opaque id kept only there, and the release landing back in its own releases, with the three steps of a run and a switch that makes the builder unavailable so the run stops with the exact blocker and no unsealed fallback. Payload key and sealed payload makes a real AES-256-GCM key in the tab, copies it as the builder's secret value, seals the sample payload or files of your own under a new opaque id, opens it the way the builder does, refuses it when one byte is changed, and saves the .enc file. Public builder lists the builder's public files and sealed payloads with search and a Show filter, and scans every public file for the private names you list; a switch adds a README line that names the project so the scan catches it. The builder's own files shows its workflow, which takes only an opaque id, and the script that opens and seals payloads, to copy or save.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/sealed-builds.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Not built in the app yet. The website seals a real payload with AES-256-GCM under an opaque id, opens it with the builder's own script rules, and scans the builder's public files for private names on the Sealed builds on a public builder page.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Sealed builds on a public builder.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The app's own repository is public, so its releases do not build this way; the page is an example of how a private product would. Starting a run on a real builder needs a GitHub sign-in, so the website does not start one.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+The payload key never leaves the tab unless you copy it. Files you seal are read in the tab only, and nothing is uploaded.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests seal a payload with the page's rules and open it with the builder's own script in Node, seal output with the script and open it with the page's rules, see a wrong key, another id, a changed byte and a missing key stop the run, load the workflow as YAML, and see the scan pass on the builder's files and catch a README that names the project. A scripted run made a key, sealed and opened the sample payload, changed a byte, scanned with and without the leaking README, made the builder unavailable and switched to the visitor view; captures at desktop in dark and at 320 pixels in light with larger text.
 
 ## Related
 
