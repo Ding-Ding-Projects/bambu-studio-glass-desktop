@@ -400,6 +400,11 @@ module.exports = {
     { name: 'mcvisitor-reused', run: `const m = window.bsgUi.mc; await m.replay(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1200 },
     { name: 'mcworld', run: go('mcworld') + `const m = window.bsgUi.mc; m.pick('kids-world'); m.world({ seed: '-4172093318', chunks: 100 }); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
     { name: 'mcworld-amplified', run: `const m = window.bsgUi.mc; m.world({ levelType: 'minecraft:amplified', shape: 'circle', chunks: 240, gamemode: 'creative' });`, wait: 1200 },
+    { name: 'api', run: go('api') + `const a = window.bsgUi.apiRunner; await a.refresh(); a.pick('Workshop', 'Printer status'); a.tab('params'); await a.send(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
+    { name: 'api-scripts', run: `const a = window.bsgUi.apiRunner; a.tab('scripts');`, wait: 900 },
+    { name: 'api-run', run: `const a = window.bsgUi.apiRunner; a.tab('params'); a.iterations(3); await a.run(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
+    { name: 'api-ssh', run: `const a = window.bsgUi.apiRunner; a.pick('Workshop', 'Pause print'); a.tab('body'); a.place('ssh', 'pi@bench.local'); await a.send(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
+    { name: 'api-door', run: `const a = window.bsgUi.apiRunner; a.place('pc'); const c = a.state().v.collections.find((x) => x.readOnly); a.pick(c.name, ''); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1200 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

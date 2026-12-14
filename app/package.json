@@ -75,6 +75,20 @@
       {
         "from": "resources/changelog.json",
         "to": "changelog.json"
+      },
+      {
+        "from": "../door-monitor/api",
+        "to": "api",
+        "filter": [
+          "*.postman_collection.json"
+        ]
+      },
+      {
+        "from": "../hosted/api",
+        "to": "api",
+        "filter": [
+          "*.postman_collection.json"
+        ]
       }
     ],
     "directories": {

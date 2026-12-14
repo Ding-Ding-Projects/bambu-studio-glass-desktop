@@ -16,7 +16,7 @@ The Tools page has a Requests tab: a request workbench that opens the door monit
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The hosted request examples can run in Postman. The desktop does not provide a general-purpose request workbench, scripts or a collection runner.
+From the app's record, docs/app-features.md: Partly built in the app. The API runner page keeps request collections (the app's own door monitor and hosted collections are read only, with Make a copy), environments and global values, with secret values sealed by the system's key store and shown as their variable names in responses, commands and exports. It sends a request from this PC, through curl in a throwaway Docker container, or over SSH on another machine, runs pre-request and test scripts in a locked-down process with no file or program access, writes the request as cURL, PowerShell, HTTPie or a raw HTTP message, and runs a whole collection for several rounds with pass and fail counts. Not yet: WebSocket and MQTT requests, file bodies and form uploads. Docker and SSH sending were tried only with a stand-in curl.
 
 ## Settings
 

@@ -241,6 +241,50 @@ process.noAsar = false;
     seed.update(a.id, { visitor: true, codeLife: 5, bans: ['griefer_x'] });
   }
 }
+// API runner: a "Workshop" collection that talks to a small local stand-in printer server, an
+// environment "Workshop LAN" pointed at it and one global value. The secret token is a made-up sample.
+// SSH sending uses the stand-in curl fixture; nothing reaches a real machine.
+{
+  const http = require('node:http');
+  const aport = 40000 + ((process.pid + 13) % 20000);
+  const printer = { id: 'x1c-workshop', name: 'X1C workshop', state: 'printing', nozzle: { now: 219.6, target: 220 }, bed: { now: 54.8, target: 55 }, progress: 0.42, layer: { now: 118, of: 281 }, ink: 'PETG Sky blue', ink_dispenser: { slot: 2 } };
+  http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'x-printer': 'stand-in' }); res.end(JSON.stringify(body)); };
+    if (!/^Bearer \S+/.test(req.headers.authorization || '')) return send(401, { error: 'sign-in needed' });
+    if (u.pathname === '/printers') return send(200, { printers: [{ id: printer.id, name: printer.name, state: printer.state }, { id: 'p1s-bench', name: 'P1S bench', state: 'idle' }] });
+    if (u.pathname === '/printers/x1c-workshop' && req.method === 'GET') { const f = (u.searchParams.get('fields') || '').split(',').filter(Boolean); return send(200, f.length ? Object.fromEntries([['id', printer.id], ...f.filter((k) => k in printer).map((k) => [k, printer[k]])]) : printer); }
+    if (u.pathname === '/printers/x1c-workshop/pause' && req.method === 'POST') return send(200, { id: printer.id, state: 'paused', job_id: 'job-2291' });
+    if (u.pathname.startsWith('/slicing/jobs/')) return send(200, { id: u.pathname.split('/').pop(), state: 'done', plates: 2, minutes: 96 });
+    send(404, { error: 'not found' });
+  }).listen(aport, '127.0.0.1');
+  process.env.BSG_API_DIR = path.join(profile, 'API runner');
+  process.env.BSG_SSH = path.join(appDir, 'tests', 'fixtures', 'fake-curl.cjs');
+  const { makeApiRunner } = require(path.join(appDir, 'apirunner.cjs'));
+  const seed = makeApiRunner({ dir: process.env.BSG_API_DIR, env: process.env });
+  if (!seed.list().collections.some((c) => c.name === 'Workshop')) {
+    const rq = (id, name, method, url, extra = {}) => ({ id, name, method, url, headers: [], body: { mode: 'none', raw: '' }, auth: null, doc: '', ...extra });
+    const model = { name: 'Workshop', variables: [{ key: 'job_id', value: 'job-2291' }], auth: { type: 'bearer', token: '{{printer_token}}' }, notes: [], folders: [
+      { name: 'Printers', requests: [
+        rq('r-list', 'List printers', 'GET', '{{base_url}}/printers'),
+        rq('r-status', 'Printer status', 'GET', '{{base_url}}/printers/{{printer_id}}?fields=state,nozzle,bed,progress'),
+        rq('r-pause', 'Pause print', 'POST', '{{base_url}}/printers/{{printer_id}}/pause', { headers: [{ key: 'Content-Type', value: 'application/json' }], body: { mode: 'raw', raw: '{ "reason": "Ink change" }' } }),
+      ] },
+      { name: 'Slicing', requests: [rq('r-job', 'Slicing job', 'GET', '{{base_url}}/slicing/jobs/{{job_id}}')] },
+    ] };
+    const scripts = {
+      'r-status': { pre: '', test: "pm.test('status is 200', () => pm.response.to.have.status(200));\npm.test('nozzle near target', () => { const n = pm.response.json().nozzle; pm.expect(Math.abs(n.now - n.target)).to.be.below(2); });\npm.collectionVariables.set('last_state', pm.response.json().state);" },
+      'r-list': { pre: '', test: "pm.test('two printers', () => pm.expect(pm.response.json().printers.length).to.equal(2));" },
+    };
+    const id = seed.save('workshop', { model, scripts }).id;
+    void id;
+    fs.mkdirSync(process.env.BSG_API_DIR, { recursive: true });
+    fs.writeFileSync(path.join(process.env.BSG_API_DIR, 'environments.json'), JSON.stringify({ envs: [
+      { id: 'workshop-lan', name: 'Workshop LAN', values: [{ key: 'base_url', value: `http://127.0.0.1:${aport}` }, { key: 'printer_id', value: 'x1c-workshop' }, { key: 'printer_token', value: 'sample-token-9f3a2c' }] },
+      { id: 'bench', name: 'Bench Pi over SSH', values: [{ key: 'base_url', value: 'http://192.168.1.60:8080' }, { key: 'printer_id', value: 'p1s-bench' }] },
+    ], current: 'workshop-lan', globals: [{ key: 'serial', value: '01S00C-SAMPLE' }] }, null, 2));
+  }
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

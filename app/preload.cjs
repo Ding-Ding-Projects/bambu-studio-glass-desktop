@@ -302,6 +302,19 @@ contextBridge.exposeInMainWorld('bsg', {
     onStep: (fn) => ipcRenderer.on('wa:step', (_e, s) => fn(s)),
   },
   // Game servers: Minecraft servers made, started and watched; visitor approval and the world generator.
+  apiRunner: {
+    list: () => ipcRenderer.invoke('api:list'),
+    create: (name) => ipcRenderer.invoke('api:create', name),
+    save: (id, doc) => ipcRenderer.invoke('api:save', id, doc),
+    copy: (id) => ipcRenderer.invoke('api:copy', id),
+    remove: (id) => ipcRenderer.invoke('api:remove', id),
+    paste: (text) => ipcRenderer.invoke('api:paste', text),
+    import: () => ipcRenderer.invoke('api:import'),
+    exportFile: (id) => ipcRenderer.invoke('api:export', id),
+    envs: (d) => ipcRenderer.invoke('api:envs', d),
+    send: (r, opts) => ipcRenderer.invoke('api:send', r, opts),
+    script: (job) => ipcRenderer.invoke('api:script', job),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),
