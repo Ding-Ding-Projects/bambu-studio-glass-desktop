@@ -168,6 +168,15 @@ fs.copyFileSync(files.gcode, path.join(files.packFolder, 'G-code', path.basename
 process.env.BSG_RQ_GH = path.join(appDir, 'tests', 'fixtures', 'fake-gh.cjs');
 process.env.FAKE_GH_DIR = path.join(profile, 'Stand-in GitHub');
 fs.mkdirSync(process.env.FAKE_GH_DIR, { recursive: true });
+// The Test machines page talks to a stand-in for VirtualBox's VBoxManage, seeded with sample machines,
+// one of them made outside the app. An install "finishes" after a few looks; nothing is started.
+process.env.BSG_VBOX = path.join(appDir, 'tests', 'fixtures', 'fake-vbox.cjs');
+process.env.FAKE_VBOX_DIR = path.join(profile, 'Stand-in VirtualBox');
+process.env.FAKE_VBOX_SEED = '1';
+process.env.BSG_TVM_HOME = profile;
+process.env.BSG_TVM_POLL_MS = '700';
+files.iso = path.join(profile, 'Win11_24H2_English_x64.iso');
+{ const iso = Buffer.alloc(40000); iso.write('\x01CD001', 32768, 'latin1'); fs.writeFileSync(files.iso, iso); }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

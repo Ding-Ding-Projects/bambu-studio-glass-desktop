@@ -161,8 +161,8 @@ test('the page is wired in, and the app copy of the rules matches the website', 
   const read = (f) => fs.readFileSync(path.join(ui, f), 'utf8');
   assert.match(read('index.html'), /id="ws-extensions"/);
   assert.match(read('index.html'), /lib\/ext-core\.js[\s\S]*extensions\.js/);
-  assert.match(read('shell.js'), /'vdisks', 'extensions'\]/);
-  assert.match(read('workspacetabs.js'), /'vdisks', 'extensions'\]/);
+  assert.match(read('shell.js'), /'vdisks', 'extensions'[,\]]/);
+  assert.match(read('workspacetabs.js'), /'vdisks', 'extensions'[,\]]/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /ext: \{/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8'), /registerExtensionsIpc\(/);
   const strip = (s) => s.replace(/^(\/\/.*\n)+/, '');

@@ -16,7 +16,7 @@ Tools has a Test machine examples page. Seven sample machines sit in colour-code
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows it on sample machines on its Test machine examples page, and writes the real scripts that make a machine on VirtualBox or VMware Workstation and set up a lab domain controller.
+From the app's record, docs/app-features.md: Partly built in the app. Test machines page: lists the machines VirtualBox knows on this PC in colour-coded groups (Release checks, Domain lab, Linux targets) with search, a group picker and pins; machines made elsewhere are listed and left alone. For machines it made it starts, opens a window, shuts down (a throwaway one goes back to its clean snapshot), reverts to clean and deletes after the two-key confirmation. New throwaway machine checks the name and sizes, has you pick the ISO, shows its SHA-256 to compare with the publisher's, then makes the machine with VBoxManage, installs it unattended (the password goes through a file that is removed after), waits for the network and guest tools and takes the snapshot clean. VMware Workstation machines are written as a .vmx file and the script that makes them. Domain controller setup checks the domain name, saves promote-dc.ps1 and dc-health.ps1, copies them into lab-dc01 and runs the health checks there through the guest tools. Not done yet: it has not been run on a real VirtualBox, VMware Workstation or Windows Server; the tests and screenshots use a stand-in VBoxManage. Promoting the domain controller is run by you inside the machine.
 
 ## Settings
 

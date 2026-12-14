@@ -260,6 +260,23 @@ contextBridge.exposeInMainWorld('bsg', {
     },
   },
   // Extensions: install, review, permissions, limits and one call at a time.
+  // Throwaway test machines through VirtualBox (and VMware Workstation files) on this PC.
+  testvm: {
+    state: () => ipcRenderer.invoke('tvm:state'),
+    mark: (id, over) => ipcRenderer.invoke('tvm:mark', id, over),
+    action: (id, what) => ipcRenderer.invoke('tvm:action', id, what),
+    pickIso: (file) => ipcRenderer.invoke('tvm:pick-iso', file),
+    create: (opts) => ipcRenderer.invoke('tvm:create', opts),
+    stopCreate: () => ipcRenderer.invoke('tvm:stop-create'),
+    domain: (d) => ipcRenderer.invoke('tvm:domain', d),
+    dcSave: (d) => ipcRenderer.invoke('tvm:dc-save', d),
+    dcCopy: (id, d, cred) => ipcRenderer.invoke('tvm:dc-copy', id, d, cred),
+    dcHealth: (id, d, cred) => ipcRenderer.invoke('tvm:dc-health', id, d, cred),
+    show: (p) => ipcRenderer.invoke('tvm:show', p),
+    openMaterial: () => ipcRenderer.invoke('tvm:open-material'),
+    onStep: (fn) => ipcRenderer.on('tvm:step', (_e, s) => fn(s)),
+    onHash: (fn) => ipcRenderer.on('tvm:hash', (_e, s) => fn(s)),
+  },
   ext: {
     list: () => ipcRenderer.invoke('ext:list'),
     install: (file) => ipcRenderer.invoke('ext:install', file),

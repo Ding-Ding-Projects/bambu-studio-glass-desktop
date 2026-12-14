@@ -361,6 +361,13 @@ module.exports = {
     { name: 'extensions-run', run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); window.bsgUi.extensions.pick('plate-label'); await window.bsgUi.extensions.run();`, wait: 1400 },
     { name: 'extensions-refused', pick: 'extBad', run: `window.bsgUi.extensions.install();`, wait: 1400 },
     { name: 'extensions-allow', run: `document.querySelectorAll('.g-scrim, .g-alarm, .g-toast').forEach((n) => n.remove()); const x = window.bsgUi.extensions; x.pick('spool-sync'); await x.allow(); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); await x.run();`, wait: 1600 },
+    // Test machines: a new throwaway Windows 11 machine with its ISO picked and checked, made through the
+    // stand-in VirtualBox, ready with its clean snapshot; then the domain controller passing its checks.
+    { name: 'testvm', pick: 'iso', run: go('testvm') + `document.querySelectorAll('.g-toast, .g-scrim').forEach((n) => n.remove()); const t = window.bsgUi.testvm; await t.load(); t.newForm(); t.setForm({ name: 'Win11 24H2 smoke', group: 'release' }); await t.pickIso(); t.setForm({ matched: true, password: 'shots only' });`, wait: 1600 },
+    { name: 'testvm-making', run: `window.__tvm = window.bsgUi.testvm.create(); await new Promise((r) => setTimeout(r, 600)); [...document.querySelectorAll('.g-dialog')].pop().querySelector('.g-btn.is-filled').click();`, wait: 1700 },
+    { name: 'testvm-ready', run: `await window.__tvm; document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 1800 },
+    { name: 'testvm-dc', run: `const t = window.bsgUi.testvm; const dc = t.state().machines.find((m) => m.name === 'lab-dc01'); t.pick(dc.id); await t.dcHealth({ user: 'tester', password: 'shots only' }); document.querySelectorAll('.g-toast').forEach((x) => x.remove());`, wait: 1800 },
+    { name: 'testvm-other', run: `const t = window.bsgUi.testvm; t.pick(t.state().machines.find((m) => !m.mine).id);`, wait: 1000 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });
