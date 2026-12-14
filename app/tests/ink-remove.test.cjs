@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Removing an Ink, as Bambu Studio deletes a filament from a project: the Inks after it move up one
 // number, objects on it go to the first Ink left (or to the Ink picked in Merge with), and colour
 // painting in it is rubbed out (or follows the merge). Reported on 2026-12-14: no way to remove an Ink.
