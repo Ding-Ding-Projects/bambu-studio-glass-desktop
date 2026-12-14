@@ -16,7 +16,7 @@ The Pixel display tab on the Tools page draws the status frames the Status Hub's
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping lossless WebP, the format the display takes, or a GIF, each read back and checked against the size limit; frames stay suspended.
+From the app's record, docs/app-features.md: Partly built in the app. The Tidbyt status frames page draws the 64 by 32 event and idle frames, plays them, encodes them as a looping lossless WebP or a GIF, reads each back and checks it against the size limit, and can save the file. It lists the displays the Status Hub registered. Frames stay suspended and nothing is sent; a send is only ever simulated.
 
 ## Settings
 

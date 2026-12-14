@@ -70,6 +70,21 @@ function cleanAlarms(a) {
   return { destinations, last, setAt: str(a.setAt, 40) };
 }
 
+/** The Hub's display list, read for display only: a name and an installation ID for each display. */
+function cleanDisplays(d) {
+  const list = Array.isArray(d && d.displays) ? d.displays : [];
+  return list.filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => ({ name: str(x.name, 80) || 'Display', installation: str(x.installation, 80), paused: x.paused !== false }));
+}
+
+/** A saved frame must be a GIF or a WebP of at most 64 KiB, checked by its first bytes. */
+function frameKind(bytes) {
+  const b = Buffer.from(bytes || []);
+  if (b.length < 12 || b.length > 65536) return null;
+  if (b.toString('latin1', 0, 6) === 'GIF89a') return 'gif';
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  return null;
+}
+
 function makeHub({ folder }) {
   let dir = folder;
   const inbox = () => path.join(dir, INBOX);
@@ -108,6 +123,9 @@ function makeHub({ folder }) {
       return file;
     },
     presence() { try { return cleanPresence(JSON.parse(fs.readFileSync(path.join(dir, 'hub.json'), 'utf8'))); } catch { return null; } },
+    displays() {
+      try { const raw = fs.readFileSync(path.join(dir, 'displays.json'), 'utf8'); return raw.length <= 65536 ? cleanDisplays(JSON.parse(raw)) : null; } catch { return null; }
+    },
     alarms() {
       try { const raw = fs.readFileSync(path.join(dir, 'alarms.json'), 'utf8'); return raw.length <= 65536 ? cleanAlarms(JSON.parse(raw)) : null; } catch { return null; }
     },
@@ -130,7 +148,17 @@ function registerHubIpc({ ipcMain, app, dialog, shell, getWin, env = process.env
   h('hub:sample', (a) => hub.sample(a || {}));
   h('hub:presence', () => hub.presence());
   h('hub:alarms', () => hub.alarms());
+  h('hub:displays', () => hub.displays());
+  h('hub:saveFrame', async (bytes, base) => {
+    const kind = frameKind(bytes);
+    if (!kind) throw new Error('That is not a GIF or WebP frame file of at most 64 KiB.');
+    const name = String(base || 'status-frame').replace(/[^A-Za-z0-9 ._-]/g, '').slice(0, 60) || 'status-frame';
+    const r = await dialog.showSaveDialog(getWin(), { title: 'Save the status frame', defaultPath: `${name}.${kind}`, filters: [{ name: kind === 'gif' ? 'GIF picture' : 'WebP picture', extensions: [kind] }] });
+    if (r.canceled || !r.filePath) return { saved: false };
+    fs.writeFileSync(r.filePath, Buffer.from(bytes));
+    return { saved: true, name: path.basename(r.filePath), bytes: Buffer.from(bytes).length };
+  });
   return hub;
 }
 
-module.exports = { makeHub, registerHubIpc, cleanView, cleanAnswer, cleanPresence, cleanAlarms, SCHEMA, VIEW };
+module.exports = { makeHub, registerHubIpc, cleanView, cleanAnswer, cleanPresence, cleanAlarms, cleanDisplays, frameKind, SCHEMA, VIEW };

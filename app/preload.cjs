@@ -355,6 +355,8 @@ contextBridge.exposeInMainWorld('bsg', {
     sample: (a) => ipcRenderer.invoke('hub:sample', a),
     presence: () => ipcRenderer.invoke('hub:presence'),
     alarms: () => ipcRenderer.invoke('hub:alarms'),
+    displays: () => ipcRenderer.invoke('hub:displays'),
+    saveFrame: (bytes, base) => ipcRenderer.invoke('hub:saveFrame', bytes, base),
   },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),

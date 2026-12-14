@@ -335,6 +335,10 @@ process.noAsar = false;
     { name: 'Workshop pager', result: 'failed', attempts: 3, note: 'Timed out, the same key on each try' },
     { name: 'Shed relay', result: 'refused', attempts: 0, note: 'Private address, failed closed' },
   ] } }));
+  // The Hub's registered displays, each with its installation ID. Frames stay suspended.
+  fs.writeFileSync(path.join(hubDir, 'displays.json'), JSON.stringify({ displays: [
+    { name: 'Workshop wall', installation: 'sample-ws-01' }, { name: 'Office desk', installation: 'sample-of-02' }, { name: 'Garage shelf', installation: 'sample-gr-03' },
+  ] }));
   process.env.BSG_HUB_DIR = hubDir;
 }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its

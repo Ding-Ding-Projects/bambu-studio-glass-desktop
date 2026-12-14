@@ -441,6 +441,11 @@ module.exports = {
     { name: 'alarms-verified', run: `window.bsgUi.alarms.set({ condition: 'intrusion_attempt', verified: true }); window.bsgUi.alarms.simulate();`, wait: 2200 },
     { name: 'alarms-held', run: `window.bsgUi.alarms.set({ condition: 'vocabulary_leak', verified: false }); window.bsgUi.alarms.simulate();`, wait: 1800 },
     { name: 'alarms-last', run: `document.querySelector('.g-al-side').scrollTop = 99999; document.querySelector('.g-al-main').scrollTop = 99999;`, wait: 900 },
+    // Tidbyt status frames: the dormant design, previewed. Playback is paused for each picture.
+    { name: 'tidbyt', run: go('tidbyt') + `await window.bsgUi.tidbyt.load(); window.bsgUi.tidbyt.set({ ev: 'push', idle: false, batch: false, pct: 62, format: 'webp' }); window.bsgUi.tidbyt.pause(true);`, wait: 1400 },
+    { name: 'tidbyt-idle', run: `window.bsgUi.tidbyt.set({ idle: true, format: 'gif' }); window.bsgUi.tidbyt.pause(true);`, wait: 900 },
+    { name: 'tidbyt-panic', run: `window.bsgUi.tidbyt.set({ ev: 'panic', idle: false, batch: true, pct: 100, format: 'webp' }); window.bsgUi.tidbyt.pause(true);`, wait: 900 },
+    { name: 'tidbyt-offline', run: `window.bsgUi.tidbyt.set({ reach: false }); window.bsgUi.tidbyt.trySend(); window.bsgUi.tidbyt.pause(true); document.querySelector('.g-tb-side').scrollTop = 99999;`, wait: 1000 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

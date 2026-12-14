@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 65, Not yet 7, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 66, Not yet 6, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -150,7 +150,7 @@ Counts: Built 45, Part 65, Not yet 7, Website 14, Not for this app 8, 139 in all
 | Status Hub (`status-hub`) | Website | The website publishes the project's status report as status.json with a Status page; the shared Status Hub is a separate project. |
 | Status in Discord (`discord-status-bridge`) | Part | The Status in Discord page (New tab, or the command search) writes this app's sessions (each job queue, each saved printer and the app itself) to one session view file in a Status Hub folder you pick (`app/hub.cjs`), by hand or again whenever a session changes, and reads answers from that folder's inbox. A paused job asks its question there; an answer that names Try again or Cancel is shown and used only when you press Use the answer. The #print-status preview is the message the bridge would post, built with the website's Discord rules (`app/ui/lib/hubview.js`, `app/ui/lib/statusout-core.js`) and checked against Discord's limits. The app never holds a Discord token: the credentials card shows only what the Hub writes about its bridge token, and the shared token warning is a simulation. Tried with sample replies written into the inbox and a stand-in presence file, in `app/tests/hub.test.cjs` and the screenshots; no Status Hub or Discord was reached. The website's Tools page builds the Discord message from the published status.json and checks it against Discord's limits; the bridge in the Status Hub posts. |
 | Alarm messages (`panic-webhooks`) | Part | The Alarm messages page reads the destinations and the last dispatch the Status Hub writes in its folder, shows the fixed alarm message, the fail-closed guards and the dispatch order, and simulates a verified or suspected dispatch. The Status Hub sends; this app never does. Only a stand-in Hub folder was used, no real Hub or destination. |
-| Status on a Tidbyt display (`tidbyt-displays`) | Not yet | The website's Tools page draws the 64 by 32 status frames, plays them and saves them as a looping lossless WebP, the format the display takes, or a GIF, each read back and checked against the size limit; frames stay suspended. |
+| Status on a Tidbyt display (`tidbyt-displays`) | Part | The Tidbyt status frames page draws the 64 by 32 event and idle frames, plays them, encodes them as a looping lossless WebP or a GIF, reads each back and checks it against the size limit, and can save the file. It lists the displays the Status Hub registered. Frames stay suspended and nothing is sent; a send is only ever simulated. |
 
 ## Build and install
 
