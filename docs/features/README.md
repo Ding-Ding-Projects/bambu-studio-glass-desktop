@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 102 work on the website, 35 work there in part, 2 are described only.
+Every feature this project has to account for, one article each: 139 in all. 104 work on the website, 35 work there in part.
 
 ## Language and voice
 
@@ -205,5 +205,5 @@ Every feature this project has to account for, one article each: 139 in all. 102
 | [README prompt banner](readme-prompt-banner.md) | Works here | A rule for the README of the shared rule book. |
 | [Single-file editions](single-file-editions.md) | Works here | The shared rules also come as single files. |
 | [Project memory folders](project-profile.md) | Works here | A rule about where the notes of a project are kept. |
-| [Roblox model catalogue](roblox-model-catalogue.md) | Article only | A shared catalogue of models for Roblox games. |
-| [Roblox visual realism](roblox-visual-realism.md) | Article only | Rules for realistic visuals in Roblox games. |
+| [Roblox model catalogue](roblox-model-catalogue.md) | Works here | A shared catalogue of models for Roblox games. |
+| [Roblox visual realism](roblox-visual-realism.md) | Works here | Rules for realistic visuals in Roblox games. |

@@ -1152,6 +1152,99 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Game visual realism
+  // A rule for video games: an object counts only after native captures of it are inspected check by check,
+  // in order; block stand-ins and pictures on flat parts never count. The compare, the focus ring and the
+  // inspection run here on drawn samples or on captures the visitor picks (src/rbxreal-core.js,
+  // src/rbxreal.js). This slicer is not a game, so it has nothing of its own to inspect.
+  {
+    const standin = `<svg viewBox="0 0 400 240" role="img" aria-label="Block stand-in: a grey box labelled Sawmill"><rect class="rrground" x="0" y="200" width="400" height="40"/><rect class="rrblock" x="120" y="70" width="170" height="110" rx="4"/><text class="rrlbl" x="205" y="132" text-anchor="middle">SAWMILL</text><text class="rrfloat" x="290" y="52" text-anchor="middle">TIMER 0:42</text></svg>`;
+    const model = `<svg viewBox="0 0 400 240" role="img" aria-label="Convincing model: a water-powered sawmill on posts, with a turning wheel, a saw blade cutting a log and a dial"><rect class="rrground" x="0" y="200" width="400" height="40"/><path class="rrwater" d="M0 214 Q50 206 100 214 T200 214 T300 214 T400 214 V240 H0Z"/><rect class="rrpost" x="118" y="120" width="12" height="82"/><rect class="rrpost" x="168" y="120" width="12" height="82"/><rect class="rrbeam" x="110" y="114" width="78" height="10" rx="2"/><g class="rrwheel"><circle cx="148" cy="150" r="44"/><path d="M148 106V194M104 150H192M117 119L179 181M179 119L117 181"/></g><rect class="rrwall" x="210" y="110" width="140" height="92"/><path class="rrroof" d="M200 112 L280 64 L360 112Z"/><rect class="rrcarriage" x="214" y="170" width="132" height="8"/><rect class="rrlog" x="232" y="154" width="84" height="16" rx="8"/><g class="rrblade"><circle cx="260" cy="148" r="16"/><path d="M260 132V164M244 148H276"/></g><circle class="rrdial" cx="288" cy="88" r="14"/><path class="rrhand" d="M288 88 L288 78 M288 88 L296 92"/></svg>`;
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('okcircle', 's')}<span>Works here</span></span><p>For video games: an object counts as the real thing only after native captures of it are inspected, check by check and in order, for ground contact, structural connections, visible operation and an in-world timer. A grey block with a name, or a picture on a flat part, never counts.</p><p class="cap"><b>What runs here:</b> the compare and focus on the drawn sawmill or on two captures you pick, and the inspection on captures you attach, with its report. You judge each check; the page keeps the order and decides. This slicer is not a game, so it has nothing of its own to inspect.</p></div></section>`;
+    page({
+      file: 'game-realism.html', title: 'Game visual realism', active: 'tools', scripts: ['rbxreal-core.js', 'rbxreal.js'],
+      desc: 'Compare a block stand-in with a convincing game model, and inspect native captures check by check before an object counts as the real thing.',
+      body: `<div class="mcpage rrpage" data-rr>
+${head('Game visual realism', 'A stand-in never counts. An object is accepted only after its native captures are inspected, one check at a time.')}
+${scope}
+<div class="mcgrid rrgrid">
+  <section class="card rrcmpcard" aria-labelledby="h-rrc">
+    <div class="rbhead"><div><span class="cap">Water-powered sawmill</span><h2 id="h-rrc">Stand-in and model</h2></div><div class="mcfield rrfocus" data-rr-focus><span class="cap">Look at</span><div class="pmcombo">${combo('What to look at', [{ value: 'ground', label: 'Ground contact', icon: 'arrow' }, { value: 'structure', label: 'Structural connections', icon: 'link' }, { value: 'operation', label: 'Working interaction', icon: 'play' }, { value: 'timer', label: 'In-world timer', icon: 'time' }])}</div></div></div>
+    <div class="rrcmp" data-rr-cmp style="--wipe:34%">
+      <div class="rrside rrb" data-rr-side="b">${model}</div>
+      <div class="rrside rra" data-rr-side="a">${standin}</div>
+      <span class="rrline" aria-hidden="true"></span>
+      <span class="rrring" data-rr-ring aria-hidden="true"></span>
+      <span class="chip mute rrtag rrtaga">Block stand-in</span><span class="chip ok rrtag rrtagb">Convincing model</span>
+    </div>
+    <p class="rrnote" data-rr-focusnote></p>
+    <label class="rrslide"><span class="cap" data-rr-wipetxt>34% stand-in shown</span><input type="range" min="0" max="100" value="34" data-rr-wipe aria-label="Compare"></label>
+    <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('upload', 's')}<span>Stand-in capture</span><input type="file" accept="image/png,image/jpeg,image/webp" data-rr-pick-a></label><label class="btn tone needs-js mcfile">${icon('upload', 's')}<span>Model capture</span><input type="file" accept="image/png,image/jpeg,image/webp" data-rr-pick-b></label></div>
+  </section>
+  <div class="rrsidecol">
+    <section class="card rrinsp" aria-labelledby="h-rri">
+      <div class="rbhead"><div><span class="cap">Accepted only after inspection</span><h2 id="h-rri">Native captures, checked one by one</h2></div></div>
+      <label class="pmlab"><span class="cap">Object</span><input class="tin" type="text" maxlength="80" value="Sawmill" autocomplete="off" spellcheck="false" data-rr-name></label>
+      <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('upload', 's')}<span>Attach captures</span><input type="file" multiple accept="image/png,image/jpeg,image/webp" data-rr-cap></label></div>
+      <ul class="rrcaps" data-rr-caps></ul>
+      <div class="rrprog"><progress max="5" value="0" data-rr-prog></progress><span class="cap" data-rr-progtxt></span></div>
+      <ol class="mcsteps rrchecks" data-rr-checks></ol>
+      <p class="rrres" data-rr-res role="status"></p>
+      <div class="mcbtns"><button type="button" class="btn fill shine needs-js" data-rr-save>${icon('download', 's')}<span>Save the inspection</span></button><button type="button" class="btn text needs-js" data-rr-reset>${icon('reset', 's')}<span>Start over</span></button></div>
+    </section>
+    <section class="card rrnever" data-scope data-noun="stand-ins" aria-labelledby="h-rrn">
+      <div class="head"><div><h2 id="h-rrn">Never counts as the real object</h2><p class="cap" data-count></p></div>${searchBox('Search the stand-ins', 'Search the stand-ins')}</div>
+      <ul class="jlkl rrstand" data-rr-standins></ul>
+      <p class="cap" data-empty hidden>Nothing matches.</p>
+    </section>
+  </div>
+</div>
+<noscript><p class="cap">The compare and the inspection need JavaScript.</p></noscript>
+</div>`,
+    });
+  }
+
+  // ---------------------------------------------------------------- Shared game model catalogue
+  // A rule for video games built with a shared model catalogue: every model, nested ones included, needs a
+  // native place, a working interaction and evidence, and its original in the manifest; a storage-only copy
+  // never proves use. The ledger check runs on any ledger the visitor picks (src/rbxcat-core.js,
+  // src/rbxcat.js). This slicer is not a game, so it has no ledger of its own.
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip ok">${icon('okcircle', 's')}<span>Works here</span></span><p>For video games built with the shared model catalogue: every model, nested ones included, counts as used only with a native place in the game, a working interaction and evidence of it, and only while its original is in the manifest. A copy that only sits in storage never counts.</p><p class="cap"><b>What runs here:</b> the ledger check on the sample ledger or on a CSV or JSON ledger and a manifest of original hashes you pick, captures attached as evidence, and the refusal to count a storage-only copy. This slicer is not a game, so it has no ledger of its own; printing a model from a game is still an ordinary 3MF import.</p></div></section>`;
+    page({
+      file: 'game-models.html', title: 'Shared game model catalogue', active: 'tools', scripts: ['rbxcat-core.js', 'rbxcat.js'],
+      desc: 'Check a shared game model ledger: every model and nested model needs a native place, a working interaction, evidence and its original, and a storage-only copy never counts.',
+      body: `<div class="mcpage rcpage" data-rc>
+${head('Every shared model, meaningfully used', 'Each model in the catalogue, nested ones included, needs a native place, a working interaction and evidence.')}
+${scope}
+<div class="mcgrid rcgrid">
+  <section class="card rclist" data-scope data-noun="models" aria-labelledby="h-rcl">
+    <div class="head"><div><h2 id="h-rcl">Model ledger</h2><p class="cap" data-count></p></div>${searchBox('Search the models', 'Search the models')}</div>
+    <p class="cap pmsrc"><span>${icon('file', 's')}</span><span data-rc-src>The sample ledger</span></p>
+    <p class="pmres" data-rc-sum role="status"></p>
+    <div class="rccounts" data-rc-counts></div>
+    <div class="mcfield" data-rc-show><span class="cap">Show</span><div class="pmcombo">${combo('Models to show', [{ value: 'all', label: 'Every model', icon: 'list' }, { value: 'integrated', label: 'Integrated', icon: 'okcircle' }, { value: 'pending', label: 'Pending', icon: 'time' }, { value: 'unavailable', label: 'Unavailable', icon: 'error' }])}</div></div>
+    <ul class="pmdirs rcl" data-rc-list></ul>
+    <p class="cap" data-empty hidden>No model matches this search and filter.</p>
+    <div class="mcbtns"><label class="btn tone needs-js mcfile">${icon('file', 's')}<span>Pick a ledger</span><input type="file" accept=".csv,.json,text/csv,application/json" data-rc-ledger></label><label class="btn tone needs-js mcfile">${icon('key', 's')}<span>Pick a manifest</span><input type="file" accept=".txt,.csv,text/plain" data-rc-manifest></label><button type="button" class="btn text needs-js" data-rc-sample>${icon('reset', 's')}<span>Use the sample</span></button></div>
+    <p class="cap">A ledger is CSV with name, parent, destination, interaction, evidence and hash columns, where parent names the model a nested one belongs to, or JSON with a models list. A manifest lists the original hashes, one per line.</p>
+  </section>
+  <div class="rcside">
+    <section class="card rcdetail" aria-label="Selected model" data-rc-detail></section>
+    <section class="card rcstore" aria-labelledby="h-rcs">
+      <div class="mrhlrow"><span id="h-rcs">Count a storage-only copy as used</span><button type="button" class="switch needs-js" role="switch" aria-checked="false" aria-labelledby="h-rcs" data-rc-storage><span class="thumb">${icon('check', 's')}</span></button></div>
+      <p class="rcstamp" aria-hidden="true">Not proof of use</p>
+      <p class="cap rcref" data-rc-refused role="status" hidden></p>
+      <p class="cap">A copy that only sits in server or replicated storage has no place a player meets it, so it never counts, whatever this switch says.</p>
+      <div class="mcbtns"><button type="button" class="btn fill shine needs-js" data-rc-save>${icon('download', 's')}<span>Save the ledger</span></button></div>
+    </section>
+  </div>
+</div>
+<noscript><p class="cap">The ledger check needs JavaScript.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Employment resume label
   // In apps that handle job applications, owned labels say "employment resume"; file names and technical
   // names never change; a toggle brings the plain word back and is kept. The wording check runs on any
@@ -2992,7 +3085,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a><a class="btn text" href="readme-banner.html">${icon('article', 's')}<span>README prompt banner</span></a><a class="btn text" href="project-memory.html">${icon('folder', 's')}<span>Project memory folders</span></a><a class="btn text" href="job-label.html">${icon('label', 's')}<span>Employment resume label</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a><a class="btn text" href="bundled.html">${icon('cloud', 's')}<span>Everything bundled, works offline</span></a><a class="btn text" href="private-app.html">${icon('desktop', 's')}<span>Website as a desktop app</span></a><a class="btn text" href="readme-banner.html">${icon('article', 's')}<span>README prompt banner</span></a><a class="btn text" href="project-memory.html">${icon('folder', 's')}<span>Project memory folders</span></a><a class="btn text" href="job-label.html">${icon('label', 's')}<span>Employment resume label</span></a><a class="btn text" href="game-models.html">${icon('database', 's')}<span>Shared game model catalogue</span></a><a class="btn text" href="game-realism.html">${icon('eye', 's')}<span>Game visual realism</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -4327,6 +4420,10 @@ ${history.map(relCard).join('\n')}
   const pmJs = await readFile(join(here, 'src', 'projmem.js'), 'utf8');
   const jlCoreJs = await readFile(join(here, 'src', 'joblabel-core.js'), 'utf8');
   const jlJs = await readFile(join(here, 'src', 'joblabel.js'), 'utf8');
+  const rcCoreJs = await readFile(join(here, 'src', 'rbxcat-core.js'), 'utf8');
+  const rcJs = await readFile(join(here, 'src', 'rbxcat.js'), 'utf8');
+  const rrCoreJs = await readFile(join(here, 'src', 'rbxreal-core.js'), 'utf8');
+  const rrJs = await readFile(join(here, 'src', 'rbxreal.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -4364,7 +4461,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'banner-core.js': rbCoreJs, 'banner.js': rbJs, 'projmem-core.js': pmCoreJs, 'projmem.js': pmJs, 'joblabel-core.js': jlCoreJs, 'joblabel.js': jlJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'bundle-core.js': bnCoreJs, 'bundle.js': bnJs, 'privapp-core.js': paCoreJs, 'privapp.js': paJs, 'banner-core.js': rbCoreJs, 'banner.js': rbJs, 'projmem-core.js': pmCoreJs, 'projmem.js': pmJs, 'joblabel-core.js': jlCoreJs, 'joblabel.js': jlJs, 'rbxcat-core.js': rcCoreJs, 'rbxcat.js': rcJs, 'rbxreal-core.js': rrCoreJs, 'rbxreal.js': rrJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -4452,6 +4549,10 @@ ${history.map(relCard).join('\n')}
     ['projmem.js', pmJs, 'js'],
     ['joblabel-core.js', jlCoreJs, 'js'],
     ['joblabel.js', jlJs, 'js'],
+    ['rbxcat-core.js', rcCoreJs, 'js'],
+    ['rbxcat.js', rcJs, 'js'],
+    ['rbxreal-core.js', rrCoreJs, 'js'],
+    ['rbxreal.js', rrJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -4465,7 +4566,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs + rbJs + pmJs + jlJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs + bnJs + paJs + rbJs + pmJs + jlJs + rcJs + rrJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

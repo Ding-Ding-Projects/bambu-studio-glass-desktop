@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-14T05:04:14.940Z",
+ "checkedAt": "2026-12-14T05:29:37.367Z",
  "widths": [
   1440,
   390,
@@ -42,6 +42,8 @@
   "readme-banner.html",
   "project-memory.html",
   "job-label.html",
+  "game-models.html",
+  "game-realism.html",
   "download.html",
   "changes.html",
   "settings.html",
@@ -330,6 +332,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -750,6 +772,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1170,6 +1212,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "dark",
@@ -1590,6 +1652,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2010,6 +2092,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2430,6 +2532,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 1440,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 1440,
    "theme": "light",
@@ -2850,6 +2972,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3270,6 +3412,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -3690,6 +3852,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "dark",
@@ -4110,6 +4292,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4530,6 +4732,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -4950,6 +5172,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 390,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 390,
    "theme": "light",
@@ -5370,6 +5612,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -5790,6 +6052,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -6210,6 +6492,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 320,
+   "theme": "dark",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "dark",
@@ -6630,6 +6932,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 320,
+   "theme": "light",
+   "text": "regular",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -7050,6 +7372,26 @@
    "spill": []
   },
   {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
+   "width": 320,
+   "theme": "light",
+   "text": "large",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
    "page": "download.html",
    "width": 320,
    "theme": "light",
@@ -7461,6 +7803,26 @@
   },
   {
    "page": "job-label.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-models.html",
+   "width": 320,
+   "theme": "light",
+   "text": "larger",
+   "faults": 0,
+   "overflowX": 0,
+   "clipped": [],
+   "spill": []
+  },
+  {
+   "page": "game-realism.html",
    "width": 320,
    "theme": "light",
    "text": "larger",
