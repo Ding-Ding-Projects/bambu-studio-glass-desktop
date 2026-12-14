@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 69, Not yet 3, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 70, Not yet 2, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -188,7 +188,7 @@ Counts: Built 45, Part 69, Not yet 3, Website 14, Not for this app 8, 139 in all
 | --- | --- | --- |
 | A README with tabs (`tabbed-readme`) | Website | The README starts with a row of links to its sections, kept current by `node site/readme-tabs.mjs`; the website shows the same sections as real tabs. |
 | How long a person would have taken (`human-time-estimate`) | Website | Release cards on the website show a basic COCOMO estimate from the line counts; `scripts/release-lines.mjs` writes it into the release notes, first seen on v0.1.171-ci.171. |
-| A clean copy of the instructions (`sanitized-instruction-copy`) | Not yet |  The website shows the sanitized instruction mirror: an invented private source beside its generalized copy, the real AGENTS.md and README.md, the wording rules lock checked in the browser and a leak scan with a simulated missed detail (Instruction mirror page). |
+| A clean copy of the instructions (`sanitized-instruction-copy`) | Part | The Sanitized instruction mirror page shows a private source (the invented sample, text typed in the window or a file you open) beside its README.md or AGENTS.md mirror, where every machine, account, host, folder, address and credential is generalized and the private word list is left out. Its leak scan runs on the mirror, on a whole repository folder or on its staged changes (read with git on this computer), checks the wording rules lock, and the mirror is saved only when the scan finds nothing. Nothing is pushed. |
 | Wording rules in AGENTS.md (`agents-md-vocabulary-block`) | Built | AGENTS.md says which words may appear in public files. |
 | A lock on the wording rules (`vocabulary-hash-lock`) | Built | `wording-rules.lock.json` locks the wording rules section of AGENTS.md; `scripts/wording-lock.mjs` checks it in the Release workflow, the website build and the optional pre-push hook. |
 | The roadmap is a real checklist (`roadmap-checklist`) | Built | ROADMAP.md is ticked only for checked work. |

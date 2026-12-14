@@ -460,6 +460,10 @@ module.exports = {
     { name: 'sealed-wrong-key', run: `window.bsgUi.sealed.open(true);`, wait: 1400 },
     { name: 'sealed-down', run: `window.bsgUi.sealed.set({ down: true }); setTimeout(() => { const m = document.querySelector('#ws-sealed .g-eb-main'); if (m) m.scrollTop = m.scrollHeight; }, 300);`, wait: 1600 },
     { name: 'sealed-visitor', run: `window.bsgUi.sealed.set({ view: 'visitor', down: false, leak: true }); window.bsgUi.sealed.scan();`, wait: 1400 },
+    { name: 'mirror', run: go('mirror') + `window.bsgUi.mirror.set({ target: 'README.md', hl: true, text: window.BSG_MIRROR.SAMPLE, source: 'sample', words: window.BSG_MIRROR.SAMPLE_WORDS.join(', '), edit: false, leak: false, scope: 'mirror' });`, wait: 1600 },
+    { name: 'mirror-scanned', run: `window.bsgUi.mirror.scan(false);`, wait: 1400 },
+    { name: 'mirror-missed', run: `window.bsgUi.mirror.set({ leak: true }); window.bsgUi.mirror.scan(false);`, wait: 1400 },
+    { name: 'mirror-repository', run: `window.bsgUi.mirror.set({ leak: false, target: 'AGENTS.md', scope: 'all' }); window.bsgUi.mirror.scan(false);`, wait: 1800 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

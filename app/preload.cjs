@@ -375,6 +375,12 @@ contextBridge.exposeInMainWorld('bsg', {
     save: (bytes, id) => ipcRenderer.invoke('seal:save', bytes, id),
     builder: (name, files) => ipcRenderer.invoke('seal:builder', name, files),
   },
+  // Sanitized instruction mirror: open the shared instructions, save a clean mirror, read a repository to scan.
+  mirror: {
+    openSource: () => ipcRenderer.invoke('mirror:openSource'),
+    save: (target, text, words) => ipcRenderer.invoke('mirror:save', target, text, words),
+    readRepo: (mode, pick) => ipcRenderer.invoke('mirror:readRepo', mode, pick),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

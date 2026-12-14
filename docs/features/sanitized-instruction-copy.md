@@ -16,7 +16,7 @@ The Instruction mirror page shows how the repository keeps a copy of its working
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows the sanitized instruction mirror: an invented private source beside its generalized copy, the real AGENTS.md and README.md, the wording rules lock checked in the browser and a leak scan with a simulated missed detail (Instruction mirror page).
+From the app's record, docs/app-features.md: Partly built in the app. The Sanitized instruction mirror page shows a private source (the invented sample, text typed in the window or a file you open) beside its README.md or AGENTS.md mirror, where every machine, account, host, folder, address and credential is generalized and the private word list is left out. Its leak scan runs on the mirror, on a whole repository folder or on its staged changes (read with git on this computer), checks the wording rules lock, and the mirror is saved only when the scan finds nothing. Nothing is pushed.
 
 ## Settings
 

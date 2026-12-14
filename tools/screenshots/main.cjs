@@ -347,6 +347,18 @@ process.noAsar = false;
     fs.writeFileSync(path.join(signDir, f.name), f.text);
   }
   process.env.BSG_SIGN_DIR = signDir;
+  // A stand-in repository for the instruction mirror's leak scan: a public README and AGENTS.md with
+  // a locked wording rules section, and one note that still names an invented printer host.
+  const mirDir = path.join(hubDir, '..', 'mirror-sample');
+  const agents = '# Agent rules\n\nThe canonical rules are kept privately and are deliberately not restated here.\n\n## Agent conversation vocabulary\nPlain English in every public file.\n\n## Builds\nTokens live in the secret store.\n';
+  fs.mkdirSync(path.join(mirDir, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(mirDir, 'AGENTS.md'), agents);
+  fs.writeFileSync(path.join(mirDir, 'README.md'), '# Sample project\n\nBuild machine: <build machine>\n');
+  fs.writeFileSync(path.join(mirDir, 'docs', 'printer-notes.md'), '# Printer notes\n\nThe test print goes to x1c-workshop.local over the LAN.\n');
+  const sec = require('../../app/mirror.cjs') && globalThis.BSG_MIRROR.ruleSection(agents, 'Agent conversation vocabulary');
+  const sha = require('crypto').createHash('sha256').update(sec, 'utf8').digest('hex');
+  fs.writeFileSync(path.join(mirDir, 'wording-rules.lock.json'), JSON.stringify({ file: 'AGENTS.md', section: 'Agent conversation vocabulary', sha256: sha, changes: [{ date: '2026-12-12', sha256: sha, reason: 'First lock' }] }, null, 2));
+  process.env.BSG_MIRROR_REPO = mirDir;
 }
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not

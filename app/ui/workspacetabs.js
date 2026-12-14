@@ -5,14 +5,14 @@
   const dv = window['dockview-core'];
   const { el, icon, dialog } = window.Kit;
   const byId = (id) => document.getElementById(id);
-  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed'];
+  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror'];
   const names = {
     home: 'Home', discover: 'Discover', prepare: 'Prepare', preview: 'Preview', device: 'Device', farm: 'Multi-device', project: 'Project', calib: 'Calibration',
   };
   const cantonese = {
     home: '主頁', discover: '探索', prepare: '準備', preview: '預覽', device: '裝置', farm: '多部裝置', project: '專案', calib: '校準',
     process: '工序設定', melodies: '旋律', melody: '編寫旋律', problems: '問題', preferences: '偏好設定', help: '說明及更新',
-    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌', storage: '資料位置', locks: '上鎖', authenticator: '驗證器', tickets: '支援票', draw: '喺相上畫', dimsum: '點心驚喜', vdisks: '虛擬磁碟', extensions: '擴充功能', testvm: '測試機', installer: '安裝程式工作室', llm: '本地模型', webapp: '網頁應用程式工作室', mc: '遊戲伺服器', mcvisitor: '訪客批准', mcworld: '世界產生器', api: 'API 測試台', forge: '發佈設定檔', wordlock: '上鎖字詞', hub: 'Discord 狀態', alarms: '警報訊息', tidbyt: 'Tidbyt 狀態畫面', signing: '需要先簽名', runners: '揀建置機', sealed: '加密建置',
+    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌', storage: '資料位置', locks: '上鎖', authenticator: '驗證器', tickets: '支援票', draw: '喺相上畫', dimsum: '點心驚喜', vdisks: '虛擬磁碟', extensions: '擴充功能', testvm: '測試機', installer: '安裝程式工作室', llm: '本地模型', webapp: '網頁應用程式工作室', mc: '遊戲伺服器', mcvisitor: '訪客批准', mcworld: '世界產生器', api: 'API 測試台', forge: '發佈設定檔', wordlock: '上鎖字詞', hub: 'Discord 狀態', alarms: '警報訊息', tidbyt: 'Tidbyt 狀態畫面', signing: '需要先簽名', runners: '揀建置機', sealed: '加密建置', mirror: '指示鏡像',
   };
   function translate(en, yue) {
     const lang = window.bsgUi.look().language;
