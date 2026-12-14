@@ -385,6 +385,13 @@ module.exports = {
     { name: 'llm-offline', run: `await window.bsg.llm.offline(true); await window.bsgUi.llm.load();`, wait: 1400 },
     { name: 'llm-remove', run: `await window.bsg.llm.offline(false); await window.bsgUi.llm.load(); window.bsgUi.llm.remove('gemma2:2b');`, wait: 1600 },
     { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.g-dialog').forEach((d) => d.closest('.g-scrim') ? d.closest('.g-scrim').remove() : d.remove());`, wait: 400 },
+    { name: 'webapp', run: go('webapp') + `document.querySelectorAll('.g-toast').forEach((n) => n.remove()); await new Promise((r) => { const t = setInterval(async () => { const s = await window.bsg.webapp.state(); if (s.ok && s.projects.some((p) => p.live === 2)) { clearInterval(t); r(); } }, 400); }); const w = window.bsgUi.webapp; await w.load(); w.select('e3'); w.tab('style');`, wait: 1600 },
+    { name: 'webapp-content', run: `const w = window.bsgUi.webapp; w.select('e6'); w.tab('content'); const i = document.querySelectorAll('#ws-webapp .g-wa-ibody input')[1]; i.value = 'javascript:alert(1)'; i.dispatchEvent(new Event('input', { bubbles: true }));`, wait: 1000 },
+    { name: 'webapp-phone', run: `const w = window.bsgUi.webapp; w.undo(); w.bp('phone'); w.select('e3'); w.tab('style'); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
+    { name: 'webapp-deploying', run: `const w = window.bsgUi.webapp; w.bp('desktop'); w.select('e5'); w.tab('data'); w.ship(true);`, wait: 3600 },
+    { name: 'webapp-deployed', run: `await new Promise((r) => { const t = setInterval(() => { const d = window.bsgUi.webapp.state().dep; if (d && (d.result || d.error)) { clearInterval(t); r(); } }, 200); });`, wait: 1800 },
+    { name: 'webapp-rollback', run: `const w = window.bsgUi.webapp; w.closeDeploy(); document.querySelectorAll('.g-toast').forEach((n) => n.remove()); w.rollback();`, wait: 1600 },
+    { run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.g-dialog').forEach((d) => d.closest('.g-scrim') ? d.closest('.g-scrim').remove() : d.remove());`, wait: 400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

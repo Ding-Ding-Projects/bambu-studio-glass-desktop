@@ -16,7 +16,7 @@ The Tools page has a Web app tab: eight elements (section, heading, text, image,
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The deployment assistant can host Glass itself. Building unrelated web apps visually is a separate, unfinished workspace.
+From the app's record, docs/app-features.md: Partly built in the app. The Web app builder page uses the website's builder (eight elements, layers, previews at three widths, content, style and data) and adds what the website cannot do: each project is a folder and a Git repository in the app's data, Make version and Deploy commit the next version, and Deploy runs docker compose up on this computer or on a Docker host over SSH, then asks the site's /healthz. Roll back commits the version before the live one again as a new version and starts it, and Stop takes the container down. Tried only with a stand-in docker command and a local stand-in health check; a real Docker build has not been run. Appliance and Amazon images only save the version for the Deployment assistant. Reusable components and opening a project ZIP stay on the website.
 
 ## Settings
 

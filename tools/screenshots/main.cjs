@@ -202,6 +202,21 @@ process.noAsar = false;
   process.env.FAKE_SMI = 'NVIDIA GeForce RTX 4060,8188,7600';
   process.env.BSG_LLM_SAMPLE = JSON.stringify({ ram: { total: 34359738368, free: 21474836480 }, disk: { free: 412e9, total: 1000e9 } });
 }
+// The Web app builder talks to a stand-in docker command that starts nothing; a small local server
+// answers the site's health check. Two versions of the sample page are deployed before its screenshots.
+{
+  const http = require('node:http');
+  const wport = 40000 + ((process.pid + 7) % 20000);
+  http.createServer((req, res) => { res.statusCode = req.url === '/healthz' ? 200 : 404; res.end('ok\n'); }).listen(wport, '127.0.0.1');
+  process.env.BSG_DOCKER = path.join(appDir, 'tests', 'fixtures', 'fake-docker.cjs');
+  process.env.BSG_WEBAPP_DIR = path.join(profile, 'Web apps');
+  process.env.BSG_WEBAPP_PORT = String(wport);
+  const { makeWebApps } = require(path.join(appDir, 'webapp.cjs'));
+  const Wc = require(path.join(appDir, 'ui', 'lib', 'webapp-core.js'));
+  const seed = makeWebApps({ dir: process.env.BSG_WEBAPP_DIR, env: { ...process.env, BSG_WEBAPP_HEALTH_TRIES: '1' } });
+  const first = Wc.update(Wc.sample(), 'e1', { text: 'Printers this minute' });
+  seed.deploy(first, { target: 'local' }).then(() => seed.deploy(Wc.sample(), { target: 'local' })).catch((e) => console.error('web app seed:', e.message));
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

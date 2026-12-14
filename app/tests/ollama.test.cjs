@@ -133,8 +133,8 @@ test('through IPC: remove a model, simulate offline, and say when Ollama is not 
 
 test('the page is wired in', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.match(read('ui/shell.js'), /'installer', 'llm'\]/);
-  assert.match(read('ui/workspacetabs.js'), /'installer', 'llm'\]/);
+  assert.match(read('ui/shell.js'), /'installer', 'llm'[,\]]/);
+  assert.match(read('ui/workspacetabs.js'), /'installer', 'llm'[,\]]/);
   assert.match(read('ui/workspacetabs.js'), /llm: '本地模型'/);
   assert.match(read('ui/index.html'), /id="ws-llm"/);
   assert.match(read('ui/index.html'), /installer\.js[\s\S]*ollama\.js/);

@@ -289,6 +289,18 @@ contextBridge.exposeInMainWorld('bsg', {
     onStep: (fn) => ipcRenderer.on('inst:step', (_e, s) => fn(s)),
   },
   // Local models: what this computer has, the model store with fit verdicts, and Ollama's pull queue.
+  webapp: {
+    state: () => ipcRenderer.invoke('wa:state'),
+    open: (slug) => ipcRenderer.invoke('wa:open', slug),
+    draft: (page) => ipcRenderer.invoke('wa:draft', page),
+    save: (page, place) => ipcRenderer.invoke('wa:save', page, place),
+    deploy: (page, place) => ipcRenderer.invoke('wa:deploy', page, place),
+    rollback: (slug) => ipcRenderer.invoke('wa:rollback', slug),
+    stop: (slug) => ipcRenderer.invoke('wa:stop', slug),
+    openSite: (slug) => ipcRenderer.invoke('wa:open-site', slug),
+    openDir: (slug) => ipcRenderer.invoke('wa:open-dir', slug),
+    onStep: (fn) => ipcRenderer.on('wa:step', (_e, s) => fn(s)),
+  },
   llm: {
     state: (again) => ipcRenderer.invoke('llm:state', again),
     offline: (on) => ipcRenderer.invoke('llm:offline', on),
