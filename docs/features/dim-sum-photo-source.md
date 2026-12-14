@@ -16,7 +16,7 @@ Photos are fetched when the website is built, only from the public catalogue's o
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Partly built in the app. The surprise takes pictures only from the public catalogue's release assets that the release notes link, the same rule as the website, and keeps them small in the app data folder. A dish with no reachable photo shows by name and says so; no picture is ever made up. The board's page that names the catalogue revision is not built.
 
 ## Settings
 

@@ -5,14 +5,14 @@
   const dv = window['dockview-core'];
   const { el, icon, dialog } = window.Kit;
   const byId = (id) => document.getElementById(id);
-  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw'];
+  const extra = ['process', 'melodies', 'melody', 'problems', 'preferences', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum'];
   const names = {
     home: 'Home', discover: 'Discover', prepare: 'Prepare', preview: 'Preview', device: 'Device', farm: 'Multi-device', project: 'Project', calib: 'Calibration',
   };
   const cantonese = {
     home: '主頁', discover: '探索', prepare: '準備', preview: '預覽', device: '裝置', farm: '多部裝置', project: '專案', calib: '校準',
     process: '工序設定', melodies: '旋律', melody: '編寫旋律', problems: '問題', preferences: '偏好設定', help: '說明及更新',
-    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌', storage: '資料位置', locks: '上鎖', authenticator: '驗證器', tickets: '支援票', draw: '喺相上畫',
+    tools: 'Base64 工具', types: '類型及 JSON 編輯器', convert: '轉換檔案', notes: '專案筆記', colour: '揀顏色', gcode: '機器 G-code', prints: '列印記錄', editor: '用你嘅編輯器開', logo: '換標誌', storage: '資料位置', locks: '上鎖', authenticator: '驗證器', tickets: '支援票', draw: '喺相上畫', dimsum: '點心驚喜',
   };
   function translate(en, yue) {
     const lang = window.bsgUi.look().language;
@@ -258,7 +258,8 @@
       })));
     }
     function catalogue() {
-      const destinations = ids.map((id) => ({ label: title(id), icon: glyph(id), selected: id === ui.current(),
+      // School mode leaves the dim sum surprise out, so its page is not offered.
+      const destinations = ids.filter((id) => !(id === 'dimsum' && ui.inForce().school)).map((id) => ({ label: title(id), icon: glyph(id), selected: id === ui.current(),
         key: dock.api.getPanel(id) ? t('Open', '已開啟') : t('Reopen', '重開'), run: () => showWorkspace(id) }));
       const actions = commands.map((c) => ({ ...c, disabled: !!c.when && !c.when(), label: typeof c.label === 'function' ? c.label() : c.label }));
       return choose(t('New tab', '新增分頁'), [...destinations, ...(ui.sessions?.items() || []), ...actions]);

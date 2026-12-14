@@ -16,7 +16,7 @@ About one visit in ten, once a visit and never on a first visit, a dish shows wi
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet.
+From the app's record, docs/app-features.md: Built in the app. At about one start in ten, never the first, a card at the bottom right names one dish the releases are named after, in English and Cantonese with its jyutping, description and photo, and closes by itself in 8 seconds without taking focus. It is held back while School mode is on, a blocking problem or the Problems page shows, or a dialog, the first-start guide or a slice is running. The Preferences switch springs back on with a note. The Dim sum surprise page (New tab on the rail) lists the dishes, simulates starts with the conditions and keeps a log of real starts. School mode leaves out the card, the rows and the page.
 
 ## Settings
 

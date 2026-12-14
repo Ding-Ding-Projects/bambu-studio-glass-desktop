@@ -54,6 +54,9 @@
       { key: 'messEvery', label: 'How often', help: 'Never more than once every 3 hours, across windows and restarts.', type: 'choice', default: '3',
         options: [choice('3', 'Every 3 hours'), choice('4', 'Every 4 hours'), choice('6', 'Every 6 hours'), choice('8', 'Every 8 hours')] },
       { key: 'messNow', label: 'Show the reminder now', help: 'Shows the card once so you can see it. The next one still waits its full interval.', type: 'action', action: 'messNow', button: 'Show it' },
+      { key: 'dimSum', label: 'Dim sum surprise', help: 'At about one start in ten, never the first, a card names one dish with its picture and closes by itself. It cannot be turned off.', type: 'switch', spring: true },
+      { key: 'dimSumNow', label: 'Show a dim sum surprise now', help: 'Shows one card so you can see it. Starts still draw on their own.', type: 'action', action: 'dimSumNow', button: 'Show one now' },
+      { key: 'dimSumPage', label: 'Dim sum dishes and launch log', help: 'Every dish the releases are named after, a start simulator and the log of real starts.', type: 'action', action: 'dimSumPage', button: 'Open' },
     ] },
     { id: 'comfort', label: 'Comfort and focus', icon: 'spark', rows: [
       { key: 'playfulEn', label: 'English playful level', help: 'How playful notices sound in English, from 1, fully serious, to 5, most playful. The voice changes; the facts never do.', type: 'number', default: 5, min: 1, max: 5, step: 1 },

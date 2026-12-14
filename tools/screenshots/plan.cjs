@@ -336,6 +336,17 @@ module.exports = {
         d.setColour('#ffe14d'); d.state().width = 8; d.add('highlighter', [[740, 690], [1200, 690]], { label: 'Note for the next print' });
         d.hover(-1); d.setTb('sliders'); d.setPen('fountain'); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1400 },
     { run: `window.bsgUi.draw.reset(); document.querySelectorAll('.g-toast').forEach((t) => t.remove());`, wait: 200 },
+    // Dim sum surprise: the dishes from the release notes, a few simulated starts with one
+    // condition on, a real card from the public catalogue, then the switch that springs back on.
+    { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
+    { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
+        [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });
+        d.setSim(['task']); d.closeCard(); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1200 },
+    { name: 'dimsum', run: `(async () => { const d = window.bsgUi.dimsum; d.setSim([]);
+        document.querySelectorAll('.g-toast').forEach((t) => t.remove());
+        await d.show(true); })()`, wait: 3200 },
+    { run: `window.bsgUi.dimsum.closeCard();` + go('preferences', { category: 'reminders' }), wait: 900 },
+    { name: 'dimsum-prefs', run: `{ const i = document.querySelector('.g-ds-pspring input'); i.scrollIntoView({ block: 'center' }); i.click(); }`, wait: 450 },
     // Authenticator: five sample entries with well-known example secrets (never a real account),
     // the code page with the next code peeked, a refused secret, and the clock warning. The entries
     // are removed afterwards.

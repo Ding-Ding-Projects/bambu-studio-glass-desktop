@@ -254,7 +254,7 @@
 
   // ---------- School mode ----------
   // The rows School mode leaves out while it is on: omitted, never only greyed out.
-  const SCHOOL_HIDES = ['displayName', 'language', 'languageLayout', 'wordingCheck', 'playfulEn', 'playfulYue', 'wordsInfo', 'wordsFile', 'wordsList', 'wordsClear'];
+  const SCHOOL_HIDES = ['displayName', 'language', 'languageLayout', 'wordingCheck', 'playfulEn', 'playfulYue', 'wordsInfo', 'wordsFile', 'wordsList', 'wordsClear', 'dimSum', 'dimSumNow', 'dimSumPage'];
   const SHIPPED_SCHOOL = 'School mode';
   const schoolName = (prefs) => (prefs && typeof prefs.schoolName === 'string' && prefs.schoolName.trim()) || SHIPPED_SCHOOL;
   function schoolOk(v) {

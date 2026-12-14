@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 41, Part 47, Not yet 29, Website 14, Not for this app 8, 139 in all.
+Counts: Built 42, Part 48, Not yet 27, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -22,8 +22,8 @@ Counts: Built 41, Part 47, Not yet 29, Website 14, Not for this app 8, 139 in al
 | Settings on a schedule (`scheduled-settings`) | Built | Comfort and focus, Schedule rules: up to 50 rules for theme, accent, glass, motion or language, on chosen days and hours of the 24-hour clock (past midnight too), with a week chart and a Now mark. Saved settings never change; Preferences says what is in force and why. Tried: a light-all-day rule turned the window light. The website's Settings page has the same week chart, rule numbers and in-force line. |
 | Renaming the app (`display-name`) | Part | Preferences, General, Display name: the title bar, the taskbar title and the Preferences preview follow it; crash reports and the door monitor keep the shipped name. No rename history yet, and the app sends no system notifications to rename. |
 | Five focus modes (`adhd-modes`) | Part | Comfort and focus: Focus, Low stimulation, Time awareness, One thing at a time and Momentum, each on its own and off at first, each also in the command palette; not a medical tool. Focus, Time awareness and One thing at a time were pictured on Prepare; Low stimulation and Momentum were not. |
-| Dim sum surprise (`dim-sum`) | Not yet |  |
-| Where dim sum pictures come from (`dim-sum-photo-source`) | Not yet |  |
+| Dim sum surprise (`dim-sum`) | Built | At about one start in ten, never the first, a card at the bottom right names one dish the releases are named after, in English and Cantonese with its jyutping, description and photo, and closes by itself in 8 seconds without taking focus. It is held back while School mode is on, a blocking problem or the Problems page shows, or a dialog, the first-start guide or a slice is running. The Preferences switch springs back on with a note. The Dim sum surprise page (New tab on the rail) lists the dishes, simulates starts with the conditions and keeps a log of real starts. School mode leaves out the card, the rows and the page. |
+| Where dim sum pictures come from (`dim-sum-photo-source`) | Part | The surprise takes pictures only from the public catalogue's release assets that the release notes link, the same rule as the website, and keeps them small in the app data folder. A dish with no reachable photo shows by name and says so; no picture is ever made up. The board's page that names the catalogue revision is not built. |
 
 ## Look and layout
 

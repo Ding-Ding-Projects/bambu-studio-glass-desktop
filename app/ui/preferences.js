@@ -44,7 +44,7 @@
   }
 
   // The icon each action row's button carries.
-  const ACTION_ICON = { wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', school: 'lock', scheduleEdit: 'clock', wordingCheck: 'globe', soundCheck: 'music', narrateTest: 'play', messNow: 'bell', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
+  const ACTION_ICON = { wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', school: 'lock', scheduleEdit: 'clock', wordingCheck: 'globe', soundCheck: 'music', narrateTest: 'play', messNow: 'bell', dimSumNow: 'spark', dimSumPage: 'arrow', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', clearRecents: 'trash', reviewTerms: 'file', forgetPrinters: 'trash' };
   const ACTIONS = {
     async restoreBackup() {
       if (!ui.prefState().hasBackup) { ui.toast('There is no backup yet. One is made the first time a setting is saved.', { tone: 'warn' }); return; }
@@ -74,6 +74,8 @@
     soundCheck() { ui.voice.cueCheck(); },
     narrateTest() { ui.voice.sayTest(); },
     messNow() { ui.voice.showMess(true); },
+    dimSumNow() { ui.dimsum.show(true); },
+    dimSumPage() { ui.showWorkspace('dimsum'); },
     wordingCheck() { ui.wording.wordingCheck(); },
     runFirstStart() { ui.firstStart.open(); },
     async forgetPrinters() {
@@ -121,6 +123,11 @@
       const wrap = el('div', {}, select);
       Kit.dropdown(select);
       return { node: wrap, set: (v) => { if (select.value !== String(v)) select.value = String(v); } };
+    }
+    if (row.spring) {
+      // The dim sum switch: it slides back on, because the surprise cannot be turned off.
+      const s = ui.dimsum.springSwitch();
+      return { node: el('div', { class: 'g-pswitch g-ds-pspring' }, el('span', { class: 'g-pswitch-word', 'aria-hidden': 'true', text: 'On' }), s.node, s.note), set() {} };
     }
     if (row.type === 'switch') {
       const input = el('input', { type: 'checkbox', role: 'switch', 'aria-label': row.label });
@@ -172,7 +179,7 @@
   // The icon beside each row.
   const ROW_ICON = { playfulEn: 'spark', playfulYue: 'spark', emoji: 'user', wordsInfo: 'text', wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', schoolInfo: 'lock', school: 'key', schoolName: 'edit',
     scheduleInfo: 'clock', scheduleEdit: 'history', focusDim: 'eye', focusLow: 'moon', focusTime: 'clock', focusOne: 'target', focusMomentum: 'arrow', languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
-    narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
+    narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', dimSum: 'spark', dimSumNow: 'spark', dimSumPage: 'history', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
     scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', projectFolder: 'folder', gcodeFolder: 'download', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
     nozzleTemp: 'sun', bedTemp: 'sun', 'cloud.autoPlugin': 'download', pluginInfo: 'plug', reviewTerms: 'file', forgetPrinters: 'printer', privacyNote: 'shield',
@@ -210,7 +217,7 @@
 
   // ---------- Layout ----------
   const BLURB = { general: 'The app\'s name, the start screen, first start and the settings backup.',
-    sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours and the clean-up reminder.', appearance: 'Theme, colour, glass, motion and size.', comfort: 'Playful wording, your own words, School mode, settings on a schedule and five focus modes. Each focus mode is separate and off at first; none is a medical tool.', region: 'Language and the Bambu Lab servers.',
+    sound: 'Action sounds and the spoken narrator. Every sound also has something you can see.', reminders: 'Quiet hours, the clean-up reminder and the dim sum surprise.', appearance: 'Theme, colour, glass, motion and size.', comfort: 'Playful wording, your own words, School mode, settings on a schedule and five focus modes. Each focus mode is separate and off at first; none is a medical tool.', region: 'Language and the Bambu Lab servers.',
     files: 'Recent files, where projects and G-code are saved, and what happens after slicing.', view: 'How Preview and the 3D view behave.', printing: 'What a new plate starts with.',
     network: 'The Bambu network plug-in, its terms and saved printers.', privacy: 'What this app sends, and what it does not.', developer: 'The engine, the settings folder and the version.' };
   function displayedRow(row) {

@@ -223,6 +223,15 @@ contextBridge.exposeInMainWorld('bsg', {
   draw: {
     save: (o) => ipcRenderer.invoke('draw:save', o),
   },
+  // Dim sum surprise: the start's draw, the launch log and one dish with its picture.
+  dimsum: {
+    launch: () => ipcRenderer.invoke('dimsum:launch'),
+    outcome: (o) => ipcRenderer.invoke('dimsum:outcome', o),
+    log: () => ipcRenderer.invoke('dimsum:log'),
+    dish: (q) => ipcRenderer.invoke('dimsum:dish', q),
+    list: () => ipcRenderer.invoke('dimsum:list'),
+    thumb: (en) => ipcRenderer.invoke('dimsum:thumb', en),
+  },
   // Support Tickets, the built-in authenticator and element locks, all on this computer.
   tickets: {
     list: () => ipcRenderer.invoke('tickets:list'),
