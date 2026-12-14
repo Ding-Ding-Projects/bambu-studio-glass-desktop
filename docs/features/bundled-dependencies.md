@@ -2,7 +2,7 @@
 
 # Everything bundled, works offline
 
-Build and install · **Article only**. This website describes it and builds nothing for it.
+Build and install · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,27 +10,29 @@ The app carries every tool it needs, so it works with no connection.
 
 ## On this website
 
-The website follows the same idea in its own way: its fonts and icons ship with it.
+Tools has an Everything bundled, works offline page. This website checks, in your browser now, every file the page loaded and shows whether each came from this website itself, so you can see nothing is fetched from elsewhere. Bundled tools plays the app's own lookup order for the engine, the slicing engine and the video decoder, from the override variable to the bundled copy to the developer build, with a Network cable switch that changes nothing, a combo to simulate a missing copy and see the exact message the app shows, and a combo to set an override variable. First build steps show the five pinned downloads, what happens on a new PC with the network off, and what happens when they are already kept. Check a download works out the SHA-256 of a file you pick and names the tool it matches.
+
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/bundled.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. The build assistant carries the source; tools and packages still download on first build.
+From the app's record, docs/app-features.md: Partly built in the app. The build assistant carries the source; tools and packages still download on first build. The website shows every file it loaded came from itself, plays the app's own tool lookup order with the cable out, a missing copy or an override, and checks a download's SHA-256 on the Everything bundled page; the lookups use sample paths.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Everything bundled, works offline.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The website cannot look inside your installed app, so the tool lookups are played with sample paths. A build on a new PC still downloads its tools once.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+Nothing is sent. The file you pick for the SHA-256 check is read in the tab and not kept.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests check each tool's lookup order against the app's own code, the override variable, every missing copy and its message, the slicing engine falling back to the small slicer, the first build with the network on, off and kept, and matching a file by SHA-256. A scripted run found all 18 page files from this website, 3 of 3 tools with the cable out, every build step stopped offline and passing when kept, and the camera message when the video decoder was missing.
 
 ## Related
 

@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 33 work there in part, 7 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 34 work there in part, 6 are described only.
 
 ## Language and voice
 
@@ -157,7 +157,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [One command to build and run](fresh-build-run-command.md) | Works here | One command on a fresh Windows machine installs what is missing, builds the app and starts it. |
 | [Setup wizard in the terminal](interactive-setup.md) | Partly here | One command starts a guided setup in the terminal. |
 | [Fetching what a build needs](dependency-fetcher.md) | Partly here | One step fetches the tools and libraries that a build needs. |
-| [Everything bundled, works offline](bundled-dependencies.md) | Article only | The app carries every tool it needs, so it works with no connection. |
+| [Everything bundled, works offline](bundled-dependencies.md) | Partly here | The app carries every tool it needs, so it works with no connection. |
 | [Windows installer](squirrel-installer.md) | Partly here | The app is packaged as a Squirrel.Windows installer with its release files. |
 | [A command on PATH after installing](install-on-path.md) | Partly here | Installing adds a command to your PATH, and uninstalling removes it. |
 | [A local build can publish a release](local-installer-release.md) | Partly here | A build on your own PC can publish its installer as a GitHub release. |
