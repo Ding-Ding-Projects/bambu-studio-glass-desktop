@@ -65,6 +65,8 @@ gh.server.on('error', (e) => console.error(`stand-in GitHub: ${e.message}`));
 gh.setMode('current');
 gh.server.listen(18797, '127.0.0.1');
 process.env.BSG_UPDATE_API = 'http://127.0.0.1:18797';
+// A printer found again after its address changed is looked for on loopback only.
+process.env.BSG_PRINTER_NETWORKS = '127.0.0';
 process.env.BSG_BUILD_COMMIT = gh.own.commit;
 process.env.BSG_BUILD_RUN = String(gh.own.run);
 process.env.BSG_UPDATE_DELAY_MS = '0';

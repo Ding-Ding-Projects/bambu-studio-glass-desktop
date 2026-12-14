@@ -260,6 +260,8 @@
     onError: (fn) => listen('printer:error', fn),
     onUpload: (fn) => listen('printer:upload', fn),
     onDoor: (fn) => listen('printer:door', fn),
+    onMoved: (fn) => listen('printer:moved', fn),
+    onSearching: (fn) => listen('printer:searching', fn),
     camera: {
       start: (id) => call('printer:camera-start', id),
       stop: (id) => call('printer:camera-stop', id),

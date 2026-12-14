@@ -5,9 +5,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const net = require('node:net');
 const { LanPrinter, validatePrinter, makePeerCheck } = require('./bambu-lan.cjs');
 const { CameraStream, cameraKind, rtspAddress, jpegSize } = require('./camera.cjs');
 const { createDiscovery } = require('./discovery.cjs');
+const { createLocator } = require('./locate.cjs');
 const { RtspCamera, findFfmpeg } = require('./rtsp-camera.cjs');
 const { DoorTracker, mayPlay, OPEN_CHIMES, CLOSE_CHIMES, findChime, chimeGcode } = require('../door.cjs');
 const Models = require('../ui/lib/printer-models.js');
@@ -49,7 +51,7 @@ function sendOptions(o) {
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, discovery, createPrinter = (options) => new LanPrinter(options) }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, discovery, locator, createPrinter = (options) => new LanPrinter(options) }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -111,13 +113,15 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
       if (!fs.readFileSync(file).equals(bytes)) throw new Error('Printer storage verification failed');
     } finally { fs.rmSync(tmp, { force: true }); }
   }
+  // A binding names one saved printer as the window last saw it. The address is left out on
+  // purpose: a printer keeps its binding when it is found again at a new address.
   const bindings = new Map();
   function bindingFor(record) {
     const previous = bindings.get(record.id);
-    if (previous && ['host', 'serial', 'code'].every(key => previous[key] === record[key])) return previous.binding;
-    const { host, serial, code } = record;
+    if (previous && ['serial', 'code'].every(key => previous[key] === record[key])) return previous.binding;
+    const { serial, code } = record;
     const binding = randomUUID();
-    bindings.set(record.id, { host, serial, code, binding });
+    bindings.set(record.id, { serial, code, binding });
     return binding;
   }
   function publicView(record) {
@@ -159,15 +163,59 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
 
   // Network discovery: printers announce themselves; nothing is saved until the person adds one.
   let finder = null;
+  const getFinder = () => (finder ||= discovery || createDiscovery());
   ipcMain.handle('printer:discover', async () => {
-    finder ||= discovery || createDiscovery();
-    const { printers: heard, errors } = await finder.scan();
+    const { printers: heard, errors } = await getFinder().scan();
     const saved = new Set(load().map((p) => String(p.serial).toUpperCase()));
     return { printers: heard.map((p) => ({ ...p, saved: saved.has(p.serial) })), errors };
   });
   app.on('before-quit', () => finder?.stop());
 
+  // A printer whose address changed: found again by its serial, as Bambu Studio does, and saved
+  // at the new address. The connection still checks the certificate against the serial and the
+  // trusted fingerprint, so a printer can never be swapped by a false announcement.
+  // Where addresses must be approved one by one (a hosted instance), only what printers announce
+  // is followed and nothing is swept.
+  const finderFor = locator === null ? null : (locator || createLocator({ discovery: { list: () => getFinder().list(), scan: (o) => getFinder().scan(o) },
+    sweep: authorizeTarget ? null : undefined }));
+  const stops = new Map();   // counts the person's disconnects, so a search never undoes one
+  function rehome(id, to, how) {
+    if (!net.isIPv4(String(to || ''))) return { ok: false };
+    let list;
+    try { list = readPrinters(); } catch { return { ok: false }; }
+    const index = list.findIndex((record) => record.id === id);
+    if (index < 0) return { ok: false };
+    const from = list[index].host;
+    if (from === to) return { ok: true, from, to, same: true };
+    // A connection that still works is left alone: the notice may come from a second network.
+    if (live.get(id)?.mqtt?.connected) return { ok: false };
+    try { authorizeTarget?.(to); }
+    catch { return { ok: false, error: `${list[index].name} now answers at ${to}. Approve that address before it can connect.`, to }; }
+    list[index] = { ...list[index], host: to };
+    try { save(list); } catch { return { ok: false }; }
+    emit('printer:moved', { id, name: list[index].name, from, to, how });
+    return { ok: true, from, to };
+  }
+  // Listening starts with the first saved printer and follows its announcements from then on.
+  let watching = false;
+  function watch() {
+    if (watching || locator === null) return;
+    let saved = [];
+    try { saved = readPrinters(); } catch { return; }
+    if (!saved.length) return;
+    watching = true;
+    try {
+      const f = getFinder();
+      f.onFound?.((p) => {
+        const rec = load().find((x) => String(x.serial).toUpperCase() === p.serial);
+        if (rec && rec.host !== p.host && !live.get(rec.id)?.mqtt?.connected) rehome(rec.id, p.host, 'announce');
+      });
+      f.start?.();
+    } catch { watching = false; }
+  }
+
   ipcMain.handle('printer:list', () => {
+    watch();
     try { return readPrinters().map(publicView); }
     catch { throw new Error('Saved printers could not be read. Check secure storage and try again.'); }
   });
@@ -218,7 +266,32 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     return { ok: true };
   });
 
+  // Errors that mean nothing answered at the saved address, or something else did.
+  const MAYBE_MOVED = /ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|ETIMEDOUT|EHOSTDOWN|ECONNRESET|did not answer in time|different device|closed the connection before/i;
   ipcMain.handle('printer:connect', async (_e, id, expectedBinding, authorize) => {
+    watch();
+    if (finderFor) {
+      const rec = load().find((record) => record.id === id);
+      const heard = rec && finderFor.heard?.(rec.serial);
+      if (heard && heard.host !== rec.host) rehome(id, heard.host, 'announce');
+    }
+    const first = await connectNow(id, expectedBinding, authorize);
+    if (first.ok || !finderFor || !MAYBE_MOVED.test(String(first.error || ''))) return first;
+    const rec = load().find((record) => record.id === id);
+    if (!rec) return first;
+    const stopped = stops.get(id) || 0;
+    emit('printer:searching', { id });
+    let found = null;
+    try { found = await finderFor.find({ serial: rec.serial, host: rec.host, fingerprint: rec.fingerprint }); } catch { found = null; }
+    // The person may have disconnected or removed it while it was being looked for.
+    if (!found || sessions.has(id) || (stops.get(id) || 0) !== stopped || !load().some((record) => record.id === id && record.host === rec.host)) return first;
+    const moved = rehome(id, found.host, found.how);
+    if (!moved.ok) return moved.error ? { ok: false, error: moved.error } : first;
+    const again = await connectNow(id, expectedBinding, authorize);
+    return again.ok ? { ...again, moved: { from: moved.from, to: moved.to } } : again;
+  });
+
+  async function connectNow(id, expectedBinding, authorize) {
     let rec;
     try { rec = readPrinters().find((record) => record.id === id); }
     catch { return { ok: false, error: 'Saved printers could not be read. Check secure storage and try again.' }; }
@@ -278,9 +351,9 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     if (!current()) { pr.disconnect(); return cancelled; }
     live.set(id, pr);
     return { ok: true, binding: bindingFor(session.record), connection: session.id };
-  });
+  }
 
-  ipcMain.handle('printer:disconnect', (_e, id) => { disconnect(id); return { ok: true }; });
+  ipcMain.handle('printer:disconnect', (_e, id) => { stops.set(id, (stops.get(id) || 0) + 1); disconnect(id); return { ok: true }; });
 
   ipcMain.handle('printer:command', (_e, id, kind, opts) => {
     if (!['pause', 'resume', 'stop', 'light', 'pushall', 'temp', 'speed', 'fan', 'nozzle-exchange'].includes(kind)) return { ok: false, error: 'Unknown command' };

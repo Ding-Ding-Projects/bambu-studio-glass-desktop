@@ -11,8 +11,15 @@ import { readTemperatures } from './temperatures.mjs';
 const EXTRA = () => ({ printError: 0, hms: [], subtask: null, percent: null, layer: null, totalLayers: null, remainingMinutes: null, nozzleTemp: null });
 
 export class PrinterLink extends EventEmitter {
-  constructor({ connectTimeout = 10000, port = 8883 } = {}) {
+  // locate({ serial, host, port }) looks for the printer at a new address after it has been
+  // unreachable for lostAfterMs; a found address is reported as a 'moved' event.
+  constructor({ connectTimeout = 10000, port = 8883, locate = null, lostAfterMs = 30000, searchGapMs = 60000, checkMs = 5000 } = {}) {
     super();
+    this.locate = locate;
+    this.lostAfterMs = lostAfterMs;
+    this.searchGapMs = searchGapMs;
+    this.checkMs = checkMs;
+    this.watchTimer = null;
     this.client = null;
     this.settings = null;
     this.tracker = new DoorTracker();
@@ -33,6 +40,12 @@ export class PrinterLink extends EventEmitter {
 
   start() {
     const { host, serial, accessCode } = this.settings;
+    this.reachedAt = Date.now();
+    this.searchedAt = 0;
+    if (this.locate) {
+      this.watchTimer = setInterval(() => this.followMove(), this.checkMs);
+      this.watchTimer.unref?.();
+    }
     this.client = mqtt.connect(`mqtts://${host}:${this.port}`, {
       username: 'bblp',
       password: accessCode,
@@ -44,6 +57,7 @@ export class PrinterLink extends EventEmitter {
     });
     const report = `device/${serial}/report`;
     this.client.on('connect', () => {
+      this.reachedAt = Date.now();
       this.status.connection = 'connected';
       this.status.error = null;
       this.client.subscribe(report, (err) => {
@@ -71,6 +85,22 @@ export class PrinterLink extends EventEmitter {
       this.status.connection = 'connecting';
       this.emit('status', this.snapshot());
     });
+  }
+
+  // A printer that has not answered for a while may have a new address from the router.
+  async followMove() {
+    const settings = this.settings;
+    if (!settings || this.searching || (this.client && this.client.connected)) return;
+    const now = Date.now();
+    if (now - this.reachedAt < this.lostAfterMs || now - this.searchedAt < this.searchGapMs) return;
+    this.searching = true;
+    this.searchedAt = now;
+    let found = null;
+    try { found = await this.locate({ serial: settings.serial, host: settings.host, port: this.port }); } catch { found = null; }
+    this.searching = false;
+    if (found && this.settings === settings && found !== settings.host && !(this.client && this.client.connected)) {
+      this.emit('moved', { from: settings.host, to: found });
+    }
   }
 
   fail(message) {
@@ -124,6 +154,7 @@ export class PrinterLink extends EventEmitter {
   }
 
   stop() {
+    if (this.watchTimer) { clearInterval(this.watchTimer); this.watchTimer = null; }
     if (this.client) {
       const old = this.client;
       this.client = null;

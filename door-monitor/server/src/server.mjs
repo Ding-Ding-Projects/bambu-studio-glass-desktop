@@ -13,6 +13,7 @@ import { CooldownSession, fansGcode } from './cooldown.mjs';
 import { mayPlay } from './door.mjs';
 import { uploadFile } from './ftps.mjs';
 import { History, KINDS, entryFilter } from './history.mjs';
+import { sweepFor } from './locate.mjs';
 import { PrinterLink } from './printer.mjs';
 import { MAX_ATTEMPTS, PrintQueue, START_TIMEOUT_MS, nextAction, printerBusy, printerFree, projectFileCommand, remoteName, retryDelay } from './queue.mjs';
 import { KEY_HEADER, LoginLinks, applyProvision, fromLoopback, keyMatches, writeKey } from './provision.mjs';
@@ -30,7 +31,8 @@ const store = new Store(DATA);
 await store.load();
 const provisionKey = await writeKey(DATA);
 const loginLinks = new LoginLinks();
-const printer = new PrinterLink();
+// A printer whose address changes is found again by its serial on the same network.
+const printer = new PrinterLink({ locate: (o) => sweepFor({ ...o, interfaces: {} }) });
 const queue = new PrintQueue(DATA);
 await queue.load();
 const history = new History(DATA);
@@ -45,6 +47,14 @@ function broadcast(type, data) {
 }
 
 printer.on('status', (status) => broadcast('status', status));
+printer.on('moved', async ({ from, to }) => {
+  if (store.config.printer.host !== from) return;
+  store.config.printer = { ...store.config.printer, host: to };
+  await store.save();
+  history.record('system', 'printer', `Printer found again at ${to} (it was ${from}); reconnecting`);
+  console.log(`Printer moved from ${from} to ${to}`);
+  applyPrinterSettings();
+});
 printer.on('door', async ({ door, open }) => {
   const now = new Date();
   const gcodeState = printer.status.gcodeState;

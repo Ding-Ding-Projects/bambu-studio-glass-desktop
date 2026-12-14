@@ -161,6 +161,8 @@ contextBridge.exposeInMainWorld('bsg', {
     onError: (fn) => ipcRenderer.on('printer:error', (_e, m) => fn(m)),
     onUpload: (fn) => ipcRenderer.on('printer:upload', (_e, m) => fn(m)),
     onDoor: (fn) => ipcRenderer.on('printer:door', (_e, m) => fn(m)),
+    onMoved: (fn) => ipcRenderer.on('printer:moved', (_e, m) => fn(m)),
+    onSearching: (fn) => ipcRenderer.on('printer:searching', (_e, m) => fn(m)),
     camera: {
       start: (id) => ipcRenderer.invoke('printer:camera-start', id),
       stop: (id) => ipcRenderer.invoke('printer:camera-stop', id),

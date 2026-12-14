@@ -41,3 +41,31 @@ test('a connection error never repeats the access code', () => {
   link.fail('Bad password SECRET42 for bblp');
   assert.equal(link.status.error, 'Bad password *** for bblp');
 });
+
+test('a printer that stops answering is looked for by its serial and reported as moved', async () => {
+  const silent = await silentServer();
+  const asked = [];
+  const link = new PrinterLink({
+    connectTimeout: 200, port: silent.port, lostAfterMs: 100, searchGapMs: 10000, checkMs: 30,
+    locate: async (o) => { asked.push(o); return '127.0.0.88'; },
+  });
+  const moved = new Promise((resolve) => link.once('moved', resolve));
+  try {
+    link.configure({ host: '127.0.0.1', serial: 'TESTSERIAL01', accessCode: '12345678' });
+    assert.deepEqual(await moved, { from: '127.0.0.1', to: '127.0.0.88' });
+    assert.deepEqual(asked, [{ serial: 'TESTSERIAL01', host: '127.0.0.1', port: silent.port }]);
+    // One search at a time, and not again straight away.
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(asked.length, 1);
+  } finally {
+    link.stop();
+    silent.close();
+  }
+});
+
+test('a printer without a locator is never looked for', async () => {
+  const link = new PrinterLink({ connectTimeout: 200, port: 9, lostAfterMs: 10, checkMs: 10 });
+  link.configure({ host: '127.0.0.1', serial: 'TESTSERIAL01', accessCode: '12345678' });
+  assert.equal(link.watchTimer, null);
+  link.stop();
+});

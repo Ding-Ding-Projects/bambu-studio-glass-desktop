@@ -61,11 +61,16 @@ function createDiscovery({ createSocket = dgram.createSocket, now = Date.now } =
   const sockets = [];
   let started = false;
   let errors = [];
+  const listeners = new Set();
 
   function onMessage(msg, rinfo) {
     const p = parseNotice(msg.toString('utf8'), rinfo && rinfo.address);
-    if (p) found.set(p.serial, { ...p, seenAt: now() });
+    if (!p) return;
+    found.set(p.serial, { ...p, seenAt: now() });
+    for (const fn of listeners) { try { fn(p); } catch { /* one listener cannot stop the others */ } }
   }
+  // Called with every printer notice heard, for following a saved printer whose address changed.
+  function onFound(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
   function start() {
     if (started) return;
@@ -74,6 +79,8 @@ function createDiscovery({ createSocket = dgram.createSocket, now = Date.now } =
     for (const port of PORTS) {
       const sock = createSocket({ type: 'udp4', reuseAddr: true });
       sock.on('message', onMessage);
+      // Listening in the background never keeps the app (or a test) running.
+      try { sock.unref(); } catch { /* an older socket stand-in */ }
       sock.on('error', (err) => { errors.push(`UDP ${port}: ${err.code || err.message}`); try { sock.close(); } catch { /* already closed */ } });
       try {
         sock.bind(port, () => {
@@ -113,7 +120,7 @@ function createDiscovery({ createSocket = dgram.createSocket, now = Date.now } =
     started = false;
   }
 
-  return { start, scan, list, stop, onMessage };
+  return { start, scan, list, stop, onMessage, onFound };
 }
 
 module.exports = { createDiscovery, parseNotice, MODEL_CODES };

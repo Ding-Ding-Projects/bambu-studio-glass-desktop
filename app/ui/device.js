@@ -471,14 +471,16 @@
 
   // Connect one printer; Send print uses this too, so a printer connected there shows as connected here.
   const heldOff = new Set();
+  const connecting = new Set();
   async function connect(id, binding = byId(id).binding, onConnected, { quiet = false } = {}) {
     if (!id) return false;
     if (!onConnected && connected.has(id) && byId(id).binding === binding) return true;
     if (id === selected) { $('d-connect').disabled = true; $('d-state-text').textContent = 'Connecting'; }
     let r;
+    connecting.add(id);
     try { r = await api.connect(id, binding); }
     catch { /* Device storage and transport details stay with the host. */ }
-    finally { $('d-connect').disabled = false; }
+    finally { $('d-connect').disabled = false; connecting.delete(id); }
     if (r?.ok !== true) {
       const p = byId(id);
       if (quiet) { renderDetail(); return false; }
@@ -664,6 +666,16 @@
     renderList(); changed();
   });
   api.onError(({ error }) => ui.toast(error, { error: true }));
+  // A printer that stopped answering at its saved address is looked for by its serial.
+  if (typeof api.onSearching === 'function') api.onSearching(({ id }) => {
+    if (id === selected && !connected.has(id)) $('d-state-text').textContent = 'Looking on your network';
+  });
+  // Found again at a new address: saved there, and connected without anything to type.
+  if (typeof api.onMoved === 'function') api.onMoved(async ({ id, name, to }) => {
+    await refresh();
+    ui.toast(`${name || 'The printer'} moved to ${to} on your network. Found by its serial, so nothing to type.`);
+    if (!connected.has(id) && !heldOff.has(id) && !connecting.has(id) && !leaving.has(id)) connect(id, undefined, undefined, { quiet: true }).catch(() => {});
+  });
   api.onUpload(({ id, sent, total }) => {
     if (id !== selected) return;
     uploading = sent < total;
