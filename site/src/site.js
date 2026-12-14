@@ -238,7 +238,7 @@
     const keys = (e) => {
       if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); close(); btn.focus(); }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const vis = opts.filter((o) => !o.hidden);
+        const vis = opts.filter((o) => !o.hidden && o.isConnected);
         if (!vis.length) return;
         e.preventDefault();
         const at = vis.indexOf(document.activeElement);

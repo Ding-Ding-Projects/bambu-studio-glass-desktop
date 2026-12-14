@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 32 work there in part, 8 are described only.
+Every feature this project has to account for, one article each: 139 in all. 99 work on the website, 33 work there in part, 7 are described only.
 
 ## Language and voice
 
@@ -108,7 +108,7 @@ Every feature this project has to account for, one article each: 139 in all. 99 
 | [API runner](api-running-machine.md) | Partly here | Sends web requests and keeps them in collections, like a request workbench. |
 | [Open in your editor](external-editor.md) | Partly here | Finds the code editors you have and opens a project or a file in the one you choose. |
 | [Downloads handed to the browser](download-handoff.md) | Works here | A download starts only after you can see what the file is, where it comes from and how big it is. |
-| [Publishing to GitHub from the app](forge-publishing.md) | Article only | The app can publish a repository under an account you choose, with tokens kept in the credential store of the system. |
+| [Publishing to GitHub from the app](forge-publishing.md) | Partly here | The app can publish a repository under an account you choose, with tokens kept in the credential store of the system. |
 | [Progress where it started, recovery where it broke](progress-recovery.md) | Works here | A long job shows its real progress in the window that started it, and a failure offers the fix right there. |
 | [Drawing on pictures](drawesome-drawing.md) | Works here | Pens, an eraser and shapes for drawing on captures, pictures or a blank board. |
 

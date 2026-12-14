@@ -1149,6 +1149,69 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Publishing to a forge
+  // Share a project's printer and ink profiles as a repository on GitHub, GitLab or Codeberg under an
+  // account picked from several signed in at once; tokens stay in the system credential store. The
+  // route (Fork, or Copy and push) is decided and reported with its reason (src/forge-core.js,
+  // src/forge.js). Signing in and pushing need the app.
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Works in part here</span></span><p>The app will publish a project's printer and ink profiles as a repository under any account you are signed in with, on GitHub, GitLab or Codeberg. Each account's token lives only in Windows Credential Manager. It forks the profile library when it can and pushes a copy when it cannot, and it always says which it did and why.</p><p class="cap"><b>What runs here:</b> the forge's own rules for names and visibility, the route decision with its reason, the exact API calls and git commands, and the real repository files, which you can save as a zip and push yourself. The accounts are samples: signing in and pushing need the app and your sign-in, so the website does neither.</p></div></section>`;
+    const accts = [['gh-maker', 'maker-one on GitHub', 'globe'], ['gl-workshop', 'workshop-two on GitLab', 'globe'], ['cb-studio', 'studio-three on Codeberg', 'globe']].map(([value, label, ic]) => ({ value, label, icon: ic }));
+    const ownersOf = { 'gh-maker': ['maker-one', 'print-lab', 'acme-fab'], 'gl-workshop': ['workshop-two', 'bench-group'], 'cb-studio': ['studio-three'] };
+    const seg = (attr, label, items) => `<div class="seg needs-js" role="group" aria-label="${esc(label)}" ${attr}>${items.map(([v, l, ic], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(ic, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
+    page({
+      file: 'forge.html', title: 'Publishing to a forge', active: 'tools', scripts: ['exports-core.js', 'forge-core.js', 'forge.js'],
+      desc: 'Share a project\'s printer and ink profiles as a repository under the account you pick. See the route it takes and why, the exact calls, and save the repository to push yourself.',
+      body: `<div class="mcpage fgpage" data-fg>
+${head('Publishing to a forge', 'Share this project\'s printer and ink profiles as a repository, under any account you are signed in with.')}
+${scope}
+<div class="mcgrid fggrid">
+  <section class="card fgaccts" data-scope data-noun="accounts" aria-labelledby="h-fga">
+    <div class="head"><div><h2 id="h-fga">Accounts</h2><p class="cap">Several can be signed in at once. <span data-count></span></p></div>${searchBox('Search accounts', 'Search accounts')}</div>
+    <ul class="fglist" data-fg-list></ul>
+    <p class="cap" data-empty hidden>No account matches this search.</p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-fg-add>${icon('plus', 's')}<span>Add account</span></button><button type="button" class="btn text needs-js" data-fg-restore hidden>${icon('reset', 's')}<span>Bring back the sample accounts</span></button></div>
+    <div class="fgaddp" data-fg-addp hidden>
+      ${seg('data-fg-addprov', 'Forge', [['github', 'GitHub', 'globe'], ['gitlab', 'GitLab', 'globe'], ['forgejo', 'Codeberg', 'globe']])}
+      <ol class="mcsteps fgsign" data-fg-sign></ol>
+    </div>
+    <p class="fgkey">${icon('lock', 's')}<span><b>Tokens live only in Windows Credential Manager</b>, under <code data-fg-key></code>. Never in settings, a database or an export.</span></p>
+    <p class="mcres" data-fg-ares role="status" hidden></p>
+  </section>
+  <section class="card fgpub" aria-labelledby="h-fgp">
+    <h2 id="h-fgp">Publish to a forge</h2>
+    <p class="cap">Project <b>Hinge bracket set</b>: <span data-fg-size></span></p>
+    <div class="fgform">
+      <div class="mcfield"><span class="lbl">Account</span><div data-fg-acct>${combo('Account', accts)}</div></div>
+      <div class="mcfield"><span class="lbl">Owner</span>${Object.entries(ownersOf).map(([id, list], n) => `<div data-fg-owner="${id}"${n ? ' hidden' : ''}>${combo('Owner', list.map((o, i) => ({ value: o, label: o, icon: i ? 'folder' : 'home' })))}</div>`).join('')}</div>
+      <label class="mcfield"><span class="lbl">Repository name</span><input class="tin" type="text" value="hinge-bracket-profiles" spellcheck="false" autocomplete="off" data-fg-name></label>
+      <p class="cap fgnamecap" data-fg-namecap role="status"></p>
+      <div class="mcfield"><span class="lbl">Visibility</span>${seg('data-fg-vis', 'Visibility', [['public', 'Public', 'globe'], ['private', 'Private', 'lock'], ['internal', 'Internal', 'shield']])}</div>
+      <div class="mcfield"><span class="lbl">Route</span>${seg('data-fg-route', 'Route', [['fork', 'Fork', 'branch'], ['copy', 'Copy and push', 'upload']])}</div>
+      <p class="cap" data-fg-routecap></p>
+    </div>
+    <button type="button" class="btn fill needs-js shiny" data-fg-go>${icon('upload', 's')}<span>Publish</span></button>
+    <div class="fgrep" data-fg-rep data-state="idle" role="status">
+      <span class="vdicon" aria-hidden="true" data-fg-repi>${icon('branch', 's')}</span>
+      <span class="w"><strong data-fg-rept>Not published yet</strong><span class="cap" data-fg-repc>The route taken is always reported.</span></span>
+    </div>
+  </section>
+  <section class="card fgcalls" aria-labelledby="h-fgc">
+    <div class="owfh"><div><h2 id="h-fgc">What it sends</h2><p class="cap">The forge's own calls, then git. The token goes in a header from the credential store and is never written here.</p></div><button type="button" class="btn text needs-js" data-fg-copy disabled>${icon('copy', 's')}<span>Copy</span></button></div>
+    <pre class="rnyaml fgcode" data-fg-code tabindex="0">Press Publish to see the calls.</pre>
+  </section>
+  <section class="card fgfiles" data-scope data-noun="files" aria-labelledby="h-fgf">
+    <div class="head"><div><h2 id="h-fgf">The repository</h2><p class="cap" data-count></p></div>${searchBox('Search the files', 'Search the files')}</div>
+    <ul class="fgflist" data-fg-files></ul>
+    <p class="cap" data-empty hidden>No file matches.</p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-fg-zip>${icon('download', 's')}<span>Save the repository as a zip</span></button></div>
+  </section>
+</div>
+<noscript><p class="cap">The examples on this page need JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
+
   // ---------------------------------------------------------------- Local installer release
   // build-installer.bat builds the Windows installer on the owner's PC and publishes it as a GitHub
   // release only when the source is clean and pushed, then reads the release back. This page runs the
@@ -2633,7 +2696,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a><a class="btn text" href="sealed-builds.html">${icon('lock', 's')}<span>Sealed builds on a public builder</span></a><a class="btn text" href="local-release.html">${icon('upload', 's')}<span>Local installer release</span></a><a class="btn text" href="forge.html">${icon('branch', 's')}<span>Publishing to a forge</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3956,6 +4019,8 @@ ${history.map(relCard).join('\n')}
   const ebJs = await readFile(join(here, 'src', 'encbuild.js'), 'utf8');
   const lrCoreJs = await readFile(join(here, 'src', 'localrel-core.js'), 'utf8');
   const lrJs = await readFile(join(here, 'src', 'localrel.js'), 'utf8');
+  const fgCoreJs = await readFile(join(here, 'src', 'forge-core.js'), 'utf8');
+  const fgJs = await readFile(join(here, 'src', 'forge.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3993,7 +4058,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'encbuild-core.js': ebCoreJs, 'encbuild.js': ebJs, 'localrel-core.js': lrCoreJs, 'localrel.js': lrJs, 'forge-core.js': fgCoreJs, 'forge.js': fgJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -4069,6 +4134,8 @@ ${history.map(relCard).join('\n')}
     ['encbuild.js', ebJs, 'js'],
     ['localrel-core.js', lrCoreJs, 'js'],
     ['localrel.js', lrJs, 'js'],
+    ['forge-core.js', fgCoreJs, 'js'],
+    ['forge.js', fgJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -4082,7 +4149,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs + ebJs + lrJs + fgJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

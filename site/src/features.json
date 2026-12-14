@@ -1313,9 +1313,14 @@
       "id": "forge-publishing",
       "group": "tools",
       "title": "Publishing to GitHub from the app",
-      "state": "article",
+      "state": "part",
       "sum": "The app can publish a repository under an account you choose, with tokens kept in the credential store of the system.",
-      "site": "A static website cannot sign in or publish.",
+      "site": "Tools has a Publishing to a forge page. Accounts lists sample accounts on GitHub, GitLab and Codeberg signed in at once, with search, Set active and Sign out, and names the Windows Credential Manager entry each token is kept under; Add account shows how the app signs in on each forge. Publish to a forge picks the account, the owner and a repository name checked by that forge's rules, offers only the visibility that owner can have, and decides the route: Fork when the forge holds the profile library and a fork can carry the visibility, otherwise Copy and push, always with the reason. What it sends shows the forge's own API calls and the git commands, to copy. The repository lists the real profile files with search and saves them as a zip you can push yourself.",
+      "link": "forge.html",
+      "set": "Open Tools, then Publishing to a forge.",
+      "wrong": "The accounts are samples. Signing in and pushing need the app and your own account, so the website shows the calls without sending them. The desktop app does not publish to a forge yet.",
+      "privacy": "No token is asked for or kept here, and nothing is sent. The zip is made in the tab.",
+      "checked": "Tests check names on each forge, a taken name, visibility per owner, every route decision and its reason, the API calls of each forge for both routes, that no line carries a token, and that the files are valid JSON listed in the README. A scripted run forked, asked for private and got a copy with the reason, tried a taken name, switched to GitLab, signed an account out and back, and opened Add account; captures at desktop in dark, at 320 pixels in light with larger text and at 390 pixels in dark.",
       "rel": [
         "progress-recovery",
         "rendered-provider-text"
