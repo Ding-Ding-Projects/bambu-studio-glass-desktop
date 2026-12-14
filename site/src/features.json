@@ -1992,10 +1992,14 @@
       "id": "runner-selection",
       "group": "release",
       "title": "Choosing a build machine",
-      "state": "article",
+      "state": "part",
       "sum": "The build picks a machine that is available at that moment.",
-      "site": "The Workflows tab on the Tools page lists the kind of machine every job asks for, with the jobs that use each kind, and which jobs run once on each of several machines. Picking whichever machine is free at that moment is not built in the project yet, so each job's choice is fixed in its workflow file.",
-      "link": "tools.html#workflows",
+      "site": "Tools has a Choosing a build machine page. Self-hosted runner inventory lists four sample runners with their labels, state and capacity, with search and an Online switch for each; the labels a job needs are marked, and a list your own repository's gh api command printed can be pasted in instead. Where this job runs takes a Trigger and a Job and decides at once: a runner that is online, idle and carries every label the job asks for, otherwise the pinned windows-2025 hosted image, and never a self-hosted runner for a pull_request on this public repository. It says why, shows the three rules, and a sample dispatch names where the job would go. Workflow file that makes this choice shows a real workflow whose pick job reads the runner list at run time and whose build job runs where it chose, to copy or save.",
+      "link": "runners.html",
+      "set": "Open Tools, then Choosing a build machine.",
+      "wrong": "The project's own workflows still ask for one fixed kind of machine per job, so the choice here is an example. The website cannot read a live runner list or start a run by itself, because that needs a token with admin read access; paste the list instead.",
+      "privacy": "A runner list you paste is read in the tab only and never sent anywhere. The saved workflow keeps its token in a repository secret.",
+      "checked": "Tests read the gh api runner list, check the choice for each trigger and job, load the workflow as YAML, and run its pick script for real with a stand-in for gh to see it choose the same as the page, including a busy runner, a pull_request and no token. A scripted run switched runners off and on, picked pull_request, sent a sample dispatch and read a pasted list; captures at desktop in dark and at 320 pixels in light with larger text.",
       "rel": [
         "ci-bootstrap",
         "encrypted-public-builder"

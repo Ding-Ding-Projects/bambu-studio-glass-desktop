@@ -1149,6 +1149,55 @@ ${head('Virtual disk examples', 'The Virtual disk manager is a Windows tool in t
     });
   }
 
+  // ---------------------------------------------------------------- Choosing a build machine
+  // A job runs on a self-hosted runner that is online, idle and carries every label it asks for, and
+  // otherwise on a pinned GitHub-hosted image; a pull_request on this public repository never runs
+  // self-hosted. This page makes that choice live on a sample runner list or on the person's own
+  // `gh api` output, and writes a real workflow file that makes it at run time (src/runners-core.js,
+  // src/runners.js).
+  {
+    const scope = `<section class="card mcscope" aria-label="Scope check"><span class="mcsi" aria-hidden="true">${icon('info', 's')}</span><div><span class="chip warn">${icon('warn', 's')}<span>Not in the app's release yet</span></span><p>Today every build job asks for one fixed kind of machine in its workflow file. The choice below picks a free self-hosted runner when one has every label the job needs, and otherwise a pinned GitHub-hosted image, so no job waits on an offline label.</p><p class="cap"><b>What runs here:</b> the real choice on a sample runner list or on the list <code>gh api</code> prints for your repository, and a workflow file that makes the same choice in a real run. Reading a live runner list needs a token with admin read access, so the website does not read one by itself or start a run.</p></div></section>`;
+    page({
+      file: 'runners.html', title: 'Choosing a build machine', active: 'tools', scripts: ['runners-core.js', 'runners.js'],
+      desc: 'Where a build job runs: a free self-hosted runner with every label it needs, or a pinned hosted image. Try it on a sample runner list or your own, and save the workflow file.',
+      body: `<div class="mcpage rnpage" data-rn>
+${head('Choosing a build machine', 'Each job runs on a self-hosted runner that is free and has every label it needs, and otherwise on a pinned hosted image.')}
+${scope}
+<div class="mcgrid rngrid">
+  <section class="card rninv" data-scope data-noun="runners" aria-labelledby="h-rni">
+    <div class="head"><div><h2 id="h-rni">Self-hosted runner inventory</h2><p class="cap" data-rn-src>Read with gh before dispatch. Switches simulate state.</p></div>${searchBox('Search runners', 'Search runners and labels')}</div>
+    <div class="rnhead" aria-hidden="true"><span>Runner and labels</span><span>State</span><span>Capacity</span><span>Online</span></div>
+    <ul class="rnlist" data-rn-list></ul>
+    <p class="cap" data-empty hidden>No runner matches this search.</p>
+    <div class="rncmd"><code data-rn-cmd>$ gh api repos/OWNER/bambu-studio-glass/actions/runners</code><button type="button" class="btn icon tone needs-js" data-rn-copycmd aria-label="Copy the command">${icon('copy', 's')}</button></div>
+    <p class="cap" data-rn-read></p>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-rn-own>${icon('upload', 's')}<span>Use my own runner list</span></button><button type="button" class="btn text needs-js" data-rn-sample>${icon('reset', 's')}<span>Sample runners</span></button></div>
+    <div class="rnpaste" data-rn-paste hidden><label class="mcfield"><span class="lbl">Paste what the gh api command prints</span><textarea class="tin rnarea" data-rn-text rows="5" spellcheck="false" maxlength="400000"></textarea></label><div class="mcbtns"><button type="button" class="btn fill needs-js" data-rn-read-own>${icon('checklist', 's')}<span>Read this list</span></button></div><p class="mcres" data-rn-pasteres role="status" hidden></p><p class="cap">The list is read in this tab only and never sent anywhere.</p></div>
+  </section>
+  <section class="card rnpick" aria-labelledby="h-rnp">
+    <h2 id="h-rnp">Where this job runs</h2><p class="cap">Decided from the inventory on the left.</p>
+    <div class="rncombos"><div data-rn-trig><span class="lbl">Trigger</span>${combo('Trigger', [{ value: 'push', label: 'push', icon: 'commit' }, { value: 'workflow_dispatch', label: 'workflow_dispatch', icon: 'play' }, { value: 'pull_request', label: 'pull_request', icon: 'branch' }])}</div><div data-rn-job><span class="lbl">Job</span>${combo('Job', [{ value: 'build-installer', label: 'build-installer', icon: 'desktop' }, { value: 'package', label: 'package', icon: 'folder' }, { value: 'publish-release', label: 'publish-release', icon: 'upload' }])}</div></div>
+    <div class="rnjob"><strong data-rn-jobname></strong><code data-rn-runson></code></div>
+    <div class="rnroutes">
+      <div class="rnroute" data-rn-self><span class="vdicon" aria-hidden="true">${icon('server', 's')}</span><span class="w"><span class="cap">Self-hosted</span><strong data-rn-selfname></strong><span class="cap" data-rn-selfcap></span></span></div>
+      <div class="rnroute" data-rn-hosted><span class="vdicon" aria-hidden="true">${icon('cloud', 's')}</span><span class="w"><span class="cap">GitHub-hosted, pinned</span><strong>windows-2025</strong><span class="cap">Image 20261201.1, pinned, sample</span></span></div>
+    </div>
+    <p class="rnwhy" data-rn-why role="status"></p>
+    <ul class="rnrules" data-rn-rules></ul>
+    <p class="cap">Dispatching here is a design preview.</p>
+    <div class="mcbtns"><button type="button" class="btn fill needs-js shiny" data-rn-send>${icon('play', 's')}<span>Dispatch sample job</span></button></div>
+    <p class="mcres" data-rn-sent role="status" hidden></p>
+  </section>
+  <section class="card rnwf" aria-labelledby="h-rnw">
+    <h2 id="h-rnw">Workflow file that makes this choice</h2><p class="cap">A small pick job reads the runner list at run time, then the job runs on what it chose. It needs a secret named RUNNER_READ_TOKEN that can read the repository's runners; without it the job runs on the hosted image.</p>
+    <pre class="rnyaml" tabindex="0"><code data-rn-yaml></code></pre>
+    <div class="mcbtns"><button type="button" class="btn tone needs-js" data-rn-copy>${icon('copy', 's')}<span>Copy the workflow</span></button><button type="button" class="btn text needs-js" data-rn-save>${icon('download', 's')}<span>Save runner-pick.yml</span></button></div>
+  </section>
+</div>
+<noscript><p class="cap">The example on this page needs JavaScript. Nothing here runs without it.</p></noscript>
+</div>`,
+    });
+  }
   // ---------------------------------------------------------------- Signing only where it is required
   // Outputs are signed only when their format or runtime refuses them unsigned, and then with a key the
   // project made itself. This page makes such a key in the tab, signs a real CRX3 package with it and
@@ -2469,7 +2518,7 @@ ${history.map(relCard).join('\n')}
     body: `${head('Tools', 'Small tools that run in your browser. Nothing you type or drop here leaves this device.',
       `<div class="seg tabs needs-js" role="group" aria-label="Tool" data-tabs>${[['base64', 'Base64', 'binary'], ['converter', 'Converter', 'convert'], ['authenticator', 'Authenticator', 'shieldlock'], ['colour', 'Colours', 'palette'], ['types', 'Types', 'types'], ['draw', 'Draw', 'draw'], ['webapp', 'Web app', 'webapp'], ['requests', 'Requests', 'server'], ['installer', 'Installer', 'cube'], ['models', 'Models', 'spark'], ['build', 'Build', 'build'], ['deps', 'Downloads', 'stack'], ['icon', 'App icon', 'image'], ['alarms', 'Alarms', 'bell'], ['discord', 'Discord', 'send'], ['display', 'Pixel display', 'grid'], ['workflows', 'Workflows', 'rocket']].map(([v, l, i], n) => `<button type="button" data-value="${v}" aria-pressed="${n === 0}">${icon(i, 's')}<span>${l}</span></button>`).join('')}</div>`)}
 <noscript><p class="note">${icon('info', 's')}<span>These tools run as JavaScript in your browser, and JavaScript is off. Nothing on this page works without it.</span></p></noscript>
-<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a></p>
+<p class="tmore"><a class="btn text" href="minecraft.html">${icon('globe', 's')}<span>Minecraft rule examples</span></a><a class="btn text" href="vdisk.html">${icon('database', 's')}<span>Virtual disk examples</span></a><a class="btn text" href="testvm.html">${icon('desktop', 's')}<span>Test machine examples</span></a><a class="btn text" href="extensions.html">${icon('spark', 's')}<span>Extension examples</span></a><a class="btn text" href="owner.html">${icon('key', 's')}<span>First account owner example</span></a><a class="btn text" href="path.html">${icon('text', 's')}<span>Command on PATH example</span></a><a class="btn text" href="squirrel.html">${icon('verified', 's')}<span>Windows installer release check</span></a><a class="btn text" href="signing.html">${icon('key', 's')}<span>Signing only where required</span></a><a class="btn text" href="runners.html">${icon('server', 's')}<span>Choosing a build machine</span></a></p>
 <div class="tsaveto needs-js" data-saveto>
   <span class="tdpic">${icon('folder', 's')}</span>
   <div class="tsavetxt"><strong>Files save to <span data-saveto-name>your Downloads folder</span></strong><span class="cap" data-saveto-note>Every Save on this page goes to the browser's Downloads folder. Choose a folder to save there instead.</span></div>
@@ -3786,6 +3835,8 @@ ${history.map(relCard).join('\n')}
   const sqJs = await readFile(join(here, 'src', 'sqrl.js'), 'utf8');
   const ssCoreJs = await readFile(join(here, 'src', 'selfsign-core.js'), 'utf8');
   const ssJs = await readFile(join(here, 'src', 'selfsign.js'), 'utf8');
+  const rnCoreJs = await readFile(join(here, 'src', 'runners-core.js'), 'utf8');
+  const rnJs = await readFile(join(here, 'src', 'runners.js'), 'utf8');
   const tvJs = await readFile(join(here, 'src', 'testvm.js'), 'utf8');
   const profileCoreJs = await readFile(join(here, 'src', 'profile-core.js'), 'utf8');
   const profileJs = await readFile(join(here, 'src', 'profile.js'), 'utf8');
@@ -3823,7 +3874,7 @@ ${history.map(relCard).join('\n')}
   const listsJs = await readFile(join(here, 'src', 'lists.js'), 'utf8');
   const liveJs = await readFile(join(here, 'src', 'livechart.js'), 'utf8');
   const fontFiles = (await readdir(join(here, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => `fonts/${f}`);
-  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
+  const assetTexts = { 'site.css': css, 'site.js': js, 'tools.js': toolsJs, 'prefs-core.js': prefsCoreJs, 'prefs.js': prefsJs, 'record.js': recordJs, 'activity.js': activityJs, 'exports-core.js': exportsJs, 'convert-core.js': convertJs, 'controls-core.js': controlsCoreJs, 'qr-core.js': qrCoreJs, 'qr-read.js': qrReadJs, 'types-core.js': typesJs, 'draw-core.js': drawJs, 'webapp-core.js': webappJs, 'requests-core.js': requestsJs, 'installer-core.js': installerJs, 'modelfile-core.js': modelfileJs, 'buildplan-core.js': buildplanJs, 'deps-core.js': depsJs, 'icon-core.js': iconCoreJs, 'statusout-core.js': statusOutJs, 'display-core.js': displayJs, 'queue-core.js': queueJs, 'savedir-core.js': saveDirJs, 'seckey-core.js': secKeyJs, 'wordlock-core.js': wordLockJs, 'board.js': boardJs, 'mirror-core.js': mirrorCoreJs, 'mirror.js': mirrorJs, 'records.js': recordsJs, 'mc-core.js': mcCoreJs, 'mc.js': mcJs, 'vdisk-core.js': vdCoreJs, 'vdisk.js': vdJs, 'testvm-core.js': tvCoreJs, 'testvm.js': tvJs, 'rqpack-core.js': rqCoreJs, 'rqpack.js': rqJs, 'ext-core.js': exCoreJs, 'ext.js': exJs, 'owner-core.js': owCoreJs, 'owner.js': owJs, 'pathcmd-core.js': pcCoreJs, 'pathcmd.js': pcJs, 'sqrl-core.js': sqCoreJs, 'sqrl.js': sqJs, 'selfsign-core.js': ssCoreJs, 'selfsign.js': ssJs, 'runners-core.js': rnCoreJs, 'runners.js': rnJs, 'profile-core.js': profileCoreJs, 'profile.js': profileJs, 'workflows-core.js': workflowsJs, 'controls.js': controlsJs, 'drumroll.js': drumJs, 'workspace-core.js': wsCoreJs, 'workspace.js': wsJs, 'offline.js': offlineJs, 'lists.js': listsJs, 'livechart.js': liveJs };
   // Words behind a lock: the words every signed-out page uses, so the browser can tell which of a
   // person's own words are only theirs (src/wordlock-core.js reads it). Visible text only.
   const wlBox = { btoa, atob, TextEncoder };
@@ -3893,6 +3944,8 @@ ${history.map(relCard).join('\n')}
     ['sqrl.js', sqJs, 'js'],
     ['selfsign-core.js', ssCoreJs, 'js'],
     ['selfsign.js', ssJs, 'js'],
+    ['runners-core.js', rnCoreJs, 'js'],
+    ['runners.js', rnJs, 'js'],
     ['profile-core.js', profileCoreJs, 'js'],
     ['profile.js', profileJs, 'js'],
     ['public-words.js', publicWordsJs, 'js'],
@@ -3906,7 +3959,7 @@ ${history.map(relCard).join('\n')}
     ['livechart.js', liveJs, 'js'],
     ['sw.js', swJs, 'js'],
     ['words.js', `window.BSG_WORDS=${JSON.stringify(yue)};\nwindow.BSG_DIMSUM=${JSON.stringify(dimsum)};\n`, 'js'],
-    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
+    ['icons.js', `window.BSG_ICONS=${JSON.stringify(Object.fromEntries([...new Set([...(js + toolsJs + prefsJs + activityJs + exportsJs + controlsJs + drumJs + wsJs + profileJs + boardJs + mirrorJs + recordsJs + mcJs + vdJs + tvJs + rqJs + exJs + owJs + pcJs + sqJs + ssJs + rnJs).matchAll(/\bicon\('([a-z0-9]+)'/g)].map((m) => m[1]).concat(JS_ICONS))].map((k) => { if (!icons[k]) throw new Error(`site.js draws an icon that icons.json lacks: ${k}`); return [k, icons[k]]; })))};\n`, 'js'],
     ['search-index.js', `window.BSG_INDEX=${JSON.stringify(index)};\n`, 'js'],
     ['favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa84f"/><stop offset="1" stop-color="#0aa6a6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M18 40l14 8 14-8M18 32l14 8 14-8M32 16l14 8-14 8-14-8z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>\n', 'svg'],
     ['.nojekyll', '', 'txt'],

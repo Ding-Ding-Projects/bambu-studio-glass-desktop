@@ -2,7 +2,7 @@
 
 # Choosing a build machine
 
-Releases · **Article only**. This website describes it and builds nothing for it.
+Releases · **Partly here**. Part of it works on this website.
 
 ## What it is
 
@@ -10,29 +10,29 @@ The build picks a machine that is available at that moment.
 
 ## On this website
 
-The Workflows tab on the Tools page lists the kind of machine every job asks for, with the jobs that use each kind, and which jobs run once on each of several machines. Picking whichever machine is free at that moment is not built in the project yet, so each job's choice is fixed in its workflow file.
+Tools has a Choosing a build machine page. Self-hosted runner inventory lists four sample runners with their labels, state and capacity, with search and an Online switch for each; the labels a job needs are marked, and a list your own repository's gh api command printed can be pasted in instead. Where this job runs takes a Trigger and a Job and decides at once: a runner that is online, idle and carries every label the job asks for, otherwise the pinned windows-2025 hosted image, and never a self-hosted runner for a pull\_request on this public repository. It says why, shows the three rules, and a sample dispatch names where the job would go. Workflow file that makes this choice shows a real workflow whose pick job reads the runner list at run time and whose build job runs where it chose, to copy or save.
 
-[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#workflows)
+[See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/runners.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page lists the fixed machine each job asks for.
+From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page lists the fixed machine each job asks for. The website makes the runner choice live on a sample runner list or a pasted gh api list, and saves a workflow file that makes it at run time, on the Choosing a build machine page.
 
 ## Settings
 
-Nothing of it runs on this website, so there is nothing to set here. Anything the app offers for it is under In the desktop app.
+Open Tools, then Choosing a build machine.
 
 ## When it goes wrong
 
-Nothing of it runs on this website, so nothing of it can go wrong here.
+The project's own workflows still ask for one fixed kind of machine per job, so the choice here is an example. The website cannot read a live runner list or start a run by itself, because that needs a token with admin read access; paste the list instead.
 
 ## Privacy
 
-Nothing of it runs on this website, so it keeps and sends nothing here.
+A runner list you paste is read in the tab only and never sent anywhere. The saved workflow keeps its token in a repository secret.
 
 ## How it was checked
 
-Nothing of it runs on this website, so nothing of it was checked here. In docs/app-features.md a feature is marked Built only once it was tried in the app.
+Tests read the gh api runner list, check the choice for each trigger and job, load the workflow as YAML, and run its pick script for real with a stand-in for gh to see it choose the same as the page, including a busy runner, a pull\_request and no token. A scripted run switched runners off and on, picked pull\_request, sent a sample dispatch and read a pasted list; captures at desktop in dark and at 320 pixels in light with larger text.
 
 ## Related
 
