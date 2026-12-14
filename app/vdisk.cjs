@@ -435,6 +435,8 @@ function registerVdiskIpc({ ipcMain, dialog, shell, app, getWin }) {
     stamp(d.path, { attach: opts.readonly ? 'Attached read-only' : 'Attached', detach: 'Detached', compact: 'Compacted', resize: `Resized to ${opts.gb} GB` }[action]);
     return { ok: true };
   });
+  // For Quick pack on a hosted machine: a disk that came back joins the list.
+  return { addDisk(file, text) { store.add(file); stamp(file, text); } };
 }
 
 module.exports = { VD, opener, freeName, writeParts, blockMap, fatFiles, inspectFile, create, collect, summary, quickPack, convert, runDiskpart, makeStore, registerVdiskIpc, PACK_LIMIT, FILE_LIMIT };

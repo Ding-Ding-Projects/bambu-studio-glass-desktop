@@ -16,7 +16,7 @@ The Virtual disk examples page has an On a hosted machine tab. It runs the hoste
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website runs its pipeline on the On a hosted machine tab of the Virtual disk examples page, with real encryption, splitting and part checks and the hosted machine played in the browser tab.
+From the app's record, docs/app-features.md: Partly built in the app. The Virtual disks page has Use a hosted runner beside Quick pack. After a GitHub CLI sign-in with the workflow and delete repository permissions, the app encrypts the files on this PC with a password made for the job (AES-256-GCM in 1 MiB chunks, PBKDF2 key), cuts the stream into parts of at most 1.5 GB with a SHA-256 for each, makes a temporary public repository, keeps the password only as its Actions secret, puts the parts on a draft release and runs one job on a hosted Windows runner. The runner decrypts, packs a VHDX, checks every file and encrypts it again; the app checks each returned part against its record, decrypts beside the source, checks every file and then deletes the repository and reads it back to confirm it is gone. The public run log holds counts and sizes only. The stream format is the same as the website's. Not done yet: it has not been run against the real GitHub or on a real hosted runner. The tests and screenshots use a stand-in GitHub CLI that runs the runner's steps on this machine, so the Windows parts of the runner (and the volume label it would give the disk) are untried. The website runs the same pipeline on the On a hosted machine tab of the Virtual disk examples page.
 
 ## Settings
 

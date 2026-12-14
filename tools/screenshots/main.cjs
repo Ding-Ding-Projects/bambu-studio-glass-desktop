@@ -163,6 +163,11 @@ files.packFolder = path.join(profile, 'Hinge bracket set prints');
 fs.mkdirSync(path.join(files.packFolder, 'G-code'), { recursive: true });
 for (const f of [files.project, files.model, files.model2]) fs.copyFileSync(f, path.join(files.packFolder, path.basename(f)));
 fs.copyFileSync(files.gcode, path.join(files.packFolder, 'G-code', path.basename(files.gcode)));
+// Quick pack on a hosted runner talks to a stand-in for the GitHub CLI, which keeps its
+// repositories in a folder and runs the Pack workflow's own scripts. Nothing reaches GitHub.
+process.env.BSG_RQ_GH = path.join(appDir, 'tests', 'fixtures', 'fake-gh.cjs');
+process.env.FAKE_GH_DIR = path.join(profile, 'Stand-in GitHub');
+fs.mkdirSync(process.env.FAKE_GH_DIR, { recursive: true });
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.

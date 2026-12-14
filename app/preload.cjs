@@ -246,6 +246,18 @@ contextBridge.exposeInMainWorld('bsg', {
     convert: (p, to) => ipcRenderer.invoke('vdisk:convert', p, to),
     act: (p, action, o) => ipcRenderer.invoke('vdisk:act', p, action, o),
     onStep: (fn) => ipcRenderer.on('vdisk:step', (_e, s) => fn(s)),
+    // Quick pack on a hosted machine, through the GitHub CLI.
+    hosted: {
+      state: () => ipcRenderer.invoke('rq:state'),
+      signIn: () => ipcRenderer.invoke('rq:sign-in'),
+      preflight: (paths) => ipcRenderer.invoke('rq:preflight', paths),
+      start: (paths) => ipcRenderer.invoke('rq:start', paths),
+      stop: () => ipcRenderer.invoke('rq:stop'),
+      onCode: (fn) => ipcRenderer.on('rq:code', (_e, c) => fn(c)),
+      onStage: (fn) => ipcRenderer.on('rq:stage', (_e, s) => fn(s)),
+      onLog: (fn) => ipcRenderer.on('rq:log', (_e, l) => fn(l)),
+      onParts: (fn) => ipcRenderer.on('rq:parts', (_e, p) => fn(p)),
+    },
   },
   // Extensions: install, review, permissions, limits and one call at a time.
   ext: {

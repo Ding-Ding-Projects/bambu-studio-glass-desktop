@@ -55,6 +55,13 @@
       el('span', { class: 'g-grow' }, el('b', { text: d.name }), el('span', { class: 'g-cap', text: metaOf(d) })),
       el('span', { class: 'g-vd-st', text: stateText(d) })));
     }
+    // The chosen disk stays in sight when the list is longer than its panel, such as a disk that just came back.
+    const onRow = listBox.querySelector('.is-on');
+    if (onRow) requestAnimationFrame(() => {
+      const box = listBox.getBoundingClientRect(); const row = onRow.getBoundingClientRect();
+      if (row.bottom > box.bottom) listBox.scrollTop += row.bottom - box.bottom + 8;
+      else if (row.top < box.top) listBox.scrollTop -= box.top - row.top + 8;
+    });
     if (!shown.length) listBox.append(el('p', { class: 'g-cap g-vd-none', text: st.disks.length ? 'No disk matches.' : 'No disks yet. Add a disk file, make a new disk, or drop files on Quick pack.' }));
     osNote.textContent = windows() ? 'Attach, detach, compact, resize and merge ask Windows for administrator rights.' : 'Attach, detach, compact, resize and merge need Microsoft Windows. Here they show the diskpart lines; new disks, convert and Quick pack work on this computer.';
   }
@@ -216,16 +223,132 @@
   const stepList = el('ol', { class: 'g-vd-steps' });
   const bar = el('div', { class: 'g-vd-bar' }, el('i'));
   const packBtn = el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => runPack() });
-  const hostedBtn = el('button', { type: 'button', class: 'g-btn is-tonal', title: 'Packing on a hosted machine is not in the app yet. The website shows it on its Virtual disk examples page.', disabled: true }, Kit.icon('cloud', 16), 'Use a hosted runner');
+  const hostedBtn = el('button', { type: 'button', class: 'g-btn is-tonal', onclick: () => setHosted(!st.hosted) });
   const resultBox = el('div', { class: 'g-vd-result', role: 'status', hidden: true });
+  const expressRow = el('label', { class: 'g-vd-express' }, el('div', { class: 'g-grow' }, el('b', { text: 'Express mode' }), el('span', { class: 'g-cap', text: 'Creates the disk the moment files are dropped.' })), expressSw);
+
+  // ---------- Quick pack on a hosted runner ----------
+  const hapi = api.hosted;
+  const RQ = [
+    ['Encrypt', 'Each file is encrypted on this PC with a password made for the job.'],
+    ['Split', 'The encrypted stream is cut into parts of at most 1.5 GB.'],
+    ['Upload', 'Parts go to a new temporary public repository. The password is only its Actions secret.'],
+    ['Pack on runner', 'A hosted Windows runner decrypts, packs a VHDX and checks every file.'],
+    ['Encrypt again', 'The runner encrypts the VHDX and splits it again.'],
+    ['Download', 'Each part is checked against its recorded hash.'],
+    ['Rejoin and check', 'Decrypted beside the source; every file checked by SHA-256.'],
+    ['Delete repository', 'Deleted and read back to confirm it is gone.'],
+  ];
+  const rq = { gh: null, stages: RQ.map(() => ({ state: '', text: 'Waiting' })), log: [], up: [], down: [], checks: [], code: null, busy: false };
+  const ghCard = el('div', { class: 'g-vd-gh' });
+  const checkList = el('ul', { class: 'g-vd-checks' });
+  const rqSteps = el('ol', { class: 'g-vd-steps g-vd-rqsteps' });
+  const partsBox = el('div', { class: 'g-vd-parts' });
+  const logList = el('ol', { class: 'g-vd-rqlog', 'aria-label': 'Public run log' });
+  const rqBtn = el('button', { type: 'button', class: 'g-btn is-filled', dataset: { g: 'cta' }, onclick: () => (rq.busy ? stopHosted() : startHosted()) });
+  const hostedBox = el('div', { class: 'g-vd-hosted', hidden: true },
+    ghCard, checkList, rqSteps, partsBox,
+    el('div', { class: 'g-vd-logcard' }, el('div', { class: 'g-vd-loghead' }, el('b', { text: 'Public run log' }), el('span', { class: 'g-cap', text: 'Counts and sizes only, never a file name' })), logList));
+
   const right = el('aside', { class: 'g-glass g-vd-right', dataset: { g: 'panel' } },
     el('h2', { text: 'Quick pack' }),
-    drop,
-    el('label', { class: 'g-vd-express' }, el('div', { class: 'g-grow' }, el('b', { text: 'Express mode' }), el('span', { class: 'g-cap', text: 'Creates the disk the moment files are dropped.' })), expressSw),
-    srcBox, stepList, bar, el('div', { class: 'g-vd-acts' }, packBtn, hostedBtn), resultBox);
+    drop, expressRow,
+    srcBox, stepList, bar, hostedBox, el('div', { class: 'g-vd-acts' }, packBtn, rqBtn, hostedBtn), resultBox);
+
+  async function setHosted(on) {
+    if (rq.busy) return;
+    st.hosted = on; st.result = null; st.step = ''; st.copy = null;
+    if (on) { rq.gh = await hapi.state(); if (st.pack) { const p = await hapi.preflight(st.pack.paths); rq.checks = p.ok ? p.checks : []; } }
+    drawPack();
+  }
+  function drawHosted() {
+    hostedBox.hidden = !st.hosted;
+    rqBtn.hidden = !st.hosted;
+    hostedBtn.textContent = '';
+    hostedBtn.append(Kit.icon(st.hosted ? 'disk' : 'cloud', 16), st.hosted ? 'Pack on this PC' : 'Use a hosted runner');
+    hostedBtn.disabled = rq.busy;
+    if (!st.hosted) return;
+    const g = rq.gh || {};
+    ghCard.textContent = '';
+    const ready = g.signedIn && g.ready;
+    ghCard.append(el('span', { class: `g-vd-ghic${ready ? ' is-ok' : ''}` }, Kit.icon(ready ? 'check' : 'user', 20)),
+      el('div', { class: 'g-grow' }, el('b', { text: 'GitHub' }),
+        el('span', { class: 'g-cap', text: !rq.gh ? 'Checking the GitHub CLI...' : !g.installed ? 'The GitHub CLI (gh) is not installed on this PC.' : !g.signedIn ? 'Not signed in. The job runs on your own account.' : g.ready ? `Signed in as ${g.login}. Jobs run on this account.` : `Signed in as ${g.login}. It still needs the workflow and delete repository permissions.` })),
+      ready ? el('span', { class: 'g-chip is-ok' }, 'Ready') : el('button', { type: 'button', class: 'g-btn is-tonal', disabled: !g.installed, onclick: () => signIn() }, Kit.icon('key', 16), 'Sign in'));
+    if (rq.code) ghCard.append(el('div', { class: 'g-vd-code' }, el('span', { class: 'g-cap', text: 'Enter this code on GitHub\'s device page, which just opened:' }), el('b', { text: rq.code })));
+    checkList.textContent = '';
+    for (const c of rq.checks) checkList.append(el('li', { class: c.ok ? 'is-ok' : 'is-warn' }, Kit.icon(c.ok ? 'check' : 'warn', 14), el('span', { text: c.label }), el('b', { text: c.val })));
+    checkList.hidden = !rq.checks.length;
+    rqSteps.textContent = '';
+    RQ.forEach(([t, sub], i) => {
+      const s = rq.stages[i];
+      rqSteps.append(el('li', { class: `g-vd-stepi${s.state ? ` is-${s.state}` : ''}` },
+        el('span', { class: 'g-vd-num' }, s.state === 'done' ? Kit.icon('check', 14) : s.state === 'bad' ? Kit.icon('x', 14) : String(i + 1)),
+        el('div', { class: 'g-grow' }, el('b', { text: t }), el('span', { class: 'g-cap', text: sub })),
+        el('span', { class: `g-chip${s.state === 'done' ? ' is-ok' : s.state === 'bad' ? ' is-warn' : s.state === 'now' ? ' is-on' : ''}` }, s.text)));
+    });
+    partsBox.textContent = '';
+    const partRow = (p, mark) => el('li', { class: p.bad ? 'is-bad' : '' }, Kit.icon(p.bad ? 'warn' : mark, 14), el('b', { text: p.name }), el('span', { class: 'g-cap', text: size(p.size) }), el('code', { text: `${p.sha256.slice(0, 12)}...` }), p.bad ? el('span', { class: 'g-cap is-warn', text: p.bad }) : null);
+    if (rq.up.length) partsBox.append(el('b', { class: 'g-vd-parthead', text: 'Sent' }), el('ul', {}, rq.up.map((p) => partRow(p, 'upload'))));
+    if (rq.down.length) partsBox.append(el('b', { class: 'g-vd-parthead', text: 'Back' }), el('ul', {}, rq.down.map((p) => partRow(p, 'download'))));
+    partsBox.hidden = !rq.up.length;
+    logList.textContent = '';
+    for (const l of rq.log.slice(-60).reverse()) logList.append(el('li', {}, el('time', { text: l.slice(0, 8) }), el('span', { text: l.slice(10) })));
+    if (!rq.log.length) logList.append(el('li', { class: 'g-cap' }, el('span', { text: 'Nothing has run yet.' })));
+    rqBtn.textContent = '';
+    rqBtn.append(Kit.icon(rq.busy ? 'stop' : 'cloud', 16), rq.busy ? 'Stop' : st.pack ? 'Pack on a hosted runner' : 'Pick files to pack');
+    rqBtn.disabled = !rq.busy && !!st.pack && !ready;
+    if (rq.busy) delete rqBtn.dataset.g; else rqBtn.dataset.g = 'cta';
+  }
+  async function signIn() {
+    rq.code = null; drawPack();
+    const r = await hapi.signIn();
+    rq.code = null;
+    rq.gh = await hapi.state();
+    drawPack();
+    if (!r.ok) Kit.toast(r.error, { error: true });
+    else Kit.toast(`Signed in to GitHub as ${r.login}.`);
+  }
+  async function startHosted() {
+    if (!st.pack) { pickPack(); return; }
+    const g = rq.gh || {};
+    // The name is asked again now, because a disk packed since may have taken the plain one.
+    const pre = await hapi.preflight(st.pack.paths);
+    const target = (pre && pre.ok && pre.target) || st.pack.target;
+    const ok = await Kit.dialog({ title: 'Pack on a hosted runner?', body: [
+      el('p', { text: `This makes a temporary public repository on the GitHub account ${g.login}, runs one job on a hosted Windows runner and deletes the repository afterwards.` }),
+      el('ul', { class: 'g-vd-confirm' },
+        el('li', { text: 'Every file is encrypted on this PC first, with a password made for this job.' }),
+        el('li', { text: 'The password is only the repository\'s Actions secret. The parts sit on a draft release, and the run log holds no file names.' }),
+        el('li', { text: `The disk comes back as ${target}, beside the source, and is checked file by file.` })),
+    ], actions: [{ label: 'Cancel', value: false }, { label: 'Start the job', value: true, kind: 'filled', icon: 'cloud' }] });
+    if (!ok) return;
+    rq.busy = true; rq.log = []; rq.up = []; rq.down = []; st.result = null;
+    rq.stages = RQ.map(() => ({ state: '', text: 'Waiting' }));
+    drawPack();
+    const r = await hapi.start(st.pack.paths);
+    rq.busy = false;
+    if (r.ok) {
+      st.result = { ...r, planned: r.size, disk: r.size, grew: false, hosted: true };
+      drawPack();
+      if (motion() && r.matched === r.files) { const b = resultBox.getBoundingClientRect(); Kit.celebrate(b.left + b.width / 2, b.top + 30); }
+      Kit.toast(r.matched === r.files ? `${r.name} came back from the hosted runner. Every file matches.` : `${r.bad.length} files in ${r.name} differ.`, { error: r.matched !== r.files });
+      await load(r.file);
+    } else {
+      drawPack();
+      Kit.toast(`${r.error}${r.deleted === false ? ' The temporary repository is still there; delete it on GitHub.' : ''}`, { error: true });
+    }
+  }
+  function stopHosted() { hapi.stop(); }
+  hapi.onCode((c) => { rq.code = c.code; drawPack(); });
+  hapi.onStage((s) => { rq.stages[s.n] = { state: s.state, text: s.text }; drawPack(); });
+  hapi.onLog((l) => { rq.log.push(l); drawPack(); });
+  hapi.onParts((p) => { rq.up = p.up || []; rq.down = p.down || []; drawPack(); });
 
   function drawPack() {
     expressIn.checked = st.express;
+    expressRow.hidden = !!st.hosted; stepList.hidden = !!st.hosted; packBtn.hidden = !!st.hosted;
+    drawHosted();
     const p = st.pack;
     srcBox.textContent = '';
     if (p) {
@@ -243,7 +366,7 @@
     });
     const pct = st.result ? 100 : st.copy ? Math.round((st.copy.done / Math.max(1, st.copy.total)) * 100) : 0;
     bar.firstChild.style.width = `${pct}%`;
-    bar.hidden = !st.busy && !st.result;
+    bar.hidden = st.hosted || (!st.busy && !st.result);
     bar.classList.toggle('is-grew', !!(st.result && st.result.grew));
     packBtn.textContent = '';
     packBtn.append(Kit.icon(st.busy === 'pack' ? 'refresh' : 'box', 16), st.busy === 'pack' ? 'Packing...' : p ? `Pack ${p.target}` : 'Pick files to pack');
@@ -256,10 +379,10 @@
       resultBox.classList.toggle('is-bad', !ok);
       resultBox.append(el('div', { class: 'g-vd-burst', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')),
         el('b', { text: ok ? `${r.name} is ready` : `${r.name} was written, but some files differ` }),
-        el('span', { class: 'g-cap', text: r.grew ? `Planned ${size(r.planned)}. The files needed more, so the disk grew to ${size(r.disk)} without asking.` : `Planned ${size(r.planned)}, and the files fit.` }),
+        el('span', { class: 'g-cap', text: r.hosted ? `Packed on a hosted runner in ${r.parts} ${r.parts === 1 ? 'part' : 'parts'} each way, and the temporary repository ${r.deleted ? 'is deleted' : 'could not be deleted; delete it on GitHub'}.` : r.grew ? `Planned ${size(r.planned)}. The files needed more, so the disk grew to ${size(r.disk)} without asking.` : `Planned ${size(r.planned)}, and the files fit.` }),
         el('div', { class: 'g-vd-facts' },
-          el('span', { class: 'g-chip' }, Kit.icon('disk', 14), `Planned size ${size(r.planned)}`),
-          el('span', { class: `g-chip${r.grew ? ' is-on' : ''}` }, Kit.icon('scale', 14), r.grew ? `Automatic growth to ${size(r.disk)}` : 'No growth needed'),
+          r.hosted ? el('span', { class: 'g-chip' }, Kit.icon('disk', 14), `Disk file ${size(r.size)}`) : el('span', { class: 'g-chip' }, Kit.icon('disk', 14), `Planned size ${size(r.planned)}`),
+          r.hosted ? el('span', { class: `g-chip${r.deleted ? ' is-ok' : ' is-warn'}` }, Kit.icon(r.deleted ? 'trash' : 'warn', 14), r.deleted ? 'Repository deleted' : 'Repository still there') : el('span', { class: `g-chip${r.grew ? ' is-on' : ''}` }, Kit.icon('scale', 14), r.grew ? `Automatic growth to ${size(r.disk)}` : 'No growth needed'),
           el('span', { class: `g-chip${ok ? ' is-ok' : ' is-warn'}` }, Kit.icon(ok ? 'check' : 'warn', 14), `${r.matched} of ${r.files} files match by SHA-256`),
           el('span', { class: 'g-chip' }, Kit.icon('shield', 14), 'Nothing overwritten, moved or deleted')),
         ok ? null : el('span', { class: 'g-cap is-warn', text: `Differ: ${r.bad.slice(0, 5).join(', ')}${r.bad.length > 5 ? ` and ${r.bad.length - 5} more` : ''}` }),
@@ -274,9 +397,10 @@
     if (!s.ok) { Kit.toast(s.error, { error: true }); return; }
     st.pack = { ...s, paths };
     st.result = null; st.step = ''; st.copy = null;
+    if (st.hosted) { const p = await hapi.preflight(paths); rq.checks = p.ok ? p.checks : []; }
     drawPack();
     if (s.tooBig) Kit.toast(`These come to ${size(s.total)}. Quick pack in the app makes disks up to 256 GB.`, { error: true });
-    else if (st.express) runPack();
+    else if (st.express && !st.hosted) runPack();
   }
   async function pickPack() { setPack(await api.pickPack()); }
   async function runPack() {
@@ -395,7 +519,7 @@
   root.append(el('div', { class: 'g-vd-grid' }, left, centre, right));
   drawPack(); drawDetail();
   load();
-  ui.vdisks = { state: () => st, load, pick, setPack, pickPack, runPack, convert, act, drawScript, stem };
+  ui.vdisks = { state: () => st, hosted: () => rq, setHosted, startHosted, load, pick, setPack, pickPack, runPack, convert, act, drawScript, stem };
   ui.addCommand({ label: 'Virtual disks', run: () => ui.showWorkspace('vdisks') });
   ui.addCommand({ label: 'Quick pack files into a VHDX', run: () => { ui.showWorkspace('vdisks'); pickPack(); } });
 })();

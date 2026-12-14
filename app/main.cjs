@@ -39,6 +39,7 @@ const { registerTicketsIpc } = require('./tickets.cjs');
 const { registerDrawIpc } = require('./draw.cjs');
 const { registerDimSumIpc } = require('./dimsum.cjs');
 const { registerVdiskIpc } = require('./vdisk.cjs');
+const { registerRqpackIpc } = require('./rqpack-host.cjs');
 const { registerExtensionsIpc } = require('./extensions.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
@@ -237,7 +238,10 @@ function registerIpc() {
   registerTicketsIpc({ ipcMain, app, shell, clipboard, dialog, getWin: () => win });
   registerDrawIpc({ ipcMain, dialog, getWin: () => win });
   registerDimSumIpc({ ipcMain, app, net, nativeImage });
-  registerVdiskIpc({ ipcMain, dialog, shell, app, getWin: () => win });
+  const vdiskList = registerVdiskIpc({ ipcMain, dialog, shell, app, getWin: () => win });
+  // BSG_RQ_GH names a stand-in for the GitHub CLI, used only by the screenshot runner.
+  const rqTools = process.env.BSG_RQ_GH ? { gh: process.execPath, ghPre: [process.env.BSG_RQ_GH], env: { ELECTRON_RUN_AS_NODE: '1' } } : {};
+  registerRqpackIpc({ ipcMain, shell, getWin: () => win, onDone: vdiskList.addDisk, tools: rqTools });
   registerExtensionsIpc({ ipcMain, dialog, shell, app, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });

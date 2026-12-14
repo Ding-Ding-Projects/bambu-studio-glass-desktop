@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Packs one Quick pack job for Bambu Studio Glass on a hosted Windows runner.
+#
+# The app on the owner's computer makes this temporary repository, puts this
+# workflow and its scripts in it, starts the run and deletes the repository
+# when the disk is back. workflow_dispatch is the only trigger, and the job
+# only runs when the repository's owner started it.
+#
+# The files arrive encrypted with AES-256-GCM under a password made for this
+# one job, kept here only as the BSG_RQ_PASS secret. The parts sit on a draft
+# release, which only people with write access can see. The log holds counts,
+# part numbers and sizes: never a file name.
+name: Pack
+run-name: pack ${{ inputs.job }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job id (16 hex digits)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pack-${{ inputs.job }}
+
+jobs:
+  pack:
+    if: github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOB: ${{ inputs.job }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check the job
+        run: |
+          if ($env:JOB -cnotmatch '^[0-9a-f]{16}$') { Write-Output 'The job id is not valid.'; exit 1 }
+
+      - name: Get the packing scripts
+        run: |
+          git init -q tools
+          git -C tools remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git -C tools fetch -q --depth 1 origin $env:GITHUB_SHA
+          git -C tools checkout -q FETCH_HEAD -- .github/rqpack
+
+      - name: Get the parts
+        run: |
+          gh release download "job-$env:JOB" -R $env:GITHUB_REPOSITORY --pattern 'part-*.bin' --pattern record.json --dir in
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check and decrypt
+        env:
+          BSG_RQ_PASS: ${{ secrets.BSG_RQ_PASS }}
+        run: |
+          node tools/.github/rqpack/runner.cjs unpack in work/files
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item -Recurse -Force in
+
+      - name: Pack the VHDX
+        run: |
+          node tools/.github/rqpack/runner.cjs pack work/files
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item -Recurse -Force work/files
+
+      - name: Encrypt again
+        env:
+          BSG_RQ_PASS: ${{ secrets.BSG_RQ_PASS }}
+        run: |
+          node tools/.github/rqpack/runner.cjs seal work/pack.vhdx out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item -Force work/pack.vhdx
+
+      - name: Hand the parts back
+        run: |
+          $files = (Get-ChildItem out).FullName
+          gh release upload "job-$env:JOB" -R $env:GITHUB_REPOSITORY @files --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Clean up
+        if: always()
+        run: |
+          Remove-Item -Recurse -Force in, work, out -ErrorAction SilentlyContinue
