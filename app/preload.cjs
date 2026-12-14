@@ -389,6 +389,12 @@ contextBridge.exposeInMainWorld('bsg', {
     removeIdea: (id) => ipcRenderer.invoke('records:removeIdea', id),
     restoreIdea: (idea) => ipcRenderer.invoke('records:restoreIdea', idea),
   },
+  // Project board: read ROADMAP.md and its history, and keep the cards started on this computer.
+  board: {
+    read: (pick) => ipcRenderer.invoke('board:read', pick),
+    start: (key) => ipcRenderer.invoke('board:start', key),
+    back: (key) => ipcRenderer.invoke('board:back', key),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

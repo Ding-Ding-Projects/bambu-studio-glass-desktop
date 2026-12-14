@@ -54,6 +54,7 @@ const { registerRunnersIpc } = require('./runners.cjs');
 const { registerSealBuildIpc } = require('./sealbuild.cjs');
 const { registerMirrorIpc } = require('./mirror.cjs');
 const { registerRecordsIpc } = require('./records.cjs');
+const { registerBoardIpc } = require('./board.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -275,6 +276,7 @@ function registerIpc() {
   registerSealBuildIpc({ ipcMain, dialog, getWin: () => win });
   registerMirrorIpc({ ipcMain, dialog, getWin: () => win });
   registerRecordsIpc({ ipcMain, app, dialog, getWin: () => win });
+  registerBoardIpc({ ipcMain, app, dialog, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });

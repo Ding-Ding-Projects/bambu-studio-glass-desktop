@@ -16,7 +16,7 @@ The Project board page shows the roadmap as a board linked to this repository, i
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page).
+From the app's record, docs/app-features.md: Partly built in the app. Project board reads ROADMAP.md from a repository folder on this computer (app/ui/board.js, app/board.cjs), with when each line was added and the commit that ticked it, read with git. To do, In progress and Done, with a search and a label filter; done cards show their completion time and the commit as proof. Start and Back to To do are kept in the app profile and dropped once the line is ticked. Simulate a Projects limitation is off by default and writes nothing. Pictured on this repository's own roadmap (14 December 2026). GitHub Projects is not used. Website: The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page).
 
 ## Settings
 

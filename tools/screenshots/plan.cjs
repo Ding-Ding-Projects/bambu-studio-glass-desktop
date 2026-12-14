@@ -468,6 +468,10 @@ module.exports = {
     { name: 'records-coverage', run: `{ const r = window.bsgUi.records; r.set({ cat: 3, sel: 'feat-discussion-records' }); r.check(); }`, wait: 1600 },
     { name: 'records-build', run: `{ const r = window.bsgUi.records; r.set({ cat: 0 }); r.simulate(); }`, wait: 1800 },
     { name: 'records-progress', run: `{ const r = window.bsgUi.records; r.simulate(); const p = r.state().data.recs.find((x) => x.c === 2); r.set({ cat: 2, sort: 'most', sel: p ? p.k : '' }); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1600 },
+    { name: 'board', run: go('board') + `window.bsgUi.board.load();`, wait: 5000 },
+    { name: 'board-started', run: `(async () => { const b = window.bsgUi.board; const todo = b.state().data.cards.filter((c) => !c.done); await b.start(todo[1].key); await b.start(todo[0].key); })();`, wait: 1600 },
+    { name: 'board-label', run: `{ const b = window.bsgUi.board; const d = b.state().data; const l = d.labels.find((x) => d.cards.some((c) => c.s === x.s && !c.done)); b.set({ label: String(l.s) }); document.querySelectorAll('.g-toast').forEach((t) => t.remove()); }`, wait: 1400 },
+    { name: 'board-limitation', run: `(async () => { const b = window.bsgUi.board; const st = b.state(); for (const k of Object.keys(st.started)) await b.back(k); b.set({ label: '' }); const sw = document.querySelector('#ws-board .g-pb-sim input[role=switch]'); sw.checked = true; sw.dispatchEvent(new Event('change')); setTimeout(() => document.querySelectorAll('.g-toast').forEach((t) => t.remove()), 300); })();`, wait: 1600 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

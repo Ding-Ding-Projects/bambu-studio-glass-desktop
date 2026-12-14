@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 71, Not yet 1, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 72, Not yet 0, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -198,7 +198,7 @@ Counts: Built 45, Part 71, Not yet 1, Website 14, Not for this app 8, 139 in all
 | Hand-off record (`handoff-record`) | Built | HANDOFF.md. |
 | Closeout prompt (`closeout-prompt`) | Built | CLOSEOUT_PROMPT.md. |
 | Discussions as a running record (`discussion-records`) | Part | Discussion records reads the record with git from a repository folder on this computer (`app/ui/records.js`, `app/records.cjs`): one announcement per release tag with its commits, the newest pinned by the app and a welcome record pinned by the project; one progress record per roadmap section with its ticked lines; and one record per feature with the commits that changed its article and its state in this list. Check coverage, Simulate a new build (only the app pin moves, nothing is posted) and ideas kept in the app profile work, and were pictured on this repository's own history (14 December 2026). Nothing is posted: GitHub Discussions are not turned on. Website: The website keeps the running record itself on its Discussion records page, rebuilt from git each build: an announcement per release, a progress record per roadmap section and one record per feature found by its id. GitHub Discussions are not turned on. |
-| Project board (`project-board`) | Not yet |  The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page). |
+| Project board (`project-board`) | Part | Project board reads ROADMAP.md from a repository folder on this computer (`app/ui/board.js`, `app/board.cjs`), with when each line was added and the commit that ticked it, read with git. To do, In progress and Done, with a search and a label filter; done cards show their completion time and the commit as proof. Start and Back to To do are kept in the app profile and dropped once the line is ticked. Simulate a Projects limitation is off by default and writes nothing. Pictured on this repository's own roadmap (14 December 2026). GitHub Projects is not used. Website: The website shows the roadmap as a project board linked to the repository: To do, In progress and Done, each done card with the commit that ticked it (Project board page). |
 | Repository operations card (`operational-skill`) | Built | `docs/operations.md`, one page on how to work in this repository. |
 
 ## Shared rules and other projects

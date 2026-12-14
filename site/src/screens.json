@@ -233,6 +233,10 @@
     {"file":"records.png","title":"Discussion records","surface":"Desktop app","theme":"dark","alt":"Discussion records read from this repository's own history: categories with counts, feature records coverage, the record list and the welcome record pinned by the project."},
     {"file":"records-coverage.png","title":"Discussion records: coverage checked","surface":"Desktop app","theme":"dark","alt":"Feature records shown with the coverage check passed, 139 of 139, and one feature record with its commits and its state in the desktop app."},
     {"file":"records-build.png","title":"Discussion records: simulated build","surface":"Desktop app","theme":"dark","alt":"A simulated new build announcement pinned by the app, the earlier build unpinned and the project's welcome pin kept, with nothing posted."},
-    {"file":"records-progress.png","title":"Discussion records: progress","surface":"Desktop app","theme":"dark","alt":"Progress records sorted by most changes, with one roadmap section's ticked lines shown as milestones with their commits."}
+    {"file":"records-progress.png","title":"Discussion records: progress","surface":"Desktop app","theme":"dark","alt":"Progress records sorted by most changes, with one roadmap section's ticked lines shown as milestones with their commits."},
+    {"file":"board.png","title":"Project board","surface":"Desktop app","theme":"dark","alt":"The roadmap read from this repository as To do, In progress and Done, each done card with its completion time and the commit that ticked it."},
+    {"file":"board-started.png","title":"Project board: started cards","surface":"Desktop app","theme":"dark","alt":"Two cards started on this computer in In progress, each with its start time and Back to To do."},
+    {"file":"board-label.png","title":"Project board: one label","surface":"Desktop app","theme":"dark","alt":"The board filtered to one roadmap section, with each column's count showing how many of its cards match."},
+    {"file":"board-limitation.png","title":"Project board: Projects limitation","surface":"Desktop app","theme":"dark","alt":"Simulate a Projects limitation turned on: the repository line marked Projects off and the note that the board carries on from ROADMAP.md."}
 ]
 }
