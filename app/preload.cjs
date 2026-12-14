@@ -369,6 +369,12 @@ contextBridge.exposeInMainWorld('bsg', {
     open: () => ipcRenderer.invoke('runners:open'),
     saveWorkflow: (text, job) => ipcRenderer.invoke('runners:saveWorkflow', text, job),
   },
+  // Sealed builds on a public builder: a file to seal, a sealed payload to save, builder files to write.
+  seal: {
+    pick: () => ipcRenderer.invoke('seal:pick'),
+    save: (bytes, id) => ipcRenderer.invoke('seal:save', bytes, id),
+    builder: (name, files) => ipcRenderer.invoke('seal:builder', name, files),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

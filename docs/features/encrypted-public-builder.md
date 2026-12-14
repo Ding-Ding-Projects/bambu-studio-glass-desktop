@@ -16,7 +16,7 @@ Tools has a Sealed builds on a public builder page, with an Owner view and a Pub
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website seals a real payload with AES-256-GCM under an opaque id, opens it with the builder's own script rules, and scans the builder's public files for private names on the Sealed builds on a public builder page.
+From the app's record, docs/app-features.md: Partly built in the app. The Sealed builds on a public builder page seals a real payload (the sample source zip or a file you pick) with AES-256-GCM under an opaque id and a key made in the window, opens it with the builder's own rules and stops on a wrong key, shows the route with its builder-unavailable stop and no unsealed fallback, scans the builder's public files for private names, shows what a public visitor sees, and writes the builder files into a folder only when the scan is clean. Nothing is pushed or dispatched: there is no real public builder yet.
 
 ## Settings
 

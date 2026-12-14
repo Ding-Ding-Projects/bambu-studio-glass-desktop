@@ -51,6 +51,7 @@ const { registerForgeIpc } = require('./forge.cjs');
 const { registerHubIpc } = require('./hub.cjs');
 const { registerSigningIpc } = require('./signing.cjs');
 const { registerRunnersIpc } = require('./runners.cjs');
+const { registerSealBuildIpc } = require('./sealbuild.cjs');
 
 const squirrelEvent = handleSquirrelEvent(app);
 // The profile folder may have been moved (Where your data lives); this must run before anything
@@ -269,6 +270,7 @@ function registerIpc() {
   registerHubIpc({ ipcMain, app, dialog, shell, getWin: () => win });
   registerSigningIpc({ ipcMain, dialog, getWin: () => win });
   registerRunnersIpc({ ipcMain, dialog, getWin: () => win });
+  registerSealBuildIpc({ ipcMain, dialog, getWin: () => win });
   registerUpdateIpc({ ipcMain, app, shell, net, getWin: () => win, getPrefs: () => shellParts.store.get() });
   registerProjectMeshIpc({ ipcMain, checked, allow, workDir: () => fs.mkdtempSync(path.join(workDir(), 'import-')) });
   const projectHistory = registerProjectHistoryIpc({ ipcMain, app, dialog, getWin: () => win, checked });
