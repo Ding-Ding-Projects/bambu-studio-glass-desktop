@@ -105,6 +105,6 @@
     ui.addCommand({ label: name, run: open });
     ui.onPrefs(draw);
     draw();
-    return { create, open, draw, all, editor: create(() => t('File operations', '檔案操作')) };
+    return { create, open, draw, all, queues: () => queues.slice(), editor: create(() => t('File operations', '檔案操作')) };
   };
 })();

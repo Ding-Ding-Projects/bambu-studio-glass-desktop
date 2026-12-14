@@ -344,6 +344,17 @@ contextBridge.exposeInMainWorld('bsg', {
     open: (url) => ipcRenderer.invoke('forge:open', url),
     onStep: (fn) => ipcRenderer.on('forge:step', (_e, s) => fn(s)),
   },
+  // Status in Discord: the session view and its inbox live in one folder the Status Hub reads.
+  hub: {
+    folder: (f) => ipcRenderer.invoke('hub:folder', f),
+    pick: () => ipcRenderer.invoke('hub:pick'),
+    reveal: () => ipcRenderer.invoke('hub:reveal'),
+    publish: (view) => ipcRenderer.invoke('hub:publish', view),
+    answers: () => ipcRenderer.invoke('hub:answers'),
+    take: (file) => ipcRenderer.invoke('hub:take', file),
+    sample: (a) => ipcRenderer.invoke('hub:sample', a),
+    presence: () => ipcRenderer.invoke('hub:presence'),
+  },
   mc: {
     list: () => ipcRenderer.invoke('mc:list'),
     create: (spec) => ipcRenderer.invoke('mc:create', spec),

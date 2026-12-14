@@ -74,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -182,6 +182,7 @@
     { label: 'API runner', icon: 'code', run: () => showWorkspace('api') },
     { label: 'Publish to a forge', icon: 'branch', run: () => showWorkspace('forge') },
     { label: 'Words behind a lock', icon: 'lock', run: () => showWorkspace('wordlock') },
+    { label: 'Status in Discord', icon: 'globe', run: () => showWorkspace('hub') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 

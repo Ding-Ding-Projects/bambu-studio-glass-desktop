@@ -144,6 +144,10 @@
     // Words behind a lock (lib/wordlock.js): the words file sealed with a PIN or password. While it
     // is set, wordsEntries stays empty and the words live only in this sealed box.
     wordsLock: { default: null, check: (v) => v === null || WordLock.lockOk(v) },
+    // Status in Discord (hub.js): the folder the Status Hub reads, and whether the session view is
+    // written again whenever a session changes.
+    hubFolder: { default: '', check: (v) => typeof v === 'string' && v.length <= 1000 && !/[\u0000-\u001f]/.test(v) },
+    hubAuto: { default: false, check: (v) => typeof v === 'boolean' },
     school: { default: { on: false, lock: null }, check: (v) => Comfort.schoolOk(v) },
     rules: { default: [], check: (v) => Comfort.rulesOk(v) },
     // The logo inside the app (lib/logo.js): the choice, and the user's own picture as a square PNG.

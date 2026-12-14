@@ -429,6 +429,13 @@ module.exports = {
     { name: 'wordlock-scan', run: `document.querySelector('.g-wl-right').scrollTop = 9999;`, wait: 900 },
     { name: 'wordlock-locked', run: `document.querySelector('.g-wl-right').scrollTop = 0; window.bsgUi.wordLock.lockNow(); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1400 },
     { run: `window.bsgUi.setOpenWords(null);` + pref('wordsLock', null) + pref('wordsEntries', null) + pref('wordsFileName', '') + pref('wordsBytes', 0), wait: 300 },
+    // Status in Discord: a save that stops pauses the file queue, which asks its question; the
+    // reply is a sample written into the inbox, read back and then used here.
+    { run: `{ let tries = 0; window.bsgUi.jobs.editor.submit({ label: 'Save Twisted vase.3mf', run: async () => (tries++ ? { ok: true } : { ok: false, error: 'the disk was full' }) }); } await new Promise((r) => setTimeout(r, 400)); document.querySelectorAll('.g-toast').forEach((n) => n.remove());` + go('hub') + `await window.bsgUi.hub.load(); window.bsgUi.hub.pick('queue-file-operations');`, wait: 1500 },
+    { name: 'hub-question', run: `await window.bsgUi.hub.publish(true); document.querySelectorAll('.g-toast').forEach((n) => n.remove()); document.querySelector('.g-hb-replyin').value = 'Try again please'; document.querySelector('.g-hb-replyin').dispatchEvent(new Event('input'));`, wait: 1400 },
+    { name: 'hub-answer', run: `await window.bsgUi.hub.reply('Try again please'); document.querySelectorAll('.g-toast').forEach((n) => n.remove());`, wait: 1600 },
+    { name: 'hub-denied', run: `window.bsgUi.hub.simulateShared(true);`, wait: 1100 },
+    { name: 'hub-used', run: `window.bsgUi.hub.simulateShared(false); await window.bsgUi.hub.useAnswer(0); await new Promise((r) => setTimeout(r, 600)); await window.bsgUi.hub.load(); window.bsgUi.hub.pick('queue-file-operations');`, wait: 1400 },
     { run: go('dimsum') + `window.bsgUi.dimsum.refresh();`, wait: 6000 },
     { name: 'dimsum-page', run: `{ const d = window.bsgUi.dimsum;
         [[62, []], [4, ['task']], [88, []], [9, ['school']], [41, []], [7, []], [95, []], [3, ['problem']], [27, []], [52, []]].forEach(([r, on]) => { d.setSim(on); d.simulate(r); });

@@ -16,7 +16,7 @@ The Discord tab on the Tools page builds the message the Status Hub's bridge wou
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website's Tools page builds the Discord message from the published status.json and checks it against Discord's limits; the bridge in the Status Hub posts.
+From the app's record, docs/app-features.md: Partly built in the app. The Status in Discord page (New tab, or the command search) writes this app's sessions (each job queue, each saved printer and the app itself) to one session view file in a Status Hub folder you pick (app/hub.cjs), by hand or again whenever a session changes, and reads answers from that folder's inbox. A paused job asks its question there; an answer that names Try again or Cancel is shown and used only when you press Use the answer. The #print-status preview is the message the bridge would post, built with the website's Discord rules (app/ui/lib/hubview.js, app/ui/lib/statusout-core.js) and checked against Discord's limits. The app never holds a Discord token: the credentials card shows only what the Hub writes about its bridge token, and the shared token warning is a simulation. Tried with sample replies written into the inbox and a stand-in presence file, in app/tests/hub.test.cjs and the screenshots; no Status Hub or Discord was reached. The website's Tools page builds the Discord message from the published status.json and checks it against Discord's limits; the bridge in the Status Hub posts.
 
 ## Settings
 

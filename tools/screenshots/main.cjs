@@ -317,6 +317,14 @@ process.noAsar = false;
   process.env.BSG_FORGE_API = `http://127.0.0.1:${fport}`;
   process.env.BSG_FORGE_DIR = path.join(profile, 'Forge');
 }
+// Status in Discord: a Status Hub folder on this machine, with a presence file written the way a
+// Hub would, so the credentials card has something to read. No Hub or Discord is reached.
+{
+  const hubDir = path.join(profile, 'Status Hub');
+  fs.mkdirSync(path.join(hubDir, 'inbox'), { recursive: true });
+  fs.writeFileSync(path.join(hubDir, 'hub.json'), JSON.stringify({ bridge: { present: true, permissions: 'read-reply', separate: true, setAt: '2 Dec 2026 by the owner' } }));
+  process.env.BSG_HUB_DIR = hubDir;
+}
 // Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
 // update that asks for one more permission waiting for review, a timelapse renamer installed but not
 // yet allowed, and a package that breaks the rules for the Install refused dialog.
