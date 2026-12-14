@@ -153,8 +153,8 @@ test('the page is wired into the shell, the tab list and the bridge', () => {
   const read = (f) => fs.readFileSync(path.join(ui, f), 'utf8');
   assert.match(read('index.html'), /id="ws-vdisks"/);
   assert.match(read('index.html'), /lib\/vdisk-core\.js[\s\S]*vdisks\.js/);
-  assert.match(read('shell.js'), /'dimsum', 'vdisks'\]/);
-  assert.match(read('workspacetabs.js'), /'dimsum', 'vdisks'\]/);
+  assert.match(read('shell.js'), /'dimsum', 'vdisks'[,\]]/);
+  assert.match(read('workspacetabs.js'), /'dimsum', 'vdisks'[,\]]/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'preload.cjs'), 'utf8'), /vdisk: \{/);
   // The app's copy of the disk writer matches the website's apart from its own header and creator name.
   const strip = (s) => s.replace(/^(\/\/.*\n)+/, '').replace("'Bambu Studio Glass website'", "'Bambu Studio Glass'");

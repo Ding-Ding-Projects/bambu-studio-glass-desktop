@@ -16,7 +16,7 @@ Tools has an Extension examples page. Six sample extensions sit in a list with s
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Not built in the app yet. The website runs six sample extensions on the Extension examples page in a locked-down worker, with real permission, secret, time limit and answer size rules, and checks a picked package without running it.
+From the app's record, docs/app-features.md: Partly built in the app. Extensions page: installs a package (zip, folder or a bare manifest) off and with every permission off, so each one is read and allowed one by one; runs each call as a real program in its own process (Python, JavaScript and PowerShell, plus shell and exe where the system has them) with one JSON-RPC line in and out, a minimal environment, a time limit and an answer size limit; removes printer access codes, sign-in tokens, Wi-Fi passwords and serial numbers before anything is sent; holds an update that asks for new permissions until you allow it or keep the old version; refuses bad packages with the reasons; two extensions are built in (Plate label stamper, Ink cost estimator); a Starter package and a Process log. Changes an extension answers with are shown, not written into the project yet; the app cannot block a program's network use; not tried on Windows yet. The website still runs the six samples on its Extension examples page.
 
 ## Settings
 

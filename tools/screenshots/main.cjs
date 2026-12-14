@@ -163,6 +163,47 @@ files.packFolder = path.join(profile, 'Hinge bracket set prints');
 fs.mkdirSync(path.join(files.packFolder, 'G-code'), { recursive: true });
 for (const f of [files.project, files.model, files.model2]) fs.copyFileSync(f, path.join(files.packFolder, path.basename(f)));
 fs.copyFileSync(files.gcode, path.join(files.packFolder, 'G-code', path.basename(files.gcode)));
+// Sample extension packages for the Extensions page: Spool inventory sync installed and allowed, its
+// update that asks for one more permission waiting for review, a timelapse renamer installed but not
+// yet allowed, and a package that breaks the rules for the Install refused dialog.
+const extApi = require(path.join(appDir, 'extensions.cjs'));
+const extDir = path.join(profile, 'Extension packages');
+fs.mkdirSync(extDir, { recursive: true });
+const spoolProgram = `// Spool inventory sync: subtracts the grams each Ink slot used from a 1000 g spool.
+let b = '';
+process.stdin.on('data', (d) => {
+  b += d;
+  const i = b.indexOf('\\n');
+  if (i < 0) return;
+  const call = JSON.parse(b.slice(0, i));
+  const p = call.params || {};
+  const use = (p.usage && p.usage.slots) || [];
+  const loaded = (p.printer && p.printer.loaded) || {};
+  const left = use.map((s) => (loaded[s.slot] || 'Ink ' + s.slot) + ': ' + Math.max(0, 1000 - s.grams) + ' g left');
+  const result = use.length ? { message: 'Subtracted ' + use.reduce((n, s) => n + s.grams, 0) + ' g from ' + use.length + ' spools.', changes: { notes: left.join('\\n') }, wantsNetwork: 'spool.local:7912' }
+    : { message: 'Ink usage was not sent, so nothing was subtracted.' };
+  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: call.id, result }) + '\\n');
+});
+`;
+const spoolMan = { manifest: 2, id: 'spool-sync', name: 'Spool inventory sync', version: '0.9.2', protocol: 'jsonrpc-stdio/1', run: 'run.js', limits: { callSeconds: 5, answerKB: 256 }, permissions: ['read-ink-usage', 'read-printer-status', 'write-project-notes'] };
+const extPack = (name, man, extra) => {
+  const file = path.join(extDir, name);
+  fs.writeFileSync(file, extApi.zipStore([{ name: 'manifest.json', data: JSON.stringify(man, null, 2) }, ...extra]));
+  return file;
+};
+const spoolOld = extPack('spool-sync-0.9.2.bsgx', spoolMan, [{ name: 'run.js', data: spoolProgram }]);
+const spoolNew = extPack('spool-sync-1.0.0.bsgx', { ...spoolMan, version: '1.0.0', permissions: [...spoolMan.permissions, 'net:spool.local:7912'] }, [{ name: 'run.js', data: spoolProgram }]);
+const tlPack = extPack('timelapse-renamer-0.3.0.bsgx', { manifest: 2, id: 'tl-rename', name: 'Timelapse file renamer', version: '0.3.0', protocol: 'jsonrpc-stdio/1', run: 'rename.py', permissions: ['read-printer-status', 'rename-timelapse'] },
+  [{ name: 'rename.py', data: 'import json, sys\nfor line in sys.stdin:\n    call = json.loads(line)\n    job = call.get("params", {}).get("printer", {}).get("job", "print")\n    print(json.dumps({"jsonrpc": "2.0", "id": call["id"], "result": {"message": f"Named the timelapse after {job}."}}), flush=True)\n' }]);
+files.extBad = extPack('colour-swap-helper.bsgx', { manifest: 3, id: 'colour-swap-helper', name: 'Colour swap helper', version: '0.1.0', protocol: 'jsonrpc-stdio/1', permissions: ['read-printer-status', 'printer-access-code'] }, []);
+const extReady = (async () => {
+  const ex = extApi.makeExtensions({ root: profile });
+  await ex.install(spoolOld);
+  for (const p of spoolMan.permissions) ex.setPerm('spool-sync', p, true);
+  ex.setOn('spool-sync', true);
+  await ex.install(tlPack);
+  await ex.install(spoolNew);
+})();
 // A real door monitor from door-monitor/ on this machine, when a plan asks for one and its packages
 // are installed, so the Door monitor card has something to connect to.
 const monitorDir = path.resolve(__dirname, '..', '..', 'door-monitor', 'server');
@@ -206,6 +247,7 @@ app.on('browser-window-created', (_e, win) => {
       fs.mkdirSync(outDir, { recursive: true });
       await monitorReady;
       await vdReady;
+      await extReady;
       const vars = `const PRINTER = ${JSON.stringify({ name: 'Workshop X1C', host: '127.0.0.1', serial: fake.SERIAL, accessCode: fake.CODE })}; const MONITOR = ${JSON.stringify(MONITOR)};`;
       const run = (code) => win.webContents.executeJavaScript(`(async () => { ${vars} ${code} })()`, true);
       win.setContentSize(plan.size.width, plan.size.height);

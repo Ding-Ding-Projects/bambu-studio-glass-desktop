@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 51, Not yet 21, Website 14, Not for this app 8, 139 in all.
+Counts: Built 45, Part 52, Not yet 20, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -49,7 +49,7 @@ Counts: Built 45, Part 51, Not yet 21, Website 14, Not for this app 8, 139 in al
 | Feature | In the app | Note |
 | --- | --- | --- |
 | First-run setup (`onboarding-wizard`) | Built | First start in six steps, run again from Preferences (`app/ui/firststart.js`). |
-| Extensions (`extension-support`) | Not yet |  The website runs six sample extensions on the Extension examples page in a locked-down worker, with real permission, secret, time limit and answer size rules, and checks a picked package without running it. |
+| Extensions (`extension-support`) | Part | Extensions page: installs a package (zip, folder or a bare manifest) off and with every permission off, so each one is read and allowed one by one; runs each call as a real program in its own process (Python, JavaScript and PowerShell, plus shell and exe where the system has them) with one JSON-RPC line in and out, a minimal environment, a time limit and an answer size limit; removes printer access codes, sign-in tokens, Wi-Fi passwords and serial numbers before anything is sent; holds an update that asks for new permissions until you allow it or keep the old version; refuses bad packages with the reasons; two extensions are built in (Plate label stamper, Ink cost estimator); a Starter package and a Process log. Changes an extension answers with are shown, not written into the project yet; the app cannot block a program's network use; not tried on Windows yet. The website still runs the six samples on its Extension examples page. |
 | Queue an action behind a running job (`queue-instead-of-wait`) | Part | Prepare queues slices and comparisons per project, with cancellation, ordering and recovery. Import can defer a project switch. Other waits and restart persistence are unfinished. The website's Tools page queues downloads to check behind the one being read, says what each waits for and lets any be cancelled. |
 | Browser-style tabs (`tabs`) | Built | Workspace and project strips have search, keyboard navigation, pinning, grouping, close and reopen actions. A restored wide layout keeps the current language and all compact tab choices. Reopen saved files from Home after a restart. |
 | Search with patterns (`regex-search`) | Built | Search fields made by `Kit.search` take regular expressions and have a pattern builder. |

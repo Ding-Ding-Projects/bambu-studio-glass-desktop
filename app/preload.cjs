@@ -247,6 +247,21 @@ contextBridge.exposeInMainWorld('bsg', {
     act: (p, action, o) => ipcRenderer.invoke('vdisk:act', p, action, o),
     onStep: (fn) => ipcRenderer.on('vdisk:step', (_e, s) => fn(s)),
   },
+  // Extensions: install, review, permissions, limits and one call at a time.
+  ext: {
+    list: () => ipcRenderer.invoke('ext:list'),
+    install: (file) => ipcRenderer.invoke('ext:install', file),
+    droppedPaths: (files) => [...files].map((f) => webUtils.getPathForFile(f)),
+    allow: (id) => ipcRenderer.invoke('ext:allow', id),
+    decline: (id) => ipcRenderer.invoke('ext:decline', id),
+    on: (id, on) => ipcRenderer.invoke('ext:on', id, on),
+    perm: (id, perm, on) => ipcRenderer.invoke('ext:perm', id, perm, on),
+    limits: (o) => ipcRenderer.invoke('ext:limits', o),
+    remove: (id) => ipcRenderer.invoke('ext:remove', id),
+    show: (id) => ipcRenderer.invoke('ext:show', id),
+    run: (id, data) => ipcRenderer.invoke('ext:run', id, data),
+    starter: () => ipcRenderer.invoke('ext:starter'),
+  },
   // Dim sum surprise: the start's draw, the launch log and one dish with its picture.
   dimsum: {
     launch: () => ipcRenderer.invoke('dimsum:launch'),
