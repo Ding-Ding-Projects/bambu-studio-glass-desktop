@@ -3663,7 +3663,8 @@
   "Deploy a web app": "部署網頁 App",
   "See a deployed web app": "睇部署咗嘅網頁 App",
   "Roll a web app back": "網頁 App 退返上一版",
-  "Read what is new": "睇有咩新嘢"
+  "Read what is new": "睇有咩新嘢",
+  "Keep every notice": "保留每個通知"
  },
  "patterns": [
   {
