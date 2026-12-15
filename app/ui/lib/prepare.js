@@ -428,7 +428,7 @@
   // inks: [{ slot, name, type, tray }]; trays: the Ink Dispenser's report, [{ label, empty, type }],
   // or null when no printer has reported; objects: [{ name, inks: [slot, ...] }] on this plate.
   // Each fix names the Ink, says plainly what is wrong, and lists the buttons that put it right.
-  function inkMapReport({ inks = [], trays = null, objects = [] } = {}) {
+  function inkMapReport({ inks = [], trays = null, objects = [], nozzles = null } = {}) {
     const base = (t) => (String(t || '').toUpperCase().match(/^[A-Z]+/) || [''])[0];
     const users = (slot) => objects.filter((o) => (o.inks || []).includes(slot)).map((o) => o.name);
     const loaded = Array.isArray(trays) ? trays.filter((t) => !t.empty) : [];
@@ -465,8 +465,19 @@
       Array.isArray(trays) ? { label: 'Types match the trays', detail: typeBad ? 'A tray holds another type' : `${loaded.length} of ${trays.length} trays loaded`, ok: !typeBad }
         : { label: 'Ink Dispenser read', detail: 'Sync to check the trays', ok: false },
       Array.isArray(trays) ? { label: 'Every Ink is in a tray', detail: unloaded ? `${unloaded} not in a tray` : 'All loaded', ok: !unloaded } : null,
-      { label: 'Every Ink is used', detail: usedAll ? 'No spare Inks' : `Ink ${spare.join(' and ')} ${spare.length === 1 ? 'is' : 'are'} not used here`, ok: objects.length ? usedAll : null },
+      { label: 'Every Ink is used', detail: usedAll ? 'No spare Inks' : spare.length === 1 ? `Ink ${spare[0]} is not used here` : `Inks ${spare.slice(0, -1).join(', ')} and ${spare[spare.length - 1]} are not used here`, ok: objects.length ? usedAll : null },
     ].filter(Boolean);
+    // Nozzles, when the printer preset says its size: against the connected printer's hotends.
+    if (nozzles && nozzles.sides && nozzles.sides.length) {
+      const bad = nozzles.sides.filter((x) => x.ok === false);
+      const known = nozzles.sides.some((x) => x.ok !== null);
+      const sizes = [...new Set(nozzles.sides.map((x) => `${x.want} mm`))].join(' and ');
+      checks.push({ label: 'Nozzles match the printer', ok: known ? !bad.length : null,
+        detail: !known ? `Slicing for ${sizes}. Connect a printer to compare` : bad.length ? bad.map((x) => `${x.side === 'Nozzle' ? 'The nozzle' : x.side} wants ${x.want} mm, the printer has ${x.have || 'nothing'}`).join('. ') : `${sizes}, as the printer has on` });
+      if (nozzles.disagree) fixes.push({ slot: 0, tone: 'warn', actions: ['nozzle'],
+        text: `The project slices for ${nozzles.disagree.want} mm, but the printer has ${nozzles.disagree.have} mm on`,
+        why: 'Follow the printer, or keep the size and swap the hotend before you print' });
+    }
     return { fixes, checks };
   }
 
@@ -580,10 +591,52 @@
     };
   }
 
+  // The nozzles the printer preset slices for, one per side, next to the hotends a connected
+  // printer reports. set: the printer preset's settings (nozzle_diameter and physical_extruder_map,
+  // logical order); printer: a connected printer or null; inks: [{ slot, nozzle }] with nozzle
+  // 0 for either side, 1 left, 2 right. Returns null without a nozzle size, else
+  // { sides: [{ extruder, side, want, have, ok, rack, inks }], either, disagree }, left side first.
+  // ok is null when the printer has not said; disagree is { want, have } when a mounted hotend
+  // has another size and no rack hotend covers it, so the user can follow the printer or keep theirs.
+  function nozzleSides({ set, printer, inks, Models } = {}) {
+    const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : String(v).split(','));
+    const sizes = list(set && set.nozzle_diameter).map(Number).filter((d) => d > 0 && d < 2);
+    if (!sizes.length) return null;
+    const map = list(set && set.physical_extruder_map).map(Number);
+    const two = sizes.length > 1;
+    const round = (d) => Math.round(d * 100) / 100;
+    const sides = sizes.map((d, l) => {
+      const extruder = two ? (map[l] === 0 || map[l] === 1 ? map[l] : l) : 0;
+      return { extruder, side: two ? (extruder === 1 ? 'Left' : 'Right') : 'Nozzle', want: round(d), have: '', ok: null, rack: '', inks: [] };
+    }).sort((a, b) => b.extruder - a.extruder);
+    const either = [];
+    for (const ink of inks || []) {
+      const s = two && ink.nozzle === 1 ? sides.find((x) => x.extruder === 1) : two && ink.nozzle === 2 ? sides.find((x) => x.extruder === 0) : null;
+      if (s) s.inks.push(ink.slot); else either.push(ink.slot);
+    }
+    if (!two) { sides[0].inks = either.splice(0); }
+    let disagree = null;
+    const status = printer && printer.status;
+    const check = status && Models ? Models.hotendCheck(printer, sides.map((s) => ({ extruder: s.extruder, diameter: s.want, flow: null }))) : null;
+    if (check) {
+      const mountedList = Array.isArray(status.nozzles) ? status.nozzles : [];
+      for (const s of sides) {
+        const problem = check.problems.find((x) => x.extruder === s.extruder);
+        const mounted = mountedList.find((n) => !n.rack && n.id === s.extruder) || (problem && problem.have) || null;
+        s.have = mounted ? Models.describe(mounted) : Number(status.nozzleDiameter) > 0 ? `${round(Number(status.nozzleDiameter))} mm` : '';
+        s.ok = !problem;
+        if (!problem && check.rack && s.extruder === 0 && !(mounted && Number(mounted.diameter) === s.want)) s.rack = Models.describe(check.rack);
+        const d = mounted && Number(mounted.diameter);
+        if (problem && !disagree && d > 0 && (problem.why === 'size' || problem.why === 'rack') && round(d) !== s.want) disagree = { want: s.want, have: round(d) };
+      }
+    }
+    return { sides, either, disagree };
+  }
+
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, syncCompare, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, syncCompare, nozzleSides, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

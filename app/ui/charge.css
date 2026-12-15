@@ -248,3 +248,39 @@ body[data-f-low] .g-im-wires path, body[data-f-low] .g-im-col .g-inode { animati
 .g-sync-choice.is-main .g-sync-ch svg.g-ic { color: var(--acc); }
 .g-sync-choice small { color: var(--muted); font-size: 13px; line-height: 1.35; }
 @media (max-width: 640px) { .g-sync-head { display: none; } .g-sync-row { grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); } .g-sync-row .g-chip { grid-column: 1 / -1; justify-self: start; } }
+
+/* ---------- Nozzles: what the project slices for, what the printer has on, and two choices ---------- */
+.g-nz { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; }
+.g-nz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-nz-head .g-chip { display: inline-flex; align-items: center; gap: 5px; }
+.g-nz-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.g-nz-side { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 10px; border-radius: 16px; background: var(--raised); border: 1px solid var(--edge); overflow: hidden; }
+.g-nz-side::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--edge); }
+.g-nz-side.is-ok::before { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.g-nz-side.is-bad { border-color: color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 8%, var(--raised)); }
+.g-nz-side.is-bad::before { background: linear-gradient(90deg, var(--warn), var(--acc3)); }
+.g-nz-name { font: 800 12px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.g-nz-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.g-nz-line small { color: var(--muted); font-size: 12px; flex: none; }
+.g-nz-line strong { font-size: 13.5px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.g-nz-side.is-bad .g-nz-line:nth-of-type(2) strong { color: var(--warn); }
+.g-nz-rack { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--acc2); }
+.g-nz-inks, .g-nz-either { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.g-nz-inks small, .g-nz-either small { color: var(--muted); font-size: 12px; }
+.g-nz-disagree { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 14px; border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--warn) 18%, transparent), color-mix(in srgb, var(--acc3) 12%, transparent));
+  border: 1px solid color-mix(in srgb, var(--warn) 60%, transparent); }
+.g-nz-warn { color: var(--warn); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: color-mix(in srgb, var(--warn) 18%, transparent); }
+.g-nz-says { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.g-nz-says span { color: var(--muted); font-size: 13px; }
+.g-nz-choices { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.g-nz-choices .g-btn { justify-content: flex-start; width: 100%; }
+.g-nz-kept { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.g-nz-kept > span { flex: 1; min-width: 160px; }
+.bsg-anim .g-nz-disagree { animation: g3-slam .55s cubic-bezier(.2,1.4,.4,1) both; }
+.bsg-anim .g-nz-disagree .g-nz-warn { animation: g3-pulse 1.4s ease-in-out infinite; }
+.bsg-anim .g-nz-side.is-bad::before { background-size: 300% 100%; animation: g3-stripe 2.2s linear infinite; }
+body[data-f-low] .g-nz *, body[data-f-low] .g-nz-side::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .g-nz *, .g-nz-side::before { animation: none !important; } }
+.g-nz-choices .g-btn, .g-nz-kept .g-btn { white-space: normal; height: auto; min-height: 44px; padding-block: 10px; text-align: left; line-height: 1.25; max-width: 100%; }
+.g-nz-choices .g-btn > svg { flex: none; }

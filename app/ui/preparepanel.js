@@ -207,6 +207,63 @@
     finally { following = false; }
   }
   document.addEventListener('bsg:printers', () => { followConnected().catch(() => {}); });
+  // The nozzle sizes this project slices for, side by side with the hotends the connected printer
+  // reports, and when they disagree, two plain choices: follow the printer, or keep the size.
+  const nozzleKept = new Set();
+  function renderNozzles() {
+    const box = $('nozzle-check');
+    if (!box) return;
+    const p = (ui.device?.connectedPrinters?.() || [])[0] || null;
+    const plate = ui.plate;
+    const two = !!plate?.canGroup?.();
+    const inks = state.slots.map((_, i) => ({ slot: i + 1, nozzle: two ? plate.inkNozzle(i + 1) : 0 }));
+    const r = isFull() ? P.nozzleSides({ set: state.printerSet, printer: p, inks, Models: window.BsgPrinterModels }) : null;
+    box.replaceChildren();
+    box.hidden = !r;
+    if (!r) return;
+    const colourOf = (slot) => P.slots(state.slots, state.colours)[slot - 1]?.colour || '#888';
+    const badge = (slot) => el('span', { class: 'g-ink is-sm' + (darkInk(colourOf(slot)) ? ' is-dark' : ''), style: { '--c': colourOf(slot) }, title: `Ink ${slot}`, text: String(slot) });
+    const known = r.sides.some((s) => s.ok !== null);
+    const bad = r.sides.some((s) => s.ok === false);
+    const chip = !p ? el('span', { class: 'g-chip', text: 'No printer connected' })
+      : !known ? el('span', { class: 'g-chip', text: 'Printer has not said yet' })
+        : bad ? el('span', { class: 'g-chip is-warn' }, Kit.icon('warn', 14), 'Does not match the printer')
+          : el('span', { class: 'g-chip is-ok' }, Kit.icon('check', 14), 'Matches the printer');
+    box.append(el('div', { class: 'g-nz-head' }, el('span', { class: 'g-cap', text: r.sides.length > 1 ? 'Nozzles' : 'Nozzle' }), chip));
+    const tiles = r.sides.map((s) => el('div', { class: 'g-nz-side' + (s.ok === true ? ' is-ok' : s.ok === false ? ' is-bad' : ''), 'data-side': s.side.toLowerCase() },
+      ...(r.sides.length > 1 ? [el('b', { class: 'g-nz-name', text: `${s.side} nozzle` })] : []),
+      el('span', { class: 'g-nz-line' }, el('small', { text: 'Project' }), el('strong', { text: `${s.want} mm` })),
+      el('span', { class: 'g-nz-line' }, el('small', { text: 'Printer' }), el('strong', { text: s.have || (p ? 'Not reported' : 'Connect a printer to compare') })),
+      ...(s.rack ? [el('span', { class: 'g-nz-rack' }, Kit.icon('refresh', 14), `Swaps to the rack's ${s.rack}`)] : []),
+      ...(r.sides.length > 1 ? [el('span', { class: 'g-nz-inks' }, ...(s.inks.length ? s.inks.map(badge) : [el('small', { text: 'No Ink set to this side' })]))] : [])));
+    box.append(el('div', { class: 'g-nz-sides' }, ...tiles));
+    if (r.either.length) box.append(el('p', { class: 'g-nz-either' }, el('small', { text: 'Either side, the slicer picks:' }), ...r.either.map(badge)));
+    if (!r.disagree) return;
+    const { model } = P.splitPreset(state.printer);
+    const follow = P.presetFor(groups(), model, r.disagree.have);
+    const followOk = follow && P.splitPreset(follow).nozzle === r.disagree.have;
+    const key = `${p.id || p.serial}|${state.printer}`;
+    const use = el('button', { type: 'button', class: followOk ? 'g-btn is-filled' : 'g-btn is-tonal', id: 'nz-follow', ...(followOk ? { 'data-g': 'cta' } : {}), disabled: !followOk,
+      title: followOk ? `Switch the project to the ${follow} preset` : `No ${model} preset for a ${r.disagree.have} mm nozzle`,
+      onclick: () => { nozzleKept.delete(key); editing(() => choosePrinter(follow)); } }, Kit.icon(followOk ? 'check' : 'info', 18),
+      followOk ? `Use the printer's ${r.disagree.have} mm` : `No ${r.disagree.have} mm preset to switch to`);
+    if (nozzleKept.has(key)) {
+      box.append(el('div', { class: 'g-nz-kept' }, Kit.icon('info', 16),
+        el('span', { text: `Keeping ${r.disagree.want} mm. Swap the hotend to ${r.disagree.want} mm before you print.` }), ...(followOk ? [use] : [])));
+      use.className = 'g-btn is-text is-small';
+      delete use.dataset.g;
+      return;
+    }
+    box.append(el('div', { class: 'g-nz-disagree', role: 'alert' },
+      el('span', { class: 'g-nz-warn' }, Kit.icon('warn', 20)),
+      el('div', { class: 'g-nz-says' },
+        el('b', { text: 'The project and the printer disagree' }),
+        el('span', { text: `This project slices for a ${r.disagree.want} mm nozzle. ${p.name || 'The printer'} has ${r.disagree.have} mm on now.` })),
+      el('div', { class: 'g-nz-choices' }, use,
+        el('button', { type: 'button', class: 'g-btn is-tonal', id: 'nz-keep', title: 'Slice for this size anyway. Print warns again before it sends.',
+          onclick: () => { nozzleKept.add(key); renderNozzles(); } }, Kit.icon('wrench', 18), `Keep ${r.disagree.want} mm, swap the hotend later`))));
+  }
+  document.addEventListener('bsg:printers', () => renderNozzles());
   // Bambu's own code for each Ink preset of this printer, which the Ink Dispenser reports per spool.
   async function inkIdsFor(inks) {
     if (!api.presets?.inkIds || !inks.length) return {};
@@ -246,6 +303,7 @@
     renderLayerChoices();
     state.printerSet = await presetSettings('printer', state.printer);
     applyPrinterSet();
+    renderNozzles();
     await chooseProcess($('opt-process').value, { save: false });
     await loadInkSets();
     if (persist) save();
@@ -501,6 +559,7 @@
     }
     renderSelected();
     renderInkUse();
+    renderNozzles();
     ui.inkMap?.render();
   }
   // ---------- Removing and merging Inks, as Bambu Studio deletes a filament ----------
@@ -1186,6 +1245,8 @@
       inks: P.slots(state.slots, state.colours).map((s, i) => ({ ...s, dark: darkInk(s.colour), type: P.inkType(state.inkSets[i], s.preset),
         origin: P.inkOrigin((state.origins || [])[i], state.trays[i]), tray: state.trays[i] || '' })),
       picked: state.picked,
+      nozzles: isFull() ? P.nozzleSides({ set: state.printerSet, printer: (ui.device?.connectedPrinters?.() || [])[0] || null,
+        inks: state.slots.map((_, i) => ({ slot: i + 1, nozzle: ui.plate?.canGroup?.() ? ui.plate.inkNozzle(i + 1) : 0 })), Models: window.BsgPrinterModels }) : null,
     }),
     removeInk: (n, into = 0) => removeSlot(n, into),
     pickInk(i) { if (i >= 0 && i < state.slots.length) { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },

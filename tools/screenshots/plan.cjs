@@ -229,6 +229,17 @@ module.exports = {
       run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
     { name: 'send-print-hard', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000, after: escape },
     { project: (S) => ({ process: '0.16mm Optimal @BBL X1C', plates: [...S.plates, { ...S.plates[2], name: 'Spare pins' }] }), wait: 200 },
+    // Nozzles in Prepare against the connected printer: matching first, then the printer is shown with a
+    // 0.6 mm hotend on (put back after the Ink map shot), so the card says they disagree and offers two choices.
+    { name: 'prepare-nozzle', run: go('prepare') + `document.querySelector('#card-printer').scrollIntoView({ block: 'start' });`, wait: 1500 },
+    { name: 'prepare-nozzle-disagree', run: `{ const d = window.bsgUi.device; window.__keepConnected = d.connectedPrinters;
+        d.connectedPrinters = () => window.__keepConnected().map((p) => ({ ...p, status: { ...p.status, nozzleDiameter: 0.6,
+          nozzles: [{ id: 0, rack: false, exists: true, tool: 'nozzle', diameter: 0.6, flow: 'High Flow', material: 'Hardened steel', type: 'HH01-0.6' }] } }));
+        document.dispatchEvent(new Event('bsg:printers')); }
+      document.querySelector('#card-printer').scrollIntoView({ block: 'start' });`, wait: 1500 },
+    { name: 'prepare-nozzle-kept', run: click('#nz-keep'), wait: 900 },
+    { name: 'ink-map-nozzle', run: go('inkmap') + `document.querySelector('#im-fixes').scrollIntoView({ block: 'start' });`, wait: 1800,
+      after: go('prepare') + `window.bsgUi.device.connectedPrinters = window.__keepConnected; document.dispatchEvent(new Event('bsg:printers'));` },
     { printer: { gcode_state: 'IDLE', mc_percent: 0, mc_remaining_time: 0, layer_num: 0, subtask_name: '', device: { nozzle: { info: [] } } },
       run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1200 },
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },

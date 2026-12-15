@@ -70,7 +70,7 @@
   function render() {
     if (root.hidden) return;
     const d = read();
-    const report = P.inkMapReport({ inks: d.inks, trays: d.trays, objects: d.objects });
+    const report = P.inkMapReport({ inks: d.inks, trays: d.trays, objects: d.objects, nozzles: d.nozzles });
     const warnSlots = new Set(report.fixes.filter((f) => f.tone === 'warn').map((f) => f.slot));
     if (focus > d.inks.length) focus = 0;
 
@@ -134,6 +134,7 @@
       const target = f.into ? d.inks[f.into - 1] : null;
       const acts = f.actions.map((a) => (a === 'use' && target ? btn({ title: `Moves what prints with Ink ${f.slot} onto Ink ${target.slot}, then takes Ink ${f.slot} out`, onclick: () => removeInk(f.slot, f.into) }, 'arrow', `Use Ink ${target.slot} instead`, 'is-tonal is-small')
         : a === 'sync' ? btn({ onclick: () => sync() }, 'refresh', 'Sync from Ink Dispenser', 'is-text is-small')
+        : a === 'nozzle' ? btn({ onclick: () => { ui.showWorkspace('prepare'); requestAnimationFrame(() => $('nozzle-check')?.scrollIntoView({ block: 'center', behavior: 'smooth' })); } }, 'wrench', 'Choose in Prepare', 'is-tonal is-small')
         : a === 'remove' ? btn({ disabled: d.inks.length < 2, onclick: () => removeInk(f.slot, 0) }, 'trash', `Remove Ink ${f.slot}`, 'is-danger is-small') : null)).filter(Boolean);
       fixBox.append(el('div', { class: 'g-fix' + (f.tone === 'info' ? ' is-info' : ''), dataset: { slot: String(f.slot) } },
         k ? badge(k) : el('span', { class: 'g-fix-tag', text: 'Fix' }),
