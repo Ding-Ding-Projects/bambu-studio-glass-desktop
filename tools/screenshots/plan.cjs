@@ -100,7 +100,7 @@ module.exports = {
     { name: 'project-versions', run: click('#btn-project-lookagain'), wait: 1500, after: click('.g-project-tabs [data-tab="plates"]') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());" },
     { run: go('prepare') + click('#btn-open-model'), pick: 'model', wait: 1800 },
     { name: 'prepare' },
-    { name: 'dropdown', run: click('#card-printer .g-combo-btn'), wait: 600, after: escape },
+    { name: 'dropdown', run: "[...document.querySelectorAll('#card-printer .g-combo-btn')].find((b) => b.offsetParent)?.click();", wait: 600, after: escape },
     { name: 'context-menu', run: rightClick('#card-process'), wait: 600, after: escape },
     // Two settings changed from the process preset, so the panel marks them.
     { name: 'prepare-changed', run: fill('#opt-infill', '25') + `document.querySelector('#opt-infill').dispatchEvent(new Event('change', { bubbles: true }));` + click('#walls-more') + `document.querySelector('#card-process').scrollIntoView({ block: 'start' });`, wait: 900 },

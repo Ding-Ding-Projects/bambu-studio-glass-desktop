@@ -2091,7 +2091,8 @@ body[data-theme=light] .g-cal-stage { background: radial-gradient(120% 100% at 3
 .g-cal-hrowhead .g-chip.is-ok { background: color-mix(in srgb, var(--ok, #34c77b) 22%, transparent); color: var(--ok, #34c77b); }
 .g-cal-hrow.is-fresh { border-color: var(--acc); }
 .g-cal-freshbar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--acc), var(--acc2)); }
-.g-cal-saved { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.g-cal-saved { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-top: 20px; }
+.g-cal-saved .g-hero, .g-cal-saved p { position: relative; z-index: 1; }
 .g-cal-saved .g-hero { font-size: 34px; color: var(--acc); }
 .g-cal-saved p { margin: 0; }
 .g-cal-savedico { position: relative; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--ok, #34c77b); color: #fff; }
@@ -2118,7 +2119,9 @@ body.bsg-anim .g-cal-sparkline { stroke-dasharray: 100; animation: g-cal-draw 1.
 body.bsg-anim .g-cal-hrow { animation: g-cal-rise .4s ease backwards; }
 body.bsg-anim .g-cal-hrow.is-fresh { animation: g-cal-fresh .9s cubic-bezier(.2, .9, .3, 1.3); }
 body.bsg-anim .g-cal-savedico { animation: g-cal-pop .6s cubic-bezier(.2, .9, .3, 1.5); }
-body.bsg-anim .g-cal-savedico i { animation: g-farm-burst 1.4s ease-out .2s infinite; }
+/* Its own burst: wide enough to feel big, faded before it reaches the dialog title, and the words sit above it. */
+body.bsg-anim .g-cal-savedico i { animation: g-cal-burst 1.4s ease-out .2s infinite; }
+@keyframes g-cal-burst { 0% { transform: scale(.5); opacity: .95; } 55% { transform: scale(1.8); opacity: .3; } 100% { transform: scale(2.3); opacity: 0; } }
 body.bsg-anim .g-cal-savedico i + i { animation-delay: .7s; }
 @keyframes g-cal-slide-l { from { opacity: 0; transform: translateX(-48px); } }
 @keyframes g-cal-slide-r { from { opacity: 0; transform: translateX(48px); } }
@@ -2135,7 +2138,16 @@ body.bsg-anim .g-cal-savedico i + i { animation-delay: .7s; }
 @media (prefers-reduced-motion: reduce) { .g-cal *, .g-cal-saved * { animation: none !important; transition: none !important; } }
 @media (max-width: 1300px) { .g-ws.g-cal { grid-template-columns: 260px minmax(0, 1fr) 280px; } .g-cal-readrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .g-cal-fine { grid-column: span 2; } }
 @media (max-width: 1050px) { .g-ws.g-cal { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .g-cal-main { overflow: visible; } .g-cal-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.g-cal-ro { width: 100%; height: 44px; font-size: 15px; font-weight: 600; }
+.g-cal-savefor { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--acc) 55%, var(--edge)); background: linear-gradient(120deg, color-mix(in srgb, var(--acc) 20%, var(--field)), var(--field) 70%); animation: g-pa-in .45s cubic-bezier(.2, .9, .3, 1.25) both; }
+.g-cal-savefor::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, #fff 22%, transparent) 50%, transparent 65%); transform: translateX(-120%); animation: g-cal-sheen 3.2s ease-in-out 0.6s infinite; pointer-events: none; }
+.g-cal-savefor > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.g-cal-savefor b { font-size: 15px; line-height: 1.35; }
+.g-cal-savefor-ic { flex: none; width: 40px; height: 40px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 8px 22px -10px var(--acc); }
+.g-cal-savefor.is-missing { border-color: color-mix(in srgb, var(--warn) 60%, var(--edge)); background: color-mix(in srgb, var(--warn) 12%, var(--field)); }
+.g-cal-savefor.is-missing .g-cal-savefor-ic { background: var(--warn); }
+.g-cal-savefor.is-missing::after { display: none; }
+@keyframes g-cal-sheen { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .g-cal-savefor, .g-cal-savefor::after { animation: none; } }
 
 /* ---------- Prepare: the right dock is a properties dock beside the 3D view ---------- */
 .g-prep-settings { width: clamp(290px, 25vw, 360px); transition: width .5s cubic-bezier(.2,.9,.25,1.15); }

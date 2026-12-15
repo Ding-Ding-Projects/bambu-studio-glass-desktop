@@ -243,7 +243,15 @@
     const tile = (label, value, hot) => el('div', { class: `g-cal-tile${hot ? ' is-hot' : ''}`, 'data-g': 'tile' }, el('span', { class: 'g-eyebrow', text: label }), el('b', { text: value }));
     return el('div', { class: 'g-cal-stack' },
       el('div', { class: 'g-cal-grid2' }, tile('Printer', st.printer || 'None picked'), tile('Ink', st.ink || 'None picked'), tile('Calibration', k.name), tile('New value', C.full(k, v), true)),
-      el('label', { class: 'g-cal-field' }, el('span', { class: 'g-eyebrow', text: 'Saved for' }), el('input', { class: 'g-field g-cal-ro', readonly: true, value: st.ink && st.printer ? `${st.ink} on ${st.printer}` : 'Pick a printer and Ink first', 'aria-label': 'Saved for' })),
+      // What Save does, as one plain line: nothing here is typed, so it is no field.
+      st.ink && st.printer
+        ? el('div', { class: 'g-cal-savefor', id: 'cal-savefor', role: 'note' },
+          el('span', { class: 'g-cal-savefor-ic' }, Kit.icon('disk', 20)),
+          el('span', {}, el('span', { class: 'g-eyebrow', text: 'Save keeps it for' }),
+            el('b', { text: `${C.full(k, v)} for ${st.ink} on ${st.printer}` })))
+        : el('div', { class: 'g-cal-savefor is-missing', id: 'cal-savefor', role: 'note' },
+          el('span', { class: 'g-cal-savefor-ic' }, Kit.icon('warn', 20)),
+          el('span', {}, el('b', { text: 'Pick a printer and an Ink on the Preset step first.' }))),
       sw('Use it for every print with this Ink', `Prepare slices with this ${k.short} in place of the Ink preset's own. Default on.`, 'useAll'),
       sw('Keep the old value in history', 'Lets you go back to it later. Default on.', 'keepOld'));
   }
