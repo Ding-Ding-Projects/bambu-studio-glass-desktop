@@ -90,6 +90,8 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-pv-opt > span:first-child { display: flex; flex-direction: column; min-width: 0; }
 .g-pv-opt b { font-weight: 700; }
 .g-pv .g-drop { inset: 28px; }
+/* The words sit on a glass pill so the plate lines drawn behind them never cross them. */
+.g-drop > span:last-child { max-width: min(90%, 580px); padding: 8px 18px; border-radius: 18px; text-align: center; background: var(--hud); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--edge); }
 .g-pv.is-empty .g-pv-live, .g-pv.is-empty .g-pv-data { display: none; }
 .g-pv-read { position: absolute; left: 16px; top: 16px; min-height: 64px; padding: 6px 18px; display: flex; align-items: center; gap: 18px; max-width: calc(100% - 220px); }
 .g-pv-big { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
@@ -184,8 +186,8 @@ body.bsg-anim .g-pv-mode:active { transform: rotate(-20deg) scale(.92); }
 /* ---------- Preferences ---------- */
 .g-pcats { width: 280px; flex: none; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .g-ptitle { padding: 6px 6px 0; }
-.g-ptitle h2 { margin: 0 6px 0 0; font-size: 28px; letter-spacing: -.01em; display: inline; }
-.g-ptitle .g-cap { margin: 0; display: inline; }
+.g-ptitle h2 { margin: 0; font-size: 28px; letter-spacing: -.01em; }
+.g-ptitle .g-cap { margin: 2px 0 0; }
 .g-pcatlist { gap: 6px; }
 .g-pcat { min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; border: 1.5px solid transparent; border-radius: 16px; background: transparent; color: var(--text); font-size: 14.5px; font-weight: 700; text-align: left; width: 100%; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
 .g-pcat:hover { background: var(--sel); transform: translateX(2px); }

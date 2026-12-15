@@ -451,3 +451,6 @@ body[data-f-low] .g-pv-why { animation: none !important; }
 .bsg-anim .g-cal-start { animation: g3-stripe 3s linear infinite, g3-pulse 2s ease-in-out infinite; }
 body[data-f-low] .g-cal-start, body[data-f-low] .g-ps-tag { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .g-cal-start, .g-ps-tag, .g-pv-why { animation: none !important; } }
+
+/* A filled button that is off reads as off: its colours drain, so it never looks ready to press. */
+.g-btn.is-filled:disabled { filter: saturate(.2); }
