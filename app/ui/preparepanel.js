@@ -501,6 +501,7 @@
     }
     renderSelected();
     renderInkUse();
+    ui.inkMap?.render();
   }
   // ---------- Removing and merging Inks, as Bambu Studio deletes a filament ----------
   // The menu on each slot: Edit colour, Remove Ink N, and Merge with each other Ink.
@@ -1117,6 +1118,7 @@
       renderSelected();
       renderPlateLine();
       renderInkUse();
+      ui.inkMap?.render();
     },
     sliceStart, sliceDone, sliceFailed,
     clearResult() { state.lastResult = null; $('btn-prep-print').disabled = true; $('btn-res-print').disabled = true; renderPlateLine(); },
@@ -1124,6 +1126,17 @@
     inks: () => P.slots(state.slots, state.colours),
     // The tray each Ink slot was synced from (A1, A3 ...), or '' for an Ink picked by hand.
     trays: () => state.slots.map((_, i) => state.trays[i] || ''),
+    // Everything the Ink map page draws: each Ink with its type, where it came from and its tray,
+    // and the printer preset it slices for. The page reads this; it keeps no copy of its own.
+    inkMap: () => ({
+      full: isFull(), printer: state.printer,
+      inks: P.slots(state.slots, state.colours).map((s, i) => ({ ...s, dark: darkInk(s.colour), type: P.inkType(state.inkSets[i], s.preset),
+        origin: P.inkOrigin((state.origins || [])[i], state.trays[i]), tray: state.trays[i] || '' })),
+      picked: state.picked,
+    }),
+    removeInk: (n, into = 0) => removeSlot(n, into),
+    pickInk(i) { if (i >= 0 && i < state.slots.length) { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
+    syncInks: () => $('btn-sync-ink').click(),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.
     setColour(i, hex) {
       if (!(i >= 0 && i < state.slots.length)) return false;

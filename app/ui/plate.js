@@ -1434,6 +1434,10 @@
     moveTo: (id) => moveToPlate(id),
     // Prepare's Ink slots changed: colour painting is drawn in the slots' colours.
     inksChanged: () => { drawView(); renderPaint(); renderSelected(); },
+    // The objects on this plate and every Ink each one prints with: its own Ink, then painted ones.
+    objectInks() {
+      return state.objects.map((o) => ({ id: o.id, name: o.name, inks: [...new Set([o.inkSlot || 1, ...((o.paint && o.paint.colour) || []).filter((v) => v > 0)])] }));
+    },
     // The objects, on every plate, that print with Ink slot k or have faces painted with it.
     inkUsers(k) {
       return state.all.filter((o) => (o.inkSlot || 1) === k || (o.paint && o.paint.colour.includes(k))).map((o) => o.name);

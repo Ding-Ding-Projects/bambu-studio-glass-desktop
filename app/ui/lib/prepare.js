@@ -424,6 +424,52 @@
     return tiles;
   }
 
+  // The Ink map's report: what needs fixing before this plate can print, and what was checked.
+  // inks: [{ slot, name, type, tray }]; trays: the Ink Dispenser's report, [{ label, empty, type }],
+  // or null when no printer has reported; objects: [{ name, inks: [slot, ...] }] on this plate.
+  // Each fix names the Ink, says plainly what is wrong, and lists the buttons that put it right.
+  function inkMapReport({ inks = [], trays = null, objects = [] } = {}) {
+    const base = (t) => (String(t || '').toUpperCase().match(/^[A-Z]+/) || [''])[0];
+    const users = (slot) => objects.filter((o) => (o.inks || []).includes(slot)).map((o) => o.name);
+    const loaded = Array.isArray(trays) ? trays.filter((t) => !t.empty) : [];
+    const fixes = [];
+    let typeBad = false;
+    let unloaded = 0;
+    for (const k of inks) {
+      const who = users(k.slot);
+      const line = inkUsersLine(who);
+      const helper = inks.find((o) => o.slot !== k.slot && o.tray && loaded.some((t) => t.label === o.tray));
+      if (Array.isArray(trays) && k.tray) {
+        const t = trays.find((x) => x.label === k.tray);
+        if (!t || t.empty) {
+          unloaded++;
+          fixes.push({ slot: k.slot, tone: 'warn', text: `Ink ${k.slot} was synced from tray ${k.tray}, which is empty now.`, why: 'Synced from the Ink Dispenser', actions: ['sync', 'remove'] });
+        } else if (base(t.type) && base(k.type) && base(t.type) !== base(k.type)) {
+          typeBad = true;
+          fixes.push({ slot: k.slot, tone: 'warn', text: `Ink ${k.slot} is ${k.type}, but tray ${k.tray} now holds ${t.type}.`, why: 'Synced from the Ink Dispenser', actions: ['sync'] });
+        }
+      } else if (Array.isArray(trays) && who.length && !loaded.some((t) => base(t.type) && base(t.type) === base(k.type))) {
+        unloaded++;
+        fixes.push({ slot: k.slot, tone: 'warn', text: `No tray holds ${k.type || 'this Ink'}, so ${line} cannot print with Ink ${k.slot} yet.`,
+          why: 'Not in any tray', actions: [...(helper ? ['use'] : []), 'sync', ...(inks.length > 1 ? ['remove'] : [])], into: helper ? helper.slot : 0 });
+      }
+      if (!who.length && inks.length > 1 && objects.length) {
+        fixes.push({ slot: k.slot, tone: 'info', text: `No object on this plate prints with Ink ${k.slot}, ${k.name}.`, why: 'Not used here', actions: ['remove'] });
+      }
+    }
+    const spare = inks.filter((k) => !users(k.slot).length).map((k) => k.slot);
+    const usedAll = !spare.length;
+    const checks = [
+      objects.length ? { label: 'Every object has an Ink', detail: objects.length === 1 ? 'One object' : `${objects.length} objects`, ok: true }
+        : { label: 'Every object has an Ink', detail: 'No object is on this plate yet', ok: null },
+      Array.isArray(trays) ? { label: 'Types match the trays', detail: typeBad ? 'A tray holds another type' : `${loaded.length} of ${trays.length} trays loaded`, ok: !typeBad }
+        : { label: 'Ink Dispenser read', detail: 'Sync to check the trays', ok: false },
+      Array.isArray(trays) ? { label: 'Every Ink is in a tray', detail: unloaded ? `${unloaded} not in a tray` : 'All loaded', ok: !unloaded } : null,
+      { label: 'Every Ink is used', detail: usedAll ? 'No spare Inks' : `Ink ${spare.join(' and ')} ${spare.length === 1 ? 'is' : 'are'} not used here`, ok: objects.length ? usedAll : null },
+    ].filter(Boolean);
+    return { fixes, checks };
+  }
+
   // Process presets, thinnest layers first, as the source app lists them.
   function processOptions(processes) {
     return (processes || []).map((p) => ({ value: p.name, label: p.name, layer: Number(p.layer_height) || 0 }))
@@ -506,7 +552,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

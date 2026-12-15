@@ -119,6 +119,9 @@ module.exports = {
     // PETG slot picked while the object is still on Ink 1, then the object moved onto that Ink.
     { run: click('#btn-sync-ink'), wait: 4500 },
     { name: 'prepare-ink-use', run: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') + `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1400 },
+    // The Ink map: trays, Inks and objects wired together, with what to fix.
+    { name: 'ink-map', run: `window.bsgUi.showWorkspace('inkmap');`, wait: 1800 },
+    { name: 'ink-map-fix', run: `document.querySelector('#im-fixes').scrollIntoView({ block: 'center' });`, wait: 900, after: `window.bsgUi.showWorkspace('prepare');` },
     { name: 'prepare-ink-moved', run: click('#btn-ink-selected'), wait: 1200, after: `window.bsgUi.plate.assignInk(1, 'all');` },
     // Remove Ink, as Bambu Studio deletes a filament: the menu on a slot, then the two keys that guard it.
     { name: 'prepare-ink-menu', run: click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slotmore'), wait: 900, after: escape },
@@ -198,8 +201,9 @@ module.exports = {
     // is picked while the object still prints with Ink 1, so the card says so.
     { name: 'prepare-ink-trays', run: go('prepare') + click('#btn-sync-ink'), wait: 4500,
       after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') },
-    { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200,
-      after: go('device') },
+    { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200 },
+    // The Ink map with the Ink Dispenser read: each tray wired to its Ink, and on to the objects.
+    { name: 'ink-map-trays', run: go('inkmap'), wait: 1800, after: go('device') },
     { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },
     { run: click('#cam-toggle'), wait: 500 },
     { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },

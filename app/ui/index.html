@@ -170,7 +170,7 @@
             <p class="g-cap only-full g-prep-facts" id="printer-note">Bed size and nozzle follow the printer preset.</p>
           </div>
           <div class="g-card" id="card-ink" data-g="card" data-lockable="Ink card">
-            <div class="g-card-head"><h2>Ink</h2><span class="g-spacer"></span><button class="g-btn is-text g-prep-sync" id="btn-sync-ink" type="button"><span data-icon="refresh" data-size="18"></span>Sync from Ink Dispenser</button></div>
+            <div class="g-card-head"><h2>Ink</h2><span class="g-spacer"></span><button class="g-ibtn g-prep-inkmap" id="btn-ink-map" type="button" aria-label="Open the Ink map" title="Open the Ink map: every tray, Ink and object, wired up"><span data-icon="branch" data-size="18"></span></button><button class="g-btn is-text g-prep-sync" id="btn-sync-ink" type="button"><span data-icon="refresh" data-size="18"></span>Sync from Ink Dispenser</button></div>
             <div class="g-prep-slots" id="ink-slots" role="group" aria-label="Ink slots"></div>
             <div class="g-prep-inkuse only-full" id="ink-use"></div>
             <label class="g-row only-full"><span class="g-sr">Ink in the picked slot</span>
@@ -533,6 +533,7 @@
       </section>
       <section id="ws-melody" class="g-ws g-mc" role="tabpanel" aria-label="Melody creator" hidden></section>
       <section id="ws-process" class="g-ws g-ps" role="tabpanel" aria-label="Process settings" hidden></section>
+      <section id="ws-inkmap" class="g-ws g-im" role="tabpanel" aria-label="Ink map" hidden></section>
       <section id="ws-melodies" class="g-ws g-mel-ws" role="tabpanel" aria-label="Melodies" hidden></section>
       <section id="ws-project" class="g-ws" role="tabpanel" aria-labelledby="tab-project" hidden></section>
       <section id="ws-calib" class="g-ws g-cal" role="tabpanel" aria-labelledby="tab-calib" hidden></section>
@@ -660,6 +661,7 @@
   <script src="device.js"></script>
   <script src="doorcards.js"></script>
   <script src="sendprint.js"></script>
+  <script src="inkmap.js"></script>
   <script src="camera.js"></script>
   <script src="lib/melody-catalog.js"></script>
   <script src="lib/melodies.js"></script>

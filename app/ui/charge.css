@@ -160,3 +160,62 @@ body[data-f-low] .g-btn.is-filled::before { display: none; }
 .g-prep-heattiles .g-heat-t small:last-child { font-size: 12px; line-height: 1.3; }
 .g-prep-heattiles .g-heat-t.is-hot::before { height: 100%; width: var(--t, 45%); right: auto; background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 45%, transparent), color-mix(in srgb, var(--warn) 22%, transparent), transparent); }
 .g-prep-slotfrom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+
+/* ---------- The Ink map page: trays, Inks and objects, joined by coloured wires ---------- */
+.g-im { display: flex; flex-direction: column; gap: 14px; padding: 14px; min-height: 0; overflow: hidden; }
+.g-im-head { flex: none; display: flex; align-items: center; gap: 16px; padding: 16px 18px; flex-wrap: wrap; }
+.g-im-headic { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 18px; color: var(--on); background: linear-gradient(135deg, var(--acc), var(--acc2) 55%, var(--acc3)); box-shadow: 0 10px 34px -10px var(--acc2); }
+.g-im-title { min-width: 0; flex: 1 1 320px; }
+.g-im-title h1 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.01em; background: linear-gradient(90deg, var(--acc), var(--acc2), var(--acc3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-im-title .g-cap { margin: 2px 0 0; }
+.g-im-head .g-spacer { display: none; }
+.g-im-scroll { container: imscroll / inline-size; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px 2px 24px; }
+.g-im-card { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.g-im-card .g-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.g-im-card .g-card-head h2 { margin: 0; font-size: 18px; }
+.g-im-card .g-card-head .g-cap { flex: 1 1 260px; margin: 0; }
+.g-im-cardic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; color: var(--acc2); background: color-mix(in srgb, var(--acc2) 16%, transparent); }
+.g-im-traynote { margin: 0; }
+.g-im-trays { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.g-im-trays .g-tray { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 170px; animation-delay: calc(var(--i, 0) * 70ms); }
+.g-tray.is-add { display: grid; place-items: center; text-align: center; font: 700 14px Inter, sans-serif; color: var(--text); border-style: dashed; background: color-mix(in srgb, var(--acc) 6%, transparent); cursor: pointer; }
+.g-tray.is-add > span:last-child { display: block; max-width: 14ch; }
+.g-tray.is-add:not(:disabled):hover { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 26%, transparent), 0 0 34px -8px var(--acc); }
+.g-tray.is-add:disabled { opacity: .5; cursor: default; }
+.g-im-addic { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%; color: var(--on); background: var(--acc); }
+.g-im-map { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 9vw, 120px); align-items: start; padding: 4px 0; }
+.g-im-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+.g-im-wires path { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 10 8; filter: drop-shadow(0 0 6px currentColor); transition: opacity .3s; }
+.g-im-wires path.is-bad { stroke-dasharray: 3 7; }
+.g-im-wires path.is-dim { opacity: .12; }
+.bsg-anim .g-im-wires path { animation: g3-dash 1s linear infinite; }
+.g-im-col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.g-im-col .g-inode { animation-delay: calc(var(--i, 0) * 60ms); }
+.bsg-anim .g-im-col .g-inode { animation: g3-in .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.g-im-ink { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.g-im-ink:hover { border-color: var(--acc2); }
+.g-im-map.is-focus .g-inode:not(.is-lit) { opacity: .4; }
+.g-inode.is-lit { border-color: var(--acc2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc2) 30%, transparent), 0 0 30px -8px var(--acc2); }
+.g-inode.is-empty { border-style: dashed; background: transparent; }
+.g-inode.is-empty > svg.g-ic { color: var(--muted); flex: none; }
+.g-im-swatch { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid var(--outline); }
+.g-inode.is-empty .g-im-swatch { border-style: dashed; }
+.g-im-obj > svg.g-ic { color: var(--acc2); flex: none; }
+.g-im-objinks { display: flex; gap: 4px; flex: none; }
+.g-inode .g-inode-k small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+.g-im-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+.g-im-fixes, .g-im-checks { display: flex; flex-direction: column; gap: 10px; }
+.g-fix > .g-ink { margin-top: 2px; }
+.g-fix.is-info { background: color-mix(in srgb, var(--acc2) 8%, transparent); border-color: color-mix(in srgb, var(--acc2) 40%, transparent); }
+.g-im-fixbody { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.g-im-fixacts { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-im-check { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--raised); border: 1px solid var(--edge); }
+.g-im-check > svg.g-ic { flex: none; color: var(--ok); }
+.g-im-check:has(.g-chip.is-warn) > svg.g-ic { color: var(--warn); }
+.g-im-check .g-inode-k { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.g-im-check .g-inode-k small { color: var(--muted); font-size: 12.5px; }
+.g-prep-inkmap { width: 36px; height: 36px; color: var(--acc2); }
+@container imscroll (max-width: 760px) { .g-im-map { grid-template-columns: minmax(0, 1fr); row-gap: 14px; } .g-im-wires { display: none; } }
+@keyframes g3-dash { to { stroke-dashoffset: -36 } }
+body[data-f-low] .g-im-wires path, body[data-f-low] .g-im-col .g-inode { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .g-im-wires path, .g-im-col .g-inode { animation: none !important; } }

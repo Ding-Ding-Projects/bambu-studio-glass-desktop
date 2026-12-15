@@ -74,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror', 'records', 'board'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'inkmap', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror', 'records', 'board'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -87,7 +87,7 @@
       const on = key === name;
       const tab = $(`tab-${key}`);
       // Process settings and Melodies belong to Prepare, so Prepare's tab stays lit there.
-      const lit = on || (key === 'prepare' && (name === 'process' || name === 'melodies'));
+      const lit = on || (key === 'prepare' && (name === 'process' || name === 'melodies' || name === 'inkmap'));
       if (tab) { tab.setAttribute('aria-selected', String(lit)); tab.tabIndex = lit ? 0 : -1; if (lit) tab.dataset.g = 'tabon'; else delete tab.dataset.g; }
       if (!tabs) $(`ws-${key}`).hidden = !on;
     }
@@ -150,6 +150,7 @@
   // ---------- The rail's plus: the pages that have no tab of their own ----------
   const pages = [
     { label: 'Process settings', icon: 'tune', run: () => showWorkspace('process') },
+    { label: 'Ink map', icon: 'branch', run: () => showWorkspace('inkmap') },
     { label: 'Melodies', icon: 'music', run: () => showWorkspace('melodies') },
     { label: 'Melody creator', icon: 'edit', run: () => showWorkspace('melody') },
     { label: 'Problems', icon: 'warn', run: () => showWorkspace('problems') },
