@@ -111,3 +111,47 @@ test('Print history is a workspace, sends note their record, and the words stay 
     assert.doesNotMatch(src, /\bAMS\b|[Ff]ilament/, f);
   }
 });
+
+test('many prints are removed at once, kept on disk, and Undo puts them back in time order', () => {
+  const { h, file, tick } = book();
+  h.observe('x1', 'X1 Carbon', { state: 'IDLE' });
+  const ids = [];
+  for (const n of ['A', 'B', 'C']) {
+    ids.push(h.noteSend({ printerId: 'x1', printer: 'X1 Carbon', file: `/tmp/${n}.3mf`, start: false }).id);
+    tick(60000);
+  }
+  const gone = h.removeMany([ids[0], ids[2], 'nope']);
+  assert.deepEqual(gone.map((e) => e.file), ['C.3mf', 'A.3mf']);
+  assert.deepEqual(h.list().map((e) => e.file), ['B.3mf']);
+  assert.deepEqual(createPrintHistory(file).list().map((e) => e.file), ['B.3mf']);
+  assert.deepEqual(h.removeMany(['nope']), []);
+  assert.equal(h.restore(gone), 2);
+  assert.deepEqual(h.list().map((e) => e.file), ['C.3mf', 'B.3mf', 'A.3mf']);
+  // Already back: nothing doubles, and a broken entry is dropped.
+  assert.equal(h.restore([...gone, { id: 5 }, null]), 0);
+  assert.equal(h.list().length, 3);
+});
+
+test('the list saves as CSV and JSON, and a formula-looking cell stays text', () => {
+  const t0 = Date.UTC(2026, 11, 15, 20, 0, 0);
+  const rows = [
+    { id: 'a', file: '=SUM(A1).3mf', printer: 'H2C', inks: [{ name: 'PLA, "Basic"', colour: '#FFFFFF' }, { name: 'PETG HF', colour: '' }], grams: 32, result: 'finished', startedAt: t0, endedAt: t0 + 8040000, from: 'app', plate: 1 },
+    { id: 'b', job: 'Lamp', printer: 'H2D', inks: [], grams: null, result: 'failed', startedAt: t0 - 3600000, endedAt: t0 - 1800000, from: 'printer' },
+  ];
+  const csv = H.toCsv(rows, t0);
+  const lines = csv.trimEnd().split('\r\n');
+  assert.equal(lines[0], H.COLS.join(','));
+  assert.equal(lines.length, 3);
+  assert.match(lines[1], /^"'=SUM\(A1\)\.3mf, plate 1",1,H2C,"PLA, ""Basic"" #FFFFFF; PETG HF",32,Finished,,2026-12-15T20:00:00\.000Z,2026-12-15T22:14:00\.000Z,8040,This app$/);
+  assert.match(lines[2], /,Failed,.*,1800,The printer$/);
+  const j = JSON.parse(H.toJson(rows, t0));
+  assert.equal(j.count, 2);
+  assert.equal(j.version, 1);
+  assert.equal(j.exported, '2026-12-15T20:00:00.000Z');
+  assert.deepEqual(j.prints[0].inks, [{ name: 'PLA, "Basic"', colour: '#FFFFFF' }, { name: 'PETG HF', colour: '' }]);
+  assert.equal(j.prints[1].grams, null);
+  assert.equal(j.prints[1].sent, null);
+  assert.match(H.fileName('csv', t0), /^print-history-2026-12-1[56]-\d{4}\.csv$/);
+  assert.match(H.fileName('json', t0), /\.json$/);
+  assert.equal(H.toCsv([], t0), `${H.COLS.join(',')}\r\n`);
+});

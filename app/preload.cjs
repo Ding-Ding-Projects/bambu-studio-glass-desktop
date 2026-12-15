@@ -145,6 +145,8 @@ contextBridge.exposeInMainWorld('bsg', {
   history: {
     list: () => ipcRenderer.invoke('history:list'),
     remove: (id) => ipcRenderer.invoke('history:remove', id),
+    removeMany: (ids) => ipcRenderer.invoke('history:removeMany', ids),
+    restore: (entries) => ipcRenderer.invoke('history:restore', entries),
     clear: () => ipcRenderer.invoke('history:clear'),
     onChange: (fn) => ipcRenderer.on('history:changed', () => fn()),
   },

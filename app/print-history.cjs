@@ -118,14 +118,37 @@ function createPrintHistory(file, { now = () => Date.now(), onChange = () => {} 
     save();
     return true;
   }
+  // Several at once, for the page's Remove: one save, and the removed entries back for Undo.
+  function removeMany(ids) {
+    const want = new Set((Array.isArray(ids) ? ids : []).slice(0, MAX).map((id) => String(id || '')));
+    const entries = load();
+    const gone = entries.filter((e) => want.has(e.id));
+    if (!gone.length) return [];
+    list = entries.filter((e) => !want.has(e.id));
+    save();
+    return gone.map((e) => ({ ...e, inks: e.inks.map((i) => ({ ...i })) }));
+  }
+  // Undo: puts removed entries back where their time puts them; an id already there is skipped.
+  function restore(raw) {
+    const entries = load();
+    const have = new Set(entries.map((e) => e.id));
+    const back = (Array.isArray(raw) ? raw : []).slice(0, MAX).map(cleanEntry).filter((e) => e && !have.has(e.id));
+    if (!back.length) return 0;
+    const at = (e) => e.startedAt || e.sentAt || e.endedAt || 0;
+    list = [...entries, ...back].sort((a, b) => at(b) - at(a)).slice(0, MAX);
+    save();
+    return back.length;
+  }
   function clear() { list = []; save(); }
-  return { list: () => load().map((e) => ({ ...e, inks: e.inks.map((i) => ({ ...i })) })), noteSend, observe, remove, clear };
+  return { list: () => load().map((e) => ({ ...e, inks: e.inks.map((i) => ({ ...i })) })), noteSend, observe, remove, removeMany, restore, clear };
 }
 
 function registerPrintHistoryIpc({ ipcMain, app, emit }) {
   const history = createPrintHistory(path.join(app.getPath('userData'), 'print-history.json'), { onChange: () => emit('history:changed', {}) });
   ipcMain.handle('history:list', () => ({ ok: true, entries: history.list() }));
   ipcMain.handle('history:remove', (_e, id) => ({ ok: history.remove(String(id || '')) }));
+  ipcMain.handle('history:removeMany', (_e, ids) => { const gone = history.removeMany(ids); return { ok: gone.length > 0, removed: gone }; });
+  ipcMain.handle('history:restore', (_e, entries) => ({ ok: true, restored: history.restore(entries) }));
   ipcMain.handle('history:clear', () => { history.clear(); return { ok: true }; });
   return history;
 }

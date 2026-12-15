@@ -115,5 +115,37 @@
     return n ? `${n} active: ${parts.join(', ')}` : 'None active';
   }
 
-  return { RESULTS, SORTS, DATES, PAGE, resultOf, when, seconds, fmtDuration, fmtGrams, title, inkNames, searchText, since, filter, conditions, sort, stats, page, options, filterSummary };
+  // The list as a file. Times are ISO, Ink is "name #colour" joined by "; ", and a cell that a
+  // spreadsheet would run as a formula starts with a quote mark.
+  const iso = (t) => (t ? new Date(t).toISOString() : '');
+  const COLS = ['File', 'Plate', 'Printer', 'Ink', 'Grams', 'Result', 'Sent', 'Started', 'Ended', 'Seconds', 'From'];
+  function rowOf(e, now = Date.now()) {
+    const s = seconds(e, now);
+    return [title(e), e.plate == null ? '' : e.plate, e.printer || '', (e.inks || []).map((k) => `${k.name}${k.colour ? ` ${k.colour}` : ''}`).join('; '),
+      e.grams == null ? '' : e.grams, resultOf(e.result).label, iso(e.sentAt), iso(e.startedAt), iso(e.endedAt), s == null ? '' : Math.round(s), e.from === 'app' ? 'This app' : 'The printer'];
+  }
+  function cell(v) {
+    let t = String(v);
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  }
+  function toCsv(list, now = Date.now()) {
+    return [COLS, ...(list || []).map((e) => rowOf(e, now))].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+  function toJson(list, now = Date.now()) {
+    const prints = (list || []).map((e) => {
+      const r = rowOf(e, now);
+      return { file: r[0], plate: e.plate == null ? null : e.plate, printer: r[2], inks: (e.inks || []).map((k) => ({ name: k.name, colour: k.colour || '' })),
+        grams: e.grams == null ? null : e.grams, result: e.result, sent: r[6] || null, started: r[7] || null, ended: r[8] || null, seconds: r[9] === '' ? null : r[9], from: e.from === 'app' ? 'app' : 'printer' };
+    });
+    return `${JSON.stringify({ kind: 'bambu-studio-glass print history', version: 1, exported: iso(now), count: prints.length, prints }, null, 2)}\n`;
+  }
+  // A file name for the export: print-history-2026-12-15-1835.csv, in local time.
+  function fileName(kind, now = Date.now()) {
+    const d = new Date(now);
+    const p = (n) => String(n).padStart(2, '0');
+    return `print-history-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${kind === 'json' ? 'json' : 'csv'}`;
+  }
+
+  return { RESULTS, SORTS, DATES, PAGE, resultOf, when, seconds, fmtDuration, fmtGrams, title, inkNames, searchText, since, filter, conditions, sort, stats, page, options, filterSummary, COLS, toCsv, toJson, fileName };
 }));

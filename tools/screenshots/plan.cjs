@@ -352,6 +352,9 @@ module.exports = {
       N.remember('e', { label: 'Open Problems', icon: 'arrow', run: () => window.bsgUi.problems.open(null) }); N.show('all');`, wait: 1800 },
     { name: 'prints-open', run: `const p = window.bsgUi.printHistory; p.toggle('filters', true);`, wait: 1500 },
     { name: 'prints-stats', run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', true);`, wait: 1500 },
+    { name: 'prints-select', run: go('prints') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const p = window.bsgUi.printHistory; await p.refresh(); p.toggle('stats', false); p.select(true); const rows = [...document.querySelectorAll('#ws-prints .g-ph-rows .g-ph-row')]; [0, 1, 3].forEach((i) => rows[i] && rows[i].click());`, wait: 1500 },
+    { name: 'prints-export', run: `document.querySelector('#ph-export').click();`, wait: 900, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
+    { name: 'prints-remove', run: `document.querySelector('#ph-sel-remove').click();`, wait: 1200, after: `[...document.querySelectorAll('.g-dialog button')].find((b) => /^Cancel$/.test(b.textContent.trim()))?.click(); window.bsgUi.printHistory.select(false);` },
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },

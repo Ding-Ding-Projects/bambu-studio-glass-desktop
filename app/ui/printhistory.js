@@ -20,6 +20,7 @@
     open: { search: saved.open ? saved.open.search !== false : true, filters: !!(saved.open && saved.open.filters), stats: !!(saved.open && saved.open.stats) },
     f: { printers: list(saved.printers), inks: list(saved.inks), results: list(saved.results), date: H.DATES.some((d) => d.id === saved.date) ? saved.date : 'any' },
     sort: H.SORTS.some((s) => s.id === saved.sort) ? saved.sort : 'newest',
+    selecting: false, sel: new Set(),
   };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ open: st.open, ...st.f, sort: st.sort })); } catch { /* the view just is not remembered */ } };
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -118,9 +119,29 @@
   const next = el('button', { type: 'button', class: 'g-ibtn g-ph-pg', 'aria-label': 'Next page', onclick: () => { st.page += 1; drawList(); } }, Kit.icon('chev', 20));
   prev.firstChild.style.transform = 'rotate(90deg)';
   next.firstChild.style.transform = 'rotate(-90deg)';
+  // ---------- Select many, act once, and Export list ----------
+  const selectBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'ph-select', 'aria-pressed': 'false', onclick: () => setSelecting(!st.selecting) }, Kit.icon('check', 18), el('span', { text: 'Select' }));
+  const exportBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'ph-export', 'aria-haspopup': 'menu', onclick: (ev) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const n = chosen().length;
+    Kit.menu(r.left, r.bottom + 6, [
+      { label: `Save ${n} ${n === 1 ? 'print' : 'prints'} as CSV`, icon: 'download', run: () => exportAs('csv') },
+      { label: `Save ${n} ${n === 1 ? 'print' : 'prints'} as JSON`, icon: 'download', run: () => exportAs('json') },
+    ], { label: 'Export list' });
+  } }, Kit.icon('download', 18), 'Export list');
+  const selCount = el('span', { class: 'g-ph-selcount', 'aria-hidden': 'true' });
+  const selText = el('b', { class: 'g-ph-seltext', 'aria-live': 'polite' });
+  const selAll = el('button', { type: 'button', class: 'g-btn is-text is-small', id: 'ph-sel-all', onclick: () => { for (const e of shown()) st.sel.add(e.id); drawList(); } }, Kit.icon('check', 16), el('span'));
+  const selClear = el('button', { type: 'button', class: 'g-btn is-text is-small', id: 'ph-sel-clear', onclick: () => { st.sel.clear(); drawList(); } }, Kit.icon('x', 16), 'Clear');
+  const selCsv = el('button', { type: 'button', class: 'g-btn is-tonal is-small', id: 'ph-sel-csv', onclick: () => exportAs('csv') }, Kit.icon('download', 16), 'Export CSV');
+  const selJson = el('button', { type: 'button', class: 'g-btn is-tonal is-small', id: 'ph-sel-json', onclick: () => exportAs('json') }, Kit.icon('download', 16), 'Export JSON');
+  const selRemove = el('button', { type: 'button', class: 'g-btn is-text is-small is-danger', id: 'ph-sel-remove', onclick: () => removeChosen() }, Kit.icon('trash', 16), el('span'));
+  const selBar = el('div', { class: 'g-ph-selbar', id: 'ph-selbar', role: 'toolbar', 'aria-label': 'Selected prints', hidden: true },
+    selCount, selText, el('span', { class: 'g-spacer' }), selAll, selClear, selCsv, selJson, selRemove);
+
   const right = el('section', { class: 'g-glass g-ph-main', dataset: { g: 'panel' } },
-    el('div', { class: 'g-ph-mainhead' }, el('div', { class: 'g-grow g-ph-titles' }, el('h1', { text: 'Print history' }), count), hiddenChip, el('div', { class: 'g-ph-sort' }, sortSel)),
-    table, empty, el('div', { class: 'g-spacer' }), el('div', { class: 'g-ph-foot' }, pageText, el('span', { class: 'g-spacer' }), prev, next));
+    el('div', { class: 'g-ph-mainhead' }, el('div', { class: 'g-grow g-ph-titles' }, el('h1', { text: 'Print history' }), count), hiddenChip, selectBtn, exportBtn, el('div', { class: 'g-ph-sort' }, sortSel)),
+    selBar, table, empty, el('div', { class: 'g-spacer' }), el('div', { class: 'g-ph-foot' }, pageText, el('span', { class: 'g-spacer' }), prev, next));
   root.replaceChildren(el('div', { class: 'g-ph' }, left, right));
   Kit.dropdown(sortSel);
 
@@ -142,7 +163,11 @@
       const r = H.resultOf(e.result);
       const secs = H.seconds(e);
       const sub = [when(H.when(e)), H.fmtGrams(e.grams)].filter(Boolean).join(', ');
-      return el('div', { class: 'g-ph-row', role: 'row', style: { animationDelay: `${i * 35}ms` } },
+      const on = st.sel.has(e.id);
+      const tick = st.selecting ? el('span', { role: 'cell', class: 'g-ph-tickcell' },
+        el('input', { type: 'checkbox', class: 'g-ph-tick', checked: on, 'aria-label': `Select ${H.title(e)}`, onclick: (ev) => { ev.stopPropagation(); pick(e.id, ev.currentTarget.checked); } })) : null;
+      return el('div', { class: `g-ph-row${on ? ' is-picked' : ''}`, role: 'row', 'aria-selected': st.selecting ? String(on) : null, style: { animationDelay: `${i * 35}ms` },
+        onclick: st.selecting ? (ev) => { if (!ev.target.closest('button,input')) pick(e.id, !st.sel.has(e.id)); } : null }, tick,
         el('span', { role: 'cell', class: 'g-ph-file' }, el('b', { text: H.title(e), title: H.title(e) }), el('small', { text: sub })),
         el('span', { role: 'cell', text: e.printer || 'A printer' }),
         el('span', { role: 'cell', class: 'g-ph-inks', title: e.inks.map((k) => k.name).join(', ') },
@@ -152,6 +177,8 @@
         el('span', { role: 'cell' }, el('span', { class: `g-ph-pill is-${r.tone}`, text: r.short || r.label, title: r.label })),
         el('span', { role: 'cell' }, el('button', { type: 'button', class: 'g-ibtn g-ph-del', 'aria-label': `Remove ${H.title(e)} from the history`, title: 'Remove from the history', onclick: () => removeEntry(e) }, Kit.icon('trash', 18))));
     }));
+    table.classList.toggle('is-selecting', st.selecting);
+    drawSel(rows);
     const none = rows.length === 0;
     table.hidden = none;
     empty.hidden = !none;
@@ -166,6 +193,65 @@
     sStats.sub.textContent = st.open.stats ? 'For the prints shown' : `Folded: ${s.count} ${s.count === 1 ? 'print' : 'prints'}${s.rate == null ? '' : `, ${s.rate}% finished`}`;
     if (st.open.stats) drawStats(rows, s);
   }
+  // Ticked rows that are still in the list; without a selection, every print shown.
+  function chosen() {
+    const rows = shown();
+    if (!st.selecting || !st.sel.size) return rows;
+    return st.entries.filter((e) => st.sel.has(e.id));
+  }
+  function pick(id, on) { if (on) st.sel.add(id); else st.sel.delete(id); drawList(); }
+  function setSelecting(on) {
+    st.selecting = on;
+    if (!on) st.sel.clear();
+    selectBtn.setAttribute('aria-pressed', String(on));
+    selectBtn.lastChild.textContent = on ? 'Done selecting' : 'Select';
+    selectBtn.classList.toggle('is-on', on);
+    drawList();
+  }
+  function drawSel(rows) {
+    const have = new Set(st.entries.map((e) => e.id));
+    for (const id of [...st.sel]) if (!have.has(id)) st.sel.delete(id);
+    selBar.hidden = !st.selecting;
+    const n = st.sel.size;
+    selCount.textContent = String(n);
+    selCount.classList.remove('is-bump'); void selCount.offsetWidth; selCount.classList.add('is-bump');
+    selText.textContent = n ? `${n} selected` : 'Tick prints to act on them';
+    selAll.lastChild.textContent = `All ${rows.length}`;
+    selAll.disabled = !rows.length || rows.every((e) => st.sel.has(e.id));
+    selClear.disabled = !n;
+    for (const b of [selCsv, selJson, selRemove]) b.disabled = !n;
+    selRemove.lastChild.textContent = n ? `Remove ${n}` : 'Remove';
+    const c = chosen().length;
+    exportBtn.disabled = !c;
+    exportBtn.title = c ? `Save ${c} ${c === 1 ? 'print' : 'prints'} as a file` : 'Nothing to export';
+  }
+  function exportAs(kind) {
+    const list = chosen();
+    if (!list.length) return;
+    const text = kind === 'json' ? H.toJson(list) : H.toCsv(list);
+    const name = H.fileName(kind);
+    const url = URL.createObjectURL(new Blob([text], { type: kind === 'json' ? 'application/json' : 'text/csv' }));
+    el('a', { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    Kit.toast(`Saved ${list.length} ${list.length === 1 ? 'print' : 'prints'} as ${name}.`);
+    ui.printHistory.lastExport = { kind, name, count: list.length, text };
+  }
+  async function removeChosen() {
+    const ids = [...st.sel];
+    if (!ids.length) return;
+    const ok = await Kit.confirm({ title: `Remove ${ids.length} ${ids.length === 1 ? 'print' : 'prints'} from the history?`,
+      body: 'Only this list changes; the printer and your files keep theirs. You can undo it from the notice.', confirmLabel: `Remove ${ids.length}`, danger: true });
+    if (!ok) return;
+    const r = await api.removeMany(ids);
+    if (!r || !r.ok) { Kit.toast('Those prints could not be removed.', { error: true }); return; }
+    st.sel.clear();
+    const gone = r.removed;
+    Kit.toast(`${gone.length} ${gone.length === 1 ? 'print is' : 'prints are'} no longer in the history.`, { ms: 9000, action: { label: 'Undo', icon: 'undo', run: async () => {
+      const b = await api.restore(gone);
+      Kit.toast(b && b.restored ? `${b.restored} ${b.restored === 1 ? 'print is' : 'prints are'} back in the history.` : 'Those prints are already back.');
+    } } });
+  }
+
   async function removeEntry(e) {
     const r = await api.remove(e.id);
     if (!r || !r.ok) { Kit.toast('That print could not be removed.', { error: true }); return; }
@@ -199,7 +285,10 @@
     filter(f) { Object.assign(st.f, f); st.page = 1; keep(); draw(); },
     search(text) { find.input.value = text; find.input.dispatchEvent(new Event('input')); },
     sort(id) { sortSel.value = id; sortSel.dispatchEvent(new Event('change')); },
-    state: () => ({ open: { ...st.open }, filters: { ...st.f }, sort: st.sort, shown: shown().length, total: st.entries.length }),
+    state: () => ({ open: { ...st.open }, filters: { ...st.f }, sort: st.sort, shown: shown().length, total: st.entries.length, selecting: st.selecting, selected: [...st.sel] }),
+    select(on = true) { setSelecting(on); },
+    pick(ids) { for (const id of ids) st.sel.add(id); drawList(); },
+    exportAs,
   };
   draw();
 })();
