@@ -239,6 +239,7 @@ class GcodeParser {
       case 'nozzle_volume_type': st.volumeTypes = splitList(value).map((x) => x.slice(0, 24)); break;
       case 'physical_extruder_map': st.physicalMap = numList(value).map(Math.round); break;
       case 'filament_map': st.filamentMap = numList(value).map(Math.round); break;
+      case 'required_nozzle_hrc': st.hrc = numList(value).map(Math.round); break;
       case 'layer_height': { const v = Number(value); if (v > 0) st.layerHeight = v; break; }
       case 'print_settings_id': st.process = value.replace(/^"|"$/g, '').slice(0, 60); break;
       case 'printer_model': st.printer = value.replace(/^"|"$/g, '').slice(0, 60); break;
@@ -459,10 +460,19 @@ function hotendsUsed(st, used) {
   if (!sizes.length) return [];
   const slots = (used || []).filter((u) => u.mm > 0 || u.grams > 0).map((u) => u.slot);
   const fmap = st.filamentMap || [];
-  const logical = new Set((slots.length ? slots : [1]).map((slot) => {
+  const logicalOf = (slot) => {
     const e = fmap.length ? fmap[slot - 1] : 1;
     return Number.isInteger(e) && e >= 1 && e <= sizes.length ? e - 1 : 0;
-  }));
+  };
+  const logical = new Set((slots.length ? slots : [1]).map(logicalOf));
+  // The hardest Ink on each logical extruder (required_nozzle_HRC), for the nozzle hardness check.
+  const hard = new Map();
+  for (const slot of slots) {
+    const need = (st.hrc || [])[slot - 1];
+    if (!(need > 0 && need < 200)) continue;
+    const l = logicalOf(slot);
+    if (!hard.has(l) || hard.get(l).hrc < need) hard.set(l, { hrc: need, ink: (st.types || [])[slot - 1] || `Ink ${slot}` });
+  }
   const out = [];
   for (const l of [...logical].sort()) {
     const map = st.physicalMap || [];
@@ -470,7 +480,11 @@ function hotendsUsed(st, used) {
     const diameter = sizes[l] > 0 && sizes[l] < 2 ? Math.round(sizes[l] * 100) / 100 : null;
     const vt = (st.volumeTypes || [])[l];
     const flow = vt && vt !== 'Hybrid' ? (vt === 'TPU285' ? 'TPU 285' : vt) : null;
-    if (diameter && !out.some((h) => h.extruder === physical)) out.push({ extruder: physical, diameter, flow });
+    if (!diameter) continue;
+    const h = hard.get(l);
+    const have = out.find((x) => x.extruder === physical);
+    if (!have) out.push(h ? { extruder: physical, diameter, flow, hrc: h.hrc, ink: h.ink } : { extruder: physical, diameter, flow });
+    else if (h && !(have.hrc >= h.hrc)) Object.assign(have, { hrc: h.hrc, ink: h.ink });
   }
   return out.sort((a, b) => a.extruder - b.extruder);
 }

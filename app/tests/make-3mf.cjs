@@ -120,6 +120,8 @@ ${p.plates.map((pl, i) => (pl.seconds === null ? '' : `  <plate>\n    <metadata 
     filament_settings_id: p.inks.map((k) => k.name), filament_type: p.inks.map((k) => k.type), filament_colour: p.inks.map((k) => k.colour),
     // The hotend the project was set up for, as Bambu Studio writes it.
     nozzle_diameter: [(/(\d\.\d+) nozzle/.exec(p.printer || '') || [0, '0.4'])[1]], nozzle_volume_type: ['Standard'],
+    // How hard a hotend each Ink needs, when a sample gives it (carbon fibre Inks need hardened steel).
+    ...(p.inks.some((k) => k.hrc) ? { required_nozzle_HRC: p.inks.map((k) => String(k.hrc || 3)) } : {}),
   }, null, 4);
   return [
     ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/></Types>\n'],

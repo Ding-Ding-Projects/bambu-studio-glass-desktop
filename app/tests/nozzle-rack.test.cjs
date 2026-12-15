@@ -144,7 +144,7 @@ test('a sliced file says which hotends it needs, by physical extruder', () => {
 test('hotends are matched as Bambu Studio matches them before a print', () => {
   const printer = { name: 'Studio H2C', serial: '31B8AP5A0601488', status: { ...mergeStatus({}, h2c()), state: 'IDLE' } };
   // The mounted right hotend fits.
-  assert.deepEqual(Models.hotendCheck(printer, [{ extruder: 0, diameter: 0.4, flow: 'Standard' }]), { ok: true, rack: null, problems: [] });
+  assert.deepEqual(Models.hotendCheck(printer, [{ extruder: 0, diameter: 0.4, flow: 'Standard' }]), { ok: true, rack: null, problems: [], soft: [] });
   // The right one may come from the rack: R1 is a 0.4 High Flow.
   const r1 = Models.hotendCheck(printer, [{ extruder: 0, diameter: 0.4, flow: 'High Flow' }]);
   assert.equal(r1.ok, true); assert.equal(r1.rack.label, 'R1');
@@ -172,6 +172,29 @@ test('hotends are matched as Bambu Studio matches them before a print', () => {
   const odd = h2c(); odd.print.device.nozzle.info[1] = { id: 1, type: 'N/A', diameter: 0, stat: 4 };
   const unread = S.banner({ ...base, printer: { ...printer, status: { ...mergeStatus({}, odd), state: 'IDLE' } }, hotends: [{ extruder: 1, diameter: 0.6, flow: 'High Flow' }] });
   assert.equal(unread.stop, false); assert.equal(unread.tone, 'warn'); assert.match(unread.text, /cannot read the hotend on its left extruder/);
+});
+
+test('an Ink harder than its hotend is a warning, as in Bambu Studio', () => {
+  const { parseGcode } = require('../gcode-reader.cjs');
+  const head = (map) => [
+    '; HEADER_BLOCK_START', '; HEADER_BLOCK_END', '; CONFIG_BLOCK_START',
+    '; nozzle_diameter = 0.6,0.4', '; nozzle_volume_type = High Flow,Standard', '; physical_extruder_map = 1,0',
+    `; filament_map = ${map}`, '; filament_type = PLA;PLA-CF', '; required_nozzle_HRC = 3,40', '; CONFIG_BLOCK_END',
+    'G90', 'M83', '; CHANGE_LAYER', '; Z_HEIGHT: 0.2', 'G1 Z0.2', 'T0', 'G1 X0 Y0', 'G1 X10 Y0 E1', 'T1', 'G1 X0 Y0', 'G1 X10 Y0 E1',
+  ].join('\n');
+  // PLA-CF on logical extruder 1, the left one (physical 1), a stainless steel hotend.
+  const onLeft = parseGcode(head('2,1')).meta.hotends;
+  assert.deepEqual(onLeft, [{ extruder: 0, diameter: 0.4, flow: 'Standard', hrc: 3, ink: 'PLA' }, { extruder: 1, diameter: 0.6, flow: 'High Flow', hrc: 40, ink: 'PLA-CF' }]);
+  const printer = { name: 'Studio H2C', serial: '31B8AP5A0601488', status: { ...mergeStatus({}, h2c()), state: 'IDLE' } };
+  const warn = S.banner({ printer, connected: true, kind: '3mf', hotends: onLeft });
+  assert.equal(warn.stop, false); assert.equal(warn.tone, 'warn');
+  assert.match(warn.text, /PLA-CF is harder than the left hotend \(Stainless steel\)/);
+  // On the right, a hardened steel hotend: no warning.
+  const onRight = parseGcode(head('1,2')).meta.hotends;
+  assert.equal(onRight.find((h) => h.extruder === 0).ink, 'PLA-CF');
+  assert.deepEqual(Models.hotendCheck(printer, [{ extruder: 0, diameter: 0.4, flow: 'Standard', hrc: 40 }]).soft, []);
+  const fine = S.banner({ printer, connected: true, kind: '3mf', hotends: [{ extruder: 0, diameter: 0.4, flow: 'Standard', hrc: 40, ink: 'PLA-CF' }] });
+  assert.equal(fine.tone, 'ok');
 });
 
 test('a print project says which hotend each sliced plate needs', () => {

@@ -168,12 +168,17 @@
       if (p0.why === 'unknown') return { tone: 'warn', stop: false, text: `${printer.name} cannot read the hotend on its ${side}extruder. Check that it is a ${want} hotend before sending, or read it again on the printer screen.` };
       return { tone: 'danger', stop: true, text: `The ${side}hotend does not match. This plate was sliced for ${want}, and ${printer.name} has ${have}. Reslice for that hotend, or change it.` };
     }
+    // Nozzle hardness, as Bambu Studio warns: an Ink harder than the hotend that prints it wears
+    // the hotend. Sending stays allowed.
+    const s0 = check && check.ok && (check.soft || [])[0];
+    const softText = s0 ? `${s0.need.ink || 'This Ink'} is harder than the ${s0.have.rack ? `${s0.have.label} ` : (need.length > 1 || s0.extruder === 1) ? `${Models.sideOf(s0.extruder)} ` : ''}hotend (${s0.have.material}). It can wear the hotend, which leads to Ink leaks and uneven flow. A hardened steel hotend is safer for it.` : '';
     if (check && check.ok && check.rack) {
       const mounted = (printer.status.nozzles || []).find((n) => n.id === 0);
       const now = mounted && Models.holds(mounted) ? `a ${Models.describe(mounted)} hotend` : 'no hotend';
-      if (kind === '3mf') return { tone: 'ok', stop: false, text: `${printer.name} has ${now} mounted and picks the ${Models.wanted(need.find((h) => h.extruder === 0) || need[0])} one from its rack (${check.rack.label}) for this print.` };
-      return { tone: 'warn', stop: false, text: `${printer.name} has ${now} mounted. The one this plate needs is in its rack (${check.rack.label}). A G-code file may not change it, so mount ${check.rack.label} on the printer screen first, or send the .3mf project so the printer picks it.` };
+      if (kind === '3mf') return { tone: softText ? 'warn' : 'ok', stop: false, text: `${printer.name} has ${now} mounted and picks the ${Models.wanted(need.find((h) => h.extruder === 0) || need[0])} one from its rack (${check.rack.label}) for this print.${softText ? ` ${softText}` : ''}` };
+      return { tone: 'warn', stop: false, text: `${printer.name} has ${now} mounted. The one this plate needs is in its rack (${check.rack.label}). A G-code file may not change it, so mount ${check.rack.label} on the printer screen first, or send the .3mf project so the printer picks it.${softText ? ` ${softText}` : ''}` };
     }
+    if (softText) return { tone: 'warn', stop: false, text: softText };
     if (from === 'walls-only') return { tone: 'warn', stop: false, text: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.' };
     if (!connected) return { tone: 'ok', stop: false, text: `Send connects to ${printer.name} first, then uploads.` };
     return { tone: 'ok', stop: false, text: `Ready to send to ${printer.name}.` };

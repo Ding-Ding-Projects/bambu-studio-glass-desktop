@@ -68,6 +68,14 @@
   // else { ok, rack, problems: [{ extruder, need, have, why }] }. The right extruder of a printer
   // with a hotend rack matches when the mounted hotend or any rack hotend fits; every other
   // extruder must carry a fitting hotend itself.
+  // How hard each hotend material is (Bambu Studio's resources/info/nozzle_info.json, nozzle_hrc).
+  const HOTEND_HRC = { 'Hardened steel': 55, 'Stainless steel': 20, 'Tungsten carbide': 85, Brass: 2, E3D: 55 };
+  // The hotend that would print, when its material is too soft for the hardest Ink on it: a warning,
+  // as in Bambu Studio (SelectMachine, is_nozzle_hrc_matched), never a stop.
+  function softFor(n, w) {
+    const have = n && HOTEND_HRC[n.material];
+    return w.hrc > 0 && have > 0 && have < w.hrc ? { extruder: w.extruder, need: w, have: n } : null;
+  }
   function hotendCheck(printer, need) {
     const list = hotendList(printer);
     const wants = (need || []).filter((h) => h && h.diameter > 0);
@@ -76,27 +84,30 @@
       const d = Number(printer && printer.status && printer.status.nozzleDiameter);
       if (!(d > 0)) return null;
       const main = wants.find((h) => h.extruder === 0) || wants[0];
-      return sameSize(d, main.diameter) ? { ok: true, rack: null, problems: [] }
-        : { ok: false, rack: null, problems: [{ extruder: main.extruder, need: main, have: { diameter: d, exists: true }, why: 'size' }] };
+      return sameSize(d, main.diameter) ? { ok: true, rack: null, problems: [], soft: [] }
+        : { ok: false, rack: null, problems: [{ extruder: main.extruder, need: main, have: { diameter: d, exists: true }, why: 'size' }], soft: [] };
     }
     const hasRack = list.some((n) => n.rack);
     const problems = [];
+    const soft = [];
+    const noteSoft = (n, w) => { const x = softFor(n, w); if (x) soft.push(x); };
     let rack = null;
     for (const w of wants) {
       const mounted = list.find((n) => !n.rack && n.id === w.extruder) || null;
       if (w.extruder === 0 && hasRack) {
-        if (fits(mounted, w)) continue;
+        if (fits(mounted, w)) { noteSoft(mounted, w); continue; }
         const r = list.find((n) => n.rack && fits(n, w));
-        if (r) { rack = r; continue; }
+        if (r) { rack = r; noteSoft(r, w); continue; }
         problems.push({ extruder: 0, need: w, have: mounted, why: 'rack' });
         continue;
       }
       if (!holds(mounted)) { problems.push({ extruder: w.extruder, need: w, have: mounted, why: 'none' }); continue; }
       if (mounted.unknown || !(mounted.diameter > 0)) { problems.push({ extruder: w.extruder, need: w, have: mounted, why: 'unknown' }); continue; }
       if (!sameSize(mounted.diameter, w.diameter)) { problems.push({ extruder: w.extruder, need: w, have: mounted, why: 'size' }); continue; }
-      if (!sameFlow(w.flow, mounted.flow)) problems.push({ extruder: w.extruder, need: w, have: mounted, why: 'flow' });
+      if (!sameFlow(w.flow, mounted.flow)) { problems.push({ extruder: w.extruder, need: w, have: mounted, why: 'flow' }); continue; }
+      noteSoft(mounted, w);
     }
-    return { ok: !problems.length, rack, problems };
+    return { ok: !problems.length, rack, problems, soft };
   }
   const sideOf = (extruder) => (extruder === 1 ? 'left' : 'right');
   const wanted = (h) => `${h.diameter} mm${h.flow ? ' ' + h.flow : ''}`;

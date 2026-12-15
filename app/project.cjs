@@ -140,7 +140,8 @@ function readProject(file) {
     // The hotends each plate needs, worked out as Bambu Studio does before it sends a print.
     const nums = (v) => list(v).flatMap((x) => x.split(/[;,\s]+/)).map(Number).filter(Number.isFinite);
     const hotendBase = { nozzles: nums(settings.nozzle_diameter), volumeTypes: list(settings.nozzle_volume_type),
-      physicalMap: nums(settings.physical_extruder_map).map(Math.round), filamentMap: nums(settings.filament_map).map(Math.round) };
+      physicalMap: nums(settings.physical_extruder_map).map(Math.round), filamentMap: nums(settings.filament_map).map(Math.round),
+      hrc: nums(settings.required_nozzle_HRC).map(Math.round), types: list(settings.filament_type) };
     const plates = [];
     if (config) for (const p of kids(config, 'plate')) {
       if (plates.length >= MAX_PLATES) { notes.push(`Only the first ${MAX_PLATES} plates are shown.`); break; }
