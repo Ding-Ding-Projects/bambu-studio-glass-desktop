@@ -436,6 +436,16 @@ test('native H2C slice reports what Bambu Studio checks after a slice and writes
     const names = boxes.bbox_objects.map((o) => o.name);
     assert.ok(names.includes('PETG cube') && names.includes('PETG HF cube'), names.join(', '));
     assert.ok(Math.abs(boxes.nozzle_diameter - 0.6) < 1e-4);
+    // The plate pictures Bambu Studio puts in a print file, 512 x 512 PNGs.
+    if (files.some((f) => f.name === 'Metadata/pick_1.png')) {
+      for (const name of ['plate_1', 'plate_no_light_1', 'top_1', 'pick_1']) {
+        const png = files.find((f) => f.name === `Metadata/${name}.png`);
+        assert.ok(png, name);
+        const data = Buffer.from(png.data);
+        assert.equal(data.subarray(1, 4).toString('latin1'), 'PNG', name);
+        assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], [512, 512], name);
+      }
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

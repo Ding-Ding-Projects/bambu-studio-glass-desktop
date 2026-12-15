@@ -49,6 +49,7 @@
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include "plate.hpp"
 #include "startup.hpp"
+#include "thumbnail.hpp"
 
 #ifndef BSG_FORK_COMMIT
 #define BSG_FORK_COMMIT "unknown"
@@ -629,7 +630,16 @@ int cmd_slice(const Args &args)
         fs::path out(out_path);
         if (out.has_parent_path())
             fs::create_directories(out.parent_path(), ec);
-        const std::string written = print.export_gcode(out_path, &result, nullptr);
+        // The plate as Bambu Studio pictures it, for the G-code's own preview and the print file.
+        const std::vector<bsg_thumb::Tri> picture_tris = bsg_thumb::collect(model, config);
+        const BoundingBoxf3 picture_plate = bsg_thumb::plate_box(config);
+        ThumbnailsGeneratorCallback picture = [&](const ThumbnailsParams &params) {
+            ThumbnailsList list;
+            for (const Vec2d &size : params.sizes)
+                list.push_back(bsg_thumb::render(picture_tris, picture_plate, (unsigned) size.x(), (unsigned) size.y(), bsg_thumb::View::Iso3, bsg_thumb::Shade::Lit));
+            return list;
+        };
+        const std::string written = print.export_gcode(out_path, &result, picture);
 
         // Auto Ink grouping picks the extruder of each Ink while slicing
         // (Print::update_filament_maps_to_config). Bambu Studio keeps the picked map on the plate
@@ -886,7 +896,21 @@ int cmd_slice(const Args &args)
                 plate->first_layer_time = std::to_string(result.initial_layer_time);
             }
 
+            // Plater::export_3mf: plate_N and plate_no_light_N from the Iso_3 camera, top_N and pick_N
+            // from above the plate, all 512 x 512.
+            ThumbnailData shot = bsg_thumb::render(picture_tris, picture_plate, 512, 512, bsg_thumb::View::Iso3, bsg_thumb::Shade::Lit);
+            ThumbnailData shot_flat = bsg_thumb::render(picture_tris, picture_plate, 512, 512, bsg_thumb::View::Iso3, bsg_thumb::Shade::Flat);
+            ThumbnailData shot_top = bsg_thumb::render(picture_tris, picture_plate, 512, 512, bsg_thumb::View::TopPlate, bsg_thumb::Shade::Lit);
+            ThumbnailData shot_pick = bsg_thumb::render(picture_tris, picture_plate, 512, 512, bsg_thumb::View::TopPlate, bsg_thumb::Shade::Pick);
             StoreParams store;
+            store.thumbnail_data = {&shot};
+            store.no_light_thumbnail_data = {&shot_flat};
+            store.top_thumbnail_data = {&shot_top};
+            store.pick_thumbnail_data = {&shot_pick};
+            plate->thumbnail_file = "Metadata/plate_1.png";
+            plate->no_light_thumbnail_file = "Metadata/plate_no_light_1.png";
+            plate->top_file = "Metadata/top_1.png";
+            plate->pick_file = "Metadata/pick_1.png";
             store.path = package_path.c_str();
             store.model = &model;
             store.plate_data_list = {plate.get()};
