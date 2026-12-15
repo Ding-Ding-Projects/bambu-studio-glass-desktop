@@ -123,11 +123,18 @@
    The labels stay as each button's name for screen readers and in its tooltip. */
 #prepare-stage { container: prepstage / inline-size; }
 @container prepstage (max-width: 700px) {
-  #prepare-stage .g-toolbar { flex-wrap: wrap; }
+  #prepare-stage .g-toolbar { flex-wrap: wrap; gap: 2px; padding: 3px; }
+  #prepare-stage .g-plate-tools .g-ibtn, #prepare-stage .g-plate-tools #btn-save-project-copy { width: 32px; height: 36px; }
+  #prepare-stage .g-toolbar .g-vsep { display: none; }
   #prepare-stage #btn-save-project-copy > span:not([data-icon]):not(.g-ic) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #prepare-stage #btn-save-project-copy { width: 44px; padding: 0; }
+  #prepare-stage #btn-save-project-copy { padding: 0; }
   #prepare-stage .g-actions .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #prepare-stage .g-actions #btn-prep-print { width: 48px; padding: 0; justify-content: center; }
   #prepare-stage .g-actions .g-btn.is-filled { min-width: 0; flex: 0 1 auto; padding: 0 16px; }
   #prepare-stage .g-actions .g-prep-plateline { min-width: 0; }
+}
+/* Narrower still, the plate bar takes two rows: the plate name and the 3D tools start under it. */
+@container prepstage (max-width: 445px) {
+  #prepare-stage .g-prep-platetype { top: 112px; }
+  #prepare-stage .g-tools3d { top: 134px; max-height: calc(100% - 214px); }
 }

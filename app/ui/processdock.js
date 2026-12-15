@@ -85,7 +85,7 @@
     el('span', { class: 'g-pd-rowtext' },
       el('strong', { text: def.label }),
       el('span', { class: 'g-pd-prov', text: changed ? 'Changed from the process preset' : P.normal(def, inf.preset[def.key]) !== '' ? 'Default from the process preset' : 'The engine\'s own default' })),
-    el('span', { class: 'g-pd-val', text: P.display(def, shownValue(def, inf)) }),
+    el('span', { class: 'g-pd-val', text: P.display(def, shownValue(def, inf)), title: P.display(def, shownValue(def, inf)) }),
     el('span', { class: 'g-pd-chev', 'aria-hidden': 'true' }, Kit.icon('chev', 16)));
     btn.style.setProperty('--i', String(i));
     const toggle = quickToggle(def, inf);
