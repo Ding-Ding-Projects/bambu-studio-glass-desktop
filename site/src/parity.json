@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-12T15:48:39.932Z",
+ "checked": "2026-12-15T23:16:26.243Z",
  "items": [
   {
    "board": "Home",
@@ -9,8 +9,8 @@
    "picture": "home.png",
    "capture": "home.png",
    "theme": "dark",
-   "colour": 94,
-   "layout": 37
+   "colour": 92,
+   "layout": 15
   },
   {
    "board": "Prepare",
@@ -21,7 +21,7 @@
    "capture": "prepare.png",
    "theme": "dark",
    "colour": 93,
-   "layout": 26
+   "layout": 17
   },
   {
    "board": "Parameters",
@@ -31,8 +31,8 @@
    "picture": "parameters.png",
    "capture": "process-settings-strength.png",
    "theme": "dark",
-   "colour": 94,
-   "layout": 32
+   "colour": 92,
+   "layout": 14
   },
   {
    "board": "Preview",
@@ -53,8 +53,8 @@
    "picture": "device.png",
    "capture": "device.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 56
+   "colour": 91,
+   "layout": 10
   },
   {
    "board": "SendPrint",
@@ -65,7 +65,7 @@
    "capture": "send-print.png",
    "theme": "dark",
    "colour": 94,
-   "layout": 21
+   "layout": 27
   },
   {
    "board": "Melodies",
@@ -75,8 +75,8 @@
    "picture": "melodies.png",
    "capture": "melodies.png",
    "theme": "dark",
-   "colour": 91,
-   "layout": 43
+   "colour": 86,
+   "layout": 0
   },
   {
    "board": "MelodyCreator",
@@ -86,8 +86,8 @@
    "picture": "melody-creator.png",
    "capture": "melody-creator.png",
    "theme": "dark",
-   "colour": 89,
-   "layout": 16
+   "colour": 87,
+   "layout": 3
   },
   {
    "board": "MultiDevice",
@@ -97,8 +97,8 @@
    "picture": "multi-device.png",
    "capture": "farm.png",
    "theme": "dark",
-   "colour": 92,
-   "layout": 19
+   "colour": 91,
+   "layout": 11
   },
   {
    "board": "Project",
@@ -108,8 +108,8 @@
    "picture": "project.png",
    "capture": "project.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 33
+   "colour": 90,
+   "layout": 6
   },
   {
    "board": "Calibration",
@@ -119,8 +119,8 @@
    "picture": "calibration.png",
    "capture": "calibration-result.png",
    "theme": "dark",
-   "colour": 91,
-   "layout": 26
+   "colour": 90,
+   "layout": 9
   },
   {
    "board": "Preferences",
@@ -131,7 +131,7 @@
    "capture": "preferences.png",
    "theme": "dark",
    "colour": 93,
-   "layout": 20
+   "layout": 16
   },
   {
    "board": "FirstStart",
@@ -151,9 +151,9 @@
    "kind": "screen",
    "picture": "problems.png",
    "capture": "problems.png",
-   "theme": "light",
-   "colour": 90,
-   "layout": 22
+   "theme": "dark",
+   "colour": 88,
+   "layout": 12
   },
   {
    "board": "FeatFunnyEmoji",
@@ -163,8 +163,8 @@
    "picture": "feat-funny-emoji.png",
    "capture": "preferences-comfort.png",
    "theme": "dark",
-   "colour": 91,
-   "layout": 7
+   "colour": 90,
+   "layout": 4
   },
   {
    "board": "FeatVocabularyDropApply",
@@ -175,7 +175,7 @@
    "capture": "words-drop.png",
    "theme": "dark",
    "colour": 93,
-   "layout": 2
+   "layout": 1
   },
   {
    "board": "FeatPersonalVocabulary",
@@ -186,7 +186,7 @@
    "capture": "words-list.png",
    "theme": "dark",
    "colour": 89,
-   "layout": 4
+   "layout": 0
   },
   {
    "board": "FeatSchoolMode",
@@ -197,7 +197,7 @@
    "capture": "school-on.png",
    "theme": "dark",
    "colour": 90,
-   "layout": 13
+   "layout": 8
   },
   {
    "board": "FeatScheduledSettings",
@@ -208,7 +208,7 @@
    "capture": "schedule.png",
    "theme": "light",
    "colour": 84,
-   "layout": 6
+   "layout": 8
   },
   {
    "board": "FeatAdhdModes",
@@ -218,8 +218,8 @@
    "picture": "feat-adhd-modes.png",
    "capture": "focus-prepare.png",
    "theme": "dark",
-   "colour": 91,
-   "layout": 14
+   "colour": 89,
+   "layout": 5
   },
   {
    "board": "FeatOfflineDocs",
@@ -229,8 +229,8 @@
    "picture": "feat-offline-docs.png",
    "capture": "help.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 19
+   "colour": 92,
+   "layout": 11
   },
   {
    "board": "FeatChangelog",
@@ -240,8 +240,8 @@
    "picture": "feat-changelog.png",
    "capture": "whats-new.png",
    "theme": "dark",
-   "colour": 94,
-   "layout": 19
+   "colour": 93,
+   "layout": 11
   },
   {
    "board": "FeatRenderedProviderText",
@@ -251,8 +251,8 @@
    "picture": "feat-rendered-provider-text.png",
    "capture": "help-notes.png",
    "theme": "dark",
-   "colour": 95,
-   "layout": 29
+   "colour": 94,
+   "layout": 25
   },
   {
    "board": "FeatBase64Tools",
@@ -263,7 +263,7 @@
    "capture": "base64.png",
    "theme": "dark",
    "colour": 90,
-   "layout": 13
+   "layout": 8
   },
   {
    "board": "FeatFrontProvenance",
@@ -274,7 +274,7 @@
    "capture": "home-provenance.png",
    "theme": "dark",
    "colour": 93,
-   "layout": 15
+   "layout": 16
   }
  ]
 }
