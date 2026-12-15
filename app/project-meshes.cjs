@@ -241,7 +241,13 @@ function projectToStl(file, dir, fallbackBed) {
         if (!it) return;
         let pts = [];
         let extras = [];
-        if (savedObject) flatten(objects, main + '#' + inst.id, IDENTITY, pts);
+        // A saved Glass layout keeps its own parts, so only the solid is read from the mesh:
+        // Glass writes an object with parts as components, the solid first.
+        if (savedObject) {
+          const o = objects.get(main + '#' + inst.id), first = o && !o.mesh && o.comps && o.comps[0];
+          if (first) flatten(objects, `${first.part}#${first.id}`, combine(first.m, IDENTITY), pts, 1);
+          else flatten(objects, main + '#' + inst.id, IDENTITY, pts);
+        }
         else ({ main: pts, extras } = flattenSplit(objects, main + '#' + inst.id, it.m, partKinds.get(inst.id)));
         if (savedObject) {
           if (savedObject.faces !== pts.length / 9) throw new Error('A Glass layout mesh has a different triangle count.');

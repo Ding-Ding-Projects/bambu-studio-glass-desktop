@@ -149,3 +149,54 @@ test('hosted save yields an authenticated, reopenable download', async (t) => {
   assert.equal(result.plates[35].objects[0].shown, false);
   assert.notEqual(result.plates[35].objects[0].path, reference);
 });
+
+test('parts are written the way Bambu Studio writes them, and read back by Glass and as a plain Bambu project', async (t) => {
+  const dir = await room(t);
+  const cube = { positions: new Float32Array([-10,-10,0,10,-10,0,10,10,0,-10,10,0,-10,-10,20,10,-10,20,10,10,20,-10,10,20]),
+    indices: new Uint32Array([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]) };
+  const parts = [
+    { type: 'modifier', shape: 'box', size: [8, 8, 8], at: [0, 0, 10], settings: { sparse_infill_density: '60%', wall_loops: '4' } },
+    { type: 'negative', shape: 'cylinder', size: [4, 4, 6], at: [3, 3, 17], settings: {} },
+    { type: 'blocker', shape: 'mesh', label: 'No supports here', settings: {}, mesh: { positions: [0,0,0,2,0,0,0,2,0,0,0,2], indices: [0,1,2,0,1,3,0,2,3,1,2,3] } },
+  ];
+  const layout = { title: 'Parts', bed: { width: 256, depth: 256 }, activePlate: 1, selectedObject: 0, presets: { printer: '', process: '', inks: [] },
+    plates: [{ name: '', settings: {}, objects: [{ name: 'Box', x: 128, y: 128, rot: [0, 0, 0], scale: [1, 1, 1], shown: true, inkSlot: 1, mesh: cube, parts }] }] };
+  const bytes = await exportProject(layout);
+  const file = path.join(dir, 'parts.3mf');
+  await fs.writeFile(file, bytes);
+
+  const archive = openZip(file);
+  const config = archive.read('Metadata/model_settings.config').toString('utf8');
+  const model = archive.read('3D/3dmodel.model').toString('utf8');
+  archive.close?.();
+  for (const subtype of ['normal_part', 'modifier_part', 'negative_part', 'support_blocker']) assert.match(config, new RegExp(`subtype="${subtype}"`));
+  assert.match(config, /<metadata key="sparse_infill_density" value="60%"\/>/);
+  assert.match(model, /<object id="1" type="model" name="Box"><components><component objectid="2"\/><component objectid="3"\/><component objectid="4"\/><component objectid="5"\/><\/components><\/object>/);
+  assert.match(model, /<item objectid="1" /);
+
+  // Glass reads its own layout back, parts and all, and the solid alone.
+  const own = projectToStl(file, path.join(dir, 'own'));
+  const back = own[0].objects[0];
+  assert.deepEqual(back.parts.map((p) => [p.type, p.shape]), [['modifier', 'box'], ['negative', 'cylinder'], ['blocker', 'mesh']]);
+  assert.deepEqual(back.parts[0].settings, { sparse_infill_density: '60%', wall_loops: '4' });
+  assert.equal(back.x, 128);
+
+  // Without the Glass layout, as Bambu Studio or any other reader sees it: the parts come
+  // from the components and their subtypes, with the solid alone in the STL.
+  const entries = [];
+  const plain = openZip(file);
+  for (const name of ['[Content_Types].xml', '_rels/.rels', '3D/3dmodel.model', 'Metadata/model_settings.config', 'Metadata/project_settings.config']) entries.push([name, plain.read(name)]);
+  plain.close?.();
+  const other = path.join(dir, 'plain.3mf');
+  await fs.writeFile(other, zip(entries));
+  const read = projectToStl(other, path.join(dir, 'plain'))[0].objects[0];
+  assert.equal(read.name, 'Box');
+  assert.equal((await fs.stat(read.path)).size, 84 + 50 * 12, 'the solid alone');
+  assert.deepEqual(read.parts.map((p) => p.type), ['modifier', 'negative', 'blocker']);
+  assert.equal(read.parts[2].label, 'No supports here');
+  assert.ok(read.parts.every((p) => p.label), 'every part has a name');
+  assert.deepEqual(read.parts[0].settings, { sparse_infill_density: '60%', wall_loops: '4' });
+  const zs = read.parts[0].mesh.positions.filter((_, i) => i % 3 === 2);
+  assert.deepEqual([Math.min(...zs), Math.max(...zs)], [6, 14], 'the modifier stays where it was in the object');
+  assert.equal(read.x, 128);
+});

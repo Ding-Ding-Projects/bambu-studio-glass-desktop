@@ -132,24 +132,57 @@ function layoutMatrix(item, positions, offset) {
   return [linear[0], linear[3], linear[6], linear[1], linear[4], linear[7], linear[2], linear[5], linear[8], item.x + offset[0], item.y + offset[1], lift];
 }
 
-function standardGeometry({ id, item, mesh }, offset) {
+function meshXml(positions, indices) {
+  const vertices = [];
+  for (let i = 0; i < positions.length; i += 3) vertices.push('<vertex x="' + positions[i] + '" y="' + positions[i + 1] + '" z="' + positions[i + 2] + '"/>');
+  const triangles = [];
+  for (let i = 0; i < indices.length; i += 3) triangles.push('<triangle v1="' + indices[i] + '" v2="' + indices[i + 1] + '" v3="' + indices[i + 2] + '"/>');
+  return '<mesh><vertices>' + vertices.join('') + '</vertices><triangles>' + triangles.join('') + '</triangles></mesh>';
+}
+
+// How Bambu Studio names each kind of extra volume in model_settings.config.
+const SUBTYPE_OF = { part: 'normal_part', modifier: 'modifier_part', negative: 'negative_part', blocker: 'support_blocker', enforcer: 'support_enforcer' };
+
+// An object's extra parts as meshes in its own frame, the same frame as its mesh.
+function partMeshes(item, total) {
+  if (!item.parts || !item.parts.length) return [];
+  return item.parts.map((saved, i) => {
+    const part = Parts.restore(saved, i + 1);
+    const [built] = Parts.forEngine([part]);
+    total.vertices += built.mesh.positions.length / 3;
+    total.faces += built.mesh.indices.length / 3;
+    if (total.vertices > MAX_VERTICES || total.faces > MAX_TRIANGLES) throw new Error('The layout exceeds the geometry limit. Save fewer objects in one 3MF.');
+    return { type: part.type, label: part.label || Parts.TYPES[part.type].label, settings: part.type === 'modifier' ? part.settings || {} : {}, mesh: built.mesh };
+  });
+}
+
+function standardGeometry({ id, item, mesh, extras = [], nextId }, offset) {
   // The untransformed resource and complete build transform are standard 3MF.
   const m = layoutMatrix(item, mesh.positions, offset);
-  const vertices = [];
-  for (let i = 0; i < mesh.n; i++) {
-    const j = i * 3;
-    vertices.push('<vertex x="' + mesh.positions[j] + '" y="' + mesh.positions[j + 1] + '" z="' + mesh.positions[j + 2] + '"/>');
-  }
-  const triangles = [];
-  for (let i = 0; i < mesh.indices.length; i += 3) {
-    triangles.push('<triangle v1="' + mesh.indices[i] + '" v2="' + mesh.indices[i + 1] + '" v3="' + mesh.indices[i + 2] + '"/>');
-  }
-  return {
-    resource: '<object id="' + id + '" type="model" name="' + esc(item.name) + '"><mesh><vertices>' + vertices.join('') + '</vertices><triangles>' + triangles.join('') + '</triangles></mesh></object>',
+  const common = {
     build: '<item objectid="' + id + '" transform="' + m.join(' ') + '" printable="' + (item.shown ? '1' : '0') + '"/>',
-    setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + '</object>',
     instance: '<model_instance>' + meta('object_id', id) + meta('instance_id', 0) + meta('identify_id', id) + '</model_instance>',
   };
+  if (!extras.length) {
+    return { ...common, resources: ['<object id="' + id + '" type="model" name="' + esc(item.name) + '">' + meshXml(mesh.positions, mesh.indices) + '</object>'],
+      setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + '</object>' };
+  }
+  // With parts, the object is made of components the way Bambu Studio writes it: the solid
+  // first, then each modifier, hole or support shape, all in the object's frame.
+  const resources = [], components = [], partRows = [];
+  const solid = nextId();
+  resources.push('<object id="' + solid + '" type="model">' + meshXml(mesh.positions, mesh.indices) + '</object>');
+  components.push('<component objectid="' + solid + '"/>');
+  partRows.push('<part id="' + solid + '" subtype="normal_part">' + meta('name', item.name) + '</part>');
+  for (const x of extras) {
+    const sub = nextId();
+    resources.push('<object id="' + sub + '" type="model">' + meshXml(x.mesh.positions, x.mesh.indices) + '</object>');
+    components.push('<component objectid="' + sub + '"/>');
+    const settings = Object.entries(x.settings).map(([key, value]) => meta(key, value)).join('');
+    partRows.push('<part id="' + sub + '" subtype="' + SUBTYPE_OF[x.type] + '">' + meta('name', x.label) + settings + '</part>');
+  }
+  resources.push('<object id="' + id + '" type="model" name="' + esc(item.name) + '"><components>' + components.join('') + '</components></object>');
+  return { ...common, resources, setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + partRows.join('') + '</object>' };
 }
 
 async function exportProject(input, { meshFor } = {}) {
@@ -159,6 +192,9 @@ async function exportProject(input, { meshFor } = {}) {
   const total = { vertices: 0, faces: 0 };
   const bed = Plate.bedGeometry(input.bed);
   let id = 1;
+  // Ids after every object's own id, for the shapes inside objects that have parts.
+  let spare = input.plates.reduce((n, plate) => n + (Array.isArray(plate?.objects) ? plate.objects.length : 0), 0);
+  const nextId = () => { spare += 1; return spare; };
   for (const [index, plate] of input.plates.entries()) {
     if (!Array.isArray(plate?.objects) || plate.objects.length > Plate.MAX_OBJECTS) throw new Error('A plate can hold up to 64 objects.');
     const name = text(plate.name ?? plate.settings?.name, 800);
@@ -169,8 +205,8 @@ async function exportProject(input, { meshFor } = {}) {
       const source = raw?.mesh ?? (typeof raw?.path === 'string' && meshFor ? await meshFor(raw.path, bed) : null);
       const mesh = measurement(source, total);
       const item = objectMetadata(raw, mesh.faces);
-      const row = standardGeometry({ id, item, mesh }, offset);
-      resources.push(row.resource); build.push(row.build); setup.push(row.setup); instances.push(row.instance);
+      const row = standardGeometry({ id, item, mesh, extras: partMeshes(item, total), nextId }, offset);
+      resources.push(...row.resources); build.push(row.build); setup.push(row.setup); instances.push(row.instance);
       objects.push({ id, ...item });
       id += 1;
     }
