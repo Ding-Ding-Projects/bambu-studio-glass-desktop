@@ -199,7 +199,8 @@ module.exports = {
     { name: 'device-ink-search', run: type('#dis-search input[type=search]', 'PETG'), wait: 700, after: type('#dis-search input[type=search]', '') },
     // Back in Prepare with the printer connected: Sync names each Ink's tray, and the PETG slot
     // is picked while the object still prints with Ink 1, so the card says so.
-    { name: 'prepare-ink-trays', run: go('prepare') + click('#btn-sync-ink'), wait: 4500,
+    { name: 'prepare-ink-sync', run: go('prepare') + click('#btn-sync-ink'), wait: 4500, after: click('#sync-use') },
+    { name: 'prepare-ink-trays', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200,
       after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') },
     { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200 },
     // The Ink map with the Ink Dispenser read: each tray wired to its Ink, and on to the objects.

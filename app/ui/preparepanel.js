@@ -643,6 +643,54 @@
       save();
     });
   }
+  // What the Inks were before a sync, so Undo on its message puts every one of them back.
+  function snapshotInks() {
+    return structuredClone({ slots: state.slots, colours: state.colours, trays: state.trays, origins: state.origins, inkSets: state.inkSets, temps: state.temps, picked: state.picked });
+  }
+  function restoreInks(snap) {
+    return editing(async () => {
+      Object.assign(state, structuredClone(snap));
+      $('opt-ink').value = state.slots[state.picked] || state.slots[0];
+      renderSlots();
+      renderTemps();
+      document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+      save();
+      Kit.toast('The Inks are back as they were before the sync.', { tone: 'ok', ms: 3500 });
+    });
+  }
+  // Sync side by side: what the project asks for and what the Ink Dispenser has, row by row, then
+  // two plain choices. Answers 'use', 'keep' or null. With nothing different it answers 'use' at once.
+  async function compareSync(printer, slots) {
+    const now = P.slots(state.slots, state.colours).map((s, i) => ({ slot: s.slot, name: s.preset || s.name, short: s.short, colour: s.colour, type: P.inkType(state.inkSets[i], s.preset) }));
+    const cmp = P.syncCompare(now, slots);
+    if (!cmp.changes) return 'use';
+    const swatch = (c) => el('span', { class: 'g-sync-sw' + (c ? '' : ' is-none'), style: c ? { background: c } : {} });
+    const tone = { same: 'is-ok', new: 'is-info', colour: 'is-warn', preset: 'is-info', type: 'is-danger', gone: 'is-danger' };
+    const rows = cmp.rows.map((r, i) => el('div', { class: 'g-sync-row', style: { '--i': String(i) }, dataset: { state: r.state } },
+      el('span', { class: 'g-sync-side' }, r.project
+        ? [el('span', { class: 'g-ink is-sm' + (darkInk(r.project.colour) ? ' is-dark' : ''), style: { '--c': r.project.colour || '#888' }, text: String(r.project.slot) }),
+          el('span', { class: 'g-sync-k' }, el('b', { text: `Ink ${r.project.slot} ${r.project.short}` }), el('small', { text: r.project.type || 'Type unknown' }))]
+        : [el('span', { class: 'g-ink is-sm is-empty', text: String(r.slot) }), el('span', { class: 'g-sync-k' }, el('b', { text: `Ink ${r.slot}` }), el('small', { text: 'Not in the project' }))]),
+      el('span', { class: 'g-sync-arrow', 'aria-hidden': 'true' }, Kit.icon('arrow', 18)),
+      el('span', { class: 'g-sync-side' }, r.loaded
+        ? [swatch(r.loaded.colour), el('span', { class: 'g-sync-k' }, el('b', { text: `Tray ${r.loaded.label}` }), el('small', { text: [r.loaded.type, r.loaded.preset ? P.shortInk(r.loaded.preset) : ''].filter(Boolean).join(', ') || 'Ink' }))]
+        : [swatch(''), el('span', { class: 'g-sync-k' }, el('b', { text: 'Nothing loaded' }), el('small', { text: 'No tray for this Ink' }))]),
+      el('span', { class: `g-chip ${tone[r.state]}`, text: r.said }),
+      el('small', { class: 'g-sync-line', text: r.line })));
+    const change = cmp.changes === 1 ? 'One Ink changes' : `${cmp.changes} Inks change`;
+    return Kit.dialog({ title: 'Match the project to the Ink Dispenser?', wide: true, dismissValue: null, body: (done) => [
+      el('p', { class: 'g-cap g-sync-lede', text: `Read from ${printer.name || 'the printer'} just now. Nothing changes until you choose.` }),
+      el('div', { class: 'g-sync-head', 'aria-hidden': 'true' }, el('span', { text: 'This project asks for' }), el('span'), el('span', { text: 'The printer has' })),
+      el('div', { class: 'g-sync-rows', role: 'list', 'aria-label': 'Project and printer, side by side' }, ...rows),
+      el('div', { class: 'g-sync-choices' },
+        el('button', { type: 'button', class: 'g-sync-choice is-main', id: 'sync-use', onclick: () => done('use') },
+          el('span', { class: 'g-sync-ch' }, Kit.icon('printer', 22), el('b', { text: 'Use what is loaded' })),
+          el('small', { text: `${change} to match the trays. Undo on the next message puts it all back.` })),
+        el('button', { type: 'button', class: 'g-sync-choice', id: 'sync-keep', onclick: () => done('keep') },
+          el('span', { class: 'g-sync-ch' }, Kit.icon('folder', 22), el('b', { text: 'Keep the project\'s Inks' })),
+          el('small', { text: 'Nothing changes here. Load the Inks the project asks for before you print.' }))),
+    ], actions: [{ label: 'Cancel', value: null }] });
+  }
   // Sync by itself: whenever a connected printer reports its Ink Dispenser, and again when that
   // report or the printer preset changes. Quiet unless the Inks actually change.
   let autoKey = '';
@@ -687,10 +735,15 @@
       }
       const slots = P.syncFromTrays(printer.status.trays, state.inks, state.printer, state.inkIds);
       if (!slots) { Kit.toast(`${printer.name || 'The printer'} has no loaded Ink this printer preset knows.`, { tone: 'warn' }); return; }
+      // The project and the printer side by side first: nothing changes until a choice is made.
+      const before = snapshotInks();
+      const choice = await compareSync(printer, slots);
+      if (choice !== 'use') return;
       await applySync(slots);
       try { localStorage.setItem('bsg.inkSync.' + printer.id, P.syncKey(printer.id, state.printer, slots)); } catch { /* storage full or off */ }
       const unknown = slots.filter((s) => !s.preset).length;
-      Kit.toast(`Synced ${slots.length === 1 ? 'one Ink' : `${slots.length} Inks`} from ${printer.name || 'the printer'}.${unknown ? ` ${unknown} had no matching preset and kept the first Ink.` : ''}`, { ms: 5000 });
+      Kit.toast(`Synced ${slots.length === 1 ? 'one Ink' : `${slots.length} Inks`} from ${printer.name || 'the printer'}.${unknown ? ` ${unknown} had no matching preset and kept the first Ink.` : ''}`,
+        { ms: 8000, action: { label: 'Undo', icon: 'undo', run: () => restoreInks(before) } });
     } finally {
       syncing = false; button.disabled = false; button.removeAttribute('aria-busy');
     }

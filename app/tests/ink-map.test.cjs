@@ -56,3 +56,25 @@ test('the Ink map page is a workspace of its own, opened from the Ink card', () 
   assert.match(read('preparepanel.js'), /inkMap: \(\) => \(/);
   assert.match(read('plate.js'), /objectInks\(\)/);
 });
+
+test('sync side by side names what changes before anything does', () => {
+  const now = [{ slot: 1, name: 'Bambu PLA Basic @BBL X1C', colour: '#FFFFFF', type: 'PLA' }, { slot: 2, name: 'Bambu PLA Basic @BBL X1C', colour: '#00AE42', type: 'PLA' },
+    { slot: 3, name: 'Bambu PC @BBL X1C', colour: '#000000', type: 'PC' }];
+  const loaded = [{ preset: 'Bambu PLA Basic @BBL X1C', colour: '#ffffff', label: 'A1', tray: { type: 'PLA' } },
+    { preset: 'Bambu PLA Basic @BBL X1C', colour: '#f4f4f4', label: 'A2', tray: { type: 'PLA' } }];
+  const c = P.syncCompare(now, loaded);
+  assert.deepStrictEqual(c.rows.map((r) => r.state), ['same', 'colour', 'gone']);
+  assert.strictEqual(c.changes, 2);
+  assert.match(c.rows[2].line, /Ink 3 goes: nothing is loaded in its place/);
+  const more = P.syncCompare(now.slice(0, 1), [loaded[0], { preset: 'Bambu PETG HF @BBL X1C', colour: '#2b2b2b', label: 'A3', tray: { type: 'PETG' } }]);
+  assert.deepStrictEqual(more.rows.map((r) => [r.state, r.said]), [['same', 'Same'], ['new', 'New Ink']]);
+  assert.strictEqual(P.syncCompare([{ slot: 1, name: 'x', colour: '#111111', type: 'PLA' }], [{ preset: 'y', colour: '#111111', label: 'A1', tray: { type: 'PETG' } }]).rows[0].state, 'type');
+});
+
+test('Sync asks first with two plain choices, and Undo puts the Inks back', () => {
+  const src = read('preparepanel.js');
+  assert.match(src, /const choice = await compareSync\(printer, slots\);\n\s*if \(choice !== 'use'\) return;/);
+  assert.match(src, /id: 'sync-use'/);
+  assert.match(src, /id: 'sync-keep'/);
+  assert.match(src, /action: \{ label: 'Undo', icon: 'undo', run: \(\) => restoreInks\(before\) \}/);
+});

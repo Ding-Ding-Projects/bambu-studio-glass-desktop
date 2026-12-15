@@ -470,6 +470,37 @@
     return { fixes, checks };
   }
 
+  // Sync side by side: each Ink the project asks for against what the Ink Dispenser has in the
+  // same place. now: the project's Inks [{ slot, name, colour, type }]; loaded: syncFromTrays'
+  // answer. Each row says plainly whether the two are the same, differ in colour or type, or one
+  // side is missing, so nothing changes before the person has seen it.
+  function syncCompare(now, loaded, types = []) {
+    const a = Array.isArray(now) ? now : [];
+    const b = Array.isArray(loaded) ? loaded : [];
+    const base = (t) => (String(t || '').toUpperCase().match(/^[A-Z]+/) || [''])[0];
+    const hex = (c) => String(c || '').replace(/^#/, '').slice(0, 6).toLowerCase();
+    const rows = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const p = a[i] || null;
+      const l = b[i] || null;
+      const lType = l ? String((l.tray && l.tray.type) || types[i] || '').toUpperCase() : '';
+      let state;
+      if (!l) state = 'gone';
+      else if (!p) state = 'new';
+      else if (base(p.type) && base(lType) && base(p.type) !== base(lType)) state = 'type';
+      else if (hex(p.colour) && hex(l.colour) && hex(p.colour) !== hex(l.colour)) state = 'colour';
+      else state = l.preset && p.name && l.preset !== p.name ? 'preset' : 'same';
+      const said = { same: 'Same', colour: 'Colour differs', type: 'Type differs', preset: 'Other brand', new: 'New Ink', gone: 'Not loaded' }[state];
+      const line = state === 'gone' ? `Ink ${p.slot} goes: nothing is loaded in its place`
+        : state === 'new' ? `Becomes Ink ${i + 1}, from tray ${l.label}`
+        : state === 'same' ? `Stays as it is, now fed from tray ${l.label}`
+        : `Ink ${p.slot} changes to what tray ${l.label} holds`;
+      rows.push({ slot: i + 1, state, said, line, project: p, loaded: l ? { label: l.label, colour: l.colour || '', type: lType, preset: l.preset || '' } : null });
+    }
+    const changes = rows.filter((r) => r.state !== 'same').length;
+    return { rows, changes };
+  }
+
   // Process presets, thinnest layers first, as the source app lists them.
   function processOptions(processes) {
     return (processes || []).map((p) => ({ value: p.name, label: p.name, layer: Number(p.layer_height) || 0 }))
@@ -552,7 +583,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, syncCompare, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });
