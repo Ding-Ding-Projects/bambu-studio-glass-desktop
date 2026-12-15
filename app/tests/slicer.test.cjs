@@ -426,6 +426,9 @@ test('native H2C slice reports what Bambu Studio checks after a slice and writes
     assert.equal(typeof result.gcode_check, 'number');
     assert.equal(typeof result.toolpath_outside, 'boolean');
     assert.ok(result.first_layer_seconds > 0);
+    if ('plate_checks' in result) {
+      assert.ok(Array.isArray(result.plate_checks));
+    }
     const files = unzip(fs.readFileSync(out.replace(/\.gcode$/, '.gcode.3mf')));
     const entry = files.find ? files.find((f) => f.name === 'Metadata/plate_1.json') : files['Metadata/plate_1.json'];
     assert.ok(entry, 'the print file carries Metadata/plate_1.json');
@@ -433,6 +436,31 @@ test('native H2C slice reports what Bambu Studio checks after a slice and writes
     const names = boxes.bbox_objects.map((o) => o.name);
     assert.ok(names.includes('PETG cube') && names.includes('PETG HF cube'), names.join(', '));
     assert.ok(Math.abs(boxes.nozzle_diameter - 0.6) < 1e-4);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('native H2C slice names the plate notes Bambu Studio shows beside the 3D view', { skip: !real && 'set BSG_SLICER to a native build' }, async (t) => {
+  const dir = tmp();
+  const { writePlate } = require('../plate.cjs');
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    const model = await writePlate([
+      { name: 'PC cube', mesh: nativeCubeMesh, x: 175, y: 160, inkSlot: 1 },
+      { name: 'PLA cube', mesh: nativeCubeMesh, x: 115, y: 160, inkSlot: 2 },
+    ], { dir, format: 'full' });
+    const result = await slicer.slice(model, path.join(dir, 'notes.gcode'), {
+      presets: { printer: 'Bambu Lab H2C 0.6 nozzle', process: '0.30mm Standard @BBL H2C 0.6 nozzle',
+        inks: ['Bambu PC @BBL H2C 0.6 nozzle', 'Bambu PLA Basic @BBL H2C 0.6 nozzle'] },
+      positionedPlate: true,
+    });
+    assert.equal(result.ok, true, result.error);
+    if (!Array.isArray(result.plate_checks)) { t.skip('this engine predates the plate notes'); return; }
+    const ids = result.plate_checks.map((c) => c.id);
+    // The H2C has clumping detection, off by default, and PC is a high-temperature Ink.
+    assert.deepEqual(result.plate_checks.find((c) => c.id === 'high-temp-wrapping').params.types, ['PC']);
+    assert.ok(!ids.includes('mix-pla-petg') && !ids.includes('no-prime-tower'), ids.join(', '));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

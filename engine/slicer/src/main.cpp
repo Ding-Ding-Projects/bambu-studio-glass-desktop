@@ -19,6 +19,8 @@
 #include <memory>
 #include <cstdlib>
 #include <exception>
+#include <functional>
+#include <cmath>
 #include <iostream>
 #include <map>
 #include <set>
@@ -683,6 +685,108 @@ int cmd_slice(const Args &args)
         const json check_area = check_infos(result.gcode_check_result.print_area_error_infos);
         const json check_height = check_infos(result.gcode_check_result.print_height_error_infos);
 
+        // The plate notes Bambu Studio shows beside the 3D view whatever the slice says
+        // (GLCanvas3D::reload_scene with the PartPlate checks): PLA beside PETG, brittle Inks,
+        // several Inks with no prime tower, Inks that should not share a print, a TPU nozzle
+        // with more than one Ink, high-temperature Inks without clumping detection, a mixed
+        // Ink on a single nozzle, and flushing volumes set to 0. The same rules, on the config
+        // this slice used and the Inks it really printed.
+        json plate_checks = json::array();
+        {
+            std::vector<int> used;  // 0-based Inks
+            for (unsigned int f : print.extruders()) used.push_back((int) f);
+            std::sort(used.begin(), used.end());
+            used.erase(std::unique(used.begin(), used.end()), used.end());
+            const auto *types = config.option<ConfigOptionStrings>("filament_type");
+            auto type_of = [&](int f) { return types && f >= 0 && f < (int) types->values.size() ? types->values[f] : std::string(); };
+            auto bool_at = [&](const char *key, int f) {
+                const auto *o = config.option<ConfigOptionBools>(key);
+                return o && f >= 0 && f < (int) o->values.size() && o->values[f];
+            };
+            auto add = [&](const char *id, json params = json::object()) { plate_checks.push_back({{"id", id}, {"params", params}}); };
+
+            if (first_string(config, "printer_model") != "Bambu Lab X2D") {
+                bool pla = false, petg = false;
+                for (int f : used) {
+                    if (bool_at("filament_is_support", f)) continue;
+                    pla = pla || type_of(f) == "PLA";
+                    petg = petg || type_of(f) == "PETG";
+                }
+                if (pla && petg) add("mix-pla-petg");
+            }
+            for (int f : used)
+                if (type_of(f) == "PPS-CF" || type_of(f) == "PPA-CF") { add("brittle", {{"type", type_of(f)}}); break; }
+
+            const auto *tower = config.option<ConfigOptionBool>("enable_prime_tower");
+            const auto *sequence = config.option<ConfigOptionEnum<PrintSequence>>("print_sequence");
+            const bool by_object = sequence && sequence->value == PrintSequence::ByObject && model.objects.size() > 1;
+            if (!by_object && used.size() > 1 && tower && !tower->value) add("no-prime-tower");
+
+            std::set<std::string> used_types;
+            for (int f : used) used_types.insert(type_of(f));
+            if (used_types.count("PVA") && used_types.count("PETG")) add("mixture", {{"first", "PVA"}, {"second", "PETG"}});
+
+            if (!is_single_ext_multi_nozzle(config)) {
+                const auto *volume = config.option<ConfigOptionEnumsGeneric>("nozzle_volume_type");
+                const auto *maps = config.option<ConfigOptionInts>("filament_map");
+                std::map<int, int> per_type;
+                for (int f : used) {
+                    const int e = maps && f < (int) maps->values.size() ? maps->values[f] - 1 : 0;
+                    if (volume && e >= 0 && e < (int) volume->values.size()) per_type[volume->values[e]]++;
+                }
+                for (NozzleVolumeType t : {nvtTPUHighFlow, nvtTPU285})
+                    if (per_type[(int) t] > 1) { add("tpu-nozzle-many", {{"nozzle", ConfigOptionEnum<NozzleVolumeType>::get_enum_names()[t]}}); break; }
+            }
+
+            // DevPrinterConfigUtil::support_wrapping_detection reads the printer's own file.
+            bool wraps = false;
+            {
+                const std::string type = bundle.printers.get_edited_preset().get_printer_type(&bundle);
+                boost::nowide::ifstream in((fs::path(args.get("resources")) / "printers" / (type + ".json")).string());
+                if (!type.empty() && in) {
+                    const json printer = json::parse(in, nullptr, false);
+                    std::function<bool(const json &)> find = [&](const json &j) {
+                        if (j.is_object()) {
+                            auto it = j.find("support_wrapping_detection");
+                            if (it != j.end() && it->is_boolean()) return it->get<bool>();
+                            for (const auto &item : j.items()) if (find(item.value())) return true;
+                        }
+                        return false;
+                    };
+                    wraps = find(printer);
+                }
+            }
+            const auto *wrapping = config.option<ConfigOptionBool>("enable_wrapping_detection");
+            if (wraps && !(wrapping && wrapping->value)) {
+                std::set<std::string> hot;
+                for (int f : used)
+                    if (Print::get_filament_temp_type(type_of(f)) == FilamentTempType::HighTemp) hot.insert(type_of(f));
+                if (!hot.empty()) add("high-temp-wrapping", {{"types", std::vector<std::string>(hot.begin(), hot.end())}});
+            }
+
+            const auto *diameters = config.option<ConfigOptionFloatsNullable>("nozzle_diameter");
+            if (diameters && diameters->values.size() == 1 && !is_single_ext_multi_nozzle(config))
+                for (int f : used)
+                    if (bool_at("filament_is_mixed", f)) { add("mixed-single-nozzle"); break; }
+
+            // GLCanvas3D::is_flushing_matrix_error
+            const auto *matrix = config.option<ConfigOptionFloats>("flush_volumes_matrix");
+            const auto *mode = config.option<ConfigOptionEnum<PrimeVolumeMode>>("prime_volume_mode");
+            const auto *mult = mode ? config.option<ConfigOptionFloats>(mode->value == PrimeVolumeMode::pvmFast ? "flush_multiplier_fast" : "flush_multiplier") : nullptr;
+            if (matrix && mult && !mult->values.empty() && !matrix->values.empty() && matrix->values.size() % mult->values.size() == 0) {
+                bool zero = false;
+                for (double m : mult->values) zero = zero || (m == 0 && matrix->values.size() >= mult->values.size() * 4);
+                const int len = (int) (matrix->values.size() / mult->values.size());
+                const int row = (int) std::sqrt((double) len);
+                if (!zero && len > 0 && row > 0 && row * row == len)
+                    for (size_t i = 0; i < matrix->values.size() && !zero; ++i) {
+                        const int rel = (int) (i % len);
+                        zero = rel / row != rel % row && matrix->values[i] == 0;
+                    }
+                if (zero) add("flush-zero");
+            }
+        }
+
         const PrintStatistics &stats = print.print_statistics();
         size_t layers = 0;
         for (const PrintObject *object : print.objects())
@@ -826,6 +930,7 @@ int cmd_slice(const Args &args)
                      {"gcode_check_height", check_height},
                      {"unprintable_filaments", unprintable},
                      {"first_layer_seconds", result.initial_layer_time},
+                     {"plate_checks", plate_checks},
                      {"warnings", warning_texts}});
     } catch (const std::exception &e) {
         return emit({{"ok", false}, {"code", "slice-failed"}, {"error", e.what()}, {"warnings", warning_texts}});

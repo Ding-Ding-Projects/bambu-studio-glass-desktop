@@ -38,6 +38,18 @@
     [1 << 11, 'warn', "The total printed weight exceeds this printer's recommended capacity and may cause slower printing or print defects."],
   ];
 
+  const plain = (v) => String(v == null ? '' : v).replace(/[^\w .+\-]/g, '').slice(0, 40);
+  const PLATE_CHECKS = {
+    'mix-pla-petg': () => 'PLA and PETG Inks are mixed on this plate. Adjust the settings for that mix (Bambu Lab wiki) to avoid print quality problems.',
+    brittle: (p) => `A brittle Ink is on this plate${p.type ? ` (${plain(p.type)})` : ''}. Place the models at the centre of the plate and keep the Ink path short to avoid breaks.`,
+    'no-prime-tower': () => 'The prime tower improves multi-colour print quality and is recommended.',
+    mixture: (p) => `Mixing ${plain(p.first) || 'these Inks'} with ${plain(p.second) || 'each other'} in one print is not recommended.`,
+    'tpu-nozzle-many': (p) => `The ${plain(p.nozzle) || 'TPU'} nozzle does not support automatic Ink switching. Change the nozzle type or move the Inks to other nozzles and slice again.`,
+    'high-temp-wrapping': (p) => `Risk of nozzle clumping with the high-temperature Ink on this plate${list(p.types).length ? ` (${list(p.types).map(plain).join(', ')})` : ''}. Turning on clumping detection is recommended.`,
+    'mixed-single-nozzle': () => 'A mixed-colour Ink on a single-nozzle printer needs many Ink changes and flushes, which can waste Ink and clog the nozzle or waste chute.',
+    'flush-zero': () => 'Some flushing volumes are set to 0. Multi-colour prints may mix colours in the models. Check the flushing volumes.',
+  };
+
   function notes(result) {
     const r = result && typeof result === 'object' ? result : {};
     const out = [];
@@ -74,6 +86,13 @@
     for (const [bit, level, text] of CHECK_BITS) if (code & bit) add(`check-${bit}`, level, text);
     const unprintable = list(r.unprintable_filaments).filter(count);
     if (unprintable.length) add('first-layer', 'error', `${inkWord(unprintable)} ${inkList(unprintable)} cannot be printed straight onto this plate's surface.`);
+    // The plate notes Bambu Studio shows beside the 3D view (GLCanvas3D, the PartPlate checks).
+    for (const c of list(r.plate_checks)) {
+      if (!c || typeof c !== 'object') continue;
+      const p = c.params && typeof c.params === 'object' ? c.params : {};
+      const text = PLATE_CHECKS[c.id] ? PLATE_CHECKS[c.id](p) : '';
+      if (text) add(`plate-${c.id}`, 'warn', text);
+    }
     for (const w of list(r.slice_warnings)) {
       if (!w || typeof w !== 'object') continue;
       const msg = String(w.msg || '');

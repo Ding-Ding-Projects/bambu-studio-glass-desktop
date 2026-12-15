@@ -94,3 +94,22 @@ test('the window loads the notes, shows them on the slice card and guards Send, 
   assert.match(fs.readFileSync(path.join(ui, 'sendprint.js'), 'utf8'), /ui\.printBlock\(path\)/);
   assert.match(fs.readFileSync(path.join(ui, 'previewpage.js'), 'utf8'), /btn-print-plate'\)\.disabled = !s \|\| !!block/);
 });
+
+test('plate checks from the slicer become warnings with Ink words and never block printing', () => {
+  const result = { plate_checks: [
+    { id: 'mix-pla-petg', params: {} },
+    { id: 'brittle', params: { type: 'PPS-CF' } },
+    { id: 'no-prime-tower' },
+    { id: 'tpu-nozzle-many', params: { nozzle: 'TPU High Flow' } },
+    { id: 'high-temp-wrapping', params: { types: ['PC', 'PA'] } },
+    { id: 'flush-zero' },
+    { id: 'not-a-check' },
+  ] };
+  const items = Notes.notes(result);
+  assert.equal(items.length, 6);
+  assert.ok(items.every((n) => n.level === 'warn'));
+  assert.ok(items.every((n) => !/filament/i.test(n.text)));
+  assert.match(items.find((n) => n.id === 'plate-brittle').text, /PPS-CF/);
+  assert.match(items.find((n) => n.id === 'plate-high-temp-wrapping').text, /PC, PA/);
+  assert.equal(Notes.blocks(result), '');
+});
