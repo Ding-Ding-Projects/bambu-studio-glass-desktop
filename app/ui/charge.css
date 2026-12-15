@@ -411,7 +411,9 @@ body[data-f-low] .g-fl-stat, body[data-f-low] .g-fl-stat::before, body[data-f-lo
 .g-ie-temp { width: 78px; text-align: right; }
 .g-ie-unit { font-size: 12.5px; color: var(--muted); }
 .g-ie-fixed { font-size: 14px; white-space: nowrap; }
-.g-ie-into { max-width: 190px; }
+.g-ie-into, .g-ie-intobox { max-width: 190px; }
+.g-ie-intobox { min-width: 150px; }
+.g-ie-intobox .g-combo, .g-ie-intobox .g-combo-btn { width: 100%; }
 .g-ie-pick { align-self: flex-start; margin-top: 2px; }
 .g-ie-actrow.is-add { flex-wrap: nowrap; justify-content: space-between; }
 .g-ie-actrow.is-add .g-cap { margin: 0; font-size: 12.5px; }
@@ -424,7 +426,7 @@ body[data-f-low] .g-ie-card, body[data-f-low] .g-ie-card::before, body[data-f-lo
 @media (prefers-reduced-motion: reduce) { .g-ie-card, .g-ie-card::before, .g-ie-badge, .g-ie-sw { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .g-ie-split { grid-template-columns: 1fr; } }
 .g-ie-row.is-stack { flex-direction: column; align-items: stretch; }
-.g-ie-row.is-stack .g-ie-into { max-width: none; width: 100%; }
+.g-ie-row.is-stack .g-ie-into, .g-ie-row.is-stack .g-ie-intobox { max-width: none; width: 100%; }
 .g-prep-slotedit:hover { color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
 .bsg-anim .g-prep-slotedit:hover { animation: g3-pulse .9s ease-in-out infinite; }
 

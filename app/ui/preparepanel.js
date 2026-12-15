@@ -866,6 +866,9 @@
       removeLabel.textContent = k ? `Remove and move to Ink ${k.slot}` : 'Remove Ink';
     }
     intoSel.addEventListener('change', () => { view.into = Number(intoSel.value); drawRemove(); });
+    // The house dropdown, like every other list in the app, not the system's own.
+    const intoBox = el('div', { class: 'g-ie-intobox' }, intoSel);
+    if (others.length) Kit.dropdown(intoSel);
     drawColour();
     drawRemove();
     const result = await Kit.dialog({ title: `Edit Ink ${n}`, wide: true, dismissValue: null, body: (done) => {
@@ -897,7 +900,7 @@
               row('Chamber', !heater ? 'This printer has no chamber heater' : chamber >= 40 ? `${type} wants a warm chamber, so the printer heats it` : 'Not heated for this Ink',
                 el('b', { class: 'g-ie-fixed', text: heater && chamber ? `${chamber} °C` : 'Off' }))),
             card(`If you remove Ink ${n}`, 'trash', 4,
-              stackRow(row('Its objects and paint', `${usedLine} Objects and paint in Ink ${n} move to the Ink picked here.`, others.length ? intoSel : el('b', { class: 'g-ie-fixed', text: 'The last Ink stays' }))),
+              stackRow(row('Its objects and paint', `${usedLine} Objects and paint in Ink ${n} move to the Ink picked here.`, others.length ? intoBox : el('b', { class: 'g-ie-fixed', text: 'The last Ink stays' }))),
               row('Inks after it', after),
               el('div', { class: 'g-ie-actrow' }, removeBtn)))),
         el('div', { class: 'g-dialog-actions' },

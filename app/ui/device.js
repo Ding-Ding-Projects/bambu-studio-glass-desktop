@@ -229,8 +229,10 @@
       const row = Kit.el('div', { class: 'g-ink-slot' + (r.empty ? ' is-empty' : '') + (inUse ? ' is-first' : ''), role: 'listitem', title: r.title, 'aria-label': `${r.index === 254 ? r.label : `Slot ${r.label}`}: ${r.title}${inUse ? ', in use' : ''}, ${note}` },
         Kit.el('div', { class: 'g-ink-slothead' },
           swatch(r),
-          Kit.el('small', { text: inUse ? 'In use' : r.index === 254 ? 'Outside' : `Slot ${r.label}` })),
-        Kit.el('b', { text: r.name || r.title }),
+          Kit.el('small', { text: r.index === 254 ? 'Outside' : `Slot ${r.label}` })),
+        // The slot keeps its name; being in use is a badge beside the Ink, not a replacement for the slot.
+        Kit.el('div', { class: 'g-ink-namerow' }, Kit.el('b', { text: r.name || r.title }),
+          inUse ? Kit.el('em', { class: 'g-ink-inuse', text: 'In use' }) : null),
         Kit.el('span', { class: 'g-ink-note', text: note }),
         Kit.el('div', { class: 'g-ink-bar' + (r.remain === null ? ' is-unknown' : r.remain <= 15 ? ' is-low' : '') }, fill));
       row.style.setProperty('--i', String(i));

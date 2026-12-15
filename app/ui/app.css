@@ -97,6 +97,9 @@ body[data-theme=light] .g-pv-key i { outline: 1px solid var(--outline); outline-
 .g-pv-big { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .g-pv-big strong { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .g-pv-read .g-reading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A narrow view puts the readings on a second row instead of cutting their words off. */
+.g-pv-read { flex-wrap: wrap; row-gap: 2px; }
+.g-pv-read .g-reading { min-width: auto; overflow: visible; }
 /* The kit gives shining buttons position: relative, so this rule has to outweigh it. */
 .g-pv .g-btn.is-filled.g-pv-play { position: absolute; right: 16px; top: 18px; }
 .g-pv-done { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); min-height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -1594,6 +1597,10 @@ button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); ani
 .g-dv-hudrow .g-dv-hud { position: static; }
 .g-dv-hud.is-bl { flex: 0 1 auto; min-width: 0; }
 .g-dv-hud.is-bl > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g-dv-hud.is-br { flex: 0 0 auto; }
+/* When the note and the buttons do not fit side by side, the note goes above the buttons, whole. */
+.g-dv-hudrow { flex-wrap: wrap; row-gap: 8px; }
+.g-dv-hudrow .g-dv-hud.is-bl { max-width: 100%; }
+.g-dv-hudrow .g-dv-hud.is-br { margin-left: auto; }
 .g-hudchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--edge); background: var(--hud); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; box-sizing: border-box; }
 .g-hudchip.is-ok { color: var(--ok); } .g-hudchip.is-warn { color: var(--warn); } .g-hudchip.is-danger { color: var(--danger); }
 .g-dv-cam .g-cam-live { position: static; padding: 0 10px; border-radius: 16px; letter-spacing: 0; color: var(--text); background: var(--hud); }
@@ -1656,6 +1663,14 @@ button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); ani
 .g-dv-ink .g-ink-slot b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-dv-ink .g-ink-note { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-dv-ink .g-ink-bar { margin-top: auto; }
+/* Tiles take the width they need for their words: as many columns as fit, never cut-off labels. */
+.g-dv-ink #dis-slots, .g-dv-ink #dis-slots.g-ink-slots { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.g-dv-ink .g-ink-slot { height: auto; min-height: 104px; }
+.g-dv-ink .g-ink-slothead small { letter-spacing: .04em; flex: 1 1 auto; }
+.g-dv-ink .g-ink-note { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.g-ink-namerow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.g-ink-namerow b { min-width: 0; }
+.g-ink-inuse { flex: none; margin-left: auto; padding: 1px 7px; border-radius: 99px; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--on); background: linear-gradient(135deg, var(--acc), var(--acc2)); }
 .g-dv-ink .g-dv-head .g-chip:empty { display: none; }
 .g-dv-ink #dis-note { margin: 0; }
 .g-dv-wrap > .g-door-row { max-width: none; }
