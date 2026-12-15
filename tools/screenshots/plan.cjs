@@ -203,6 +203,9 @@ module.exports = {
     { name: 'prepare-ink-trays', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200,
       after: click('#obj-list .g-prep-objpick') + click('#ink-slots .g-prep-slotwrap:nth-child(3) .g-prep-slot') },
     { name: 'prepare-ink-trays-pick', run: `document.querySelector('#card-ink').scrollIntoView({ block: 'start' });`, wait: 1200 },
+    // The Ink picker: loaded Inks first with what picking one changes, then every PETG preset.
+    { name: 'prepare-ink-picker', run: click('#btn-pick-ink'), wait: 2200 },
+    { name: 'prepare-ink-picker-all', run: click('.g-pk-tabs button:nth-child(3)') + type('.g-dialog input[type=search]', 'PETG'), wait: 1800, after: escape },
     // The Ink map with the Ink Dispenser read: each tray wired to its Ink, and on to the objects.
     { name: 'ink-map-trays', run: go('inkmap'), wait: 1800, after: go('device') },
     { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },

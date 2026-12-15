@@ -633,10 +633,64 @@
     return { sides, either, disagree };
   }
 
+  // The Ink picker's list. tab: loaded (what the Ink Dispenser holds now), project (Inks already in
+  // this project) or all (every Ink preset for this printer). inks: the printer's Ink presets as
+  // names or { name, type }; slots and colours: the project's Inks; loaded: syncFromTrays' answer
+  // or null. type: a base type such as PETG, or '' for any. match: a test(text) from the search box.
+  // name of a colour (optional) lets the search find "blue". Loaded Inks come first in every tab.
+  function pickerList({ inks = [], slots = [], colours = [], loaded = null, tab = 'loaded', type = '', match = null, colourName = null } = {}) {
+    const base = (t) => (String(t || '').toUpperCase().match(/^[A-Z]+/) || [''])[0];
+    const entries = (inks || []).map((n) => (n && typeof n === 'object' ? { name: String(n.name || ''), type: String(n.type || '') } : { name: String(n), type: '' }));
+    const typeOf = (name) => { const e = entries.find((x) => x.name === name); return String((e && e.type) || inkType(null, name) || '').toUpperCase(); };
+    const fromTrays = (loaded || []).filter((s) => s.preset).map((s) => ({ key: `tray:${s.label}`, preset: s.preset, name: shortInk(s.preset), colour: s.colour || '',
+      type: String((s.tray && s.tray.type) || typeOf(s.preset)).toUpperCase(), tray: s.label || '', from: 'loaded', remain: s.tray && s.tray.remain >= 0 ? s.tray.remain : null }));
+    const seen = new Set();
+    const fromProject = (slots || []).map((name, i) => ({ name, i })).filter(({ name }) => name && !seen.has(name) && seen.add(name))
+      .map(({ name, i }) => ({ key: `project:${i + 1}`, preset: name, name: shortInk(name), colour: (colours || [])[i] || SLOT_COLOURS[i % SLOT_COLOURS.length], type: typeOf(name), tray: '', from: 'project', slot: i + 1 }));
+    const fromAll = entries.filter((e) => e.name).map((e) => ({ key: `all:${e.name}`, preset: e.name, name: shortInk(e.name), colour: '', type: typeOf(e.name), tray: '', from: 'all' }));
+    const pools = { loaded: fromTrays, project: [...fromTrays, ...fromProject], all: [...fromTrays, ...fromAll] };
+    const pool = pools[tab] || pools.loaded;
+    const counts = { loaded: fromTrays.length, project: fromProject.length, all: fromAll.length };
+    const freq = new Map();
+    for (const it of pool) { const b = base(it.type); if (b) freq.set(b, (freq.get(b) || 0) + 1); }
+    const types = [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([t]) => t);
+    const text = (it) => [it.preset, it.type, it.tray && `tray ${it.tray}`, colourName && it.colour ? colourName(it.colour) : ''].filter(Boolean).join(' ');
+    const items = pool.filter((it) => (!type || base(it.type) === type) && (!match || match.test(text(it))));
+    return { tab: pools[tab] ? tab : 'loaded', counts, types, items };
+  }
+
+  // What picking an Ink changes, before it is picked. now and next: { set, name, colour, tray };
+  // set is the Ink preset's settings. bedKey: the plate type's bed setting. heater: whether the
+  // printer has a chamber heater. side: 'Left', 'Right' or '' and size: the nozzle size, for which
+  // nozzle prints it. objects: names of the objects on this Ink. Rows of { key, label, value, tone }.
+  function pickPreview({ now = {}, next = {}, bedKey = 'hot_plate_temp', heater = false, side = '', size = 0, objects = [] } = {}) {
+    const num = (v) => { const n = Number(first(v)); return Number.isFinite(n) && n > 0 ? n : null; };
+    const nz = (x) => num((x.set || {}).nozzle_temperature);
+    const bed = (x) => num((x.set || {})[bedKey]);
+    const ch = (x) => (heater ? num((x.set || {}).chamber_temperatures) : null);
+    const change = (a, b) => (a === null || b === null || a === b ? '' : b > a ? `, up from ${a}°` : `, down from ${a}°`);
+    const rows = [];
+    rows.push({ key: 'feeds', label: 'Feeds from', value: next.tray ? `Ink Dispenser ${next.tray}` : 'Not loaded in the Ink Dispenser', tone: next.tray ? 'ok' : 'warn' });
+    if (size > 0 || side) rows.push({ key: 'nozzle', label: 'Prints with', value: `${side ? `${side} nozzle` : 'The nozzle'}${size > 0 ? `, ${size} mm` : ''}` });
+    const n1 = nz(now); const n2 = nz(next);
+    if (n2 !== null) rows.push({ key: 'ntemp', label: 'Nozzle heats to', value: `${n2}°${change(n1, n2)}` });
+    const b1 = bed(now); const b2 = bed(next);
+    if (b2 !== null) rows.push({ key: 'bed', label: 'Bed heats to', value: `${b2}°${change(b1, b2)}` });
+    const c2 = ch(next);
+    const t2 = inkType(next.set, next.name);
+    rows.push({ key: 'chamber', label: 'Chamber', value: !heater ? 'This printer has no chamber heater' : c2 !== null && c2 >= 40 ? `Warms to ${c2}° for ${t2 || 'this Ink'}` : `Stays off: ${t2 || 'this Ink'} does not need it`, tone: c2 !== null && c2 >= 40 ? 'warn' : '' });
+    const t1 = inkType(now.set, now.name);
+    const tb = (t) => (t.match(/^[A-Z]+/) || [''])[0];
+    if (t1 && t2 && tb(t1) !== tb(t2)) rows.push({ key: 'type', label: 'Type', value: `Changes from ${t1} to ${t2}`, tone: 'warn' });
+    if (objects.length) rows.push({ key: 'objects', label: objects.length === 1 ? 'Object' : 'Objects', value: `${objects.slice(0, 3).join(', ')}${objects.length > 3 ? ` and ${objects.length - 3} more` : ''} ${objects.length === 1 ? 'changes' : 'change'} to this Ink` });
+    else rows.push({ key: 'objects', label: 'Objects', value: 'No object prints with this Ink yet' });
+    return rows;
+  }
+
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, syncCompare, nozzleSides, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkMapReport, syncCompare, nozzleSides, pickerList, pickPreview, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

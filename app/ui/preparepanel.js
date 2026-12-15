@@ -557,6 +557,8 @@
           save();
         }) }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
     }
+    const pickBtn = $('btn-pick-ink');
+    if (pickBtn) pickBtn.lastChild.textContent = `Pick Ink ${state.picked + 1}`;
     renderSelected();
     renderInkUse();
     renderNozzles();
@@ -564,12 +566,115 @@
   }
   // ---------- Removing and merging Inks, as Bambu Studio deletes a filament ----------
   // The menu on each slot: Edit colour, Remove Ink N, and Merge with each other Ink.
+  // The Ink picker: loaded Inks first, then this project's Inks, then every Ink preset, with a
+  // search and a type filter. Each Ink shows its colour, type and tray, and before it is used the
+  // side panel says what picking it changes: where it feeds from, which nozzle prints it, what the
+  // nozzle, bed and chamber heat to, and which objects change.
+  const pickSets = new Map();
+  async function pickSet(name) {
+    if (!pickSets.has(name)) pickSets.set(name, presetSettings('ink', name).catch(() => ({})));
+    return pickSets.get(name);
+  }
+  async function pickInk(i = state.picked) {
+    if (!isFull() || !(i >= 0 && i < state.slots.length)) return;
+    const n = i + 1;
+    const live = (ui.device?.connectedPrinters?.() || []).find((p) => Array.isArray(p?.status?.trays) && p.status.trays.length) || null;
+    const loaded = live ? P.syncFromTrays(live.status.trays, state.inks, state.printer, state.inkIds) : null;
+    const colourName = window.BsgSend?.colourName || null;
+    const nowList = P.slots(state.slots, state.colours);
+    const now = nowList[i];
+    const first = P.pickerList({ inks: state.inks, slots: state.slots, colours: state.colours, loaded, tab: 'loaded' });
+    const view = { tab: first.counts.loaded ? 'loaded' : 'project', type: '', match: null, picked: null };
+    const two = !!ui.plate?.canGroup?.();
+    const nz = two ? ui.plate.inkNozzle(n) : 0;
+    const side = two ? (nz === 1 ? 'Left' : nz === 2 ? 'Right' : 'Either') : '';
+    const size = Number(P.first(state.printerSet.nozzle_diameter)) || 0;
+    const objects = state.objects.filter((o) => (o.inkSlot || 1) === n).map((o) => o.name);
+    const listBox = el('div', { class: 'g-pk-list', role: 'listbox', 'aria-label': `Inks to pick for Ink ${n}` });
+    const tabsBox = el('div', { class: 'g-seg g-pk-tabs', role: 'group', 'aria-label': 'Which Inks' });
+    const typesBox = el('div', { class: 'g-pk-types', role: 'group', 'aria-label': 'Type' });
+    const prevBox = el('div', { class: 'g-pk-prev', 'aria-live': 'polite' });
+    const finder = Kit.search({ label: 'Search Inks', placeholder: 'Search Inks by colour, type, brand or tray', onChange: (m) => { view.match = m.empty ? null : m; draw(); } });
+    let finish = null;
+    const swatch = (c) => el('span', { class: 'g-pk-sw' + (c ? '' : ' is-none'), style: c ? { '--c': c } : {}, 'aria-hidden': 'true' });
+    async function preview(it) {
+      prevBox.replaceChildren(el('p', { class: 'g-cap', text: `Reading what ${it.name} asks for` }));
+      const set = await pickSet(it.preset);
+      if (view.picked !== it) return;
+      const rows = P.pickPreview({ now: { set: state.inkSets[i], name: state.slots[i] }, next: { set, name: it.preset, tray: it.tray },
+        bedKey: P.plate(state.plate).temp, heater: P.chamberHeater(state.printer), side, size, objects });
+      const same = it.preset === state.slots[i] && (it.tray || '') === (state.trays[i] || '');
+      prevBox.replaceChildren(
+        el('div', { class: 'g-pk-prevhead' }, swatch(it.colour || now.colour), el('span', {}, el('small', { class: 'g-lbl', text: 'If you pick' }), el('b', { text: it.name }))),
+        el('div', { class: 'g-pk-rows' }, ...rows.map((r, k) => el('div', { class: 'g-pk-row' + (r.tone ? ` is-${r.tone}` : ''), style: { '--i': String(k) }, dataset: { key: r.key } },
+          el('small', { text: r.label }), el('span', { text: r.value })))),
+        el('button', { type: 'button', class: 'g-btn is-filled g-pk-use', id: 'pk-use', dataset: same ? {} : { g: 'cta' }, disabled: same,
+          onclick: () => finish && finish(it) }, Kit.icon('check', 18), same ? `Ink ${n} is ${it.name} already` : `Use ${it.name} for Ink ${n}`));
+    }
+    function choose(it) { view.picked = it; for (const b of listBox.querySelectorAll('.g-pk-item')) b.setAttribute('aria-selected', String(b.dataset.key === it.key)); preview(it); }
+    function draw() {
+      const r = P.pickerList({ inks: state.inks, slots: state.slots, colours: state.colours, loaded, tab: view.tab, type: view.type, match: view.match, colourName });
+      tabsBox.replaceChildren(...[['loaded', 'Loaded now'], ['project', 'In this project'], ['all', 'All Inks']].map(([k, label]) =>
+        el('button', { type: 'button', 'aria-pressed': String(r.tab === k), disabled: k === 'loaded' && !r.counts.loaded, title: k === 'loaded' && !r.counts.loaded ? 'Connect a printer with an Ink Dispenser to see what is loaded' : '',
+          onclick: () => { view.tab = k; view.type = ''; draw(); } }, `${label}: ${r.counts[k]}`)));
+      typesBox.replaceChildren(...['', ...r.types].map((t) => el('button', { type: 'button', class: 'g-chip g-pk-type' + (t ? ` is-${P.typeKind(t) || 'other'}` : ''), 'aria-pressed': String(view.type === t),
+        onclick: () => { view.type = t; draw(); } }, t || 'Any type')));
+      const tile = (it, k) => el('button', { type: 'button', class: 'g-pk-item', role: 'option', 'aria-selected': 'false', style: { '--i': String(Math.min(k, 12)) }, dataset: { key: it.key },
+        onclick: () => choose(it), ondblclick: () => finish && finish(it) },
+        swatch(it.colour),
+        el('span', { class: 'g-pk-k' }, el('b', { text: it.name }),
+          el('small', { text: it.from === 'loaded' ? `Tray ${it.tray}${it.remain !== null ? `, ${it.remain}% left` : ''}${colourName && it.colour ? `, ${colourName(it.colour)}` : ''}`
+            : it.from === 'project' ? `Ink ${it.slot} in this project` : 'Ink preset' })),
+        ...(it.type ? [el('span', { class: `g-itype is-${P.typeKind(it.type) || 'other'}`, text: it.type })] : []));
+      const groups = [['loaded', 'In the Ink Dispenser right now'], ['project', 'Already in this project'], ['all', 'Every Ink preset for this printer']];
+      const parts = [];
+      let k = 0;
+      for (const [from, title] of groups) {
+        const items = r.items.filter((it) => it.from === from);
+        if (!items.length) continue;
+        parts.push(el('span', { class: 'g-lbl g-pk-group', text: title }), el('div', { class: 'g-pk-grid' }, ...items.slice(0, 120).map((it) => tile(it, k++))));
+        if (items.length > 120) parts.push(el('p', { class: 'g-cap', text: `${items.length - 120} more. Search to narrow them down.` }));
+      }
+      listBox.replaceChildren(...(parts.length ? parts : [el('p', { class: 'g-cap g-pk-none', text: 'No Ink matches. Try another word, type or tab.' })]));
+      const keep = view.picked && r.items.find((it) => it.key === view.picked.key);
+      const mine = r.items.find((it) => it.preset === state.slots[i] && (it.tray || '') === (state.trays[i] || '')) || r.items[0];
+      if (keep) choose(keep); else if (mine) choose(mine); else { view.picked = null; prevBox.replaceChildren(el('p', { class: 'g-cap', text: 'Pick an Ink on the left to see what it changes.' })); }
+    }
+    draw();
+    const picked = await Kit.dialog({ title: `Pick Ink ${n}`, wide: true, dismissValue: null, body: (done) => {
+      finish = done;
+      return [
+        el('p', { class: 'g-cap g-pk-lede' }, el('span', { class: 'g-ink is-sm' + (darkInk(now.colour) ? ' is-dark' : ''), style: { '--c': now.colour }, text: String(n) }),
+          ` Now ${now.short}. ${P.inkOrigin((state.origins || [])[i], state.trays[i])}. Loaded Inks come first, and the panel says what picking one changes.`),
+        finder.el, el('div', { class: 'g-pk-filters' }, tabsBox, typesBox),
+        el('div', { class: 'g-pk-split' }, listBox, prevBox)];
+    }, actions: [{ label: 'Cancel', value: null }] });
+    if (!picked) return;
+    await editing(async () => {
+      state.slots[i] = picked.preset;
+      state.trays[i] = picked.tray || '';
+      (state.origins ||= [])[i] = picked.tray ? 'tray' : 'you';
+      if (picked.colour) state.colours[i] = picked.colour;
+      state.inkSets[i] = await pickSet(picked.preset);
+      state.temps[i] = {};
+      state.picked = i;
+      $('opt-ink').value = picked.preset;
+      renderSlots();
+      renderTemps();
+      renderSelected();
+      document.dispatchEvent(new CustomEvent('bsg:inkcolours'));
+      save();
+    });
+    Kit.toast(`Ink ${n} is now ${picked.name}${picked.tray ? `, from tray ${picked.tray}` : ''}.`, { tone: 'ok', ms: 3500 });
+  }
+  $('btn-pick-ink')?.addEventListener('click', () => pickInk(state.picked));
   function slotMenu(i, x, y) {
     if (!isFull()) return;
     const list = P.slots(state.slots, state.colours);
     const n = i + 1;
     const one = list.length < 2;
     Kit.menu(Math.max(8, x), y, [
+      { label: `Pick another Ink for Ink ${n}`, icon: 'search', run: () => pickInk(i) },
       { label: 'Edit colour', icon: 'palette', run: () => ui.colour && ui.colour.open(i) },
       { label: one ? 'Remove Ink (the last Ink stays)' : `Remove Ink ${n}`, icon: 'trash', disabled: one, run: () => removeSlot(n) },
       ...list.filter((s) => s.slot !== n).map((s) => ({ label: `Merge with Ink ${s.slot} · ${s.short}`, icon: 'arrow', run: () => removeSlot(n, s.slot) })),
@@ -1249,6 +1354,7 @@
         inks: state.slots.map((_, i) => ({ slot: i + 1, nozzle: ui.plate?.canGroup?.() ? ui.plate.inkNozzle(i + 1) : 0 })), Models: window.BsgPrinterModels }) : null,
     }),
     removeInk: (n, into = 0) => removeSlot(n, into),
+    openPicker: (i) => pickInk(i),
     pickInk(i) { if (i >= 0 && i < state.slots.length) { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
     syncInks: () => $('btn-sync-ink').click(),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.
