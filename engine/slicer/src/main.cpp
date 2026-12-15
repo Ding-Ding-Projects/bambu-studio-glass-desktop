@@ -47,6 +47,26 @@
 #include "libslic3r/Print.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
+#include "libslic3r/FlushVolCalc.hpp"
+
+// The library's purge estimate calls this colour helper, which the fork keeps beside its
+// interface code; the same function here, so the command line needs no interface library.
+void RGB2HSV(float r, float g, float b, float *h, float *s, float *v)
+{
+    const float cmax = std::max(std::max(r, g), b);
+    const float cmin = std::min(std::min(r, g), b);
+    const float delta = cmax - cmin;
+    if (std::abs(delta) < 0.001f)
+        *h = 0.f;
+    else if (cmax == r)
+        *h = 60.f * std::fmod((g - b) / delta, 6.f);
+    else if (cmax == g)
+        *h = 60.f * ((b - r) / delta + 2);
+    else
+        *h = 60.f * ((r - g) / delta + 4);
+    *s = std::abs(cmax) < 0.001f ? 0.f : delta / cmax;
+    *v = cmax;
+}
 #include "plate.hpp"
 #include "startup.hpp"
 #include "thumbnail.hpp"
@@ -256,6 +276,116 @@ void size_flush_tables(PresetBundle &bundle)
     multiplier->values.resize(nozzles, 1.0);
     if (auto *fast = bundle.project_config.option<ConfigOptionFloats>("flush_multiplier_fast"))
         fast->values.resize(nozzles, 1.2);
+}
+
+// The extra Ink each change pushes out beyond the colour estimate, one value for every Ink
+// on one nozzle: the nozzle's volume, less what a long retraction on cut keeps back.
+// The same arithmetic as Bambu Studio's get_min_flush_volumes (Plater.cpp).
+std::vector<int> min_flush_volumes(const DynamicPrintConfig &config, size_t nozzle_id)
+{
+    std::vector<int> out;
+    const auto *nozzle_volume_opt = config.option<ConfigOptionFloatsNullable>("nozzle_volume");
+    const int nozzle_volume_val = nozzle_volume_opt ? (int) nozzle_volume_opt->get_at(nozzle_id) : 0;
+    const auto *level_opt = config.option<ConfigOptionInt>("enable_long_retraction_when_cut");
+    const int machine_enabled_level = level_opt ? level_opt->value : 0;
+    bool machine_activated = false;
+    if (const auto *opt = config.option<ConfigOptionBoolsNullable>("long_retractions_when_cut"))
+        machine_activated = nozzle_id < opt->values.size() && opt->values[nozzle_id] == 1;
+    const auto *diameters = config.option<ConfigOptionFloats>("filament_diameter");
+    const size_t count = diameters ? diameters->values.size() : 0;
+    std::vector<double> filament_cut(count, 18.0), printer_cut(count, 18.0);
+    std::vector<unsigned char> filament_long(count, 0);
+    if (const auto *opt = config.option<ConfigOptionFloatsNullable>("filament_retraction_distances_when_cut"))
+        filament_cut = opt->values;
+    if (const auto *opt = config.option<ConfigOptionFloatsNullable>("retraction_distances_when_cut"))
+        printer_cut = opt->values;
+    if (const auto *opt = config.option<ConfigOptionBoolsNullable>("filament_long_retractions_when_cut"))
+        filament_long = opt->values;
+    auto value_or = [](const auto &values, size_t i, auto fallback) { return i < values.size() ? values[i] : fallback; };
+    const double printer_retract = value_or(printer_cut, nozzle_id, 18.0);
+    for (size_t idx = 0; idx < count; ++idx) {
+        int extra = nozzle_volume_val;
+        int retract = machine_enabled_level && machine_activated ? (int) printer_retract : 0;
+        const unsigned char activated = value_or(filament_long, idx, (unsigned char) 0);
+        const double filament_retract = value_or(filament_cut, idx, 18.0);
+        if (activated == 0)
+            retract = 0;
+        else if (activated == 1 && machine_enabled_level == LongRectrationLevel::EnableFilament)
+            retract = std::isnan(filament_retract) ? (int) printer_retract : (int) filament_retract;
+        const double d = diameters->values[idx];
+        extra -= (int) (PI * d * d / 4 * retract);
+        out.push_back(extra);
+    }
+    return out;
+}
+
+bool parse_rgba(const std::string &text, unsigned char *rgba)
+{
+    rgba[0] = rgba[1] = rgba[2] = 0;
+    rgba[3] = 255;
+    if ((text.size() != 7 && text.size() != 9) || text.front() != '#')
+        return false;
+    auto digit = [](char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
+    };
+    for (size_t i = 0; i < text.size() / 2; ++i) {
+        const int a = digit(text[1 + 2 * i]), b = digit(text[2 + 2 * i]);
+        if (a < 0 || b < 0)
+            return false;
+        rgba[i] = (unsigned char) (a * 16 + b);
+    }
+    return true;
+}
+
+// Bambu Studio works out how much Ink each change purges from the two colours, whenever a
+// colour or an Ink changes (Sidebar::auto_calc_flushing_volumes, and the command line in
+// BambuStudio.cpp). Without it every change purged the preset's fixed amount. One table per
+// nozzle, Ink to the same Ink is 0, a change to a support Ink and from one have their own
+// amounts, and a pair with measured purge data uses that.
+void auto_flush_volumes(DynamicPrintConfig &config, int nozzles, int filaments)
+{
+    const auto *colours = config.option<ConfigOptionStrings>("filament_colour");
+    if (colours == nullptr || filaments < 2)
+        return;
+    auto *matrix_opt = config.option<ConfigOptionFloats>("flush_volumes_matrix", true);
+    std::vector<double> &matrix = matrix_opt->values;
+    matrix.assign((size_t) filaments * filaments * nozzles, 0.);
+    config.option<ConfigOptionFloats>("flush_multiplier", true)->values.resize(nozzles, 1.);
+    const auto *support = config.option<ConfigOptionBools>("filament_is_support");
+    const auto *ids = config.option<ConfigOptionStrings>("filament_ids");
+    auto id_of = [&](int i) { return ids && i < (int) ids->values.size() ? ids->values[i] : std::string(); };
+    auto is_support = [&](int i) { return support && i < (int) support->values.size() && support->values[i]; };
+    const auto *dataset = config.option<ConfigOptionIntsNullable>("nozzle_flush_dataset");
+    for (int nozzle = 0; nozzle < nozzles; ++nozzle) {
+        const int data = dataset && nozzle < (int) dataset->values.size() && dataset->values[nozzle] != ConfigOptionIntsNullable::nil_value()
+            ? dataset->values[nozzle] : 0;
+        const std::vector<int> extra = min_flush_volumes(config, (size_t) nozzle);
+        std::vector<double> one((size_t) filaments * filaments, 0.);
+        for (int from = 0; from < filaments; ++from) {
+            unsigned char a[4];
+            parse_rgba(from < (int) colours->values.size() ? colours->values[from] : std::string(), a);
+            for (int to = 0; to < filaments; ++to) {
+                if (from == to)
+                    continue;
+                int volume = 0;
+                if (is_support(to)) {
+                    volume = g_flush_volume_to_support;
+                } else {
+                    unsigned char b[4];
+                    parse_rgba(to < (int) colours->values.size() ? colours->values[to] : std::string(), b);
+                    FlushVolCalculator calc(from < (int) extra.size() ? extra[from] : 0, g_max_flush_volume, data);
+                    volume = calc.calc_flush_vol(id_of(from), id_of(to), a[3], a[0], a[1], a[2], b[3], b[0], b[1], b[2]);
+                    if (is_support(from))
+                        volume = std::max(g_min_flush_volume_from_support, volume);
+                }
+                one[(size_t) from * filaments + to] = volume;
+            }
+        }
+        set_flush_volumes_matrix(matrix, one, (size_t) nozzle, (size_t) nozzles);
+    }
 }
 
 // The wanted preset when it fits the selected printer, else the first one that does.
@@ -489,6 +619,7 @@ int cmd_slice(const Args &args)
     // system presets as they ship now (PresetCollection::load_external_preset). A key this
     // library no longer knows is reported, not fatal, as Bambu Studio skips it too.
     std::vector<std::string> project_skipped;
+    bool flush_given = false;  // a project or a person set the purge table by hand
     for (const std::string &pair : args.all("set-json")) {
         const size_t eq = pair.find('=');
         if (eq == std::string::npos || eq == 0)
@@ -510,6 +641,8 @@ int cmd_slice(const Args &args)
                     items.push_back(item.get<std::string>());
             else
                 throw std::runtime_error("expected text or a list of text");
+            if (key == "flush_volumes_matrix")
+                flush_given = true;
             if (def->type == coString) {
                 config.set_key_value(key, new ConfigOptionString(items.empty() ? std::string() : items.front()));
             } else if (def->type == coStrings) {
@@ -542,7 +675,11 @@ int cmd_slice(const Args &args)
         } catch (const std::exception &e) {
             return fail("bad value for " + key + ": " + e.what(), "bad-setting");
         }
+        if (key == "flush_volumes_matrix")
+            flush_given = true;
     }
+    if (!flush_given)
+        auto_flush_volumes(config, tool_count, (int) filament_names.size());
 
     const std::string printer_name = bundle.printers.get_edited_preset().name;
     const std::string startup_mode = args.get("startup-mode", "normal");
@@ -701,6 +838,30 @@ int cmd_slice(const Args &args)
         // with more than one Ink, high-temperature Inks without clumping detection, a mixed
         // Ink on a single nozzle, and flushing volumes set to 0. The same rules, on the config
         // this slice used and the Inks it really printed.
+        // What the Ink changes purge: the table each nozzle used, and what was pushed out,
+        // as Bambu Studio's slice summary shows it (flushed and prime tower, in grams).
+        json flush_report = json::object();
+        {
+            const auto *matrix = config.option<ConfigOptionFloats>("flush_volumes_matrix");
+            const auto *density = config.option<ConfigOptionFloats>("filament_density");
+            auto grams = [&](const std::map<size_t, double> &volumes) {
+                double g = 0;
+                for (const auto &[f, mm3] : volumes)
+                    g += mm3 * (density && f < density->values.size() ? density->values[f] : 1.24) / 1000.0;
+                return g;
+            };
+            json tables = json::array();
+            const size_t n = (size_t) filament_names.size();
+            if (matrix && n > 0 && matrix->values.size() >= n * n)
+                for (size_t t = 0; t + n * n <= matrix->values.size(); t += n * n)
+                    tables.push_back(std::vector<double>(matrix->values.begin() + t, matrix->values.begin() + t + n * n));
+            flush_report = {{"auto", !flush_given},
+                            {"tables", tables},
+                            {"changes", result.print_statistics.total_flush_filament_changes},
+                            {"flushed_g", grams(result.print_statistics.flush_per_filament)},
+                            {"tower_g", grams(result.print_statistics.wipe_tower_volumes_per_extruder)}};
+        }
+
         json plate_checks = json::array();
         {
             std::vector<int> used;  // 0-based Inks
@@ -955,6 +1116,7 @@ int cmd_slice(const Args &args)
                      {"unprintable_filaments", unprintable},
                      {"first_layer_seconds", result.initial_layer_time},
                      {"plate_checks", plate_checks},
+                     {"flush", flush_report},
                      {"warnings", warning_texts}});
     } catch (const std::exception &e) {
         return emit({{"ok", false}, {"code", "slice-failed"}, {"error", e.what()}, {"warnings", warning_texts}});
