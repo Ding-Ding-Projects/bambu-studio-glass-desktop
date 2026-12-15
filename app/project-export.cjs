@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const Plate = require('./ui/lib/plate.js');
+const Parts = require('./ui/lib/parts.js');
 const { plateSliceArgs } = require('./plate-slice.cjs');
 const { zip } = require('./zip.cjs');
 
@@ -71,10 +72,26 @@ function paintOf(raw, faces) {
   return output;
 }
 
+// Modifiers, holes and support shapes inside an object, in the object's own frame. A shape made
+// by a cut is kept as its mesh, up to 60,000 points.
+function partsOf(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw) || raw.length > Parts.MAX) throw new Error('Invalid object parts.');
+  return raw.map((part) => {
+    const mesh = part?.shape === 'mesh' ? part.mesh : null;
+    if (mesh && (!list(mesh.positions) || !list(mesh.indices) || mesh.positions.length > 180_000 || mesh.indices.length > 360_000 ||
+        !Array.from(mesh.positions).every((value) => number(value, -100_000, 100_000)))) throw new Error('Invalid object part mesh.');
+    if (!mesh && (!Array.isArray(part?.size) || !Array.isArray(part?.at) || ![...part.size, ...part.at].every((value) => number(value, -100_000, 100_000)))) throw new Error('Invalid object part.');
+    const kept = Parts.restore(part, 0);
+    if (!kept) throw new Error('Invalid object part.');
+    return Parts.save([kept])[0];
+  });
+}
+
 function objectMetadata(raw, faces) {
   if (!integer(raw?.inkSlot, 1, 32) || raw.shown != null && typeof raw.shown !== 'boolean') throw new Error('Invalid object Ink or visibility.');
   return { ...transform(raw), name: text(raw.name, 500, 'Object'), shown: raw.shown !== false,
-    inkSlot: raw.inkSlot, paint: paintOf(raw.paint, faces), text: textObject(raw.text), faces };
+    inkSlot: raw.inkSlot, paint: paintOf(raw.paint, faces), text: textObject(raw.text), faces, ...(raw.parts && raw.parts.length ? { parts: partsOf(raw.parts) } : {}) };
 }
 
 function presetsOf(raw) {

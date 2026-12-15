@@ -1405,7 +1405,8 @@
       ...(ui.plate ? ui.plate.others().map((p) => ({ label: `Move to plate ${p.number}`, disabled: !o, run: () => ui.plate.moveTo(p.id) })) : []),
       { label: 'Move to a new plate', disabled: !o || !ui.plate, run: () => ui.plate && ui.plate.moveTo('new') },
       { label: 'Split to parts', disabled: !o || !ui.plate?.split, run: () => ui.plate.split() },
-      { label: 'Add modifier', disabled: true },
+      { label: 'Add modifier', disabled: !o || !ui.plate?.parts, run: () => ui.plate.parts('modifier') },
+      { label: 'Parts and modifiers', disabled: !o || !ui.plate?.parts, run: () => ui.plate.parts() },
       { label: 'Export as STL', disabled: !o || !ui.plate?.exportStl, run: () => ui.plate.exportStl() },
     ], { label: 'Object actions' });
   });

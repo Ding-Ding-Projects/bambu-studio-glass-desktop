@@ -2,6 +2,11 @@
 'use strict';
 
 const PLATE_MAGIC = Buffer.from('BSGPLT01');
+// Version 2 also carries each object's extra volumes: cut plugs, modifiers, negative parts and
+// support blockers or enforcers, as Bambu Studio keeps them on an object.
+const PLATE_MAGIC_2 = Buffer.from('BSGPLT02');
+const PART_TYPES = { part: 0, negative: 1, modifier: 2, blocker: 3, enforcer: 4 };
+const MAX_PARTS = 32;
 const MAX_COORDS = 9_000_000;
 const MAX_INDICES = 18_000_000;
 const MAX_BYTES = 256 * 1024 * 1024;
@@ -90,15 +95,28 @@ function plateSliceArgs(opts = {}) {
 
 function plateMeshBuffer(objects, Plate) {
   const names = objects.map(({ name }, i) => Buffer.from(cleanPlateName(name) || `Object ${i + 1}`));
-  const byteCount = PLATE_MAGIC.length + 4 + objects.reduce((sum, object, i) =>
-    sum + 16 + names[i].length + 4 * (object.positions.length + object.indices.length), 0);
+  const extras = objects.some((o) => Array.isArray(o.parts) && o.parts.length);
+  const magic = extras ? PLATE_MAGIC_2 : PLATE_MAGIC;
+  const settingsOf = objects.map((o) => (o.parts || []).map((p) => Buffer.from(p.settings && Object.keys(p.settings).length ? JSON.stringify(p.settings) : '')));
+  const byteCount = magic.length + 4 + objects.reduce((sum, object, i) =>
+    sum + 16 + names[i].length + 4 * (object.positions.length + object.indices.length) +
+    (extras ? 4 + (object.parts || []).reduce((n, p, k) => n + 16 + settingsOf[i][k].length + 4 * (p.positions.length + p.indices.length), 0) : 0), 0);
   if (byteCount > MAX_BYTES) throw new Error('The combined plate geometry exceeds 256 MiB.');
   const out = Buffer.allocUnsafe(byteCount);
-  PLATE_MAGIC.copy(out);
-  let offset = out.writeUInt32LE(objects.length, PLATE_MAGIC.length);
-  for (const [i, { positions, indices, item, inkSlot }] of objects.entries()) {
+  magic.copy(out);
+  let offset = out.writeUInt32LE(objects.length, magic.length);
+  const writePoints = (positions, m) => {
+    for (let j = 0; j < positions.length; j += 3) {
+      const [x, y, z] = [positions[j], positions[j + 1], positions[j + 2]];
+      offset = out.writeFloatLE(m[0] * x + m[4] * y + m[8] * z + m[12], offset);
+      offset = out.writeFloatLE(m[1] * x + m[5] * y + m[9] * z + m[13], offset);
+      offset = out.writeFloatLE(m[2] * x + m[6] * y + m[10] * z + m[14], offset);
+    }
+  };
+  for (const [i, { positions, indices, item, inkSlot, parts = [] }] of objects.entries()) {
     if (!Number.isInteger(inkSlot) || inkSlot < 1 || inkSlot > MAX_INKS) throw new Error('Invalid object Ink slot.');
     if (positions.length > MAX_COORDS || indices.length > MAX_INDICES) throw new Error('An object is too large to slice.');
+    if (parts.length > MAX_PARTS) throw new Error(`An object holds up to ${MAX_PARTS} extra parts.`);
     const name = names[i];
     offset = out.writeUInt32LE(name.length, offset);
     offset = out.writeUInt32LE(positions.length / 3, offset);
@@ -106,14 +124,23 @@ function plateMeshBuffer(objects, Plate) {
     offset = out.writeUInt32LE(inkSlot, offset);
     offset += name.copy(out, offset);
     const { lift } = Plate.placed(item, positions);
+    // Extra parts sit in the object's own frame, so they move, turn and scale with it.
     const m = Plate.matrix(item, lift);
-    for (let j = 0; j < positions.length; j += 3) {
-      const [x, y, z] = [positions[j], positions[j + 1], positions[j + 2]];
-      offset = out.writeFloatLE(m[0] * x + m[4] * y + m[8] * z + m[12], offset);
-      offset = out.writeFloatLE(m[1] * x + m[5] * y + m[9] * z + m[13], offset);
-      offset = out.writeFloatLE(m[2] * x + m[6] * y + m[10] * z + m[14], offset);
-    }
+    writePoints(positions, m);
     for (const index of indices) offset = out.writeUInt32LE(index, offset);
+    if (!extras) continue;
+    offset = out.writeUInt32LE(parts.length, offset);
+    for (const [k, part] of parts.entries()) {
+      if (!(part.type in PART_TYPES)) throw new Error('Invalid extra part type.');
+      if (part.positions.length > MAX_COORDS || part.indices.length > MAX_INDICES) throw new Error('An extra part is too large to slice.');
+      offset = out.writeUInt32LE(PART_TYPES[part.type], offset);
+      offset = out.writeUInt32LE(settingsOf[i][k].length, offset);
+      offset += settingsOf[i][k].copy(out, offset);
+      offset = out.writeUInt32LE(part.positions.length / 3, offset);
+      offset = out.writeUInt32LE(part.indices.length / 3, offset);
+      writePoints(part.positions, m);
+      for (const index of part.indices) offset = out.writeUInt32LE(index, offset);
+    }
   }
   return out;
 }
@@ -127,4 +154,4 @@ function sliceProtocolMatches(result, opts = {}) {
     result.plate_name === cleanPlateName(opts.plateSettings?.name);
 }
 
-module.exports = { sliceProtocolMatches, cleanPlateName, requiresFullSlice, plateSliceArgs, plateMeshBuffer };
+module.exports = { PART_TYPES, MAX_PARTS, sliceProtocolMatches, cleanPlateName, requiresFullSlice, plateSliceArgs, plateMeshBuffer };

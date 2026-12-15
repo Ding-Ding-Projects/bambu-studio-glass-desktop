@@ -18,16 +18,18 @@
   const C = window.BsgCut;
   const Pt = window.BsgPaint;
   const Tx = window.BsgText;
+  const Pa = window.BsgParts;
   const el = Kit.el;
 
   // all: every object on every plate; objects: the ones on the plate shown now. Plates are kept by
   // id in the order they show; a plate's number is its place in that order, as in Bambu Studio.
   const state = {
-    all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: P.bedGeometry(256), settings: {}, past: [], future: [], nextId: 1,
+    all: [], plates: [1], plate: 1, nextPlate: 2, selected: null, tool: null, bed: P.bedGeometry(256), settings: {}, past: [], future: [], nextId: 1, nextPart: 1,
     get objects() { return this.all.filter((o) => o.plate === this.plate); },
   };
   // The painting tool: what is painted (supports, seam or colour), with which value, how wide.
   const paintState = { kind: 'supports', value: 1, radius: 4, stroke: null };
+  const partState = { shape: 'box', sel: null };
   const MAX_PLATES = 36;
   const plateNo = (id = state.plate) => state.plates.indexOf(id) + 1;
   const settings = (id = state.plate) => state.settings[id] ||= {
@@ -64,14 +66,14 @@
   }
 
   // ---------- Undo and redo ----------
-  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) })), plates: [...state.plates], plate: state.plate, selected: state.selected, settings: structuredClone(state.settings), bed: state.bed });
+  const snapshot = () => ({ all: state.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint), parts: Pa.copy(o.parts) })), plates: [...state.plates], plate: state.plate, selected: state.selected, settings: structuredClone(state.settings), bed: state.bed });
   function commit(before = snapshot()) {
     state.past.push(before);
     if (state.past.length > HISTORY) state.past.shift();
     state.future = [];
   }
   function restore(s) {
-    state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint) }));
+    state.all = s.all.map((o) => ({ ...o, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint), parts: Pa.copy(o.parts) }));
     state.plates = [...s.plates];
     state.settings = structuredClone(s.settings);
     if (s.bed) for (const o of state.all) {
@@ -123,6 +125,7 @@
         color: off ? COLOUR_OFF : !active ? colour.map((c) => .38 + c * .34) : on ? colour.map((c) => Math.min(1, c + .1)) : colour,
         box: on ? { min: [b.min[0] + x, b.min[1] + y, 0.05], max: [b.max[0] + x, b.max[1] + y, b.max[2]] } : null,
         layers: layersOf(o),
+        ghosts: (o.parts || []).map((x) => ({ ...Pa.mesh(x), color: Pa.TYPES[x.type].color, on: state.tool === 'parts' && on && x.id === partState.sel })),
       };
     }));
   }
@@ -235,6 +238,7 @@
       o.instanceId = model.instanceId;
       o.shown = model.shown !== false;
       if (model.text) o.text = Tx.clean(model.text);
+      if (Array.isArray(model.parts)) o.parts = model.parts.slice(0, Pa.MAX).map((x) => Pa.restore(x, state.nextPart++)).filter(Boolean);
       if (model.paint) {
         o.paint = Pt.empty(o.triangles);
         for (const kind of Object.keys(Pt.KINDS)) o.paint[kind].set(model.paint[kind]);
@@ -337,7 +341,7 @@
     if (!o) return;
     if (state.objects.length >= P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     commit();
-    const copy = { ...o, id: state.nextId++, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint), shown: true };
+    const copy = { ...o, id: state.nextId++, rot: [...o.rot], scale: [...o.scale], paint: Pt.copy(o.paint), parts: Pa.copy(o.parts).map((x) => ({ ...x, id: state.nextPart++ })), shown: true };
     state.all.push(copy);
     const b = bounds(copy);
     const spot = freeSpot(b.size[0], b.size[1], copy);
@@ -544,6 +548,7 @@
         objects: state.all.filter((o) => o.plate === id).map((o) => ({
           name: o.name, x: o.x, y: o.y, rot: [...o.rot], scale: [...o.scale], shown: o.shown,
           inkSlot: o.inkSlot || 1, mesh: o.mesh, paint: Pt.copy(o.paint), ...(o.text ? { text: Tx.clean(o.text) } : {}),
+          ...(o.parts && o.parts.length ? { parts: Pa.save(o.parts) } : {}),
         })),
       })),
     };
@@ -681,6 +686,7 @@
     { id: 'cut', icon: 'cut', label: 'Cut', key: 'C', help: 'Pick a height, lean it on X or Y for a slanted cut, then Cut. Each part is closed with a flat face where the cut went.' },
     { id: 'paint', icon: 'brush', label: 'Paint', key: 'P', help: 'Pick what to paint, then drag over an object. Hold Shift to rub out.' },
     { id: 'text', icon: 'text', label: 'Text', key: 'T', help: 'Type the text and pick a font. It stands on the plate as its own object.' },
+    { id: 'parts', icon: 'tune', label: 'Parts and modifiers', key: 'O', help: 'Add a modifier for its own settings inside a shape, a negative part to take a shape out, or a support blocker or enforcer. Each moves with the object.' },
   ];
   const KEYS = Object.fromEntries(TOOLS.map((t) => [t.key.toLowerCase(), t.id]));
   const toolButtons = {
@@ -692,9 +698,10 @@
     cut: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-cut', 'aria-pressed': 'false', 'aria-label': 'Cut', title: 'Cut (C)' }, Kit.icon('cut', 22)),
     paint: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-paint', 'aria-pressed': 'false', 'aria-label': 'Paint', title: 'Paint (P)' }, Kit.icon('brush', 22)),
     text: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-text', 'aria-pressed': 'false', 'aria-label': 'Text', title: 'Text (T)' }, Kit.icon('text', 22)),
+    parts: el('button', { type: 'button', class: 'g-ibtn g-tool3d', id: 'tool-parts', 'aria-pressed': 'false', 'aria-label': 'Parts and modifiers', title: 'Parts and modifiers (O)' }, Kit.icon('tune', 22)),
   };
   const rail = el('div', { class: 'g-hud g-tools3d', id: 'tools-3d', role: 'toolbar', 'aria-label': '3D tools', 'aria-orientation': 'vertical', dataset: { g: 'hud' } },
-    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure, toolButtons.cut, toolButtons.paint, toolButtons.text);
+    toolButtons.move, toolButtons.rotate, toolButtons.scale, el('span', { class: 'g-hsep' }), toolButtons.face, toolButtons.measure, toolButtons.cut, toolButtons.paint, toolButtons.text, toolButtons.parts);
   for (const t of TOOLS) toolButtons[t.id].addEventListener('click', () => setTool(state.tool === t.id ? null : t.id));
 
   const num = (id, label, unit, attrs = {}) => {
@@ -734,6 +741,26 @@
   const cutBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'ct-go', dataset: { g: 'cta' } }, Kit.icon('cut', 18), 'Cut');
   const cutNote = el('p', { class: 'g-cap', id: 'ct-note', 'aria-live': 'polite' });
   const check = (input, text) => el('label', { class: 'g-tp-lock' }, input, el('span', { text }));
+  // A row of choices that shows which one is on; pick(value) runs on a press.
+  const choices = (id, label, opts, pick) => {
+    const box = el('div', { class: 'g-seg', id, role: 'group', 'aria-label': label },
+      ...opts.map(([value, text]) => el('button', { type: 'button', id: `${id}-${value}`, 'aria-pressed': 'false', dataset: { v: String(value) }, text })));
+    box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.v); });
+    box.show = (v) => { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); };
+    return box;
+  };
+  // Cut connectors: plugs or dowels so the two parts line up when glued.
+  const connState = { kind: 'none', shape: 'round', size: 5, depth: 6, clearance: 0.2, count: 1 };
+  const connKind = choices('ct-conn', 'Connectors', Object.entries(Pa.CONNECTORS), (v) => { connState.kind = v; renderCut(); });
+  const connShape = choices('ct-cshape', 'Connector shape', [['round', 'Round'], ['square', 'Square']], (v) => { connState.shape = v; renderCut(); });
+  const connCount = choices('ct-ccount', 'How many connectors', Pa.LAYOUTS.map((n) => [n, String(n)]), (v) => { connState.count = Number(v); renderCut(); });
+  const connSize = num('ct-cs', 'Across', 'mm', { step: '0.5', min: '1', max: '50' });
+  const connDepth = num('ct-cd', 'Depth', 'mm', { step: '0.5', min: '1', max: '50' });
+  const connPlay = num('ct-cp', 'Play', 'mm', { step: '0.05', min: '0', max: '2' });
+  const connMore = el('div', { class: 'g-ct-more', id: 'ct-conn-more' }, connShape,
+    el('div', { class: 'g-tp-grid' }, connSize.row, connDepth.row, connPlay.row),
+    el('span', { class: 'g-pa-lbl', text: 'How many' }), connCount);
+  const connBox = el('div', { class: 'g-ct-conn', id: 'ct-connectors' }, el('span', { class: 'g-pa-lbl', text: 'Connectors' }), connKind, connMore);
   // Paint
   const kindSeg = el('div', { class: 'g-seg', id: 'pt-kind', role: 'group', 'aria-label': 'What to paint' },
     ...Object.entries(Pt.KINDS).map(([k, d]) => el('button', { type: 'button', id: `pt-kind-${k}`, 'aria-pressed': String(k === paintState.kind), dataset: { kind: k }, text: d.label })));
@@ -769,6 +796,7 @@
       check(keepTop, 'Keep the top part'),
       check(keepBottom, 'Keep the bottom part'),
       check(flipTop, 'Turn the top part upside down (it rests on its cut face otherwise)'),
+      connBox,
       cutNote,
       el('div', { class: 'g-tp-acts' }, cutFlat, cutBtn)),
     paint: el('div', { class: 'g-tp-body', id: 'tp-paint' },
@@ -785,6 +813,19 @@
       txNote,
       el('div', { class: 'g-tp-acts' }, txGo)),
   };
+  // Parts and modifiers
+  const hex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  const partShape = el('div', { class: 'g-seg', id: 'pa-shape', role: 'group', 'aria-label': 'Shape of a new part' },
+    ...Object.entries(Pa.SHAPES).map(([k, label]) => el('button', { type: 'button', id: `pa-shape-${k}`, 'aria-pressed': String(k === partState.shape), dataset: { shape: k }, text: label })));
+  const partAdd = el('div', { class: 'g-pa-add', id: 'pa-add', role: 'group', 'aria-label': 'Add to the object' },
+    ...Pa.ADD.map((t) => el('button', { type: 'button', class: 'g-pa-addbtn', id: `pa-add-${t}`, style: { '--pa': hex(Pa.TYPES[t].color) }, title: Pa.TYPES[t].help },
+      Kit.icon(Pa.TYPES[t].icon, 18), el('span', { text: Pa.TYPES[t].label }), Kit.icon('plus', 16))));
+  const partList = el('div', { class: 'g-pa-list', id: 'pa-list', role: 'list', 'aria-label': 'Parts on this object' });
+  const partEdit = el('div', { class: 'g-pa-edit', id: 'pa-edit' });
+  const partNote = el('p', { class: 'g-cap', id: 'pa-note', 'aria-live': 'polite' });
+  panels.parts = el('div', { class: 'g-tp-body', id: 'tp-parts' },
+    el('span', { class: 'g-pa-lbl', text: 'Shape' }), partShape, partAdd,
+    el('span', { class: 'g-pa-lbl', text: 'On this object' }), partList, partEdit, partNote);
   const panelTitle = el('h3', { id: 'tp-title', text: 'Move' });
   const panelIcon = el('span', { class: 'g-tp-ic', id: 'tp-icon' });
   const panelHelp = el('p', { class: 'g-cap', id: 'tp-help' });
@@ -792,7 +833,7 @@
   const panelNone = el('p', { class: 'g-cap', id: 'tp-none', text: 'Pick an object on the plate or in the list first.', hidden: true });
   const panel = el('section', { class: 'g-hud g-toolpanel', id: 'tool-panel', 'aria-labelledby': 'tp-title', hidden: true, dataset: { g: 'hud' } },
     el('div', { class: 'g-tp-head' }, panelIcon, panelTitle, el('span', { class: 'g-spacer' }), panelClose),
-    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure, panels.cut, panels.paint, panels.text);
+    panelHelp, panelNone, panels.move, panels.rotate, panels.scale, panels.face, panels.measure, panels.cut, panels.paint, panels.text, panels.parts);
   panelClose.addEventListener('click', () => setTool(null));
   $('prepare-stage').append(rail, panel);
   Kit.dropdown(fontSel);
@@ -801,9 +842,10 @@
     if (id && id !== 'measure' && !editable()) return;
     if (state.tool === 'measure' && id !== 'measure') clearMeasure();
     if (state.tool === 'cut' && id !== 'cut' && ui.plateViewer && ui.plateViewer.setMarks) ui.plateViewer.setMarks([]);
-    const wasPaint = state.tool === 'paint';
+    const wasPaint = state.tool === 'paint', wasParts = state.tool === 'parts';
     state.tool = id;
-    if (wasPaint !== (id === 'paint')) drawView();
+    panel.dataset.tool = id || '';
+    if (wasPaint !== (id === 'paint') || id === 'parts' || wasParts) drawView();
     if (id === 'text') textFor();
     renderTools();
     if (id) {
@@ -838,6 +880,7 @@
     renderCut();
     renderPaint();
     renderText();
+    renderParts();
     if (!o) return;
     const b = bounds(o);
     show(moveX.input, round((b.min[0] + b.max[0]) / 2));
@@ -949,11 +992,15 @@
     show(cutTX.input, cutState.tx || 0);
     show(cutTY.input, cutState.ty || 0);
     cutFlat.hidden = !cutState.tx && !cutState.ty;
+    connKind.show(connState.kind); connShape.show(connState.shape); connCount.show(connState.count);
+    connMore.hidden = connState.kind === 'none';
+    show(connSize.input, connState.size); show(connDepth.input, connState.depth); show(connPlay.input, connState.clearance);
     if (document.activeElement !== cutRange) cutRange.value = String(cutState.h);
     const inside = cutState.h > 0 && cutState.h < top;
     cutBtn.disabled = !inside || (!keepTop.checked && !keepBottom.checked);
     cutNote.textContent = !inside ? `Pick a height between 0 and ${fmt(top)} mm.`
       : !keepTop.checked && !keepBottom.checked ? 'Keep at least one of the two parts.'
+        : connState.kind !== 'none' && !(keepTop.checked && keepBottom.checked) ? 'Connectors need both parts kept, so this cut makes none.'
         : cutState.tx || cutState.ty ? `Cuts ${o.name} on a slant through ${fmt(cutState.h)} mm above the plate, leaning ${fmt(cutState.tx || 0)}° about X and ${fmt(cutState.ty || 0)}° about Y.`
           : `Cuts ${o.name} ${fmt(cutState.h)} mm above the plate.`;
     if (marks) {
@@ -976,12 +1023,17 @@
   cutTX.input.addEventListener('change', () => setLean('tx', cutTX.input));
   cutTY.input.addEventListener('change', () => setLean('ty', cutTY.input));
   cutFlat.addEventListener('click', () => { cutState.tx = 0; cutState.ty = 0; renderCut(); });
+  for (const [f, k] of [[connSize, 'size'], [connDepth, 'depth'], [connPlay, 'clearance']]) {
+    f.input.addEventListener('change', () => { const v = val(f.input); if (v !== null && v >= 0) connState[k] = v; renderCut(); });
+  }
   for (const c of [keepTop, keepBottom, flipTop]) c.addEventListener('change', renderCut);
 
   // One part of a cut as a new object, placed where that part was in the old object.
-  function partOf(o, part, label) {
+  function partOf(o, part, label, extras = []) {
     const local = P.localize(part.positions);
+    const back = local.centre.map((v) => -v);
     return {
+      parts: extras.map((x) => ({ ...x, id: state.nextPart++, shape: 'mesh', settings: { ...(x.settings || {}) }, mesh: Pa.shift(x.mesh, back) })),
       id: state.nextId++, path: o.path, name: `${o.name} (${label})`, made: true,
       mesh: { positions: local.positions, indices: part.indices },
       volume: C.volume(part.positions, part.indices), triangles: part.indices.length / 3,
@@ -996,13 +1048,37 @@
     const room = (keepTop.checked ? 1 : 0) + (keepBottom.checked ? 1 : 0) - 1;
     if (state.objects.length + room > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     const baked = C.bake(o.mesh.positions, P.linear(o));
-    const r = C.cutParts(baked, o.mesh.indices, o.lb.min[2] + cutState.h, cutState.tx || 0, cutState.ty || 0);
+    const tx = cutState.tx || 0, ty = cutState.ty || 0;
+    const r = C.cutParts(baked, o.mesh.indices, o.lb.min[2] + cutState.h, tx, ty);
     if (!r.lower || !r.upper) { Kit.toast('The cut misses the object. Pick a height inside it.', { error: true }); return; }
+    // The top part comes back with the cut lying flat; the lower part is turned back to stand as it
+    // stood. Connectors are made where the cut lies flat and turned with the lower part.
+    const lean = C.lean(tx, ty), tilted = Boolean(tx || ty);
+    const turnBack = (m) => (tilted ? { positions: C.bake(m.positions, lean), indices: m.indices } : m);
+    const cutFace = Pa.face(r.upper.positions, false);
+    let joins = { lower: [], upper: [], dowel: null };
+    if (connState.kind !== 'none' && keepTop.checked && keepBottom.checked) {
+      joins = Pa.connectors(cutFace, connState);
+      if (joins.error) { Kit.toast(joins.error, { error: true }); return; }
+      joins.lower = joins.lower.map((x) => ({ ...x, mesh: turnBack(x.mesh) }));
+    }
+    if (joins.dowel && state.objects.length + room + 1 > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here, so there is no room for the dowels.`, { error: true }); return; }
+    // The object's own parts go with the side their middle is on.
+    const carried = { lower: [], upper: [] };
+    const back = [lean[0], lean[3], lean[6], lean[1], lean[4], lean[7], lean[2], lean[5], lean[8]];
+    for (const x of o.parts || []) {
+      const pm = Pa.mesh(x), inBaked = C.bake(pm.positions, P.linear(o));
+      const flat = tilted ? C.bake(inBaked, back) : inBaked;
+      let sum = 0;
+      for (let k = 2; k < flat.length; k += 3) sum += flat[k];
+      const side = sum / (flat.length / 3) < cutFace.z ? 'lower' : 'upper';
+      carried[side].push({ type: x.type, label: x.label || Pa.name(o.parts, x), settings: x.settings, mesh: { positions: side === 'lower' ? inBaked : flat, indices: pm.indices } });
+    }
     commit();
     const i = state.all.indexOf(o);
     const made = [];
-    if (keepBottom.checked) made.push(partOf(o, r.lower, 'bottom'));
-    const top = keepTop.checked ? partOf(o, r.upper, 'top') : null;
+    if (keepBottom.checked) made.push(partOf(o, r.lower, 'bottom', [...carried.lower, ...joins.lower]));
+    const top = keepTop.checked ? partOf(o, r.upper, 'top', [...carried.upper, ...joins.upper]) : null;
     if (top) {
       if (flipTop.checked) top.rot = [180, 0, 0];
       made.push(top);
@@ -1014,10 +1090,23 @@
       if (spot) { top.x += spot[0] - (tb.min[0] + tb.max[0]) / 2; top.y += spot[1] - (tb.min[1] + tb.max[1]) / 2; }
       else { top.x = b.max[0] + P.GAP + tb.size[0] / 2 - (tb.min[0] + tb.max[0]) / 2 + top.x; }
     }
+    if (joins.dowel) {
+      const local = P.localize(joins.dowel.positions);
+      const pins = {
+        id: state.nextId++, path: o.path, name: `${o.name} (dowels)`, made: true,
+        mesh: { positions: local.positions, indices: joins.dowel.indices },
+        volume: C.volume(joins.dowel.positions, joins.dowel.indices), triangles: joins.dowel.indices.length / 3,
+        x: o.x, y: o.y, rot: [0, 0, 0], scale: [1, 1, 1], shown: true, plate: o.plate, inkSlot: o.inkSlot,
+      };
+      state.all.splice(state.all.indexOf(made[made.length - 1]) + 1, 0, pins);
+      const pb = bounds(pins), spot = freeSpot(pb.size[0], pb.size[1], pins);
+      if (spot) { pins.x += spot[0] - (pb.min[0] + pb.max[0]) / 2; pins.y += spot[1] - (pb.min[1] + pb.max[1]) / 2; }
+    }
     state.selected = made[0].id;
     cutState.key = '';
     render();
-    const what = made.length === 2 ? `Cut ${o.name} into two parts.` : `Cut ${o.name} and kept the ${top ? 'top' : 'bottom'} part.`;
+    const joined = joins.lower.length ? ` with ${joins.lower.length} ${connState.kind}${joins.lower.length > 1 ? 's' : ''}` : '';
+    const what = made.length === 2 ? `Cut ${o.name} into two parts${joined}.` : `Cut ${o.name} and kept the ${top ? 'top' : 'bottom'} part.`;
     if (r.open) Kit.toast(`${what} The model has gaps, so the cut faces may have holes.`, { tone: 'warn', action: { label: 'Undo', icon: 'undo', run: undo } });
     else Kit.toast(what, { action: { label: 'Undo', icon: 'undo', run: undo } });
   }
@@ -1032,8 +1121,20 @@
     const parts = C.split(C.bake(o.mesh.positions, P.linear(o)), o.mesh.indices);
     if (parts.length < 2) { Kit.toast(`${o.name} is already in one piece.`); return false; }
     if (state.objects.length + parts.length - 1 > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here, and ${o.name} has ${parts.length} pieces.`, { error: true }); return false; }
+    // The object's own parts go with the piece their middle is in, or the biggest piece.
+    const extras = parts.map(() => []);
+    for (const x of o.parts || []) {
+      const pm = Pa.mesh(x), inBaked = C.bake(pm.positions, P.linear(o));
+      const mid = [0, 1, 2].map((k) => { let t = 0; for (let j = k; j < inBaked.length; j += 3) t += inBaked[j]; return t / (inBaked.length / 3); });
+      const home = parts.findIndex((piece) => {
+        const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        for (let j = 0; j < piece.positions.length; j += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], piece.positions[j + k]); hi[k] = Math.max(hi[k], piece.positions[j + k]); }
+        return mid.every((v, k) => v >= lo[k] && v <= hi[k]);
+      });
+      extras[Math.max(0, home)].push({ type: x.type, label: x.label || Pa.name(o.parts, x), settings: x.settings, mesh: { positions: inBaked, indices: pm.indices } });
+    }
     commit();
-    const made = parts.map((part, k) => partOf(o, part, `part ${k + 1}`));
+    const made = parts.map((part, k) => partOf(o, part, `part ${k + 1}`, extras[k]));
     state.all.splice(state.all.indexOf(o), 1, ...made);
     state.selected = made[0].id;
     render();
@@ -1051,6 +1152,130 @@
     if (r && r.ok) Kit.toast(`Saved ${o.name} as ${r.name}.`);
     else if (r && r.error) Kit.toast(`${o.name} could not be saved: ${r.error}`, { error: true });
     return Boolean(r && r.ok);
+  }
+
+  // ---------- Parts and modifiers ----------
+  // Each object keeps its parts in its own frame. A shape is placed by its middle and size in the
+  // object's millimetres, measured from the middle of its footprint and up from its base.
+  function meshBox(o) {
+    const p = o.mesh.positions, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[i + k]); max[k] = Math.max(max[k], p[i + k]); }
+    return { min, max, size: [0, 1, 2].map((k) => max[k] - min[k]) };
+  }
+  function addPart(type) {
+    const o = picked();
+    if (!o || !editable() || !Pa.TYPES[type]) return null;
+    if ((o.parts || []).length >= Pa.MAX) { Kit.toast(`An object holds up to ${Pa.MAX} parts.`, { error: true }); return null; }
+    commit();
+    const part = Pa.make(type, partState.shape, meshBox(o), state.nextPart++);
+    o.parts = [...(o.parts || []), part];
+    partState.sel = part.id;
+    render();
+    Kit.toast(`Added ${Pa.name(o.parts, part)} to ${o.name}.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+    return part;
+  }
+  function removePart(id) {
+    const o = picked();
+    const part = o && (o.parts || []).find((x) => x.id === id);
+    if (!part || !editable()) return false;
+    const label = Pa.name(o.parts, part);
+    commit();
+    o.parts = o.parts.filter((x) => x.id !== id);
+    if (partState.sel === id) partState.sel = null;
+    render();
+    Kit.toast(`Removed ${label} from ${o.name}.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+    return true;
+  }
+  function editPart(id, fn) {
+    const o = picked();
+    const part = o && (o.parts || []).find((x) => x.id === id);
+    if (!part || !editable()) return;
+    commit();
+    fn(part);
+    render();
+  }
+  function setPartting(id, key, raw) {
+    let v;
+    try { v = Pa.settingValue(key, raw); } catch (e) { Kit.toast(e.message, { error: true }); partEdit.dataset.key = ''; renderParts(); return; }
+    editPart(id, (x) => { x.settings = { ...(x.settings || {}) }; if (v == null) delete x.settings[key]; else x.settings[key] = v; });
+  }
+  partShape.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { partState.shape = b.dataset.shape; renderParts(); } });
+  partAdd.addEventListener('click', (e) => { const b = e.target.closest('button[id^="pa-add-"]'); if (b) addPart(b.id.slice(7)); });
+  partList.addEventListener('click', (e) => {
+    const del = e.target.closest('.g-pa-del'), pick = e.target.closest('.g-pa-pick');
+    if (del) removePart(Number(del.dataset.id));
+    else if (pick) { partState.sel = Number(pick.dataset.id); renderParts(); drawView(); }
+  });
+  const partSub = (parts, x) => x.type === 'modifier' && Object.keys(x.settings || {}).length ? Pa.settingsText(x)
+    : x.shape === 'mesh' ? `${x.label || 'Shape'}, made by the cut`
+      : `${Pa.SHAPES[x.shape]}, ${x.size.map((v) => fmt(v)).join(' by ')} mm${x.type === 'modifier' ? ', the object\'s own settings' : ''}`;
+  function partEditor(o, x) {
+    const out = [];
+    if (x.shape !== 'mesh') {
+      const f = (id, label, k, which) => {
+        const n = num(id, label, 'mm', { step: '1', ...(which === 'size' ? { min: '0.5' } : {}) });
+        n.input.value = String(round(x[which][k], 2));
+        n.input.addEventListener('change', () => {
+          const v = val(n.input);
+          if (v === null || (which === 'size' && v <= 0)) { n.input.value = String(round(x[which][k], 2)); return; }
+          editPart(x.id, (p) => { p[which] = p[which].slice(); p[which][k] = round(Math.min(Math.abs(v), 2000) * (which === 'at' && v < 0 ? -1 : 1), 2); });
+        });
+        return n.row;
+      };
+      const shape = choices('pa-sel-shape', 'Shape of this part', Object.entries(Pa.SHAPES), (v) => editPart(x.id, (p) => { p.shape = v; }));
+      shape.show(x.shape);
+      out.push(el('span', { class: 'g-pa-lbl', text: 'Size' }), el('div', { class: 'g-tp-grid' }, f('pa-sx', 'X size', 0, 'size'), f('pa-sy', 'Y size', 1, 'size'), f('pa-sz', 'Z size', 2, 'size')),
+        el('span', { class: 'g-pa-lbl', text: 'Middle, from the object\'s middle and base' }), el('div', { class: 'g-tp-grid' }, f('pa-mx', 'X middle', 0, 'at'), f('pa-my', 'Y middle', 1, 'at'), f('pa-mz', 'Z middle', 2, 'at')),
+        shape);
+    } else {
+      out.push(el('p', { class: 'g-cap', text: 'Made by the cut. It moves with its part, and Remove takes it away.' }));
+    }
+    if (x.type === 'modifier') {
+      out.push(el('span', { class: 'g-pa-lbl', text: 'Settings inside it' }));
+      for (const st of Pa.SETTINGS) {
+        const now = (x.settings || {})[st.key];
+        let input;
+        if (st.choices) {
+          input = el('select', { id: `pa-set-${st.key}`, class: 'g-pa-sel', 'aria-label': st.label },
+            el('option', { value: '', text: 'The object\'s own' }), ...st.choices.map((c) => el('option', { value: c, text: Pa.PATTERN_NAMES[c] || c })));
+          input.value = now || '';
+        } else {
+          input = el('input', { id: `pa-set-${st.key}`, class: 'g-field g-num-in', type: 'number', min: String(st.min), max: String(st.max), step: '1', placeholder: 'The object\'s own', 'aria-label': st.label });
+          input.value = now ? String(parseInt(now, 10)) : '';
+        }
+        input.addEventListener('change', () => setPartting(x.id, st.key, input.value));
+        out.push(el('label', { class: 'g-pa-set' }, el('span', { text: st.label }), input, st.unit ? el('span', { class: 'g-tp-unit', text: st.unit }) : null));
+      }
+    }
+    return out;
+  }
+  function renderParts() {
+    if (state.tool !== 'parts') return;
+    for (const b of partShape.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.shape === partState.shape));
+    const o = picked();
+    if (!o) return;
+    const parts = o.parts || [];
+    for (const b of partAdd.querySelectorAll('button')) b.disabled = !editable() || parts.length >= Pa.MAX;
+    if (!parts.some((x) => x.id === partState.sel)) partState.sel = parts.length ? parts[parts.length - 1].id : null;
+    const key = JSON.stringify([o.id, partState.sel, parts.map((x) => [x.id, x.type, x.shape, x.size, x.at, x.settings])]);
+    if (partList.dataset.key !== key) {
+      partList.dataset.key = key;
+      partList.replaceChildren(...(parts.length ? parts.map((x, k) => {
+        const t = Pa.TYPES[x.type], name = Pa.name(parts, x), on = x.id === partState.sel, sub = partSub(parts, x);
+        return el('div', { class: `g-pa-row${on ? ' is-on' : ''}`, role: 'listitem', style: { '--pa': hex(t.color), '--i': String(k) } },
+          el('button', { type: 'button', class: 'g-pa-pick', 'aria-pressed': String(on), 'aria-label': `${name}, ${sub}`, dataset: { id: String(x.id) } },
+            el('span', { class: 'g-pa-dot' }), Kit.icon(t.icon, 18), el('span', { class: 'g-pa-k' }, el('b', { text: name }), el('small', { text: sub }))),
+          el('button', { type: 'button', class: 'g-ibtn g-pa-del', 'aria-label': `Remove ${name}`, title: `Remove ${name}`, dataset: { id: String(x.id) } }, Kit.icon('trash', 16)));
+      }) : [el('p', { class: 'g-cap g-pa-empty', text: 'Nothing added yet. Pick a shape, then what to add.' })]));
+    }
+    const sel = parts.find((x) => x.id === partState.sel);
+    const editKey = sel ? JSON.stringify([o.id, sel.id, sel.type, sel.shape, sel.size, sel.at, sel.settings]) : '';
+    if (partEdit.dataset.key !== editKey) {
+      partEdit.dataset.key = editKey;
+      partEdit.replaceChildren(...(sel ? [el('span', { class: 'g-pa-title', style: { '--pa': hex(Pa.TYPES[sel.type].color) } }, Kit.icon(Pa.TYPES[sel.type].icon, 16), el('b', { text: Pa.name(parts, sel) })), ...partEditor(o, sel)] : []));
+      for (const s2 of partEdit.querySelectorAll('select')) Kit.dropdown(s2);
+    }
+    partNote.textContent = sel ? Pa.TYPES[sel.type].help : parts.length ? '' : '';
   }
 
   // ---------- Painting ----------
@@ -1382,6 +1607,7 @@
     else if (ctrl && k === 'd') duplicate();
     else if (ctrl && e.shiftKey && k === 'c') centre();
     else if (ctrl || e.altKey) done = false;
+    else if ((k === 'delete' || k === 'backspace') && state.tool === 'parts' && partState.sel != null) removePart(partState.sel);
     else if (k === 'delete' || k === 'backspace') remove();
     else if (KEYS[k]) { if (state.objects.length || KEYS[k] === 'text') setTool(state.tool === KEYS[k] ? null : KEYS[k]); }
     else if (k === 'a') arrangeAll();
@@ -1424,6 +1650,13 @@
 
   // ---------- What the other scripts ask ----------
   ui.plate = {
+    // Opens the Parts and modifiers tool for the picked object; with a type, adds one of it.
+    parts: (type) => {
+      if (!picked() || !editable()) return null;
+      if (state.tool !== 'parts') setTool('parts');
+      return type ? addPart(type) : true;
+    },
+    partsOf: () => (picked()?.parts || []).map((x) => ({ id: x.id, type: x.type, shape: x.shape, name: Pa.name(picked().parts, x), settings: { ...(x.settings || {}) } })),
     max: P.MAX_OBJECTS,
     bed: () => structuredClone(state.bed),
     load, importProject, saveProjectCopy, undo, redo, centre, duplicate, remove, setTool,
@@ -1445,7 +1678,7 @@
       return true;
     },
     snapshotProject() {
-      return { ...snapshot(), past: [...state.past], future: [...state.future], nextId: state.nextId,
+      return { ...snapshot(), past: [...state.past], future: [...state.future], nextId: state.nextId, nextPart: state.nextPart,
         nextPlate: state.nextPlate, camera: ui.plateViewer?.camera(), tool: state.tool,
         paint: { ...paintState, stroke: null }, measure: { ...measureState }, cut: { ...cutState } };
     },
@@ -1455,6 +1688,8 @@
       state.bed = saved?.bed || state.bed;
       ui.plateViewer?.setBed(state.bed);
       state.nextId = saved?.nextId || 1;
+      state.nextPart = saved?.nextPart || 1;
+      partState.sel = null;
       state.nextPlate = saved?.nextPlate || 2;
       state.past = [...(saved?.past || [])];
       state.future = [...(saved?.future || [])];
@@ -1551,9 +1786,9 @@
     // turned or scaled). The engines centre what they are given on the bed.
     layout() {
       // A cut part has no file of its own, so its points go along with it.
-      const items = state.objects.map((o) => ({ id: o.id, name: o.name, path: o.path, inkSlot: o.inkSlot || 1, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}) }));
+      const items = state.objects.map((o) => ({ id: o.id, name: o.name, path: o.path, inkSlot: o.inkSlot || 1, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}), ...(o.parts && o.parts.length ? { parts: Pa.forEngine(o.parts) } : {}) }));
       // The painting stays with the plate for now: the engines are given an STL file, which holds none.
-      const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh));
+      const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh || !!items[0].parts));
       const plateSettings = structuredClone(settings());
       if (!canGroup()) plateSettings.inkGrouping = [];
       const invalid = state.objects.filter((o) => outside(o, bounds(o))).map((o) => o.name);

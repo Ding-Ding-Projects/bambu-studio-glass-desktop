@@ -5,7 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Plate = require('./ui/lib/plate.js');
-const { cleanPlateName, plateMeshBuffer } = require('./plate-slice.cjs');
+const { cleanPlateName, plateMeshBuffer, PART_TYPES, MAX_PARTS } = require('./plate-slice.cjs');
 
 // items: [{ path, x, y, rot, scale, mesh? }] from the window. checked() throws for a file the
 // person did not open; readMesh(path) gives the engine's { ok, positions, indices } for a model
@@ -30,6 +30,52 @@ function meshOf(raw, name) {
   return { positions: Plate.localize(positions).positions, indices };
 }
 
+// The settings a modifier may change, with the values the engine takes for each.
+const PATTERNS = new Set(['concentric', 'zig-zag', 'grid', 'line', 'cubic', 'triangles', 'tri-hexagon', 'gyroid', 'honeycomb',
+  'adaptivecubic', 'alignedrectilinear', '3dhoneycomb', 'hilbertcurve', 'archimedeanchords', 'octagramspiral', 'supportcubic',
+  'lightning', 'crosshatch']);
+const count = (lo, hi) => (v) => /^\d{1,4}$/.test(String(v)) && Number(v) >= lo && Number(v) <= hi;
+const MODIFIER_KEYS = {
+  sparse_infill_density: (v) => /^\d{1,3}%$/.test(String(v)) && parseInt(v, 10) <= 100,
+  sparse_infill_pattern: (v) => PATTERNS.has(v),
+  wall_loops: count(0, 1000),
+  top_shell_layers: count(0, 1000),
+  bottom_shell_layers: count(0, 1000),
+};
+
+function settingsOf(raw, type) {
+  if (raw == null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error('A modifier\'s settings could not be read.');
+  const keys = Object.keys(raw);
+  if (!keys.length) return null;
+  if (type !== 'modifier') throw new Error('Only a modifier changes settings.');
+  if (keys.length > 8) throw new Error('A modifier changes up to 8 settings.');
+  const out = {};
+  for (const key of keys) {
+    if (!Object.hasOwn(MODIFIER_KEYS, key) || !MODIFIER_KEYS[key](raw[key])) throw new Error(`A modifier cannot set ${String(key).slice(0, 40)} to that value.`);
+    out[key] = String(raw[key]);
+  }
+  return out;
+}
+
+// Extra volumes on an object (cut plugs and holes, modifiers, support blockers and enforcers),
+// already in the object's own frame. They are not moved to its middle.
+function partsOf(raw, name) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_PARTS) throw new Error(`${name} holds up to ${MAX_PARTS} extra parts.`);
+  return raw.map((p) => {
+    if (!p || !Object.hasOwn(PART_TYPES, p.type)) throw new Error(`An extra part of ${name} could not be read.`);
+    const positions = listOf(p.mesh && p.mesh.positions), indices = listOf(p.mesh && p.mesh.indices);
+    const bad = new Error(`An extra part of ${name} could not be read for the plate.`);
+    if (!positions || !indices || !positions.length || !indices.length) throw bad;
+    if (positions.length % 3 || indices.length % 3 || positions.length > MAX_POINTS * 3 || indices.length > MAX_POINTS * 6) throw bad;
+    if (!positions.every(Number.isFinite)) throw bad;
+    const n = positions.length / 3;
+    if (!indices.every((i) => Number.isInteger(i) && i >= 0 && i < n)) throw bad;
+    return { type: p.type, positions, indices, settings: settingsOf(p.settings, p.type) };
+  });
+}
+
 async function writePlate(items, { checked, readMesh, dir, format, plateName }) {
   if (!Array.isArray(items) || !items.length) throw new Error('There is nothing on the plate.');
   if (items.length > Plate.MAX_OBJECTS) throw new Error(`A plate holds up to ${Plate.MAX_OBJECTS} objects here.`);
@@ -42,7 +88,8 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
     // Text made in the app has no file; any other object must come from a file the person opened.
     if (raw && raw.mesh) {
       const file = raw.path == null ? null : checked(raw.path);
-      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item, name: name || (file ? path.basename(file) : 'Text'), inkSlot });
+      const label = name || (file ? path.basename(file) : 'Text');
+      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item, name: label, inkSlot, parts: partsOf(raw.parts, label) });
       continue;
     }
     const file = checked(raw && raw.path);
@@ -53,7 +100,7 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
       }
       meshes.set(file, { positions: Plate.localize(res.positions).positions, indices: res.indices });
     }
-    objects.push({ ...meshes.get(file), item, name: name || path.basename(file), inkSlot });
+    objects.push({ ...meshes.get(file), item, name: name || path.basename(file), inkSlot, parts: partsOf(raw && raw.parts, name || path.basename(file)) });
   }
   const named = items.find((i) => i && i.path != null);
   const first = named ? checked(named.path) : null;
@@ -65,8 +112,10 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
   const parent = full ? await fs.promises.mkdtemp(path.join(dir, 'plate-')) : path.join(dir, 'plate');
   const out = path.join(parent, `${stem}.${full ? 'bsgp' : 'stl'}`);
   await fs.promises.mkdir(path.dirname(out), { recursive: true });
-  await fs.promises.writeFile(out, full ? plateMeshBuffer(objects, Plate) : Plate.toStl(objects));
+  // The walls-only engine has no extra volumes, so its STL keeps cut plugs and drops the rest.
+  const stlObjects = () => objects.flatMap((o) => [o, ...o.parts.filter((p) => p.type === 'part').map((p) => ({ ...p, item: o.item, liftFrom: o.positions }))]);
+  await fs.promises.writeFile(out, full ? plateMeshBuffer(objects, Plate) : Plate.toStl(stlObjects()));
   return out;
 }
 
-module.exports = { writePlate, meshOf };
+module.exports = { writePlate, meshOf, partsOf, settingsOf };

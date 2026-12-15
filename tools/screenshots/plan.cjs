@@ -650,6 +650,15 @@ module.exports = {
     { name: 'prepare-cut-slant', run: commit('#ct-tx', '30'), wait: 900 },
     { name: 'prepare-cut-slant-done', run: click('#ct-go'), wait: 1200 },
     { run: click('#btn-undo') + click('#ct-level') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // Cut connectors: two round plugs on the bottom part, looser holes in the top; then Undo and none again.
+    { name: 'prepare-cut-plugs', run: click('#ct-conn-plug') + click('#ct-ccount-2'), wait: 900 },
+    { name: 'prepare-cut-plugs-done', run: click('#ct-go'), wait: 1200 },
+    { run: click('#btn-undo') + click('#ct-conn-none') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // Parts and modifiers: a cylinder modifier at 80% Gyroid infill, and a support blocker, see-through.
+    { name: 'prepare-parts', run: click('#tool-parts') + click('#pa-shape-cylinder') + click('#pa-add-modifier') + commit('#pa-set-sparse_infill_density', '80') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 1000 },
+    { name: 'prepare-parts-blocker', run: click('#pa-shape-box') + click('#pa-add-blocker') + commit('#pa-sz', '4') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 1000 },
+    { name: 'prepare-parts-view', run: click('#tp-close'), wait: 900 },
+    { run: "for (let n = 0; n < 8 && window.bsgUi.plate.partsOf().length; n++) document.querySelector('#btn-undo').click();" + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
     // Object actions with Split to parts and Export as STL.
     { name: 'prepare-object-actions', run: click('#btn-obj-menu') + "setTimeout(() => document.querySelectorAll('[role=menu]').forEach((m) => { m.scrollTop = m.scrollHeight; }), 300);", wait: 900 },
     { run: escape, wait: 300 },

@@ -426,7 +426,8 @@
     for (const o of objects) {
       const item = cleanItem(o.item);
       const m = linear(item);
-      const lift = placed(item, o.positions).lift;
+      // A cut plug rests where its object rests, so it takes that object's lift.
+      const lift = placed(item, o.liftFrom || o.positions).lift;
       const p = o.positions, idx = o.indices;
       const world = (i) => {
         const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];

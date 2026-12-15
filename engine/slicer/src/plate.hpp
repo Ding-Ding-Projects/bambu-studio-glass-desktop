@@ -115,6 +115,82 @@ inline float read_coord(std::istream &in)
     return position;
 }
 
+inline indexed_triangle_set read_mesh(std::istream &in, uint32_t vertices_count, uint32_t triangles_count)
+{
+    indexed_triangle_set mesh;
+    mesh.vertices.reserve(vertices_count);
+    mesh.indices.reserve(triangles_count);
+    for (uint32_t v = 0; v < vertices_count; ++v) {
+        const float x = read_coord(in);
+        const float y = read_coord(in);
+        const float z = read_coord(in);
+        mesh.vertices.emplace_back(x, y, z);
+    }
+    for (uint32_t t = 0; t < triangles_count; ++t) {
+        const auto a = read_u32(in);
+        const auto b = read_u32(in);
+        const auto c = read_u32(in);
+        if (a >= vertices_count || b >= vertices_count || c >= vertices_count)
+            throw std::runtime_error("a positioned object has an out-of-range triangle index");
+        mesh.indices.emplace_back(int(a), int(b), int(c));
+    }
+    return mesh;
+}
+
+// The settings a modifier may change, as Bambu Studio's object list offers them first.
+inline bool modifier_key(const std::string &key)
+{
+    static const std::set<std::string> keys = {"sparse_infill_density", "sparse_infill_pattern", "wall_loops",
+                                               "top_shell_layers", "bottom_shell_layers"};
+    return keys.count(key) > 0;
+}
+
+// The extra volumes of one object, in the same bed coordinates as its first part.
+inline void read_extras(std::istream &in, std::streamoff size, ModelObject &object, const BuildVolume &volume, int slot, const std::string &name)
+{
+    const uint32_t count = read_u32(in);
+    if (count > 32)
+        throw std::runtime_error("an object holds more than 32 extra volumes");
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint32_t type = read_u32(in);
+        const uint32_t settings_length = read_u32(in);
+        if (type > uint32_t(ModelVolumeType::SUPPORT_ENFORCER) || settings_length > 4096)
+            throw std::runtime_error("invalid extra volume in positioned plate");
+        std::string text(settings_length, '\0');
+        if (settings_length && !in.read(text.data(), text.size()))
+            throw std::runtime_error("incomplete positioned plate");
+        const uint32_t vertices_count = read_u32(in);
+        const uint32_t triangles_count = read_u32(in);
+        if (!(vertices_count && vertices_count <= 3000000) || !(triangles_count && triangles_count <= 6000000))
+            throw std::runtime_error("invalid extra volume geometry in positioned plate");
+        if (size - in.tellg() < std::streamoff(12 * (uint64_t(vertices_count) + triangles_count)))
+            throw std::runtime_error("incomplete positioned plate");
+        indexed_triangle_set mesh = read_mesh(in, vertices_count, triangles_count);
+        const auto kind = ModelVolumeType(int(type));
+        if (kind == ModelVolumeType::MODEL_PART &&
+            volume.object_state(mesh, Transform3f::Identity(), false) != BuildVolume::ObjectState::Inside)
+            throw std::runtime_error("a part of " + name + " is outside the selected printer's build volume");
+        auto *extra = object.add_volume(TriangleMesh(std::move(mesh)), kind, false);
+        static const char *names[] = {"Part", "Negative part", "Modifier", "Support blocker", "Support enforcer"};
+        extra->name = name + " " + names[type] + " " + std::to_string(i + 1);
+        if (kind == ModelVolumeType::MODEL_PART)
+            extra->config.set_key_value("extruder", new ConfigOptionInt(slot));
+        if (!settings_length)
+            continue;
+        if (kind != ModelVolumeType::PARAMETER_MODIFIER)
+            throw std::runtime_error("only a modifier carries settings");
+        const json settings = json::parse(text, nullptr, false);
+        if (!settings.is_object() || settings.size() > 8)
+            throw std::runtime_error("a modifier's settings could not be read");
+        ConfigSubstitutionContext context(ForwardCompatibilitySubstitutionRule::Disable);
+        for (const auto &[key, value] : settings.items()) {
+            if (!modifier_key(key) || !value.is_string() || value.get<std::string>().size() > 40)
+                throw std::runtime_error("a modifier names a setting it may not change: " + key.substr(0, 40));
+            extra->config.set_deserialize(key, value.get<std::string>(), context);
+        }
+    }
+}
+
 // The desktop writer already applies every placement, orientation and scale.
 // Keep the geometry in those bed coordinates and create one instance per object.
 inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks)
@@ -125,8 +201,15 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
         throw std::runtime_error("invalid positioned plate size");
     in.seekg(0);
     char magic[8];
-    if (!in.read(magic, sizeof(magic)) || std::string(magic, sizeof(magic)) != "BSGPLT01")
+    if (!in.read(magic, sizeof(magic)))
         throw std::runtime_error("unsupported positioned plate version");
+    const std::string version(magic, sizeof(magic));
+    if (version != "BSGPLT01" && version != "BSGPLT02")
+        throw std::runtime_error("unsupported positioned plate version");
+    // Version 2 adds, after each object, the extra volumes Bambu Studio keeps on an object:
+    // parts (a cut plug), modifiers with their own settings, negative parts (a cut hole),
+    // support blockers and support enforcers.
+    const bool extras = version == "BSGPLT02";
     const uint32_t count = read_u32(in);
     if (count == 0 || count > 64)
         throw std::runtime_error("a positioned plate must hold from 1 to 64 objects");
@@ -156,23 +239,7 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
             name.find('\0') != std::string::npos)
             throw std::runtime_error("invalid name in positioned plate");
 
-        indexed_triangle_set mesh;
-        mesh.vertices.reserve(vertices_count);
-        mesh.indices.reserve(triangles_count);
-        for (uint32_t v = 0; v < vertices_count; ++v) {
-            const float x = read_coord(in);
-            const float y = read_coord(in);
-            const float z = read_coord(in);
-            mesh.vertices.emplace_back(x, y, z);
-        }
-        for (uint32_t t = 0; t < triangles_count; ++t) {
-            const auto a = read_u32(in);
-            const auto b = read_u32(in);
-            const auto c = read_u32(in);
-            if (a >= vertices_count || b >= vertices_count || c >= vertices_count)
-                throw std::runtime_error("a positioned object has an out-of-range triangle index");
-            mesh.indices.emplace_back(int(a), int(b), int(c));
-        }
+        indexed_triangle_set mesh = read_mesh(in, vertices_count, triangles_count);
         if (volume.object_state(mesh, Transform3f::Identity(), false) != BuildVolume::ObjectState::Inside)
             throw std::runtime_error(name + " is outside the selected printer's build volume");
         auto *object = model.add_object();
@@ -181,6 +248,8 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
         auto *part = object->add_volume(TriangleMesh(std::move(mesh)), ModelVolumeType::MODEL_PART, false);
         part->name = name;
         part->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
+        if (extras)
+            read_extras(in, size, *object, volume, int(slot), name);
         object->add_instance();
     }
     if (in.peek() != std::char_traits<char>::eof())

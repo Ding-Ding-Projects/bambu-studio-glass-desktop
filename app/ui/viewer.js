@@ -30,9 +30,9 @@
   const VS = `attribute vec3 p; attribute vec3 n; uniform mat4 mvp; uniform mat4 model; uniform mat3 nrm; varying vec3 vn; void main(){ vn=nrm*n; gl_Position=mvp*model*vec4(p,1.0); }`;
   const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const IDENTITY3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  const FS = `precision mediump float; varying vec3 vn; uniform vec3 color; uniform float lit;
+  const FS = `precision mediump float; varying vec3 vn; uniform vec3 color; uniform float lit; uniform float alpha;
     void main(){ vec3 L=normalize(vec3(0.4,-0.6,0.9)); float d=max(dot(normalize(vn),L),0.0);
-    vec3 c = mix(color, color*(0.35+0.65*d)+vec3(0.08)*pow(d,8.0), lit); gl_FragColor=vec4(c,1.0); }`;
+    vec3 c = mix(color, color*(0.35+0.65*d)+vec3(0.08)*pow(d,8.0), lit); gl_FragColor=vec4(c,alpha); }`;
 
   function compile(gl, type, src) {
     const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -53,7 +53,7 @@
       this.prog = prog;
       this.loc = {
         p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'),
-        mvp: gl.getUniformLocation(prog, 'mvp'), model: gl.getUniformLocation(prog, 'model'), nrm: gl.getUniformLocation(prog, 'nrm'), color: gl.getUniformLocation(prog, 'color'), lit: gl.getUniformLocation(prog, 'lit'),
+        mvp: gl.getUniformLocation(prog, 'mvp'), model: gl.getUniformLocation(prog, 'model'), nrm: gl.getUniformLocation(prog, 'nrm'), color: gl.getUniformLocation(prog, 'color'), lit: gl.getUniformLocation(prog, 'lit'), alpha: gl.getUniformLocation(prog, 'alpha'),
       };
       this.bed = window.BsgPlate.bedGeometry(256);
       this.plates = [{ id: 1, origin: [0, 0], active: true }];
@@ -188,7 +188,9 @@
     // The objects to draw: [{ positions, indices, matrix, normal, color, box, layers }]. A mesh is
     // sent to the graphics card once and kept while the same positions list is drawn. box (min and
     // max) draws an outline round an object, for the one that is picked. layers ([{ indices, color }],
-    // some of the object's triangles) are drawn over it in another colour, for painting.
+    // some of the object's triangles) are drawn over it in another colour, for painting. ghosts
+    // ([{ positions, indices, color, on }], in the object's frame) are its extra parts: modifiers,
+    // negative parts and support blockers, drawn see-through over everything, as Bambu Studio does.
     setObjects(list) {
       const gone = (b) => { this.gl.deleteBuffer(b.pb); this.gl.deleteBuffer(b.nb); };
       for (const o of this.objects) { if (o.box) gone(o.box); for (const l of o.layers || []) gone(l.gpu); }
@@ -196,7 +198,12 @@
         let gpu = this.meshes.get(o.positions);
         if (!gpu) { gpu = this.flat(o.positions, o.indices); this.meshes.set(o.positions, gpu); }
         const layers = (o.layers || []).filter((l) => l.indices && l.indices.length).map((l) => ({ gpu: this.flat(o.positions, l.indices), color: l.color }));
-        return { gpu, layers, matrix: o.matrix || IDENTITY, normal: o.normal || IDENTITY3, color: o.color || this.modelColor, box: o.box ? this.boxLines(o.box) : null };
+        const ghosts = (o.ghosts || []).filter((g) => g.indices && g.indices.length).map((g) => {
+          let gg = this.meshes.get(g.positions);
+          if (!gg) { gg = this.flat(g.positions, g.indices); this.meshes.set(g.positions, gg); }
+          return { gpu: gg, color: g.color, on: !!g.on };
+        });
+        return { gpu, layers, ghosts, matrix: o.matrix || IDENTITY, normal: o.normal || IDENTITY3, color: o.color || this.modelColor, box: o.box ? this.boxLines(o.box) : null };
       });
       this.draw();
     }
@@ -339,6 +346,7 @@
       const mvp = M.mul(M.perspective(0.7, w / h, Math.max(0.1, this.dist / 500), this.dist + this.bed.width * 32), M.lookAt(eye, this.target, up));
       this.viewProj = mvp;
       gl.useProgram(this.prog);
+      gl.uniform1f(this.loc.alpha, 1);
       gl.uniformMatrix4fv(this.loc.mvp, false, mvp);
       gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
       gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);
@@ -370,6 +378,24 @@
           for (const l of o.layers) this.drawItem(l.gpu, gl.TRIANGLES, l.color, 1);
           gl.disable(gl.POLYGON_OFFSET_FILL);
         }
+      }
+      if (this.objects.some((o) => o.ghosts.length)) {
+        // See-through parts: blended over the objects, without hiding one another, and shown even
+        // where they sit inside their object, as a modifier or a hole usually does.
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.disable(gl.DEPTH_TEST);
+        for (const o of this.objects) {
+          if (!o.ghosts.length) continue;
+          gl.uniformMatrix4fv(this.loc.model, false, o.matrix);
+          gl.uniformMatrix3fv(this.loc.nrm, false, o.normal);
+          for (const g of o.ghosts) { gl.uniform1f(this.loc.alpha, g.on ? 0.66 : 0.4); this.drawItem(g.gpu, gl.TRIANGLES, g.color, 1); }
+        }
+        gl.uniform1f(this.loc.alpha, 1);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
       }
       gl.uniformMatrix4fv(this.loc.model, false, IDENTITY);
       gl.uniformMatrix3fv(this.loc.nrm, false, IDENTITY3);

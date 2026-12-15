@@ -28,7 +28,7 @@ function workspace() {
   const ui = { plateViewer: viewer, addCommand: noop, problems: { report: noop, resolve: noop },
     preparePanel: { inks: () => [{ slot: 1, colour: '#006655' }], setObjects: noop } };
   const window = {
-    bsgUi: ui, BsgPlate: P, BsgCut: require('../ui/lib/cut.js'), BsgPaint: require('../ui/lib/paint.js'),
+    bsgUi: ui, BsgPlate: P, BsgCut: require('../ui/lib/cut.js'), BsgPaint: require('../ui/lib/paint.js'), BsgParts: require('../ui/lib/parts.js'),
     BsgText: require('../ui/lib/text.js'), Kit: { el, icon: el, dropdown: noop, toast: noop },
     BsgPlateControls: { overlays(_canvas, commands) { ui.commands = commands; } },
   };
