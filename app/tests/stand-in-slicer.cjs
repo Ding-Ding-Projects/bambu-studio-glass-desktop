@@ -62,6 +62,18 @@ async function main() {
     say(out);
     return;
   }
+  if (cmd === 'flush') {
+    // The colour formula alone stands in for the engine's purge tables.
+    const sets = Object.fromEntries(all('--set').map((x) => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)]));
+    const inks = all('--filament');
+    const colours = (sets.filament_colour || '').split(/[;,]/).filter(Boolean);
+    while (colours.length < inks.length) colours.push('#FFFFFF');
+    const F = require('../ui/lib/flush.js');
+    const hand = sets.flush_volumes_matrix ? sets.flush_volumes_matrix.split(',').map(Number) : null;
+    const table = hand || F.guessTable(colours.slice(0, inks.length)).map((v, k) => (v ? v + 65 : 0));
+    say({ ok: true, printer: flag('--printer'), filaments: inks, flush: { auto: !hand, tables: [table], multipliers: [Number(sets.flush_multiplier) || 1] } });
+    return;
+  }
   if (cmd === 'slice') {
     const outPath = flag('--out');
     const steps = [[8, 'Loading the model'], [35, 'Generating perimeters'], [62, 'Generating infill'], [78, 'Generating support material'], [94, 'Exporting G-code']];
@@ -71,7 +83,11 @@ async function main() {
     // BSG_STAND_IN_EXTRA adds fields to the answer, such as the checks a real slice reports.
     let extra = {};
     try { extra = JSON.parse(process.env.BSG_STAND_IN_EXTRA || '{}'); } catch { extra = {}; }
-    say({ ...extra, ok: true, gcode: outPath, mode: 'full', engine: 'stand-in', printer: flag('--printer'), process: flag('--process') || '',
+    const sets = Object.fromEntries(all('--set').map((x) => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)]));
+    const colours = (sets.filament_colour || '').split(/[;,]/).filter(Boolean);
+    const F = require('../ui/lib/flush.js');
+    const flush = { auto: !sets.flush_volumes_matrix, tables: [sets.flush_volumes_matrix ? sets.flush_volumes_matrix.split(',').map(Number) : F.guessTable(colours)], changes: 0, flushed_g: 0, tower_g: 0 };
+    say({ flush, ...extra, ok: true, gcode: outPath, mode: 'full', engine: 'stand-in', printer: flag('--printer'), process: flag('--process') || '',
       filaments: all('--filament'), settings: all('--set') });
     return;
   }

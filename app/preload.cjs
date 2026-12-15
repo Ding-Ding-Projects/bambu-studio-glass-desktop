@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('bsg', {
     state: () => ipcRenderer.invoke('slicer:state'),
     profiles: (query) => ipcRenderer.invoke('slicer:profiles', query),
     select: (sel) => ipcRenderer.invoke('slicer:select', sel),
+    flush: (query) => ipcRenderer.invoke('slicer:flush', query),
     onProgress: (fn) => ipcRenderer.on('slicer:progress', (_e, m) => fn(m)),
     onEstimate: (fn) => ipcRenderer.on('slicer:estimate', (_e, m) => fn(m)),
   },

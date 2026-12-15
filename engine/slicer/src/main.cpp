@@ -11,6 +11,8 @@
 //              [--vendor BBL] [--data-dir <dir>] [--plate-name <name>]
 //              [--plate-settings <json>] [--startup-mode <mode>]
 //              [--export-3mf <path>]   also write the print file Bambu Studio sends (.gcode.3mf)
+//   bsg-slicer flush --resources <dir> --printer <preset> [--filament <preset>]... [--set key=value]...
+//              the purge table for each nozzle, as a slice with these settings would use it
 //
 // It links only the slicing library (libslic3r) of the fork, never its interface.
 
@@ -527,18 +529,20 @@ void place_on_bed(Model &model, const DynamicPrintConfig &config)
     model.center_instances_around_point(bed.center());
 }
 
-int cmd_slice(const Args &args)
+// flush_only: the purge tables these presets and settings give, without a model or a slice,
+// so Prepare can show them before slicing (bsg-slicer flush).
+int cmd_slice(const Args &args, bool flush_only = false)
 {
     std::string error;
-    if (args.positional.empty())
+    if (args.positional.empty() && !flush_only)
         return fail("slice needs a model file", "bad-arguments");
-    const std::string model_path = args.positional.front();
+    const std::string model_path = flush_only ? std::string() : args.positional.front();
     const std::string out_path = args.get("out");
-    if (out_path.empty())
+    if (out_path.empty() && !flush_only)
         return fail("slice needs --out <file.gcode>", "bad-arguments");
     if (!args.has("printer"))
         return fail("slice needs --printer <preset>", "bad-arguments");
-    if (!fs::exists(model_path))
+    if (!flush_only && !fs::exists(model_path))
         return fail("model file not found: " + model_path, "no-model");
     if (!setup_dirs(args, error))
         return fail(error, "bad-arguments");
@@ -680,6 +684,18 @@ int cmd_slice(const Args &args)
     }
     if (!flush_given)
         auto_flush_volumes(config, tool_count, (int) filament_names.size());
+    if (flush_only) {
+        json tables = json::array();
+        const size_t n = filament_names.size();
+        if (const auto *matrix = config.option<ConfigOptionFloats>("flush_volumes_matrix"))
+            for (size_t t = 0; n > 0 && t + n * n <= matrix->values.size(); t += n * n)
+                tables.push_back(std::vector<double>(matrix->values.begin() + t, matrix->values.begin() + t + n * n));
+        json multipliers = json::array();
+        if (const auto *m = config.option<ConfigOptionFloats>("flush_multiplier"))
+            multipliers = m->values;
+        return emit({{"ok", true}, {"printer", bundle.printers.get_edited_preset().name}, {"filaments", filament_names},
+                     {"flush", {{"auto", !flush_given}, {"tables", tables}, {"multipliers", multipliers}}}});
+    }
 
     const std::string printer_name = bundle.printers.get_edited_preset().name;
     const std::string startup_mode = args.get("startup-mode", "normal");
@@ -1153,6 +1169,8 @@ int main(int argc, char **argv)
             return cmd_profiles(args);
         if (args.command == "slice")
             return cmd_slice(args);
+        if (args.command == "flush")
+            return cmd_slice(args, true);
         return fail("unknown command: " + args.command + ". Commands: version, profiles, slice", "bad-arguments");
     } catch (const std::exception &e) {
         return fail(e.what(), "exception");

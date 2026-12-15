@@ -293,7 +293,7 @@
     else ui.problems.resolve('open-contours');
     if (notes.length) ui.problems.report('slice-notes', { notes, block });
     else ui.problems.resolve('slice-notes');
-    ui.preparePanel.sliceDone(data, { ...info, background, notes, block });
+    ui.preparePanel.sliceDone(data, { ...info, background, notes, block, flush: res.flush || null });
     noteRecent(ui.project && ui.project()?.path, data);
     if (data.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
     if (background || !state.gcodePath) return;

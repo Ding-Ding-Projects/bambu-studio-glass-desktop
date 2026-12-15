@@ -559,6 +559,7 @@
     }
     const pickBtn = $('btn-pick-ink');
     if (pickBtn) pickBtn.lastChild.textContent = `Pick Ink ${state.picked + 1}`;
+    renderFlushButton();
     renderSelected();
     renderInkUse();
     renderNozzles();
@@ -668,6 +669,137 @@
     Kit.toast(`Ink ${n} is now ${picked.name}${picked.tray ? `, from tray ${picked.tray}` : ''}.`, { tone: 'ok', ms: 3500 });
   }
   $('btn-pick-ink')?.addEventListener('click', () => pickInk(state.picked));
+  // ---------- Purge between Inks ----------
+  // How much Ink each change pushes out, one table for each nozzle. The engine works it out from
+  // the two colours as Bambu Studio does; a table set by hand stays while the Inks and colours do.
+  const F = window.BsgFlush;
+  state.flush = { hand: null, into: {}, last: null };
+  const flushKey = () => F.key(state.printer, state.slots, P.slots(state.slots, state.colours).map((k) => k.colour));
+  const handFlush = () => (state.flush.hand && state.flush.hand.key === flushKey() ? state.flush.hand : null);
+  function flushOverrides() {
+    const out = F.intoOverrides(state.flush.into, state.processSet);
+    const hand = handFlush();
+    if (hand) {
+      out.flush_volumes_matrix = F.setting(hand.tables);
+      if (hand.multiplier !== 1) out.flush_multiplier = hand.tables.map(() => String(hand.multiplier)).join(',');
+    }
+    return out;
+  }
+  async function workedOutFlush() {
+    const colours = P.slots(state.slots, state.colours).map((k) => k.colour);
+    try {
+      const r = api.slicer.flush ? await api.slicer.flush({ presets: { vendor: state.vendor, printer: state.printer, inks: P.sliceInks(state.slots) }, overrides: colourOverride() }) : null;
+      if (r && r.ok && Array.isArray(r.flush?.tables) && r.flush.tables.length) return { tables: r.flush.tables, from: 'engine' };
+    } catch { /* the guess below */ }
+    return { tables: [F.guessTable(colours)], from: 'guess' };
+  }
+  function renderFlushButton() {
+    const b = $('btn-flush');
+    if (!b) return;
+    b.hidden = state.slots.length < 2;
+    b.lastChild.textContent = handFlush() ? 'Purge between Inks: set by hand' : 'Purge between Inks';
+  }
+  async function openFlush() {
+    if (!isFull() || state.slots.length < 2) return;
+    const n = state.slots.length;
+    const kinds = P.slots(state.slots, state.colours);
+    const colourName = window.BsgSend?.colourName || ((c) => c);
+    const auto = await workedOutFlush();
+    const hand = handFlush();
+    const view = {
+      tables: (hand ? hand.tables : auto.tables).map((t) => t.slice()), multiplier: hand ? hand.multiplier : 1,
+      handSet: !!hand, nozzle: 0, into: F.into(state.flush.into, state.processSet),
+    };
+    const two = view.tables.length > 1;
+    const sideName = (k) => (two ? (k === 0 ? 'Left nozzle' : 'Right nozzle') : 'The nozzle');
+    const badge = (slot) => el('span', { class: 'g-ink is-sm' + (darkInk(kinds[slot - 1].colour) ? ' is-dark' : ''), style: { '--c': kinds[slot - 1].colour || '#888' }, title: `Ink ${slot}`, text: String(slot) });
+    const statsBox = el('div', { class: 'g-fl-stats' });
+    const gridBox = el('div', { class: 'g-fl-grid', role: 'grid', 'aria-label': 'Purge from each Ink to each other Ink, in cubic millimetres' });
+    const tipBox = el('div', { class: 'g-fl-tip' });
+    const tabsBox = el('div', { class: 'g-seg g-fl-tabs', role: 'group', 'aria-label': 'Which nozzle' });
+    const modeChip = el('span', { class: 'g-fl-mode' });
+    const resetBtn = el('button', { type: 'button', class: 'g-btn is-tonal is-small', id: 'fl-reset', onclick: () => {
+      view.tables = auto.tables.map((t) => t.slice()); view.multiplier = 1; view.handSet = false; multIn.value = '1'; draw();
+    } }, Kit.icon('refresh', 16), 'Work out from colours again');
+    const multIn = el('input', { type: 'number', class: 'g-field', id: 'fl-mult', min: '0.1', max: '3', step: '0.1', value: String(view.multiplier), 'aria-label': 'Purge multiplier' });
+    multIn.addEventListener('change', () => {
+      const v = Math.min(3, Math.max(0.1, Number(multIn.value) || 1));
+      multIn.value = String(v);
+      view.multiplier = v; view.handSet = true; draw();
+    });
+    function stat(label, value, sub, k) {
+      return el('div', { class: 'g-fl-stat', style: { '--i': String(k) } }, el('small', { class: 'g-lbl', text: label }), el('b', { text: value }), sub ? el('span', { class: 'g-cap', text: sub }) : null);
+    }
+    function draw() {
+      const table = view.tables[view.nozzle];
+      const last = state.flush.last;
+      const { hi, lo } = F.extremes(table);
+      const name = (slot) => `${colourName(kinds[slot - 1].colour) || `Ink ${slot}`}`;
+      const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+      statsBox.replaceChildren(
+        stat('Ink changes', last ? String(last.changes) : '-', last ? 'In the last slice' : 'Slice to count them', 0),
+        stat('Purged', last ? `${last.flushed.toFixed(1)} g` : '-', last ? 'Pushed out at changes' : 'Slice to weigh it', 1),
+        stat('Prime tower', last ? `${last.tower.toFixed(1)} g` : '-', last ? 'Wiped on the tower' : 'Slice to weigh it', 2),
+        stat('Dearest change', hi ? `${Math.round(hi.value * view.multiplier)} mm³` : '-', hi ? `Ink ${hi.from} to Ink ${hi.to}, ${name(hi.from)} to ${name(hi.to)}` : '', 3));
+      modeChip.className = 'g-fl-mode' + (view.handSet ? ' is-hand' : '');
+      modeChip.replaceChildren(Kit.icon(view.handSet ? 'edit' : 'palette', 16), view.handSet ? 'Set by hand' : auto.from === 'engine' ? 'Worked out from the colours, as Bambu Studio does' : 'Guessed from the colours only: the slicing engine is not here');
+      resetBtn.disabled = !view.handSet;
+      tabsBox.hidden = !two;
+      tabsBox.replaceChildren(...view.tables.map((_, k) => el('button', { type: 'button', 'aria-pressed': String(view.nozzle === k), onclick: () => { view.nozzle = k; draw(); } }, sideName(k))));
+      gridBox.style.setProperty('--n', String(n));
+      const cells = [el('span', { class: 'g-fl-corner' }, el('span', { text: 'From ↓' }), el('span', { text: 'To →' }))];
+      for (let j = 1; j <= n; j += 1) cells.push(el('span', { class: 'g-fl-head', role: 'columnheader' }, badge(j)));
+      for (let i = 1; i <= n; i += 1) {
+        cells.push(el('span', { class: 'g-fl-head', role: 'rowheader' }, badge(i)));
+        for (let j = 1; j <= n; j += 1) {
+          if (i === j) { cells.push(el('span', { class: 'g-fl-cell is-same', role: 'gridcell', text: 'Same Ink' })); continue; }
+          const idx = (i - 1) * n + (j - 1);
+          const v = Math.round(Number(table[idx]) || 0);
+          const changed = view.handSet && Math.round(Number(auto.tables[view.nozzle]?.[idx]) || 0) !== v;
+          const input = el('input', { type: 'number', min: '0', max: String(F.MAX_MANUAL), step: '1', value: String(v), 'aria-label': `Purge from Ink ${i} to Ink ${j}, in cubic millimetres` });
+          input.addEventListener('change', () => {
+            const nv = Math.min(F.MAX_MANUAL, Math.max(0, Math.round(Number(input.value) || 0)));
+            for (const t of two && view.sameBoth ? view.tables : [table]) t[idx] = nv;
+            view.handSet = true; draw();
+          });
+          cells.push(el('label', { class: `g-fl-cell is-${F.tone(v)}${changed ? ' is-changed' : ''}`, role: 'gridcell', style: { '--a': kinds[i - 1].colour || '#888', '--b': kinds[j - 1].colour || '#888', '--i': String(idx) },
+            title: `Ink ${i} to Ink ${j}: ${name(i)} to ${name(j)}` }, input, el('small', { text: 'mm³' })));
+        }
+      }
+      gridBox.replaceChildren(...cells);
+      tipBox.replaceChildren(el('b', {}, Kit.icon('info', 16), 'Dark to light costs the most'),
+        el('p', { text: hi && lo ? `${cap(name(hi.from))} to ${name(hi.to)} needs the most purge here, ${name(lo.from)} to ${name(lo.to)} the least. Printing dark Inks after light ones on each layer keeps the total down.` : 'Add a second Ink to see what each change costs.' }));
+    }
+    const intoBox = el('div', { class: 'g-fl-into' }, ...F.INTO.map((d) => {
+      const cb = el('input', { type: 'checkbox', role: 'switch', 'aria-label': `Purge ${d.label.toLowerCase()}`, checked: view.into[d.key], dataset: { key: d.key } });
+      cb.addEventListener('change', () => { view.into[d.key] = cb.checked; });
+      return el('label', { class: 'g-fl-intorow' }, el('span', {}, el('b', { text: d.label }), el('small', { text: d.about })), el('span', { class: 'g-switch' }, cb, el('span')));
+    }));
+    const saved = await Kit.dialog({ title: 'Purge between Inks', wide: true, dismissValue: null, body: (done) => {
+      draw();
+      return [
+        el('p', { class: 'g-fl-lede' }, `How much Ink is pushed out when one Ink follows another, for ${n} Inks. The slice uses these amounts, and the totals show after it.`),
+        el('div', { class: 'g-fl-top' }, modeChip, tabsBox),
+        statsBox,
+        el('div', { class: 'g-fl-split' },
+          el('section', { class: 'g-fl-card' }, el('h3', {}, Kit.icon('grid', 18), 'From this Ink to that Ink'), gridBox,
+            el('div', { class: 'g-fl-row' }, el('label', { class: 'g-fl-mult' }, el('span', { text: 'Multiplier for every amount' }), multIn), resetBtn),
+            el('div', { class: 'g-fl-card is-tip' }, tipBox)),
+          el('section', { class: 'g-fl-card' }, el('h3', {}, Kit.icon('target', 18), 'Where purged Ink goes'), intoBox,
+            el('p', { class: 'g-cap', text: 'What does not fit there goes to the prime tower.' }))),
+        el('div', { class: 'g-dialog-actions' },
+          el('button', { type: 'button', class: 'g-btn is-text', onclick: () => done(null) }, Kit.icon('x', 18), 'Cancel'),
+          el('button', { type: 'button', class: 'g-btn is-filled', id: 'fl-save', dataset: { g: 'cta' }, onclick: () => done(true) }, Kit.icon('check', 18), 'Use these purge amounts')),
+      ];
+    } });
+    if (!saved) return;
+    state.flush.hand = view.handSet ? { key: flushKey(), tables: view.tables, multiplier: view.multiplier } : null;
+    state.flush.into = { ...view.into };
+    renderFlushButton();
+    ui.invalidateSlice?.();
+    Kit.toast(view.handSet ? 'Purge amounts set by hand. The next slice uses them.' : 'Purge amounts are worked out from the Ink colours.');
+  }
+  $('btn-flush')?.addEventListener('click', () => openFlush());
   function slotMenu(i, x, y) {
     if (!isFull()) return;
     const list = P.slots(state.slots, state.colours);
@@ -1025,7 +1157,7 @@
     const cal = window.BsgCalibration ? window.BsgCalibration.overrides(state.printer, state.slots, state.inkSets, state.calibration) : {};
     // Machine G-code fields changed on the Machine G-code page for this printer.
     const gcode = ui.machineGcode ? ui.machineGcode.overrides(state.printer) : {};
-    const out = { ...gcode, curr_bed_type: state.plate, ...cal, ...tempOverrides(), ...colourOverride() };
+    const out = { ...gcode, curr_bed_type: state.plate, ...cal, ...tempOverrides(), ...colourOverride(), ...flushOverrides() };
     // The kept melody picks; stages without a pick keep their usual tune.
     if (ui.melodies) { const m = ui.melodies.serialized(); if (m) out.phase_melodies = m; }
     return out;
@@ -1178,6 +1310,7 @@
   });
   function sliceDone(data, info = {}) {
     state.slicing = false;
+    if (info.flush) state.flush.last = F.summary(info.flush);
     renderStartup();
     if ((info.startupMode || 'normal') !== currentStartup()) {
       invalidateStartup();
@@ -1355,6 +1488,7 @@
     }),
     removeInk: (n, into = 0) => removeSlot(n, into),
     openPicker: (i) => pickInk(i),
+    openFlush: () => openFlush(),
     pickInk(i) { if (i >= 0 && i < state.slots.length) { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
     syncInks: () => $('btn-sync-ink').click(),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.

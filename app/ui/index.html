@@ -175,6 +175,7 @@
             <div class="g-prep-slots" id="ink-slots" role="group" aria-label="Ink slots"></div>
             <div class="g-prep-inkuse only-full" id="ink-use"></div>
             <button class="g-btn is-tonal g-pk-open only-full" id="btn-pick-ink" type="button" title="Loaded Inks first, and what each one changes before you pick it"><span data-icon="search" data-size="18"></span><span>Pick Ink 1</span></button>
+            <button class="g-btn is-text g-fl-open only-full" id="btn-flush" type="button" hidden title="How much Ink each change pushes out, from Ink to Ink"><span data-icon="shuffle" data-size="18"></span><span>Purge between Inks</span></button>
             <label class="g-row only-full"><span class="g-sr">Ink in the picked slot</span>
               <select id="opt-ink" aria-label="Ink preset for the picked slot"><option value="">Loading Ink</option></select>
             </label>
@@ -624,6 +625,7 @@
   <script src="lib/project.js"></script>
   <script src="lib/gcodeview.js"></script>
   <script src="lib/prepare.js"></script>
+  <script src="lib/flush.js"></script>
   <script src="lib/process-guide.js"></script>
   <script src="lib/qr.js"></script>
   <script src="kit.js"></script>

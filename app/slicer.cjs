@@ -119,6 +119,16 @@ function overrideArgs(overrides) {
   return args;
 }
 
+// The purge table for each nozzle these presets and settings give, without a slice.
+function flushArgs(resources, sel = {}, overrides) {
+  const args = ['flush', '--resources', resources, '--vendor', cleanName(sel.vendor) || DEFAULT_VENDOR,
+    '--printer', cleanName(sel.printer) || DEFAULT_PRINTER];
+  for (const ink of Array.isArray(sel.inks) ? sel.inks.slice(0, 32) : []) {
+    if (cleanName(ink)) args.push('--filament', cleanName(ink));
+  }
+  return args.concat(overrideArgs(overrides));
+}
+
 function sliceArgs(resources, modelPath, outPath, sel = {}, opts = {}) {
   const args = ['slice', modelPath, '--out', outPath, '--resources', resources,
     '--vendor', cleanName(sel.vendor) || DEFAULT_VENDOR,
@@ -220,6 +230,12 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
     return result;
   }
 
+  async function flush(query = {}) {
+    if (!found) return { ok: false, available: false, error: 'The full slicing engine is not installed.' };
+    const sel = { ...store.get(), ...(query.presets && typeof query.presets === 'object' ? query.presets : {}) };
+    return runSlicer(found.exe, flushArgs(found.resources, sel, query.overrides), { timeoutMs: 60000 });
+  }
+
   function select(sel) {
     try { return { ok: true, selection: store.set(sel) }; } catch (err) { return { ok: false, error: `The choice could not be saved: ${err.message}` }; }
   }
@@ -268,7 +284,7 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
     return sliceHere(modelPath, outPath, sel, opts, onProgress);
   }
 
-  return { available: Boolean(found), paths: found, state, profiles, select, slice, destinations: destinations || null };
+  return { available: Boolean(found), paths: found, state, profiles, flush, select, slice, destinations: destinations || null };
 }
 
 // The window's side of it. Slicing itself stays on the model:slice channel.
@@ -276,6 +292,7 @@ function registerSlicerIpc({ ipcMain, slicer }) {
   ipcMain.handle('slicer:state', () => slicer.state());
   ipcMain.handle('slicer:profiles', (_e, query) => slicer.profiles(query && typeof query === 'object' ? query : {}));
   ipcMain.handle('slicer:select', (_e, sel) => slicer.select(sel));
+  ipcMain.handle('slicer:flush', (_e, query) => (slicer.flush ? slicer.flush(query && typeof query === 'object' ? query : {}) : { ok: false, error: 'The full slicing engine is not installed.' }));
   if (slicer.destinations) {
     require('./destinations/index.cjs').registerDestinationsIpc({
       ipcMain, destinations: slicer.destinations,
@@ -286,6 +303,6 @@ function registerSlicerIpc({ ipcMain, slicer }) {
 }
 
 module.exports = {
-  findSlicer, runSlicer, parseOutput, profileArgs, sliceArgs, overrideArgs, projectSettingArgs, inkRenames,
+  findSlicer, runSlicer, parseOutput, profileArgs, flushArgs, sliceArgs, overrideArgs, projectSettingArgs, inkRenames,
   createSelectionStore, createSlicer, registerSlicerIpc, requiresFullSlice, exeName, DEFAULT_PRINTER, DEFAULT_VENDOR,
 };
