@@ -128,7 +128,7 @@ module.exports = {
     { name: 'prepare-ink-remove', run: `window.bsgUi.preparePanel.removeInk(3);`, wait: 1200, after: escape },
     // Print melodies: the card, the window for one stage, a pick with its preview playing, a seasonal theme.
     { name: 'prepare-melodies', run: `document.querySelector('#card-melodies').scrollIntoView({ block: 'center' });`, wait: 500 },
-    { name: 'melodies', run: click('#btn-melodies') + choose('#mel-stage', 'bed_heating'), wait: 1600 },
+    { name: 'melodies', run: click('#btn-melodies') + choose('#mel-stage', 'bed_heating'), wait: 2800 },
     { name: 'melodies-picked', run: `[...document.querySelectorAll('#mel-list .g-mel-use')].find((b) => !b.disabled)?.click(); document.querySelectorAll('#mel-list .g-mel-play')[1]?.click();`, wait: 900 },
     { name: 'melodies-random', run: click('.g-mel-stage button[aria-label^="Random tune for Homing"]'), wait: 900, after: click('.g-mel-stage button[aria-label^="Random tune for Homing"]') },
     { name: 'melodies-theme', run: click('#mel-list .g-mel-play.is-x') + choose('#mel-theme', 'winter') + click('#mel-theme-apply'), wait: 900 },

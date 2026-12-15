@@ -138,14 +138,14 @@
   const stageCard = el('section', { class: 'g-card g-mc-stages', id: 'mc-stages', 'aria-label': 'Stage melodies', dataset: { g: 'card' } },
     el('div', { class: 'g-mc-sthead' }, el('h2', { text: 'Stage melodies' }), stCount),
     stBar,
-    el('p', { class: 'g-cap g-mc-stcap', text: 'Tick a stage to give it a melody, untick it for silence. Random gives every slice a new tune.' }),
+    el('p', { class: 'g-cap g-mc-stcap', text: 'The same picks as the Melodies page, which has every tune for every stage. Tick a stage to give it a melody, untick it for silence. Random gives every slice a new tune.' }),
     el('div', { class: 'g-mc-stfillrow' },
       el('label', { class: 'g-mc-filltheme' }, el('span', { class: 'g-sr', text: 'Default theme for silent stages' }), fillTheme), fillBtn),
     stFind.el,
     el('div', { class: 'g-mc-stscroll' }, stList, stNone),
     el('div', { class: 'g-mc-stfoot' },
       el('button', { type: 'button', class: 'g-btn is-filled g-mc-stroll', id: 'mc-st-roll', dataset: { g: 'cta' } }, stDie, 'Preview next slice'),
-      btn({ id: 'mc-st-melodies' }, 'music', 'Melodies', 'is-text')));
+      btn({ id: 'mc-st-melodies' }, 'music', 'All tunes on Melodies', 'is-text')));
 
   root.append(el('div', { class: 'g-mc-main' }, head,
     el('div', { class: 'g-mc-body' }, el('div', { class: 'g-mc-left' }, rollCard, tuneCard), stageCard)), side);

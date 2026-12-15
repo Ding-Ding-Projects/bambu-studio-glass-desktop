@@ -116,7 +116,7 @@
         const list = el('div', { class: 'g-mel-list', id: 'mel-list', role: 'list' });
         const none = el('p', { class: 'g-cap g-mel-none', id: 'mel-none', hidden: true, text: 'No melody matches. Clear the search, or pick All stages and All collections.' });
         const listNote = el('p', { class: 'g-cap g-mel-note', id: 'mel-list-note', 'aria-live': 'polite' });
-        stageSel.addEventListener('change', () => { f.stage = stageSel.value; renderList(); renderStages(); });
+        stageSel.addEventListener('change', () => { f.stage = stageSel.value; renderList(); renderStages(); renderFoot(); });
         seasonSel.addEventListener('change', () => { f.season = seasonSel.value; renderList(); });
         kids.addEventListener('change', () => { f.children = kids.checked; renderList(); });
         // Unused stages: those still on their usual tune, with no pick waiting or kept.
@@ -137,8 +137,12 @@
           applyAllBtn,
           el('label', { class: 'g-mel-kids' }, el('span', { text: "Children's songs only" }), el('span', { class: 'g-switch' }, kids, el('span'))),
           el('label', { class: 'g-mel-kids' }, el('span', { text: 'Unused stages only' }), el('span', { class: 'g-switch' }, unused, el('span'))));
+        const stepNum = (n) => el('span', { class: 'g-mel-stepnum', 'aria-hidden': 'true', text: String(n) });
+        const tuneHeadTitle = el('h2', { id: 'mel-tune-head' });
+        const tuneHeadCap = el('span', { class: 'g-cap', id: 'mel-tune-cap' });
+        const tuneHead = el('div', { class: 'g-mel-side-head g-mel-tunehead' }, stepNum(2), el('div', { class: 'g-mel-steptxt' }, tuneHeadTitle, tuneHeadCap));
         const finder = el('section', { class: 'g-card g-mel-find', 'aria-label': 'Find a tune', dataset: { g: 'card' } },
-          list, none);
+          tuneHead, list, none);
 
         // Stage tunes
         const pend = el('span', { class: 'g-chip', id: 'mel-pending' });
@@ -159,7 +163,13 @@
             el('div', { class: 'g-mel-row-btns' }, importBtn, exportBtn)),
           undoBtn);
         const themeBox = el('div', { class: 'g-mel-theme' }, el('div', { class: 'g-mel-themesel' }, themeSel), themeBtn);
-        const stagesHead = el('div', { class: 'g-mel-side-head' }, el('h2', { text: 'Stage tunes' }), el('span', { class: 'g-spacer' }), pend);
+        const stagesHead = el('div', { class: 'g-mel-side-head' }, stepNum(1), el('div', { class: 'g-mel-steptxt' }, el('h2', { text: 'Pick a stage' }), el('span', { class: 'g-cap', text: 'Every stage the printer can play a tune at' })), el('span', { class: 'g-spacer' }), pend);
+        // Every stage at once: the jobs that used to live only on the Melody creator page, here too.
+        const fillBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-fill-silent', title: 'Each stage that plays nothing takes a tune from the theme picked below' }, Kit.icon('music', 18), 'Fill silent stages');
+        const rollBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-roll', title: 'Each Random stage picks its next tune again' }, Kit.icon('shuffle', 18), 'Roll Random stages');
+        const ownBtn = el('button', { type: 'button', class: 'g-btn is-tonal', id: 'mel-own', title: 'Write a tune of your own in the Melody creator. Back to Melodies brings you here.' }, Kit.icon('edit', 18), 'Make your own tune');
+        const allBox = el('div', { class: 'g-mel-all' }, el('div', { class: 'g-mel-all-head' }, Kit.icon('spark', 18), el('div', { class: 'g-mel-steptxt' }, el('b', { text: 'Every stage at once' }), el('span', { class: 'g-cap', text: 'Fill the silent ones, roll Random, or write your own' }))),
+          el('div', { class: 'g-mel-all-btns' }, fillBtn, rollBtn, ownBtn));
 
         // Footer
         const statusEl = el('p', { class: 'g-cap g-mel-status', id: 'mel-status', role: 'status', 'aria-live': 'polite' });
@@ -238,7 +248,7 @@
             const rnd = random.stages.includes(r.id);
             const rndText = rnd ? `. Random: a new tune at every slice, next ${M.tuneName(random.next[r.id] || '')}` : '';
             const row = el('div', { class: 'g-mel-stage' + (f.stage === r.id ? ' is-focus' : '') + (r.changed ? ' is-changed' : '') + (rnd ? ' is-rnd' : ''), role: 'listitem' },
-              el('button', { type: 'button', class: 'g-mel-stage-main', 'aria-label': `Show the tunes for ${r.name}`, onclick: () => { f.stage = r.id; stageSel.value = r.id; renderList(); renderStages(); } },
+              el('button', { type: 'button', class: 'g-mel-stage-main', 'aria-label': `Show the tunes for ${r.name}`, onclick: () => { f.stage = r.id; stageSel.value = r.id; renderList(); renderStages(); renderFoot(); } },
                 Kit.icon(rnd ? 'dice' : silent ? 'mute' : 'music', 18),
                 el('span', { class: 'g-mel-stage-txt' }, el('b', { text: r.name }), ' ',
                   el('span', { class: 'g-cap', text: `${r.tune}${picked ? '' : ', the usual tune'}${r.changed ? ', waiting to be kept' : ''}${rndText}${mine ? `. "${mine.name || 'Untitled tune'}" from the Melody creator plays in its place on this printer` : ''}` }))),
@@ -272,6 +282,11 @@
             ? (ui.gcodePath() ? 'The tunes go into the G-code when the plate is sliced, so the plate already sliced keeps its old tunes until it is sliced again.' : 'The tunes go into the G-code when the plate is sliced.')
             : 'The walls-only engine leaves melodies out. The picks are kept for when the full slicing engine is installed.';
           themeLabel.textContent = `Apply ${M.seasonName(themeSel.value)} theme`;
+          fillBtn.lastChild.textContent = `Fill silent stages with ${M.seasonName(themeSel.value)}`;
+          rollBtn.disabled = !random.stages.length;
+          rollBtn.title = random.stages.length ? 'Each Random stage picks its next tune again' : 'Turn on Random (the shuffle button) for a stage first';
+          tuneHeadTitle.textContent = f.stage ? `Pick a tune for ${M.stageName(f.stage)}` : 'Pick a tune';
+          tuneHeadCap.textContent = f.stage ? 'Each Use for button puts that tune on the stage at once. Pick another stage on the left any time.' : 'Pick a stage on the left, or put a tune on every stage from this list.';
           undoBtn.hidden = !undo;
           statusEl.textContent = status;
         }
@@ -292,6 +307,24 @@
           setStatus(`${M.seasonName(themeSel.value)} theme: ${Object.keys(t).length} stages changed. Change any of them before you keep them.`);
           renderAll();
         });
+        fillBtn.addEventListener('click', () => {
+          const own = ui.printerTunes ? ui.printerTunes() : {};
+          const map = M.fillSilent(draft, random, ctx(), own, themeSel.value || 'classic');
+          const ids = Object.keys(map);
+          if (!ids.length) { setStatus('Every stage already plays a tune. Use the mute button on a stage to make it silent.'); return; }
+          Object.assign(draft, map);
+          fillBtn.classList.remove('is-wave'); void fillBtn.getBoundingClientRect(); fillBtn.classList.add('is-wave');
+          setStatus(`Filled ${ids.length} silent ${ids.length === 1 ? 'stage' : 'stages'} with ${M.seasonName(themeSel.value)} tunes. Stages that had a tune kept it.`);
+          renderAll();
+        });
+        rollBtn.addEventListener('click', async () => {
+          if (!random.stages.length) return;
+          random = await api.randomSet(M.rerollRandom(random));
+          const first = random.stages[0];
+          setStatus(`Next slice: ${M.stageName(first)} plays ${M.tuneName(random.next[first])}${random.stages.length > 1 ? `, and ${random.stages.length - 1} more Random ${random.stages.length > 2 ? 'stages' : 'stage'} picked again` : ''}.`);
+          changed(); renderAll();
+        });
+        ownBtn.addEventListener('click', () => { creatorBtn.click(); });
         creatorBtn.addEventListener('click', () => {
           if (changeCount()) { setStatus('Keep or cancel the picks that are waiting first, then open the Melody creator.'); return; }
           close(null);
@@ -346,6 +379,7 @@
         });
 
         stopPreview();
+        headCard.append(allBox);
         root.replaceChildren(el('div', { class: 'g-mel-page' }, el('div', { class: 'g-mel-main' }, headCard, filterCard, finder), stagesPane));
         renderAll();
         Kit.enhance(root);

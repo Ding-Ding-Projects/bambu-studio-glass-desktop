@@ -116,6 +116,8 @@ body[data-f-low] .g-btn.is-filled::before { display: none; }
 .bsg-anim .g-heat-t.is-hot::before { animation: g3-heat 2.4s ease-in-out infinite; }
 .g-heat-t.is-off { border-style: dashed; }
 .g-heat-t > * { position: relative; }
+body[data-theme=light] .g-heat-t { background: rgba(255, 255, 255, .55); border-color: color-mix(in srgb, var(--outline) 70%, transparent); }
+body[data-theme=light] .g-heat-t.is-hot { border-color: var(--warn); }
 
 /* A plain-words fix callout */
 .g-fix { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--warn) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
