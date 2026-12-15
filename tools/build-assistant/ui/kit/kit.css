@@ -9,16 +9,16 @@
 
 /* ---------- Tokens ---------- */
 body {
-  --ground: #090b11; --text: #f3f4f9; --muted: #c5c8d4;
-  --glass: rgba(18,20,29,.58); --raised: rgba(26,29,41,.54); --hud: rgba(14,16,24,.64);
-  --field: rgba(255,255,255,.07); --edge: rgba(255,255,255,.14); --outline: #9296a8;
-  --stage: rgba(8,10,16,.30); --dialog: rgba(22,24,33,.76); --solid: #171922;
-  --plate: #1b1e29; --grid: #2f3445;
-  --on: #08120c; --danger: #ffb4ab; --warn: #ffc46b; --ok: #8bd89b;
+  --ground: #07060d; --text: #fbf9ff; --muted: #d6d0e6;
+  --glass: rgba(20,14,34,.60); --raised: rgba(30,20,48,.62); --hud: rgba(14,10,24,.74);
+  --field: rgba(255,255,255,.08); --edge: rgba(255,255,255,.18); --outline: #a59cbd;
+  --stage: rgba(8,6,16,.30); --dialog: rgba(26,18,42,.86); --solid: #171222;
+  --plate: #1d1830; --grid: #352d4c;
+  --on: #0b0a12; --danger: #ff6b7d; --warn: #ffb03a; --ok: #c6ff3d;
   --shadow: 0 24px 48px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16);
   --pop-shadow: 0 28px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
-  --acc: #8bd89b; --acc2: #7fe3d2; --acc3: #c3e88d;
-  --orb1: #1fa84f; --orb2: #0aa6a6; --orb3: #6c5ce7; --orb-a: .42;
+  --acc: #c6ff3d; --acc2: #29e7ff; --acc3: #ff3d9a;
+  --orb1: #ff2d8a; --orb2: #2d6bff; --orb3: #ff8a1f; --orb4: #8a2dff; --orb-a: .55;
   --sel: color-mix(in srgb, var(--acc) 18%, transparent);
   --g-blur: 26px; --g-sat: 170%;
   --blur: blur(var(--g-blur)) saturate(var(--g-sat));
@@ -35,10 +35,13 @@ body[data-theme=light] {
   --on: #ffffff; --danger: #b3261e; --warn: #8a5100; --ok: #146c2e;
   --shadow: 0 22px 44px -24px rgba(30,40,80,.38), inset 0 1px 0 rgba(255,255,255,.85);
   --pop-shadow: 0 28px 60px -22px rgba(30,40,80,.45), inset 0 1px 0 rgba(255,255,255,.85);
-  --acc: #146c2e; --acc2: #0d7a6b; --acc3: #3a7d0a; --orb-a: .46;
+  --acc: #3f6e00; --acc2: #00728f; --acc3: #b8146a; --orb-a: .46;
   --sel: color-mix(in srgb, var(--acc) 12%, transparent);
   color-scheme: light;
 }
+/* Soft green: the earlier default accent, kept as a choice. */
+body[data-accent=mint] { --acc: #8bd89b; --acc2: #7fe3d2; --acc3: #c3e88d; --orb1: #1fa84f; --orb2: #0aa6a6; --orb3: #6c5ce7; --orb4: #1fa84f; --on: #08120c; --ok: #8bd89b; }
+body[data-accent=mint][data-theme=light] { --acc: #146c2e; --acc2: #0d7a6b; --acc3: #3a7d0a; --on: #ffffff; --ok: #146c2e; }
 body[data-accent=violet] { --acc: #cfbcff; --acc2: #f2b8ff; --acc3: #a9c7ff; --orb1: #7c5cff; --orb2: #d946ef; --orb3: #3b82f6; --on: #130b2b; }
 body[data-accent=violet][data-theme=light] { --acc: #6750a4; --acc2: #9a3fb5; --acc3: #3f5fc0; --on: #ffffff; }
 body[data-accent=teal] { --acc: #80d5d4; --acc2: #9ecbff; --acc3: #8ee6b0; --orb1: #06b6b6; --orb2: #3b82f6; --orb3: #34d399; --on: #041414; }

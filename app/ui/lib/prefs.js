@@ -28,7 +28,7 @@
       { key: 'theme', label: 'Theme', help: 'Light, dark, or the same as the system.', type: 'choice', default: 'system',
         options: [choice('system', 'Same as the system'), choice('light', 'Light'), choice('dark', 'Dark')] },
       { key: 'accent', label: 'Accent colour', help: 'The colour of buttons, highlights and the background glow.', type: 'choice', default: 'green',
-        options: [choice('green', 'Green'), choice('violet', 'Violet'), choice('teal', 'Teal'), choice('red', 'Red')] },
+        options: [choice('green', 'Charge: lime, cyan and pink'), choice('mint', 'Soft green'), choice('violet', 'Violet'), choice('teal', 'Teal'), choice('red', 'Red')] },
       { key: 'glass', label: 'Glass strength', help: 'How much the panels blur what is behind them. Solid turns the blur off.', type: 'choice', default: 'full',
         options: [choice('full', 'Full'), choice('soft', 'Soft'), choice('off', 'Solid, no blur')] },
       { key: 'motion', label: 'Motion', help: 'Reduced stops the entrance, glow and background animations.', type: 'choice', default: 'full',

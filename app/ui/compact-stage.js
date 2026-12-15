@@ -72,7 +72,7 @@
     const size = () => {
       const width = page.clientWidth, height = page.clientHeight;
       if (page.hidden || !width || !height) { close(false); return; }
-      const compact = width < 1190;
+      const compact = width < 1120;
       const narrow = width < 630;
       if (!compact) close(false);
       page.classList.toggle('stage-compact', compact);

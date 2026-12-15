@@ -200,7 +200,7 @@ test('WebGL camera projects the bed grid inside narrow and wide views and ray pi
   const bed = P.bedGeometry(330);
   viewer.setBed(bed);
   for (const count of [1, 4, 10, 36]) for (const [w,h] of [[320, 500], [360, 470], [360, 680], [980, 570], [1440, 790]]) {
-    canvas.dataset = { stageLayout: w < 630 ? 'narrow' : w < 1190 ? 'compact' : 'wide' };
+    canvas.dataset = { stageLayout: w < 630 ? 'narrow' : w < 1120 ? 'compact' : 'wide' };
     canvas.clientWidth = w;
     canvas.clientHeight = h;
     const plates = Array.from({ length: count }, (_, i) => ({ id: i + 1, active: !i, origin: P.plateOrigin(i, count, bed), height: i === 1 ? 260 : 10 }));

@@ -216,7 +216,7 @@
     choices.search.focus();
   }
   $('btn-workspaces').addEventListener('click', (event) => {
-    compactMenu(event.currentTarget, [...document.querySelectorAll('.g-rail button')], event.currentTarget.getAttribute('aria-label'));
+    compactMenu(event.currentTarget, [...document.querySelectorAll('.g-rail button:not(.g-rail-x)')], event.currentTarget.getAttribute('aria-label'));
   });
   $('btn-window-actions').addEventListener('click', (event) => {
     const buttons = ['btn-a11y', 'btn-problems', 'btn-settings', 'btn-sign-out'];

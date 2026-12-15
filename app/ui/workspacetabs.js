@@ -404,7 +404,7 @@
       if (key === 'a' && event.shiftKey) { event.preventDefault(); searchAll(); }
     });
     return {
-      activate, catalogue, openEvery, searchAll,
+      activate, catalogue, openEvery, searchAll, glyph,
       choose,
       start: (id) => BsgTabState.startup(id, dock.api.panels.map((p) => p.id), restored ? dock.api.activePanel?.id : ui.prefs().lastWorkspace) || 'home',
       get dock() { return dock; },

@@ -199,7 +199,7 @@
   // What a rule may change. The values match the rows in lib/prefs.js; a test checks they still do.
   const SCHEDULE = {
     theme: { label: 'Theme', values: [['light', 'Light'], ['dark', 'Dark']] },
-    accent: { label: 'Accent colour', values: [['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']] },
+    accent: { label: 'Accent colour', values: [['green', 'Charge'], ['mint', 'Soft green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red']] },
     glass: { label: 'Glass strength', values: [['full', 'Full'], ['soft', 'Soft'], ['off', 'Solid, no blur']] },
     motion: { label: 'Motion', values: [['full', 'Full'], ['reduced', 'Reduced']] },
     language: { label: 'Language', values: [['en', 'English'], ['yue', 'Cantonese'], ['both', 'Bilingual']] },

@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The wide window shell from the redesign boards: a 52px title bar holding the project tabs
+   and the search, and a 236px rail with the workspaces, the open pages and the tools at the
+   bottom. Narrow windows keep the compact shell (compact-shell.css). */
+
+/* The rail wrapper and its parts exist at every width; only the wide layout shows them. */
+.g-rail2 { display: flex; flex-direction: column; }
+.g-rail2 > .g-rail-tabs { display: flex; flex-direction: column; gap: 2px; }
+.g-rail-h { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 4px 12px 6px; }
+.g-rail-sec { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
+.g-rail-pages { display: flex; flex-direction: column; gap: 2px; }
+.g-rail-fill { flex: 1; min-height: 12px; }
+.g-rail-bottom { display: flex; flex-direction: column; gap: 2px; }
+.g-rail-pagerow { position: relative; display: flex; align-items: center; }
+.g-rail-pagerow > .g-rail-page { flex: 1; min-width: 0; }
+.g-rail-x {
+  position: absolute; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 9px;
+  display: grid; place-items: center; background: transparent; color: var(--muted); cursor: pointer;
+  opacity: 0; transition: opacity .15s, background .15s;
+}
+.g-rail-pagerow:hover .g-rail-x, .g-rail-x:focus-visible, .g-rail-page[aria-current=page] + .g-rail-x { opacity: 1; }
+.g-rail-x:hover { background: var(--field); color: var(--text); }
+.g-rail-x:disabled { opacity: 0 !important; }
+.g-rail-x:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.g-rail-more[aria-expanded=true] svg { transform: rotate(180deg); }
+
+@media (min-width: 1101px) {
+  /* ---------- Title bar ---------- */
+  body[data-shell2] #titlebar { height: 52px; margin: 8px 8px 0; border-radius: 18px; gap: 8px; padding: 0 4px 0 12px; }
+  body[data-shell2] #titlebar .g-appname { display: none; }
+  body[data-shell2] #titlebar .g-logo { width: 28px; height: 28px; flex: none; }
+  body[data-shell2] #titlebar #project-name { display: none; }
+  body[data-shell2] #titlebar > .g-project-strip { flex: 0 1 clamp(220px, 30vw, 460px); min-width: 180px; -webkit-app-region: no-drag; }
+  body[data-shell2] #titlebar > .g-project-strip .g-file-tabs { height: 38px; }
+  body[data-shell2] #titlebar > .g-project-strip .dv-tabs-and-actions-container { background: transparent; backdrop-filter: none; }
+  body[data-shell2] #titlebar > .g-spacer:first-of-type { flex: 1; }
+  body[data-shell2] #titlebar .g-palette { flex: 0 1 420px; min-width: 220px; }
+  body[data-shell2] #titlebar :is(#btn-problems, #btn-settings) { display: none; }
+
+  /* ---------- Rail ---------- */
+  body[data-shell2] .g-body { gap: 8px; padding: 8px; }
+  body[data-shell2] .g-rail2 { width: 236px; flex: none; padding: 14px 10px 10px; border-radius: 22px; gap: 0; overflow-y: auto; scrollbar-width: thin; }
+  body[data-shell2] .g-rail2 :is(.g-tab, .g-rail-row) {
+    position: relative; overflow: hidden; display: flex; align-items: center; min-height: 36px; height: auto; flex-direction: row; justify-content: flex-start;
+    gap: 12px; padding: 0 12px; border: 0; border-radius: 12px; font-size: 13.5px; font-weight: 650;
+    text-align: start; background: transparent; color: var(--muted); cursor: pointer; width: 100%;
+    transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--ease);
+  }
+  body[data-shell2] .g-rail2 :is(.g-tab, .g-rail-row) > svg { flex: none; }
+  body[data-shell2] .g-rail2 :is(.g-tab, .g-rail-row) > span:not(.g-badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body[data-shell2] .g-rail2 .g-rail-page { padding-right: 36px; }
+  body[data-shell2] .g-rail2 :is(.g-tab, .g-rail-row):hover { background: var(--field); color: var(--text); transform: translateX(2px); }
+  body[data-shell2] .g-rail2 :is(.g-tab, .g-rail-row):focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+  body[data-shell2] .g-rail2 .g-tab[aria-selected=true], body[data-shell2] .g-rail2 .g-rail-bottom .g-rail-row[aria-current=page] {
+    background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 10px 24px -14px var(--acc);
+  }
+  body[data-shell2] .g-rail2 .g-rail-page[aria-current=page] { background: var(--sel); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent); }
+  body[data-shell2] .g-rail2 .g-tab-plus { border: 0; }
+  body[data-shell2] .g-rail2 .g-badge { position: static; margin-left: auto; }
+  body[data-shell2] .g-rail2 .g-rail-foot { text-align: start; padding: 8px 12px 2px; }
+  body.bsg-anim[data-shell2] .g-rail2 .g-tab[aria-selected=true]::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+    animation: g-sheen 4.2s ease-in-out infinite; pointer-events: none;
+  }
+  body.bsg-anim[data-shell2] .g-rail-pagerow { animation: g2-rise .35s var(--ease) both; }
+  body.bsg-anim[data-shell2] .g-rail-pagerow:nth-child(2) { animation-delay: .03s; }
+  body.bsg-anim[data-shell2] .g-rail-pagerow:nth-child(3) { animation-delay: .06s; }
+  body.bsg-anim[data-shell2] .g-rail-pagerow:nth-child(4) { animation-delay: .09s; }
+  body.bsg-anim[data-shell2] .g-rail-pagerow:nth-child(5) { animation-delay: .12s; }
+  body.bsg-anim[data-shell2] .g-rail-pagerow:nth-child(6) { animation-delay: .15s; }
+
+  /* ---------- Page tabs: kept, shown when panes are split or floating, or when asked ---------- */
+  body[data-shell2]:not([data-pane-split]):not([data-page-tabs]) #workspace-tabs .dv-groupview > .dv-tabs-and-actions-container { display: none; }
+  body[data-shell2]:not([data-pane-split]):not([data-page-tabs]) .g-workspace-panel > .g-ws { top: 0; }
+}
+@keyframes g2-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .g-rail2 :is(.g-tab, .g-rail-row), .g-rail-pagerow { animation: none !important; transition: none !important; }
+  .g-rail2 .g-tab::after { animation: none !important; }
+}
+/* Below the wide layout the wrapper looks like the old rail: tabs stacked, extras hidden. */
+@media (max-width: 1100px) {
+  .g-rail2 { width: 88px; flex: none; border-radius: 26px; padding: 10px 8px; gap: 6px; overflow-y: auto; }
+  .g-rail2 > .g-rail-tabs { gap: 6px; }
+  .g-rail2 > .g-rail-h, .g-rail2 > .g-rail-sec { display: none; }
+  .g-rail2 .g-rail-row { min-height: 52px; border: 0; border-radius: 18px; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 6px 2px; }
+  .g-rail2 .g-rail-row:hover { background: var(--sel); color: var(--text); }
+  .g-rail2 :is(#rail-problems, #rail-preferences) { display: none; }
+}
+
+/* The project strip sits in the title bar on wide windows: it takes the same tab colours as the
+   strips in the page, and its close buttons show only the cross so a name never gives way to "Close". */
+#titlebar > .g-project-strip {
+  --md-sys-color-surface: transparent;
+  --md-sys-color-surface-container: var(--glass);
+  --md-sys-color-surface-container-high: var(--solid);
+  --md-sys-color-on-surface: var(--text);
+  --md-sys-color-on-surface-variant: var(--muted);
+  --md-sys-color-secondary-container: var(--sel);
+  --md-sys-color-on-secondary-container: var(--acc);
+  --md-sys-color-outline-variant: var(--edge);
+  --md-sys-color-primary: var(--acc);
+  --md-ref-typeface-plain: Inter, sans-serif;
+}
+#titlebar > .g-project-strip .dv-material-tab-close-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#titlebar > .g-project-strip .dv-tabs-and-actions-container { border-radius: 14px; }
+#titlebar > .g-project-strip :is(.g-file-tabs .dockview-theme-material, .g-file-tabs.dockview-theme-material) {
+  --dv-tabs-and-actions-container-height: 38px; --dv-tab-font-size: 13px; --dv-tab-border-radius: 12px;
+  --dv-group-view-background-color: transparent; --dv-tab-divider-color: transparent;
+  --dv-dropdown-background-color: var(--solid); --dv-dropdown-foreground-color: var(--text);
+}
+#titlebar > .g-project-strip .dv-material-tab { font-weight: 650; padding-inline: 12px 4px; gap: 4px; }
+#titlebar > .g-project-strip .dv-material-tab .dv-material-tab-close { min-height: 28px; margin: 0; padding-inline: 6px; }
+#titlebar > .g-project-strip .dv-tab:not(.dv-active-tab, :hover, :focus-within) .dv-material-tab-close { visibility: hidden; width: 0; padding: 0; }
+#titlebar > .g-project-strip .dv-material-tab-title { max-width: 200px; }
+#titlebar > .g-project-strip .dv-tabs-container > :is(.dv-tab, .dv-tab-group-chip) { flex: none; max-width: var(--g-strip-width, 100%); }
+#titlebar > .g-project-strip .dv-tabs-container > [data-overflow-only] { opacity: 0; pointer-events: none; }
+#titlebar > .g-project-strip .dv-tabs-overflow-dropdown-root { flex: none; display: grid; place-items: center; border-radius: 12px; }
+#titlebar > .g-project-strip :is(.dv-material-tab:focus-within, .dv-tab:focus-visible) { outline: 2px solid var(--acc); outline-offset: -3px; }
+
+/* A narrow 3D view beside both docks: the bars over it fit instead of running off its edge.
+   The labels stay as each button's name for screen readers and in its tooltip. */
+#prepare-stage { container: prepstage / inline-size; }
+@container prepstage (max-width: 700px) {
+  #prepare-stage .g-toolbar { flex-wrap: wrap; }
+  #prepare-stage #btn-save-project-copy > span:not([data-icon]):not(.g-ic) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #prepare-stage #btn-save-project-copy { width: 44px; padding: 0; }
+  #prepare-stage .g-actions .g-act-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #prepare-stage .g-actions #btn-prep-print { width: 48px; padding: 0; justify-content: center; }
+  #prepare-stage .g-actions .g-btn.is-filled { min-width: 0; flex: 0 1 auto; padding: 0 16px; }
+  #prepare-stage .g-actions .g-prep-plateline { min-width: 0; }
+}
