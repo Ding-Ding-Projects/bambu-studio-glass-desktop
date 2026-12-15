@@ -1404,9 +1404,9 @@
       { label: 'Delete', key: 'Delete', disabled: !o, run: () => ui.plate && ui.plate.remove() },
       ...(ui.plate ? ui.plate.others().map((p) => ({ label: `Move to plate ${p.number}`, disabled: !o, run: () => ui.plate.moveTo(p.id) })) : []),
       { label: 'Move to a new plate', disabled: !o || !ui.plate, run: () => ui.plate && ui.plate.moveTo('new') },
-      { label: 'Split to parts', disabled: true },
+      { label: 'Split to parts', disabled: !o || !ui.plate?.split, run: () => ui.plate.split() },
       { label: 'Add modifier', disabled: true },
-      { label: 'Export as STL', disabled: true },
+      { label: 'Export as STL', disabled: !o || !ui.plate?.exportStl, run: () => ui.plate.exportStl() },
     ], { label: 'Object actions' });
   });
 

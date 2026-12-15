@@ -678,7 +678,7 @@
     { id: 'scale', icon: 'scale', label: 'Scale', key: 'S', help: 'Type a percentage or a size. Lock keeps the proportions.' },
     { id: 'face', icon: 'layflat', label: 'Lay on face', key: 'F', help: 'Click a face of an object and that face goes flat on the plate.' },
     { id: 'measure', icon: 'ruler', label: 'Measure', key: 'U', help: 'Click two points on the objects or the plate to see how far apart they are.' },
-    { id: 'cut', icon: 'cut', label: 'Cut', key: 'C', help: 'Pick a height, then Cut. Each part is closed with a flat face where the cut went.' },
+    { id: 'cut', icon: 'cut', label: 'Cut', key: 'C', help: 'Pick a height, lean it on X or Y for a slanted cut, then Cut. Each part is closed with a flat face where the cut went.' },
     { id: 'paint', icon: 'brush', label: 'Paint', key: 'P', help: 'Pick what to paint, then drag over an object. Hold Shift to rub out.' },
     { id: 'text', icon: 'text', label: 'Text', key: 'T', help: 'Type the text and pick a font. It stands on the plate as its own object.' },
   ];
@@ -727,7 +727,10 @@
   const cutRange = el('input', { type: 'range', class: 'g-range', id: 'ct-range', min: '0', max: '100', step: '0.1', 'aria-label': 'Cut height' });
   const keepTop = el('input', { type: 'checkbox', id: 'ct-keep-top', checked: true });
   const keepBottom = el('input', { type: 'checkbox', id: 'ct-keep-bottom', checked: true });
-  const flipTop = el('input', { type: 'checkbox', id: 'ct-flip', checked: true });
+  const flipTop = el('input', { type: 'checkbox', id: 'ct-flip' });
+  const cutTX = num('ct-tx', 'X lean', '°', { step: '5', min: '-75', max: '75' });
+  const cutTY = num('ct-ty', 'Y lean', '°', { step: '5', min: '-75', max: '75' });
+  const cutFlat = el('button', { type: 'button', class: 'g-btn is-text', id: 'ct-level' }, Kit.icon('undo', 18), 'Level the cut');
   const cutBtn = el('button', { type: 'button', class: 'g-btn is-filled', id: 'ct-go', dataset: { g: 'cta' } }, Kit.icon('cut', 18), 'Cut');
   const cutNote = el('p', { class: 'g-cap', id: 'ct-note', 'aria-live': 'polite' });
   const check = (input, text) => el('label', { class: 'g-tp-lock' }, input, el('span', { text }));
@@ -762,11 +765,12 @@
     cut: el('div', { class: 'g-tp-body', id: 'tp-cut' },
       el('label', { class: 'g-tp-field g-tp-wide' }, el('span', { class: 'g-tp-axis', text: 'Z' }), cutH.input, el('span', { class: 'g-tp-unit', text: 'mm' })),
       cutRange,
+      el('div', { class: 'g-tp-grid g-tp-two' }, cutTX.row, cutTY.row),
       check(keepTop, 'Keep the top part'),
       check(keepBottom, 'Keep the bottom part'),
-      check(flipTop, 'Turn the top part over onto its cut face'),
+      check(flipTop, 'Turn the top part upside down (it rests on its cut face otherwise)'),
       cutNote,
-      el('div', { class: 'g-tp-acts' }, cutBtn)),
+      el('div', { class: 'g-tp-acts' }, cutFlat, cutBtn)),
     paint: el('div', { class: 'g-tp-body', id: 'tp-paint' },
       kindSeg, paintValues,
       el('label', { class: 'g-tp-field g-tp-wide' }, el('span', { class: 'g-tp-axis' }, Kit.icon('brush', 16)), paintR.input, el('span', { class: 'g-tp-unit', text: 'mm' })),
@@ -928,7 +932,8 @@
   // The cut goes flat across the picked object at a height above the plate. The parts become new
   // objects with their turn and scale baked in; the bottom part stays where it was, the top part
   // goes into a free spot, turned over onto its cut face unless that is switched off.
-  const cutState = { key: '', h: 0 };
+  const cutState = { key: '', h: 0, tx: 0, ty: 0 };
+  const LEAN = 75;
   function renderCut() {
     const o = picked();
     const marks = ui.plateViewer && ui.plateViewer.setMarks;
@@ -941,19 +946,23 @@
     cutRange.max = String(round(top, 1));
     cutH.input.max = String(round(top, 1));
     show(cutH.input, round(cutState.h, 2));
+    show(cutTX.input, cutState.tx || 0);
+    show(cutTY.input, cutState.ty || 0);
+    cutFlat.hidden = !cutState.tx && !cutState.ty;
     if (document.activeElement !== cutRange) cutRange.value = String(cutState.h);
     const inside = cutState.h > 0 && cutState.h < top;
     cutBtn.disabled = !inside || (!keepTop.checked && !keepBottom.checked);
     cutNote.textContent = !inside ? `Pick a height between 0 and ${fmt(top)} mm.`
       : !keepTop.checked && !keepBottom.checked ? 'Keep at least one of the two parts.'
-        : `Cuts ${o.name} ${fmt(cutState.h)} mm above the plate.`;
+        : cutState.tx || cutState.ty ? `Cuts ${o.name} on a slant through ${fmt(cutState.h)} mm above the plate, leaning ${fmt(cutState.tx || 0)}° about X and ${fmt(cutState.ty || 0)}° about Y.`
+          : `Cuts ${o.name} ${fmt(cutState.h)} mm above the plate.`;
     if (marks) {
-      const m = 6, z = cutState.h;
+      const m = 6;
       const x0 = b.min[0] - m, x1 = b.max[0] + m, y0 = b.min[1] - m, y1 = b.max[1] + m;
-      ui.plateViewer.setMarks([
-        [[x0, y0, z], [x1, y0, z]], [[x1, y0, z], [x1, y1, z]], [[x1, y1, z], [x0, y1, z]], [[x0, y1, z], [x0, y0, z]],
-        [[x0, y0, z], [x1, y1, z]], [[x1, y0, z], [x0, y1, z]],
-      ]);
+      const cx = (b.min[0] + b.max[0]) / 2, cy = (b.min[1] + b.max[1]) / 2;
+      const at = (x, y) => [x, y, C.planeZ(cutState.h, cutState.tx || 0, cutState.ty || 0, cx, cy, x, y)];
+      const A = at(x0, y0), B = at(x1, y0), Cc = at(x1, y1), D = at(x0, y1);
+      ui.plateViewer.setMarks([[A, B], [B, Cc], [Cc, D], [D, A], [A, Cc], [B, D]]);
     }
   }
   function setCutHeight(v) {
@@ -963,6 +972,10 @@
   }
   cutH.input.addEventListener('change', () => setCutHeight(val(cutH.input)));
   cutRange.addEventListener('input', () => setCutHeight(Number(cutRange.value)));
+  const setLean = (k, input) => { const v = val(input); if (v === null || !Number.isFinite(v)) return; cutState[k] = Math.max(-LEAN, Math.min(LEAN, v)); renderCut(); };
+  cutTX.input.addEventListener('change', () => setLean('tx', cutTX.input));
+  cutTY.input.addEventListener('change', () => setLean('ty', cutTY.input));
+  cutFlat.addEventListener('click', () => { cutState.tx = 0; cutState.ty = 0; renderCut(); });
   for (const c of [keepTop, keepBottom, flipTop]) c.addEventListener('change', renderCut);
 
   // One part of a cut as a new object, placed where that part was in the old object.
@@ -983,7 +996,7 @@
     const room = (keepTop.checked ? 1 : 0) + (keepBottom.checked ? 1 : 0) - 1;
     if (state.objects.length + room > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here.`, { error: true }); return; }
     const baked = C.bake(o.mesh.positions, P.linear(o));
-    const r = C.cut(baked, o.mesh.indices, o.lb.min[2] + cutState.h);
+    const r = C.cutParts(baked, o.mesh.indices, o.lb.min[2] + cutState.h, cutState.tx || 0, cutState.ty || 0);
     if (!r.lower || !r.upper) { Kit.toast('The cut misses the object. Pick a height inside it.', { error: true }); return; }
     commit();
     const i = state.all.indexOf(o);
@@ -1009,6 +1022,36 @@
     else Kit.toast(what, { action: { label: 'Undo', icon: 'undo', run: undo } });
   }
   cutBtn.addEventListener('click', cutPicked);
+
+  // ---------- Split to parts ----------
+  // An object made of pieces that touch nowhere becomes one object for each piece, each where it
+  // stood, with its painting. Undo puts the object back whole.
+  function splitPicked() {
+    const o = picked();
+    if (!o || !editable()) return false;
+    const parts = C.split(C.bake(o.mesh.positions, P.linear(o)), o.mesh.indices);
+    if (parts.length < 2) { Kit.toast(`${o.name} is already in one piece.`); return false; }
+    if (state.objects.length + parts.length - 1 > P.MAX_OBJECTS) { Kit.toast(`A plate holds up to ${P.MAX_OBJECTS} objects here, and ${o.name} has ${parts.length} pieces.`, { error: true }); return false; }
+    commit();
+    const made = parts.map((part, k) => partOf(o, part, `part ${k + 1}`));
+    state.all.splice(state.all.indexOf(o), 1, ...made);
+    state.selected = made[0].id;
+    render();
+    Kit.toast(`Split ${o.name} into ${made.length} objects.`, { action: { label: 'Undo', icon: 'undo', run: undo } });
+    return true;
+  }
+
+  // ---------- Export as STL ----------
+  // The picked object as one binary STL file, turned, scaled and placed as it stands on the plate.
+  async function exportPicked() {
+    const o = picked();
+    if (!o || !window.bsg || !window.bsg.exportStl) return false;
+    const bytes = P.toStl([{ positions: o.mesh.positions, indices: o.mesh.indices, item: o }]);
+    const r = await window.bsg.exportStl(bytes, o.name);
+    if (r && r.ok) Kit.toast(`Saved ${o.name} as ${r.name}.`);
+    else if (r && r.error) Kit.toast(`${o.name} could not be saved: ${r.error}`, { error: true });
+    return Boolean(r && r.ok);
+  }
 
   // ---------- Painting ----------
   // A round brush paints the triangles of an object whose middle it reaches, with the value
@@ -1384,6 +1427,7 @@
     max: P.MAX_OBJECTS,
     bed: () => structuredClone(state.bed),
     load, importProject, saveProjectCopy, undo, redo, centre, duplicate, remove, setTool,
+    split: splitPicked, exportStl: exportPicked,
     // Left or right nozzle for each Ink on the current plate: 0 lets the slicer choose, 1 left, 2 right.
     canGroup,
     inkNozzle: (slot) => settings().inkGrouping[slot - 1] || 0,

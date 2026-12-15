@@ -229,5 +229,95 @@
     return { lower: done(parts[0]), upper: done(parts[1]), open, loops: loops.length };
   }
 
-  return { bake, volume, cut, triangulate, signedArea };
+  // ---------- A slanted cut ----------
+  // The plane leans tiltX degrees about X, then tiltY degrees about Y, and goes through the middle
+  // of the object at height h. The points are turned so the plane lies flat, cut as above, and
+  // turned back. turned: true leaves the parts in the plane's frame, where the cut face of the top
+  // part lies flat underneath it. With no lean this is the flat cut.
+  const RAD = Math.PI / 180;
+  function lean(tiltX, tiltY) {
+    const a = (Number(tiltX) || 0) * RAD, b = (Number(tiltY) || 0) * RAD;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    // Ry(b) times Rx(a), rows first.
+    return [cb, sb * sa, sb * ca, 0, ca, -sa, -sb, cb * sa, cb * ca];
+  }
+  const turnBy = (positions, m) => bake(positions, m);
+  const transpose = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+  function middle(positions) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i], y = positions[i + 1];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    return positions.length ? [(x0 + x1) / 2, (y0 + y1) / 2] : [0, 0];
+  }
+  // The height of the plane above each corner (x, y), for drawing it.
+  function planeZ(h, tiltX, tiltY, cx, cy, x, y) {
+    const m = lean(tiltX, tiltY);
+    const n = [m[2], m[5], m[8]];
+    return h - (n[0] * (x - cx) + n[1] * (y - cy)) / n[2];
+  }
+  function cutTilted(positions, indices, h, tiltX = 0, tiltY = 0, { turned = false } = {}) {
+    if (!Number(tiltX) && !Number(tiltY)) return cut(positions, indices, h);
+    const m = lean(tiltX, tiltY), back = transpose(m);
+    const [cx, cy] = middle(positions);
+    const flat = turnBy(positions, back);
+    const q = [back[0] * cx + back[1] * cy + back[2] * h, back[3] * cx + back[4] * cy + back[5] * h, back[6] * cx + back[7] * cy + back[8] * h];
+    const r = cut(flat, indices, q[2]);
+    if (turned) return r;
+    for (const k of ['lower', 'upper']) if (r[k]) r[k].positions = turnBy(r[k].positions, m);
+    return r;
+  }
+  // Both parts of a slanted cut: the bottom part as it stood, the top part in the plane's frame.
+  function cutParts(positions, indices, h, tiltX = 0, tiltY = 0) {
+    if (!Number(tiltX) && !Number(tiltY)) return cut(positions, indices, h);
+    const r = cutTilted(positions, indices, h, tiltX, tiltY, { turned: true });
+    if (r.lower) r.lower.positions = turnBy(r.lower.positions, lean(tiltX, tiltY));
+    return r;
+  }
+
+  // ---------- Split to parts ----------
+  // The pieces of a mesh that touch nowhere. Triangles that share a corner, compared by place
+  // because STL files repeat each point, belong to one piece. Returns [{ positions, indices,
+  // source }], the biggest piece first; one entry when the mesh is in one piece.
+  function split(positions, indices) {
+    const n = positions.length / 3;
+    const keyOf = (i) => `${Math.round(positions[i * 3] * 1e4)},${Math.round(positions[i * 3 + 1] * 1e4)},${Math.round(positions[i * 3 + 2] * 1e4)}`;
+    const weld = new Int32Array(n);
+    const first = new Map();
+    for (let i = 0; i < n; i++) {
+      const k = keyOf(i);
+      const w = first.get(k);
+      if (w === undefined) { first.set(k, i); weld[i] = i; } else weld[i] = w;
+    }
+    const up = Int32Array.from({ length: n }, (_, i) => i);
+    const find = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+    const join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[b] = a; };
+    for (let t = 0; t < indices.length; t += 3) {
+      join(weld[indices[t]], weld[indices[t + 1]]);
+      join(weld[indices[t]], weld[indices[t + 2]]);
+    }
+    const groups = new Map();
+    for (let t = 0; t < indices.length; t += 3) {
+      const g = find(weld[indices[t]]);
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(t / 3);
+    }
+    const out = [];
+    for (const tris of groups.values()) {
+      const map = new Map(), pos = [], idx = [];
+      for (const t of tris) {
+        for (let k = 0; k < 3; k++) {
+          const v = indices[t * 3 + k];
+          let w = map.get(v);
+          if (w === undefined) { w = pos.length / 3; map.set(v, w); pos.push(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]); }
+          idx.push(w);
+        }
+      }
+      out.push({ positions: Float32Array.from(pos), indices: Uint32Array.from(idx), source: Int32Array.from(tris) });
+    }
+    return out.sort((a, b) => b.indices.length - a.indices.length);
+  }
+
+  return { bake, volume, cut, cutTilted, cutParts, lean, planeZ, split, triangulate, signedArea };
 });

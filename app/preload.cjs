@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('bsg', {
   dropped: (file) => ipcRenderer.invoke('file:dropped', webUtils.getPathForFile(file)),
   modelInfo: (p, opts) => ipcRenderer.invoke('model:info', p, opts),
   slice: (p, opts) => ipcRenderer.invoke('model:slice', p, opts),
+  exportStl: (bytes, name) => ipcRenderer.invoke('model:export-stl', bytes, name),
   readGcode: (p) => ipcRenderer.invoke('gcode:read', p),
   exportGcode: (p, id) => ipcRenderer.invoke('gcode:export', p, id),
   finishGcodeExport: (ticket, proceed) => ipcRenderer.invoke('gcode:export-finish', ticket, proceed),

@@ -30,6 +30,7 @@ const { registerMelodyIpc, registerPrinterMelodyIpc } = require('./melodies.cjs'
 const { createGcodeExport } = require('./gcode-export.cjs');
 const { watchStart } = require('./start-check.cjs');
 const { writePlate } = require('./plate.cjs');
+const { registerStlExport } = require('./stl-export.cjs');
 const { plateOptions, createPrintJobs } = require('./print-jobs.cjs');
 const { registerUpdateIpc } = require('./updates.cjs');
 const { applyProfileLocation, registerStorageIpc } = require('./storage.cjs');
@@ -298,6 +299,7 @@ function registerIpc() {
   const editor = event => win && !win.isDestroyed() && event.sender === win.webContents &&
     event.senderFrame === win.webContents.mainFrame;
   ipcMain.handle('gcode:read', async (e, p) => editor(e) && readGcodeFile(checked(p), e.senderFrame));
+  registerStlExport({ ipcMain, dialog, getWin: () => win, folder: () => folderPref('projectFolder'), isEditor: editor });
   ipcMain.handle('gcode:export', (e, p, id) => editor(e) && request(checked(p), id, e.senderFrame, () => editor(e)));
   // The last file exported here is one Open in your editor may hand on.
   let lastExport = null;

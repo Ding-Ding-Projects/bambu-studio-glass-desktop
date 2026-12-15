@@ -139,3 +139,71 @@ test('the Cut tool is on the plate', () => {
   assert.match(plate, /o\.made \? \{ mesh:/);
   assert.match(plate, /Cut the picked object/);
 });
+
+test('a slanted cut gives two closed parts that hold the whole volume, with a slanted cut face', () => {
+  const b = box(20, 20, 20);
+  const r = C.cutTilted(b.positions, b.indices, 10, 30, 0);
+  assert.ok(r.lower && r.upper);
+  assert.equal(r.open, 0);
+  near(C.volume(r.lower.positions, r.lower.indices) + C.volume(r.upper.positions, r.upper.indices), 8000, 1e-1);
+  assert.equal(openEdges(r.lower), 0);
+  assert.equal(openEdges(r.upper), 0);
+  // Leaning 30 degrees about X, the plane is higher at one side than the other.
+  const zs = (part, yWant) => { const out = []; for (let i = 0; i < part.positions.length; i += 3) if (Math.abs(part.positions[i + 1] - yWant) < 1e-3) out.push(part.positions[i + 2]); return out; };
+  const atLow = Math.max(...zs(r.lower, 0)), atHigh = Math.max(...zs(r.lower, 20));
+  near(Math.abs(atLow - atHigh), 20 * Math.tan(Math.PI / 6), 1e-2);
+  // In the plane's frame the top part's cut face is flat underneath it.
+  const t = C.cutParts(b.positions, b.indices, 10, 30, 0);
+  let lo = Infinity, flatCount = 0;
+  for (let i = 2; i < t.upper.positions.length; i += 3) lo = Math.min(lo, t.upper.positions[i]);
+  for (let i = 2; i < t.upper.positions.length; i += 3) if (Math.abs(t.upper.positions[i] - lo) < 1e-3) flatCount += 1;
+  assert.ok(flatCount >= 4, 'the cut face lies flat');
+  // With no lean it is the flat cut.
+  const flat = C.cutTilted(b.positions, b.indices, 10, 0, 0);
+  near(C.volume(flat.lower.positions, flat.lower.indices), 4000, 1e-2);
+  near(C.planeZ(10, 0, 0, 10, 10, 0, 0), 10);
+  near(C.planeZ(10, 45, 0, 10, 10, 10, 20), 20, 1e-6);
+  near(C.planeZ(10, 45, 0, 10, 10, 10, 0), 0, 1e-6);
+});
+
+test('split to parts finds the pieces that touch nowhere, biggest first', () => {
+  const a = box(10, 10, 10), b = box(5, 5, 5);
+  const shift = b.positions.map((v, i) => (i % 3 === 0 ? v + 30 : v));
+  // Repeat points the way an STL file does, so welding by place is needed.
+  const pos = [], idx = [];
+  for (const m of [a, { positions: shift, indices: b.indices }]) {
+    for (let t = 0; t < m.indices.length; t++) { const v = m.indices[t]; pos.push(m.positions[v * 3], m.positions[v * 3 + 1], m.positions[v * 3 + 2]); idx.push(pos.length / 3 - 1); }
+  }
+  const parts = C.split(pos, idx);
+  assert.equal(parts.length, 2);
+  near(C.volume(parts[0].positions, parts[0].indices), 1000, 1e-2);
+  near(C.volume(parts[1].positions, parts[1].indices), 125, 1e-2);
+  assert.equal(parts[0].source.length + parts[1].source.length, idx.length / 3);
+  assert.equal(C.split(a.positions, a.indices).length, 1);
+});
+
+test('Export as STL: only a whole binary STL is written, under a safe name', () => {
+  const { checkStl, stlName } = require('../stl-export.cjs');
+  const b = box(10, 10, 10);
+  const bytes = P.toStl([{ positions: b.positions, indices: b.indices, item: { x: 5, y: 5, rot: [0, 0, 0], scale: [1, 1, 1] } }]);
+  assert.ok(checkStl(bytes));
+  assert.equal(checkStl(bytes.slice(0, bytes.length - 1)), null);
+  assert.equal(checkStl(new Uint8Array(10)), null);
+  assert.equal(checkStl('not bytes'), null);
+  const bad = bytes.slice(); new DataView(bad.buffer).setFloat32(84 + 12, NaN, true);
+  assert.equal(checkStl(bad), null);
+  assert.equal(stlName('Hinge bracket.stl'), 'Hinge bracket.stl');
+  assert.equal(stlName('a/b:c (part 1)'), 'a b c (part 1).stl');
+  assert.equal(stlName(''), 'Object.stl');
+});
+
+test('Object actions: Split to parts and Export as STL are wired, the cut can lean', () => {
+  const panel = fs.readFileSync(path.join(UI, 'preparepanel.js'), 'utf8');
+  assert.match(panel, /'Split to parts', disabled: !o \|\| !ui\.plate\?\.split/);
+  assert.match(panel, /'Export as STL', disabled: !o \|\| !ui\.plate\?\.exportStl/);
+  const plate = fs.readFileSync(path.join(UI, 'plate.js'), 'utf8');
+  for (const id of ['ct-tx', 'ct-ty', 'ct-level']) assert.ok(plate.includes(`'${id}'`), id);
+  assert.match(plate, /C\.cutParts\(/);
+  const preload = fs.readFileSync(path.join(__dirname, '../preload.cjs'), 'utf8');
+  assert.match(preload, /exportStl: \(bytes, name\) => ipcRenderer\.invoke\('model:export-stl'/);
+});

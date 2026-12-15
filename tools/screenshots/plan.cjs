@@ -637,6 +637,13 @@ module.exports = {
     { name: 'prepare-cut', run: 'window.bsgUi.plate.select(window.bsgUi.plate.boxes()[0].id);' + click('#tool-cut') + "{ const r = document.querySelector('#ct-range'); r.value = String(Number(r.max) * 0.4); r.dispatchEvent(new Event('input', { bubbles: true })); }", wait: 1000 },
     { name: 'prepare-cut-done', run: click('#ct-go'), wait: 1200 },
     { run: click('#btn-undo') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // A slanted cut: the plane leans 30 degrees about X, then the two parts; Undo and level it again.
+    { name: 'prepare-cut-slant', run: commit('#ct-tx', '30'), wait: 900 },
+    { name: 'prepare-cut-slant-done', run: click('#ct-go'), wait: 1200 },
+    { run: click('#btn-undo') + click('#ct-level') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 500 },
+    // Object actions with Split to parts and Export as STL.
+    { name: 'prepare-object-actions', run: click('#btn-obj-menu') + "setTimeout(() => document.querySelectorAll('[role=menu]').forEach((m) => { m.scrollTop = m.scrollHeight; }), 300);", wait: 900 },
+    { run: escape, wait: 300 },
     // Painting: supports wanted along the middle and none lower down, then a band in Ink 2.
     { name: 'prepare-paint', run: click('#tool-paint') + commit('#pt-r', '7') + stroke(1, 0.6) + click('#pt-values [data-value="2"]') + stroke(1, 0.3), wait: 1000 },
     { name: 'prepare-paint-colour', run: click('#pt-kind-colour') + click('#pt-values [data-value="2"]') + stroke(1, 0.85), wait: 1000 },
