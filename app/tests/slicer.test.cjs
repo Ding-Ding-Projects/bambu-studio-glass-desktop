@@ -399,6 +399,45 @@ test('native H2C 0.6 mm slice groups the Inks itself when grouping is Auto', { s
   }
 });
 
+test('native H2C slice reports what Bambu Studio checks after a slice and writes its first-layer boxes', { skip: !real && 'set BSG_SLICER to a native build' }, async (t) => {
+  const dir = tmp();
+  const { writePlate } = require('../plate.cjs');
+  const { unzip } = require('../extensions.cjs');
+  try {
+    const slicer = createSlicer({ userDataDir: dir });
+    const model = await writePlate([
+      { name: 'PETG cube', mesh: nativeCubeMesh, x: 175, y: 160, inkSlot: 2 },
+      { name: 'PETG HF cube', mesh: nativeCubeMesh, x: 115, y: 160, inkSlot: 4 },
+    ], { dir, format: 'full' });
+    const out = path.join(dir, 'checks.gcode');
+    const result = await slicer.slice(model, out, {
+      presets: { printer: 'Bambu Lab H2C 0.6 nozzle', process: '0.30mm Standard @BBL H2C 0.6 nozzle',
+        inks: ['Bambu PC @BBL H2C 0.6 nozzle', 'Bambu PETG Translucent @BBL H2C', 'Bambu ABS @BBL H2C 0.6 nozzle', 'Bambu PETG HF @BBL H2C 0.6 nozzle'] },
+      positionedPlate: true,
+    });
+    assert.equal(result.ok, true, result.error);
+    if (!Array.isArray(result.filament_maps)) { t.skip('this engine predates the slice checks'); return; }
+    // The Ink map the slice was made with, as Plater stores it after Auto grouping.
+    assert.equal(result.filament_maps.length, 4);
+    assert.ok(result.filament_maps.every((m) => m === 1 || m === 2));
+    const header = fs.readFileSync(out, 'utf8').match(/^; filament_map = (.*)$/m)[1];
+    assert.equal(header, result.filament_maps.join(','));
+    for (const key of ['step_warnings', 'slice_warnings', 'unprintable_filaments', 'gcode_check_area', 'gcode_check_height']) assert.ok(Array.isArray(result[key]), key);
+    assert.equal(typeof result.gcode_check, 'number');
+    assert.equal(typeof result.toolpath_outside, 'boolean');
+    assert.ok(result.first_layer_seconds > 0);
+    const files = unzip(fs.readFileSync(out.replace(/\.gcode$/, '.gcode.3mf')));
+    const entry = files.find ? files.find((f) => f.name === 'Metadata/plate_1.json') : files['Metadata/plate_1.json'];
+    assert.ok(entry, 'the print file carries Metadata/plate_1.json');
+    const boxes = JSON.parse(Buffer.from(entry.data || entry).toString('utf8'));
+    const names = boxes.bbox_objects.map((o) => o.name);
+    assert.ok(names.includes('PETG cube') && names.includes('PETG HF cube'), names.join(', '));
+    assert.ok(Math.abs(boxes.nozzle_diameter - 0.6) < 1e-4);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the native H2C driver applies a dual-tool preset and refuses unreachable positioned geometry', {
   skip: !real && 'set BSG_SLICER to the pinned native build',
 }, async () => {

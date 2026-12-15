@@ -89,6 +89,15 @@
       recover: () => 'Look at the layers in Preview. If walls are missing, repair the model in the program that made it and slice again.',
       actions: () => [{ id: 'go-preview', label: 'Open Preview' }],
     },
+    'slice-notes': {
+      code: 'BSG-SLC-03', severity: (d) => (d.block ? 'needs' : 'info'), where: 'Preview',
+      title: (d) => (d.block ? 'This slice cannot be sent to a printer yet' : 'The slicer left notes on this plate'),
+      summary: (d) => say(d.block || ((d.notes || [])[0] || {}).text, 'The slicer found something worth checking.'),
+      happened: (d) => (d.notes || []).map((n) => stop(say(n.text, ''))).filter(Boolean).join(' ') || 'The slicer found something worth checking.',
+      kept: (d) => (d.block ? 'The plate was sliced and the result is in Preview, but Print plate and Export stay off, as in Bambu Studio.' : 'The plate was sliced and the result is in Preview.'),
+      recover: (d) => (d.block ? stop(say(d.block, 'Fix the problems and slice again')) : 'Look at the layers in Preview, then print as usual or change the plate and slice again.'),
+      actions: () => [{ id: 'go-preview', label: 'Open Preview' }, { id: 'go-prepare', label: 'Open Prepare' }],
+    },
     'file-unreadable': {
       code: 'BSG-FIL-01', severity: 'needs', where: 'Files',
       title: (d) => (d.name ? `${say(d.name)} could not be opened` : 'A file could not be opened'),
@@ -202,7 +211,7 @@
     if (!k) throw new Error(`Unknown problem kind: ${kind}`);
     const d = detail || {};
     return {
-      id: idFor(kind, d.key), kind, code: k.code, severity: k.severity, where: k.where, alarm: !!k.alarm,
+      id: idFor(kind, d.key), kind, code: k.code, severity: typeof k.severity === 'function' ? k.severity(d) : k.severity, where: k.where, alarm: !!k.alarm,
       title: k.title(d), summary: k.summary(d), happened: k.happened(d), kept: k.kept(d), recover: k.recover(d),
       actions: k.actions(d).map((a) => ({ ...a })),
       detail: { ...d },

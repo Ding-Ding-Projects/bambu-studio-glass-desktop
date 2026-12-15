@@ -781,6 +781,20 @@ body[data-theme=light] .g-fs { background: rgba(60,70,100,.26); }
 .g-dest-codetext { font-size: 28px; letter-spacing: .14em; font-family: ui-monospace, monospace; }
 @media (max-width: 760px) { .g-dest-split { grid-template-columns: 1fr; } }
 
+/* What the slicer found, listed on the slice card as Bambu Studio lists its slice notices */
+.g-prep-notes { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--warn) 10%, var(--field)); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.g-prep-notes.is-blocked { background: color-mix(in srgb, var(--danger) 12%, var(--field)); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.g-prep-notes > strong { font-size: 14px; }
+.g-prep-notes ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 168px; overflow: auto; }
+.g-prep-notes li { display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.4; color: var(--muted, var(--text)); }
+.g-prep-notes li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); transform: translateY(-1px); }
+.g-prep-notes li.is-warn::before { background: var(--warn); }
+.g-prep-notes li.is-error::before { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent); }
+.g-prep-notes li.is-error { color: var(--text); }
+.bsg-anim .g-prep-notes { animation: g-popin .45s cubic-bezier(.2,.9,.25,1.3) .25s both; }
+.bsg-anim .g-prep-notes li { animation: g-popin .4s ease-out both; }
+.bsg-anim .g-prep-notes.is-blocked { animation: g-popin .45s cubic-bezier(.2,.9,.25,1.3) .25s both, g-prep-heatwarn 1.2s ease-in-out .7s 2; }
+
 /* The slice card when a place fails */
 .g-prep-slicing.is-failed .g-prep-badge, .bsg-anim .g-prep-slicing.is-failed:not(.is-done) .g-prep-badge { background: var(--danger); color: var(--ground); opacity: 1; box-shadow: 0 12px 28px -12px var(--danger); animation: none; }
 .g-prep-slicing.is-failed .g-prep-bar, .g-prep-slicing.is-failed .g-prep-steps { display: none; }

@@ -629,6 +629,60 @@ int cmd_slice(const Args &args)
             fs::create_directories(out.parent_path(), ec);
         const std::string written = print.export_gcode(out_path, &result, nullptr);
 
+        // Auto Ink grouping picks the extruder of each Ink while slicing
+        // (Print::update_filament_maps_to_config). Bambu Studio keeps the picked map on the plate
+        // (BackgroundSlicingProcess: set_filament_maps(get_filament_maps())), so the print file
+        // and the hotend checks name the extruders the G-code really uses.
+        const std::vector<int> used_maps = print.get_filament_maps();
+        if (!used_maps.empty())
+            config.option<ConfigOptionInts>("filament_map", true)->values = used_maps;
+        for (const char *key : {"filament_volume_map", "filament_nozzle_map"})
+            if (const ConfigOption *picked = print.config().option(key))
+                if (config.has(key))
+                    config.set_key_value(key, picked->clone());
+
+        // What the slicer found while it worked, as Bambu Studio shows it after a slice: the
+        // warnings of each step (Plater, UPDATE_PRINT_STEP_WARNINGS and the object steps), the
+        // G-code checks (GCodeProcessorResult::warnings), crossing toolpaths and the printable
+        // area checks.
+        json step_warnings = json::array();
+        std::set<std::string> seen_steps;
+        auto take_step = [&](const PrintStateBase::StateWithWarnings &state) {
+            for (const PrintStateBase::Warning &w : state.warnings)
+                if (!w.message.empty() && seen_steps.insert(w.message).second)
+                    step_warnings.push_back({{"text", w.message}, {"critical", w.level == PrintStateBase::WarningLevel::CRITICAL}});
+        };
+        for (int s = 0; s < (int) psCount; ++s)
+            take_step(print.step_state_with_warnings(PrintStep(s)));
+        for (const PrintObject *object : print.objects())
+            for (int s = 0; s < (int) posCount; ++s)
+                take_step(object->step_state_with_warnings(PrintObjectStep(s)));
+        json slice_warnings = json::array();
+        for (const auto &w : result.warnings)
+            slice_warnings.push_back({{"msg", w.msg}, {"level", w.level}, {"error_code", w.error_code}, {"params", w.params}});
+        json conflict = nullptr;
+        if (result.conflict_result)
+            conflict = {{"object1", result.conflict_result->_objName1}, {"object2", result.conflict_result->_objName2},
+                        {"height", result.conflict_result->_height}, {"layer", result.conflict_result->layer}};
+        json unprintable = json::array();
+        for (int f : result.filament_printable_reuslt.conflict_filament)
+            unprintable.push_back(f);
+        // Which Inks on which nozzle left the nozzle's printable area or height
+        // (GCodeCheckResult::print_area_error_infos and print_height_error_infos), as
+        // GLCanvas3D names them in its MultiExtruderPrintableError and HeightOutside notes.
+        auto check_infos = [](const std::map<int, std::vector<std::pair<int, int>>> &infos) {
+            json out = json::array();
+            for (const auto &[extruder, pairs] : infos) {
+                std::set<int> inks;
+                for (const auto &pair : pairs)
+                    inks.insert(pair.first);
+                out.push_back({{"extruder", extruder}, {"filaments", std::vector<int>(inks.begin(), inks.end())}});
+            }
+            return out;
+        };
+        const json check_area = check_infos(result.gcode_check_result.print_area_error_infos);
+        const json check_height = check_infos(result.gcode_check_result.print_height_error_infos);
+
         const PrintStatistics &stats = print.print_statistics();
         size_t layers = 0;
         for (const PrintObject *object : print.objects())
@@ -682,12 +736,59 @@ int cmd_slice(const Args &args)
                 info.color = colours ? colours->get_at(info.id) : "#FFFFFF";
             }
 
+            // The first layer of each object and of the prime tower, written as Metadata/plate_1.json
+            // the way Bambu Studio writes it (Plater::priv::generate_first_layer_bbox). Printers read
+            // it for the first layer check and to skip objects.
+            PlateBBoxData bboxes;
+            {
+                BoundingBoxf bbox_all;
+                bboxes.is_seq_print = print.config().print_sequence.value == PrintSequence::ByObject;
+                bboxes.first_extruder = print.get_tool_ordering().first_extruder();
+                bboxes.bed_type = bed_type_to_gcode_string(print.config().curr_bed_type.value);
+                bboxes.first_layer_time = result.initial_layer_time;
+                if (const auto *d = print.config().option<ConfigOptionFloatsNullable>("nozzle_diameter"))
+                    if (bboxes.first_extruder >= 0 && (size_t) bboxes.first_extruder < d->values.size())
+                        bboxes.nozzle_diameter = float(d->get_at(bboxes.first_extruder));
+                for (PrintObject *object : print.objects_mutable()) {
+                    BBoxData data;
+                    const BoundingBoxf bb = unscaled(object->get_first_layer_bbox(data.area, data.layer_height, data.name));
+                    bbox_all.merge(bb);
+                    data.area *= float(SCALING_FACTOR * SCALING_FACTOR);
+                    data.id = int(object->id().id);
+                    data.bbox = {bb.min.x(), bb.min.y(), bb.max.x(), bb.max.y()};
+                    bboxes.bbox_objs.emplace_back(data);
+                }
+                if (print.has_wipe_tower()) {
+                    const auto corners = print.first_layer_wipe_tower_corners();
+                    if (!corners.empty()) {
+                        const BoundingBoxf bb = unscaled(BoundingBox(corners[0], corners[2]));
+                        bbox_all.merge(bb);
+                        BBoxData data;
+                        data.name = "wipe_tower";
+                        data.id = 1000;
+                        data.area = 0.f;
+                        data.layer_height = 0.f;
+                        data.bbox = {bb.min.x(), bb.min.y(), bb.max.x(), bb.max.y()};
+                        bboxes.bbox_objs.emplace_back(data);
+                    }
+                }
+                bboxes.bbox_all = {bbox_all.min.x(), bbox_all.min.y(), bbox_all.max.x(), bbox_all.max.y()};
+                for (const auto &info : plate->slice_filaments_info) {
+                    bboxes.filament_ids.push_back(info.id);
+                    bboxes.filament_colors.push_back(info.color);
+                }
+                if (bboxes.is_valid())
+                    plate->pattern_bbox_file = "valid_pattern_bbox";
+                plate->first_layer_time = std::to_string(result.initial_layer_time);
+            }
+
             StoreParams store;
             store.path = package_path.c_str();
             store.model = &model;
             store.plate_data_list = {plate.get()};
             store.export_plate_idx = 0;
             store.config = &config;
+            store.id_bboxes = {&bboxes};
             store.strategy = SaveStrategy::Silence | SaveStrategy::SkipModel | SaveStrategy::WithGcode | SaveStrategy::SkipAuxiliary | SaveStrategy::Zip64;
             if (!store_bbs_3mf(store))
                 return emit({{"ok", false}, {"code", "export-3mf-failed"}, {"error", "the sliced plate could not be written as a print file"}, {"warnings", warning_texts}});
@@ -715,6 +816,16 @@ int cmd_slice(const Args &args)
                      {"estimated_time", stats.estimated_normal_print_time},
                      {"toolchanges", stats.total_toolchanges},
                      {"project_settings_skipped", project_skipped},
+                     {"filament_maps", used_maps},
+                     {"step_warnings", step_warnings},
+                     {"slice_warnings", slice_warnings},
+                     {"conflict", conflict},
+                     {"toolpath_outside", result.toolpath_outside},
+                     {"gcode_check", result.gcode_check_result.error_code},
+                     {"gcode_check_area", check_area},
+                     {"gcode_check_height", check_height},
+                     {"unprintable_filaments", unprintable},
+                     {"first_layer_seconds", result.initial_layer_time},
                      {"warnings", warning_texts}});
     } catch (const std::exception &e) {
         return emit({{"ok", false}, {"code", "slice-failed"}, {"error", e.what()}, {"warnings", warning_texts}});

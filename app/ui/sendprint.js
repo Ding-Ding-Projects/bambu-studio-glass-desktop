@@ -71,6 +71,8 @@
   async function open({ path, from = 'file', startupMode, printerId = null, requested = null, plate = 1 } = {}) {
     if (!api) return null;
     if (!path) { ui.toast('Slice a plate first, or choose a .gcode or .3mf file on Device.'); return null; }
+    const blocked = ui.printBlock ? ui.printBlock(path) : '';
+    if (blocked) { ui.toast(blocked, { tone: 'warn' }); return null; }
     const dev = ui.device;
     const preparation = S.preparation(from, startupMode);
     const slicedFor = from === 'full' ? ui.gcodePrinter?.(path) : null;

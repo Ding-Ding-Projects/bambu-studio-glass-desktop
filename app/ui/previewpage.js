@@ -209,7 +209,10 @@
     const s = View.summary(state.data);
     ws.classList.toggle('is-empty', !s);
     $('btn-export').disabled = !s;
-    $('btn-print-plate').disabled = !s;
+    const block = s && ui.printBlock ? ui.printBlock() : '';
+    $('btn-print-plate').disabled = !s || !!block;
+    $('btn-print-plate').title = block || '';
+    $('btn-export').disabled ||= !!block;
     if (!s) {
       $('r-time').textContent = 'Nothing sliced yet';
       $('pv-plate').textContent = 'Slice a plate or open a G-code file.';

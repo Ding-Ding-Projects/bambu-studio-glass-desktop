@@ -162,6 +162,9 @@
   document.addEventListener('bsg:project-switch', () => { ++selection; reviewId = null; });
   ui.gcodeExportId = () => state.exportId;
   ui.gcodePath = () => state.gcodePath;
+  // Sliced files Bambu Studio would not send or export, with the reason (see lib/slicenotes.js).
+  const sliceBlocks = new Map();
+  ui.printBlock = (p = state.gcodePath) => (p && sliceBlocks.get(p)) || '';
   ui.previewCurrent = (owner, file, id) => {
     const selected = ui.previewSelection();
     const preview = state.provenance;
@@ -181,7 +184,7 @@
     if (!exportControl) return;
     const job = exportTarget();
     const label = exportLabel();
-    const disabled = exporting || (!job && !state.gcodePath);
+    const disabled = exporting || (!job && (!state.gcodePath || !!ui.printBlock()));
     for (const button of [exportControl, $('btn-export')]) {
       button.disabled = disabled;
       button.setAttribute('aria-label', label);
@@ -275,6 +278,10 @@
   function applySlice({ source, data, result: res, info }, background) {
     background ||= !!document.querySelector('.g-scrim:not([hidden]), .g-alarm:not([hidden])');
     reviewId = null;
+    // What the slicer found, and whether Bambu Studio would refuse to send this slice.
+    const notes = window.BsgSliceNotes.notes(res);
+    const block = window.BsgSliceNotes.blocks(res);
+    if (block) sliceBlocks.set(source.path, block); else sliceBlocks.delete(source.path);
     state.provenance = source;
     state.gcodePath = source.path;
     state.exportId = data.exportId;
@@ -284,7 +291,9 @@
     ui.problems.resolve('slice-failed');
     if (res.open_chains > 0) ui.problems.report('open-contours', { count: res.open_chains });
     else ui.problems.resolve('open-contours');
-    ui.preparePanel.sliceDone(data, { ...info, background });
+    if (notes.length) ui.problems.report('slice-notes', { notes, block });
+    else ui.problems.resolve('slice-notes');
+    ui.preparePanel.sliceDone(data, { ...info, background, notes, block });
     noteRecent(ui.project && ui.project()?.path, data);
     if (data.truncated) toast('This file is very large, so the preview draws its first 1.5 million moves. The times and totals cover the whole file.', { tone: 'warn' });
     if (background || !state.gcodePath) return;

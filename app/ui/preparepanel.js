@@ -912,6 +912,7 @@
     state.remote = where && where.kind !== 'local' ? where : null;
     $('slice-card').hidden = false;
     $('slice-card').classList.remove('is-done', 'is-failed');
+    $('slice-notes').hidden = true;
     $('slice-card').classList.toggle('is-remote', Boolean(state.remote));
     $('slice-title').textContent = state.remote ? `Slicing plate ${plateNo()} on ${state.remote.label}` : `Slicing plate ${plateNo()}`;
     $('slice-sub').textContent = sliceSteps()[0].label;
@@ -961,13 +962,39 @@
       $('res-layers').textContent = r.layers;
       $('slice-result').hidden = false;
     }
+    renderNotes(info.notes || [], info.block || '');
     $('slice-actions').hidden = false;
-    $('btn-prep-print').disabled = false;
-    $('btn-res-print').disabled = false;
+    // Bambu Studio keeps Print off for a slice it would not send (lib/slicenotes.js blocks()).
+    for (const id of ['btn-prep-print', 'btn-res-print']) {
+      $(id).disabled = !!info.block;
+      $(id).title = info.block || '';
+    }
     if (!info.background) $('btn-res-preview').focus();
     renderPlateLine();
   }
+  function renderNotes(notes, block) {
+    const box = $('slice-notes');
+    const list = $('slice-notes-list');
+    list.textContent = '';
+    box.hidden = !notes.length;
+    box.classList.toggle('is-blocked', !!block);
+    if (!notes.length) return;
+    $('slice-notes-head').textContent = block ? 'Print plate stays off until these are fixed' : window.BsgSliceNotes.headline(notes);
+    notes.slice(0, 8).forEach((n, i) => {
+      const li = document.createElement('li');
+      li.className = `is-${n.level}`;
+      li.textContent = n.text;
+      li.style.animationDelay = `${0.35 + i * 0.08}s`;
+      list.appendChild(li);
+    });
+    if (notes.length > 8) {
+      const li = document.createElement('li');
+      li.textContent = `${notes.length - 8} more in Problems.`;
+      list.appendChild(li);
+    }
+  }
   function sliceFailed() {
+    $('slice-notes').hidden = true;
     state.slicing = false;
     renderStartup();
     state.remote = null;

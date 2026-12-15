@@ -68,7 +68,10 @@ async function main() {
     const pause = Number(process.env.BSG_STAND_IN_PAUSE || 250);
     for (const [percent, text] of steps) { process.stderr.write(`${JSON.stringify({ percent, text })}\n`); await sleep(pause); }
     require('./make-gcode.cjs').writeGcode(outPath, { layers: 60 });
-    say({ ok: true, gcode: outPath, mode: 'full', engine: 'stand-in', printer: flag('--printer'), process: flag('--process') || '',
+    // BSG_STAND_IN_EXTRA adds fields to the answer, such as the checks a real slice reports.
+    let extra = {};
+    try { extra = JSON.parse(process.env.BSG_STAND_IN_EXTRA || '{}'); } catch { extra = {}; }
+    say({ ...extra, ok: true, gcode: outPath, mode: 'full', engine: 'stand-in', printer: flag('--printer'), process: flag('--process') || '',
       filaments: all('--filament'), settings: all('--set') });
     return;
   }

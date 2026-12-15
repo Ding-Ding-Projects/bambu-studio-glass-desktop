@@ -136,6 +136,14 @@ module.exports = {
     { name: 'prepare-slicing', run: click('#btn-slice'), wait: 700 },
     { name: 'prepare-sliced', wait: 2200 },
     { run: click('#btn-res-back'), wait: 400 },
+    // What the slicer found, on the slice card: a path off the plate keeps Print plate off, as in Bambu Studio.
+    { name: 'prepare-slice-notes', standIn: {
+      toolpath_outside: true, gcode_check: 4, conflict: { object1: 'Twisted vase', object2: 'Twisted vase 2', height: 12.4, layer: 61 },
+      slice_warnings: [{ msg: 'smooth_timelapse_without_prime_tower', level: 1, error_code: '10014002', params: [] }],
+      step_warnings: [{ text: 'When the infill pattern is 3D Honeycomb, Honeycomb, or Gyroid, the printer produces significant vibration and noise when printing at high acceleration. It is recommended to reduce the infill acceleration.', critical: false }],
+    }, run: click('#btn-slice'), wait: 2600 },
+    { standIn: null, run: click('#btn-res-back') + click('#btn-slice'), wait: 2600 },
+    { run: click('#btn-res-back'), wait: 400 },
     // Where to slice: the picker, Slice places, a place that fails, and the drumroll.
     { name: 'prepare-where', run: click('#btn-slice-where'), wait: 900, after: escape },
     { name: 'prepare-places', run: `window.bsgUi.destinations.openPlaces('d-nas');`, wait: 1000, after: escape },
