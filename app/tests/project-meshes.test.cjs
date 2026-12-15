@@ -87,3 +87,52 @@ test('translated instances keep independent positions, plate settings and names 
   try { fs.writeFileSync(generic, zip([['3D/3dmodel.model', source.read('3D/3dmodel.model').toString()]])); } finally { source.close(); }
   assert.deepEqual(projectToStl(generic, path.join(dir, 'generic'))[0].objects.map((o) => o.x), [24, 412, 71]);
 });
+
+test('a Bambu modifier, negative part and support blocker come in as parts of their object, not as solid', () => {
+  const dir = tmp();
+  const cube = (x0, y0, z0, s) => {
+    const v = [];
+    for (const z of [z0, z0 + s]) for (const y of [y0, y0 + s]) for (const x of [x0, x0 + s]) v.push(`<vertex x="${x}" y="${y}" z="${z}"/>`);
+    const f = [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]];
+    return `<mesh><vertices>${v.join('')}</vertices><triangles>${f.map(([a, b, c]) => `<triangle v1="${a}" v2="${b}" v3="${c}"/>`).join('')}</triangles></mesh>`;
+  };
+  const file = path.join(dir, 'Mods.3mf');
+  fs.writeFileSync(file, zip([
+    ['3D/3dmodel.model', `<model><resources><object id="9" type="model"><components>
+      <component p:path="/3D/Objects/object_1.model" objectid="1"/>
+      <component p:path="/3D/Objects/object_1.model" objectid="2"/>
+      <component p:path="/3D/Objects/object_1.model" objectid="3"/>
+      <component p:path="/3D/Objects/object_1.model" objectid="4"/>
+    </components></object></resources><build><item objectid="9" transform="1 0 0 0 1 0 0 0 1 100 100 0"/></build></model>`],
+    ['3D/Objects/object_1.model', `<model><resources>
+      <object id="1" type="model">${cube(0, 0, 0, 20)}</object>
+      <object id="2" type="model">${cube(5, 5, 5, 10)}</object>
+      <object id="3" type="model">${cube(8, 8, 15, 4)}</object>
+      <object id="4" type="model">${cube(0, 0, 0, 3)}</object>
+    </resources></model>`],
+    ['Metadata/model_settings.config', `<?xml version="1.0" encoding="UTF-8"?><config><object id="9"><metadata key="name" value="Box"/>
+      <part id="1" subtype="normal_part"><metadata key="name" value="Box"/></part>
+      <part id="2" subtype="modifier_part"><metadata key="name" value="Dense middle"/><metadata key="sparse_infill_density" value="60%"/><metadata key="wall_loops" value="5"/><metadata key="outer_wall_speed" value="10"/></part>
+      <part id="3" subtype="negative_part"><metadata key="name" value="Pocket"/></part>
+      <part id="4" subtype="support_blocker"><metadata key="name" value="No supports"/></part>
+    </object><plate><metadata key="plater_id" value="1"/><model_instance><metadata key="object_id" value="9"/><metadata key="instance_id" value="0"/></model_instance></plate></config>`],
+  ]));
+  const plates = projectToStl(file, path.join(dir, 'out'));
+  const o = plates[0].objects[0];
+  assert.equal(o.name, 'Box');
+  assert.equal(triangles(o.path), 12, 'only the solid goes into the STL');
+  assert.deepEqual(o.parts.map((p) => [p.type, p.label]), [['modifier', 'Dense middle'], ['negative', 'Pocket'], ['blocker', 'No supports']]);
+  assert.deepEqual(o.parts[0].settings, { sparse_infill_density: '60%', wall_loops: '5' }, 'only settings a modifier may change');
+  assert.deepEqual(o.parts[1].settings, {});
+  // In the object's frame: the middle of the solid's footprint, at its lowest point.
+  const p0 = o.parts[0].mesh.positions;
+  const xs = p0.filter((_, i) => i % 3 === 0), zs = p0.filter((_, i) => i % 3 === 2);
+  assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], [-5, 5, 5, 15]);
+  assert.equal(p0.length, 24, 'corners shared, not repeated per triangle');
+  assert.equal(o.parts[0].mesh.indices.length, 36);
+  // Each one reads back as a part Prepare keeps, and saves in a Glass project.
+  const Parts = require('../ui/lib/parts.js');
+  for (const p of o.parts) assert.ok(Parts.restore(p, 1));
+  assert.equal(o.x, 110, 'placed where the solid sits on the plate');
+  assert.equal(o.y, 110);
+});

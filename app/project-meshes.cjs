@@ -11,6 +11,7 @@ const { parseXml } = require('./project.cjs');
 const { readGlassLayout, layoutMatrix, MAX_XML } = require('./project-export.cjs');
 const { bedGeometry, plateOrigin } = require('./ui/lib/plate.js');
 const { projectPresets } = require('./project-presets.cjs');
+const Parts = require('./ui/lib/parts.js');
 
 const MAX_PART = 512 * 1024 * 1024;      // one model part inside the 3MF
 const MAX_TRIANGLES = 8 * 1000 * 1000;   // over every object written out
@@ -81,6 +82,45 @@ function flatten(objects, key, m, out, depth = 0) {
   for (const c of o.comps) flatten(objects, `${c.part}#${c.id}`, combine(c.m, m), out, depth + 1);
 }
 
+// Bambu Studio keeps a volume's kind beside the model: a modifier, a negative part or a support
+// blocker or enforcer is no solid of the object, so it comes in as a part of that kind.
+const SUBTYPES = { modifier_part: 'modifier', negative_part: 'negative', support_blocker: 'blocker', support_enforcer: 'enforcer' };
+const MAX_PART_VERTICES = 60000;
+
+// The object's own triangles and, apart from them, each volume of another kind.
+function flattenSplit(objects, key, m, kinds) {
+  const main = [], extras = [];
+  const o = objects.get(key);
+  if (!o || o.mesh || !kinds || !kinds.size) { flatten(objects, key, m, main); return { main, extras }; }
+  for (const c of o.comps) {
+    const info = kinds.get(String(c.id));
+    const pts = info ? [] : main;
+    flatten(objects, `${c.part}#${c.id}`, combine(c.m, m), pts, 1);
+    if (info && pts.length) extras.push({ ...info, pts });
+  }
+  return { main, extras };
+}
+
+// Triangle corners to an indexed mesh, moved so the object's own frame is the origin.
+function indexed(pts, centre) {
+  const at = new Map(), positions = [], indices = [];
+  for (let j = 0; j < pts.length; j += 3) {
+    const x = pts[j] - centre[0], y = pts[j + 1] - centre[1], z = pts[j + 2] - centre[2];
+    const k = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+    let i = at.get(k);
+    if (i === undefined) { i = positions.length / 3; at.set(k, i); positions.push(x, y, z); }
+    indices.push(i);
+  }
+  return { positions, indices };
+}
+
+// The object's frame as Prepare sets it: the middle of its footprint, at its lowest point.
+function frameOf(pts) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let j = 0; j < pts.length; j += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], pts[j + k]); max[k] = Math.max(max[k], pts[j + k]); }
+  return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, min[2]];
+}
+
 function stl(points) {
   const n = points.length / 9;
   const buf = Buffer.alloc(84 + n * 50);
@@ -146,7 +186,7 @@ function projectToStl(file, dir, fallbackBed) {
     if (build) for (const x of build[1].matchAll(/<item\b([^>]*?)\/?>/g)) { const a = attrsOf(x[1]); items.push({ id: a.objectid, m: matrix(a.transform), positioned: Boolean(a.transform) }); }
 
     // Names and plates from the settings Bambu Studio keeps beside the model.
-    const names = new Map(), slots = new Map();
+    const names = new Map(), slots = new Map(), partKinds = new Map();
     let plates = [];
     if (zip.has('Metadata/model_settings.config')) {
       const cfg = parseXml(zip.read('Metadata/model_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'));
@@ -156,6 +196,18 @@ function projectToStl(file, dir, fallbackBed) {
       for (const o of kids(root, 'object')) {
         const data = meta(o), id = String(o.attrs.id);
         names.set(id, data.name || `Object ${id}`);
+        const kinds = new Map();
+        for (const part of kids(o, 'part')) {
+          const type = SUBTYPES[part.attrs.subtype];
+          if (!type) continue;
+          const pm = meta(part);
+          const settings = {};
+          if (type === 'modifier') for (const x of Parts.SETTINGS) {
+            try { const v = Parts.settingValue(x.key, pm[x.key]); if (v != null) settings[x.key] = v; } catch { /* left to the object */ }
+          }
+          kinds.set(String(part.attrs.id), { type, label: String(pm.name || '').trim().slice(0, 60), settings });
+        }
+        if (kinds.size) partKinds.set(id, kinds);
         if (Number.isInteger(+data.extruder) && +data.extruder > 0) slots.set(id, +data.extruder);
       }
       plates = kids(root, 'plate').map((p, i) => {
@@ -187,8 +239,10 @@ function projectToStl(file, dir, fallbackBed) {
         const savedObject = savedPlate?.objects[k];
         if (savedObject && (!it || String(savedObject.id) !== inst.id)) throw new Error('A Glass layout object does not match its 3MF mesh.');
         if (!it) return;
-        const pts = [];
-        flatten(objects, main + '#' + inst.id, savedObject ? IDENTITY : it.m, pts);
+        let pts = [];
+        let extras = [];
+        if (savedObject) flatten(objects, main + '#' + inst.id, IDENTITY, pts);
+        else ({ main: pts, extras } = flattenSplit(objects, main + '#' + inst.id, it.m, partKinds.get(inst.id)));
         if (savedObject) {
           if (savedObject.faces !== pts.length / 9) throw new Error('A Glass layout mesh has a different triangle count.');
           const expected = layoutMatrix(savedObject, pts, [ox, oy]);
@@ -197,7 +251,7 @@ function projectToStl(file, dir, fallbackBed) {
           }
         }
         if (!pts.length) return;
-        triangles += pts.length / 9;
+        triangles += (pts.length + extras.reduce((n, x) => n + x.pts.length, 0)) / 9;
         if (triangles > MAX_TRIANGLES) throw new Error('This project holds more triangles than Prepare can open here.');
         const name = savedObject?.name || names.get(inst.id) || `Object ${inst.id}`;
         const safe = name.replace(/[^\w .()-]+/g, '_').slice(0, 60).trim() || 'Object';
@@ -211,6 +265,14 @@ function projectToStl(file, dir, fallbackBed) {
           bottom = Math.min(bottom, pts[j + 1]); top = Math.max(top, pts[j + 1]);
         }
         const baseline = { name, path: where, objectId: inst.id, instanceId: inst.n, inkSlot: slots.get(inst.id) };
+        if (extras.length) {
+          const centre = frameOf(pts);
+          const parts = extras.slice(0, Parts.MAX).map((x) => ({ type: x.type, shape: 'mesh', settings: x.settings, label: x.label || undefined, mesh: indexed(x.pts, centre) }))
+            .filter((x) => x.mesh.positions.length / 3 <= MAX_PART_VERTICES);
+          if (parts.length) baseline.parts = parts;
+          const left = extras.length - parts.length;
+          if (left > 0) baseline.partsLeftOut = left;
+        }
         if (savedObject) {
           const { id, faces, ...editable } = savedObject;
           objs.push({ ...baseline, ...editable });
@@ -317,4 +379,4 @@ function registerProjectMeshIpc({ ipcMain, checked, allow, workDir }) {
   });
 }
 
-module.exports = { projectToStl, plateShapes, registerProjectMeshIpc, combine, matrix };
+module.exports = { SUBTYPES, flattenSplit, frameOf, indexed, projectToStl, plateShapes, registerProjectMeshIpc, combine, matrix };

@@ -419,7 +419,11 @@
       ui.showWorkspace('prepare');
       ui.plate.importProject(plates, show ?? r.layout?.activePlate, addPlate, r.layout, activate);
       $('project-name').textContent = name || r.layout?.title || ui.plate.title();
-      toast(`Opened ${count} ${count === 1 ? 'object' : 'objects'} on ${plates.length} ${plates.length === 1 ? 'plate' : 'plates'} in Prepare.`);
+      // Modifiers, negative parts and support blockers or enforcers come in as parts of their object.
+      const all = plates.flatMap((pl) => pl.objects);
+      const parts = r.layout ? 0 : all.reduce((n, m) => n + (m.parts ? m.parts.length : 0), 0);
+      const left = all.reduce((n, m) => n + (m.partsLeftOut || 0), 0);
+      toast(`Opened ${count} ${count === 1 ? 'object' : 'objects'} on ${plates.length} ${plates.length === 1 ? 'plate' : 'plates'} in Prepare${parts ? `, with ${parts} ${parts === 1 ? 'modifier or other part' : 'modifiers and other parts'}` : ''}.${left ? ` ${left} ${left === 1 ? 'part was' : 'parts were'} too detailed to bring in.` : ''}`);
       return true;
     } catch (error) {
       toast(error.message || 'The project could not be opened in Prepare.', { error: true });
