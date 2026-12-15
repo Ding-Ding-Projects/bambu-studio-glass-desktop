@@ -56,25 +56,57 @@
   }
 
   const norm = (s) => String(s || '').trim().toLowerCase();
-  const sameColour = (a, b) => !!a && !!b && norm(a).slice(0, 7) === norm(b).slice(0, 7);
 
-  // The first guess for each Ink: the tray with the same type and colour, then the same colour,
-  // then the same type. Each tray is guessed once. null where nothing fits.
+  // CIE Lab and DeltaE76, as Bambu Studio's calc_color_distance (GuiColor.cpp) measures two colours.
+  function lab(hex) {
+    const m = /^#?([0-9a-f]{6})/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    const lin = (c) => { const v = c / 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; };
+    const [r, g, b] = [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255)];
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047);
+    const y = f(r * 0.2126 + g * 0.7152 + b * 0.0722);
+    const z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+  function colourDistance(a, b) {
+    const p = lab(a), q = lab(b);
+    if (!p || !q) return 1000;
+    return Math.min(1000, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
+  }
+
+  // The first guess for each Ink, as Bambu Studio's ams_filament_mapping makes it (DevMapping.cpp):
+  // the tray's Ink type must match; a tray of the same Ink class (GFA00 and so on) ranks before one of
+  // the type alone, and the nearest colour decides between equals. A tray on the other extruder of a
+  // two-extruder printer cannot feed it. The closest pair over all Inks is picked first, then the next.
+  // Each tray is used once; null where nothing fits.
+  const CLASS = 10000, TYPE_ONLY = 20000;
+  function pairDistance(ink, tray) {
+    if (!ink.type || norm(ink.type) !== norm(tray.type)) return null;
+    // filament_map 1 is the left extruder (the printer's extruder 1), 2 the right (extruder 0).
+    if ((ink.map === 1 || ink.map === 2) && (tray.extruder === 0 || tray.extruder === 1) && tray.extruder !== (ink.map === 1 ? 1 : 0)) return null;
+    const sameClass = !!ink.idx && !!tray.idx && ink.idx === tray.idx;
+    return colourDistance(ink.colour, tray.colour) + (sameClass ? CLASS : TYPE_ONLY);
+  }
   function autoMap(inks, trays) {
+    const list = inks || [];
     const usable = (trays || []).filter((t) => !t.empty);
+    const out = list.map(() => null);
     const taken = new Set();
-    const out = (inks || []).map(() => null);
-    const passes = [
-      (i, t) => norm(i.type) === norm(t.type) && sameColour(i.colour, t.colour),
-      (i, t) => sameColour(i.colour, t.colour),
-      (i, t) => !!i.type && norm(i.type) === norm(t.type),
-    ];
-    for (const test of passes) {
-      (inks || []).forEach((ink, n) => {
+    for (;;) {
+      let best = null;
+      list.forEach((ink, n) => {
         if (out[n] !== null) return;
-        const hit = usable.find((t) => !taken.has(t.index) && test(ink, t));
-        if (hit) { out[n] = hit.index; taken.add(hit.index); }
+        for (const t of usable) {
+          if (taken.has(t.index)) continue;
+          const d = pairDistance(ink, t);
+          if (d !== null && (!best || d < best.d)) best = { n, t, d };
+        }
       });
+      if (!best) break;
+      out[best.n] = best.t.index;
+      taken.add(best.t.index);
     }
     return out;
   }

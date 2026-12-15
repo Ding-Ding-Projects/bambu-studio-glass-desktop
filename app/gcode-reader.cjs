@@ -239,6 +239,8 @@ class GcodeParser {
       case 'nozzle_volume_type': st.volumeTypes = splitList(value).map((x) => x.slice(0, 24)); break;
       case 'physical_extruder_map': st.physicalMap = numList(value).map(Math.round); break;
       case 'filament_map': st.filamentMap = numList(value).map(Math.round); break;
+      // The Ink class ids (GFA00 and so on) Bambu Studio matches against the Ink Dispenser's trays.
+      case 'filament_ids': st.inkIds = splitList(value).map((x) => (/^[A-Za-z0-9_-]{1,16}$/.test(x) ? x : '')); break;
       case 'required_nozzle_hrc': st.hrc = numList(value).map(Math.round); break;
       case 'layer_height': { const v = Number(value); if (v > 0) st.layerHeight = v; break; }
       case 'print_settings_id': st.process = value.replace(/^"|"$/g, '').slice(0, 60); break;
@@ -427,6 +429,9 @@ class GcodeParser {
       used.push({
         slot: t + 1, mm, grams,
         type: (st.types && st.types[t]) || '', colour: (st.colours && st.colours[t]) || '', name: (st.names && st.names[t]) || '',
+        idx: (st.inkIds && st.inkIds[t]) || '',
+        // Which extruder of a two-extruder printer feeds this Ink: 1 left, 2 right (filament_map).
+        ...((st.nozzles || []).length > 1 && st.filamentMap && (st.filamentMap[t] === 1 || st.filamentMap[t] === 2) ? { map: st.filamentMap[t] } : {}),
         cost: perKg > 0 ? grams * perKg / 1000 : null,
       });
     }

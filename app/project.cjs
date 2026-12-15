@@ -124,6 +124,9 @@ function readProject(file) {
     const objectNames = new Map();
     if (config) for (const o of kids(config, 'object')) objectNames.set(String(o.attrs.id), meta(o).name || `Object ${o.attrs.id}`);
 
+    // Which extruder of a two-extruder printer feeds each Ink (filament_map: 1 left, 2 right).
+    const inkMap = list(settings.filament_map);
+    const twoExtruders = list(settings.nozzle_diameter).length > 1;
     const slice = readXml(zip, 'Metadata/slice_info.config', notes, 'The print estimates');
     const sliceConfig = slice && (first(slice, 'config') || slice);
     const sliced = new Map();
@@ -133,7 +136,13 @@ function readProject(file) {
       if (index === null) continue;
       sliced.set(index, {
         seconds: num(m.prediction), grams: num(m.weight), supportUsed: m.support_used === 'true',
-        inks: kids(p, 'filament').map((f) => ({ slot: num(f.attrs.id), type: f.attrs.type || '', colour: colour(f.attrs.color), grams: num(f.attrs.used_g), metres: num(f.attrs.used_m) })),
+        inks: kids(p, 'filament').map((f) => {
+          const slot = num(f.attrs.id);
+          const map = twoExtruders && slot >= 1 ? Number(inkMap[slot - 1]) : NaN;
+          return { slot, type: f.attrs.type || '', colour: colour(f.attrs.color), grams: num(f.attrs.used_g), metres: num(f.attrs.used_m),
+            idx: /^[A-Za-z0-9_-]{1,16}$/.test(f.attrs.tray_info_idx || '') ? f.attrs.tray_info_idx : '',
+            ...(map === 1 || map === 2 ? { map } : {}) };
+        }),
       });
     }
 

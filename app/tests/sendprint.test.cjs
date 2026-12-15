@@ -94,12 +94,42 @@ test('sends a .3mf with a job name, plate, options and Ink mapping to a stand-in
   }
 });
 
-test('guesses each Ink a tray by type and colour, then colour, then type, one tray each', () => {
+test('the Ink map follows Bambu Studio: type must match, then Ink class, then nearest colour, then extruder', () => {
+  const trays = [
+    { index: 0, type: 'PLA', colour: '#F5F5F5', idx: 'GFA00' },   // PLA Basic white
+    { index: 1, type: 'PLA', colour: '#101010', idx: 'GFA01' },   // PLA Matte black
+    { index: 2, type: 'PETG', colour: '#202020', idx: 'GFG00' },
+    { index: 3, type: 'PLA-CF', colour: '#303030', idx: 'GFA50' },
+  ];
+  // PLA-CF black never goes to a PLA tray of the same colour, as the old colour-first guess did.
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'PLA-CF', colour: '#101010' }], trays), [3]);
+  // A different type never fits, whatever the colour.
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'ABS', colour: '#F5F5F5' }], trays), [null]);
+  // The same Ink class wins over a closer colour of another PLA.
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'PLA', colour: '#111111', idx: 'GFA00' }], trays), [0]);
+  // Without a class, the nearest colour wins; the closest pair over all Inks is taken first.
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'PLA', colour: '#EEEEEE' }, { slot: 2, type: 'PLA', colour: '#F4F4F4' }], trays), [1, 0]);
+  // A two-extruder printer: an Ink on the left extruder (map 1) only takes a tray on extruder 1.
+  const dual = [{ index: 0, type: 'PLA', colour: '#FFFFFF', extruder: 0 }, { index: 4, type: 'PLA', colour: '#000000', extruder: 1 }];
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'PLA', colour: '#FFFFFF', map: 1 }], dual), [4]);
+  assert.deepEqual(S.autoMap([{ slot: 1, type: 'PLA', colour: '#000000', map: 2 }], dual), [0]);
+});
+
+test('the printer report names the extruder each Ink Dispenser feeds', () => {
+  const trays = readTrays({ ams: { ams_exist_bits: '3', tray_exist_bits: '11', ams: [
+    { id: '0', info: '1003', tray: [{ id: '0', tray_type: 'PLA', tray_color: 'FFFFFFFF' }] },
+    { id: '1', info: '0103', tray: [{ id: '0', tray_type: 'PETG', tray_color: '000000FF' }] },
+  ] } });
+  assert.equal(trays.find((t) => t.index === 0).extruder, 0);
+  assert.equal(trays.find((t) => t.index === 4).extruder, 1);
+});
+
+test('guesses each Ink a tray by type and colour, one tray each', () => {
   const trays = readTrays(REPORT.print);
   const inks = [
     { slot: 1, type: 'PLA', colour: '#FF0000' },   // same type and colour: A4
     { slot: 2, type: 'PETG', colour: '#000000' },  // A2
-    { slot: 3, type: 'PLA', colour: '#123456' },   // same type only: A1
+    { slot: 3, type: 'PLA', colour: '#123456' },   // same type, nearest colour left: A1
     { slot: 5, type: 'ABS', colour: '#ABCDEF' },   // nothing fits
   ];
   const picks = S.autoMap(inks, trays);

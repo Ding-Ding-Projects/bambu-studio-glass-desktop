@@ -233,7 +233,7 @@ function readTrays(p, prev) {
   const exist = p.ams ? bits(p.ams.tray_exist_bits) : null;
   const unitsThere = p.ams ? bits(p.ams.ams_exist_bits) : null;
   const out = new Map();
-  const one = (t, unit, index, label, hum) => {
+  const one = (t, unit, index, label, hum, extruder) => {
     const old = before.get(index);
     const sent = TRAY_FIELDS.some((k) => t[k] !== undefined);
     // An entry with only its id is an empty tray; one with some fields changes only those.
@@ -247,6 +247,7 @@ function readTrays(p, prev) {
     const empty = !type || !held;
     out.set(index, { index, unit, label, type: empty ? '' : type, colour: empty ? '' : hex, name: empty ? '' : String(raw.tray_sub_brands || '').slice(0, 40),
       idx: empty ? '' : idx, empty, remain: !empty && remain >= 0 && remain <= 100 ? remain : null,
+      ...(extruder !== undefined ? { extruder } : old && old.extruder !== undefined ? { extruder: old.extruder } : {}),
       ...(unit !== null ? { humidity: hum !== undefined ? hum : old?.humidity ?? null } : {}), raw: empty ? {} : raw });
   };
   for (const u of units || []) {
@@ -255,10 +256,14 @@ function readTrays(p, prev) {
     // Newer firmware sends the unit's humidity in per cent; older firmware only a level, which is not shown.
     const h = u.humidity_raw === undefined || u.humidity_raw === null || u.humidity_raw === '' ? NaN : Number(u.humidity_raw);
     const hum = u.humidity_raw === undefined ? undefined : h >= 0 && h <= 100 ? h : null;
+    // The extruder a unit feeds, as Bambu Studio reads it (DevFilaSystemParser: info bits 8 to 11;
+    // 0 is the right, main extruder, 1 the left; 0xE means not bound to one).
+    const info = /^[0-9a-fA-F]{1,16}$/.test(String(u.info ?? '')) ? Number((BigInt('0x' + u.info) >> 8n) & 15n) : null;
+    const extruder = info === 0 || info === 1 ? info : undefined;
     for (const t of u.tray) {
       const tray = Number(t.id);
       if (!(tray >= 0 && tray < 4)) continue;
-      one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`, hum);
+      one(t, unit, unit * 4 + tray, `${String.fromCharCode(65 + unit)}${tray + 1}`, hum, extruder);
     }
   }
   for (const t of ext) one(t, null, 254, 'Outside spool');
