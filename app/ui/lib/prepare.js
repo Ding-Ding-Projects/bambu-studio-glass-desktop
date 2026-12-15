@@ -378,6 +378,52 @@
     return `Prints with ${inks}${bed || chamber ? `: ${[bed, chamber].filter(Boolean).join(', ')}` : ''}.`;
   }
 
+  // Where each Ink came from, in plain words, so no Ink shows up without a reason. origin is one of
+  // tray (synced from the Ink Dispenser), project (named by the opened project file), preset (the
+  // printer preset's own Ink), saved (kept from the last time Prepare was used) or you (picked here).
+  function inkOrigin(origin, tray) {
+    switch (origin) {
+      case 'tray': return tray ? `From the Ink Dispenser, tray ${tray}` : 'From the Ink Dispenser';
+      case 'project': return 'From the project file';
+      case 'preset': return 'The printer preset\'s own Ink';
+      case 'saved': return 'Kept from last time';
+      case 'you': return 'Picked by you';
+      default: return tray ? `From the Ink Dispenser, tray ${tray}` : 'Picked by you';
+    }
+  }
+  // The type tag for an Ink: PLA, PETG, PC, TPU and the rest, from the preset's filament_type or its name.
+  function inkType(set, name) {
+    const t = String(first((set || {}).filament_type) || '').trim();
+    if (t) return t.toUpperCase();
+    const m = String(name || '').match(/\b(PLA|PETG|PCTG|PC|ABS|ASA|TPU|PA|PET|PVA|HIPS|PPS|PPA)\b/i);
+    return m ? m[1].toUpperCase() : '';
+  }
+  // A short class name for the type tag's colour.
+  const typeKind = (type) => { const t = String(type || '').toUpperCase(); return t.startsWith('PLA') ? 'pla' : /^PETG|^PCTG|^PET\b/.test(t) ? 'petg' : t.startsWith('PC') ? 'pc' : t.startsWith('TPU') ? 'tpu' : ''; };
+  // What this plate heats, one tile each, and the Ink that asks for it. heat: plateHeat's answer;
+  // nozzles: each slot's nozzle temperature. A tile with no Ink asking says so plainly.
+  function heatTiles(heat, nozzles = [], heater = true) {
+    const rows = (heat && heat.rows) || [];
+    const name = (r) => `Ink ${r.slot}${r.name ? ` ${r.name.replace(/^(?:Bambu|Generic)\s+/i, '')}` : ''}`;
+    const tiles = [];
+    const nz = rows.map((r) => ({ r, t: Number(nozzles[r.slot - 1]) })).filter((x) => Number.isFinite(x.t) && x.t > 0);
+    if (nz.length) {
+      const top = nz.reduce((a, b) => (b.t > a.t ? b : a));
+      tiles.push({ key: 'nozzle', label: 'Nozzle', value: `${top.t} °C`, hot: true, why: nz.length > 1 ? `Up to ${top.t} °C, for ${name(top.r)}` : `For ${name(top.r)}` });
+    }
+    if (heat && heat.bed) {
+      const lead = rows.find((r) => r.bed !== null);
+      tiles.push({ key: 'bed', label: 'Bed', value: heat.bed.min === heat.bed.max ? `${heat.bed.min} °C` : `${heat.bed.min} to ${heat.bed.max} °C`, hot: true,
+        why: lead ? `Asked for by ${name(lead)}, which prints first` : 'From the plate type' });
+    }
+    if (!heater) tiles.push({ key: 'chamber', label: 'Chamber', value: 'Not heated', hot: false, why: 'This printer has no chamber heater' });
+    else if (heat && heat.chamber !== null && heat.chamber >= 40) {
+      const by = rows.filter((r) => r.chamber === heat.chamber);
+      tiles.push({ key: 'chamber', label: 'Chamber', value: `${heat.chamber} °C`, hot: true, why: `Asked for by ${by.map(name).join(' and ')}` });
+    } else tiles.push({ key: 'chamber', label: 'Chamber', value: 'Not heated', hot: false, why: rows.length ? 'No Ink on this plate asks for chamber heat' : 'No object is on this plate yet' });
+    return tiles;
+  }
+
   // Process presets, thinnest layers first, as the source app lists them.
   function processOptions(processes) {
     return (processes || []).map((p) => ({ value: p.name, label: p.name, layer: Number(p.layer_height) || 0 }))
@@ -460,7 +506,7 @@
   return {
     STARTUP, startupModes, startupMode, startupHelp, PROCESS_ROWS: [...SETTINGS, STARTUP],
     PLATES, SETTINGS, HELP, ON_CARD, STEPS, SLOT_COLOURS, plate, setting, printerLabel, first, normal, display, provenance, overrides, clampValue, bedSize, bedData,
-    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
+    plateLabel, printerOptions, splitPreset, machineGroups, presetFor, presetForPrinter, inkPresetFor, syncFromTrays, trayLabel, syncKey, sliceInks, colourSetting, inkRemoval, inkUsersLine, inkUse, plateHeat, heatLine, heatTiles, inkOrigin, inkType, typeKind, chamberHeater, processOptions, layerChoices, processForLayer, shortInk, slots, objectRows, countLine, stepIndex,
     result, wallsOnlyOptions,
   };
 });

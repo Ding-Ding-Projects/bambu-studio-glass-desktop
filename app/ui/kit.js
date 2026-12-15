@@ -101,7 +101,7 @@
       if (v === undefined || v === null || v === false) continue;
       if (k === 'class') n.className = v;
       else if (k === 'text') n.textContent = v;
-      else if (k === 'style') Object.assign(n.style, v);
+      else if (k === 'style') for (const [sk, sv] of Object.entries(v || {})) { if (sk.startsWith('--')) n.style.setProperty(sk, sv); else n.style[sk] = sv; }
       else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
       else if (k === 'dataset') Object.assign(n.dataset, v);
       else n.setAttribute(k, v === true ? '' : String(v));

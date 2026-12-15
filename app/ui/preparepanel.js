@@ -21,7 +21,7 @@
   const state = {
     mode: 'walls-only', vendor: 'BBL', plateProtocol: 0, startupModes: ['normal'],
     printers: [], processes: [], inks: [],
-    printer: '', process: '', choice: '', slots: [''], colours: [], trays: [], inkIds: {}, picked: 0, plate: 'Textured PEI Plate',
+    printer: '', process: '', choice: '', slots: [''], colours: [], trays: [], origins: [], inkIds: {}, picked: 0, plate: 'Textured PEI Plate',
     printerSet: {}, processSet: {}, baseSet: null, mine: { presets: [], selected: {} }, inkSets: [], values: {}, temps: [],
     objects: [], selected: null, slicing: false, lastResult: null, bed: null,
     // A Bambu Studio project's own changed settings, sent with each slice until a preset changes.
@@ -240,6 +240,7 @@
     const wanted = (keep.inks && keep.inks.length ? keep.inks : [r.default_filament]).filter((n) => state.inks.some((f) => f.name === n));
     state.slots = wanted.length ? wanted : [inkOpts.length ? inkOpts[0].value : ''];
     state.trays = keptTrays(state.printer, state.slots);
+    state.origins = state.slots.map((_, i) => (state.trays[i] ? 'tray' : wanted.length && keep.inks && keep.inks.length ? 'saved' : 'preset'));
     state.picked = Math.min(state.picked, state.slots.length - 1);
     fill($('opt-ink'), inkOpts, state.slots[state.picked], 'No Ink presets for this printer');
     renderLayerChoices();
@@ -338,7 +339,7 @@
       if (value !== '') values[def.key] = value;
     }
     return () => {
-      Object.assign(state, { printer, process, choice: process, slots: [...inks], picked: 0, colours: [],
+      Object.assign(state, { printer, process, choice: process, slots: [...inks], origins: inks.map(() => 'project'), picked: 0, colours: [],
         printerSet, baseSet, processSet: { ...baseSet, startupMode: 'normal' }, values, inkSets, temps: inks.map(() => ({})),
         processes: profiles.processes, inks: profiles.filaments, offeredModes: profiles.startup_modes, lastResult: null });
       showPrinter();
@@ -397,7 +398,7 @@
     }
     const plate = P.PLATES.some((p) => p.value === presets.plate) ? presets.plate : null;
     return () => {
-      Object.assign(state, { printer: presets.printer, process, choice: process, slots: [...inks], picked: 0, colours: [],
+      Object.assign(state, { printer: presets.printer, process, choice: process, slots: [...inks], origins: inks.map(() => 'project'), picked: 0, colours: [],
         printerSet, baseSet, processSet: { ...baseSet, startupMode: 'normal' }, values, inkSets, temps: inks.map(() => ({})),
         processes: profiles.processes, inks: profiles.filaments, offeredModes: profiles.startup_modes, lastResult: null,
         project: Object.keys(changed).length ? { settings: changed } : null });
@@ -425,6 +426,7 @@
     state.slots[state.picked] = e.target.value;
     // An Ink picked by hand no longer stands for the tray it was synced from.
     state.trays[state.picked] = '';
+    (state.origins ||= [])[state.picked] = 'you';
     state.inkSets[state.picked] = await presetSettings('ink', e.target.value);
     state.temps[state.picked] = {};
     renderSlots();
@@ -434,24 +436,42 @@
   }));
 
   // ---------- Ink slots ----------
+  // A dark Ink colour takes a white number on its badge.
+  function darkInk(hex) {
+    const m = /^#?([0-9a-f]{6})/i.exec(String(hex || ''));
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+  }
   function renderSlots() {
     if (ui.plate && ui.plate.inksChanged) ui.plate.inksChanged();
     const box = $('ink-slots');
     box.textContent = '';
     const list = P.slots(state.slots, state.colours);
     list.forEach((s, i) => {
-      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. Double-click to pick its colour. Right-click to remove or merge it.`,
+      // One badge per Ink, the same everywhere: its number on its colour, its type, and where it came from.
+      const type = P.inkType(state.inkSets[i], s.preset);
+      const origin = P.inkOrigin((state.origins || [])[i], state.trays[i]);
+      const b = el('button', { type: 'button', class: 'g-prep-slot', 'aria-pressed': String(i === state.picked), title: `${s.preset || s.name}. ${origin}. Double-click to pick its colour. Right-click to remove or merge it.`,
         onclick: () => { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); },
         ondblclick: () => { if (ui.colour) ui.colour.open(i); },
         oncontextmenu: (e) => { e.preventDefault(); slotMenu(i, e.clientX, e.clientY); },
         onkeydown: (e) => { if (e.key === 'Delete' && isFull()) { e.preventDefault(); removeSlot(i + 1); } } },
-      el('i', { style: { background: s.colour } }), el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: String(s.slot) }), ` ${s.short}`),
+      el('span', { class: 'g-ink is-sm' + (darkInk(s.colour) ? ' is-dark' : ''), style: { '--c': s.colour }, 'aria-hidden': 'true', text: String(s.slot) }),
+      el('span', { class: 'g-prep-slotbody' },
+        el('span', { class: 'g-prep-slotname' }, el('b', { class: 'g-prep-slotno', text: `Ink ${s.slot}` }), ` ${s.short}`),
+        el('small', { class: 'g-prep-slotfrom', text: origin })),
+      ...(type ? [el('span', { class: 'g-itype is-' + (P.typeKind(type) || 'other'), text: type })] : []),
       ...(state.trays[i] ? [el('small', { class: 'g-prep-slottray', title: `Synced from tray ${state.trays[i]} of the Ink Dispenser`, text: state.trays[i] })] : []),
       el('span', { class: 'g-prep-slotuse', 'data-slot': String(s.slot), 'aria-hidden': 'true' }));
       // Bambu Studio's per-row filament menu: Edit, Delete and Merge with, behind a button on each slot.
       const more = el('button', { type: 'button', class: 'g-ibtn g-prep-slotmore', 'aria-haspopup': 'menu', 'aria-label': `Ink ${s.slot} actions`, title: 'Edit colour, remove this Ink or merge it into another',
         hidden: !isFull(), onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); slotMenu(i, r.right - 300, r.bottom + 4); } }, Kit.icon('more', 18));
-      box.append(el('div', { class: 'g-prep-slotwrap' }, b, more));
+      // Remove sits on the Ink itself, so nobody has to find it in a menu. The last Ink stays.
+      const remove = el('button', { type: 'button', class: 'g-ibtn g-prep-slotremove', 'aria-label': `Remove Ink ${s.slot}`,
+        title: list.length < 2 ? 'A project always keeps one Ink' : `Remove Ink ${s.slot}. It says first where its objects go.`,
+        hidden: !isFull(), disabled: list.length < 2, onclick: () => removeSlot(i + 1) }, Kit.icon('trash', 18));
+      box.append(el('div', { class: 'g-prep-slotwrap' }, b, el('span', { class: 'g-prep-slotacts' }, remove, more)));
     });
     // On a two-nozzle printer, each Ink goes to the left or right nozzle, or the slicer chooses.
     const plate = ui.plate;
@@ -472,6 +492,7 @@
         onclick: () => editing(async () => {
           state.slots.push(state.slots[state.slots.length - 1]);
           state.trays[state.slots.length - 1] = '';
+          (state.origins ||= [])[state.slots.length - 1] = 'you';
           state.picked = state.slots.length - 1;
           await loadInkSets();
           $('opt-ink').value = state.slots[state.picked];
@@ -522,7 +543,7 @@
     }
     await editing(async () => {
       const idx = n - 1;
-      for (const key of ['slots', 'trays', 'inkSets', 'temps', 'colours']) if (Array.isArray(state[key]) && state[key].length > idx) state[key].splice(idx, 1);
+      for (const key of ['slots', 'trays', 'origins', 'inkSets', 'temps', 'colours']) if (Array.isArray(state[key]) && state[key].length > idx) state[key].splice(idx, 1);
       const moved = ui.plate?.removeInk ? ui.plate.removeInk(n, into) : 0;
       const after = into ? (into > n ? into - 1 : into) : 0;
       state.picked = after ? after - 1 : Math.max(0, Math.min(idx - 1, state.slots.length - 1));
@@ -565,6 +586,12 @@
     const ink = list[state.picked] || list[0];
     const unused = state.objects.length > 0 && !use[pick];
     const mixed = heat.types.length > 1;
+    // What this print heats: each temperature names the Ink that asks for it.
+    const nozzles = state.slots.map((_, k) => { const t = state.temps[k] || {}; return Number(t.nozzle || inkPreset(k).nozzle); });
+    const tiles = P.heatTiles(heat, nozzles, P.chamberHeater(state.printer));
+    box.append(el('div', { class: 'g-heat g-prep-heattiles', id: 'ink-heat-tiles', role: 'group', 'aria-label': 'What this print heats' },
+      ...tiles.map((t) => el('div', { class: 'g-heat-t' + (t.hot ? ' is-hot' : ' is-off'), 'data-heat': t.key },
+        el('small', { class: 'g-lbl', text: t.label }), el('b', { text: t.value }), el('small', { text: t.why })))));
     box.append(el('p', { class: 'g-prep-heat' + (unused || mixed || heat.missing.length ? ' is-warn' : ''), id: 'ink-heat', 'aria-live': 'polite' },
       Kit.icon(unused || mixed ? 'warn' : 'info', 16),
       el('span', { text: heat.missing.length ? `Ink ${heat.missing.join(' and ')} is not set up, so those objects print with Ink 1. ${P.heatLine(heat)}`
@@ -605,6 +632,7 @@
       state.slots = slots.map((s) => s.preset || state.slots[0]);
       state.colours = slots.map((s) => s.colour || undefined);
       state.trays = slots.map((s) => s.label || '');
+      state.origins = slots.map(() => 'tray');
       state.picked = 0;
       await loadInkSets();
       $('opt-ink').value = state.slots[0];
