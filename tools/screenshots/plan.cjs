@@ -341,6 +341,15 @@ module.exports = {
     { name: 'gcode-pause', run: `window.bsgUi.machineGcode.apply('pause');`, wait: 1400 },
     { run: `localStorage.removeItem('bsg.machineGcode'); localStorage.removeItem('bsg.machineGcode.history');`, wait: 200 },
     { name: 'prints', run: go('prints') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const p = window.bsgUi.printHistory; p.toggle('stats', false); p.filter({ printers: ['X1 Carbon, workshop'] }); p.toggle('filters', false); await p.refresh();`, wait: 1500 },
+    { name: 'notices', run: go('notices') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const N = window.bsgUi.notices; const t = Date.now(); N.seed([
+      { id: 'a', text: 'The H2C stopped answering. Check it is on and on this network.', tone: 'danger', at: t - 60000, read: false },
+      { id: 'b', text: 'Saved HydroNest body.stl.', tone: 'ok', at: t - 240000, read: false },
+      { id: 'c', text: 'Bed heating has no tune yet.', tone: 'warn', at: t - 1260000, read: false },
+      { id: 'd', text: 'Sliced Plate 1 in 2 min 14 s.', tone: 'ok', at: t - 86400000, read: true },
+      { id: 'e', text: 'The slice stopped: an object hangs over the edge of the plate.', tone: 'danger', at: t - 86400000 - 720000, read: true }]);
+      N.remember('a', { label: 'Open Device', icon: 'arrow', run: () => window.bsgUi.showWorkspace('device') });
+      N.remember('c', { label: 'Set melodies', icon: 'arrow', run: () => window.bsgUi.showWorkspace('melodies') });
+      N.remember('e', { label: 'Open Problems', icon: 'arrow', run: () => window.bsgUi.problems.open(null) }); N.show('all');`, wait: 1800 },
     { name: 'prints-open', run: `const p = window.bsgUi.printHistory; p.toggle('filters', true);`, wait: 1500 },
     { name: 'prints-stats', run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', true);`, wait: 1500 },
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },

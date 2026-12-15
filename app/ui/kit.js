@@ -330,7 +330,7 @@
     if (extra) { t.classList.add('has-extra'); t.append(el('div', { class: 'g-toast-extra' }, extra)); }
     box.append(t);
     if (ms > 0) setTimeout(() => t.remove(), ms);
-    for (const fn of toastListeners) fn({ text, tone, at: Date.now() });
+    for (const fn of toastListeners) fn({ text, tone, at: Date.now(), action });
     return t;
   }
 

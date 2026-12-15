@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 45, Part 72, Not yet 0, Website 14, Not for this app 8, 139 in all.
+Counts: Built 46, Part 71, Not yet 0, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -88,7 +88,7 @@ Counts: Built 45, Part 72, Not yet 0, Website 14, Not for this app 8, 139 in all
 | Changelog (`changelog`) | Built | Help, What is new: every release made from the repository's history when the app is built (newest first, with a Latest badge), filter with the regex builder, change-type chips and a date range, Copy this view and Export this view as Markdown, and each change's commit opens in your browser. |
 | Help that works offline (`offline-docs`) | Built | Help carries the repository's articles inside the app (147 today), grouped, searchable by title and text, with a breadcrumb, On this page, Related and three text sizes. Links between articles open in Help; web links open in your browser. Press F1. |
 | Markdown shown as it should look (`rendered-provider-text`) | Built | One safe Markdown reader (app/ui/lib/markdown.js) draws Help and release notes as text nodes only: raw HTML stays visible as text, only https links stay links, pictures are named, not loaded, and a list shows what was not drawn as written. An empty note says so and nothing is made up. Emoji shortcodes and the blocked list each have a switch. |
-| Toasts and a notification centre (`notifications`) | Part | Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice. |
+| Toasts and a notification centre (`notifications`) | Built | Toasts in a corner; the bell counts problems not seen and lists the newest. The Notices page (bell, tab menu or command search) keeps up to 1000 notices on this computer, also after a restart, grouped by day in Eastern time, with search, a Problems, Warnings or Done filter, Mark all read and Clear all. A notice's own button works again from the list while the window stays open (`app/ui/notices.js`, `app/ui/lib/notices.js`). |
 | Dockable panels (`dockview-workspace`) | Built | Glass uses a pinned, locally bundled dockview for workspace panes. Drag or use the tab menu to split, float, group, dock or restore views. File tabs keep their own plate, camera and slice state. |
 | Rich text editor (`rich-text-editor`) | Built | Project notes, from the Project page or the tab menu: rich text notes kept with each open project on this computer (the project file is never changed), listed newest first with search. Paragraph, heading, subheading and quote styles, bold, italic, underline, bulleted and numbered lists, links (https and mail only, opened in the browser with Ctrl or Cmd), tables, undo and redo, Ctrl+S and Ctrl+K. A word count and the caret's path. Saves two seconds after typing stops, or on demand. A spelling language, a full or minimal toolbar, a plain text label of up to 40 characters for each plate, and Paste from a web page, which keeps only words, headings, lists, tables, marks and safe links (scripts, styles, pictures and other links never come in; every paste does the same). Each note keeps its earlier versions, and one can be put back without losing the text it replaces. |
 

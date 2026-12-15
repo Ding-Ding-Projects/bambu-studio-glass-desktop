@@ -6115,3 +6115,45 @@ button.g-wa-ver:hover { background: color-mix(in srgb, var(--ok, var(--acc)) 14%
 .g-pb-simrow .g-cap { margin: 4px 0 0; }
 .g-pb-limit { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; padding: 8px 12px; border-radius: 14px; border: 1px dashed var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .g-pb-limit svg { flex: none; margin-top: 2px; }
+
+/* ---------- Notices page: every notice kept ---------- */
+.g-nt { display: flex; flex-direction: column; gap: 16px; overflow: auto; padding-bottom: 24px; }
+.g-nt-head { flex: none; display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+.g-nt-titles { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.g-nt-titles .g-eyebrow { color: var(--acc); }
+.g-nt-titles .g-hero { margin: 0; font-size: 44px; line-height: 1.1; }
+.g-nt-titles .g-cap { margin: 0; max-width: 72ch; font-size: 15px; line-height: 1.55; color: var(--text); opacity: .9; }
+.g-nt-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.g-nt-grid { display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.g-nt-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.g-nt-card { border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.g-nt-ch { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 800; }
+.g-nt-cic { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--on); background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 0 20px -6px var(--acc); }
+.g-nt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.g-nt-stat { display: flex; flex-direction: column; gap: 2px; }
+.g-nt-num { font: 800 34px/1.1 Manrope, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.g-nt-seg { display: flex; flex-wrap: wrap; }
+.g-nt-seg button { flex: 1 1 auto; }
+.g-nt-main { gap: 10px; }
+.g-nt-count { margin: 0; }
+.g-nt-list { display: flex; flex-direction: column; gap: 6px; }
+.g-nt-day { margin: 8px 0 0; }
+.g-nt-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 14px; border: 1px solid transparent; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.g-nt-row.is-danger { border-color: color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.g-nt-row.is-unread .g-nt-text b { font-weight: 800; }
+.g-nt-tic { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; color: #10131c; background: var(--ok); box-shadow: 0 0 16px -4px var(--ok); }
+.g-nt-row.is-warn .g-nt-tic { background: var(--warn); box-shadow: 0 0 16px -4px var(--warn); }
+.g-nt-row.is-danger .g-nt-tic { background: var(--danger); box-shadow: 0 0 16px -4px var(--danger); }
+.g-nt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.g-nt-text b { font-weight: 600; overflow-wrap: anywhere; }
+.g-nt-text small { color: var(--muted); }
+.g-nt-act { flex: none; }
+.g-nt-dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: radial-gradient(circle, var(--ok) 0 5px, color-mix(in srgb, var(--ok) 25%, transparent) 6px); box-shadow: 0 0 12px -2px var(--ok); }
+.g-nt-dot:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.g-nt-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 12px; text-align: center; color: var(--muted); }
+.bsg-anim .g-nt-row { animation: g3-in .55s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.bsg-anim .g-nt-row.is-unread .g-nt-dot { animation: g3-pulse 2.2s ease-in-out infinite; }
+.bsg-anim .g-nt-row.is-danger.is-unread .g-nt-tic { animation: g3-pulse 1.6s ease-in-out infinite; }
+@media (max-width: 1100px) { .g-nt-grid { grid-template-columns: 1fr; } .g-nt-side { flex-direction: row; flex-wrap: wrap; } .g-nt-side > * { flex: 1 1 280px; } }
+body[data-theme=light] .g-nt-row { background: rgba(255, 255, 255, .5); }
+body[data-theme=light] .g-nt-tic { color: #fff; }

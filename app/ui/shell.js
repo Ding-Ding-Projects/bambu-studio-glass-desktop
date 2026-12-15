@@ -74,7 +74,7 @@
         'aria-selected': 'false', 'aria-controls': 'ws-discover' }, Kit.icon('globe', 22), Kit.el('span', { text: 'Discover' })));
     }
   }
-  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'inkmap', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror', 'records', 'board'];
+  const ALL = [...RAIL, 'melody', 'melodies', 'process', 'inkmap', 'preferences', 'problems', 'help', 'tools', 'types', 'convert', 'notes', 'colour', 'gcode', 'prints', 'editor', 'logo', 'storage', 'locks', 'authenticator', 'tickets', 'draw', 'dimsum', 'vdisks', 'extensions', 'testvm', 'installer', 'llm', 'webapp', 'mc', 'mcvisitor', 'mcworld', 'api', 'forge', 'wordlock', 'hub', 'alarms', 'tidbyt', 'signing', 'runners', 'sealed', 'mirror', 'records', 'board', 'notices'];
   const showHooks = {};
   let tabs;
   let current = 'prepare';
@@ -192,6 +192,7 @@
     { label: 'Sanitized instruction mirror', icon: 'copy', run: () => showWorkspace('mirror') },
     { label: 'Discussion records', icon: 'file', run: () => showWorkspace('records') },
     { label: 'Project board', icon: 'branch', run: () => showWorkspace('board') },
+    { label: 'Notices', icon: 'bell', run: () => showWorkspace('notices') },
   ];
   $('tab-plus').addEventListener('click', () => tabs?.catalogue());
 
@@ -249,19 +250,21 @@
   });
 
   // ---------- Notices: every toast is kept in a list behind the bell ----------
-  const notices = [];
-  let unseen = 0;
+  // The Notices page keeps them on this computer; the bell counts problems not seen yet and lists the newest.
   const clock = (t) => window.BsgTime.clock(t);
+  let unseen = 0;
   Kit.onToast((n) => {
-    notices.unshift(n);
-    if (notices.length > 200) notices.pop();
     if (n.tone === 'danger') { unseen += 1; $('notice-count').textContent = String(Math.min(unseen, 99)); $('notice-count').hidden = false; }
   });
   $('btn-notices').addEventListener('click', () => {
     unseen = 0; $('notice-count').hidden = true;
     const open = ui.problems ? ui.problems.counts().all : 0;
-    const items = [{ label: open ? `Open Problems, ${open} open` : 'Open Problems', run: () => ui.problems.open(null) }, { sep: true }].concat(notices.length
-      ? notices.map((n) => ({ label: `${clock(n.at)}  ${n.text}`, danger: n.tone === 'danger' }))
+    const kept = ui.notices ? ui.notices.recent(12) : [];
+    const c = ui.notices ? ui.notices.counts() : { all: 0, unread: 0 };
+    const items = [
+      { label: `All notices, ${c.all} kept${c.unread ? `, ${c.unread} not read` : ''}`, icon: 'bell', run: () => ui.showWorkspace('notices') },
+      { label: open ? `Open Problems, ${open} open` : 'Open Problems', run: () => ui.problems.open(null) }, { sep: true }].concat(kept.length
+      ? kept.map((n) => ({ label: `${clock(n.at)}  ${n.text}`, danger: n.tone === 'danger', run: () => { ui.notices.markRead(n.id); if (n.hasAction) ui.notices.run(n.id); else ui.showWorkspace('notices'); } }))
       : [{ label: 'No notices yet.', disabled: true }]);
     popAt($('btn-notices'), 'notices', items);
   });
