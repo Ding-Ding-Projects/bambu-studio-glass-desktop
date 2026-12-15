@@ -1442,6 +1442,17 @@ body.bsg-anim .g-mc-sttune.is-slot > span { animation: g-mc-slot .6s cubic-bezie
 .g-ps-onoff { font-weight: 600; color: var(--muted); }
 .g-ps-ctl.is-switch { gap: 10px; }
 .g-ps-round { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--edge); background: color-mix(in srgb, var(--field) 80%, transparent); color: var(--text); }
+/* The project's Inks on the Process settings page: a colour badge, the name, and the same actions as the Ink card. */
+.g-ps-ink.is-picked { border-color: color-mix(in srgb, var(--acc) 55%, var(--edge)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent), 0 10px 28px -16px var(--acc); }
+.g-ps-inkbadge { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #111; font-weight: 700; font-size: 13px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 4px 14px -6px var(--c); }
+.g-ps-inkbadge.is-dark { color: #fff; }
+.g-ps-inkname { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 15px; }
+.g-ps-inkname > span:first-child { overflow-wrap: anywhere; }
+.g-ps-inktype { font-size: 11px; }
+.g-ps-inkremove:not(:disabled):hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, var(--edge)); }
+/* The Inks list changes no preset values, so the preset legend steps aside there. */
+.g-ps-main.is-inks .g-ps-legend { display: none; }
+.g-ps-inkacts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .g-ps-round:disabled { opacity: .4; }
 .g-ps-set.is-changed .g-ps-reset { color: var(--acc); border-color: var(--acc); }
 .g-ps-help { margin: 0; font-size: 13.5px; color: var(--text); }

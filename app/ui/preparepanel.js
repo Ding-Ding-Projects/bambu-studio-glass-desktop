@@ -1625,6 +1625,8 @@
         inks: state.slots.map((_, i) => ({ slot: i + 1, nozzle: ui.plate?.canGroup?.() ? ui.plate.inkNozzle(i + 1) : 0 })), Models: window.BsgPrinterModels }) : null,
     }),
     removeInk: (n, into = 0) => removeSlot(n, into),
+    // The Ink's menu (Edit, Pick another, Edit colour, Remove, Merge with) opened from another page.
+    inkMenu: (i, x, y) => slotMenu(i, x, y),
     openPicker: (i) => pickInk(i),
     openFlush: () => openFlush(),
     editInk: (i) => editInk(i),

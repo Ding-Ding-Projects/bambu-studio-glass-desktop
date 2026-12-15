@@ -59,7 +59,7 @@
   const grid = el('div', { class: 'g-ps-grid', id: 'ps-grid' });
   const none = el('p', { class: 'g-cap g-ps-none', id: 'ps-none', hidden: true });
   const mainCard = el('section', { class: 'g-card g-ps-main', 'aria-labelledby': 'ps-title', dataset: { g: 'card' } },
-    el('div', { class: 'g-ps-mainhead' }, mainTitle, mainCount, el('span', { class: 'g-spacer' }),
+    el('div', { class: 'g-ps-mainhead', id: 'ps-mainhead' }, mainTitle, mainCount, el('span', { class: 'g-spacer' }),
       el('span', { class: 'g-ps-legend' }, el('i', { class: 'g-pdot', dataset: { from: 'you' } }), 'Changed from the preset'),
       el('span', { class: 'g-ps-legend' }, Kit.icon('undo', 16), 'Reset to the preset value')),
     el('div', { class: 'g-ps-scroll' }, grid, none));
@@ -83,7 +83,7 @@
 
   // ---------- Sections on the left ----------
   function sectionList() {
-    if (tab === 'ink') return [{ id: 'heat', label: 'Heat' }];
+    if (tab === 'ink') return [{ id: 'inks', label: 'Inks' }, { id: 'heat', label: 'Heat' }];
     if (tab === 'printer') return [{ id: 'machine', label: 'Machine' }];
     return GROUPS.map((g) => ({ id: g, label: g }));
   }
@@ -93,14 +93,14 @@
     sections.textContent = '';
     for (const s of sectionList()) {
       if (!m.test(s.label)) continue;
-      const total = tab === 'process' ? P.PROCESS_ROWS.filter((d) => d.group === s.id).length : tab === 'ink' ? 2 : machineRows(inf).length;
-      const ch = tab === 'process' ? changedIn(s.id, inf) : tab === 'ink' ? inkChanged() : 0;
+      const total = tab === 'process' ? P.PROCESS_ROWS.filter((d) => d.group === s.id).length : tab === 'ink' ? (s.id === 'inks' ? inkList().length : 2) : machineRows(inf).length;
+      const ch = tab === 'process' ? changedIn(s.id, inf) : tab === 'ink' && s.id === 'heat' ? inkChanged() : 0;
       const on = s.id === group;
       sections.append(el('button', { type: 'button', class: `g-ps-sec${on ? ' is-on' : ''}`, 'aria-current': on ? 'true' : 'false', dataset: { g: on ? 'cta' : '' },
         onclick: () => { group = s.id; render(); } },
       el('span', { class: 'g-ps-secname', text: s.label }),
       ch ? el('span', { class: 'g-ps-badge is-changed', title: `${ch} changed`, text: String(ch) }) : null,
-      el('span', { class: 'g-ps-badge', title: `${total} settings`, text: String(total) })));
+      el('span', { class: 'g-ps-badge', title: `${total} ${s.id === 'inks' ? 'Inks' : 'settings'}`, text: String(total) })));
     }
   }
 
@@ -150,6 +150,40 @@
         el('span', { text: from })));
     card.style.setProperty('--i', String(i));
     return card;
+  }
+
+  // ---------- The project's Inks: edit, remove or merge each one from here too ----------
+  // The same actions as the Ink card on Prepare, through the same code: Remove asks with two keys
+  // and a slide and says where the Ink's objects go; Merge with moves them to the Ink picked.
+  const panel = () => ui.preparePanel;
+  const inkList = () => (panel()?.inkMap ? panel().inkMap().inks : []);
+  function inkCards(inf) {
+    const inks = inkList();
+    const one = inks.length < 2;
+    return inks.map((k, i) => {
+      const n = k.slot;
+      const picked = i === inf.picked;
+      const more = roundBtn({ class: 'g-ibtn g-ps-round g-ps-inkmore', 'aria-haspopup': 'menu', onclick: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        panel().inkMenu(i, r.left - 220, r.bottom + 6);
+      } }, 'more', `More for Ink ${n}`);
+      const remove = btn({ class: 'g-btn is-tonal is-danger g-ps-inkremove', disabled: one,
+        title: one ? 'A project always keeps one Ink' : `Remove Ink ${n}. It says first which objects use it, then you turn two keys and slide.`,
+        onclick: () => panel().removeInk(n) }, 'trash', `Remove Ink ${n}`);
+      const card = el('article', { class: `g-ps-set g-ps-ink${picked ? ' is-picked' : ''}`, dataset: { key: `ink-${n}` } },
+        el('div', { class: 'g-ps-sethead' },
+          el('span', { class: `g-ps-inkbadge${k.dark ? ' is-dark' : ''}`, style: { '--c': k.colour || '#888' }, 'aria-hidden': 'true', text: String(n) }),
+          el('h3', { class: 'g-ps-inkname' }, el('span', { text: `Ink ${n}: ${k.name}` }), k.type ? el('span', { class: 'g-chip g-ps-inktype', text: k.type }) : null),
+          roundBtn({ onclick: () => panel().editInk(i) }, 'edit', `Edit Ink ${n}: colour, heat, remove`),
+          more),
+        el('p', { class: 'g-ps-help', text: k.origin || '' }),
+        el('div', { class: 'g-ps-inkacts' },
+          btn({ onclick: () => { panel().pickInk(i); group = 'heat'; render(); animateIn(); } }, 'sun', `Heat for Ink ${n}`, picked ? 'is-tonal is-on' : 'is-tonal'),
+          remove,
+          one ? el('span', { class: 'g-cap', text: 'A project always keeps one Ink' }) : null));
+      card.style.setProperty('--i', String(i));
+      return card;
+    });
   }
 
   // ---------- Ink heat and printer facts ----------
@@ -240,7 +274,8 @@
     grid.textContent = '';
     let cards = [];
     if (!inf.full) cards = [];
-    else if (tab === 'ink') { mainTitle.textContent = `Heat for slot ${inf.picked + 1}`; cards = heatCards(inf); }
+    else if (tab === 'ink' && group === 'inks') { mainTitle.textContent = 'Inks in this project'; cards = inkCards(inf); }
+    else if (tab === 'ink') { mainTitle.textContent = `Heat for Ink ${inf.picked + 1}`; cards = heatCards(inf); }
     else if (tab === 'printer') { mainTitle.textContent = 'Machine'; cards = machineCards(inf); }
     else {
       const defs = P.PROCESS_ROWS.filter((d) => (searching ? m.test(`${d.label} ${d.group} ${d.help || P.HELP[d.key] || ''}`) : d.group === group));
@@ -248,7 +283,8 @@
       cards = defs.map((d, i) => settingCard(d, inf, i));
     }
     grid.append(...cards);
-    mainCount.textContent = `${cards.length} ${cards.length === 1 ? 'setting' : 'settings'}`;
+    mainCard.classList.toggle('is-inks', tab === 'ink' && group === 'inks');
+    mainCount.textContent = tab === 'ink' && group === 'inks' ? `${cards.length} ${cards.length === 1 ? 'Ink' : 'Inks'}` : `${cards.length} ${cards.length === 1 ? 'setting' : 'settings'}`;
     none.hidden = !!cards.length;
     none.textContent = inf.full ? 'No setting matches this search.' : 'Process settings open once the full slicing engine is installed.';
     if (!inf.full) { mainTitle.textContent = 'Full engine needed'; mainCount.textContent = '0 settings'; }
@@ -423,6 +459,8 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && ![...document.querySelectorAll('.g-pop, .g-scrim, .g-alarm, dialog[open]')].some((n) => n.checkVisibility())) ui.showWorkspace('prepare'); });
 
   ui.onShow('process', () => { render(); animateIn(); readCompare(); });
+  // An Ink removed, merged or recoloured anywhere redraws the list here.
+  document.addEventListener('bsg:inkcolours', () => { if (!root.hidden) render(); });
   ui.ready.then(() => { if (S()) S().onChange(() => { if (!root.hidden) render(); }); });
   ui.addCommand({ label: 'Open every process setting', run: () => ui.showWorkspace('process') });
 
@@ -438,6 +476,7 @@
     openPage: (g, query) => {
       tab = 'process';
       if (g && GROUPS.includes(g)) group = g;
+      else if (!GROUPS.includes(group)) group = GROUPS[0];
       find.input.value = query || '';
       ui.showWorkspace('process');
     },
