@@ -529,7 +529,9 @@
       const remove = el('button', { type: 'button', class: 'g-ibtn g-prep-slotremove', 'aria-label': `Remove Ink ${s.slot}`,
         title: list.length < 2 ? 'A project always keeps one Ink' : `Remove Ink ${s.slot}. It says first where its objects go.`,
         hidden: !isFull(), disabled: list.length < 2, onclick: () => removeSlot(i + 1) }, Kit.icon('trash', 18));
-      box.append(el('div', { class: 'g-prep-slotwrap' }, b, el('span', { class: 'g-prep-slotacts' }, remove, more)));
+      const edit = el('button', { type: 'button', class: 'g-ibtn g-prep-slotedit', 'aria-label': `Edit Ink ${s.slot}`, title: `Edit Ink ${s.slot}: its colour, heat, and what removing it does`,
+        hidden: !isFull(), onclick: () => editInk(i) }, Kit.icon('edit', 18));
+      box.append(el('div', { class: 'g-prep-slotwrap' }, b, el('span', { class: 'g-prep-slotacts' }, edit, remove, more)));
     });
     // On a two-nozzle printer, each Ink goes to the left or right nozzle, or the slicer chooses.
     const plate = ui.plate;
@@ -547,15 +549,7 @@
     } else $('ink-nozzles')?.remove();
     if (isFull() && list.length < 4) {
       box.append(el('button', { type: 'button', class: 'g-prep-slot is-add', 'aria-label': 'Add an Ink slot', title: 'Add an Ink slot',
-        onclick: () => editing(async () => {
-          state.slots.push(state.slots[state.slots.length - 1]);
-          state.trays[state.slots.length - 1] = '';
-          (state.origins ||= [])[state.slots.length - 1] = 'you';
-          state.picked = state.slots.length - 1;
-          await loadInkSets();
-          $('opt-ink').value = state.slots[state.picked];
-          save();
-        }) }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
+        onclick: () => addInk() }, Kit.icon('plus', 18), el('span', { class: 'g-prep-slotname', text: 'Add Ink' })));
     }
     const pickBtn = $('btn-pick-ink');
     if (pickBtn) pickBtn.lastChild.textContent = `Pick Ink ${state.picked + 1}`;
@@ -564,6 +558,20 @@
     renderInkUse();
     renderNozzles();
     ui.inkMap?.render();
+  }
+  // A new Ink starts as a copy of the last one; the picker can then match it to a loaded tray.
+  async function addInk() {
+    if (!isFull() || state.slots.length >= 4) return false;
+    await editing(async () => {
+      state.slots.push(state.slots[state.slots.length - 1]);
+      state.trays[state.slots.length - 1] = '';
+      (state.origins ||= [])[state.slots.length - 1] = 'you';
+      state.picked = state.slots.length - 1;
+      await loadInkSets();
+      $('opt-ink').value = state.slots[state.picked];
+      save();
+    });
+    return true;
   }
   // ---------- Removing and merging Inks, as Bambu Studio deletes a filament ----------
   // The menu on each slot: Edit colour, Remove Ink N, and Merge with each other Ink.
@@ -800,12 +808,138 @@
     Kit.toast(view.handSet ? 'Purge amounts set by hand. The next slice uses them.' : 'Purge amounts are worked out from the Ink colours.');
   }
   $('btn-flush')?.addEventListener('click', () => openFlush());
+  // ---------- Edit Ink N: everything about one Ink in one window ----------
+  // Bambu Studio spreads an Ink over the slot combo, a colour picker, the filament settings and a
+  // delete prompt. Here it is one window: which preset it is and where it came from, its colour,
+  // the heat it asks for, what removing it does before it happens, and adding the next Ink.
+  const EDIT_SWATCHES = ['#FFFFFF', '#000000', '#7D7D7D', '#C12E1F', '#F4A925', '#FFE133', '#00AE42', '#0A2CA5', '#8E44AD', '#F55A74'];
+  async function editInk(i = state.picked) {
+    if (!isFull() || !(i >= 0 && i < state.slots.length)) return;
+    const n = i + 1;
+    const colourName = window.BsgSend?.colourName || ((c) => c);
+    const list = P.slots(state.slots, state.colours);
+    const s = list[i];
+    const set = state.inkSets[i] || {};
+    const presetColour = (P.slots(state.slots, [])[i] || {}).colour || '#888888';
+    const type = P.inkType(set, s.preset) || 'Ink';
+    const brand = String(P.first(set.filament_vendor) || '').trim();
+    const system = Object.keys(set).length > 0;
+    const pre = inkPreset(i);
+    const t = state.temps[i] || {};
+    const heater = P.chamberHeater(state.printer);
+    const chamber = Number(P.first(set.chamber_temperatures)) || 0;
+    const bedPlate = String(P.plate(state.plate).label || 'chosen plate').replace(/^./, (c) => c.toLowerCase()).replace(/\bpei\b/i, 'PEI').replace(/supertack/i, 'SuperTack');
+    const users = ui.plate?.inkUsers ? ui.plate.inkUsers(n) : [];
+    const others = list.filter((k) => k.slot !== n);
+    const view = { colour: (state.colours[i] || s.colour || presetColour).toUpperCase(), nozzle: t.nozzle || pre.nozzle || '', bed: t.bed || pre.bed || '', into: others[0] ? others[0].slot : 0 };
+    const big = el('span', { class: 'g-ink is-xl g-ie-badge', 'aria-hidden': 'true', text: String(n) });
+    const colourLine = el('span', { class: 'g-ie-colourname' });
+    const hexIn = el('input', { type: 'text', class: 'g-field g-ie-hex', id: 'ie-hex', maxlength: '7', spellcheck: 'false', value: view.colour, 'aria-label': `Colour of Ink ${n}, as a hex code` });
+    const swBox = el('div', { class: 'g-ie-swatches', role: 'radiogroup', 'aria-label': `Colour of Ink ${n}` });
+    const backBtn = el('button', { type: 'button', class: 'g-btn is-text is-small', id: 'ie-colour-back', onclick: () => { view.colour = presetColour.toUpperCase(); drawColour(); } }, Kit.icon('undo', 16), 'Back to the preset colour');
+    function drawColour() {
+      big.style.setProperty('--c', view.colour);
+      big.classList.toggle('is-dark', darkInk(view.colour));
+      colourLine.textContent = `${colourName(view.colour) || view.colour}`.replace(/^./, (c) => c.toUpperCase());
+      if (document.activeElement !== hexIn) hexIn.value = view.colour;
+      backBtn.disabled = view.colour === presetColour.toUpperCase();
+      swBox.replaceChildren(...EDIT_SWATCHES.map((c) => el('button', { type: 'button', class: 'g-ie-sw' + (c === view.colour ? ' is-on' : ''), role: 'radio', 'aria-checked': String(c === view.colour),
+        style: { '--c': c }, title: colourName(c) || c, 'aria-label': `Colour ${colourName(c) || c}`, onclick: () => { view.colour = c; drawColour(); } })));
+    }
+    hexIn.addEventListener('input', () => { const v = hexIn.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) { view.colour = ('#' + v.replace('#', '')).toUpperCase(); drawColour(); } });
+    const num = (id, value, label, def) => el('input', { type: 'number', class: 'g-field g-ie-temp', id, min: String(def.min), max: String(def.max), step: '1', value: String(value || ''), 'aria-label': label });
+    const nozIn = num('ie-nozzle', view.nozzle, `Nozzle temperature for Ink ${n}`, NOZZLE);
+    const bedIn = num('ie-bed', view.bed, `Bed temperature for Ink ${n}`, BED);
+    const row = (label, sub, ...ctrl) => el('div', { class: 'g-ie-row' }, el('span', {}, el('b', { text: label }), sub ? el('small', { text: sub }) : null), el('span', { class: 'g-ie-ctrl' }, ...ctrl));
+    const deg = () => el('span', { class: 'g-ie-unit', text: '°C' });
+    const stackRow = (r) => { r.classList.add('is-stack'); return r; };
+    const card = (title, icon, k, ...kids) => el('section', { class: 'g-ie-card', style: { '--i': String(k) } }, el('h3', {}, Kit.icon(icon, 18), title), ...kids);
+    const intoSel = el('select', { class: 'g-field g-ie-into', id: 'ie-into', 'aria-label': `Ink that takes over Ink ${n}'s objects` },
+      ...others.map((k) => el('option', { value: String(k.slot), text: `Ink ${k.slot} · ${k.short}` })));
+    const removeLabel = el('span');
+    const removeBtn = el('button', { type: 'button', class: 'g-btn is-filled is-danger is-small', id: 'ie-remove', disabled: !others.length }, Kit.icon('trash', 16), removeLabel);
+    const after = n < list.length ? `Ink ${n + 1} becomes Ink ${n}${n + 1 < list.length ? ', and the Inks after it move up one number too' : ''}. Their badges show the new numbers.` : 'No Ink comes after it, so no number changes.';
+    const usedLine = users.length ? `${P.inkUsersLine(users)} ${users.length === 1 ? 'prints' : 'print'} with it now.` : 'No object prints with it now.';
+    function drawRemove() {
+      const k = list[view.into - 1];
+      removeLabel.textContent = k ? `Remove and move to Ink ${k.slot}` : 'Remove Ink';
+    }
+    intoSel.addEventListener('change', () => { view.into = Number(intoSel.value); drawRemove(); });
+    drawColour();
+    drawRemove();
+    const result = await Kit.dialog({ title: `Edit Ink ${n}`, wide: true, dismissValue: null, body: (done) => {
+      removeBtn.onclick = () => done('remove');
+      return [
+        el('p', { class: 'g-ie-lede', text: `Everything about Ink ${n} in one place: which Ink it is, its colour and its heat. Removing it says first where its objects go.` }),
+        el('div', { class: 'g-ie-split' },
+          el('div', { class: 'g-ie-col' },
+            card(`Ink ${n}`, 'layers', 0, el('div', { class: 'g-ie-who' }, big, el('div', { class: 'g-ie-whotext' },
+              el('b', { class: 'g-ie-preset', text: s.preset || s.name }),
+              el('span', { class: 'g-ie-chips' },
+                el('span', { class: 'g-itype is-' + (P.typeKind(type) || 'other'), text: type }),
+                brand ? el('span', { class: 'g-ie-chip', text: brand }) : null,
+                el('span', { class: 'g-ie-chip' + (system ? ' is-lock' : ''), title: system ? 'A Bambu Studio preset. It stays as it is: the colour and heat set here belong to this project.' : 'No preset of that name is here, so its settings come from the project file' }, Kit.icon(system ? 'lock' : 'file', 14), system ? 'Preset from Bambu Studio' : 'Named by the project file')),
+              el('small', { class: 'g-cap', text: P.inkOrigin((state.origins || [])[i], state.trays[i]) }),
+              el('button', { type: 'button', class: 'g-btn is-tonal is-small g-ie-pick', id: 'ie-pick', onclick: () => done('pick') }, Kit.icon('search', 16), 'Pick another Ink')))),
+            card('Colour', 'palette', 1, swBox,
+              el('div', { class: 'g-ie-actrow' }, el('label', { class: 'g-ie-hexwrap' }, el('span', { class: 'g-lbl', text: 'Hex' }), hexIn), colourLine),
+              el('div', { class: 'g-ie-actrow' }, backBtn,
+                el('button', { type: 'button', class: 'g-btn is-text is-small', id: 'ie-colour-full', onclick: () => done('colour') }, Kit.icon('palette', 16), 'Full colour picker'))),
+            card('Add another Ink', 'plus', 2,
+              el('div', { class: 'g-ie-actrow is-add' },
+                el('p', { class: 'g-cap', text: list.length < 4 ? 'Starts as a copy of the last Ink, then the picker shows the loaded trays first.' : 'This plate already has four Inks, the most the Ink card holds.' }),
+                el('button', { type: 'button', class: 'g-btn is-tonal is-small', id: 'ie-add', disabled: list.length >= 4, onclick: () => done('add') }, Kit.icon('plus', 16), `Add Ink ${list.length + 1}`)))),
+          el('div', { class: 'g-ie-col' },
+            card('Heat', 'sun', 3,
+              row('Nozzle', pre.ownNozzle ? 'From your calibration' : `The preset says ${pre.nozzle || '-'} °C`, nozIn, deg()),
+              row('Bed', `On the ${bedPlate}, the preset says ${pre.bed || '-'} °C`, bedIn, deg()),
+              row('Chamber', !heater ? 'This printer has no chamber heater' : chamber >= 40 ? `${type} wants a warm chamber, so the printer heats it` : 'Not heated for this Ink',
+                el('b', { class: 'g-ie-fixed', text: heater && chamber ? `${chamber} °C` : 'Off' }))),
+            card(`If you remove Ink ${n}`, 'trash', 4,
+              stackRow(row('Its objects and paint', `${usedLine} Objects and paint in Ink ${n} move to the Ink picked here.`, others.length ? intoSel : el('b', { class: 'g-ie-fixed', text: 'The last Ink stays' }))),
+              row('Inks after it', after),
+              el('div', { class: 'g-ie-actrow' }, removeBtn)))),
+        el('div', { class: 'g-dialog-actions' },
+          el('button', { type: 'button', class: 'g-btn is-text', onclick: () => done(null) }, Kit.icon('x', 18), 'Cancel'),
+          el('button', { type: 'button', class: 'g-btn is-filled', id: 'ie-save', dataset: { g: 'cta' }, onclick: () => done('save') }, Kit.icon('check', 18), `Save Ink ${n}`)),
+      ];
+    } });
+    if (!result) return;
+    if (i >= state.slots.length || state.slots[i] !== s.preset) return;
+    if (result === 'save') {
+      const nz = P.clampValue(NOZZLE, nozIn.value);
+      const bd = P.clampValue(BED, bedIn.value);
+      const temps = (state.temps[i] ||= {});
+      if (nz && String(nz) !== String(pre.nozzle)) temps.nozzle = nz; else delete temps.nozzle;
+      if (bd && String(bd) !== String(pre.bed)) temps.bed = bd; else delete temps.bed;
+      const colour = view.colour === presetColour.toUpperCase() ? '' : view.colour;
+      ui.preparePanel.setColour(i, colour);
+      state.picked = i;
+      renderSlots();
+      renderTemps();
+      save();
+      ui.invalidateSlice?.();
+      Kit.toast(`Ink ${n} saved: ${colourLine.textContent}, nozzle ${nz || pre.nozzle} °C, bed ${bd || pre.bed} °C.`, { tone: 'ok' });
+    } else if (result === 'pick') pickInk(i);
+    else if (result === 'colour') ui.colour?.open(i);
+    else if (result === 'remove') {
+      const k = list[view.into - 1];
+      const ok = await Kit.confirmTwoKey({ title: `Remove Ink ${n}?`, confirmLabel: `Remove Ink ${n}`,
+        body: [`Ink ${n}, ${s.name}, leaves this project.`, users.length ? `${P.inkUsersLine(users)} then ${users.length === 1 ? 'prints' : 'print'} with Ink ${k.slot}, ${k.short}.` : 'No object prints with it.', after] });
+      if (ok) await removeSlot(n, view.into);
+    } else if (result === 'add') {
+      const added = await addInk();
+      if (added) pickInk(state.slots.length - 1);
+    }
+  }
+  ui.addCommand({ label: 'Edit the picked Ink', when: () => isFull(), run: () => { ui.showWorkspace('prepare'); editInk(state.picked); } });
   function slotMenu(i, x, y) {
     if (!isFull()) return;
     const list = P.slots(state.slots, state.colours);
     const n = i + 1;
     const one = list.length < 2;
     Kit.menu(Math.max(8, x), y, [
+      { label: `Edit Ink ${n}: colour, heat, remove`, icon: 'edit', run: () => editInk(i) },
       { label: `Pick another Ink for Ink ${n}`, icon: 'search', run: () => pickInk(i) },
       { label: 'Edit colour', icon: 'palette', run: () => ui.colour && ui.colour.open(i) },
       { label: one ? 'Remove Ink (the last Ink stays)' : `Remove Ink ${n}`, icon: 'trash', disabled: one, run: () => removeSlot(n) },
@@ -1489,6 +1623,7 @@
     removeInk: (n, into = 0) => removeSlot(n, into),
     openPicker: (i) => pickInk(i),
     openFlush: () => openFlush(),
+    editInk: (i) => editInk(i),
     pickInk(i) { if (i >= 0 && i < state.slots.length) { state.picked = i; if (isFull()) $('opt-ink').value = state.slots[i]; renderSlots(); renderTemps(); } },
     syncInks: () => $('btn-sync-ink').click(),
     // A colour chosen in the colour picker for one Ink slot; '' goes back to the default colour.

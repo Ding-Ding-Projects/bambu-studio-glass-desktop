@@ -61,3 +61,17 @@ test('Prepare keeps where each Ink came from and puts Remove on the Ink itself',
   assert.match(src, /'slots', 'trays', 'origins', 'inkSets'/);
   assert.match(src, /id: 'ink-heat-tiles'/);
 });
+
+test('Edit Ink N gathers the Ink, its colour, its heat, removing it and adding the next Ink in one window', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'ui', 'preparepanel.js'), 'utf8');
+  assert.match(src, /class: 'g-ibtn g-prep-slotedit'/);
+  assert.match(src, /title: `Edit Ink \$\{n\}`/);
+  for (const id of ['ie-pick', 'ie-hex', 'ie-nozzle', 'ie-bed', 'ie-into', 'ie-remove', 'ie-add', 'ie-save', 'ie-colour-full', 'ie-colour-back']) assert.ok(src.includes(`'${id}'`), id);
+  // Removing from the window still asks with two keys, then moves the objects to the Ink picked there.
+  assert.match(src, /confirmTwoKey\(\{ title: `Remove Ink \$\{n\}\?`[\s\S]*?removeSlot\(n, view\.into\)/);
+  // The slot menu, the slot's button and the command bar all reach it; nothing they reached before went away.
+  assert.match(src, /label: `Edit Ink \$\{n\}: colour, heat, remove`/);
+  assert.match(src, /label: 'Edit the picked Ink'/);
+  assert.match(src, /label: `Pick another Ink for Ink \$\{n\}`/);
+  assert.match(src, /ondblclick: \(\) => \{ if \(ui\.colour\) ui\.colour\.open\(i\); \}/);
+});

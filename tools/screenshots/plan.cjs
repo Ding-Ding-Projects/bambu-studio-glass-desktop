@@ -208,6 +208,8 @@ module.exports = {
     { name: 'prepare-ink-picker-all', run: click('.g-pk-tabs button:nth-child(3)') + type('.g-dialog input[type=search]', 'PETG'), wait: 1800, after: escape },
     { name: 'prepare-flush', run: click('#btn-flush'), wait: 2200 },
     { name: 'prepare-flush-hand', run: commit('.g-fl-cell:not(.is-same) input', '480') + commit('#fl-mult', '1.2'), wait: 1500, after: escape },
+    { name: 'prepare-ink-edit', run: click('.g-prep-slotedit'), wait: 2000 },
+    { name: 'prepare-ink-edit-colour', run: click('.g-ie-sw:nth-child(4)') + commit('#ie-nozzle', '230'), wait: 1200, after: escape },
     // The Ink map with the Ink Dispenser read: each tray wired to its Ink, and on to the objects.
     { name: 'ink-map-trays', run: go('inkmap'), wait: 1800, after: go('device') },
     { name: 'device-camera', run: `document.querySelector('#card-camera').scrollIntoView({ block: 'center' });` + click('#cam-toggle'), wait: 3500 },
