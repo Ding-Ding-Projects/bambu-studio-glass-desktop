@@ -16,7 +16,7 @@ Every message slides into a stack in the corner: done and info messages go away 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Toasts in a corner and the bell in the top bar with an unread count; no centre that keeps every notice.
+From the app's record, docs/app-features.md: Built in the app. Toasts in a corner; the bell counts problems not seen and lists the newest. The Notices page (bell, tab menu or command search) keeps up to 1000 notices on this computer, also after a restart, grouped by day in Eastern time, with search, a Problems, Warnings or Done filter, Mark all read and Clear all. A notice's own button works again from the list while the window stays open (app/ui/notices.js, app/ui/lib/notices.js).
 
 ## Settings
 
