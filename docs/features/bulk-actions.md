@@ -16,7 +16,7 @@ Every list on this website can pick many rows. On the Activity page you tick row
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Multi-device selects all shown printers and pauses, resumes or sends to them; other lists do not.
+From the app's record, docs/app-features.md: Partly built in the app. Multi-device selects all shown printers and pauses, resumes or sends to them. Print history's Select ticks rows, and one bar exports or removes them together, with Undo. Notices has the same Select, with Mark read too. Other lists do not yet.
 
 ## Settings
 

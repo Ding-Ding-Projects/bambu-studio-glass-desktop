@@ -66,7 +66,40 @@
     return out;
   }
 
-  const api = { MAX, SHOW, toneOf, parse, add, counts, filter, groups, dayKey, time };
+  // Takes the notices with these ids out in one go, and gives back the ones taken, for Undo.
+  function removeMany(list, ids) {
+    const gone = new Set(ids);
+    return { list: list.filter((n) => !gone.has(n.id)), removed: list.filter((n) => gone.has(n.id)).map((n) => ({ ...n })) };
+  }
+  // Puts removed notices back in date order, skipping any already there, within the cap.
+  function restore(list, removed) {
+    const have = new Set(list.map((n) => n.id));
+    const back = parse(JSON.stringify(removed || [])).filter((n) => !have.has(n.id));
+    return { list: [...list, ...back].sort((a, b) => b.at - a.at).slice(0, MAX), restored: back.length };
+  }
+
+  // Export: a spreadsheet that cannot run formulas, or JSON, newest first.
+  const NAME = { ok: 'Done', warn: 'Warning', danger: 'Problem' };
+  function cell(v) {
+    let t = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function toCsv(list) {
+    const rows = [['Time (Eastern)', 'Kind', 'Read', 'Notice', 'Button']];
+    for (const n of list) rows.push([`${dayKey(n.at)} ${timeFmt.format(new Date(n.at))}`, NAME[n.tone] || 'Done', n.read ? 'yes' : 'no', n.text, n.action || '']);
+    return rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+  function toJson(list, now = Date.now()) {
+    return JSON.stringify({ kind: 'bambu-studio-glass notices', version: 1, exported: new Date(now).toISOString(), count: list.length,
+      notices: list.map((n) => ({ at: new Date(n.at).toISOString(), kind: NAME[n.tone] || 'Done', read: !!n.read, text: n.text, ...(n.action ? { button: n.action } : {}) })) }, null, 2) + '\n';
+  }
+  function fileName(kind, now = Date.now()) {
+    const hm = timeFmt.format(new Date(now)).replace(':', '');
+    return `notices-${dayKey(now)}-${hm}.${kind === 'json' ? 'json' : 'csv'}`;
+  }
+
+  const api = { MAX, SHOW, toneOf, parse, add, counts, filter, groups, dayKey, time, removeMany, restore, toCsv, toJson, fileName };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BsgNotices = api;
 })(typeof window !== 'undefined' ? window : globalThis);

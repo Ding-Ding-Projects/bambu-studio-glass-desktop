@@ -355,6 +355,16 @@ module.exports = {
     { name: 'prints-select', run: go('prints') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const p = window.bsgUi.printHistory; await p.refresh(); p.toggle('stats', false); p.select(true); const rows = [...document.querySelectorAll('#ws-prints .g-ph-rows .g-ph-row')]; [0, 1, 3].forEach((i) => rows[i] && rows[i].click());`, wait: 1500 },
     { name: 'prints-export', run: `document.querySelector('#ph-export').click();`, wait: 900, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
     { name: 'prints-remove', run: `document.querySelector('#ph-sel-remove').click();`, wait: 1200, after: `[...document.querySelectorAll('.g-dialog button')].find((b) => /^Cancel$/.test(b.textContent.trim()))?.click(); window.bsgUi.printHistory.select(false);` },
+    // Notices: tick three and act on them together, the Export list menu, and Remove asking first.
+    { name: 'notices-select', run: go('notices') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const N = window.bsgUi.notices; const t = Date.now(); N.seed([
+      { id: 'a', text: 'The H2C stopped answering. Check it is on and on this network.', tone: 'danger', at: t - 60000, read: false },
+      { id: 'b', text: 'Saved HydroNest body.stl.', tone: 'ok', at: t - 240000, read: false },
+      { id: 'c', text: 'Bed heating has no tune yet.', tone: 'warn', at: t - 1260000, read: false },
+      { id: 'd', text: 'Sliced Plate 1 in 2 min 14 s.', tone: 'ok', at: t - 86400000, read: true },
+      { id: 'e', text: 'The slice stopped: an object hangs over the edge of the plate.', tone: 'danger', at: t - 86400000 - 720000, read: true }]);
+      N.show('all'); N.select(true); N.pick(['a', 'b', 'd']);`, wait: 1600 },
+    { name: 'notices-export', run: `document.querySelector('#nt-export').click();`, wait: 900, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
+    { name: 'notices-remove', run: `document.querySelector('#nt-sel-remove').click();`, wait: 1200, after: `[...document.querySelectorAll('.g-dialog button')].find((b) => /^Cancel$/.test(b.textContent.trim()))?.click(); window.bsgUi.notices.select(false);` },
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },

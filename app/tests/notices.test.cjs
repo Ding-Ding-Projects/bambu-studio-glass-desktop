@@ -80,3 +80,28 @@ test('every page in the tab menu sits at the same place as its id in the tab lis
   const extra = JSON.parse(w.match(/const extra = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
   assert.deepEqual(pages, extra);
 });
+
+test('many notices go in one step and come back in order with Undo; exports cannot run formulas', () => {
+  const t = Date.UTC(2026, 11, 15, 23, 0);
+  let list = [];
+  for (let i = 0; i < 5; i++) list = N.add(list, { text: `Notice ${i}`, tone: i === 2 ? 'danger' : 'ok', at: t + i * 60000, action: i === 4 ? 'Open Device' : '' }).list;
+  const ids = [list[0].id, list[2].id, 'missing'];
+  const r = N.removeMany(list, ids);
+  assert.deepEqual(r.list.map((n) => n.text), ['Notice 3', 'Notice 1', 'Notice 0']);
+  assert.deepEqual(r.removed.map((n) => n.text), ['Notice 4', 'Notice 2']);
+  const back = N.restore(r.list, r.removed);
+  assert.equal(back.restored, 2);
+  assert.deepEqual(back.list.map((n) => n.text), list.map((n) => n.text));
+  assert.equal(N.restore(back.list, r.removed).restored, 0, 'nothing twice');
+
+  const csv = N.toCsv([{ ...list[0], text: '=HYPERLINK("x"), then more' }, list[2]]);
+  const lines = csv.split('\r\n');
+  assert.equal(lines[0], 'Time (Eastern),Kind,Read,Notice,Button');
+  assert.equal(lines[1], `2026-12-15 18:04,Done,no,"'=HYPERLINK(""x""), then more",Open Device`);
+  assert.equal(lines[2], '2026-12-15 18:02,Problem,no,Notice 2,');
+  const json = JSON.parse(N.toJson([list[0]], t));
+  assert.equal(json.kind, 'bambu-studio-glass notices');
+  assert.equal(json.count, 1);
+  assert.deepEqual(json.notices[0], { at: new Date(t + 4 * 60000).toISOString(), kind: 'Done', read: false, text: 'Notice 4', button: 'Open Device' });
+  assert.equal(N.fileName('json', t), 'notices-2026-12-15-1800.json');
+});

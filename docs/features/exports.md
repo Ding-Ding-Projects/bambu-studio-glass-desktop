@@ -16,7 +16,7 @@ The Activity page exports notifications, history and this website's settings, an
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. G-code export, the melody picks file and the Melody creator file; lists do not export. The website now also exports an encrypted 7z (AES-256, names hidden) and imports it back with its password on the Activity page.
+From the app's record, docs/app-features.md: Partly built in the app. G-code export, the melody picks file, the Melody creator file, Print history's Export list (CSV or JSON, every print shown or just the ticked ones), the Notices page's Export list (the same, for notices), and a Bambu Studio 3MF that keeps an object's modifiers, holes and support shapes as parts; other lists do not export yet. The website now also exports an encrypted 7z (AES-256, names hidden) and imports it back with its password on the Activity page.
 
 ## Settings
 
