@@ -145,7 +145,9 @@
         control(def, value),
         roundBtn({ class: 'g-ibtn g-ps-round g-ps-reset', disabled: !p.changed, onclick: () => S().reset(def.key) }, 'undo', `Reset ${def.label.toLowerCase()} to the preset value`)),
       el('p', { class: 'g-ps-help', text: def === P.STARTUP ? P.startupHelp(value, inf.startupModes) : P.HELP[def.key] || '' }),
-      el('p', { class: 'g-ps-from', text: from }));
+      el('p', { class: 'g-ps-from' },
+        el('span', { class: `g-ps-tag is-${p.changed ? 'you' : hasPreset ? 'preset' : 'engine'}`, text: p.changed ? 'Yours' : hasPreset ? 'Preset' : 'Engine default' }),
+        el('span', { text: from })));
     card.style.setProperty('--i', String(i));
     return card;
   }

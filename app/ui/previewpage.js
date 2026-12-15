@@ -212,6 +212,10 @@
     const block = s && ui.printBlock ? ui.printBlock() : '';
     $('btn-print-plate').disabled = !s || !!block;
     $('btn-print-plate').title = block || '';
+    // Print says why it is off, in words on the page, not only in a tooltip.
+    const why = !s ? 'Slice this plate first. Print plate turns on once it is sliced.' : block || '';
+    $('pv-print-why').hidden = !why;
+    $('pv-print-why-text').textContent = why;
     $('btn-export').disabled ||= !!block;
     if (!s) {
       $('r-time').textContent = 'Nothing sliced yet';

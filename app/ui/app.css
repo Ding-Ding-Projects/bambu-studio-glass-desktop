@@ -5,10 +5,12 @@
 #titlebar .g-logo { width: 34px; height: 34px; background: url("brand/glass-64.png") center / contain no-repeat; animation: none; }
 .g-bar { position: relative; z-index: 2; margin: 10px 10px 0; height: 56px; flex: none; border-radius: 22px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; -webkit-app-region: drag; user-select: none; }
 .g-bar button, .g-bar a, .g-bar input, .g-bar select, .g-bar-printer { -webkit-app-region: no-drag; }
-.g-bar-printer { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: min(26vw, 280px); padding-left: 12px; border-radius: 999px; background: var(--field); border: 1px solid var(--edge); }
-.g-bar-printer select { min-width: 0; height: 34px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; }
+.g-bar-printer { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: min(30vw, 320px); padding-left: 12px; border-radius: 999px; background: var(--field); border: 1px solid var(--edge); }
+.g-bar-printer-lines { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; padding: 3px 0; }
+.g-bar-printer-for { font-size: 10.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--acc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px; }
+.g-bar-printer select { min-width: 0; height: 24px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; }
 .g-bar-printer .g-combo { min-width: 0; }
-.g-bar-printer .g-combo-btn { height: 34px; min-height: 34px; border: 0; background: transparent; font-size: 13px; }
+.g-bar-printer .g-combo-btn { height: 24px; min-height: 24px; padding-left: 2px; border: 0; background: transparent; font-size: 13px; }
 @media (max-width: 900px) { .g-bar-printer { max-width: 40vw; } }
 .g-appname { font-size: 15px; font-weight: 800; white-space: nowrap; }
 .g-bar > .g-chip { max-width: 220px; color: var(--muted); }
@@ -517,6 +519,10 @@ body[data-ws=prepare] .g-toasts, body[data-ws=preview] .g-toasts { bottom: 100px
 .g-prep-menu { width: 100%; }
 .g-prep-platetype { position: absolute; top: 76px; left: 26px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--muted); pointer-events: none; }
 .g-prep-plateline { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; }
+#prepare-stage .g-actions > #btn-slice { flex: none; white-space: nowrap; }
+/* The plate line repeats the plate name and its plate type. When the bar is too narrow to show it whole, drop it rather than show cut letters. */
+#prepare-stage .g-actions { container: plate-bar / inline-size; }
+@container plate-bar (max-width: 600px) { #prepare-stage .g-prep-plateline:not(.stage-narrow *) { display: none; } }
 .g-prep-plateline strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-prep-plateline span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-actions .g-btn.is-tonal { height: 48px; border-radius: 24px; flex: none; }
@@ -897,7 +903,7 @@ body.bsg-anim .g-sp-dash { animation: g-sp-flow 1s linear infinite; }
 .g-sp-opt.is-changed { border-color: color-mix(in srgb, var(--acc) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); }
 .g-sp-opt-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .g-sp-opt-txt b { font-size: 14px; display: flex; align-items: center; gap: 6px; }
-.g-sp-opt-txt .g-cap { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-sp-opt-txt .g-cap { font-size: 12px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .g-sp-from { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--muted); opacity: .85; }
 .g-sp-opt.is-changed .g-sp-from { color: var(--acc); opacity: 1; }
 .g-sp-opt:has(input:disabled) { opacity: .55; cursor: default; }

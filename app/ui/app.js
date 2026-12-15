@@ -74,7 +74,7 @@
     state.busy = on;
     document.body.classList.toggle('g-busy', on);
     $('btn-slice').disabled = !on && !hasModel();
-    $('btn-slice-label').textContent = on ? 'Queue after ' + label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice plate';
+    $('btn-slice-label').textContent = on ? 'Queue after ' + label : ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : 'Slice this plate';
     if (on) $('btn-slice').setAttribute('aria-label', $('btn-slice-label').textContent);
     else ui.sliceQueue?.updateButton();
   }

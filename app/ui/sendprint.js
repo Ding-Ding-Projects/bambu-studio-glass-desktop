@@ -173,11 +173,11 @@
           mapList, mapNote);
         const DEFAULTS = { ...st };
         const sw = {
-          levelling: swRow('sp-level', 'Bed levelling', 'Probes the plate first.', st.levelling),
-          flowCali: swRow('sp-flow', 'Flow calibration', 'Tunes flow for this Ink first.', st.flowCali),
-          timelapse: swRow('sp-lapse', 'Timelapse', 'Records the chamber camera.', st.timelapse),
-          useAms: swRow('sp-ams', 'Use the Ink Dispenser', 'Feeds from the Ink Dispenser slots.', st.useAms),
-          start: swRow('sp-start', 'Start printing after upload', 'Off leaves the file on the printer.', st.start),
+          levelling: swRow('sp-level', 'Bed levelling', 'Adds a few minutes. Probes the plate for an even first layer.', st.levelling),
+          flowCali: swRow('sp-flow', 'Flow calibration', 'Adds a few minutes. Measures how this Ink flows first.', st.flowCali),
+          timelapse: swRow('sp-lapse', 'Timelapse', 'Adds a little time per layer. One camera picture each layer.', st.timelapse),
+          useAms: swRow('sp-ams', 'Use the Ink Dispenser', 'Adds no time. Off prints from the spool on the back.', st.useAms),
+          start: swRow('sp-start', 'Start printing after upload', 'Adds no time. Off waits on the printer until you start it there.', st.start),
         };
         const swNote = el('p', { class: 'g-cap', id: 'sp-sw-note' });
         // The melodies are in the G-code already; changing them means slicing again.

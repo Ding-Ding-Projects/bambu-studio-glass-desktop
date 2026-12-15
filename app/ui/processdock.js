@@ -27,12 +27,19 @@
   const tabBtn = (view, label) => el('button', { type: 'button', id: `pd-tab-${view}`, dataset: { view }, 'aria-pressed': String(view === 'quick'), 'aria-controls': view === 'all' ? 'prep-all' : 'card-process' },
     el('span', { class: 'g-ck', 'aria-hidden': 'true' }, Kit.icon('check', 14)), el('span', { class: 'g-pd-tablabel', text: label }));
   const tabs = el('div', { class: 'g-seg g-pd-tabs', role: 'group', 'aria-label': 'What the dock shows' }, tabBtn('quick', 'Quick settings'), tabBtn('all', 'All process settings'));
+  // Each view says how much it shows, so nobody has to guess what the other one holds.
+  const VIEW_NOTE = {
+    quick: 'Quick settings: the printer, Ink, process and melody cards, with the settings most prints change.',
+    all: `All process settings: every one of the ${P.PROCESS_ROWS.length} process settings, by section, each tagged with where its value comes from.`,
+  };
+  const tabNote = el('p', { class: 'g-cap g-pd-tabnote', id: 'pd-tabnote', 'aria-live': 'polite', text: VIEW_NOTE.quick });
+  for (const b of tabs.querySelectorAll('button')) b.title = VIEW_NOTE[b.dataset.view];
   const head = el('div', { class: 'g-pd-dock', id: 'pd-dock' },
     el('div', { class: 'g-pd-dockhead' },
       el('span', { class: 'g-pd-dockic' }, Kit.icon('folder', 20)),
       el('h2', { text: 'Properties' }),
       el('span', { class: 'g-chip g-pd-docked' }, Kit.icon('pin', 14), 'Docked beside the 3D view')),
-    tabs);
+    tabs, tabNote);
   dockRoot.prepend(head);
 
   // ---------- All process settings ----------
@@ -153,6 +160,7 @@
     dockRoot.classList.toggle('is-all', on);
     allBtn.setAttribute('aria-expanded', String(on));
     for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.view === 'all') === on));
+    tabNote.textContent = VIEW_NOTE[on ? 'all' : 'quick'];
     dockRoot.classList.remove('is-opening', 'is-closing'); void dockRoot.offsetWidth;
     dockRoot.classList.add(on ? 'is-opening' : 'is-closing');
     clearTimeout(dockRoot.swapTimer);

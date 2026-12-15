@@ -108,7 +108,7 @@
   }
 
   // The Slice button's words for the chosen place.
-  const sliceLabel = (d) => (!d || d.kind === 'local' ? 'Slice plate' : `Slice on ${d.label}`);
+  const sliceLabel = (d) => (!d || d.kind === 'local' ? 'Slice this plate' : `Slice on ${d.label}`);
 
   // Settings to save from what was typed: empty optional fields left out, numbers as numbers,
   // and a secret only when something new was typed (an empty one keeps the saved secret).

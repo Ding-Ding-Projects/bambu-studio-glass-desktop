@@ -716,8 +716,13 @@
       const sig = JSON.stringify([selected, printers.map((p) => [p.id, p.name, connected.has(p.id), p.status?.state || ''])]);
       if (barPick.dataset.sig === sig) return;
       barPick.dataset.sig = sig;
-      const opts = printers.map((p) => Kit.el('option', { value: p.id, text: window.BsgSend.printerLine(p, connected.has(p.id)).label }));
-      barPick.replaceChildren(...(opts.length ? opts : [Kit.el('option', { value: '', text: 'No printer yet' })]),
+      // Two jobs, two lines: the top line names the printer Prepare slices for, this one the printer prints go to.
+      const opts = printers.map((p) => {
+        const on = connected.has(p.id);
+        const line = window.BsgSend.printerLine(p, on).label;
+        return Kit.el('option', { value: p.id, text: on ? `Connected to ${line}` : line });
+      });
+      barPick.replaceChildren(...(opts.length ? opts : [Kit.el('option', { value: '', text: 'No printer connected yet' })]),
         Kit.el('option', { value: ADD, text: 'Add a printer…' }));
       barPick.value = selected || '';
       const on = !!selected && connected.has(selected);
@@ -732,6 +737,14 @@
       if (!connected.has(id)) { heldOff.delete(id); await connect(id); }
     });
     document.addEventListener('bsg:printers', renderBar);
+    // The top line: the printer Prepare slices for, as Bambu Studio's printer preset names it.
+    const renderFor = (e) => {
+      const name = (e && e.detail && e.detail.printer) || ui.preparePanel?.state?.().printer || '';
+      const model = window.BsgPrepare ? window.BsgPrepare.splitPreset(name).model : name;
+      $('bar-printer-for').textContent = model ? `Slicing for ${model.replace(/^Bambu Lab\s+/i, '')}` : 'Slicing for the chosen printer';
+    };
+    document.addEventListener('bsg:sliceprinter', renderFor);
+    document.addEventListener('bsg:presets', () => renderFor());
     if (window.Kit.dropdown) window.Kit.dropdown(barPick);
   }
 

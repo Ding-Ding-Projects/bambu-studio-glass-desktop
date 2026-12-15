@@ -31,7 +31,8 @@
     <strong class="g-appname">Bambu Studio Glass</strong>
     <span class="g-chip" id="project-name">No model open</span>
     <label class="g-bar-printer" id="bar-printer" hidden><span class="g-dot" id="bar-printer-dot" aria-hidden="true"></span><span class="g-sr">Printer</span>
-      <select id="bar-printer-pick" aria-label="Printer"></select>
+      <span class="g-bar-printer-lines"><small class="g-bar-printer-for" id="bar-printer-for">Slicing for the chosen printer</small>
+      <select id="bar-printer-pick" aria-label="Printer to send to"></select></span>
     </label>
     <span class="g-spacer"></span>
     <button class="g-palette" id="btn-palette" type="button" aria-label="Search or run a command" aria-keyshortcuts="Control+Shift+F">
@@ -105,7 +106,7 @@
             <button class="g-btn is-tonal g-dest-chip" id="btn-slice-where" type="button" aria-haspopup="dialog" aria-label="Where to slice: This computer" title="Where to slice: This computer" hidden><span id="slice-where-icon"><span data-icon="cube" data-size="20"></span></span><span class="g-sr" id="slice-where-label">This computer</span></button>
             <button class="g-btn is-tonal" id="btn-prep-print" type="button" aria-label="Print plate" title="Print plate" disabled><span data-icon="printer" data-size="18"></span><span class="g-act-text">Print plate</span></button>
             <button class="g-ibtn" id="cancel-waiting-slice" type="button" aria-label="Cancel queued slice" title="Cancel queued slice" hidden><span data-icon="x" data-size="18"></span></button>
-            <button class="g-btn is-filled" id="btn-slice" type="button" data-g="cta" disabled><span data-icon="layers" data-size="20"></span><span id="btn-slice-label">Slice plate</span></button>
+            <button class="g-btn is-filled" id="btn-slice" type="button" data-g="cta" disabled><span data-icon="layers" data-size="20"></span><span id="btn-slice-label">Slice this plate</span></button>
           </div>
           <div class="g-prep-slicing" id="slice-card" role="status" aria-live="polite" hidden>
             <div class="g-glass g-prep-slicecard" data-g="dialog">
@@ -292,8 +293,9 @@
           <button class="g-btn is-text" id="btn-open-gcode" type="button"><span data-icon="folder" data-size="18"></span>Open G-code</button>
           <div class="g-pv-actions">
             <button class="g-btn is-tonal" id="btn-export" type="button" disabled><span data-icon="download" data-size="18"></span>Export G-code</button>
-            <button class="g-btn is-filled" id="btn-print-plate" type="button" disabled><span data-icon="printer" data-size="18"></span>Print plate</button>
+            <button class="g-btn is-filled" id="btn-print-plate" type="button" disabled aria-describedby="pv-print-why"><span data-icon="printer" data-size="18"></span>Print plate</button>
           </div>
+          <p class="g-pv-why" id="pv-print-why" aria-live="polite"><span data-icon="info" data-size="16"></span><span id="pv-print-why-text">Slice this plate first. Print plate turns on once it is sliced.</span></p>
         </aside>
       </section>
 

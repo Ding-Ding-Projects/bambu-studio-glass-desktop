@@ -369,7 +369,7 @@
   const STEPS = [
     { title: 'Open a model', then: 'Then: check the printer and Ink.', button: 'Open a model', icon: 'folder', run: () => ui.pickModel && ui.pickModel() },
     { title: 'Check the printer and Ink', then: 'Then: slice the plate.', button: 'These are right', icon: 'check', run: () => { checked = true; drawOne(); } },
-    { title: 'Slice the plate', then: 'Then: send it to a printer.', button: 'Slice plate', icon: 'layers', run: () => $('btn-slice').click() },
+    { title: 'Slice the plate', then: 'Then: send it to a printer.', button: 'Slice this plate', icon: 'layers', run: () => $('btn-slice').click() },
     { title: 'Send the plate to a printer', then: 'Then: watch it print on Device.', button: 'Print plate', icon: 'printer', run: () => $('btn-prep-print').click() },
   ];
   let checked = false;

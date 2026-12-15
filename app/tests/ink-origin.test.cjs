@@ -75,3 +75,15 @@ test('Edit Ink N gathers the Ink, its colour, its heat, removing it and adding t
   assert.match(src, /label: `Pick another Ink for Ink \$\{n\}`/);
   assert.match(src, /ondblclick: \(\) => \{ if \(ui\.colour\) ui\.colour\.open\(i\); \}/);
 });
+
+test('The title bar names the printer to slice for and the printer to send to on two lines, and Print says why it is off', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'ui', 'index.html'), 'utf8');
+  const device = fs.readFileSync(path.join(__dirname, '..', 'ui', 'device.js'), 'utf8');
+  const preview = fs.readFileSync(path.join(__dirname, '..', 'ui', 'previewpage.js'), 'utf8');
+  assert.match(html, /id="bar-printer-for">Slicing for/);
+  assert.match(html, /<span id="btn-slice-label">Slice this plate<\/span>/);
+  assert.match(html, /id="pv-print-why"/);
+  assert.match(device, /`Slicing for \$\{/);
+  assert.match(device, /`Connected to \$\{line\}`/);
+  assert.match(preview, /Slice this plate first\. Print plate turns on once it is sliced\./);
+});

@@ -283,6 +283,7 @@
     if (!r || !r.ok) { Kit.toast(r && r.error ? r.error : 'The printer presets could not be read.', { error: true }); return; }
     const previousMode = currentStartup();
     state.printer = r.printer || name;
+    document.dispatchEvent(new CustomEvent('bsg:sliceprinter', { detail: { printer: state.printer } }));
     state.offeredModes = r.startup_modes;
     checkStartupSupport();
     if (currentStartup() !== previousMode) invalidateStartup();

@@ -12,7 +12,7 @@
       if (document.body.classList.contains('g-busy')) return;
       const label = $('btn-slice-label');
       const blocker = queue.blocker;
-      const normal = ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : t('Slice plate', '切片');
+      const normal = ui.destinations ? BsgDest.sliceLabel(ui.destinations.current()) : t('Slice this plate', '切呢塊板');
       const queued = queue.waiting.find((job) => here(job) && job.kind === 'slice');
       const next = queued ? t('Queued', '已排隊') + ' · #' + (queue.waiting.indexOf(queued) + 1)
         : blocker ? t('Queue slice', '切片排隊') : normal;

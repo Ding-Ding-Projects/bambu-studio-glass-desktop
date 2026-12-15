@@ -39,7 +39,7 @@ test('the remote steps follow the phases the routes report', () => {
   assert.deepEqual(D.REMOTE_STEPS.map((s) => s.id), ['send', 'slice', 'download']);
   assert.equal(D.remoteStepIndex('download'), 2);
   assert.equal(D.remoteStepIndex('anything else'), 0);
-  assert.equal(D.sliceLabel({ kind: 'local' }), 'Slice plate');
+  assert.equal(D.sliceLabel({ kind: 'local' }), 'Slice this plate');
   assert.equal(D.sliceLabel({ kind: 'aws', label: 'Print farm' }), 'Slice on Print farm');
 });
 

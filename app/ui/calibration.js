@@ -78,7 +78,12 @@
       const on = i === st.kind;
       kindsBox.append(el('button', { class: `g-cal-kind${on ? ' is-on' : ''}`, type: 'button', 'aria-pressed': String(on), onclick: () => pickKind(i) },
         el('span', { class: 'g-cal-kindico' }, Kit.icon(k.icon, 22)),
-        el('span', { class: 'g-cal-kindtext' }, el('b', { text: k.name }), el('span', { class: 'g-cap', text: k.line }), el('span', { class: 'g-cal-last', text: lastLine(k) }))));
+        el('span', { class: 'g-cal-kindtext' },
+          el('span', { class: 'g-cal-kindname' }, el('b', { text: k.name }),
+            // The order to run them in: flow dynamics first, as Bambu Studio's calibration guide does, then the rest.
+            i === 0 ? el('span', { class: 'g-cal-start', title: 'Run this one first: the others measure better once the flow is right' }, Kit.icon('spark', 12), 'Start here')
+              : el('span', { class: 'g-cal-order', text: `Step ${i + 1}` })),
+          el('span', { class: 'g-cap', text: k.line }), el('span', { class: 'g-cal-last', text: lastLine(k) }))));
     }
     if (!shown.length) kindsBox.append(el('p', { class: 'g-cap', text: 'No calibration matches this search.' }));
   }
