@@ -10,7 +10,7 @@ Finds the code editors you have and opens a project or a file in the one you cho
 
 ## On this website
 
-Every document on the Docs page has an Open in your editor menu beside its source: vscode.dev, github.dev, a suggested change on GitHub, VS Code on this computer, or the clone command for any other editor. The last one you picked comes first. The website cannot look for the editors you have installed; the app will.
+Every document on the Docs page has an Open in your editor menu beside its source: vscode.dev, github.dev, a suggested change on GitHub, VS Code on this computer, or the clone command for any other editor. The last one you picked comes first. The website cannot look for the editors you have installed; the desktop app's Open in your editor page finds them.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/docs/building.html)
 

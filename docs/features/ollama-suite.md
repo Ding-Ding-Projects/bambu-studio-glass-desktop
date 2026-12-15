@@ -10,7 +10,7 @@ Manages AI models that run on your own PC through Ollama.
 
 ## On this website
 
-The Models tab on the Tools page plans a model for Ollama: the model it starts from, an optional adapter, the settings you turn on, a system message, an example conversation, a template and a licence. It checks them, writes the Modelfile and lists the ollama commands to make, run, inspect and remove the model. It also reads a Modelfile you open and names any line it could not use. The website makes no network calls, so it cannot list, pull or run your models; the app will.
+The Models tab on the Tools page plans a model for Ollama: the model it starts from, an optional adapter, the settings you turn on, a system message, an example conversation, a template and a licence. It checks them, writes the Modelfile and lists the ollama commands to make, run, inspect and remove the model. It also reads a Modelfile you open and names any line it could not use. The website makes no network calls, so it cannot list, pull or run your models; the desktop app's Local models page does that through Ollama on your PC.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#models)
 

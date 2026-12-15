@@ -10,7 +10,7 @@ A drag-and-drop studio that builds web apps which run in Docker.
 
 ## On this website
 
-The Tools page has a Web app tab: eight elements (section, heading, text, image, button, card grid, form and data table) to click or drag onto a live preview, a layers list to drag them about, an inspector for content, style and data, previews at desktop, tablet and phone widths with columns set per width, an Element menu with keys, Undo and Redo, and Make version, which saves a ZIP holding the site, its data files, an nginx server, a Dockerfile, a Compose file and a README for the place it will run. Roll back returns to the version before, and Open project reads a project back in. Deploying it, Git repositories and appliance or cloud images stay in the app.
+The Tools page has a Web app tab: eight elements (section, heading, text, image, button, card grid, form and data table) to click or drag onto a live preview, a layers list to drag them about, an inspector for content, style and data, previews at desktop, tablet and phone widths with columns set per width, an Element menu with keys, Undo and Redo, and Make version, which saves a ZIP holding the site, its data files, an nginx server, a Dockerfile, a Compose file and a README for the place it will run. Roll back returns to the version before, and Open project reads a project back in. Deploying it with docker compose, keeping each project as a Git repository, and rolling back a live version are on the desktop app's Web app builder page.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#webapp)
 

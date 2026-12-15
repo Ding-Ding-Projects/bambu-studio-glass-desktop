@@ -10,7 +10,7 @@ A studio for designing Windows installers without writing scripts.
 
 ## On this website
 
-The Installer tab on the Tools page plans a Windows installer: the app's name, version, publisher, install folder and app id, who it installs for, the files it puts on the PC, the seven pages of setup with a live preview and your own words, shortcuts, PATH and Start after setup. It checks the plan, then writes the script for Inno Setup 6.3, NSIS 3.10 or WiX Toolset 5, which you build on a Windows PC. The website writes scripts only: it cannot build the installer, and the scripts were not compiled here. Squirrel, 7-Zip, portable zip and MSIX need the files themselves, so the app will make those.
+The Installer tab on the Tools page plans a Windows installer: the app's name, version, publisher, install folder and app id, who it installs for, the files it puts on the PC, the seven pages of setup with a live preview and your own words, shortcuts, PATH and Start after setup. It checks the plan, then writes the script for Inno Setup 6.3, NSIS 3.10 or WiX Toolset 5, which you build on a Windows PC. The website writes scripts only: it cannot build the installer, and the scripts were not compiled here. Building on a PC, a portable zip and a 7-Zip self-extractor need the files themselves, so they are on the desktop app's Installer studio page; MSIX is not offered yet.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#installer)
 

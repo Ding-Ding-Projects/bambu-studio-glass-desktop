@@ -132,7 +132,7 @@ Counts: Built 45, Part 72, Not yet 0, Website 14, Not for this app 8, 139 in all
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| This website (`landing-site`) | Website |  |
+| This website (`landing-site`) | Website | Every feature now works on the website or works in part, none described only, so the website marks itself as working. |
 | Works on a phone (`mobile-site`) | Website |  |
 | Download button for a checked installer (`installer-download-button`) | Website |  |
 | An article for every feature (`feature-articles`) | Website | Each feature has an article in `docs/features`, made from the website list and this file, with all five parts. |

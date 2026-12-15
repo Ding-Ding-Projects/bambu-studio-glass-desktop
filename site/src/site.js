@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const KEY = 'bsg-site-settings';
-  const DEFAULTS = { theme: 'device', accent: 'green', motion: 'device', glass: 'regular', text: 'regular', links: 'auto', focus: 'regular' };
+  const DEFAULTS = { theme: 'device', accent: 'charge', motion: 'device', glass: 'regular', text: 'regular', links: 'auto', focus: 'regular' };
   const root = document.documentElement;
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];

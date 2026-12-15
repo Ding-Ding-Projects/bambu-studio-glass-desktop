@@ -2,7 +2,7 @@
 
 # Features
 
-Every feature this project has to account for, one article each: 139 in all. 106 work on the website, 33 work there in part.
+Every feature this project has to account for, one article each: 139 in all. 107 work on the website, 32 work there in part.
 
 ## Language and voice
 
@@ -129,7 +129,7 @@ Every feature this project has to account for, one article each: 139 in all. 106
 
 | Feature | On the website | What it is |
 | --- | --- | --- |
-| [This website](landing-site.md) | Partly here | A public repository gets a website that presents the app and carries each feature in a form that works in the browser. |
+| [This website](landing-site.md) | Works here | A public repository gets a website that presents the app and carries each feature in a form that works in the browser. |
 | [Works on a phone](mobile-site.md) | Works here | The website works from about 320 pixels wide, with no sideways scroll and controls big enough to touch. |
 | [Download button for a checked installer](installer-download-button.md) | Works here | When a checked installer exists, the website offers it with one clear button. |
 | [An article for every feature](feature-articles.md) | Works here | Every feature has its own article: what it does, its settings, what can go wrong, privacy, and how it was checked. |

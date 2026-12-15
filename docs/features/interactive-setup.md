@@ -10,7 +10,7 @@ One command starts a guided setup in the terminal.
 
 ## On this website
 
-The Build tab on the Tools page asks the setup questions one by one, in numbered steps, and turns the answers into the command to run. The website cannot open a terminal on your PC, so the guided setup inside the terminal comes with the app.
+The Build tab on the Tools page asks the setup questions one by one, in numbered steps, and turns the answers into the command to run. The website cannot open a terminal on your PC; the desktop app has a guided build assistant window instead of a terminal setup.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/tools.html#build)
 

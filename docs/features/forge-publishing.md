@@ -24,7 +24,7 @@ Open Tools, then Publishing to a forge.
 
 ## When it goes wrong
 
-The accounts are samples. Signing in and pushing need the app and your own account, so the website shows the calls without sending them. The desktop app does not publish to a forge yet.
+The accounts are samples. Signing in and pushing need the app and your own account, so the website shows the calls without sending them. The desktop app's Publish to a forge page signs in and publishes for real; it has been tried against sample forge servers only.
 
 ## Privacy
 

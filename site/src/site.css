@@ -7,20 +7,22 @@
 
 /* ---------- tokens */
 :root{color-scheme:dark;--ground:#090b11;--text:#f3f4f9;--muted:#c5c8d4;--glass-rgb:18,20,29;--raised-rgb:26,29,41;--dialog:rgba(22,24,33,.86);
-  --field:rgba(255,255,255,.07);--edge:rgba(255,255,255,.14);--outline:#9296a8;--on:#08120c;--danger:#ffb4ab;--warn:#ffc46b;--ok:#8bd89b;
+  --field:rgba(255,255,255,.07);--edge:rgba(255,255,255,.14);--outline:#9296a8;--on:#0b0a12;--danger:#ffb4ab;--warn:#ffc46b;--ok:#8bd89b;
   --shadow:0 24px 48px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16);--orb-a:.42;
-  --acc:#8bd89b;--acc2:#7fe3d2;--acc3:#c3e88d;--acc-rgb:139,216,155;--orb1:#1fa84f;--orb2:#0aa6a6;--orb3:#6c5ce7;
+  --acc:#c6ff3d;--acc2:#29e7ff;--acc3:#ff3d9a;--acc-rgb:198,255,61;--orb1:#ff2d8a;--orb2:#2d6bff;--orb3:#ff8a1f;--orb4:#8a2dff;
   --glass-a:.58;--raised-a:.54;--blur:26px;--sel:rgba(var(--acc-rgb),.18);
   --glass:rgba(var(--glass-rgb),var(--glass-a));--raised:rgba(var(--raised-rgb),var(--raised-a));
   --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1)}
 html[data-theme=light]{color-scheme:light;--ground:#eef1f7;--text:#12141a;--muted:#3d4150;--glass-rgb:255,255,255;--raised-rgb:255,255,255;--dialog:rgba(255,255,255,.9);
   --field:rgba(255,255,255,.58);--edge:rgba(20,30,60,.12);--outline:#676c7c;--on:#fff;--danger:#b3261e;--warn:#8a5100;--ok:#146c2e;
   --shadow:0 22px 44px -24px rgba(30,40,80,.38),inset 0 1px 0 rgba(255,255,255,.85);--orb-a:.46;--glass-a:.6;--raised-a:.66;--sel:rgba(var(--acc-rgb),.12)}
+html[data-accent=green]{--acc:#8bd89b;--acc2:#7fe3d2;--acc3:#c3e88d;--acc-rgb:139,216,155;--orb1:#1fa84f;--orb2:#0aa6a6;--orb3:#6c5ce7;--orb4:#1fa84f;--on:#08120c}
 html[data-accent=violet]{--acc:#cfbcff;--acc2:#f2b8ff;--acc3:#a9c7ff;--acc-rgb:207,188,255;--orb1:#7c5cff;--orb2:#d946ef;--orb3:#3b82f6}
 html[data-accent=teal]{--acc:#80d5d4;--acc2:#9ecbff;--acc3:#8ee6b0;--acc-rgb:128,213,212;--orb1:#06b6b6;--orb2:#3b82f6;--orb3:#34d399}
 html[data-accent=red]{--acc:#ffb4ab;--acc2:#ffc58f;--acc3:#ffb1e6;--acc-rgb:255,180,171;--orb1:#ef4444;--orb2:#f97316;--orb3:#c026d3}
 html[data-accent=rainbow]{--acc:#ffb1c8;--acc2:#ffd59a;--acc3:#d7b8ff;--acc-rgb:255,177,200;--orb1:#ff4f8b;--orb2:#ff9f1c;--orb3:#6c5ce7}
-html[data-theme=light]{--acc:#146c2e;--acc2:#0d7a6b;--acc3:#3a7d0a;--acc-rgb:20,108,46}
+html[data-theme=light]{--acc:#3f6e00;--acc2:#00728f;--acc3:#b8146a;--acc-rgb:63,110,0}
+html[data-theme=light][data-accent=green]{--acc:#146c2e;--acc2:#0d7a6b;--acc3:#3a7d0a;--acc-rgb:20,108,46}
 html[data-theme=light][data-accent=violet]{--acc:#6750a4;--acc2:#9a3fb5;--acc3:#3f5fc0;--acc-rgb:103,80,164}
 html[data-theme=light][data-accent=teal]{--acc:#006a6a;--acc2:#0b5fa8;--acc3:#0a7d4f;--acc-rgb:0,106,106}
 html[data-theme=light][data-accent=red]{--acc:#b3261e;--acc2:#b8430b;--acc3:#a3238f;--acc-rgb:179,38,30}
@@ -355,7 +357,7 @@ html:not([data-lang=yue],[data-lang=both]) .article-toggle [lang=zh-HK],html[dat
 .swatches button[aria-pressed=true] svg{opacity:1}
 .swatches button[aria-pressed=true]{border-color:var(--text)}
 .sw-rainbow{background:conic-gradient(from 210deg,#ff5f6d,#ffb347,#f9f871,#5ee08a,#45c4ff,#8a7dff,#ff5fd2,#ff5f6d)}
-.sw-green{background:linear-gradient(135deg,#1fa84f,#0aa6a6)}.sw-violet{background:linear-gradient(135deg,#7c5cff,#d946ef)}.sw-teal{background:linear-gradient(135deg,#06b6b6,#3b82f6)}.sw-red{background:linear-gradient(135deg,#ef4444,#f97316)}
+.sw-charge{background:linear-gradient(135deg,#c6ff3d,#29e7ff 55%,#ff3d9a)}.sw-green{background:linear-gradient(135deg,#1fa84f,#0aa6a6)}.sw-violet{background:linear-gradient(135deg,#7c5cff,#d946ef)}.sw-teal{background:linear-gradient(135deg,#06b6b6,#3b82f6)}.sw-red{background:linear-gradient(135deg,#ef4444,#f97316)}
 .resetrow{border-bottom:0}
 .pv{width:23.75rem;flex:none;display:flex;flex-direction:column;gap:.625rem;padding:1.125rem;position:sticky;top:5rem}
 .pvbox{border-radius:1.25rem;overflow:hidden;position:relative;border:1px solid var(--edge);background:var(--ground);min-height:17rem;padding:2.5rem 1.125rem}
@@ -4452,3 +4454,18 @@ html[data-motion=full] [data-x-go][data-busy] svg{animation:sqPulse 1s ease-in-o
 
 /* Cantonese tab labels keep whole words together and only break when they must */
 html[lang="zh-HK"] .mctabs a span { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Charge look, as the desktop app's dark theme: a fourth glow, speed lines behind the page, a colour stripe under the top bar and a logo that runs all four colours. Movement only with Motion on Full. */
+.aurora .o4{right:18%;top:40%;width:34%;height:50%;background:var(--orb4,var(--orb2));filter:blur(100px)}
+.aurora .speed{position:absolute;inset:-50%;opacity:.5;background:repeating-linear-gradient(115deg,transparent 0 46px,color-mix(in srgb,var(--acc2) 6%,transparent) 46px 48px,transparent 48px 120px,color-mix(in srgb,var(--acc3) 6%,transparent) 120px 122px)}
+html[data-theme=light] .aurora .speed{opacity:.35}
+html[data-accent]:not([data-accent=charge]) .aurora .speed{display:none}
+html[data-f-low] .aurora :is(.speed,.o4){display:none}
+.top::after{content:"";position:absolute;left:.875rem;right:.875rem;bottom:-.25rem;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3),var(--warn),var(--acc));background-size:300% 100%;opacity:.9}
+.logo{background:conic-gradient(from 0deg,var(--acc),var(--acc2),var(--acc3),var(--warn),var(--acc));box-shadow:0 0 22px -2px var(--acc3)}
+html[data-motion=full] .aurora .o4{animation:drift1 13s ease-in-out infinite reverse}
+html[data-motion=full] .aurora .speed{animation:chargespeed 7s linear infinite}
+html[data-motion=full] .top::after{animation:chargestripe 4s linear infinite}
+@keyframes chargespeed{to{transform:translate(120px,0)}}
+@keyframes chargestripe{to{background-position:300% 0}}
+@media (max-width:40rem){.top::after{left:.5rem;right:.5rem}}

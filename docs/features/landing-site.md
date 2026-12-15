@@ -2,7 +2,7 @@
 
 # This website
 
-This website and links · **Partly here**. Part of it works on this website.
+This website and links · **Works here**. It works on this website.
 
 ## What it is
 
@@ -10,13 +10,13 @@ A public repository gets a website that presents the app and carries each featur
 
 ## On this website
 
-The website is live with the screens, the roadmap, the move map, the articles, the wiki pages and the download, and more than half of the features in this list work on it in the browser. The rest are described or work in part; the Features page keeps the count.
+The website is live with the screens, the roadmap, the move map, the articles, the wiki pages and the download, and every feature in this list works on it in the browser or works in part, with none left as an article only. The Features page keeps the count and says why each part one stops where it does.
 
 [See it on the website](https://ding-ding-projects.github.io/bambu-studio-glass-desktop/index.html)
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: A feature of the website, not of the app.
+From the app's record, docs/app-features.md: A feature of the website, not of the app. Every feature now works on the website or works in part, none described only, so the website marks itself as working.
 
 ## Settings
 
@@ -24,7 +24,7 @@ What can be set is named under On this website. The look, motion and text size o
 
 ## When it goes wrong
 
-Nothing is recorded as going wrong with it on this website.
+If a page looks out of date, the website is rebuilt from main on every push; reload once the newest build has finished.
 
 ## Privacy
 
@@ -32,7 +32,7 @@ This website has no analytics and no sign-in, and loads no script, font or pictu
 
 ## How it was checked
 
-On 12 December 2026 every main page was checked at 1440, 390 and 320 pixels wide in dark and light with three text sizes by the clip check, and the full test suite ran on the built website. Features that still only have an article are why this stays in part.
+On 15 December 2026 every main page was checked at 1440, 390 and 320 pixels wide in dark and light with three text sizes by the clip check, and the full test suite ran on the built website. No feature is described only.
 
 ## Related
 

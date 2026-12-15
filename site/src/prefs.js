@@ -1457,7 +1457,7 @@
   };
   const setupSave = (state, step = 0) => { put(SETUP, { state, step, at: Date.now() }); syncSetup(); };
   const setupSteps = () => SETUP_STEPS.filter((s) => !(school.on && (s.id === 'lang' || s.id === 'name')));
-  const lookAll = () => Object.assign({ theme: 'device', accent: 'green', motion: 'device', glass: 'regular', text: 'regular' }, get('bsg-site-settings') || {});
+  const lookAll = () => Object.assign({ theme: 'device', accent: 'charge', motion: 'device', glass: 'regular', text: 'regular' }, get('bsg-site-settings') || {});
   const segHTML = (key, label, opts, cur, attr = 'data-su-set') => `<div class="seg su-seg" role="group" aria-label="${esc(label)}" ${attr}="${key}">${opts.map(([v, l, i]) => `<button type="button" data-value="${v}" aria-pressed="${v === cur}">${icon(i, 's')}<span>${esc(l)}</span></button>`).join('')}</div>`;
   const swHTML = (key, label, on) => `<button type="button" class="switch" role="switch" aria-checked="${Boolean(on)}" aria-label="${esc(label)}" data-su-sw="${key}"><span class="thumb">${icon('check', 's')}</span></button>`;
   const suRow = (title, text, ctl) => `<div class="su-row"><div><strong>${esc(title)}</strong>${text ? `<p class="cap">${esc(text)}</p>` : ''}</div>${ctl}</div>`;
@@ -1477,7 +1477,7 @@
     }
     if (step.id === 'look') {
       return `${suRow('Theme', '', segHTML('theme', 'Theme', [['device', 'Device', 'device'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], L.theme))}
-        ${suRow('Accent colour', '', `<div class="swatches su-swatches" role="group" aria-label="Accent colour" data-su-set="accent">${[['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red'], ['rainbow', 'Rainbow']].map(([v, l]) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${L.accent === v}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}</div>`)}
+        ${suRow('Accent colour', '', `<div class="swatches su-swatches" role="group" aria-label="Accent colour" data-su-set="accent">${[['charge', 'Charge'], ['green', 'Green'], ['violet', 'Violet'], ['teal', 'Teal'], ['red', 'Red'], ['rainbow', 'Rainbow']].map(([v, l]) => `<button type="button" class="sw-${v}" data-value="${v}" aria-pressed="${L.accent === v}" aria-label="${l}" title="${l}">${icon('check', 's')}</button>`).join('')}</div>`)}
         ${suRow('Text size', '', segHTML('text', 'Text size', [['regular', 'Regular', 'text'], ['large', 'Large', 'plus'], ['larger', 'Larger', 'zoom']], L.text))}
         <div class="su-sample" aria-hidden="true"><span class="chip acc">Sample</span><strong>This is how a panel looks</strong><span class="btn fill shine">${icon('spark', 's')}A main button</span></div>`;
     }
