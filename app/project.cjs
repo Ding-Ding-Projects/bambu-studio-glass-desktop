@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { openZip } = require('./cloud/unzip.cjs');
+const { hotendsUsed } = require('./gcode-reader.cjs');
 const { randomUUID } = require('node:crypto');
 const { exportProject, readGlassLayout, layoutFilename, writeNewProject, replaceSavedProject } = require('./project-export.cjs');
 
@@ -136,6 +137,10 @@ function readProject(file) {
       });
     }
 
+    // The hotends each plate needs, worked out as Bambu Studio does before it sends a print.
+    const nums = (v) => list(v).flatMap((x) => x.split(/[;,\s]+/)).map(Number).filter(Number.isFinite);
+    const hotendBase = { nozzles: nums(settings.nozzle_diameter), volumeTypes: list(settings.nozzle_volume_type),
+      physicalMap: nums(settings.physical_extruder_map).map(Math.round), filamentMap: nums(settings.filament_map).map(Math.round) };
     const plates = [];
     if (config) for (const p of kids(config, 'plate')) {
       if (plates.length >= MAX_PLATES) { notes.push(`Only the first ${MAX_PLATES} plates are shown.`); break; }
@@ -157,6 +162,8 @@ function readProject(file) {
         objects: [...counts].map(([name, count]) => ({ name, count })),
         seconds: est ? est.seconds : null, grams: est ? est.grams : null, supportUsed: est ? est.supportUsed : false,
         inks: est ? est.inks : [], sliced: zip.has(`Metadata/plate_${index}.gcode`), thumb,
+        hotends: hotendsUsed({ ...hotendBase, filamentMap: nums(m.filament_maps).length ? nums(m.filament_maps).map(Math.round) : hotendBase.filamentMap },
+          (est ? est.inks : []).map((i) => ({ slot: i.slot, mm: (i.metres || 0) * 1000, grams: i.grams || 0 }))),
       });
     }
 

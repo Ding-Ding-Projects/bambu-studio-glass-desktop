@@ -367,6 +367,8 @@
           if (pf && pf.name) rows.push(fact('Plate', pf.name));
           else if (slicedFor) rows.push(fact('Sliced for', slicedFor.replace(/^Bambu Lab /, '')));
           else if (sum && sum.nozzle) rows.push(fact('Sliced for', `${sum.nozzle} mm nozzle`));
+          const need = neededHotends();
+          if (need.length && window.BsgPrinterModels) rows.push(fact(need.length > 1 ? 'Hotends' : 'Hotend', need.map((h) => `${need.length > 1 || h.extruder === 1 ? (h.extruder === 1 ? 'Left ' : 'Right ') : ''}${window.BsgPrinterModels.wanted(h)}`).join(', ')));
           facts.replaceChildren(...rows);
         }
 
@@ -413,13 +415,18 @@
             : 'Guessed by Ink type and colour. Change any slot before you send.';
         }
 
+        function neededHotends() {
+          const pf = plateFacts();
+          return (pf ? pf.hotends : job.sum && job.sum.hotends) || [];
+        }
+
         function review() {
           const stop = message => ({ tone: 'danger', stop: true, text: message });
           if (uncertain) return stop(uncertain);
           if (offline) return stop(unavailable());
           if (reselect || (!printer() && printers.length)) return stop(text('The saved printer changed or was removed. Choose a printer again or use Quick add.', '已儲存嘅打印機有變或已移除。請重新選擇，或者快速加入打印機。'));
           return S.banner({ printer: printer(), connected: isOn(st.printerId), kind: asProject() ? '3mf' : job.kind, useAms: asProject() && st.useAms,
-            inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, from, fast: preparation.fast, slicedFor });
+            inks: inks(), picks: st.picks, trays: trays(), nozzleFile: job.sum && job.sum.nozzle, hotends: neededHotends(), from, fast: preparation.fast, slicedFor });
         }
 
         function updateActions(stop = review().stop) {
@@ -438,11 +445,12 @@
           renderJob();
           const line = p ? S.printerLine(p, on) : null;
           const noz = p && p.status && p.status.nozzleDiameter;
+          const fit = p && on && window.BsgPrinterModels ? window.BsgPrinterModels.hotendCheck(p, neededHotends()) : null;
           printerNote.hidden = !p;
           printerNote.textContent = !p ? ''
             : !on ? 'Not connected. Send connects first.'
-            : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}`;
-          printerNote.className = `g-chip g-sp-note${!p ? '' : on ? ' is-ok' : ' is-warn'}`;
+            : `${line.label.replace(/^.*\(/, '').replace(/\)$/, '').replace(/^./, (c) => c.toUpperCase())}${noz ? `, ${noz} mm nozzle` : ''}${fit ? (fit.ok ? (fit.rack ? `, ${fit.rack.label} matches` : ', matches') : ', does not match') : ''}`;
+          printerNote.className = `g-chip g-sp-note${!p ? '' : on && (!fit || fit.ok) ? ' is-ok' : ' is-warn'}`;
           const three = asProject();
           for (const k of ['levelling', 'flowCali', 'timelapse', 'useAms']) {
             const locked = preparation.fast && (k === 'levelling' || k === 'flowCali');

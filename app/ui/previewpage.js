@@ -296,7 +296,7 @@
   ui.addCommand({ label: 'Go to the last layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(layers().length - 1); } });
 
   // What Send print shows about the plate on show: time, Ink and the nozzle it was sliced for.
-  const summary = () => (state.data ? { seconds: state.data.estimated_seconds, grams: state.data.grams, inks: state.data.inks || [], nozzle: (state.data.meta && state.data.meta.nozzle) || 0 } : null);
+  const summary = () => (state.data ? { seconds: state.data.estimated_seconds, grams: state.data.grams, inks: state.data.inks || [], nozzle: (state.data.meta && state.data.meta.nozzle) || 0, hotends: (state.data.meta && state.data.meta.hotends) || [] } : null);
   function snapshotProject() {
     pause();
     const fields = ['mode', 'showTravel', 'onlyCurrent', 'showNozzle', 'zoom', 'centre', 'yaw', 'elev', 'pan', 'hidden', 'bed'];

@@ -81,13 +81,19 @@ function mergeStatus(prev, report) {
   }
   if (p.print_error !== undefined) next.error = Number(p.print_error);
   if (p.nozzle_diameter !== undefined) { const d = Number(p.nozzle_diameter); if (d > 0 && d < 2) next.nozzleDiameter = d; }
-  // Every hotend the printer knows: on the H2C, the mounted ones (ids 0 and 1) and its rack (16 to 21).
+  // Every hotend the printer knows, read as Bambu Studio reads device.nozzle: the mounted ones
+  // (0 right, 1 left) and, on the H2C, its rack (16 to 21). The mounted right hotend's size is the
+  // printer's nozzle size, so a swap from the rack changes it at once.
   const noz = readNozzles(p);
   if (noz) {
     next.nozzles = noz;
-    const mounted = noz.find((n) => !n.rack && n.diameter > 0);
-    if (mounted && next.nozzleDiameter === undefined) next.nozzleDiameter = mounted.diameter;
+    const right = noz.find((n) => n.id === 0 && n.exists && n.tool === 'nozzle' && n.diameter > 0)
+      || noz.find((n) => !n.rack && n.exists && n.tool === 'nozzle' && n.diameter > 0);
+    if (right) next.nozzleDiameter = right.diameter;
+    if (p.device.holder && typeof p.device.holder === 'object') next.hotendRack = true;
   }
+  const ext = readExtruders(p);
+  if (ext) { next.extruders = ext.list; next.activeExtruder = ext.active; }
   // Ink Dispenser trays: each report is laid over the trays known before; one that says nothing of them keeps them.
   const trays = readTrays(p, prev.trays);
   if (trays) next.trays = trays;
@@ -113,22 +119,102 @@ function readChamber(v) {
   return n > -50 && n < 120 ? { current: n, target: null } : null;
 }
 
-// device.nozzle.info: [{ id, diameter, type }]. Ids 16 to 21 are rack positions (R1 to R6).
-// null when the report says nothing about nozzles.
+// The hotend's type string, as Bambu Studio parses it (DevNozzleSystem, s_parse_nozzle_type):
+// a plain material key ("hardened_steel"), "N/A" for a hotend the printer cannot read, "H" + flow
+// letter + two-digit material (+ "-" diameter), such as "HS01-0.4", or "C..." for the cutter.
+const FLOW = { S: 'Standard', A: 'Standard', X: 'Standard', H: 'High Flow', E: 'High Flow', U: 'TPU High Flow', T: 'TPU 285', B: 'E3D High Flow' };
+const MATERIAL_CODE = { '00': 'Stainless steel', '01': 'Hardened steel', '05': 'Tungsten carbide' };
+const MATERIAL_KEY = { hardened_steel: 'Hardened steel', stainless_steel: 'Stainless steel', tungsten_carbide: 'Tungsten carbide', brass: 'Brass', E3D: 'E3D' };
+function parseHotendType(raw) {
+  const t = String(raw === undefined || raw === null ? '' : raw).trim().slice(0, 24);
+  if (t === 'undefine') return { tool: 'nozzle', material: null, flow: null, diameter: null, known: false };
+  if (MATERIAL_KEY[t]) return { tool: 'nozzle', material: MATERIAL_KEY[t], flow: null, diameter: null, known: true };
+  if (t === 'N/A') return { tool: 'nozzle', material: null, flow: null, diameter: null, known: false };
+  if (t.length >= 4 && t[0] === 'H') {
+    const dash = t.indexOf('-');
+    const d = dash > 0 ? Number(t.slice(dash + 1)) : NaN;
+    const material = MATERIAL_CODE[t.slice(2, 4)] || null;
+    return { tool: 'nozzle', material, flow: FLOW[t[1]] || null,
+      diameter: d > 0 && d < 2 ? Math.round(d * 10) / 10 : null, known: !!material };
+  }
+  if (t.length >= 4 && t[0] === 'C') return { tool: 'cutter', material: null, flow: null, diameter: null, known: true };
+  return { tool: 'nozzle', material: null, flow: null, diameter: null, known: false };
+}
+
+const bit = (v, i) => (Number.isInteger(v) && i >= 0 && i < 31 ? (v >> i) & 1 : 0);
+const bits = (v, from, count) => (Number.isInteger(v) ? (v >>> from) & ((1 << count) - 1) : 0);
+
+// device.nozzle.info, read as Bambu Studio reads it (DevNozzleSystemParser::ParseV2_0). An id's low
+// hex digit is the hotend's number and a second hex digit of 1 puts it on the rack (16 to 21 are R1
+// to R6). The exist bitmask, by id, says which positions hold a hotend; stat bits 1 and 2 say
+// whether one is unknown or abnormal. Rack positions the report leaves out are empty. null when
+// the report says nothing about nozzles.
 function readNozzles(p) {
-  const info = p.device && p.device.nozzle && Array.isArray(p.device.nozzle.info) ? p.device.nozzle.info : null;
+  const nz = p.device && p.device.nozzle;
+  const info = nz && Array.isArray(nz.info) ? nz.info : null;
   if (!info) return null;
+  const exist = Number.isInteger(nz.exist) ? nz.exist : null;
+  const hc = Number.isInteger(nz.hc) ? nz.hc : null;
   const out = [];
+  const seen = new Set();
   for (const n of info) {
     const id = Number(n && n.id);
-    const diameter = Number(n && n.diameter);
-    if (!Number.isInteger(id) || id < 0 || id > 63) continue;
-    const rack = id >= 16;
-    out.push({ id, rack, label: rack ? `R${id - 15}` : id === 0 ? 'Right' : id === 1 ? 'Left' : `Nozzle ${id}`,
-      diameter: diameter > 0 && diameter < 2 ? Math.round(diameter * 100) / 100 : null,
-      type: String((n && n.type) || '').slice(0, 16) });
+    if (!Number.isInteger(id) || id < 0 || id > 63 || seen.has(id)) continue;
+    seen.add(id);
+    const rack = ((id >> 4) & 0xf) === 1;
+    const type = parseHotendType(n.type);
+    let diameter = typeof n.diameter === 'number' || typeof n.diameter === 'string' ? Number(n.diameter) : 0;
+    if (type.diameter) diameter = type.diameter;
+    const stat = Number.isInteger(n.stat) ? n.stat : null;
+    const state = stat === null ? 0 : bits(stat, 1, 2);
+    const temp = Number.isInteger(n.temp) ? { current: bits(n.temp, 0, 16), target: bits(n.temp, 16, 16) } : null;
+    const wear = Number(n.wear);
+    out.push({
+      id, rack, label: label(id),
+      exists: exist === null ? true : !!bit(exist, id),
+      connected: hc !== null && Number.isInteger(n.addr_id) ? !!bit(hc, n.addr_id) : null,
+      tool: type.tool,
+      diameter: type.tool === 'nozzle' && diameter > 0 && diameter < 2 ? Math.round(diameter * 100) / 100 : null,
+      flow: type.flow, material: type.material,
+      unknown: state === 2 || (type.tool === 'nozzle' && !type.known && String(n.type || '') === 'N/A'),
+      abnormal: state === 1,
+      reliable: stat === null ? true : bit(stat, 0) === 0,
+      wear: Number.isFinite(wear) && wear >= 0 && wear <= 100 ? wear : null,
+      temp: temp && temp.current < 600 ? temp : null,
+      type: String((n && n.type) || '').slice(0, 16),
+    });
   }
-  return out;
+  const rackIds = out.filter((n) => n.rack).map((n) => n.id);
+  if (rackIds.length || (p.device.holder && typeof p.device.holder === 'object')) {
+    for (let id = 16; id <= 21; id += 1) {
+      if (seen.has(id)) continue;
+      out.push({ id, rack: true, label: label(id), exists: false, connected: false, tool: 'nozzle', diameter: null, flow: null, material: null,
+        unknown: false, abnormal: false, reliable: true, wear: null, temp: null, type: '' });
+    }
+  }
+  return out.sort((a, b) => a.id - b.id);
+}
+function label(id) {
+  if (((id >> 4) & 0xf) === 1) return `R${(id & 0xf) + 1}`;
+  return id === 0 ? 'Right' : id === 1 ? 'Left' : `Nozzle ${id + 1}`;
+}
+
+// device.extruder, as Bambu Studio reads it (ExtderSystemParser::ParseV2_0): state bits 0 to 3 are
+// the extruder count and 4 to 7 the one printing now; each info entry's hnow names the hotend on it
+// and info bit 3 says whether it has one.
+function readExtruders(p) {
+  const ex = p.device && p.device.extruder;
+  if (!ex || !Array.isArray(ex.info)) return null;
+  const count = Number.isInteger(ex.state) ? Math.min(2, bits(ex.state, 0, 4)) : ex.info.length;
+  const list = [];
+  for (const e of ex.info) {
+    const id = Number(e && e.id);
+    if (!Number.isInteger(id) || id < 0 || id > 1 || list.some((x) => x.id === id)) continue;
+    if (count && list.length >= count) break;
+    list.push({ id, side: id === 0 ? 'Right' : 'Left', hotend: Number.isInteger(e.hnow) ? e.hnow : null,
+      hasHotend: Number.isInteger(e.info) ? !!bit(e.info, 3) : null });
+  }
+  return { list, active: Number.isInteger(ex.state) ? bits(ex.state, 4, 4) : null };
 }
 
 // The Ink Dispenser trays in a report, or null when the report says nothing about them.
@@ -362,4 +448,4 @@ class LanPrinter extends EventEmitter {
   disconnect() { if (this.mqtt) this.mqtt.end(); }
 }
 
-module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, commandPayload, makePeerCheck, safeRemoteName, slicedPackageFor };
+module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, parseHotendType, commandPayload, makePeerCheck, safeRemoteName, slicedPackageFor };

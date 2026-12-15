@@ -197,6 +197,18 @@ module.exports = {
     { name: 'send-print', run: `document.querySelector('#d-send-file').scrollIntoView({ block: 'center' });` + click('#d-send-file'), pick: 'project', wait: 2000 },
     { name: 'send-print-slot', run: click('.g-sp-map .g-combo-btn'), wait: 700, after: escape },
     { name: 'send-print-sent', run: click('#sp-send'), wait: 3500, after: escape },
+    // An H2C's two toolheads and its hotend rack, as the printer reports them: hex position ids,
+    // an exist bitmask (R3 reports a hotend but is empty), type strings and a hotend it cannot read.
+    { printer: { gcode_state: 'IDLE', mc_percent: 0, mc_remaining_time: 0, layer_num: 0, subtask_name: '', nozzle_diameter: '0.4',
+      device: { holder: { stat: 1, info: 0 }, extruder: { state: 2, info: [{ id: 0, hnow: 0, info: 8 }, { id: 1, hnow: 1, info: 8 }] },
+        nozzle: { exist: 0b1011 << 16 | 0b11, info: [
+          { id: 0, type: 'HS01-0.4', diameter: 0.4, stat: 0, wear: 12 }, { id: 1, type: 'HH00-0.6', diameter: 0.6, stat: 0 },
+          { id: 16, type: 'HH01-0.4', diameter: 0.4, stat: 0 }, { id: 17, type: 'N/A', diameter: 0, stat: 4 },
+          { id: 18, type: 'HS00-0.8', diameter: 0.8, stat: 0 }, { id: 19, type: 'HS01-0.2', diameter: 0.2, stat: 0 }] } } },
+      run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1500 },
+    { name: 'device-rack', run: `document.querySelector('#card-rack').scrollIntoView({ block: 'center' });`, wait: 1200 },
+    { printer: { gcode_state: 'IDLE', mc_percent: 0, mc_remaining_time: 0, layer_num: 0, subtask_name: '', device: { nozzle: { info: [] } } },
+      run: `await window.bsg.printers.command(window.bsgUi.printers().list[0].id, 'pushall');`, wait: 1200 },
     { name: 'preferences', run: go('preferences', { category: 'appearance' }) },
     { name: 'preferences-search', run: type('#ws-preferences input[type=search]', 'plug'), wait: 700, after: type('#ws-preferences input[type=search]', '') },
     // Sound and voice: a renamed window (the title bar follows), the sound rows, Reminders and the reminder card.

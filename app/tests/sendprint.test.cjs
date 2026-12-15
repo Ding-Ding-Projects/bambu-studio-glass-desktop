@@ -141,7 +141,8 @@ test('the banner stops a send that cannot work and warns about one that may not 
   assert.equal(S.banner({ printer: idle, connected: true, kind: '3mf', useAms: false, inks, picks: [null, null], trays: [] }).stop, false, 'the outside spool needs no slots');
   assert.equal(S.banner({ printer: idle, connected: false, kind: '3mf', useAms: true, inks, picks: null, trays: [] }).stop, false, 'Send connects first');
   const noz = S.banner({ printer: idle, connected: true, kind: 'gcode', nozzleFile: 0.6 });
-  assert.equal(noz.tone, 'warn'); assert.equal(noz.stop, false); assert.match(noz.text, /0\.6 mm nozzle, and X1 Carbon has a 0\.4 mm nozzle/);
+  // Bambu Studio turns Send off when the sliced size and the mounted one differ.
+  assert.equal(noz.tone, 'danger'); assert.equal(noz.stop, true); assert.match(noz.text, /sliced for 0\.6 mm, and X1 Carbon has 0\.4 mm/);
   assert.equal(S.banner({ printer: idle, connected: true, kind: 'gcode', from: 'walls-only' }).tone, 'warn');
   assert.equal(S.banner({ printer: idle, connected: true, kind: 'gcode' }).text, 'Ready to send to X1 Carbon.');
   assert.equal(S.banner({ printer: idle, connected: false, kind: 'gcode' }).text, 'Send connects to X1 Carbon first, then uploads.');

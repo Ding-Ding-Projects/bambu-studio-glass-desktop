@@ -118,6 +118,8 @@ ${p.plates.map((pl, i) => (pl.seconds === null ? '' : `  <plate>\n    <metadata 
   const settings = JSON.stringify({
     printer_settings_id: p.printer, print_settings_id: p.process, layer_height: p.layerHeight,
     filament_settings_id: p.inks.map((k) => k.name), filament_type: p.inks.map((k) => k.type), filament_colour: p.inks.map((k) => k.colour),
+    // The hotend the project was set up for, as Bambu Studio writes it.
+    nozzle_diameter: [(/(\d\.\d+) nozzle/.exec(p.printer || '') || [0, '0.4'])[1]], nozzle_volume_type: ['Standard'],
   }, null, 4);
   return [
     ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/></Types>\n'],

@@ -138,7 +138,7 @@
   }
 
   // The line above Send: ok, a warning that still lets the person send, or a stop.
-  function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, from, fast, slicedFor } = {}) {
+  function banner({ printer, connected, kind, useAms, inks, picks, trays, nozzleFile, hotends, from, fast, slicedFor } = {}) {
     if (!printer) return { tone: 'danger', stop: true, text: 'Use Quick add printer to save a printer on this network.' };
     if (!kind) return { tone: 'danger', stop: true, text: 'Only .gcode and .3mf files can be sent to a printer.' };
     if (fast && !Models.compatible(printer, Models.profile(slicedFor), connected)) {
@@ -151,16 +151,28 @@
       const missing = (inks || []).filter((_, n) => !Number.isInteger(picks && picks[n])).length;
       if (missing) return { tone: 'warn', stop: true, text: `Pick a slot for ${missing === 1 ? 'one more Ink' : `${missing} more Inks`}, or turn off Use the Ink Dispenser.` };
     }
-    const nozPrinter = printer.status && printer.status.nozzleDiameter;
-    const rack = nozzleFile > 0 && nozPrinter > 0 && Math.abs(nozzleFile - nozPrinter) > 0.001 ? Models.rackNozzle(printer, nozzleFile) : null;
-    if (rack && kind === '3mf') {
-      return { tone: 'ok', stop: false, text: `${printer.name} has a ${nozPrinter} mm nozzle mounted and picks the ${nozzleFile} mm one from its rack (${rack.label}) for this print.` };
+    // Hotends, checked as Bambu Studio checks them before a print: each extruder the plate uses
+    // needs a hotend of the sliced size and flow type; the right one of a printer with a hotend
+    // rack may take it from the rack instead.
+    const need = (hotends || []).length ? hotends : nozzleFile > 0 ? [{ extruder: 0, diameter: Number(nozzleFile), flow: null }] : [];
+    const check = connected || (printer.status && (printer.status.nozzles || printer.status.nozzleDiameter)) ? Models.hotendCheck(printer, need) : null;
+    if (check && !check.ok) {
+      const p0 = check.problems[0];
+      const side = (need.length > 1 || p0.extruder === 1) ? `${Models.sideOf(p0.extruder)} ` : '';
+      const have = p0.have && Models.holds(p0.have) ? Models.describe(p0.have) : '';
+      const want = Models.wanted(p0.need);
+      if (p0.why === 'rack') {
+        return { tone: 'danger', stop: true, text: `No hotend on ${printer.name}, mounted or in the rack, is a ${want} one, which this plate was sliced for. Put one in the rack, or reslice for the hotends it has.` };
+      }
+      if (p0.why === 'none') return { tone: 'danger', stop: true, text: `${printer.name} reports no hotend on its ${side}extruder, and this plate uses it. Fit a ${want} hotend, or reslice.` };
+      if (p0.why === 'unknown') return { tone: 'warn', stop: false, text: `${printer.name} cannot read the hotend on its ${side}extruder. Check that it is a ${want} hotend before sending, or read it again on the printer screen.` };
+      return { tone: 'danger', stop: true, text: `The ${side}hotend does not match. This plate was sliced for ${want}, and ${printer.name} has ${have}. Reslice for that hotend, or change it.` };
     }
-    if (rack) {
-      return { tone: 'warn', stop: false, text: `${printer.name} has a ${nozPrinter} mm nozzle mounted. The ${nozzleFile} mm one is in its rack (${rack.label}). A G-code file may not change it, so mount ${rack.label} on the printer screen first, or send the .3mf project so the printer picks it.` };
-    }
-    if (nozzleFile > 0 && nozPrinter > 0 && Math.abs(nozzleFile - nozPrinter) > 0.001) {
-      return { tone: 'warn', stop: false, text: `This plate was sliced for a ${nozzleFile} mm nozzle, and ${printer.name} has a ${nozPrinter} mm nozzle.` };
+    if (check && check.ok && check.rack) {
+      const mounted = (printer.status.nozzles || []).find((n) => n.id === 0);
+      const now = mounted && Models.holds(mounted) ? `a ${Models.describe(mounted)} hotend` : 'no hotend';
+      if (kind === '3mf') return { tone: 'ok', stop: false, text: `${printer.name} has ${now} mounted and picks the ${Models.wanted(need.find((h) => h.extruder === 0) || need[0])} one from its rack (${check.rack.label}) for this print.` };
+      return { tone: 'warn', stop: false, text: `${printer.name} has ${now} mounted. The one this plate needs is in its rack (${check.rack.label}). A G-code file may not change it, so mount ${check.rack.label} on the printer screen first, or send the .3mf project so the printer picks it.` };
     }
     if (from === 'walls-only') return { tone: 'warn', stop: false, text: 'This G-code comes from the built-in walls-only slicer. It has no printer start sequence and may not print well.' };
     if (!connected) return { tone: 'ok', stop: false, text: `Send connects to ${printer.name} first, then uploads.` };

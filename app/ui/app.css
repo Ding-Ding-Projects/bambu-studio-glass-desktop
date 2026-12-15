@@ -3766,6 +3766,17 @@ button.g-cp-cmp:focus-visible { outline: 2px solid var(--acc); }
 .g-rack-head-ic { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
 .g-rack-head b { display: block; font-size: 16px; }
 .g-rack-head small { color: var(--muted); }
+.g-rack-heads { display: grid; gap: 10px; }
+.g-rack-heads.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-rack-head-tx { display: grid; gap: 2px; min-width: 0; }
+.g-rack-head-tx b { overflow-wrap: anywhere; }
+.g-rack-side { font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.g-rack-head.is-odd, .g-rack-slot.is-odd, .g-rack-slot.is-full.is-odd, .g-rack-head.is-full.is-odd { border-color: color-mix(in srgb, var(--warn) 60%, var(--edge)); }
+.g-rack-head.is-active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent); animation: g-rack-live 2.4s ease-in-out infinite; }
+@keyframes g-rack-live { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 10%, transparent); } }
+.g-rack-slot small.g-rack-flow { color: var(--acc); font-weight: 600; }
+@media (max-width: 720px) { .g-rack-heads.is-two { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .g-rack-head.is-active { animation: none; } }
 .g-rack-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .g-rack-slot { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; min-height: 96px; border-radius: 14px; border: 1.5px dashed var(--outline); background: transparent; color: var(--text); font: inherit; cursor: pointer; transition: background .2s ease, box-shadow .2s ease, transform .15s ease; }
 .g-rack-slot.is-full { border-style: solid; border-color: var(--edge); background: var(--field); }

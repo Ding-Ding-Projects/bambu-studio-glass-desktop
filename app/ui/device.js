@@ -250,28 +250,39 @@
     const rack = nozzles.filter((n) => n.rack).sort((a, b) => a.id - b.id);
     card.hidden = !rack.length;
     if (!rack.length) return;
-    const mounted = nozzles.find((n) => n.id === 0) || null;
-    const has = (n) => !!n && (n.diameter > 0 || !!n.type);
-    const sizeOf = (n) => (n.diameter ? `${n.diameter} mm` : 'Unknown size');
+    const M = window.BsgPrinterModels;
+    if (!M) return;
+    // The right toolhead takes hotends from the rack; the left one keeps its own (Bambu Studio's
+    // MAIN and DEPUTY extruders).
+    const mounted = nozzles.find((n) => !n.rack && n.id === 0) || null;
+    const left = nozzles.find((n) => !n.rack && n.id === 1) || null;
+    const has = (n) => M.holds(n);
     const printing = ['RUNNING', 'PAUSE', 'PREPARE', 'SLICING'].includes(p.status?.state);
-    const sig = JSON.stringify([p.id, nozzles, printing, rackBusy]);
+    const active = Number.isInteger(p.status?.activeExtruder) ? p.status.activeExtruder : null;
+    const sig = JSON.stringify([p.id, nozzles, printing, rackBusy, active]);
     const view = $('rack-view');
     if (view.dataset.drawn === sig) return;
     view.dataset.drawn = sig;
     $('rack-chip').textContent = `${rack.filter(has).length} of ${rack.length} in the rack`;
-    const head = Kit.el('div', { class: 'g-rack-head' + (has(mounted) ? ' is-full' : '') },
+    const flag = (n) => (n && n.abnormal ? ' Needs a look on the printer screen.' : n && n.unknown ? ' The printer cannot read it yet.' : '');
+    const toolhead = (n, side, note) => Kit.el('div', { class: 'g-rack-head' + (has(n) ? ' is-full' : '') + (n && (n.unknown || n.abnormal) ? ' is-odd' : '') + (active === (side === 'Right' ? 0 : 1) && printing ? ' is-active' : '') },
       Kit.el('span', { class: 'g-rack-head-ic', 'aria-hidden': 'true' }, Kit.icon('wrench', 22)),
-      Kit.el('div', {}, Kit.el('b', { text: has(mounted) ? sizeOf(mounted) : 'No hotend' }), Kit.el('small', { text: has(mounted) ? `Mounted${mounted.type ? ', ' + mounted.type : ''}` : 'Toolhead is empty' })));
+      Kit.el('div', { class: 'g-rack-head-tx' }, Kit.el('small', { class: 'g-rack-side', text: `${side}, ${note}` }),
+        Kit.el('b', { text: !has(n) ? 'No hotend' : n.unknown && !(n.diameter > 0) ? 'Unknown hotend' : [n.diameter > 0 ? `${n.diameter} mm` : 'Unknown size', n.flow].filter(Boolean).join(' ') }),
+        Kit.el('small', { text: has(n) ? `${[n.material, n.wear !== null && n.wear !== undefined ? `${n.wear} % worn` : ''].filter(Boolean).join(', ') || 'Mounted'}.${flag(n)}` : 'Toolhead is empty' })));
+    const head = Kit.el('div', { class: 'g-rack-heads' + (left ? ' is-two' : '') }, ...(left ? [toolhead(left, 'Left', 'fixed hotend')] : []), toolhead(mounted, 'Right', 'from the rack'));
     const slots = rack.map((n) => {
       const full = has(n);
       const can = !printing && !rackBusy && (full ? !has(mounted) : has(mounted));
       const action = full ? `Mount ${n.label}` : `Put back into ${n.label}`;
       const why = printing ? 'Wait for the print to finish.' : rackBusy ? 'The rack is moving.' : full && has(mounted) ? 'Put the mounted hotend back first.' : !full && !has(mounted) ? 'Nothing is mounted to put back.' : '';
-      return Kit.el('button', { type: 'button', class: 'g-rack-slot' + (full ? ' is-full' : '') + (can ? ' is-ready' : ''), disabled: !can,
-        title: can ? action : why, 'aria-label': `${n.label}: ${full ? sizeOf(n) + (n.type ? ', ' + n.type : '') : 'empty'}. ${can ? action : why}`,
+      const sub = full ? (n.tool === 'cutter' ? 'Cutter' : n.unknown && !(n.diameter > 0) ? 'Unknown' : n.diameter > 0 ? `${n.diameter} mm` : 'Unknown size') : 'Empty';
+      const flow = full && n.tool !== 'cutter' && n.flow ? n.flow : '';
+      return Kit.el('button', { type: 'button', class: 'g-rack-slot' + (full ? ' is-full' : '') + (can ? ' is-ready' : '') + (n.abnormal || n.unknown ? ' is-odd' : ''), disabled: !can,
+        title: can ? action : why, 'aria-label': `${n.label}: ${full ? M.describe(n) : 'empty'}. ${can ? action : why}`,
         onclick: () => exchange(p, full ? n.id : 0, full ? 0 : n.id, action) },
       Kit.el('span', { class: 'g-rack-hotend', 'aria-hidden': 'true' }),
-      Kit.el('b', { text: n.label }), Kit.el('small', { text: full ? sizeOf(n) : 'Empty' }));
+      Kit.el('b', { text: n.label }), Kit.el('small', { text: sub }), ...(flow ? [Kit.el('small', { class: 'g-rack-flow', text: flow })] : []));
     });
     view.replaceChildren(head, Kit.el('div', { class: 'g-rack-row', role: 'group', 'aria-label': 'Rack positions' }, ...slots));
     $('rack-note').textContent = printing ? 'Hotends can be changed once the print has finished or been stopped.'

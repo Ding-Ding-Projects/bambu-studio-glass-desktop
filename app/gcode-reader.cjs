@@ -235,7 +235,10 @@ class GcodeParser {
       case 'filament_type': st.types = splitList(value).map((x) => x.slice(0, 24)); break;
       case 'filament_colour': st.colours = splitList(value).filter((x) => /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(x)).map((x) => x.slice(0, 7)); break;
       case 'filament_settings_id': st.names = splitList(value).map((x) => x.slice(0, 60)); break;
-      case 'nozzle_diameter': { const v = numList(value)[0]; if (v > 0) st.nozzle = v; break; }
+      case 'nozzle_diameter': { const v = numList(value); if (v[0] > 0) st.nozzle = v[0]; if (v.length) st.nozzles = v; break; }
+      case 'nozzle_volume_type': st.volumeTypes = splitList(value).map((x) => x.slice(0, 24)); break;
+      case 'physical_extruder_map': st.physicalMap = numList(value).map(Math.round); break;
+      case 'filament_map': st.filamentMap = numList(value).map(Math.round); break;
       case 'layer_height': { const v = Number(value); if (v > 0) st.layerHeight = v; break; }
       case 'print_settings_id': st.process = value.replace(/^"|"$/g, '').slice(0, 60); break;
       case 'printer_model': st.printer = value.replace(/^"|"$/g, '').slice(0, 60); break;
@@ -441,9 +444,41 @@ class GcodeParser {
       estimated_seconds: statedSeconds || movesSeconds,
       timeSource: statedSeconds ? 'file' : 'moves',
       modelSeconds: st.modelSeconds || 0,
-      meta: { layerHeight: st.layerHeight || 0, nozzle: st.nozzle || 0, process: st.process || '', printer: st.printer || '', slicer: this.slicer },
+      meta: { layerHeight: st.layerHeight || 0, nozzle: hotendsNozzle(st, used), hotends: hotendsUsed(st, used), process: st.process || '', printer: st.printer || '', slicer: this.slicer },
     };
   }
+}
+
+// The hotends a plate was sliced for, as Bambu Studio works them out before it sends a print
+// (SelectMachine, s_get_slicing_extuder_nozzles): each used Ink's extruder from filament_map
+// (1-based logical extruders), that extruder's nozzle_diameter and nozzle_volume_type, and the
+// physical extruder it is on from physical_extruder_map (0 is the right one on the H2 printers).
+// One entry per physical extruder; an empty list when the file does not say.
+function hotendsUsed(st, used) {
+  const sizes = st.nozzles || [];
+  if (!sizes.length) return [];
+  const slots = (used || []).filter((u) => u.mm > 0 || u.grams > 0).map((u) => u.slot);
+  const fmap = st.filamentMap || [];
+  const logical = new Set((slots.length ? slots : [1]).map((slot) => {
+    const e = fmap.length ? fmap[slot - 1] : 1;
+    return Number.isInteger(e) && e >= 1 && e <= sizes.length ? e - 1 : 0;
+  }));
+  const out = [];
+  for (const l of [...logical].sort()) {
+    const map = st.physicalMap || [];
+    const physical = Number.isInteger(map[l]) && map[l] >= 0 && map[l] <= 1 ? map[l] : (sizes.length === 1 ? 0 : l);
+    const diameter = sizes[l] > 0 && sizes[l] < 2 ? Math.round(sizes[l] * 100) / 100 : null;
+    const vt = (st.volumeTypes || [])[l];
+    const flow = vt && vt !== 'Hybrid' ? (vt === 'TPU285' ? 'TPU 285' : vt) : null;
+    if (diameter && !out.some((h) => h.extruder === physical)) out.push({ extruder: physical, diameter, flow });
+  }
+  return out.sort((a, b) => a.extruder - b.extruder);
+}
+// The one size a plate needs from the printer's main (right) hotend, else the first used one.
+function hotendsNozzle(st, used) {
+  const list = hotendsUsed(st, used);
+  const main = list.find((h) => h.extruder === 0) || list[0];
+  return (main && main.diameter) || st.nozzle || 0;
 }
 
 // The letter words of one command: { X: 1.5, Y: 2, E: 0.03 }.
@@ -525,4 +560,4 @@ async function readGcodeFile(file, opts) {
   }
 }
 
-module.exports = { GcodeParser, parseGcode, readGcodeFile, parseDuration, words, MAX_MOVES, TRAVEL };
+module.exports = { GcodeParser, parseGcode, readGcodeFile, parseDuration, words, hotendsUsed, MAX_MOVES, TRAVEL };
