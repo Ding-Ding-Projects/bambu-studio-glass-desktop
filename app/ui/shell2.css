@@ -95,6 +95,28 @@
   body[data-shell2] .g-rail2 .g-rail-pages :is(.g-tab, .g-rail-row), body[data-shell2] .g-rail2 .g-rail-more { min-height: 32px; font-size: 13.5px; font-weight: 650; }
   body[data-shell2] .g-main { margin: 18px 20px 14px 22px; }
 }
+/* ---------- Page heads, as on the Charge boards ----------
+   A place line, a big title, what the page is for, and its main actions. Wide and tall windows only;
+   elsewhere the page keeps every pixel and its own title. */
+.g-phd { display: none; }
+@media (min-width: 1101px) and (min-height: 700px) {
+  body[data-shell2] .g-workspace-panel.has-phd { --phd-h: 104px; }
+  body[data-shell2] .g-workspace-panel.has-phd > .g-phd {
+    display: flex; position: absolute; left: 0; right: 0; top: 0; height: var(--phd-h); box-sizing: border-box;
+    align-items: flex-end; gap: 20px; padding: 2px 14px 14px 6px; animation: g2-rise .5s cubic-bezier(.2, .9, .3, 1.2) both;
+  }
+  body[data-shell2] .g-workspace-panel.has-phd.has-phd > .g-ws { top: var(--phd-h); }
+  body[data-shell2] .g-phd-text { flex: 1 1 auto; min-width: 0; }
+  body[data-shell2] .g-phd-crumb { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  body[data-shell2] .g-phd-title { margin: 2px 0 4px; font-size: 40px; line-height: 46px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body[data-shell2] .g-phd-purpose { margin: 0; font-size: 15.5px; line-height: 20px; color: var(--muted, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body[data-shell2] .g-phd-acts { flex: none; display: flex; gap: 10px; padding-bottom: 2px; }
+  body[data-shell2] .g-phd-act { height: 44px; border-radius: 22px; padding: 0 18px; font-size: 14.5px; }
+  body[data-shell2] .g-phd-act[hidden] { display: none; }
+  body[data-shell2] .has-phd :is(.is-phd-same, .is-phd-moved) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .g-phd { animation: none !important; } }
+
 @keyframes g2-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .g-rail2 :is(.g-tab, .g-rail-row), .g-rail-pagerow { animation: none !important; transition: none !important; }

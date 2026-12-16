@@ -622,7 +622,7 @@ module.exports = {
     // Home's version line: its own menu, then the build commit hidden with the setting's notice, then shown again.
     { name: 'home-commit-menu', run: go('home') + `await new Promise((f) => setTimeout(f, 600)); const r = document.querySelector('#ws-home .g-prov-time'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 40, clientY: b.bottom - 4 }));`, wait: 900 },
     { name: 'home-commit-hidden', run: `[...document.querySelectorAll('.g-opt')].find((o) => /Hide the build commit/.test(o.textContent)).click();`, wait: 1400 },
-    { run: pref('homeCommit', true), wait: 600 },
+    { run: pref('homeCommit', true) + "document.querySelectorAll('#toasts .g-toast').forEach((t) => t.remove());", wait: 600 },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },
     { name: 'prepare-light', run: go('prepare') },

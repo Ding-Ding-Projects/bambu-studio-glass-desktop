@@ -228,6 +228,11 @@
         element,
         init({ api }) {
           element.append(page);
+          // The page head from the design boards, shown on wide windows above the page.
+          {
+            const head = page.bsgHead || (page.bsgHead = window.BsgPageHead && window.BsgPageHead.make(name, page));
+            if (head) { element.prepend(head); element.classList.add('has-phd'); }
+          }
           page.hidden = !api.isVisible;
           subscription = api.onDidVisibilityChange(({ isVisible }) => { page.hidden = !isVisible; });
         },
