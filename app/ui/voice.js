@@ -124,8 +124,11 @@
 
   // ---------- Clean-up reminder ----------
   let messCard = null;
-  function closeMess() {
+  // Notes what was chosen on the card showing now in today's list (lib/voice.js logAnswer).
+  const answer = (a) => ui.setPref('messLog', V.logAnswer(ui.prefs().messLog, a, Date.now()));
+  function closeMess(why) {
     if (!messCard) return;
+    if (why) answer(why);
     const n = messCard; messCard = null;
     n.classList.add('is-out');
     setTimeout(() => n.remove(), document.body.classList.contains('bsg-anim') ? 360 : 0);
@@ -144,12 +147,12 @@
         el('span', { class: 'g-eyebrow', text: `Reminder, ${time}` }),
         el('h3', { text: 'Did you clean the mess yet?' }),
         el('p', { text: 'Your brother\'s expectations are sky high. Even an atom growing wrong will start a war!' })),
-      el('button', { type: 'button', class: 'g-ibtn g-mess-x', 'aria-label': 'Close the reminder', onclick: closeMess }, Kit.icon('x', 16)),
+      el('button', { type: 'button', class: 'g-ibtn g-mess-x', 'aria-label': 'Close the reminder', onclick: () => closeMess('closed') }, Kit.icon('x', 16)),
       el('div', { class: 'g-mess-acts' },
-          act('done', 'check', 'Done', () => { closeMess(); Kit.toast('Nice and tidy. The next reminder waits its full interval.'); }, true),
-          act('later', 'clock', 'Remind me in 1 hour', async () => { closeMess(); await ui.setPref('messLast', V.remindLater(ui.prefs(), Date.now())); Kit.toast('The reminder comes back in one hour.'); }),
+          act('done', 'check', 'Done', () => { closeMess('done'); Kit.toast('Nice and tidy. The next reminder waits its full interval.'); }, true),
+          act('later', 'clock', 'Remind me in 1 hour', async () => { closeMess('later'); await ui.setPref('messLast', V.remindLater(ui.prefs(), Date.now())); Kit.toast('The reminder comes back in one hour.'); }),
           act('off', 'x', 'Turn off', async () => {
-            closeMess();
+            closeMess('off');
             await ui.setPref('messReminder', false);
             // The notice carries the Clean-up reminder switch, so it can be turned back on right here.
             ui.settingToast('The clean-up reminder is off.', 'messReminder');
@@ -159,6 +162,51 @@
     cue('reminder', force && ui.prefs().sounds);
     narrate('Reminder. Did you clean the mess yet?', 'reminder');
     if (!force) ui.setPref('messLast', Date.now());
+    ui.setPref('messLog', V.logShown(ui.prefs().messLog, Date.now(), !!force));
+  }
+
+  // Today's reminders, for the row in Preferences, Reminders: the next one counting down,
+  // a count of what was chosen, and each card shown today.
+  const TONE = { done: ['check', 'Done', 'is-ok'], later: ['clock', 'Remind me in 1 hour', 'is-acc'], off: ['bell', 'Turned off', 'is-bad'],
+    closed: ['x', 'Closed', 'is-dim'], shown: ['bell', 'No answer yet', 'is-acc'] };
+  function todayPanel() {
+    const box = el('div', { class: 'g-mt' });
+    let timer = 0;
+    const draw = () => {
+      if (!box.isConnected && timer) { clearInterval(timer); timer = 0; }
+      const p = ui.look();
+      const now = Date.now();
+      const next = V.nextMess(p, p.messLast, now);
+      const list = V.messToday(p.messLog, now);
+      const n = V.messSummary(list);
+      box.textContent = '';
+      const quiet = next && V.inQuiet(new Date(next), p.quietStart, p.quietEnd);
+      box.append(el('div', { class: `g-mt-next${next ? '' : ' is-off'}` },
+        el('span', { class: 'g-mt-clock', 'aria-hidden': 'true' }, Kit.icon(next ? 'clock' : 'bell', 22)),
+        el('div', { class: 'g-mt-when' }, el('span', { class: 'g-eyebrow', text: 'Next reminder' }),
+          el('b', { text: next ? `${V.clock(next)}, ${V.untilText(next, now)}` : 'Off' }),
+          quiet ? el('small', { text: 'That is in quiet hours, so it waits until they end.' }) : null),
+        el('span', { class: 'g-chip', text: next ? `Every ${Math.max(3, Number(p.messEvery) || 3)} hours` : 'Turned off' })));
+      if (!list.length) {
+        box.append(el('p', { class: 'g-cap g-mt-none' }, Kit.icon('check', 16), 'No reminder has shown today yet.'));
+        return;
+      }
+      const pill = (k, text) => (n[k] ? el('span', { class: 'g-chip', text }) : null);
+      box.append(el('div', { class: 'g-mt-sum' }, el('span', { class: 'g-chip is-ok', text: `${n.shown} shown today` }),
+        pill('done', `${n.done} done`), pill('later', `${n.later} put off`), pill('closed', `${n.closed} closed`), pill('off', `${n.off} turned off`)));
+      box.append(el('div', { class: 'g-mt-list', role: 'list', 'aria-label': 'Reminders shown today, newest first' }, list.map((e, i) => {
+        const [icon, label, tone] = TONE[e.a];
+        const note = e.a === 'later' ? `Put off until ${V.clock(e.back)}` : e.a === 'closed' ? 'Closed with the cross, no answer' : e.a === 'off' ? 'The reminder was turned off here'
+          : e.a === 'done' ? 'Marked as cleaned' : 'Still on screen or left open';
+        return el('div', { class: `g-mt-row ${tone}${i === 0 ? ' is-newest' : ''}`, role: 'listitem', style: { '--i': String(Math.min(i, 12)) } },
+          el('b', { class: 'g-mt-time', text: V.clock(e.t) }),
+          el('span', { class: 'g-mt-ic', 'aria-hidden': 'true' }, Kit.icon(icon, 16)),
+          el('div', { class: 'g-mt-text' }, el('b', { text: label }), el('small', { text: e.test ? `${note}. Shown with Show it now.` : note })));
+      })));
+    };
+    draw();
+    timer = setInterval(draw, 30 * 1000);
+    return { node: box, set: draw, wide: true };
   }
   function messTick() {
     const p = ui.look();
@@ -172,7 +220,7 @@
   // The first check waits until the saved settings have arrived.
   ui.ready.then(() => { applyName(ui.look()); messTick(); setInterval(messTick, 60 * 1000); });
 
-  ui.voice = { cue, cueCheck, narrate, sayTest, showMess, closeMess, name: () => V.nameOf(ui.look().displayName) };
+  ui.voice = { cue, cueCheck, narrate, sayTest, showMess, closeMess, todayPanel, name: () => V.nameOf(ui.look().displayName) };
   ui.addCommand({ label: 'Run the sound cue check', run: cueCheck });
   ui.addCommand({ label: 'Hear the narrator', run: sayTest });
   ui.addCommand({ label: 'Show the clean-up reminder now', run: () => showMess(true) });

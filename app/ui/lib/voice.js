@@ -79,6 +79,44 @@
     return now + Math.max(3, Number(prefs.messEvery) || 3) * HOUR;
   }
 
+  // Today's reminders: each card shown, newest last, with what was chosen on it. Kept for today
+  // and yesterday only, at most MESS_LOG_MAX entries. A shows the card was answered with:
+  // done, later (Remind me in 1 hour), off (Turn off), closed (the cross), or shown (no answer yet).
+  const MESS_LOG_MAX = 40;
+  const MESS_ANSWERS = ['shown', 'done', 'later', 'off', 'closed'];
+  const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const keepRecent = (log, now) => (Array.isArray(log) ? log : []).filter((e) => e && e.t >= dayStart(now) - 24 * HOUR && e.t <= now + HOUR);
+  function logShown(log, now, test = false) {
+    const e = { t: now, a: 'shown' };
+    if (test) e.test = true;
+    return [...keepRecent(log, now), e].slice(-MESS_LOG_MAX);
+  }
+  function logAnswer(log, a, now) {
+    const list = keepRecent(log, now);
+    if (!MESS_ANSWERS.includes(a) || !list.length) return list;
+    const last = list[list.length - 1];
+    if (last.a !== 'shown') return list;
+    const e = { ...last, a };
+    if (a === 'later') e.back = now + HOUR;
+    return [...list.slice(0, -1), e];
+  }
+  // Today's entries, newest first, and how they were answered.
+  const messToday = (log, now) => keepRecent(log, now).filter((e) => e.t >= dayStart(now)).sort((x, y) => y.t - x.t);
+  function messSummary(list) {
+    const n = { shown: list.length, done: 0, later: 0, off: 0, closed: 0, open: 0 };
+    for (const e of list) { if (e.a === 'shown') n.open += 1; else n[e.a] += 1; }
+    return n;
+  }
+  const clock = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  // "in 42 minutes", "in 2 hours 5 minutes", or "now".
+  function untilText(t, now) {
+    const m = Math.round((t - now) / 60000);
+    if (m <= 0) return 'now';
+    const h = Math.floor(m / 60), r = m % 60;
+    const part = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    return `in ${h ? part(h, 'hour') + (r ? ' ' + part(r, 'minute') : '') : part(r, 'minute')}`;
+  }
+
   // The narrator reads a notice once; repeats inside 2.5 seconds of the same kind replace the waiting one.
   function queueLine(queue, line, now, last = new Map()) {
     const q = queue.slice();
@@ -96,5 +134,6 @@
 
   const hh = (h) => `${String(Number(h)).padStart(2, '0')}:00`;
 
-  return { SHIPPED_NAME, NAME_MAX, HOUR, cleanName, nameOf, NOTES, CUES, cueLength, toneCue, inQuiet, cueVolume, messDue, remindLater, nextMess, queueLine, hh };
+  return { SHIPPED_NAME, NAME_MAX, HOUR, cleanName, nameOf, NOTES, CUES, cueLength, toneCue, inQuiet, cueVolume, messDue, remindLater, nextMess, queueLine, hh,
+    MESS_LOG_MAX, MESS_ANSWERS, logShown, logAnswer, messToday, messSummary, clock, untilText };
 });

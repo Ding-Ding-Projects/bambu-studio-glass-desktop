@@ -174,6 +174,7 @@
       const b = el('button', { type: 'button', class: `g-btn is-tonal${row.danger ? ' is-danger' : ''}`, onclick: () => (ACTIONS[row.action] || ui.comfort.actions[row.action])() }, Kit.icon(ACTION_ICON[row.action] || 'arrow', 18), row.button);
       return { node: b, set() {} };
     }
+    if (row.live === 'messToday' && ui.voice && ui.voice.todayPanel) return ui.voice.todayPanel();
     const out = el('span', { class: 'g-pval', text: liveText(row) });
     return { node: out, set: () => { out.textContent = liveText(row); } };
   }
@@ -181,7 +182,7 @@
   // The icon beside each row.
   const ROW_ICON = { playfulEn: 'spark', playfulYue: 'spark', emoji: 'user', wordsInfo: 'text', wordsFile: 'upload', wordsList: 'search', wordsClear: 'trash', schoolInfo: 'lock', school: 'key', schoolName: 'edit',
     scheduleInfo: 'clock', scheduleEdit: 'history', focusDim: 'eye', focusLow: 'moon', focusTime: 'clock', focusOne: 'target', focusMomentum: 'arrow', languageLayout: 'grid', wordingCheck: 'search', displayName: 'user', sounds: 'music', soundVolume: 'tune', quietSound: 'mute', soundCheck: 'play', narrate: 'a11y', narrateRate: 'clock', narratePitch: 'tune',
-    narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', dimSum: 'spark', dimSumNow: 'spark', dimSumPage: 'history', restyledParts: 'brush', commandLine: 'code', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
+    narrateTest: 'play', quietStart: 'moon', quietEnd: 'sun', messReminder: 'bell', messEvery: 'clock', messNow: 'bell', messToday: 'history', dimSum: 'spark', dimSumNow: 'spark', dimSumPage: 'history', restyledParts: 'brush', commandLine: 'code', startOn: 'home', runFirstStart: 'play', restoreBackup: 'history', resetAll: 'undo', theme: 'palette', accent: 'brush', glass: 'eye', motion: 'spark',
     scale: 'a11y', compact: 'grid', language: 'globe', 'cloud.region': 'pin', recentsKeep: 'clock', projectFolder: 'folder', gcodeFolder: 'download', previewAfterSlice: 'layers', clearRecents: 'trash',
     previewColour: 'palette', travelDefault: 'move', invertZoom: 'scale', bed: 'grid', nozzle: 'tune', layerHeight: 'layers', firstLayer: 'layers', speed: 'play',
     nozzleTemp: 'sun', bedTemp: 'sun', 'cloud.autoPlugin': 'download', pluginInfo: 'plug', reviewTerms: 'file', forgetPrinters: 'printer', privacyNote: 'shield',

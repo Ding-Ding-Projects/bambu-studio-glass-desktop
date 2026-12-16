@@ -107,3 +107,40 @@ test('Preferences shows Sound and voice and Reminders, and every action has a ha
   assert.match(v, /Kit\.onToast/);
   assert.match(ui('app.css'), /\.g-mess \{/);
 });
+
+test('today\'s reminders: each card shown is noted, then answered once, and only today and yesterday are kept', () => {
+  const now = at(16, 10).getTime();
+  let log = V.logShown([], at(10, 5).getTime());
+  log = V.logAnswer(log, 'closed', at(10, 6).getTime());
+  log = V.logShown(log, at(13, 8).getTime());
+  log = V.logAnswer(log, 'done', at(13, 9).getTime());
+  log = V.logShown(log, now, true);
+  log = V.logAnswer(log, 'later', now + 60000);
+  assert.deepStrictEqual(log.map((e) => e.a), ['closed', 'done', 'later']);
+  assert.strictEqual(log[2].back, now + 60000 + V.HOUR);
+  assert.strictEqual(log[2].test, true);
+  // A second answer on the same card changes nothing.
+  assert.deepStrictEqual(V.logAnswer(log, 'off', now + 120000), log);
+  assert.ok(Prefs.HIDDEN.messLog.check(log));
+  assert.strictEqual(Prefs.HIDDEN.messLog.check([{ t: 1, a: 'eaten' }]), false);
+  const old = [{ t: at(9).getTime() - 3 * 24 * V.HOUR, a: 'done' }, ...log];
+  assert.strictEqual(V.logShown(old, now + 3 * V.HOUR).length, 4);
+  const today = V.messToday([{ t: now - 24 * V.HOUR, a: 'done' }, ...log], now + 3 * V.HOUR);
+  assert.deepStrictEqual(today.map((e) => e.a), ['later', 'done', 'closed']);
+  assert.deepStrictEqual(V.messSummary(today), { shown: 3, done: 1, later: 1, off: 0, closed: 1, open: 0 });
+  let many = [];
+  for (let i = 0; i < 60; i++) many = V.logShown(many, now - 60 * 60000 + i * 60000);
+  assert.strictEqual(many.length, V.MESS_LOG_MAX);
+});
+
+test('the next reminder reads as a 24-hour time and a plain wait', () => {
+  const now = at(18, 28).getTime();
+  assert.strictEqual(V.clock(at(19, 10).getTime()), '19:10');
+  assert.strictEqual(V.untilText(at(19, 10).getTime(), now), 'in 42 minutes');
+  assert.strictEqual(V.untilText(at(20, 33).getTime(), now), 'in 2 hours 5 minutes');
+  assert.strictEqual(V.untilText(at(19, 28).getTime(), now), 'in 1 hour');
+  assert.strictEqual(V.untilText(now - 1, now), 'now');
+  assert.match(ui('voice.js'), /closeMess\('closed'\)/);
+  assert.match(ui('preferences.js'), /row\.live === 'messToday'/);
+  assert.strictEqual(Prefs.rowFor('messToday').type, 'info');
+});

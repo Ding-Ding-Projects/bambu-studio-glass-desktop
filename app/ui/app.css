@@ -6330,3 +6330,28 @@ body[data-theme=light] .g-nt-tic { color: #fff; }
 @keyframes g-ch-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (max-width: 900px) { .g-ch-row { grid-template-columns: 46px minmax(0, 1fr); } .g-ch-vals, .g-ch-back { grid-column: 2; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .g-ch-row { animation: none; transition: none; } }
+
+/* Today's clean-up reminders (voice.js todayPanel): the next one counting down and each card shown today. */
+.g-mt { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.g-mt-next { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 16px; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 20%, transparent), transparent); }
+.g-mt-next.is-off { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.g-mt-clock { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 50%, transparent); animation: g-mt-pulse 2.4s ease-in-out infinite; }
+.g-mt-next.is-off .g-mt-clock { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--muted); animation: none; }
+.g-mt-when { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.g-mt-when b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.g-mt-when small { color: var(--muted); font-size: 12.5px; }
+.g-mt-sum { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-mt-none { display: flex; align-items: center; gap: 8px; margin: 2px 4px; }
+.g-mt-none svg { color: var(--acc); }
+.g-mt-list { display: flex; flex-direction: column; gap: 4px; }
+.g-mt-row { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 14px; border: 1px solid transparent; animation: g-ch-in .45s cubic-bezier(.2, .9, .2, 1.1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.g-mt-row.is-newest { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.g-mt-time { width: 44px; flex: none; font-variant-numeric: tabular-nums; }
+.g-mt-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none; color: var(--acc); background: color-mix(in srgb, currentColor 16%, transparent); }
+.g-mt-row.is-ok .g-mt-ic { color: var(--ok, #3ddc84); }
+.g-mt-row.is-bad .g-mt-ic { color: var(--danger); }
+.g-mt-row.is-dim .g-mt-ic { color: var(--muted); }
+.g-mt-text { display: flex; flex-direction: column; min-width: 0; }
+.g-mt-text small { color: var(--muted); font-size: 12.5px; }
+@keyframes g-mt-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 45%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) { .g-mt-clock, .g-mt-row { animation: none; } }

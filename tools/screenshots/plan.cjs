@@ -607,6 +607,11 @@ module.exports = {
     // Keys shown where you look: the plate menu's F2 and A, and the Keyboard shortcuts sheet (Ctrl+/).
     { name: 'plate-menu-keys', run: go('prepare') + click('#btn-plate-menu'), wait: 900, after: escape },
     { name: 'keyboard-shortcuts', run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true }));`, wait: 1200, after: escape },
+    // Today's clean-up reminders: two cards from earlier today, then one shown now and put off.
+    { run: `const n = Date.now(), d = new Date(n); d.setHours(0, 0, 0, 0); const s = d.getTime(), at = (f) => Math.round(s + (n - s) * f);
+      await window.bsgUi.setPref('messLog', [{ t: at(0.3), a: 'closed' }, { t: at(0.6), a: 'done' }]); window.bsgUi.voice.showMess(true);`, wait: 900 },
+    { name: 'reminder-card', after: click('.g-mess [data-m=later]') },
+    { name: 'reminders-today', run: go('preferences', { category: 'reminders' }) + `await new Promise((f) => setTimeout(f, 500)); document.querySelector('[data-key=messToday]').scrollIntoView({ block: 'center' });`, wait: 1200 },
     // Settings change history: every change with was and now, the row menu, and Go back to a point.
     { name: 'settings-history', run: pref('accent', 'teal') + pref('scale', '110') + pref('accent', 'violet') + go('preferences', { category: 'history' }), wait: 1200 },
     { name: 'settings-history-menu', run: `const r = document.querySelector('.g-ch-row:nth-child(3)'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.bottom - 4 }));`, wait: 900, after: escape },

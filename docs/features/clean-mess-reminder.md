@@ -16,7 +16,7 @@ A friendly reminder to tidy up, shown at most once every three hours.
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Preferences, Reminders: on or off, every 3 to 8 hours, quiet hours, Show it now; the card never takes focus and offers Done, Remind me in 1 hour and Turn off. No list of today's reminders yet.
+From the app's record, docs/app-features.md: Built in the app. Preferences, Reminders: on or off, every 3 to 8 hours, quiet hours, Show it now; the card never takes focus and offers Done, Remind me in 1 hour and Turn off. Today's reminders lists each card shown today with its time and what was chosen on it (Done, put off until when, closed with no answer, or turned off), counts them, and shows the next reminder's time counting down, with a note when it falls in quiet hours. Kept for today and yesterday on this computer.
 
 ## Settings
 

@@ -56,6 +56,7 @@
       { key: 'messEvery', label: 'How often', help: 'Never more than once every 3 hours, across windows and restarts.', type: 'choice', default: '3',
         options: [choice('3', 'Every 3 hours'), choice('4', 'Every 4 hours'), choice('6', 'Every 6 hours'), choice('8', 'Every 8 hours')] },
       { key: 'messNow', label: 'Show the reminder now', help: 'Shows the card once so you can see it. The next one still waits its full interval.', type: 'action', action: 'messNow', button: 'Show it' },
+      { key: 'messToday', label: 'Today\'s reminders', help: 'Each reminder shown today, what you chose on it, and when the next one comes. Kept for today and yesterday on this computer.', type: 'info', live: 'messToday' },
       { key: 'dimSum', label: 'Dim sum surprise', help: 'At about one start in ten, never the first, a card names one dish with its picture and closes by itself. It cannot be turned off.', type: 'switch', spring: true },
       { key: 'dimSumNow', label: 'Show a dim sum surprise now', help: 'Shows one card so you can see it. Starts still draw on their own.', type: 'action', action: 'dimSumNow', button: 'Show one now' },
       { key: 'dimSumPage', label: 'Dim sum dishes and launch log', help: 'Every dish the releases are named after, a start simulator and the log of real starts.', type: 'action', action: 'dimSumPage', button: 'Open' },
@@ -137,6 +138,10 @@
     locked: { default: [], check: (v) => Array.isArray(v) && v.length <= 200 && v.every((s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(s)) },
     ownedPrinters: { default: [], check: (v) => Array.isArray(v) && v.length <= 20 && v.every((s) => typeof s === 'string' && /^[a-z0-9]{1,20}$/.test(s)) },
     messLast: { default: 0, check: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 },
+    // Today's clean-up reminders and what was chosen on each (lib/voice.js logShown, logAnswer).
+    messLog: { default: [], check: (v) => Array.isArray(v) && v.length <= 40 && v.every((e) => e && typeof e === 'object' && Number.isFinite(e.t) && e.t >= 0
+      && ['shown', 'done', 'later', 'off', 'closed'].includes(e.a) && (e.back === undefined || Number.isFinite(e.back)) && (e.test === undefined || e.test === true)
+      && Object.keys(e).every((k) => ['t', 'a', 'back', 'test'].includes(k))) },
     chosenAtFirstStart: { default: [], check: (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === 'string' && s.length <= 40) },
     wordsEntries: { default: null, check: (v) => v === null || Comfort.entriesOk(v) },
     wordsFileName: { default: '', check: (v) => typeof v === 'string' && v.length <= 200 && !/[\u0000-\u001f<>]/.test(v) },
