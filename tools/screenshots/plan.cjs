@@ -175,7 +175,10 @@ module.exports = {
     { name: 'device-empty', run: go('device') },
     { name: 'device-add', run: `window.bsgUi.device.openAdd();` + fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1'), wait: 1100 },
     { run: fill('#pf-name', 'Workshop X1C') + fill('#pf-host', '127.0.0.1') + fill('#pf-serial', 'PRINTER.serial', true) + fill('#pf-code', 'PRINTER.accessCode', true) + click('#printer-form button[type=submit]'), wait: 1500 },
-    { run: click('#d-connect'), wait: 2500 },
+    // Saving the printer connects it by itself; press Connect only if that has not happened, since
+    // pressing it on a connected printer disconnects it.
+    { run: `for (let i = 0; i < 40 && !window.bsgUi.printers().connected.length; i++) await new Promise((r) => setTimeout(r, 250));`
+      + `if (!window.bsgUi.printers().connected.length) document.querySelector('#d-connect').click();`, wait: 2500 },
     { name: 'device' },
     // Ten minutes of temperatures and forty of progress, so the live lines have a shape.
     { name: 'device-live', run: `window.bsgUi.device.seedHistory({ progress: [[40, 0], [36, 4], [32, 8], [28, 12], [24, 17], [20, 21], [16, 26], [12, 30], [8, 34], [4, 38], [0.05, 42]], nozzle: [[10, 182], [9, 196], [8, 207], [7, 214], [6, 218], [5, 220], [4, 219], [3, 221], [2, 220], [1, 219.4]], bed: [[10, 31], [9, 38], [8, 45], [7, 50], [6, 53], [5, 55], [4, 55], [3, 54.6], [2, 55], [1, 54.9]], chamber: [[10, 27], [9, 27.5], [8, 28.2], [7, 28.8], [6, 29.3], [5, 29.8], [4, 30.2], [3, 30.5], [2, 30.8], [1, 30.9]] });`, wait: 1400 },
@@ -696,7 +699,7 @@ module.exports = {
     { name: 'prepare-paint', run: click('#tool-paint') + commit('#pt-r', '7') + stroke(1, 0.6) + click('#pt-values [data-value="2"]') + stroke(1, 0.3), wait: 1000 },
     { name: 'prepare-paint-colour', run: click('#pt-kind-colour') + click('#pt-values [data-value="2"]') + stroke(1, 0.85), wait: 1000 },
     // Text: raised letters added beside the others.
-    { name: 'prepare-text', run: click('#tool-text') + type('#tx-text', 'Ding Ding') + click('#tx-go'), wait: 2500 },
+    { name: 'prepare-text', run: click('#tool-text') + type('#tx-text', 'Glass') + click('#tx-go'), wait: 2500 },
     { run: click('#btn-undo') + click('#btn-undo') + click('#btn-undo') + click('#btn-undo') + click('#tp-close') + "document.querySelectorAll('.g-toast').forEach((t) => t.remove());", wait: 600 },
     { name: 'prepare-plate-narrow', size: { width: 1040, height: 700 }, run: click('#tool-scale'), wait: 900 },
     { size: { width: 1440, height: 900 }, run: click('#tp-close'), wait: 400 },

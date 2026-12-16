@@ -1,4 +1,5 @@
-// Draws each screen board of design/screen-map/screens as a picture, sets it beside the real
+// Draws each screen board as a picture (the Charge redesign in design/screen-map/charge where it
+// has one, otherwise design/screen-map/screens), sets it beside the real
 // capture of the same screen from docs/screenshots, and measures how close the two are.
 //
 //   xvfb-run -a app/node_modules/electron/dist/electron --no-sandbox site/board-shots.cjs
@@ -19,6 +20,10 @@ const { tmpdir } = require('node:os');
 
 const repo = resolve(__dirname, '..');
 const boardDir = join(repo, 'design', 'screen-map', 'screens');
+// The Charge redesign boards. A screen board drawn there is used in place of the older one;
+// Parameters was redrawn there as ProcessSettings.
+const chargeDir = join(repo, 'design', 'screen-map', 'charge');
+const CHARGE_NAME = { Parameters: 'ProcessSettings' };
 const outDir = join(repo, 'docs', 'boards');
 const outJson = join(repo, 'site', 'src', 'parity.json');
 
@@ -54,8 +59,13 @@ const PAIRS = [
 
 class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(s) { Object.assign(this.state, typeof s === 'function' ? s(this.state) : s); } }
 
-/** Turns one board file into plain HTML, as its first view shows it. */
-function boardHtml(src, theme) {
+/** Turns one board file into plain HTML, as its first view shows it. Style sheets the board links
+ * from its own folder (the Charge boards share glass3.css) are written into the page. */
+function boardHtml(src, theme, dir) {
+  const sheets = dir ? [...src.slice(0, src.indexOf('<x-dc>')).matchAll(/<link rel="stylesheet" href="\.\/([A-Za-z0-9-]+\.css)">/g)]
+    .map((m) => `<style>${readFileSync(join(dir, m[1]), 'utf8')}</style>`).join('') : '';
+  // Their entrance animations are cut to their last frame, so a board is drawn as it settles.
+  const still = dir ? '<style>*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>' : '';
   const tpl = /<x-dc>([\s\S]*)<\/x-dc>/.exec(src)[1].replace(/<\/?helmet>/g, '').replace(/<link[^>]*fonts\.googleapis[^>]*>/g, '');
   const sc = /<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/.exec(src)[1];
   const C = new Function('DCLogic', `${sc}\nreturn Component;`)(DCLogic);
@@ -83,7 +93,7 @@ function boardHtml(src, theme) {
   }).join('');
   // No script runs in the drawn board: it is a picture of the first view.
   const body = render(tree, {}).replace(/hint-placeholder-[a-z]+="[^"]*"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '');
-  return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><body style="margin:0;overflow:hidden">${body}`;
+  return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">${sheets}${still}<body style="margin:0;overflow:hidden">${body}`;
 }
 
 /** Grey levels of a picture shrunk to w by h, and its RGB values. */
@@ -133,8 +143,10 @@ app.whenReady().then(async () => {
   win.setContentSize(1440, 900);
   const items = [];
   for (const [board, capture, dir = 'screens'] of PAIRS) {
-    const file = join(boardDir, '..', dir, `${board}.dc.html`);
+    const charge = dir === 'screens' && join(chargeDir, `${CHARGE_NAME[board] || board}.dc.html`);
+    const file = charge && existsSync(charge) ? charge : join(boardDir, '..', dir, `${board}.dc.html`);
     const src = readFileSync(file, 'utf8');
+    const rel = file.slice(join(repo, 'design', 'screen-map').length + 1).replace(/\\/g, '/');
     const title = /<title>([^<{]*)/.exec(src)?.[1].trim() || board;
     const cap = capture && join(repo, 'docs', 'screenshots', capture);
     if (cap && !existsSync(cap)) throw new Error(`docs/screenshots/${capture} is missing`);
@@ -142,13 +154,13 @@ app.whenReady().then(async () => {
     // Draw the board in the theme the capture was taken in, so the colours can be compared.
     const theme = built && sample(built, 48, 30).grey.reduce((a, v) => a + v, 0) / 1440 > 128 ? 'light' : 'dark';
     const page = join(tmp, `${board}.html`);
-    writeFileSync(page, boardHtml(src, theme));
+    writeFileSync(page, boardHtml(src, theme, file === charge ? chargeDir : null));
     await win.loadFile(page);
     await new Promise((r) => setTimeout(r, 700));
     const shot = await win.webContents.capturePage();
     const png = `${board.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}.png`;
     writeFileSync(join(outDir, png), shot.toPNG());
-    const item = { board, title, boardFile: `design/screen-map/${dir}/${board}.dc.html`, kind: dir === 'screens' ? 'screen' : 'feature', picture: png, capture, theme };
+    const item = { board, title, boardFile: `design/screen-map/${rel}`, kind: dir === 'screens' ? 'screen' : 'feature', picture: png, capture, theme };
     if (built) Object.assign(item, compare(shot, built));
     items.push(item);
     console.log(board, theme, capture || '(not built)', item.colour ?? '', item.layout ?? '');

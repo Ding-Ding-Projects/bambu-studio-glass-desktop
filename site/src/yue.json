@@ -3664,7 +3664,8 @@
   "See a deployed web app": "睇部署咗嘅網頁 App",
   "Roll a web app back": "網頁 App 退返上一版",
   "Read what is new": "睇有咩新嘢",
-  "Keep every notice": "保留每個通知"
+  "Keep every notice": "保留每個通知",
+  "Watch temperatures and progress live": "即時睇溫度同進度"
  },
  "patterns": [
   {

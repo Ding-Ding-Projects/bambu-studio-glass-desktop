@@ -1,159 +1,159 @@
 {
- "checked": "2026-12-16T00:25:37.993Z",
+ "checked": "2026-12-16T00:39:01.377Z",
  "items": [
   {
    "board": "Home",
    "title": "Home",
-   "boardFile": "design/screen-map/screens/Home.dc.html",
+   "boardFile": "design/screen-map/charge/Home.dc.html",
    "kind": "screen",
    "picture": "home.png",
    "capture": "home.png",
-   "theme": "dark",
-   "colour": 92,
-   "layout": 15
-  },
-  {
-   "board": "Prepare",
-   "title": "Prepare workspace",
-   "boardFile": "design/screen-map/screens/Prepare.dc.html",
-   "kind": "screen",
-   "picture": "prepare.png",
-   "capture": "prepare.png",
-   "theme": "dark",
-   "colour": 93,
-   "layout": 17
-  },
-  {
-   "board": "Parameters",
-   "title": "Process parameters",
-   "boardFile": "design/screen-map/screens/Parameters.dc.html",
-   "kind": "screen",
-   "picture": "parameters.png",
-   "capture": "process-settings-strength.png",
-   "theme": "dark",
-   "colour": 86,
-   "layout": 5
-  },
-  {
-   "board": "Preview",
-   "title": "Preview: sliced layer view",
-   "boardFile": "design/screen-map/screens/Preview.dc.html",
-   "kind": "screen",
-   "picture": "preview.png",
-   "capture": "preview-sliced.png",
-   "theme": "dark",
-   "colour": 89,
-   "layout": 43
-  },
-  {
-   "board": "Device",
-   "title": "Device: live printer control",
-   "boardFile": "design/screen-map/screens/Device.dc.html",
-   "kind": "screen",
-   "picture": "device.png",
-   "capture": "device.png",
-   "theme": "dark",
-   "colour": 89,
-   "layout": 21
-  },
-  {
-   "board": "SendPrint",
-   "title": "Send print job",
-   "boardFile": "design/screen-map/screens/SendPrint.dc.html",
-   "kind": "screen",
-   "picture": "send-print.png",
-   "capture": "send-print.png",
-   "theme": "dark",
-   "colour": 93,
-   "layout": 27
-  },
-  {
-   "board": "Melodies",
-   "title": "Melodies",
-   "boardFile": "design/screen-map/screens/Melodies.dc.html",
-   "kind": "screen",
-   "picture": "melodies.png",
-   "capture": "melodies.png",
-   "theme": "dark",
-   "colour": 86,
-   "layout": 0
-  },
-  {
-   "board": "MelodyCreator",
-   "title": "Melody creator",
-   "boardFile": "design/screen-map/screens/MelodyCreator.dc.html",
-   "kind": "screen",
-   "picture": "melody-creator.png",
-   "capture": "melody-creator.png",
    "theme": "dark",
    "colour": 87,
    "layout": 3
   },
   {
+   "board": "Prepare",
+   "title": "Prepare",
+   "boardFile": "design/screen-map/charge/Prepare.dc.html",
+   "kind": "screen",
+   "picture": "prepare.png",
+   "capture": "prepare.png",
+   "theme": "dark",
+   "colour": 86,
+   "layout": 3
+  },
+  {
+   "board": "Parameters",
+   "title": "Process settings",
+   "boardFile": "design/screen-map/charge/ProcessSettings.dc.html",
+   "kind": "screen",
+   "picture": "parameters.png",
+   "capture": "process-settings-strength.png",
+   "theme": "dark",
+   "colour": 90,
+   "layout": 13
+  },
+  {
+   "board": "Preview",
+   "title": "Preview",
+   "boardFile": "design/screen-map/charge/Preview.dc.html",
+   "kind": "screen",
+   "picture": "preview.png",
+   "capture": "preview-sliced.png",
+   "theme": "dark",
+   "colour": 85,
+   "layout": 4
+  },
+  {
+   "board": "Device",
+   "title": "Device",
+   "boardFile": "design/screen-map/charge/Device.dc.html",
+   "kind": "screen",
+   "picture": "device.png",
+   "capture": "device.png",
+   "theme": "dark",
+   "colour": 90,
+   "layout": 1
+  },
+  {
+   "board": "SendPrint",
+   "title": "Send print",
+   "boardFile": "design/screen-map/charge/SendPrint.dc.html",
+   "kind": "screen",
+   "picture": "send-print.png",
+   "capture": "send-print.png",
+   "theme": "dark",
+   "colour": 87,
+   "layout": 4
+  },
+  {
+   "board": "Melodies",
+   "title": "Print melodies",
+   "boardFile": "design/screen-map/charge/Melodies.dc.html",
+   "kind": "screen",
+   "picture": "melodies.png",
+   "capture": "melodies.png",
+   "theme": "dark",
+   "colour": 90,
+   "layout": 7
+  },
+  {
+   "board": "MelodyCreator",
+   "title": "Melody creator",
+   "boardFile": "design/screen-map/charge/MelodyCreator.dc.html",
+   "kind": "screen",
+   "picture": "melody-creator.png",
+   "capture": "melody-creator.png",
+   "theme": "dark",
+   "colour": 90,
+   "layout": 8
+  },
+  {
    "board": "MultiDevice",
    "title": "Multi-device",
-   "boardFile": "design/screen-map/screens/MultiDevice.dc.html",
+   "boardFile": "design/screen-map/charge/MultiDevice.dc.html",
    "kind": "screen",
    "picture": "multi-device.png",
    "capture": "farm.png",
+   "theme": "dark",
+   "colour": 91,
+   "layout": 11
+  },
+  {
+   "board": "Project",
+   "title": "Project",
+   "boardFile": "design/screen-map/charge/Project.dc.html",
+   "kind": "screen",
+   "picture": "project.png",
+   "capture": "project.png",
    "theme": "dark",
    "colour": 86,
    "layout": 1
   },
   {
-   "board": "Project",
-   "title": "Project",
-   "boardFile": "design/screen-map/screens/Project.dc.html",
-   "kind": "screen",
-   "picture": "project.png",
-   "capture": "project.png",
-   "theme": "dark",
-   "colour": 90,
-   "layout": 6
-  },
-  {
    "board": "Calibration",
    "title": "Calibration",
-   "boardFile": "design/screen-map/screens/Calibration.dc.html",
+   "boardFile": "design/screen-map/charge/Calibration.dc.html",
    "kind": "screen",
    "picture": "calibration.png",
    "capture": "calibration-result.png",
    "theme": "dark",
-   "colour": 88,
-   "layout": 0
+   "colour": 91,
+   "layout": 8
   },
   {
    "board": "Preferences",
    "title": "Preferences",
-   "boardFile": "design/screen-map/screens/Preferences.dc.html",
+   "boardFile": "design/screen-map/charge/Preferences.dc.html",
    "kind": "screen",
    "picture": "preferences.png",
    "capture": "preferences.png",
    "theme": "dark",
-   "colour": 87,
-   "layout": 6
+   "colour": 91,
+   "layout": 4
   },
   {
    "board": "FirstStart",
    "title": "First start",
-   "boardFile": "design/screen-map/screens/FirstStart.dc.html",
+   "boardFile": "design/screen-map/charge/FirstStart.dc.html",
    "kind": "screen",
    "picture": "first-start.png",
    "capture": "first-start.png",
    "theme": "dark",
-   "colour": 93,
-   "layout": 48
+   "colour": 85,
+   "layout": 0
   },
   {
    "board": "Problems",
-   "title": "Problem states",
-   "boardFile": "design/screen-map/screens/Problems.dc.html",
+   "title": "Problems",
+   "boardFile": "design/screen-map/charge/Problems.dc.html",
    "kind": "screen",
    "picture": "problems.png",
    "capture": "problems.png",
    "theme": "dark",
-   "colour": 88,
-   "layout": 12
+   "colour": 86,
+   "layout": 8
   },
   {
    "board": "FeatFunnyEmoji",
