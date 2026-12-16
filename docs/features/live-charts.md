@@ -16,7 +16,7 @@ Settings has a live chart of how smoothly the page draws, in frames per second: 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Charts in Preview (time per layer), Calibration (history) and Multi-device; none updates while you watch with a pulsing newest dot.
+From the app's record, docs/app-features.md: Partly built in the app. On the Device page the Nozzle, Bed and Chamber lines (last 10 minutes) and a Print progress line move each time the printer reports, with the area filled in and a pulsing dot on the newest reading. The progress line runs solid from the start of the print and dashed to 100% at the finish time, with start, now and finish times under it and a pill that says whether the print sped up or slowed down in the last 10 minutes (app/ui/lib/livechart.js). The lines are kept while the window is open, not across a restart. Charts in Preview (time per layer), Calibration (history) and Multi-device do not move while you watch.
 
 ## Settings
 

@@ -50,7 +50,7 @@ async function fixture(hosted = true, initialList = async () => []) {
   };
   const window = Object.assign(node(), {
     bsg: { hosted, printers: api }, bsgUi: ui, Kit,
-    BsgTime: { clock: () => '12:00' }, BsgPrinterModels: require('../ui/lib/printer-models.js'), BsgSend: require('../ui/lib/sendprint.js'),
+    BsgTime: { clock: () => '12:00' }, BsgPrinterModels: require('../ui/lib/printer-models.js'), BsgSend: require('../ui/lib/sendprint.js'), BsgLiveChart: require('../ui/lib/livechart.js'),
   });
   const document = { getElementById: get, querySelector: () => null, dispatchEvent: noop, addEventListener: noop, removeEventListener: noop };
   vm.runInNewContext(read('password-field.js'), { window, document });

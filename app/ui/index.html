@@ -342,9 +342,14 @@
                   <strong class="g-dv-pct" id="d-pct">0%</strong>
                 </div>
                 <div class="g-dv-bar" role="progressbar" aria-label="Print progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="d-progress"><span id="d-bar"></span></div>
+                <div class="g-dv-progchart" id="dv-prog-chart" role="img" aria-label="Print progress over time" hidden>
+                  <svg id="dv-prog-svg" viewBox="0 0 540 150" aria-hidden="true"></svg>
+                  <div class="g-dv-progaxis"><span id="dv-prog-start">Started</span><span id="dv-prog-now">Now</span><span id="dv-prog-end">Finishes</span></div>
+                </div>
                 <div class="g-dv-jobfoot" id="dv-run">
                   <span class="g-pill"><span data-icon="clock" data-size="16"></span><span id="d-left">0 min left</span></span>
                   <span class="g-pill" id="d-finish">Finishes soon</span>
+                  <span class="g-pill g-dv-pace" id="dv-pace" hidden><span data-icon="spark" data-size="16"></span><span id="dv-pace-text"></span></span>
                   <span class="g-spacer"></span>
                   <button class="g-btn is-tonal" id="d-pause" type="button" disabled><span data-icon="pause" data-size="18"></span>Pause</button>
                   <button class="g-btn is-tonal" id="d-resume" type="button" disabled hidden><span data-icon="play" data-size="18"></span>Resume</button>
@@ -612,6 +617,7 @@
   <script src="lib/gcodefields.js"></script>
   <script src="lib/printhistory.js"></script>
   <script src="lib/notices.js"></script>
+  <script src="lib/livechart.js"></script>
   <script src="lib/comfort.js"></script>
   <script src="lib/logo.js"></script>
   <script src="lib/restyle-core.js"></script>

@@ -6246,3 +6246,25 @@ body[data-theme=light] .g-nt-tic { color: #fff; }
 /* Menus show every row without a scroll bar when the window has room (design page 29). */
 .g-opts[role="menu"] { max-height: min(62vh, 440px); }
 .g-opts[role="menu"] .g-opt > span:not(.g-kbd):not(.g-opt-hint) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Live charts on the Device page (design page 30): the line fills in under itself and the newest reading pulses. */
+.g-dv-spark .is-area { stroke: none; }
+.g-dv-spark .is-line { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--acc) 70%, transparent)); }
+.g-dv-spark .is-now, .g-dv-progchart .is-now { fill: var(--acc); stroke: var(--surface, #10131c); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.g-dv-spark .is-pulse, .g-dv-progchart .is-pulse { fill: var(--acc); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bsg-anim .g-dv-spark .is-pulse, .bsg-anim .g-dv-progchart .is-pulse { animation: g-dv-pulse 1.6s ease-out infinite; }
+@keyframes g-dv-pulse { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.4); } }
+.g-dv-progchart { margin-top: 12px; }
+.g-dv-progchart svg { display: block; width: 100%; height: auto; aspect-ratio: 540 / 150; overflow: visible; }
+.g-dv-progchart .is-grid { stroke: var(--text); stroke-opacity: .1; }
+.g-dv-progchart .is-gridtext { fill: var(--text); fill-opacity: .55; font-size: 11px; }
+.g-dv-progchart .is-area { stroke: none; }
+.g-dv-progchart .is-ahead { fill: none; stroke: var(--acc); stroke-opacity: .6; stroke-width: 2; stroke-dasharray: 6 6; }
+.g-dv-progchart .is-line { fill: none; stroke: var(--acc); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--acc) 75%, transparent)); }
+.bsg-anim .g-dv-progchart .is-ahead { animation: g-dv-march 1.2s linear infinite; }
+@keyframes g-dv-march { to { stroke-dashoffset: -12; } }
+.g-dv-progchart .is-nowtext { fill: var(--text); font-size: 12px; font-weight: 700; }
+.g-dv-progaxis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted, inherit); opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .g-dv-spark .is-pulse, .g-dv-progchart .is-pulse, .g-dv-progchart .is-ahead { animation: none !important; } }
+:is(.g-dv-spark, .g-dv-progchart) .is-fade-top { stop-color: var(--acc); stop-opacity: .45; }
+:is(.g-dv-spark, .g-dv-progchart) .is-fade-end { stop-color: var(--acc); stop-opacity: 0; }

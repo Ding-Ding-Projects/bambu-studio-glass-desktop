@@ -61,21 +61,57 @@
       while (list.length && now - list[0].t > WINDOW) list.shift();
     }
   }
+  // A temperature line: the area under it, a dashed target and a pulsing dot on the newest reading.
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); return n; };
+  // The area under a line fades from the accent colour to clear.
+  function fade(id) {
+    const defs = svgEl('defs', {}), grad = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+    grad.append(svgEl('stop', { offset: 0, class: 'is-fade-top' }), svgEl('stop', { offset: 1, class: 'is-fade-end' }));
+    defs.append(grad);
+    return defs;
+  }
   function sparkline(svg, list, target) {
     svg.textContent = '';
-    const pts = list.length ? list : [];
-    if (!pts.length) return;
-    const vals = pts.map((x) => x.v).concat(target > 0 ? [target] : []);
-    let lo = Math.min(...vals), hi = Math.max(...vals);
-    if (hi - lo < 10) { const mid = (hi + lo) / 2; lo = mid - 5; hi = mid + 5; }
-    const pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
-    const y = (v) => (44 - ((v - lo) / (hi - lo)) * 44).toFixed(1);
-    const t0 = pts[0].t, span = Math.max(1, pts[pts.length - 1].t - t0);
-    const d = pts.length === 1 ? `M0 ${y(pts[0].v)} L142 ${y(pts[0].v)}`
-      : pts.map((q, i) => `${i ? 'L' : 'M'}${(((q.t - t0) / span) * 142).toFixed(1)} ${y(q.v)}`).join(' ');
-    const ns = 'http://www.w3.org/2000/svg';
-    if (target > 0) { const l = document.createElementNS(ns, 'line'); l.setAttribute('class', 'is-target'); l.setAttribute('x1', '0'); l.setAttribute('x2', '142'); l.setAttribute('y1', y(target)); l.setAttribute('y2', y(target)); svg.append(l); }
-    const path = document.createElementNS(ns, 'path'); path.setAttribute('class', 'is-line'); path.setAttribute('d', d); path.setAttribute('pathLength', '100'); svg.append(path);
+    const g = window.BsgLiveChart.sparkGeometry(list, target);
+    if (!g) return;
+    svg.append(fade(svg.id + '-fade'));
+    svg.append(svgEl('path', { class: 'is-area', d: g.area, fill: `url(#${svg.id}-fade)` }));
+    if (g.target !== null) svg.append(svgEl('line', { class: 'is-target', x1: 0, x2: 142, y1: g.target, y2: g.target }));
+    svg.append(svgEl('path', { class: 'is-line', d: g.line, pathLength: 100 }));
+    svg.append(svgEl('circle', { class: 'is-pulse', cx: g.head.x, cy: g.head.y, r: 4 }));
+    svg.append(svgEl('circle', { class: 'is-now', cx: g.head.x, cy: g.head.y, r: 3.4 }));
+  }
+
+  // The print's progress over time, one line per printer, kept while the window is open.
+  const progressLines = new Map();
+  function renderProgressChart(p, s, active) {
+    const box = $('dv-prog-chart'), svg = $('dv-prog-svg');
+    const line = progressLines.get(p.id);
+    const g = active && line && line.points.length >= 2 ? window.BsgLiveChart.progressGeometry(line.points, Date.now() + (Number(s.remainingMin) || 0) * 60000) : null;
+    box.hidden = !g;
+    if (!g) return;
+    svg.textContent = '';
+    for (const v of [25, 50, 75]) {
+      const y = 150 - v * 1.5;
+      svg.append(svgEl('line', { class: 'is-grid', x1: 0, x2: 540, y1: y, y2: y }));
+      const t = svgEl('text', { class: 'is-gridtext', x: 536, y: y - 4, 'text-anchor': 'end' }); t.textContent = `${v}%`; svg.append(t);
+    }
+    svg.append(fade('dv-prog-fade'));
+    svg.append(svgEl('path', { class: 'is-area', d: g.area, fill: 'url(#dv-prog-fade)' }));
+    svg.append(svgEl('path', { class: 'is-ahead', d: g.ahead }));
+    svg.append(svgEl('path', { class: 'is-line', d: g.line }));
+    svg.append(svgEl('circle', { class: 'is-pulse', cx: g.head.x, cy: g.head.y, r: 6 }));
+    svg.append(svgEl('circle', { class: 'is-now', cx: g.head.x, cy: g.head.y, r: 6 }));
+    const label = svgEl('text', { class: 'is-nowtext', x: Math.min(500, Math.max(40, g.head.x)), y: Math.max(14, g.head.y - 14), 'text-anchor': 'middle' });
+    label.textContent = `${fmt(g.head.v)}% now`; svg.append(label);
+    $('dv-prog-start').textContent = `Started ${fmtTime(new Date(g.start))}`;
+    $('dv-prog-now').textContent = `Now ${fmtTime(new Date(g.now))}`;
+    $('dv-prog-end').textContent = `Finishes about ${fmtTime(new Date(g.end))}`;
+    const pace = window.BsgLiveChart.paceText(window.BsgLiveChart.pace(line.points, g.now));
+    $('dv-pace').hidden = !pace;
+    $('dv-pace-text').textContent = pace;
+    box.setAttribute('aria-label', `Print progress over time: ${fmt(g.head.v)}% now, started ${fmtTime(new Date(g.start))}, finishes about ${fmtTime(new Date(g.end))}.${pace ? ' ' + pace + '.' : ''}`);
   }
   const deg = (v) => (Number.isFinite(Number(v)) && v !== undefined ? `${Number(v).toFixed(1)} °C` : 'Not reported');
   function heaterState(cur, target) {
@@ -135,6 +171,8 @@
     $('dv-idle').hidden = active;
     $('d-left').textContent = `${fmt(s.remainingMin)} min left`;
     $('d-finish').textContent = `Finishes ${fmtTime(new Date(Date.now() + (Number(s.remainingMin) || 0) * 60000))}`;
+    if (on && active) progressLines.set(p.id, window.BsgLiveChart.track(progressLines.get(p.id), { t: Date.now(), percent: s.percent, job: s.job }));
+    renderProgressChart(p, s, on && active);
     $('d-pause').disabled = !printing; $('d-pause').hidden = paused;
     $('d-resume').disabled = !paused; $('d-resume').hidden = !paused;
     $('d-stop').disabled = !active;
@@ -656,6 +694,20 @@
     useForm,
     openAccount,
     remove: removePrinter,
+    // Readings from before the window opened, for screenshots and checks: minutes ago and a value each.
+    seedHistory({ progress = [], nozzle = [], bed = [], chamber = [] } = {}) {
+      const p = printers.find((x) => x.id === selected);
+      if (!p) return false;
+      const now = Date.now(), at = (m) => now - m * 60000;
+      let line = null;
+      for (const [m, v] of progress) line = window.BsgLiveChart.track(line, { t: at(m), percent: v, job: p.status?.job });
+      if (line) progressLines.set(p.id, line);
+      const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [] };
+      for (const [k, list] of Object.entries({ nozzle, bed, chamber })) if (list.length) h[k] = list.map(([m, v]) => ({ t: at(m), v }));
+      history.set(p.id, h);
+      renderDetail();
+      return true;
+    },
     isConnected: (id) => connected.has(id),
     // Connected printers, the one open on Device first.
     connectedPrinters: () => printers.filter((p) => connected.has(p.id)).sort((a, b) => (b.id === selected) - (a.id === selected)),
