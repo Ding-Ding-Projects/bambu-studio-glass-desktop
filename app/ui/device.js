@@ -48,13 +48,24 @@
   // Temperatures of the last ten minutes, for the small lines beside each reading.
   const history = new Map();
   const WINDOW = 10 * 60 * 1000;
+  // A printer with two toolheads reports each nozzle in its extruder list: 0 right, 1 left.
+  function nozzles(s) {
+    const ex = Array.isArray(s.extruders) ? s.extruders : [];
+    const right = ex.find((e) => e.id === 0 && Number.isFinite(e.temp));
+    const left = ex.find((e) => e.id === 1 && Number.isFinite(e.temp));
+    if (!right || !left) return { dual: false, nozzle: s.nozzle, nozzleTarget: s.nozzleTarget };
+    return { dual: true, nozzle: right.temp, nozzleTarget: right.target, left: left.temp, leftTarget: left.target };
+  }
   function remember(id, s) {
-    const h = history.get(id) || { nozzle: [], bed: [], chamber: [] };
+    const h = history.get(id) || { nozzle: [], bed: [], chamber: [], left: [] };
+    h.left = h.left || [];
     history.set(id, h);
     const now = Date.now();
-    for (const k of ['nozzle', 'bed', 'chamber']) {
-      const v = Number(s[k]);
-      if (!Number.isFinite(v)) continue;
+    const n = nozzles(s);
+    const read = { nozzle: n.nozzle, bed: s.bed, chamber: s.chamber, left: n.left };
+    for (const k of ['nozzle', 'bed', 'chamber', 'left']) {
+      const v = Number(read[k]);
+      if (read[k] === undefined || read[k] === null || !Number.isFinite(v)) continue;
       const list = h[k];
       const last = list[list.length - 1];
       if (last && now - last.t < 4000) last.v = v; else list.push({ t: now, v });
@@ -113,6 +124,16 @@
     $('dv-pace-text').textContent = pace;
     box.setAttribute('aria-label', `Print progress over time: ${fmt(g.head.v)}% now, started ${fmtTime(new Date(g.start))}, finishes about ${fmtTime(new Date(g.end))}.${pace ? ' ' + pace + '.' : ''}`);
   }
+  // A temperature ring: the share of the heater's top temperature, drawn as an arc.
+  function ring(svg, share, of, value) {
+    const f = svg && svg.querySelector('.is-fill');
+    if (!f) return;
+    const v = Math.max(0, Math.min(1, Number(share) || 0)) * 100;
+    f.setAttribute('stroke-dasharray', `${v.toFixed(1)} 100`);
+    const n = Number(value);
+    svg.querySelector('.is-val').textContent = value === null || value === undefined || !Number.isFinite(n) ? '-' : `${Math.round(n)}°`;
+    svg.querySelector('.is-of').textContent = of;
+  }
   const deg = (v) => (Number.isFinite(Number(v)) && v !== undefined ? `${Number(v).toFixed(1)} °C` : 'Not reported');
   function heaterState(cur, target) {
     if (!(target > 0)) return cur > 45 ? ['Cooling down', ''] : ['Off', ''];
@@ -129,9 +150,26 @@
   const fmtTime = (d) => window.BsgTime.clock(d);
   let uploading = false;
 
+  // On a wide window the printer bar becomes the Connection card at the foot of the right column,
+  // as on the board; with no printer, or on a narrow window, it stays a bar at the top.
+  const wideDevice = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(min-width: 1101px) and (min-height: 700px)') : { matches: false, addEventListener() {} };
+  const topHome = typeof document.createComment === 'function' ? document.createComment('printer bar') : null;
+  if (topHome && $('dv-top') && $('dv-top').before) $('dv-top').before(topHome);
+  function placeTop(hasPrinter) {
+    const side = document.querySelector && document.querySelector('#device-detail .g-dv-side');
+    const top = $('dv-top');
+    if (!topHome || !top || !top.classList) return;
+    const inSide = !!(hasPrinter && wideDevice.matches && side && document.body.dataset && document.body.dataset.shell2 !== undefined);
+    if (inSide && top.parentNode !== side) side.append(top);
+    else if (!inSide && top.previousSibling !== topHome) topHome.after(top);
+    top.classList.toggle('is-conn', inSide);
+  }
+  wideDevice.addEventListener('change', () => placeTop(printers.some((x) => x.id === selected)));
   function renderDetail() {
     document.dispatchEvent(new CustomEvent('bsg:device-detail'));   // the door cards follow the chosen printer
     const p = printers.find((x) => x.id === selected);
+    placeTop(!!p);
     $('device-detail').hidden = !p;
     $('d-connect').hidden = !p;
     $('d-state').hidden = !p;
@@ -143,6 +181,8 @@
     $('d-state-text').textContent = on ? text(s.state) : 'Offline';
     st.className = 'g-pill ' + (!on ? 'is-muted' : s.state === 'FAILED' ? 'is-danger' : s.state === 'PAUSE' ? 'is-warn' : ['RUNNING', 'PREPARE', 'FINISH'].includes(s.state) ? 'is-ok' : 'is-muted');
     $('d-connect-label').textContent = on ? `LAN, ${p.host}` : 'Connect';
+    $('dv-conn-where').textContent = on ? 'On your network' : 'Not connected';
+    $('dv-conn-detail').textContent = on ? `${p.host}, access code saved` : `${p.host}. Connect to watch and control it.`;
     $('d-connect').title = on ? 'Connected over your network. Press to disconnect.' : 'Connect to this printer on your network';
     $('d-connect').classList.toggle('is-ok', false);
     $('d-light').disabled = !on;
@@ -182,16 +222,24 @@
     $('dv-cam-layer').textContent = active ? `Layer ${fmt(s.layer)} of ${fmt(s.totalLayers)}` : on ? 'No print' : 'Not connected';
     // Temperatures.
     if (on) remember(p.id, s);
-    const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [] };
-    for (const part of ['nozzle', 'bed']) {
-      const cur = Number(s[part]) || 0, tgt = Number(s[part + 'Target']) || 0;
-      $(`d-${part}`).textContent = on ? deg(s[part]) : 'Not connected';
+    const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [], left: [] };
+    const n = nozzles(s);
+    const read = { nozzle: n.nozzle, nozzleTarget: n.nozzleTarget, left: n.left, leftTarget: n.leftTarget, bed: s.bed, bedTarget: s.bedTarget };
+    const dual = on && n.dual;
+    $('dv-t-left').hidden = !dual;
+    $('dv-nozzle-name').textContent = dual ? 'Right nozzle' : 'Nozzle';
+    $('dv-temps').classList.toggle('is-dual', dual);
+    for (const part of dual ? ['left', 'nozzle', 'bed'] : ['nozzle', 'bed']) {
+      const cur = Number(read[part]) || 0, tgt = Number(read[part + 'Target']) || 0;
+      const max = part === 'bed' ? 110 : 300;
+      $(part === 'left' ? 'd-left-nozzle' : `d-${part}`).textContent = on ? deg(read[part]) : 'Not connected';
+      ring($(`dv-${part}-ring`), on ? cur / max : 0, `of ${max}°`, on ? read[part] : null);
       const [stateText, tone] = on ? heaterState(cur, tgt) : ['Offline', ''];
       const el = $(`dv-${part}-state`); el.textContent = stateText; el.className = tone;
       $(`dv-${part}-tgt`).textContent = on ? String(Math.round(tgt)) : '0';
       $(`dv-${part}-down`).disabled = !on || tgt <= 0;
-      $(`dv-${part}-up`).disabled = !on || tgt >= (part === 'bed' ? 110 : 300);
-      sparkline($(`dv-${part}-spark`), on ? h[part] : [], tgt);
+      $(`dv-${part}-up`).disabled = !on || tgt >= max;
+      sparkline($(`dv-${part}-spark`), on ? (h[part] || []) : [], tgt);
     }
     const hasChamber = on && Number.isFinite(Number(s.chamber)) && s.chamber !== undefined;
     $('d-chamber').textContent = hasChamber ? deg(s.chamber) : on ? 'Not reported' : 'Not connected';
@@ -201,6 +249,7 @@
     const ctgt = Number(s.chamberTarget);
     $('dv-chamber-pill').textContent = !heater ? 'No heater, reads only' : ctgt > 0 ? `Heater on, target ${Math.round(ctgt)} °C` : 'Heater off';
     sparkline($('dv-chamber-spark'), hasChamber ? h.chamber : [], 0);
+    ring($('dv-chamber-ring'), hasChamber ? Number(s.chamber) / 65 : 0, 'of 65°', hasChamber ? s.chamber : null);
     // Print speed and the part fan.
     const lvl = Number(s.speedLevel) || 0;
     for (const b of $('dv-speed-seg').querySelectorAll('button')) {
@@ -608,13 +657,19 @@
   $('d-light').addEventListener('change', (e) => command('light', { on: e.target.checked }));
 
   // Targets move 5 °C a press; the printer's next report shows what it took.
-  for (const part of ['nozzle', 'bed']) {
+  for (const part of ['nozzle', 'bed', 'left']) {
     const step = (d) => {
       const p = byId(selected); const s = p.status || {};
       const max = part === 'bed' ? 110 : 300;
-      const next = Math.max(0, Math.min(max, Math.round((Number(s[part + 'Target']) || 0) / 5) * 5 + d));
-      s[part + 'Target'] = next; renderDetail();
-      command('temp', { part, target: next });
+      const n = nozzles(s);
+      // On a printer with two toolheads each nozzle has its own target: 0 right, 1 left.
+      const extruder = n.dual && part !== 'bed' ? (part === 'left' ? 1 : 0) : null;
+      const was = part === 'bed' ? s.bedTarget : part === 'left' ? n.leftTarget : n.nozzleTarget;
+      const next = Math.max(0, Math.min(max, Math.round((Number(was) || 0) / 5) * 5 + d));
+      if (extruder !== null) { const e = s.extruders.find((x) => x.id === extruder); if (e) e.target = next; }
+      else s[part + 'Target'] = next;
+      renderDetail();
+      command('temp', extruder !== null ? { part: 'nozzle', extruder, target: next } : { part, target: next });
     };
     $(`dv-${part}-down`).addEventListener('click', () => step(-5));
     $(`dv-${part}-up`).addEventListener('click', () => step(5));
@@ -695,15 +750,15 @@
     openAccount,
     remove: removePrinter,
     // Readings from before the window opened, for screenshots and checks: minutes ago and a value each.
-    seedHistory({ progress = [], nozzle = [], bed = [], chamber = [] } = {}) {
+    seedHistory({ progress = [], nozzle = [], bed = [], chamber = [], left = [] } = {}) {
       const p = printers.find((x) => x.id === selected);
       if (!p) return false;
       const now = Date.now(), at = (m) => now - m * 60000;
       let line = null;
       for (const [m, v] of progress) line = window.BsgLiveChart.track(line, { t: at(m), percent: v, job: p.status?.job });
       if (line) progressLines.set(p.id, line);
-      const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [] };
-      for (const [k, list] of Object.entries({ nozzle, bed, chamber })) if (list.length) h[k] = list.map(([m, v]) => ({ t: at(m), v }));
+      const h = history.get(p.id) || { nozzle: [], bed: [], chamber: [], left: [] };
+      for (const [k, list] of Object.entries({ nozzle, bed, chamber, left })) if (list.length) h[k] = list.map(([m, v]) => ({ t: at(m), v }));
       history.set(p.id, h);
       renderDetail();
       return true;

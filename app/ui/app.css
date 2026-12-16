@@ -1719,6 +1719,80 @@ button.g-plate[aria-current=true] { box-shadow: 0 8px 20px -10px var(--acc); ani
   #d-add { padding: 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .g-dv-scan, .g-dv-spark .is-line, .g-dv-fanic.is-on, .g-dv-bar > span { animation: none !important; } }
+/* Temperature rings and the Connection card, as on the Device board. On a narrow window the
+   temperatures stay rows and the printer bar stays at the top. */
+.g-dv-ring { display: none; }
+.g-dv-ring circle { fill: none; stroke-width: 11; }
+.g-dv-ring .is-track { stroke: var(--field); }
+.g-dv-ring .is-fill { stroke: var(--acc); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px;
+  filter: drop-shadow(0 0 6px var(--acc)); transition: stroke-dasharray .9s cubic-bezier(.2, .8, .2, 1); }
+.bsg-anim .g-dv-ring .is-fill { animation: g-dv-ringin 1.4s cubic-bezier(.2, .8, .2, 1) .2s backwards; }
+@keyframes g-dv-ringin { from { stroke-dashoffset: 100; opacity: .2 } }
+.g-dv-connhead, .g-dv-connline { display: none; }
+@media (min-width: 1101px) and (min-height: 700px) {
+  body[data-shell2] .g-dv-body { min-height: 0; }
+  body[data-shell2] .g-dv-side { width: clamp(380px, 31%, 470px); }
+  /* The print card leads, as on the board: a round badge, a large title, the bar under it. */
+  body[data-shell2] .g-dv-job { padding: 24px 28px; gap: 16px; }
+  body[data-shell2] .g-dv-jobic { width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 0 28px -6px var(--acc); }
+  body[data-shell2] .g-dv-jobtext h2 { font-size: 22px; }
+  body[data-shell2] .g-dv-jobtext .g-cap { font-size: 14px; }
+  /* Each temperature is its own card around its ring. */
+  body[data-shell2] .g-dv-temps { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; }
+  body[data-shell2] .g-dv-temps.is-dual { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body[data-shell2] .g-dv-temps > .g-dv-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body[data-shell2] .g-dv-trow, body[data-shell2] .g-dv-trow + .g-dv-trow { min-height: 0; border: 1px solid var(--edge); border-radius: 22px; padding: 14px 12px 12px;
+    background: var(--raised); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ic name" "ring ring" "state state" "spark spark" "step step";
+    align-items: center; column-gap: 10px; row-gap: 6px; position: relative; overflow: hidden; }
+  body[data-shell2] .g-dv-trow[hidden] { display: none; }
+  body[data-shell2] .g-dv-trow .g-dv-tic { grid-area: ic; width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); }
+  body[data-shell2] .g-dv-tread { display: contents; }
+  body[data-shell2] .g-dv-tread .g-cap { grid-area: name; margin: 0; font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; }
+  body[data-shell2] .g-dv-ring { display: block; grid-area: ring; justify-self: center; width: 116px; height: 116px; margin: 6px 0 2px; }
+  body[data-shell2] .g-dv-tread b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body[data-shell2] .g-dv-ring text { fill: var(--text); text-anchor: middle; font-family: inherit; }
+  body[data-shell2] .g-dv-ring .is-val { font-size: 25px; font-weight: 800; }
+  body[data-shell2] .g-dv-ring .is-of { font-size: 12px; font-weight: 700; fill: var(--muted); }
+  body[data-shell2] .g-dv-side .g-rack-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-shell2] .g-dv-side .g-rack-slot small { overflow-wrap: normal; }
+  body[data-shell2] .g-dv-ink { flex: none; min-height: 0; }
+  body[data-shell2] .g-dv-ink #dis-slots { flex: none; min-height: 0; overflow: visible; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  /* One row a slot, as on the board: the slot's colour and name, its Ink, and the amount left. */
+  body[data-shell2] .g-dv-ink .g-ink-slot { min-height: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr) 84px;
+    grid-template-areas: "head name bar" "head note bar"; column-gap: 12px; row-gap: 1px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 16px; }
+  body[data-shell2] .g-dv-ink .g-ink-slothead { grid-area: head; flex-direction: column; gap: 3px; min-width: 0; }
+  body[data-shell2] .g-dv-ink .g-ink-slothead small { flex: none; font-size: 10px; text-align: center; }
+  body[data-shell2] .g-dv-ink .g-ink-swatch { width: 30px; height: 30px; }
+  body[data-shell2] .g-dv-ink .g-ink-namerow { grid-area: name; }
+  body[data-shell2] .g-dv-ink .g-ink-note { grid-area: note; -webkit-line-clamp: 1; }
+  body[data-shell2] .g-dv-ink .g-ink-bar { grid-area: bar; margin: 0; }
+  body[data-shell2] .g-dv-tread small { grid-area: state; justify-self: center; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  body[data-shell2] .g-dv-trow .g-dv-spark { grid-area: spark; width: 100%; height: 26px; }
+  body[data-shell2] .g-dv-trow .g-dv-step { grid-area: step; justify-self: center; }
+  body[data-shell2] .g-dv-trow .g-dv-step .g-ibtn { width: 36px; height: 36px; }
+  body[data-shell2] .g-dv-trow .g-dv-tgt { width: 46px; }
+  body[data-shell2] .g-dv-trow > .g-pill { grid-area: step; justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Speed sits under the temperatures, its four levels in one wide row. */
+  body[data-shell2] .g-dv-speed { padding: 18px 22px; }
+  body[data-shell2] .g-dv-speed .g-dv-seg { display: flex; }
+  body[data-shell2] .g-dv-speed .g-dv-seg button { flex: 1; }
+  /* The camera follows, a fixed height, and opens from the page head too. */
+  body[data-shell2] .g-dv-main > .g-dv-cam { flex: none; height: 320px; }
+  /* The printer bar, moved to the foot of the right column, reads as the Connection card. */
+  body[data-shell2] .g-dv-top.is-conn { height: auto; padding: 18px 20px; flex-wrap: wrap; align-items: center; row-gap: 10px; z-index: 5; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-connhead { display: flex; flex: 1 1 100%; gap: 12px; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-connhead .g-dv-tic { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--on); }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-connline { display: flex; flex-direction: column; flex: 1 1 100%; margin: 0; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-connline b { font-size: 15px; font-weight: 800; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-connline .g-cap { margin: 0; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-pick { flex: 1 1 100%; width: auto; }
+  body[data-shell2] .g-dv-top.is-conn > .g-spacer, body[data-shell2] .g-dv-top.is-conn > .g-dv-sep { display: none; }
+  body[data-shell2] .g-dv-top.is-conn .g-dv-light { flex: 1 1 auto; justify-content: space-between; }
+  body[data-shell2] .g-dv-top.is-conn #d-add { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .g-dv-ring .is-fill { animation: none !important; transition: none; } }
 
 /* Camera buttons that cannot act yet stay out of the picture, as on the board; they come back once the camera runs. */
 .g-dv-cam .g-cam-foot .g-btn:disabled { display: none; }
@@ -1889,6 +1963,43 @@ body[data-theme=light] .g-fs { background: var(--ground, #eef1f6); }
   .g-fs-quit .g-btn { font-size: 0; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .g-fs-art-line, .g-fs-art-part, .g-fs-art-glow { animation: none !important; } }
+/* First start inside the app, as on its board: a page head with the step chips under it and
+   Next at the top right, the step's cards below. The two panels fold into one grid. */
+body.g-fs-open .g-main > * { visibility: hidden; }
+body.g-fs-open :is(#titlebar, .g-rail2) { opacity: .62; transition: opacity .4s; }
+.g-fs.is-inshell { inset: auto; left: var(--fs-x); top: var(--fs-y); width: var(--fs-w); height: var(--fs-h); padding: 0; display: block;
+  background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.g-fs.is-inshell::before { display: none; }
+.g-fs.is-inshell .g-fs-box { display: grid; max-width: none; gap: 0; column-gap: 12px; box-sizing: border-box; padding: 2px 14px 0 6px;
+  grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "crumb quit back next" "head quit back next" "steps steps meter meter" "body body body body" "hint hint hint hint";
+  animation: g2-rise .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+.g-fs.is-inshell :is(.g-fs-side, .g-fs-main, .g-fs-body, .g-fs-foot, .g-fs-actions) { display: contents; }
+.g-fs.is-inshell :is(.g-fs-brand, .g-fs-dots, .g-spacer) { display: none; }
+.g-fs.is-inshell .g-fs-eyebrow { grid-area: crumb; font-size: 12px; letter-spacing: .14em; color: var(--acc); align-self: end; }
+.g-fs.is-inshell .g-fs-head { grid-area: head; align-self: start; min-width: 0; }
+.g-fs.is-inshell .g-fs-head h1 { font-size: 40px; line-height: 46px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-fs.is-inshell .g-fs-head .g-cap { font-size: 15.5px; color: var(--muted); margin: 2px 0 0; }
+.g-fs.is-inshell .g-fs-quit { grid-area: quit; align-self: center; }
+.g-fs.is-inshell #fs-next { grid-area: next; align-self: center; height: 44px; border-radius: 22px; padding: 0 22px; }
+.g-fs.is-inshell .g-fs-actions > .g-btn.is-text:not(#fs-next) { grid-area: back; align-self: center; }
+.g-fs.is-inshell .g-fs-hint { grid-area: hint; margin: 8px 0 0; }
+.g-fs.is-inshell .g-fs-steps { grid-area: steps; flex-direction: row; flex-wrap: wrap; gap: 10px; margin: 18px 0 20px; }
+.g-fs.is-inshell .g-fs-steps li::after { display: none; }
+.g-fs.is-inshell .g-fs-step { min-height: 38px; height: 38px; gap: 10px; padding: 0 16px 0 5px; border-radius: 19px; border: 1px solid var(--edge); background: var(--field); }
+.g-fs.is-inshell .g-fs-step small { display: none; }
+.g-fs.is-inshell .g-fs-step strong { font-size: 13.5px; white-space: nowrap; }
+.g-fs.is-inshell .g-fs-num { width: 28px; height: 28px; font-size: 12.5px; border-width: 1px; }
+.g-fs.is-inshell .g-fs-step[aria-current=step] { border-color: var(--acc); background: var(--sel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent), 0 10px 26px -12px var(--acc); }
+.g-fs.is-inshell .g-fs-step[aria-current=step] .g-fs-num { border-width: 2px; box-shadow: none; }
+.g-fs.is-inshell .g-fs-meter { grid-area: meter; align-self: center; width: 220px; margin-left: 12px; justify-self: end; }
+.g-fs.is-inshell .g-fs-pane { grid-area: body; min-height: 0; overflow: auto; padding: 0 4px 12px 0; }
+.g-fs.is-inshell .g-fs-step-body h2 { font-size: 30px; }
+.g-fs.is-inshell .g-fs-step-body h2.g-fs-big { font-size: 36px; }
+.g-fs.is-inshell .g-fs-hello { min-height: 0; align-items: flex-start; }
+.g-fs.is-inshell .g-fs-hello-text { padding: 26px 28px; border-radius: 22px; border: 1px solid var(--edge); background: var(--raised); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--shadow); }
+.g-fs.is-inshell .g-fs-art { width: 360px; height: 400px; }
+.g-fs.is-inshell .g-fs-art svg { width: 100%; height: 100%; }
 
 /* Home: the update card, as on the board. A build on its way shows its four stages; a
    published one shows the ready state with Restart and update. */

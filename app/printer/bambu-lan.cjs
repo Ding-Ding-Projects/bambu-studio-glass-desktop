@@ -211,8 +211,11 @@ function readExtruders(p) {
     const id = Number(e && e.id);
     if (!Number.isInteger(id) || id < 0 || id > 1 || list.some((x) => x.id === id)) continue;
     if (count && list.length >= count) break;
+    // Each toolhead's temperature, packed as Bambu Studio reads it (DevExtruderSystem): current in
+    // the low 16 bits, target in the high 16 bits.
+    const temp = Number.isInteger(e.temp) && e.temp >= 0 ? { temp: bits(e.temp, 0, 16), target: bits(e.temp, 16, 16) } : {};
     list.push({ id, side: id === 0 ? 'Right' : 'Left', hotend: Number.isInteger(e.hnow) ? e.hnow : null,
-      hasHotend: Number.isInteger(e.info) ? !!bit(e.info, 3) : null });
+      hasHotend: Number.isInteger(e.info) ? !!bit(e.info, 3) : null, ...temp });
   }
   return { list, active: Number.isInteger(ex.state) ? bits(ex.state, 4, 4) : null };
 }
@@ -301,6 +304,11 @@ function commandPayload(kind, seq, opts = {}) {
       const max = part === 'bed' ? 110 : 300;
       const t = Math.round(Number(opts.target));
       if (!part || !(t >= 0 && t <= max)) throw new Error(`Choose a ${part || 'nozzle or bed'} target from 0 to ${max} °C`);
+      // A printer with two toolheads takes each nozzle's target by its index, as Bambu Studio sends it
+      // (command_set_nozzle_new); 0 is the right nozzle and 1 the left.
+      if (part === 'nozzle' && (opts.extruder === 0 || opts.extruder === 1)) {
+        return { print: { sequence_id: s, command: 'set_nozzle_temp', extruder_index: opts.extruder, target_temp: t } };
+      }
       return { print: { sequence_id: s, command: 'gcode_line', param: `${part === 'bed' ? 'M140' : 'M104'} S${t}\n` } };
     }
     // The print speed level: 1 Silent, 2 Standard, 3 Sport, 4 Ludicrous.

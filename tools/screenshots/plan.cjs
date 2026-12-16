@@ -180,8 +180,10 @@ module.exports = {
     { run: `for (let i = 0; i < 40 && !window.bsgUi.printers().connected.length; i++) await new Promise((r) => setTimeout(r, 250));`
       + `if (!window.bsgUi.printers().connected.length) document.querySelector('#d-connect').click();`, wait: 2500 },
     { name: 'device' },
+    { name: 'device-narrow', size: { width: 1040, height: 700 }, wait: 700 },
+    { size: { width: 1440, height: 900 }, wait: 400 },
     // Ten minutes of temperatures and forty of progress, so the live lines have a shape.
-    { name: 'device-live', run: `window.bsgUi.device.seedHistory({ progress: [[40, 0], [36, 4], [32, 8], [28, 12], [24, 17], [20, 21], [16, 26], [12, 30], [8, 34], [4, 38], [0.05, 42]], nozzle: [[10, 182], [9, 196], [8, 207], [7, 214], [6, 218], [5, 220], [4, 219], [3, 221], [2, 220], [1, 219.4]], bed: [[10, 31], [9, 38], [8, 45], [7, 50], [6, 53], [5, 55], [4, 55], [3, 54.6], [2, 55], [1, 54.9]], chamber: [[10, 27], [9, 27.5], [8, 28.2], [7, 28.8], [6, 29.3], [5, 29.8], [4, 30.2], [3, 30.5], [2, 30.8], [1, 30.9]] });`, wait: 1400 },
+    { name: 'device-live', run: `window.bsgUi.device.seedHistory({ progress: [[40, 0], [36, 4], [32, 8], [28, 12], [24, 17], [20, 21], [16, 26], [12, 30], [8, 34], [4, 38], [0.05, 42]], nozzle: [[10, 182], [9, 196], [8, 207], [7, 214], [6, 218], [5, 220], [4, 219], [3, 221], [2, 220], [1, 219.4]], bed: [[10, 31], [9, 38], [8, 45], [7, 50], [6, 53], [5, 55], [4, 55], [3, 54.6], [2, 55], [1, 54.9]], left: [[10, 170], [9, 188], [8, 201], [7, 210], [6, 216], [5, 219], [4, 220], [3, 219], [2, 220], [1, 219.2]], chamber: [[10, 27], [9, 27.5], [8, 28.2], [7, 28.8], [6, 29.3], [5, 29.8], [4, 30.2], [3, 30.5], [2, 30.8], [1, 30.9]] });`, wait: 1400 },
     { name: 'device-more', run: click('#d-more'), wait: 600, after: escape },
     { name: 'device-account', run: `window.bsgUi.device.openAccount();`, wait: 1100, after: escape },
     // The Door chime card and the Door monitor card before the monitor is connected.
@@ -628,6 +630,7 @@ module.exports = {
     { name: 'prepare-light', run: go('prepare') },
     { name: 'preview-light', run: go('preview') },
     { name: 'project-light', run: go('project') },
+    { name: 'device-light', run: go('device') },
     { run: pref('accent', 'violet'), wait: 300 },
     { name: 'preferences-light-violet', run: go('preferences', { category: 'appearance' }) },
     // The stand-in printer prints again after Send print, then reports that its print failed, which raises the full-screen alarm.

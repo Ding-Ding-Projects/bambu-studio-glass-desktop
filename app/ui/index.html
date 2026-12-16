@@ -302,7 +302,9 @@
       <section id="ws-device" class="g-ws g-dv" role="tabpanel" aria-labelledby="tab-device" hidden>
         <div class="g-dv-wrap g-scroll" id="device-panel">
           <section class="g-card g-dv-top" id="dv-top" data-g="card" aria-label="Printer">
+            <div class="g-dv-head g-dv-connhead"><span class="g-dv-tic" data-icon="plug" data-size="20" aria-hidden="true"></span><h2>Connection</h2></div>
             <div class="g-dv-pick"><select id="dv-printer" aria-label="Printer"></select></div>
+            <p class="g-dv-connline" id="dv-conn-line"><b id="dv-conn-where">Not connected</b><span class="g-cap" id="dv-conn-detail"></span></p>
             <span class="g-pill" id="d-state"><span class="g-dot" aria-hidden="true"></span><span id="d-state-text">Offline</span></span>
             <button class="g-pill is-btn" id="d-connect" type="button" title="Connect to this printer on your network, or disconnect"><span data-icon="plug" data-size="16"></span><span id="d-connect-label">Connect</span></button>
             <span class="g-spacer"></span>
@@ -314,27 +316,6 @@
           <div class="g-card g-dcard g-empty" id="device-empty" data-g="card"><span class="g-float" data-icon="printer" data-size="40"></span><p>No printer yet. Add one on your network to watch it, control it and send prints.</p><div class="g-ctl"><button class="g-btn is-filled" id="d-add-empty" type="button" data-g="cta"><span data-icon="plus" data-size="18"></span>Add a printer</button></div></div>
           <div class="g-dv-body" id="device-detail" hidden>
             <div class="g-dv-main">
-              <section class="g-card g-dv-cam g-cam-card" id="card-camera" data-g="card" aria-labelledby="cam-title">
-                <h2 class="g-sr" id="cam-title">Camera</h2>
-                <div class="g-cam-view" id="cam-view">
-                  <img id="cam-img" alt="The printer's chamber camera" hidden>
-                  <div class="g-cam-empty" id="cam-empty"><span data-icon="eye" data-size="36"></span><p id="cam-empty-text">The camera is off. Start it to watch the chamber.</p></div>
-                  <span class="g-scan g-dv-scan" aria-hidden="true"></span>
-                </div>
-                <div class="g-dv-hud is-tl">
-                  <span class="g-hudchip g-cam-live" id="cam-live" hidden><i></i>Live</span>
-                  <span class="g-hudchip" id="cam-chip">Off</span>
-                  <span class="g-hudchip">Chamber camera</span>
-                </div>
-                <span class="g-hudchip g-dv-hud is-tr" id="dv-cam-layer">No print</span>
-                <div class="g-dv-hudrow"><div class="g-dv-hud is-bl"><span class="g-hudchip g-cam-note" id="cam-note">Straight from the printer on your network.</span></div>
-                <div class="g-dv-hud is-br g-cam-foot">
-                  <button class="g-btn is-tonal" id="cam-toggle" type="button"><span data-icon="play" data-size="18" id="cam-toggle-ic"></span><span id="cam-toggle-label">Start camera</span></button>
-                  <button class="g-btn is-tonal" id="cam-full" type="button" disabled><span data-icon="eye" data-size="18"></span>Full screen</button>
-                  <button class="g-btn is-tonal" id="cam-save" type="button" disabled><span data-icon="download" data-size="18"></span>Save picture</button>
-                  <button class="g-btn is-tonal" id="cam-copy" type="button" hidden><span data-icon="copy" data-size="18"></span>Copy the stream address</button>
-                </div></div>
-              </section>
               <section class="g-card g-dv-job" id="dv-job" data-g="card" aria-label="Print job">
                 <div class="g-dv-jobhead">
                   <span class="g-dv-jobic" aria-hidden="true"><span data-icon="cube" data-size="24"></span></span>
@@ -362,25 +343,33 @@
                   <button class="g-btn is-filled" id="d-send-plate" type="button" data-g="cta" disabled><span data-icon="upload" data-size="18"></span>Send sliced plate</button>
                 </div>
               </section>
-            </div>
-            <div class="g-dv-side">
               <section class="g-card g-dv-temps" id="dv-temps" data-g="card" aria-labelledby="dv-temps-title">
                 <div class="g-dv-head"><h2 id="dv-temps-title">Temperatures</h2><span class="g-cap">Last 10 minutes</span></div>
+                <div class="g-dv-trow" id="dv-t-left" hidden>
+                  <span class="g-dv-tic" data-icon="spark" data-size="20" aria-hidden="true"></span>
+                  <div class="g-dv-tread"><span class="g-cap">Left nozzle</span><b id="d-left-nozzle">0 °C</b><small id="dv-left-state">Off</small></div>
+                  <svg class="g-dv-ring" id="dv-left-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="is-track" cx="60" cy="60" r="50"/><circle class="is-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/><text class="is-val" x="60" y="61">0°</text><text class="is-of" x="60" y="81"></text></svg>
+                  <svg class="g-dv-spark" id="dv-left-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div class="g-dv-step"><button class="g-ibtn" type="button" id="dv-left-down" aria-label="Lower the left nozzle target" disabled><span data-icon="minus" data-size="18"></span></button><span class="g-dv-tgt"><b id="dv-left-tgt">0</b><small>target</small></span><button class="g-ibtn" type="button" id="dv-left-up" aria-label="Raise the left nozzle target" disabled><span data-icon="plus" data-size="18"></span></button></div>
+                </div>
                 <div class="g-dv-trow" id="dv-t-nozzle">
                   <span class="g-dv-tic" data-icon="spark" data-size="20" aria-hidden="true"></span>
-                  <div class="g-dv-tread"><span class="g-cap">Nozzle</span><b id="d-nozzle">0 °C</b><small id="dv-nozzle-state">Off</small></div>
+                  <div class="g-dv-tread"><span class="g-cap" id="dv-nozzle-name">Nozzle</span><b id="d-nozzle">0 °C</b><small id="dv-nozzle-state">Off</small></div>
+                  <svg class="g-dv-ring" id="dv-nozzle-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="is-track" cx="60" cy="60" r="50"/><circle class="is-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/><text class="is-val" x="60" y="61">0°</text><text class="is-of" x="60" y="81"></text></svg>
                   <svg class="g-dv-spark" id="dv-nozzle-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
                   <div class="g-dv-step"><button class="g-ibtn" type="button" id="dv-nozzle-down" aria-label="Lower the nozzle target" disabled><span data-icon="minus" data-size="18"></span></button><span class="g-dv-tgt"><b id="dv-nozzle-tgt">0</b><small>target</small></span><button class="g-ibtn" type="button" id="dv-nozzle-up" aria-label="Raise the nozzle target" disabled><span data-icon="plus" data-size="18"></span></button></div>
                 </div>
                 <div class="g-dv-trow" id="dv-t-bed">
                   <span class="g-dv-tic" data-icon="grid" data-size="20" aria-hidden="true"></span>
                   <div class="g-dv-tread"><span class="g-cap">Bed</span><b id="d-bed">0 °C</b><small id="dv-bed-state">Off</small></div>
+                  <svg class="g-dv-ring" id="dv-bed-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="is-track" cx="60" cy="60" r="50"/><circle class="is-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/><text class="is-val" x="60" y="61">0°</text><text class="is-of" x="60" y="81"></text></svg>
                   <svg class="g-dv-spark" id="dv-bed-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
                   <div class="g-dv-step"><button class="g-ibtn" type="button" id="dv-bed-down" aria-label="Lower the bed target" disabled><span data-icon="minus" data-size="18"></span></button><span class="g-dv-tgt"><b id="dv-bed-tgt">0</b><small>target</small></span><button class="g-ibtn" type="button" id="dv-bed-up" aria-label="Raise the bed target" disabled><span data-icon="plus" data-size="18"></span></button></div>
                 </div>
                 <div class="g-dv-trow" id="dv-t-chamber">
                   <span class="g-dv-tic" data-icon="box" data-size="20" aria-hidden="true"></span>
                   <div class="g-dv-tread"><span class="g-cap">Chamber</span><b id="d-chamber">Not reported</b><small id="dv-chamber-state">Reads only</small></div>
+                  <svg class="g-dv-ring" id="dv-chamber-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="is-track" cx="60" cy="60" r="50"/><circle class="is-fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100"/><text class="is-val" x="60" y="61">0°</text><text class="is-of" x="60" y="81"></text></svg>
                   <svg class="g-dv-spark" id="dv-chamber-spark" viewBox="0 0 142 44" preserveAspectRatio="none" aria-hidden="true"></svg>
                   <span class="g-pill" id="dv-chamber-pill">No heater, reads only</span>
                 </div>
@@ -400,6 +389,29 @@
                   <b id="dv-fan-text">0 %</b>
                 </div>
               </section>
+              <section class="g-card g-dv-cam g-cam-card" id="card-camera" data-g="card" aria-labelledby="cam-title">
+                <h2 class="g-sr" id="cam-title">Camera</h2>
+                <div class="g-cam-view" id="cam-view">
+                  <img id="cam-img" alt="The printer's chamber camera" hidden>
+                  <div class="g-cam-empty" id="cam-empty"><span data-icon="eye" data-size="36"></span><p id="cam-empty-text">The camera is off. Start it to watch the chamber.</p></div>
+                  <span class="g-scan g-dv-scan" aria-hidden="true"></span>
+                </div>
+                <div class="g-dv-hud is-tl">
+                  <span class="g-hudchip g-cam-live" id="cam-live" hidden><i></i>Live</span>
+                  <span class="g-hudchip" id="cam-chip">Off</span>
+                  <span class="g-hudchip">Chamber camera</span>
+                </div>
+                <span class="g-hudchip g-dv-hud is-tr" id="dv-cam-layer">No print</span>
+                <div class="g-dv-hudrow"><div class="g-dv-hud is-bl"><span class="g-hudchip g-cam-note" id="cam-note">Straight from the printer on your network.</span></div>
+                <div class="g-dv-hud is-br g-cam-foot">
+                  <button class="g-btn is-tonal" id="cam-toggle" type="button"><span data-icon="play" data-size="18" id="cam-toggle-ic"></span><span id="cam-toggle-label">Start camera</span></button>
+                  <button class="g-btn is-tonal" id="cam-full" type="button" disabled><span data-icon="eye" data-size="18"></span>Full screen</button>
+                  <button class="g-btn is-tonal" id="cam-save" type="button" disabled><span data-icon="download" data-size="18"></span>Save picture</button>
+                  <button class="g-btn is-tonal" id="cam-copy" type="button" hidden><span data-icon="copy" data-size="18"></span>Copy the stream address</button>
+                </div></div>
+              </section>
+            </div>
+            <div class="g-dv-side">
               <section class="g-card g-dv-ink g-ink-card" id="card-dispenser" data-g="card" aria-labelledby="dis-title">
                 <div class="g-dv-head"><h2 id="dis-title">Ink Dispenser</h2><span class="g-chip" id="dis-chip"></span><span class="g-pill" id="dis-air"></span></div>
                 <div id="dis-search"></div>

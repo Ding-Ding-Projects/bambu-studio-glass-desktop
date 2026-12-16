@@ -364,7 +364,7 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
     }
     // Only plain values cross from the page: a switch, a part name and numbers, each checked again where the command is built.
     const o = { on: !!opts?.on, part: opts?.part === 'bed' ? 'bed' : 'nozzle', target: Number(opts?.target), level: Number(opts?.level), percent: Number(opts?.percent),
-      from: Number(opts?.from), to: Number(opts?.to) };
+      from: Number(opts?.from), to: Number(opts?.to), extruder: opts?.extruder === 0 || opts?.extruder === 1 ? opts.extruder : null };
     try { pr.send(kind, o); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; }
   });
 

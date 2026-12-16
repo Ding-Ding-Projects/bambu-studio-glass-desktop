@@ -299,9 +299,28 @@
       first.tabIndex = -1; first.focus();
     }
 
+    // On a wide window setup is a page of the app, as on its board: the title bar and the rail stay
+    // in view (inert until setup ends), and setup fills the place where pages show.
+    function placeInShell() {
+      if (!overlay) return;
+      const body = document.body;
+      const main = document.querySelector && document.querySelector('.g-main');
+      const wide = !!(body && body.dataset && body.dataset.shell2 !== undefined && typeof matchMedia === 'function'
+        && matchMedia('(min-width: 1101px) and (min-height: 700px)').matches);
+      const r = wide && main ? main.getBoundingClientRect() : null;
+      const fits = !!(r && r.width > 600 && r.height > 400);
+      overlay.classList.toggle('is-inshell', fits);
+      if (body && body.classList && body.classList.toggle) body.classList.toggle('g-fs-open', fits);
+      if (!fits) return;
+      for (const [k, v] of [['--fs-x', r.left], ['--fs-y', r.top], ['--fs-w', r.width], ['--fs-h', r.height]]) overlay.style.setProperty(k, `${Math.round(v)}px`);
+    }
+
     // ---------- Leaving ----------
     function close() {
       Kit.closePop();
+      if (window.removeEventListener) window.removeEventListener('resize', placeInShell);
+      const b = document.body;
+      if (b && b.classList && b.classList.remove) b.classList.remove('g-fs-open');
       overlay.remove(); overlay = null;
       for (const n of shell) if (n) n.inert = false;
       prev && prev.focus && prev.focus();
@@ -436,6 +455,11 @@
 
     for (const n of shell) if (n) n.inert = true;
     document.body.append(overlay);
+    placeInShell();
+    // The wide shell may finish its first layout just after setup opens.
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(placeInShell);
+    if (typeof setTimeout === 'function') setTimeout(placeInShell, 400);
+    if (window.addEventListener) window.addEventListener('resize', placeInShell);
     go(hosted ? start.at : 0);
   }
 

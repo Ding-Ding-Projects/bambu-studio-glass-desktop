@@ -100,12 +100,13 @@ test('Device controls: temperature targets, print speed and the part fan, each c
   assert.match(ipc, /'temp', 'speed', 'fan', 'nozzle-exchange'\]/);
 });
 
-test('the Device page follows its board: top bar, camera, job card, temperatures, speed and Ink Dispenser, with nothing lost', () => {
+test('the Device page follows its board: print card, temperatures, speed, camera, then Ink Dispenser, with nothing lost', () => {
   const html = fs.readFileSync(path.join(__dirname, '../ui/index.html'), 'utf8');
   const ws = html.slice(html.indexOf('id="ws-device"'), html.indexOf('id="ws-farm"'));
   const order = ['id="dv-top"', 'id="dv-printer"', 'id="d-state"', 'id="d-connect"', 'id="d-light"', 'id="d-more"',
-    'id="card-camera"', 'id="dv-job"', 'id="d-pct"', 'id="d-progress"', 'id="d-pause"', 'id="d-stop"', 'id="d-send-plate"',
-    'id="dv-temps"', 'id="dv-nozzle-spark"', 'id="dv-bed-up"', 'id="dv-t-chamber"', 'id="dv-speed"', 'id="dv-fan"', 'id="card-dispenser"'];
+    'id="dv-job"', 'id="d-pct"', 'id="d-progress"', 'id="d-pause"', 'id="d-stop"', 'id="d-send-plate"',
+    'id="dv-temps"', 'id="dv-t-left"', 'id="dv-nozzle-ring"', 'id="dv-nozzle-spark"', 'id="dv-bed-up"', 'id="dv-t-chamber"', 'id="dv-chamber-ring"',
+    'id="dv-speed"', 'id="dv-fan"', 'id="card-camera"', 'id="card-dispenser"', 'id="card-rack"'];
   let at = -1;
   for (const id of order) { const i = ws.indexOf(id); assert.ok(i > at, `${id} is in its board's place`); at = i; }
   // Every part that was on the page is still reachable: adding a printer and the account open in dialogs.
@@ -118,4 +119,19 @@ test('the Device page follows its board: top bar, camera, job card, temperatures
   // The important button shines and every text button carries an icon.
   assert.match(ws, /id="d-send-plate" type="button" data-g="cta"/);
   for (const b of ws.match(/<button[\s\S]*?<\/button>/g)) assert.match(b, /data-icon=/);
+});
+
+test('two toolheads: each nozzle reads its own temperature and takes its own target, as Bambu Studio does', () => {
+  const s = mergeStatus({}, { print: { device: { extruder: { state: 2, info: [{ id: 0, hnow: 0, info: 8, temp: 235 * 65536 + 234 }, { id: 1, hnow: 1, info: 8, temp: 220 * 65536 + 219 }] } } } });
+  assert.equal(s.extruders[0].temp, 234); assert.equal(s.extruders[0].target, 235);
+  assert.equal(s.extruders[1].temp, 219); assert.equal(s.extruders[1].target, 220);
+  const { commandPayload } = require('../printer/bambu-lan.cjs');
+  assert.deepEqual(commandPayload('temp', 7, { part: 'nozzle', extruder: 1, target: 230 }), { print: { sequence_id: '7', command: 'set_nozzle_temp', extruder_index: 1, target_temp: 230 } });
+  assert.equal(commandPayload('temp', 8, { part: 'nozzle', extruder: null, target: 230 }).print.param, 'M104 S230\n');
+  assert.throws(() => commandPayload('temp', 9, { part: 'nozzle', extruder: 0, target: 400 }));
+  const ipc = fs.readFileSync(path.join(__dirname, '../printer/ipc.cjs'), 'utf8');
+  assert.match(ipc, /extruder: opts\?\.extruder === 0 \|\| opts\?\.extruder === 1/);
+  const js = fs.readFileSync(path.join(__dirname, '../ui/device.js'), 'utf8');
+  assert.match(js, /command\('temp', extruder !== null \? \{ part: 'nozzle', extruder, target: next \}/);
+  assert.match(js, /function placeTop\(hasPrinter\)/);
 });

@@ -23,7 +23,7 @@
     preview: { crumb: 'Preview', title: 'Preview', purpose: 'Check every layer and line type before printing. Notes from the slicer sit beside the view.',
       actions: [{ sel: '#btn-export', label: 'Export G-code', icon: 'download' }, { sel: '#btn-print-plate', label: 'Print plate', icon: 'printer', primary: true }] },
     device: { crumb: 'Device', title: () => selectedText('dv-printer') || 'Device', purpose: 'Watch the print, the temperatures and the Ink Dispenser. Controls that change a running print ask first.',
-      actions: [{ sel: '#d-pause', label: 'Pause', icon: 'pause' }, { sel: '#cam-toggle', label: 'Camera', icon: 'eye', primary: true }] },
+      actions: [{ sel: '#d-pause', moves: true, label: 'Pause', icon: 'pause' }, { sel: '#cam-toggle', label: 'Camera', icon: 'eye', primary: true }] },
     farm: { crumb: 'Multi-device', title: 'Printer farm', purpose: 'Every printer at a glance. Select some to pause, resume or send them the same plate.',
       actions: [{ sel: '#farm-pause', moves: true, label: 'Pause selected', icon: 'pause' }, { sel: '#farm-send', moves: true, label: 'Send plate', icon: 'upload', primary: true }] },
     project: { crumb: 'Project', title: 'Project', purpose: 'Plates, parts list, files and saved versions of this project.',
