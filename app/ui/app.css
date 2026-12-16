@@ -6293,3 +6293,40 @@ body[data-theme=light] .g-nt-tic { color: #fff; }
 @keyframes g-keys-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .g-keys-groups { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .g-keys-group { animation: none; } }
+
+/* Settings change history (prefhistory.js): searchable list of every change, was and now side by side. */
+.g-pcat-sep { display: block; height: 1px; margin: 6px 10px; background: var(--edge); }
+.g-ch { display: flex; flex-direction: column; gap: 12px; }
+.g-ch-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.g-ch-tools > :first-child { flex: 1 1 260px; }
+.g-ch-sec.is-on { border-color: var(--acc); color: var(--acc); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent); }
+.g-ch-count { min-height: 18px; }
+.g-ch-list { display: flex; flex-direction: column; gap: 14px; }
+.g-ch-group { display: flex; flex-direction: column; gap: 6px; }
+.g-ch-day { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.g-ch-rows { display: flex; flex-direction: column; gap: 6px; }
+.g-ch-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 8px 10px 8px 14px; border-radius: 16px; border: 1px solid transparent;
+  background: color-mix(in srgb, var(--text) 4%, transparent); animation: g-ch-in .45s cubic-bezier(.2, .9, .2, 1.1) both; animation-delay: calc(var(--i, 0) * 34ms); transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.g-ch-row:hover { background: var(--sel); transform: translateX(2px); }
+.g-ch-row:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.g-ch-row.is-newest { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 16%, transparent), color-mix(in srgb, var(--text) 3%, transparent)); box-shadow: 0 10px 26px -16px var(--acc); }
+.g-ch-time { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 14px; color: var(--acc); }
+.g-ch-what { display: flex; flex-direction: column; min-width: 0; }
+.g-ch-what b { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-ch-what small { color: var(--muted); font-size: 12.5px; }
+.g-ch-vals { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.g-ch-was, .g-ch-now { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.g-ch-was { color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent); text-decoration-color: color-mix(in srgb, var(--danger) 70%, transparent); text-decoration-thickness: 2px; }
+.g-ch-now { color: var(--on); background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 6px 16px -8px var(--acc); }
+.g-ch-to { display: inline-flex; color: var(--acc); }
+.g-ch-back { white-space: nowrap; }
+.g-ch-none { padding: 30px 10px; }
+.g-ch-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--edge); }
+.g-ch-foot .g-cap { flex: 1 1 300px; display: flex; align-items: center; gap: 8px; margin: 0; }
+.g-ch-foot .g-cap svg { color: var(--acc); flex: none; }
+.g-ch-goback p { margin: 0 0 10px; }
+.g-ch-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.g-ch-steps li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+@keyframes g-ch-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) { .g-ch-row { grid-template-columns: 46px minmax(0, 1fr); } .g-ch-vals, .g-ch-back { grid-column: 2; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .g-ch-row { animation: none; transition: none; } }

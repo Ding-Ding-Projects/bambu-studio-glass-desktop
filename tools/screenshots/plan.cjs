@@ -607,6 +607,10 @@ module.exports = {
     // Keys shown where you look: the plate menu's F2 and A, and the Keyboard shortcuts sheet (Ctrl+/).
     { name: 'plate-menu-keys', run: go('prepare') + click('#btn-plate-menu'), wait: 900, after: escape },
     { name: 'keyboard-shortcuts', run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true }));`, wait: 1200, after: escape },
+    // Settings change history: every change with was and now, the row menu, and Go back to a point.
+    { name: 'settings-history', run: pref('accent', 'teal') + pref('scale', '110') + pref('accent', 'violet') + go('preferences', { category: 'history' }), wait: 1200 },
+    { name: 'settings-history-menu', run: `const r = document.querySelector('.g-ch-row:nth-child(3)'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.bottom - 4 }));`, wait: 900, after: escape },
+    { name: 'settings-history-goback', run: `const r = document.querySelector('.g-ch-row:nth-child(3)'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.bottom - 4 })); await new Promise((f) => setTimeout(f, 300)); [...document.querySelectorAll('.g-opt')].find((o) => /Go back to before/.test(o.textContent)).click();`, wait: 1000, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },
     { name: 'prepare-light', run: go('prepare') },

@@ -16,7 +16,7 @@ Every change to what this website saves (look, language and modes, School mode, 
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Settings keep a backup of the last saved state, and projects show their versions; no history of every change.
+From the app's record, docs/app-features.md: Built in the app. Preferences has a Change history: every change to a visible setting is kept on this computer (the last 500) with its time, what it was and what it became. Search it, show one section, export it as a spreadsheet file, Put back one change, or Go back to before any point in one press. Projects show their versions. Hidden values, like sealed words, are never written there.
 
 ## Settings
 

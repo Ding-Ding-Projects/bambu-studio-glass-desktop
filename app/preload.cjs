@@ -221,6 +221,8 @@ contextBridge.exposeInMainWorld('bsg', {
     set: (key, value) => ipcRenderer.invoke('prefs:set', key, value),
     reset: (keys) => ipcRenderer.invoke('prefs:reset', keys),
     restoreBackup: () => ipcRenderer.invoke('prefs:restore-backup'),
+    history: () => ipcRenderer.invoke('prefs:history'),
+    clearHistory: () => ipcRenderer.invoke('prefs:history-clear'),
     acknowledgeDamage: () => ipcRenderer.invoke('prefs:acknowledge-damage'),
   },
   recents: {

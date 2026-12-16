@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 46, Part 71, Not yet 0, Website 14, Not for this app 8, 139 in all.
+Counts: Built 48, Part 69, Not yet 0, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -82,7 +82,7 @@ Counts: Built 46, Part 71, Not yet 0, Website 14, Not for this app 8, 139 in all
 
 | Feature | In the app | Note |
 | --- | --- | --- |
-| Version history on your device (`local-history`) | Part | Settings keep a backup of the last saved state, and projects show their versions; no history of every change. |
+| Version history on your device (`local-history`) | Built | Preferences has a Change history: every change to a visible setting is kept on this computer (the last 500) with its time, what it was and what it became. Search it, show one section, export it as a spreadsheet file, Put back one change, or Go back to before any point in one press. Projects show their versions. Hidden values, like sealed words, are never written there. |
 | Export in every format (`exports`) | Part | G-code export, the melody picks file, the Melody creator file, Print history's Export list (CSV or JSON, every print shown or just the ticked ones), the Notices page's Export list (the same, for notices), and a Bambu Studio 3MF that keeps an object's modifiers, holes and support shapes as parts; other lists do not export yet. The website now also exports an encrypted 7z (AES-256, names hidden) and imports it back with its password on the Activity page. |
 | Select many, act once (`bulk-actions`) | Part | Multi-device selects all shown printers and pauses, resumes or sends to them. Print history's Select ticks rows, and one bar exports or removes them together, with Undo. Notices has the same Select, with Mark read too. Other lists do not yet. |
 | Changelog (`changelog`) | Built | Help, What is new: every release made from the repository's history when the app is built (newest first, with a Latest badge), filter with the regex builder, change-type chips and a date range, Copy this view and Export this view as Markdown, and each change's commit opens in your browser. |

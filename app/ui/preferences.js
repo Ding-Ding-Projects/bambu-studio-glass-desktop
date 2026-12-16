@@ -266,12 +266,22 @@
     pvRows.append(el('div', { class: 'g-row' }, el('span', { text: 'Language' }), el('span', { class: 'g-fact', text: show('language') })));
   }
 
+  const pfoot = el('p', { class: 'g-pfoot' }, Kit.icon('history', 16), 'Every row says where its value came from. A changed row shows its old default, so you can always go back.');
+  // The change history sits after the categories, as a place of its own (prefhistory.js).
+  const History = ui.prefHistory;
+  const histCount = el('span', { class: 'g-pcount', text: '0' });
+  const histBtn = History ? el('button', { type: 'button', class: 'g-pcat g-pcat-hist', role: 'listitem',
+    onclick: () => { category = 'history'; if (search.matcher().empty) render(); else search.clear(); } },
+  Kit.icon('history', 20), el('span', { text: 'Change history' }), histCount) : null;
+  if (History) History.onChange((l) => { histCount.textContent = String(l.length); if (onHistory()) drawHead(); });
+  const onHistory = () => !!History && category === 'history';
+
   root.append(
     el('aside', { class: 'g-glass g-panel g-pcats', dataset: { g: 'panel-l' }, 'aria-label': 'Preference categories' },
       el('div', { class: 'g-ptitle' }, el('h2', { text: 'Preferences' }), el('p', { class: 'g-cap', text: api.hosted ? 'Settings are saved on the host.' : 'Saved on this computer as you change them.' })),
       search.el, count, cats, el('span', { class: 'g-grow' }), about),
     el('div', { class: 'g-pmain', id: 'prefs-rows' }, head, el('div', { class: 'g-pbody' }, el('div', { class: 'g-card g-prowcard', dataset: { g: 'card' } }, rows,
-      el('p', { class: 'g-pfoot' }, Kit.icon('history', 16), 'Every row says where its value came from. A changed row shows its old default, so you can always go back.')), preview)));
+      pfoot), preview)));
 
   function drawAbout() {
     const changed = Prefs.allRows ? Prefs.allRows().filter((r) => r.default !== undefined && /Default was/.test(Prefs.provenance(r, valueOf(r), ui.prefs().chosenAtFirstStart))).length : 0;
@@ -297,11 +307,19 @@
         onclick: () => { category = c.id; search.clear(); } },
         Kit.icon(c.icon, 20), el('span', { text: c.label }), el('span', { class: 'g-pcount', text: String(n) })));
     }
+    if (histBtn) {
+      histBtn.setAttribute('aria-current', String(m.empty && onHistory()));
+      cats.append(el('span', { class: 'g-pcat-sep', 'aria-hidden': 'true' }), histBtn);
+    }
     live = [];
     rows.textContent = '';
     drawHead = () => drawHeadFor(m, hits);
     drawHead();
-    if (m.empty) {
+    pfoot.hidden = m.empty && onHistory();
+    if (m.empty && onHistory()) {
+      rows.append(History.el);
+      History.load();
+    } else if (m.empty) {
       const c = Prefs.CATEGORIES.find((x) => x.id === category) || Prefs.CATEGORIES[0];
       c.rows.filter(shown).forEach((r, i) => rows.append(rowCard(displayedRow(r), i)));
     } else {
@@ -314,7 +332,15 @@
   let drawHead = () => {};
   function drawHeadFor(m, hits) {
     head.textContent = '';
-    if (m.empty) {
+    if (m.empty && onHistory()) {
+      const n = History.count();
+      head.append(el('span', { class: 'g-phead-ic' }, Kit.icon('history', 30)),
+        el('div', { class: 'g-phead-text' },
+          el('div', { class: 'g-phead-line' }, el('span', { class: 'g-eyebrow', text: 'Kept on this computer' }), el('h1', { class: 'g-hero', text: 'Change history' })),
+          el('p', { class: 'g-cap', text: 'Every settings change with what it was and when. Put one back, or go back to any point in one press.' })),
+        el('span', { class: 'g-spacer' }),
+        el('span', { class: 'g-chip' + (n ? ' is-ok' : '') }, Kit.icon('history', 16), n ? `${n} ${n === 1 ? 'change' : 'changes'} kept` : 'No changes yet'));
+    } else if (m.empty) {
       const idx = Math.max(0, Prefs.CATEGORIES.findIndex((x) => x.id === category));
       const c = Prefs.CATEGORIES[idx];
       const changed = c.rows.filter((r) => r.default !== undefined && /Default was/.test(Prefs.provenance(r, valueOf(r), ui.prefs().chosenAtFirstStart))).length;

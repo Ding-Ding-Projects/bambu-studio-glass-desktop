@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Prefs = require('./ui/lib/prefs.js');
 const Recents = require('./ui/lib/recents.js');
+const PrefHistory = require('./ui/lib/prefhistory.js');
 const { createStore } = require('./store.cjs');
 const { checkPath } = require('./paths.cjs');
 
@@ -38,9 +39,42 @@ function createRecents(file) {
   };
 }
 
+// Every change to a visible setting, kept in its own file beside the settings (lib/prefhistory.js).
+function createPrefHistory(file) {
+  let list = null;
+  const load = () => {
+    if (list) return list;
+    try { list = PrefHistory.sanitize(JSON.parse(fs.readFileSync(file, 'utf8')), Prefs); } catch { list = []; }
+    return list;
+  };
+  const save = (next) => {
+    list = next;
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(list, null, 1));
+      fs.renameSync(tmp, file);
+    } catch { /* the history is a help, never a reason for a setting to fail */ }
+    return list;
+  };
+  return {
+    list: () => load().slice(),
+    // Notes every kept setting whose value differs between before and after.
+    note(before, after, t = Date.now()) {
+      let next = load();
+      for (const key of Object.keys(after)) {
+        if (PrefHistory.keeps(Prefs, key)) next = PrefHistory.add(next, { t, key, from: before[key], to: after[key] });
+      }
+      if (next !== load()) save(next);
+    },
+    clear: () => save([]),
+  };
+}
+
 function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
   const store = createStore(path.join(app.getPath('userData'), 'prefs.json'), { sanitize: Prefs.sanitize, defaults: Prefs.defaults });
   const snapshot = () => ({ values: store.get(), state: store.state() });
+  const history = createPrefHistory(path.join(app.getPath('userData'), 'prefs-history.json'));
 
   ipcMain.handle('prefs:get', () => snapshot());
   // The Cantonese wording file, read from the app's own folder; the window checks its shape again.
@@ -61,17 +95,23 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
       if (!c.ok) return { ok: false, error: c.error, ...snapshot() };
       r.value = c.path;
     }
+    const before = store.get();
     store.set(String(key), r.value, { keepBackup: !!Prefs.HIDDEN[key] });
+    history.note(before, store.get());
     if (key === 'recentsKeep') recents.trim(r.value);
     return { ok: true, ...snapshot() };
   });
   ipcMain.handle('prefs:reset', (_e, keys) => {
     const list = Array.isArray(keys) ? keys.map(String).filter((k) => Prefs.rowFor(k)) : null;
     // A full reset keeps the fact that first start was finished.
+    const before = store.get();
     store.reset(list, ['firstStartDone']);
+    history.note(before, store.get());
     return { ok: true, ...snapshot() };
   });
-  ipcMain.handle('prefs:restore-backup', () => { const r = store.restoreBackup(); return { ok: r.ok, error: r.error, ...snapshot() }; });
+  ipcMain.handle('prefs:restore-backup', () => { const before = store.get(); const r = store.restoreBackup(); if (r.ok) history.note(before, store.get()); return { ok: r.ok, error: r.error, ...snapshot() }; });
+  ipcMain.handle('prefs:history', () => history.list());
+  ipcMain.handle('prefs:history-clear', () => history.clear());
   // Words behind a lock: the settings files as they are on disk, for the leak scan, and a fresh
   // backup once the words were sealed, so no older copy keeps them as plain text.
   ipcMain.handle('wordlock:files', () => {
@@ -105,4 +145,4 @@ function registerShellIpc({ ipcMain, app, allow, checked, exts }) {
   return { store, recents };
 }
 
-module.exports = { registerShellIpc, createRecents };
+module.exports = { registerShellIpc, createRecents, createPrefHistory };
