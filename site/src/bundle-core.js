@@ -64,7 +64,7 @@
     { id: 'node', name: 'Node.js', version: '22.12.0', file: 'node-v22.12.0-win-x64.zip', host: 'nodejs.org', sha256: '2b8f2256382f97ad51e29ff71f702961af466c4616393f767455501e6aece9b8', check: 'node.exe' },
     { id: 'cmake', name: 'CMake', version: '4.5.1', file: 'cmake-4.5.1-windows-x86_64.zip', host: 'github.com', sha256: 'bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c', check: 'bin\\cmake.exe' },
     { id: 'gh', name: 'GitHub CLI', version: '2.63.2', file: 'gh_2.63.2_windows_amd64.zip', host: 'github.com', sha256: 'da7eaeb29cd9251cc477402681efc72ac2283ced94e63a69c1e3bc9aca99eb9b', check: 'bin\\gh.exe' },
-    { id: 'slicer', name: 'Slicing engine', version: 'c97a7f6e-r17', file: 'bsg-slicer-windows-x64.zip', host: 'github.com', sha256: '7caf0c7f50ffb051ef61a345dde8be10f889028a540455ce841a16a2eb48767d', check: 'bsg-slicer.exe' },
+    { id: 'slicer', name: 'Slicing engine', version: 'c97a7f6e-r18', file: 'bsg-slicer-windows-x64.zip', host: 'github.com', sha256: '2503ae5a768241dbf6511a3408064236251f9852c676149417fb69d252cc3313', check: 'bsg-slicer.exe' },
     { id: 'ffmpeg', name: 'Video decoder', version: '9.1', file: 'ffmpeg-9.1-essentials_build.zip', host: 'github.com', sha256: 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd', check: 'bin\\ffmpeg.exe' },
   ];
   // What the first build does for one tool: use the kept copy, fetch it, or stop and say why.
