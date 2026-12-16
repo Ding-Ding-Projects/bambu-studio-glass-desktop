@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-15T23:58:48.662Z",
+ "checked": "2026-12-16T00:25:37.993Z",
  "items": [
   {
    "board": "Home",
@@ -31,8 +31,8 @@
    "picture": "parameters.png",
    "capture": "process-settings-strength.png",
    "theme": "dark",
-   "colour": 92,
-   "layout": 14
+   "colour": 86,
+   "layout": 5
   },
   {
    "board": "Preview",
@@ -53,8 +53,8 @@
    "picture": "device.png",
    "capture": "device.png",
    "theme": "dark",
-   "colour": 91,
-   "layout": 10
+   "colour": 89,
+   "layout": 21
   },
   {
    "board": "SendPrint",
@@ -64,7 +64,7 @@
    "picture": "send-print.png",
    "capture": "send-print.png",
    "theme": "dark",
-   "colour": 94,
+   "colour": 93,
    "layout": 27
   },
   {
