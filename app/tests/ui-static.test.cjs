@@ -114,3 +114,15 @@ test('the two-key confirmation never asks for a typed word: turn both keys, then
   assert.match(css, /calc\(var\(--p, 0\) \* 90px\)/, 'the glow grows with the slide');
   for (const rel of ['preferences.js', 'device.js', 'destinations.js', 'problems.js']) assert.doesNotMatch(read(rel), /confirmTwoKey\(\{[^}]*word:/s, `${rel} passes no word`);
 });
+
+test('a notice and a print each have their own right-click menu, Delete and Ctrl+C', () => {
+  for (const [rel, copy, remove] of [['notices.js', 'copyText', 'removeOne'], ['printhistory.js', 'copyName', 'removeEntry']]) {
+    const src = stripComments(read(rel));
+    assert.ok(/oncontextmenu: \(ev\) => \{ ev\.preventDefault\(\);/.test(src), `${rel}: a row's own menu replaces the general one`);
+    assert.ok(src.includes("'aria-keyshortcuts'"), `${rel}: rows name their keys`);
+    assert.ok(src.includes("ev.key === 'Delete'") && src.includes(remove), `${rel}: Delete removes the row`);
+    assert.ok(src.includes(copy) && src.includes('navigator.clipboard'), `${rel}: Ctrl+C copies`);
+    assert.ok(/rowMenu: \(id, x = \d+, y = \d+\)/.test(src), `${rel}: the menu can be opened for a row by its id`);
+    assert.ok(src.includes('api.restore') || src.includes('N.restore'), `${rel}: a removed row can be put back`);
+  }
+});

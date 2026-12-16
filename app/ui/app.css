@@ -6240,3 +6240,9 @@ body[data-theme=light] .g-nt-tic { color: #fff; }
 .g-nt-list.is-selecting .g-nt-row { cursor: pointer; }
 .g-nt-list.is-selecting .g-nt-row .g-ph-tick { flex: none; }
 #nt-select.is-on { background: color-mix(in srgb, var(--acc) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--acc); }
+
+/* A row's own menu (design page 29): rows take focus for the Menu key, Delete and Ctrl+C. */
+.g-nt-row:focus-visible, .g-ph-row:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 22%, transparent); }
+/* Menus show every row without a scroll bar when the window has room (design page 29). */
+.g-opts[role="menu"] { max-height: min(62vh, 440px); }
+.g-opts[role="menu"] .g-opt > span:not(.g-kbd):not(.g-opt-hint) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

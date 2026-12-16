@@ -166,8 +166,15 @@
       const on = st.sel.has(e.id);
       const tick = st.selecting ? el('span', { role: 'cell', class: 'g-ph-tickcell' },
         el('input', { type: 'checkbox', class: 'g-ph-tick', checked: on, 'aria-label': `Select ${H.title(e)}`, onclick: (ev) => { ev.stopPropagation(); pick(e.id, ev.currentTarget.checked); } })) : null;
-      return el('div', { class: `g-ph-row${on ? ' is-picked' : ''}`, role: 'row', 'aria-selected': st.selecting ? String(on) : null, style: { animationDelay: `${i * 35}ms` },
-        onclick: st.selecting ? (ev) => { if (!ev.target.closest('button,input')) pick(e.id, !st.sel.has(e.id)); } : null }, tick,
+      return el('div', { class: `g-ph-row${on ? ' is-picked' : ''}`, role: 'row', tabindex: '0', dataset: { id: e.id }, 'aria-selected': st.selecting ? String(on) : null, style: { animationDelay: `${i * 35}ms` },
+        'aria-keyshortcuts': 'Delete Control+C Shift+F10',
+        onclick: st.selecting ? (ev) => { if (!ev.target.closest('button,input')) pick(e.id, !st.sel.has(e.id)); } : null,
+        oncontextmenu: (ev) => { ev.preventDefault(); const b = ev.currentTarget.getBoundingClientRect(); rowMenu(e, ev.clientX || b.left + 40, ev.clientY || b.bottom); },
+        onkeydown: (ev) => {
+          if (ev.target !== ev.currentTarget) return;
+          if (ev.key === 'Delete') { ev.preventDefault(); removeEntry(e); }
+          else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c') { ev.preventDefault(); copyName(e); }
+        } }, tick,
         el('span', { role: 'cell', class: 'g-ph-file' }, el('b', { text: H.title(e), title: H.title(e) }), el('small', { text: sub })),
         el('span', { role: 'cell', text: e.printer || 'A printer' }),
         el('span', { role: 'cell', class: 'g-ph-inks', title: e.inks.map((k) => k.name).join(', ') },
@@ -225,8 +232,8 @@
     exportBtn.disabled = !c;
     exportBtn.title = c ? `Save ${c} ${c === 1 ? 'print' : 'prints'} as a file` : 'Nothing to export';
   }
-  function exportAs(kind) {
-    const list = chosen();
+  function exportAs(kind) { exportList(chosen(), kind); }
+  function exportList(list, kind) {
     if (!list.length) return;
     const text = kind === 'json' ? H.toJson(list) : H.toCsv(list);
     const name = H.fileName(kind);
@@ -253,9 +260,29 @@
   }
 
   async function removeEntry(e) {
-    const r = await api.remove(e.id);
-    if (!r || !r.ok) { Kit.toast('That print could not be removed.', { error: true }); return; }
-    Kit.toast(`${H.title(e)} is no longer in the history.`);
+    const r = await api.removeMany([e.id]);
+    if (!r || !r.ok || !r.removed || !r.removed.length) { Kit.toast('That print could not be removed.', { error: true }); return; }
+    st.sel.delete(e.id);
+    const gone = r.removed;
+    Kit.toast(`${H.title(e)} is no longer in the history.`, { ms: 8000, action: { label: 'Undo', icon: 'undo', run: async () => {
+      const b = await api.restore(gone);
+      Kit.toast(b && b.restored ? `${H.title(e)} is back in the history.` : 'That print is already back.');
+    } } });
+  }
+  // Right-click (or the Menu key, or Shift+F10) on a print: that print's own actions.
+  function rowMenu(e, x, y) {
+    const file = H.title(e).replace(/, plate \d+$/, '');
+    Kit.menu(x, y, [
+      { label: 'Find prints of this file', icon: 'search', run: () => { find.input.value = file; find.input.dispatchEvent(new Event('input', { bubbles: true })); } },
+      { label: 'Copy the file name', icon: 'copy', key: 'Ctrl+C', run: () => copyName(e) },
+      { label: 'Export as CSV', icon: 'download', run: () => exportList([e], 'csv') },
+      { label: st.selecting && st.sel.has(e.id) ? 'Untick' : 'Select', icon: 'check', run: () => { if (!st.selecting) setSelecting(true); pick(e.id, !st.sel.has(e.id)); } },
+      { sep: true },
+      { label: 'Remove from history', icon: 'trash', key: 'Delete', danger: true, run: () => removeEntry(e) },
+    ], { label: 'This print' });
+  }
+  async function copyName(e) {
+    try { await navigator.clipboard.writeText(H.title(e)); Kit.toast('File name copied.'); } catch { Kit.toast('The clipboard could not be reached.', { error: true }); }
   }
 
   function draw() {
@@ -281,6 +308,7 @@
   ui.onShow('prints', () => refresh());
   ui.addCommand({ label: 'Print history', run: () => ui.showWorkspace('prints') });
   ui.printHistory = {
+    rowMenu: (id, x = 400, y = 300) => { const e = st.entries.find((v) => v.id === id); if (e) rowMenu(e, x, y); },
     refresh, toggle, clearFilters,
     filter(f) { Object.assign(st.f, f); st.page = 1; keep(); draw(); },
     search(text) { find.input.value = text; find.input.dispatchEvent(new Event('input')); },

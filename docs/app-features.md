@@ -54,7 +54,7 @@ Counts: Built 46, Part 71, Not yet 0, Website 14, Not for this app 8, 139 in all
 | Browser-style tabs (`tabs`) | Built | Workspace and project strips have search, keyboard navigation, pinning, grouping, close and reopen actions. A restored wide layout keeps the current language and all compact tab choices. Reopen saved files from Home after a restart. |
 | Search with patterns (`regex-search`) | Built | Search fields made by `Kit.search` take regular expressions and have a pattern builder. |
 | Search everything with Ctrl+Shift+F (`command-palette`) | Built | Ctrl+Shift+F finds screens, settings and commands (`ui.addCommand`). |
-| Right-click menus (`context-menus`) | Part | Right-click menus on the plate, objects and lists; not on every element. |
+| Right-click menus (`context-menus`) | Part | Right-click menus on the plate, objects and lists; not on every element. A notice and a print in Print history each have their own menu: open its button, mark read or not, copy its text or file name, find prints of the same file, export one print as CSV, tick it for a bulk action, or remove it with Undo. The row takes focus, so Delete removes it and Ctrl+C copies it. Menus show every row without a scroll bar when the window has room. |
 | Shortcuts shown in menus (`menu-shortcuts`) | Part | Menu items made by `Kit.menu` show their key; not every menu has keys. |
 | Real controls, not printouts (`rich-controls`) | Part | Process settings in the Prepare dock open their real control in place. |
 | Forms that guide you (`guided-forms`) | Part | Number fields with limits and steps, presets as choices; not every form checks as you type. |

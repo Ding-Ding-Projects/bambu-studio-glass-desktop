@@ -16,7 +16,7 @@ Every part of every page has its own menu: right-click it, long-press it on a to
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Right-click menus on the plate, objects and lists; not on every element.
+From the app's record, docs/app-features.md: Partly built in the app. Right-click menus on the plate, objects and lists; not on every element. A notice and a print in Print history each have their own menu: open its button, mark read or not, copy its text or file name, find prints of the same file, export one print as CSV, tick it for a bulk action, or remove it with Undo. The row takes focus, so Delete removes it and Ctrl+C copies it. Menus show every row without a scroll bar when the window has room.
 
 ## Settings
 

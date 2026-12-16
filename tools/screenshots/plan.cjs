@@ -365,6 +365,9 @@ module.exports = {
       N.show('all'); N.select(true); N.pick(['a', 'b', 'd']);`, wait: 1600 },
     { name: 'notices-export', run: `document.querySelector('#nt-export').click();`, wait: 900, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
     { name: 'notices-remove', run: `document.querySelector('#nt-sel-remove').click();`, wait: 1200, after: `[...document.querySelectorAll('.g-dialog button')].find((b) => /^Cancel$/.test(b.textContent.trim()))?.click(); window.bsgUi.notices.select(false);` },
+    // Right-click a notice and a print for that row's own menu.
+    { name: 'notices-rowmenu', run: go('notices') + `const r = document.querySelector('#ws-notices .g-nt-row[data-id="a"]'); const b = r.getBoundingClientRect(); r.focus(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 180, clientY: b.top + 30 }));`, wait: 1000, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
+    { name: 'prints-rowmenu', run: go('prints') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); const p = window.bsgUi.printHistory; await p.refresh(); p.toggle('stats', false); const r = document.querySelector('#ws-prints .g-ph-rows .g-ph-row'); const b = r.getBoundingClientRect(); r.focus(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.top + 30 }));`, wait: 1200, after: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));` },
     { run: `const p = window.bsgUi.printHistory; p.clearFilters(); p.toggle('filters', false); p.toggle('stats', false); localStorage.removeItem('bsg.printHistory.view');`, wait: 200 },
     // Open in your editor with the stand-in editor chosen and the project folder to open.
     { name: 'editor', run: go('editor') + `await window.bsgUi.editorHandOff.load();`, wait: 1400 },

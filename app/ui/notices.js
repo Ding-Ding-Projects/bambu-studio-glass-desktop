@@ -89,8 +89,15 @@
   function row(n, i) {
     const run = runs.get(n.id);
     const picked = st.selecting && st.sel.has(n.id);
-    const r = el('div', { class: `g-nt-row is-${n.tone}${n.read ? '' : ' is-unread'}${picked ? ' is-picked' : ''}`, role: 'listitem', style: { '--i': String(Math.min(i, 12)) },
-      onclick: st.selecting ? (ev) => { if (!ev.target.closest('button, input')) pick(n.id, !st.sel.has(n.id)); } : null },
+    const r = el('div', { class: `g-nt-row is-${n.tone}${n.read ? '' : ' is-unread'}${picked ? ' is-picked' : ''}`, role: 'listitem', tabindex: '0', dataset: { id: n.id }, style: { '--i': String(Math.min(i, 12)) },
+      'aria-keyshortcuts': 'Delete Control+C Shift+F10',
+      onclick: st.selecting ? (ev) => { if (!ev.target.closest('button, input')) pick(n.id, !st.sel.has(n.id)); } : null,
+      oncontextmenu: (ev) => { ev.preventDefault(); rowMenu(n, ev.clientX || ev.currentTarget.getBoundingClientRect().left + 40, ev.clientY || ev.currentTarget.getBoundingClientRect().bottom); },
+      onkeydown: (ev) => {
+        if (ev.target !== ev.currentTarget) return;
+        if (ev.key === 'Delete') { ev.preventDefault(); removeOne(n); }
+        else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c') { ev.preventDefault(); copyText(n); }
+      } },
       st.selecting ? el('input', { type: 'checkbox', class: 'g-ph-tick', checked: picked, 'aria-label': `Select: ${n.text}`, onchange: (ev) => pick(n.id, ev.target.checked) }) : null,
       el('span', { class: 'g-nt-tic', title: TONE[n.tone].name }, Kit.icon(TONE[n.tone].icon, 16)),
       el('div', { class: 'g-nt-text' }, el('b', { text: n.text }), el('small', { text: `${TONE[n.tone].name}, ${N.time(n.at)}` })),
@@ -133,6 +140,36 @@
     const c = chosen().length;
     exportBtn.disabled = !c;
     exportBtn.title = c ? `Save ${c} ${c === 1 ? 'notice' : 'notices'} as a file` : 'Nothing to export';
+  }
+  // Right-click (or the Menu key, or Shift+F10) on a notice: that notice's own actions.
+  function rowMenu(n, x, y) {
+    const run = runs.get(n.id);
+    const items = [];
+    if (run) items.push({ label: run.label, icon: run.icon || 'arrow', run: () => { n.read = true; save(); run.run(); } });
+    items.push(n.read
+      ? { label: 'Mark not read', icon: 'bell', run: () => { n.read = false; save(); draw(); } }
+      : { label: 'Mark read', icon: 'check', run: () => { n.read = true; save(); draw(); } });
+    items.push({ label: 'Copy the text', icon: 'copy', key: 'Ctrl+C', run: () => copyText(n) });
+    items.push({ label: st.selecting && st.sel.has(n.id) ? 'Untick' : 'Select', icon: 'check', run: () => { if (!st.selecting) setSelecting(true); pick(n.id, !st.sel.has(n.id)); } });
+    items.push({ sep: true });
+    items.push({ label: 'Remove', icon: 'trash', key: 'Delete', danger: true, run: () => removeOne(n) });
+    Kit.menu(x, y, items, { label: 'This notice' });
+  }
+  async function copyText(n) {
+    try { await navigator.clipboard.writeText(n.text); Kit.toast('Notice text copied.'); } catch { Kit.toast('The clipboard could not be reached.', { error: true }); }
+  }
+  // One notice goes straight away, with Undo; many ask first.
+  function removeOne(n) {
+    const r = N.removeMany(st.list, [n.id]);
+    if (!r.removed.length) return;
+    const a = runs.get(n.id);
+    st.list = r.list; st.sel.delete(n.id); runs.delete(n.id);
+    save(); draw();
+    Kit.toast('The notice was removed.', { ms: 8000, action: { label: 'Undo', icon: 'undo', run: () => {
+      st.list = N.restore(st.list, r.removed).list;
+      if (a) runs.set(n.id, a);
+      save(); if (!root.hidden) draw();
+    } } });
   }
   function markChosen() {
     for (const n of st.list) if (st.sel.has(n.id)) n.read = true;
@@ -210,7 +247,7 @@
     remember: (id, action) => runs.set(id, action),
     select: (on) => setSelecting(!!on),
     pick: (ids) => { for (const id of ids) st.sel.add(id); drawList(); },
-    exportAs,
+    exportAs, rowMenu: (id, x = 400, y = 300) => { const n = st.list.find((v) => v.id === id); if (n) rowMenu(n, x, y); },
     state: () => ({ selecting: st.selecting, selected: [...st.sel], shown: shown().length }),
   };
   draw();
