@@ -967,3 +967,47 @@ Folder: `features-6-repository/`. 52 links to boards on other canvases are switc
 | Board | Feature | Motion | Tweaks | Sticky note |
 | --- | --- | --- | --- | --- |
 | `FeatRobloxVisualRealism.dc.html`: Roblox visual realism (video games) | `roblox-visual-realism` | dramatic: the wheel and saw turn, water flows and the timer needle steps; Inspect sweeps a scan line over the scene while the five checks tick in one by one | accent, theme, motion | Out of scope for Bambu Studio Glass, which is a slicer and not a game: the rule asks games for convincing objects and working machines with support, visible operation and a timer on an in-world instrument, accepted only after inspecting native captures. Drag the compare slider between a block stand-in and the sawmill, pick an inspection focus, search the rejected stand-ins and press Inspect. Sample art only; no game exists. |
+
+## The Charge redesign boards (`charge/`)
+
+The newest boards, from the redesign the owner asked for on 15 December 2026: a bold, moving "Charge" look, Ink first, and a page for each later fix. They are a copy of the shared design canvas "Bambu Studio Glass: Charge redesign, Ink first", kept here so the website's board compare and anyone building a screen can read them from the repository. The older boards above stay as they were.
+
+- `charge/canvas.json` lists the pages and their boards; `charge/glass3.css` is the shared look every board links. Fonts still load from Google Fonts, as in the older boards.
+- The sample model on the boards is named "Twisted vase", the same sample the app's screenshots use. All other sample data is invented too.
+- Each board was drawn and checked at 1600 by 1000 for clipping before it was published; motion was not checked in this copy.
+- When a board changes on the shared canvas, copy it here again in the same commit as the screen it describes.
+
+Pages:
+
+- 1 · Charge and every fix
+- 2 · Ink: map, pick, sync, objects
+- 3 · Ink: heat, nozzles, edit, purge
+- 4 · Home and start
+- 5 · Prepare
+- 6 · Slice, preview, send
+- 7 · Printers
+- 8 · Project and settings
+- 9 · Two-key confirmation
+- 10 · Tools: make
+- 11 · Tools: convert and draw
+- 12 · Tools: keep safe
+- 13 · Tools: build
+- 14 · Tools: run
+- 15 · Tools: servers
+- 16 · Tools: connect
+- 17 · Tools: release
+- 18 · Bambu Lab services
+- 19 · Plainer Prepare, Preview and send
+- 20 · Screenshot sweep: nothing cut off
+- 21 · Remove an Ink from Process settings
+- 22 · Melodies in one place
+- 23 · 3D tools: slanted cut, Split, Export STL
+- 24 · Every notice kept
+- 25 · Parts, modifiers and cut connectors
+- 26 · Calibration Save, in one plain line
+- 27 · Print history: select many, export
+- 28 · Notices: select many, export
+- 29 · Right-click a row in a list
+- 30 · Live charts on the Device page
+- 31 · Every shortcut shown in menus
+- 32 · Every settings change, kept

@@ -1,0 +1,1182 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T00:20:24Z"
+ },
+ "title": "Bambu Studio Glass: Charge redesign, Ink first",
+ "launch": {
+  "view": "canvas",
+  "page": "look"
+ },
+ "pages": [
+  {
+   "id": "look",
+   "name": "1 · Charge and every fix"
+  },
+  {
+   "id": "ink1",
+   "name": "2 · Ink: map, pick, sync, objects"
+  },
+  {
+   "id": "ink2",
+   "name": "3 · Ink: heat, nozzles, edit, purge"
+  },
+  {
+   "id": "start",
+   "name": "4 · Home and start"
+  },
+  {
+   "id": "prepare",
+   "name": "5 · Prepare"
+  },
+  {
+   "id": "slice",
+   "name": "6 · Slice, preview, send"
+  },
+  {
+   "id": "printers",
+   "name": "7 · Printers"
+  },
+  {
+   "id": "project",
+   "name": "8 · Project and settings"
+  },
+  {
+   "id": "look2",
+   "name": "9 · Two-key confirmation"
+  },
+  {
+   "id": "tools1",
+   "name": "10 · Tools: make"
+  },
+  {
+   "id": "tools2",
+   "name": "11 · Tools: convert and draw"
+  },
+  {
+   "id": "tools3",
+   "name": "12 · Tools: keep safe"
+  },
+  {
+   "id": "tools4",
+   "name": "13 · Tools: build"
+  },
+  {
+   "id": "tools5",
+   "name": "14 · Tools: run"
+  },
+  {
+   "id": "tools6",
+   "name": "15 · Tools: servers"
+  },
+  {
+   "id": "tools7",
+   "name": "16 · Tools: connect"
+  },
+  {
+   "id": "tools8",
+   "name": "17 · Tools: release"
+  },
+  {
+   "id": "tools9",
+   "name": "18 · Bambu Lab services"
+  },
+  {
+   "id": "plain",
+   "name": "19 · Plainer Prepare, Preview and send"
+  },
+  {
+   "id": "sweep",
+   "name": "20 · Screenshot sweep: nothing cut off"
+  },
+  {
+   "id": "inkremove",
+   "name": "21 · Remove an Ink from Process settings"
+  },
+  {
+   "id": "melodies1",
+   "name": "22 · Melodies in one place"
+  },
+  {
+   "id": "cut3d",
+   "name": "23 · 3D tools: slanted cut, Split, Export STL"
+  },
+  {
+   "id": "notices1",
+   "name": "24 · Every notice kept"
+  },
+  {
+   "id": "parts1",
+   "name": "25 · Parts, modifiers and cut connectors"
+  },
+  {
+   "id": "calsave1",
+   "name": "26 · Calibration Save, in one plain line"
+  },
+  {
+   "id": "phsel1",
+   "name": "27 · Print history: select many, export"
+  },
+  {
+   "id": "ntsel1",
+   "name": "28 · Notices: select many, export"
+  },
+  {
+   "id": "rowmenu1",
+   "name": "29 · Right-click a row in a list"
+  },
+  {
+   "id": "live1",
+   "name": "30 · Live charts on the Device page"
+  },
+  {
+   "id": "keys1",
+   "name": "31 · Every shortcut shown in menus"
+  },
+  {
+   "id": "hist1",
+   "name": "32 · Every settings change, kept"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Glass v3: Charge",
+   "page": "look",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Confusions.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Every confusing spot, fixed",
+   "page": "look",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MotionKit.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Motion kit",
+   "page": "look",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Components.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Parts",
+   "page": "look",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "TwoKey.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Two-key confirmation",
+   "page": "look2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkMap.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ink map: what goes where",
+   "page": "ink1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkPicker.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Pick an Ink",
+   "page": "ink1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkSync.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Match the project to the Ink Dispenser",
+   "page": "ink1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkObjects.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Ink on each object and part",
+   "page": "ink1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkHeat.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "What this print heats",
+   "page": "ink2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkNozzles.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Nozzles for each Ink",
+   "page": "ink2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkEdit.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Edit Ink 1: one window for everything about an Ink",
+   "page": "ink2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkFlush.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Purge between Inks",
+   "page": "ink2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Home",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "FirstStart.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "First start",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Discover.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Discover",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Help.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Help",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Prepare.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Prepare",
+   "page": "prepare",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ProcessSettings.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Process settings",
+   "page": "prepare",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Melodies.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Print melodies",
+   "page": "prepare",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MelodyCreator.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Melody creator",
+   "page": "prepare",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Slicing.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The slicing moment",
+   "page": "slice",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Preview.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Preview",
+   "page": "slice",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Problems.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Problems",
+   "page": "slice",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SendPrint.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Send print",
+   "page": "slice",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Device.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Device",
+   "page": "printers",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MultiDevice.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Multi-device",
+   "page": "printers",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Calibration.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Calibration",
+   "page": "printers",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "PrintHistory.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Print history",
+   "page": "printers",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Project.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Project",
+   "page": "project",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Preferences.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Preferences",
+   "page": "project",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Notes.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Project notes",
+   "page": "project",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Storage.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Storage",
+   "page": "project",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "All tools",
+   "page": "tools1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Converters.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Converters",
+   "page": "tools1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Types.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Type generator",
+   "page": "tools1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ColourLab.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Colour lab",
+   "page": "tools1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MachineGcode.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Machine G-code",
+   "page": "tools2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "OpenWith.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Open with",
+   "page": "tools2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Logo.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Logo",
+   "page": "tools2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Draw.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Draw",
+   "page": "tools2",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Locks.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Locks",
+   "page": "tools3",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Authenticator.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Authenticator",
+   "page": "tools3",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "WordLock.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Word lock",
+   "page": "tools3",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Tickets.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Support tickets",
+   "page": "tools3",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "DimSum.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Dim sum surprise",
+   "page": "tools4",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "VirtualDisks.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Virtual disks",
+   "page": "tools4",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Extensions.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Extensions",
+   "page": "tools4",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "TestMachines.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Test machines",
+   "page": "tools4",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Installer.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Installer studio",
+   "page": "tools5",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "LocalModels.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Local models",
+   "page": "tools5",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "WebAppBuilder.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Web app builder",
+   "page": "tools5",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "RequestRunner.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Request runner",
+   "page": "tools5",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "GameServers.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Game servers",
+   "page": "tools6",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "GameVisitors.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Game visitors",
+   "page": "tools6",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "WorldGenerator.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "World generator",
+   "page": "tools6",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ForgeAccounts.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Forge accounts",
+   "page": "tools6",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Hub.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Hub",
+   "page": "tools7",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Alarms.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Alarms",
+   "page": "tools7",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "DisplayFrames.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Display frames",
+   "page": "tools7",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Signing.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Signing",
+   "page": "tools7",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Runners.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Runners",
+   "page": "tools8",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SealedBuilds.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Sealed builds",
+   "page": "tools8",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Mirror.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Mirror",
+   "page": "tools8",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "FeatureRecords.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Feature records",
+   "page": "tools8",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ServiceTerms.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Terms for Bambu Lab services",
+   "page": "tools9",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkCard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ink card: a pencil on every Ink",
+   "page": "plain",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "PlateBar.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Slice this plate, and why Print waits",
+   "page": "plain",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ValueTags.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Every value says where it came from",
+   "page": "plain",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SendAndCalibrate.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Send options and calibration order",
+   "page": "plain",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SweepDevice.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Device: every slot keeps its name",
+   "page": "sweep",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SweepTabsInk.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Title bar tab and Edit Ink list",
+   "page": "sweep",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SweepNarrow.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Prepare and Preview fit a narrow view",
+   "page": "sweep",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "SweepPages.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Home, Project, Melodies and Multi-device fit",
+   "page": "sweep",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "InkRemoveProcess.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Process settings: remove an Ink right here",
+   "page": "inkremove",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MelodiesOnePlace.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Melodies: pick, fill and set in one place",
+   "page": "melodies1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "MelodiesWasNow.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Melodies: every other spot opens straight into it",
+   "page": "melodies1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CalibrationReadingsFit.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Calibration: readings fit a narrow pane",
+   "page": "melodies1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CutSlanted.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Cut: lean the cut on X and Y",
+   "page": "cut3d",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CutDoneParts.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Cut: the two parts land ready to print",
+   "page": "cut3d",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ObjectActionsSplitExport.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Object actions: Split to parts and Export as STL",
+   "page": "cut3d",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "NoticesPage.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Notices: every notice kept, even after a restart",
+   "page": "notices1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "NoticesBell.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The bell opens the newest notices and the full list",
+   "page": "notices1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "PartsTool.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Parts and modifiers on an object",
+   "page": "parts1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "ModifierSettings.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A modifier: where it is and what it changes",
+   "page": "parts1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CutConnectors.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Cut: plugs or dowels so the parts line up",
+   "page": "parts1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CutDowels.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Cut with dowels: holes in both parts and the pins",
+   "page": "parts1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "CalibrationSave.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Calibration, step 4: Save",
+   "page": "calsave1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "PrintHistorySelect.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Print history: select many, export",
+   "page": "phsel1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "NoticesSelect.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Notices: select many, mark read, export, remove",
+   "page": "ntsel1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "RowMenus.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Right-click a notice or a print for its own actions",
+   "page": "rowmenu1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "LiveCharts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Live charts on the Device page",
+   "page": "live1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "Shortcuts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Every shortcut, shown where you look",
+   "page": "keys1",
+   "expand": "fill",
+   "is_interactive": false
+  },
+  "History.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Every settings change, kept",
+   "page": "hist1",
+   "expand": "fill",
+   "is_interactive": false
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Confusions.dc.html",
+  "MotionKit.dc.html",
+  "Components.dc.html",
+  "TwoKey.dc.html",
+  "InkMap.dc.html",
+  "InkPicker.dc.html",
+  "InkSync.dc.html",
+  "InkObjects.dc.html",
+  "InkHeat.dc.html",
+  "InkNozzles.dc.html",
+  "InkEdit.dc.html",
+  "InkFlush.dc.html",
+  "Home.dc.html",
+  "FirstStart.dc.html",
+  "Discover.dc.html",
+  "Help.dc.html",
+  "Prepare.dc.html",
+  "ProcessSettings.dc.html",
+  "Melodies.dc.html",
+  "MelodyCreator.dc.html",
+  "Slicing.dc.html",
+  "Preview.dc.html",
+  "Problems.dc.html",
+  "SendPrint.dc.html",
+  "Device.dc.html",
+  "MultiDevice.dc.html",
+  "Calibration.dc.html",
+  "PrintHistory.dc.html",
+  "Project.dc.html",
+  "Preferences.dc.html",
+  "Notes.dc.html",
+  "Storage.dc.html",
+  "Tools.dc.html",
+  "Converters.dc.html",
+  "Types.dc.html",
+  "ColourLab.dc.html",
+  "MachineGcode.dc.html",
+  "OpenWith.dc.html",
+  "Logo.dc.html",
+  "Draw.dc.html",
+  "Locks.dc.html",
+  "Authenticator.dc.html",
+  "WordLock.dc.html",
+  "Tickets.dc.html",
+  "DimSum.dc.html",
+  "VirtualDisks.dc.html",
+  "Extensions.dc.html",
+  "TestMachines.dc.html",
+  "Installer.dc.html",
+  "LocalModels.dc.html",
+  "WebAppBuilder.dc.html",
+  "RequestRunner.dc.html",
+  "GameServers.dc.html",
+  "GameVisitors.dc.html",
+  "WorldGenerator.dc.html",
+  "ForgeAccounts.dc.html",
+  "Hub.dc.html",
+  "Alarms.dc.html",
+  "DisplayFrames.dc.html",
+  "Signing.dc.html",
+  "Runners.dc.html",
+  "SealedBuilds.dc.html",
+  "Mirror.dc.html",
+  "FeatureRecords.dc.html",
+  "ServiceTerms.dc.html",
+  "InkCard.dc.html",
+  "PlateBar.dc.html",
+  "ValueTags.dc.html",
+  "SendAndCalibrate.dc.html",
+  "SweepDevice.dc.html",
+  "SweepTabsInk.dc.html",
+  "SweepNarrow.dc.html",
+  "SweepPages.dc.html",
+  "InkRemoveProcess.dc.html",
+  "MelodiesOnePlace.dc.html",
+  "MelodiesWasNow.dc.html",
+  "CalibrationReadingsFit.dc.html",
+  "CutSlanted.dc.html",
+  "CutDoneParts.dc.html",
+  "ObjectActionsSplitExport.dc.html",
+  "NoticesPage.dc.html",
+  "NoticesBell.dc.html",
+  "PartsTool.dc.html",
+  "ModifierSettings.dc.html",
+  "CutConnectors.dc.html",
+  "CutDowels.dc.html",
+  "CalibrationSave.dc.html",
+  "PrintHistorySelect.dc.html",
+  "NoticesSelect.dc.html",
+  "RowMenus.dc.html",
+  "LiveCharts.dc.html",
+  "Shortcuts.dc.html",
+  "History.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
