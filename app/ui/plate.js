@@ -486,13 +486,14 @@
     ];
   }
   function plateMenu(id, x, y) {
-    const n = plateNo(id);
+    const n = plateNo(id), here = id === state.plate;
     Kit.menu(x, y, [
       { label: 'Focus plate ' + n, run: () => focus(id) },
-      { label: 'Rename plate ' + n, disabled: settings(id).locked, run: () => editPlate(id, 'name') },
+      { label: 'Rename plate ' + n, key: here ? 'F2' : undefined, disabled: settings(id).locked, run: () => editPlate(id, 'name') },
       { label: 'Add plate', disabled: state.plates.length >= MAX_PLATES, run: () => addPlate() },
       { sep: true },
-      ...plateCommands(id).map(({key, ...cmd}) => cmd),
+      // the field named key in plateCommands is an id; only Arrange has a shortcut, and only for the plate in view
+      ...plateCommands(id).map(({key, ...cmd}) => (here && key === 'arrange' ? { ...cmd, key: 'A' } : cmd)),
     ], { label: 'Plate ' + n });
   }
   if (ui.plateViewer) ui.plateViewer.overlay = window.BsgPlateControls.overlays($('scene'), plateCommands, plateMenu);
@@ -1629,24 +1630,31 @@
     when: () => !!state.all.length && !saving, run: () => saveProjectCopy() });
   ui.addCommand({ label: () => window.BsgTabText('Save project as', '專案另存為'), key: 'Ctrl+Shift+S',
     when: () => !!state.all.length && !saving, run: saveProjectAs });
-  ui.addCommand({ label: 'Arrange all objects on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); arrangeAll(); } });
-  ui.addCommand({ label: 'Move the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('move'); } });
-  ui.addCommand({ label: 'Rotate the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('rotate'); } });
-  ui.addCommand({ label: 'Scale the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('scale'); } });
-  ui.addCommand({ label: 'Lay the picked object on a face', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
+  ui.addCommand({ label: 'Arrange all objects on the plate', key: 'A', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); arrangeAll(); } });
+  ui.addCommand({ label: 'Move the picked object', key: 'M', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('move'); } });
+  ui.addCommand({ label: 'Rotate the picked object', key: 'R', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('rotate'); } });
+  ui.addCommand({ label: 'Scale the picked object', key: 'S', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('scale'); } });
+  ui.addCommand({ label: 'Lay the picked object on a face', key: 'F', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); } });
   ui.addCommand({ label: 'Auto orient the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('face'); autoBtn.click(); } });
-  ui.addCommand({ label: 'Cut the picked object', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('cut'); } });
+  ui.addCommand({ label: 'Cut the picked object', key: 'C', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('cut'); } });
   ui.addCommand({ label: 'Paint supports on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'supports'; setTool('paint'); } });
   ui.addCommand({ label: 'Paint the seam on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'seam'; setTool('paint'); } });
   ui.addCommand({ label: 'Paint colours with the Ink slots', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); paintState.kind = 'colour'; setTool('paint'); } });
-  ui.addCommand({ label: 'Add text to the plate', run: () => { ui.showWorkspace('prepare'); setTool('text'); } });
-  ui.addCommand({ label: 'Measure on the plate', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
+  ui.addCommand({ label: 'Add text to the plate', key: 'T', run: () => { ui.showWorkspace('prepare'); setTool('text'); } });
+  ui.addCommand({ label: 'Measure on the plate', key: 'U', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('measure'); } });
   ui.addCommand({ label: 'Add a plate', when: () => state.plates.length < MAX_PLATES, run: () => { ui.showWorkspace('prepare'); addPlate(); } });
   ui.addCommand({ label: 'Move the picked object to a new plate', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); moveToPlate('new'); } });
   ui.addCommand({ label: 'Delete the plate shown now', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); deletePlate(state.plate); } });
-  ui.addCommand({ label: 'Show the next plate', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); showPlate(state.plates[(state.plates.indexOf(state.plate) + 1) % state.plates.length]); } });
-  ui.addCommand({ label: 'Undo the last change on the plate', when: () => state.past.length > 0, run: undo });
-  ui.addCommand({ label: 'Redo on the plate', when: () => state.future.length > 0, run: redo });
+  ui.addCommand({ label: 'Show the next plate', key: 'Page Down', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); showPlate(state.plates[(state.plates.indexOf(state.plate) + 1) % state.plates.length]); } });
+  ui.addCommand({ label: 'Undo the last change on the plate', key: 'Ctrl+Z', when: () => state.past.length > 0, run: undo });
+  ui.addCommand({ label: 'Redo on the plate', key: 'Ctrl+Y', when: () => state.future.length > 0, run: redo });
+  ui.addCommand({ label: 'Show the previous plate', key: 'Page Up', when: () => state.plates.length > 1, run: () => { ui.showWorkspace('prepare'); const n = state.plates.length; showPlate(state.plates[(state.plates.indexOf(state.plate) - 1 + n) % n]); } });
+  ui.addCommand({ label: 'Duplicate the picked object', key: 'Ctrl+D', when: () => !!picked() && editable(), run: () => { ui.showWorkspace('prepare'); duplicate(); } });
+  ui.addCommand({ label: 'Centre the picked object on the plate', key: 'Ctrl+Shift+C', when: () => !!picked() && editable(), run: () => { ui.showWorkspace('prepare'); centre(); } });
+  ui.addCommand({ label: 'Delete the picked object', key: 'Delete', when: () => !!picked() && editable(), run: () => { ui.showWorkspace('prepare'); remove(); } });
+  ui.addCommand({ label: 'Rename the plate shown now', key: 'F2', when: () => !settings(state.plate).locked, run: () => { ui.showWorkspace('prepare'); editPlate(state.plate, 'name'); } });
+  ui.addCommand({ label: 'Open the paint tool', key: 'P', when: () => state.objects.length > 0, run: () => { ui.showWorkspace('prepare'); setTool('paint'); } });
+  ui.addCommand({ label: 'Parts and modifiers of the picked object', key: 'O', when: () => !!picked(), run: () => { ui.showWorkspace('prepare'); setTool('parts'); } });
 
   // ---------- What the other scripts ask ----------
   ui.plate = {

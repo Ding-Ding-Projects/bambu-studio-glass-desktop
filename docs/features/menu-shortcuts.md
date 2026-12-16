@@ -16,7 +16,7 @@ Each item in the menu of a part shows its keys, and the Keys list in Settings sh
 
 ## In the desktop app
 
-From the app's record, docs/app-features.md: Partly built in the app. Menu items made by Kit.menu show their key; not every menu has keys.
+From the app's record, docs/app-features.md: Built in the app. Every command that has a key shows it, in the command palette and in right-click menus: the Prepare tools (M, R, S, F, U, C, P, T, O), Arrange (A), Rename the plate (F2), Page Up and Page Down, Duplicate (Ctrl+D), Centre (Ctrl+Shift+C), Delete, Undo (Ctrl+Z) and Redo (Ctrl+Y), and Space and V in Preview. The plate menu shows F2 and A for the plate in view. Ctrl+/ opens a Keyboard shortcuts sheet with every key in four groups (Everywhere, Prepare, Preview, Lists), searchable by what a key does or by the key; it is also on the rail's plus and in the command palette.
 
 ## Settings
 

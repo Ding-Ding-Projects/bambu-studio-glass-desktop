@@ -604,6 +604,9 @@ module.exports = {
     { name: 'quick-add', run: go('home') + `document.querySelectorAll('.g-toast').forEach((t) => t.remove()); window.bsgUi.settingToast('The clean-up reminder is off.', 'messReminder');`, wait: 1200 },
     { run: `document.querySelectorAll('.g-toast').forEach((t) => t.remove());` + pref('messReminder', true), wait: 300 },
     { name: 'command-palette', run: click('#btn-palette'), wait: 1000, after: escape },
+    // Keys shown where you look: the plate menu's F2 and A, and the Keyboard shortcuts sheet (Ctrl+/).
+    { name: 'plate-menu-keys', run: go('prepare') + click('#btn-plate-menu'), wait: 900, after: escape },
+    { name: 'keyboard-shortcuts', run: `document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true }));`, wait: 1200, after: escape },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },
     { name: 'prepare-light', run: go('prepare') },

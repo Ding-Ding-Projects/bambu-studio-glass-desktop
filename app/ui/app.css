@@ -6268,3 +6268,28 @@ body[data-theme=light] .g-nt-tic { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .g-dv-spark .is-pulse, .g-dv-progchart .is-pulse, .g-dv-progchart .is-ahead { animation: none !important; } }
 :is(.g-dv-spark, .g-dv-progchart) .is-fade-top { stop-color: var(--acc); stop-opacity: .45; }
 :is(.g-dv-spark, .g-dv-progchart) .is-fade-end { stop-color: var(--acc); stop-opacity: 0; }
+
+/* Keyboard shortcuts (Ctrl+/): one searchable sheet, and raised key chips wherever a menu shows a key */
+.g-opts .g-kbd, .g-keys-box .g-kbd {
+  font: 700 11.5px/1 var(--font, inherit); height: auto; padding: 4px 7px; border-radius: 7px; color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--text) 22%, transparent);
+}
+.g-opts .g-opt[aria-selected="true"] .g-kbd, .g-opts .g-opt:hover .g-kbd { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+.g-keys-box { width: min(880px, 100%); align-self: flex-start; margin-top: 6vh; }
+.g-keys-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 26px; margin-top: 12px; max-height: min(62vh, 560px); overflow: auto; padding-right: 4px; }
+.g-keys-group { animation: g-keys-in .42s var(--spring, cubic-bezier(.2, 1.4, .4, 1)) both; }
+.g-keys-group:nth-child(2) { animation-delay: .05s; }
+.g-keys-group:nth-child(3) { animation-delay: .1s; }
+.g-keys-group:nth-child(4) { animation-delay: .15s; }
+.g-keys-group h3 { margin: 10px 0 6px; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; opacity: .75; }
+.g-keys-group ul { list-style: none; margin: 0; padding: 0; }
+.g-keys-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font-size: 13.5px; }
+.g-keys-does { flex: 1; min-width: 0; }
+.g-keys-keys { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
+.g-keys-or { opacity: .6; margin: 0 5px; font-size: 11px; }
+.g-keys-none { margin: 18px 0 6px; opacity: .75; }
+@keyframes g-keys-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { .g-keys-groups { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .g-keys-group { animation: none; } }

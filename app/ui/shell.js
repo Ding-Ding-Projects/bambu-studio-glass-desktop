@@ -127,8 +127,37 @@
     if (picked && picked.run) picked.run();
   }
   $('btn-palette').addEventListener('click', openPalette);
+
+  // ---------- Keyboard shortcuts: every key in one searchable sheet (Ctrl+/) ----------
+  async function openShortcuts() {
+    Kit.closePop();
+    if (document.querySelector('.g-keys-box')) return;
+    const S = window.BsgShortcuts;
+    const el = Kit.el;
+    const chip = (combo) => el('kbd', { class: 'g-kbd', text: combo });
+    await Kit.dialog({ title: 'Keyboard shortcuts', dismissValue: null, body: (done, box) => {
+      box.classList.add('g-keys-box');
+      const groups = el('div', { class: 'g-keys-groups' });
+      const none = el('p', { class: 'g-keys-none', text: 'No shortcut matches. Try fewer words.', hidden: true });
+      const draw = (m) => {
+        const found = S.filter(m && !m.error ? m.test : null);
+        groups.replaceChildren(...found.map((g) => el('section', { class: 'g-keys-group', 'aria-label': g.label },
+          el('h3', { text: g.label }),
+          el('ul', {}, g.rows.map((r) => el('li', { class: 'g-keys-row' },
+            el('span', { class: 'g-keys-does', text: r.does }),
+            el('span', { class: 'g-keys-keys' }, r.keys.flatMap((k, i) => [i ? el('span', { class: 'g-keys-or', text: 'or' }) : null, chip(k)]))))))));
+        none.hidden = found.length > 0;
+      };
+      const search = Kit.search({ label: 'shortcuts', placeholder: 'Search the shortcuts, by what they do or by key', onChange: draw });
+      search.input.setAttribute('data-autofocus', '');
+      draw(null);
+      return [search.el, groups, none];
+    }, actions: [{ label: 'Close', value: null, icon: 'x' }] });
+  }
+  addCommand({ label: 'Keyboard shortcuts', key: 'Ctrl+/', run: openShortcuts });
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openPalette(); }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === '/' || e.code === 'Slash')) { e.preventDefault(); openShortcuts(); }
+    else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openPalette(); }
     else if (e.ctrlKey && !e.shiftKey && e.key === ',') { e.preventDefault(); showWorkspace('preferences'); }
   });
 
@@ -156,6 +185,7 @@
     { label: 'Problems', icon: 'warn', run: () => showWorkspace('problems') },
     { label: 'Preferences', icon: 'gear', run: () => showWorkspace('preferences') },
     { label: 'Help and what is new', icon: 'info', run: () => showWorkspace('help') },
+    { label: 'Keyboard shortcuts', icon: 'keyboard', run: () => openShortcuts() },
     { label: 'Base64 toolkit', icon: 'code', run: () => showWorkspace('tools') },
     { label: 'Type generator and JSON editor', icon: 'file', run: () => showWorkspace('types') },
     { label: 'File converter', icon: 'refresh', run: () => showWorkspace('convert') },

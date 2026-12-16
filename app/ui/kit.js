@@ -8,6 +8,7 @@
   const ICONS = {
     gear: '<circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path>',
     search: '<circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path>',
     plus: '<path d="M12 5v14M5 12h14"></path>',
     folder: '<path d="M3 7h6l2 2h10v10H3z"></path>',
     book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"></path><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"></path>',

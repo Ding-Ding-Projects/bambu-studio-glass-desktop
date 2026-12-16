@@ -295,9 +295,9 @@
     applyScheme(p.previewColour || 'feature');
   });
 
-  ui.addCommand({ label: 'Play the build in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); if (!state.playing) play(); } });
-  ui.addCommand({ label: 'Preview: the 3D view', when: () => view.mode !== '3d', run: () => { ui.showWorkspace('preview'); setViewMode('3d'); } });
-  ui.addCommand({ label: 'Preview: the view from above', when: () => view.mode === '3d', run: () => { ui.showWorkspace('preview'); setViewMode('top'); } });
+  ui.addCommand({ label: 'Play the build in Preview', key: 'Space', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); if (!state.playing) play(); } });
+  ui.addCommand({ label: 'Preview: the 3D view', key: 'V', when: () => view.mode !== '3d', run: () => { ui.showWorkspace('preview'); setViewMode('3d'); } });
+  ui.addCommand({ label: 'Preview: the view from above', key: 'V', when: () => view.mode === '3d', run: () => { ui.showWorkspace('preview'); setViewMode('top'); } });
   ui.addCommand({ label: 'Fit the plate in the Preview view', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); view.resetView(); } });
   ui.addCommand({ label: 'Go to the first layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(0); } });
   ui.addCommand({ label: 'Go to the last layer in Preview', when: () => !!state.data, run: () => { ui.showWorkspace('preview'); pause(); setLayer(layers().length - 1); } });
