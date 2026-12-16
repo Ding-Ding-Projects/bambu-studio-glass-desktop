@@ -2464,6 +2464,13 @@ body.bsg-anim .g-one-dots i.is-now { animation: g-one-pulse 1.6s ease-in-out inf
 .g-prov.is-missing .g-prov-dot { background: var(--warn); }
 .g-prov.is-missing > span { border-color: var(--warn); }
 .g-prov-sha { font-family: ui-monospace, Consolas, monospace; }
+.g-prov > span[hidden] { display: none; }
+.g-prov:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 14px; }
+.bsg-anim .g-prov-sha.is-leaving { animation: g-prov-out .42s cubic-bezier(.5,0,.75,0) forwards; pointer-events: none; }
+.bsg-anim .g-prov-sha.is-back { animation: g-prov-in .6s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes g-prov-out { 0% { opacity: 1; transform: none; } 40% { transform: scale(1.08); filter: brightness(1.6); } 100% { opacity: 0; transform: translateX(14px) scale(.6); max-width: 0; padding: 0; margin: 0; border-width: 0; } }
+@keyframes g-prov-in { 0% { opacity: 0; transform: translateX(14px) scale(.6); } 60% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 30%, transparent); } 100% { transform: none; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .bsg-anim .g-prov-sha.is-leaving, .bsg-anim .g-prov-sha.is-back { animation: none; } }
 .g-prov .g-btn { flex: none; height: 24px; padding: 0 8px; font-size: 12px; }
 .bsg-anim .g-prov { animation: g-rise .6s cubic-bezier(.2, .9, .3, 1.2) both; }
 @media (max-width: 1200px) { .g-help-grid { grid-template-columns: 240px minmax(0, 1fr) 220px; } .g-help-grid.is-two { grid-template-columns: 240px minmax(0, 1fr); } }

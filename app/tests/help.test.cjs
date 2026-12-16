@@ -127,3 +127,18 @@ test('the window wiring: workspace, scripts, commands and no page code from text
   for (const ch of ['help:list', 'help:get', 'help:changelog', 'help:about', 'help:notes']) assert.ok(pre.includes(ch), ch);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.cjs'), 'utf8'), /registerHelpIpc\(/);
 });
+
+test('Home can hide the build commit: a General switch, on by default, and the line keeps it elsewhere', () => {
+  const Prefs = require('../ui/lib/prefs.js');
+  const row = Prefs.rowFor('homeCommit');
+  assert.ok(row, 'the row is in Preferences');
+  assert.strictEqual(row.type, 'switch');
+  assert.strictEqual(row.default, true);
+  assert.ok(Prefs.validate('homeCommit', false).ok);
+  const src = ui('help.js');
+  assert.match(src, /Hide the build commit/);
+  assert.match(src, /Show the build commit/);
+  assert.match(src, /Copy the version line/);
+  assert.match(src, /ui\.settingToast\(on \?/, 'the change shows its own switch in a notice');
+  assert.match(ui('app.css'), /\.g-prov > span\[hidden\] \{ display: none; \}/, 'the hidden chip really goes away');
+});

@@ -5,7 +5,7 @@ Stage 10 of `docs/move-map.md`: every feature board in `design/screen-map/featur
 
 States: **Built** works in the app. **Part** does some of it, and the note says what is missing. **Not yet** is not built in the app. **Website** is a feature of the website, not the app. **Not for this app** has nothing to build here, and the note says why.
 
-Counts: Built 49, Part 68, Not yet 0, Website 14, Not for this app 8, 139 in all.
+Counts: Built 50, Part 67, Not yet 0, Website 14, Not for this app 8, 139 in all.
 
 ## Language and voice
 
@@ -120,7 +120,7 @@ Counts: Built 49, Part 68, Not yet 0, Website 14, Not for this app 8, 139 in all
 | Feature | In the app | Note |
 | --- | --- | --- |
 | A full list, checked by the build (`completeness-parity`) | Built | This list; `app/tests/app-features.test.cjs` fails when a feature board is missing from it. |
-| Version and date on the first screen (`front-provenance`) | Part | Home shows the version, the time this copy was updated (the release build's stamp, or the newest commit in a checkout) with seconds and a named time zone, and the build commit, with What is new beside them. It says unknown rather than guess. Not yet: a switch to hide the commit. |
+| Version and date on the first screen (`front-provenance`) | Built | Home shows the version, the time this copy was updated (the release build's stamp, or the newest commit in a checkout) with seconds and a named time zone, and the build commit, with What is new beside them. It says unknown rather than guess. The build commit can be hidden from the line's own right-click menu (or Shift+F10 on the line) or with Show the build commit on Home in Preferences, General; the notice that follows carries the same switch. Pointing at the version still shows the commit, and Copy the version line keeps it. |
 | Real captures, never mockups (`product-evidence`) | Part | Seven current Windows views have source and hash records in `docs/capture-inventory.json`. The historical archive identifies older examples. Other views still need new captures. |
 | A recording of the built app (`screen-recording`) | Website | `tools/recording/record.mjs` films the app at a known commit on Linux; the film is in `docs/recording`, shown in the README and on the website's Recording page. |
 | Built to match the design (`design-reference-parity`) | Part | Every built screen was compared with its board on 12 December 2026; gaps are listed in HANDOFF.md. |

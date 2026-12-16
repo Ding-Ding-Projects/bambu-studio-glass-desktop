@@ -456,7 +456,7 @@
     const when = about.builtAt || about.commitAt;
     const source = about.builtAt ? 'the time the release build was made' : 'the newest commit in this checkout';
     const missing = !about.version || !when;
-    head.append(el('div', { class: `g-prov${missing ? ' is-missing' : ''}`, role: 'group', 'aria-label': 'This copy of the app' },
+    head.append(el('div', { class: `g-prov${missing ? ' is-missing' : ''}`, role: 'group', tabindex: '0', 'aria-label': 'This copy of the app. Shift+F10 for its menu.' },
       el('span', { class: 'g-prov-ver', title: about.packaged ? `Release build${about.run ? ` ${about.run}` : ''}` : 'Run from a checkout, not an installed release' },
         el('i', { class: 'g-prov-dot', 'aria-hidden': 'true' }), `Version ${about.version || 'unknown'}`),
       el('span', { class: 'g-prov-time', title: when ? `From ${source}. In UTC: ${new Date(when).toISOString().replace('.000', '')}` : 'No build time was stamped, so none is shown.' },
@@ -471,8 +471,58 @@
         Kit.icon('spark', 12), el('span', { text: mine.dish.en }), el('span', { lang: 'zh-HK', text: mine.dish.zh })), prov.querySelector('.g-prov-time'));
     }
   }
-  ui.onShow('home', () => { provenance(); });
-  provenance();
+  // The build commit can be hidden on Home (Preferences, General, or the line's own menu). Pointing at the
+  // version still shows it, and Copy the version line keeps it.
+  const commitShown = () => !(ui.prefs && ui.prefs().homeCommit === false);
+  function lineText() {
+    if (!about) return '';
+    const when = about.builtAt || about.commitAt;
+    return [`Version ${about.version || 'unknown'}`, when ? `Updated ${updated(when)}` : 'Update time unknown', about.commit ? `Build ${about.commit.slice(0, 7)}` : 'Build unknown'].join(', ');
+  }
+  function applyCommit(animate) {
+    const prov = document.querySelector('#ws-home .g-prov');
+    if (!prov) return;
+    const sha = prov.querySelector('.g-prov-sha');
+    const ver = prov.querySelector('.g-prov-ver');
+    const show = commitShown();
+    if (ver && about) ver.title = `${about.packaged ? `Release build${about.run ? ` ${about.run}` : ''}` : 'Run from a checkout, not an installed release'}${show ? '' : `. Build ${about.commit ? about.commit.slice(0, 7) : 'unknown'}`}`;
+    if (!sha || sha.hidden === !show) return;
+    if (show) { sha.hidden = false; if (animate) sha.classList.add('is-back'); setTimeout(() => sha.classList.remove('is-back'), 700); return; }
+    if (!animate) { sha.hidden = true; return; }
+    sha.classList.add('is-leaving');
+    setTimeout(() => { sha.classList.remove('is-leaving'); sha.hidden = !commitShown(); }, 420);
+  }
+  async function setCommit(on) {
+    const r = await ui.setPref('homeCommit', on);
+    if (r && r.ok) ui.settingToast(on ? 'The build commit shows on Home again.' : 'The build commit is hidden on Home. Point at the version to see it.', 'homeCommit');
+  }
+  function provMenu(x, y) {
+    const shown = commitShown();
+    Kit.menu(x, y, [
+      { label: 'Copy the version line', icon: 'copy', run: async () => { await navigator.clipboard.writeText(lineText()).catch(() => {}); Kit.toast('The version line is copied.'); } },
+      { label: shown ? 'Hide the build commit' : 'Show the build commit', icon: 'eye', run: () => setCommit(!shown) },
+      { sep: true },
+      { label: 'What is new', icon: 'spark', run: () => ui.showWorkspace('help', { part: 'new' }) },
+    ], { label: 'This copy of the app' });
+  }
+  document.addEventListener('contextmenu', (e) => {
+    const prov = e.target.closest && e.target.closest('#ws-home .g-prov');
+    if (!prov || e.target.closest('button')) return;
+    e.preventDefault();
+    provMenu(e.clientX, e.clientY);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+    const prov = document.activeElement && document.activeElement.closest && document.activeElement.closest('#ws-home .g-prov');
+    if (!prov) return;
+    e.preventDefault();
+    const r = prov.getBoundingClientRect();
+    provMenu(r.left + 20, r.bottom);
+  }, true);
+  if (ui.onPrefs) ui.onPrefs(() => applyCommit(true));
+
+  ui.onShow('home', () => { provenance().then(() => applyCommit(false)); });
+  provenance().then(() => applyCommit(false));
 
   ui.help = { show: (k) => ui.showWorkspace('help', { part: k }), drawBlocks, stamp, views: () => views };
   ui.addCommand({ label: 'Open Help', key: 'F1', run: () => ui.showWorkspace('help', { part: 'help' }) });

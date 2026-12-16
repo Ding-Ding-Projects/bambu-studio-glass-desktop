@@ -619,6 +619,10 @@ module.exports = {
     { name: 'settings-history', run: pref('accent', 'teal') + pref('scale', '110') + pref('accent', 'violet') + go('preferences', { category: 'history' }), wait: 1200 },
     { name: 'settings-history-menu', run: `const r = document.querySelector('.g-ch-row:nth-child(3)'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.bottom - 4 }));`, wait: 900, after: escape },
     { name: 'settings-history-goback', run: `const r = document.querySelector('.g-ch-row:nth-child(3)'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 220, clientY: b.bottom - 4 })); await new Promise((f) => setTimeout(f, 300)); [...document.querySelectorAll('.g-opt')].find((o) => /Go back to before/.test(o.textContent)).click();`, wait: 1000, after: escape },
+    // Home's version line: its own menu, then the build commit hidden with the setting's notice, then shown again.
+    { name: 'home-commit-menu', run: go('home') + `await new Promise((f) => setTimeout(f, 600)); const r = document.querySelector('#ws-home .g-prov-time'); const b = r.getBoundingClientRect(); r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 40, clientY: b.bottom - 4 }));`, wait: 900 },
+    { name: 'home-commit-hidden', run: `[...document.querySelectorAll('.g-opt')].find((o) => /Hide the build commit/.test(o.textContent)).click();`, wait: 1400 },
+    { run: pref('homeCommit', true), wait: 600 },
     { run: pref('theme', 'light'), wait: 300 },
     { name: 'home-light', run: go('home') },
     { name: 'prepare-light', run: go('prepare') },
