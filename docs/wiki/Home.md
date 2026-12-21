@@ -15,6 +15,7 @@ A desktop port of Bambu Studio with a glass interface and a C++ engine, for Wind
 - [[Bootable appliance media|Appliance]]: Build x86-64 or Raspberry Pi media and check both endpoints
 - [[Printers on your network|Printers-on-your-network]]: LAN mode: status, controls, sending a print
 - [[H2C and Quick add|H2C-and-Quick-add]]: Choose a nozzle and add a printer while reviewing a job
+- [[Printing through the network plugin|Plugin-send-route]]: How Send print starts a job the way Bambu Studio does, and when it falls back
 - [[Plate settings|Plate-settings]]: Preserve placement, assign Ink and choose a supported preparation mode
 - [[Bambu account|Bambu-account]]: First-start terms, the network plugin, sign-in, tracking
 - [[Build assistant|Build-assistant]]: A window over the build scripts
