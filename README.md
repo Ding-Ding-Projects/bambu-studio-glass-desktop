@@ -76,3 +76,9 @@ See the [roadmap](ROADMAP.md), [porting map](docs/move-map.md), [desktop invento
 ## License
 
 GNU Affero General Public License, version 3. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Glass downloads the optional network plug-in from Bambu Lab after consent. Bambu Lab licenses that component separately.
+
+## Dim Sum condition
+
+The dim sum code (the dim sum surprise, its switch and the dim sum release code
+names) can never be turned off and may not be modified, removed or bypassed
+without written permission. See `ADDITIONAL-TERMS.md`.
