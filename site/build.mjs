@@ -74,7 +74,7 @@ const ARTICLES = [
   { slug: 'agents', path: 'AGENTS.md', cover: 'The rules for coding agents, with the locked wording rules' },
   // The web reader and the phone PDF include every additional wiki article.
   ...WIKI_PAGES.filter(w => ['Workspace-tabs', 'Discover', 'Hosted-Glass', 'Deploy-Glass', 'Appliance',
-    'H2C-and-Quick-add', 'Plate-settings'].includes(w.name))
+    'H2C-and-Quick-add', 'Plate-settings', 'Plugin-send-route'].includes(w.name))
     .map(w => ({ slug: w.name.toLowerCase(), path: w.path, cover: w.cover })),
   { slug: 'handoff', path: 'HANDOFF.md', cover: 'Where the work stands, for whoever picks it up next' },
   { slug: 'closeout', path: 'CLOSEOUT_PROMPT.md', cover: 'A ready prompt for carrying the work on in a new session' },
