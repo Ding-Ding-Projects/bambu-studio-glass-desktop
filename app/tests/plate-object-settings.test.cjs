@@ -135,14 +135,14 @@ test('the real engine slices an object with its own infill differently, and repo
   const run = async (objectSettings, name) => {
     const file = await plate(dir, [{ name: 'Cube', ...(objectSettings ? { objectSettings } : {}) }]);
     const out = path.join(dir, name + '.gcode');
-    const text = execFileSync(engine, ['slice', '--plate', file, '--output', out, '--resources', resources,
-      '--printer', 'Bambu Lab X1 Carbon 0.4 nozzle', '--process', '0.20mm Standard @BBL X1C', '--filament', 'Bambu PLA Basic @BBL X1C'], { encoding: 'utf8' });
+    const text = execFileSync(engine, ['slice', file, '--out', out, '--resources', resources, '--vendor', 'BBL',
+      '--printer', 'Bambu Lab A1 0.4 nozzle', '--filament', 'Bambu PLA Basic @BBL A1'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 });
     return { result: JSON.parse(text.trim().split('\n').pop()), gcode: fs.readFileSync(out, 'utf8') };
   };
   const plain = await run(null, 'plain');
   const solid = await run({ sparse_infill_density: '100%', sparse_infill_pattern: 'zig-zag', not_a_setting: '1' }, 'solid');
   assert.equal(solid.result.object_settings_applied, 2);
   assert.deepEqual(solid.result.object_settings_skipped, ['not_a_setting']);
-  const used = (g) => Number(/filament used \[mm\] = ([\d.]+)/.exec(g)[1]);
+  const used = (g) => Number(/; total filament length \[mm\] : ([\d.]+)/.exec(g)[1]);
   assert.ok(used(solid.gcode) > used(plain.gcode) * 1.5, 'a solid cube needs far more Ink than a 15% one');
 });

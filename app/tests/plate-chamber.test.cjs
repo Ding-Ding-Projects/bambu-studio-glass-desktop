@@ -62,15 +62,21 @@ test('the real engine starts the H2C chamber heater before anything else', { ski
   const plate = await writePlate([{ name: 'Cube', mesh: cube, x: 160, y: 160, inkSlot: 1 }],
     { dir, format: 'full', checked: () => { throw new Error('No source file expected'); } });
   const out = path.join(dir, 'chamber.gcode');
-  const text = execFileSync(engine, ['slice', '--plate', plate, '--output', out, '--resources', resources,
+  const text = execFileSync(engine, ['slice', plate, '--out', out, '--resources', resources, '--vendor', 'BBL',
     '--printer', 'Bambu Lab H2C 0.4 nozzle', '--filament', 'Bambu ABS @BBL H2C',
-    '--plate-settings', JSON.stringify({ chamberFirst: true })], { encoding: 'utf8' });
+    '--plate-settings', JSON.stringify({ chamberFirst: true })], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 });
   const result = JSON.parse(text.trim().split('\n').pop());
   assert.equal(result.chamber_first, true);
-  const gcode = fs.readFileSync(out, 'utf8');
-  const start = gcode.indexOf('; heat the chamber first');
-  const heat = gcode.indexOf('M141 S', start);
-  assert.ok(start >= 0 && heat > start, 'the chamber heater is set');
-  assert.ok(heat < gcode.indexOf('G28'), 'before the first home');
-  assert.ok(heat < gcode.indexOf('M191 S'), 'before any wait for the chamber');
+  // The commands themselves, after the copy of the settings at the top of the file.
+  const all = fs.readFileSync(out, 'utf8');
+  const lines = all.slice(all.indexOf('; EXECUTABLE_BLOCK_START')).split('\n').slice(1).map((l) => l.trim()).filter(Boolean);
+  // The slicer's own preamble (time display, motion limits) comes before the start G-code.
+  const start = lines.indexOf(';===== heat the chamber first =====');
+  assert.equal(lines[start - 1], '; FEATURE: Custom', 'the start G-code opens with it');
+  const heat = lines.findIndex((l) => /^M141 S[1-9]\d*\b/.test(l));
+  assert.ok(heat > start && heat <= start + 2, 'the chamber heater is set by the first commands: ' + lines.slice(start, start + 4).join(' | '));
+  assert.ok(heat < lines.findIndex((l) => /^M1006 S1\b/.test(l)), 'before the start melody');
+  assert.ok(heat < lines.findIndex((l) => /^G28\b/.test(l)), 'before the first home');
+  const wait = lines.findIndex((l) => /^M191 S[1-9]/.test(l));
+  assert.ok(wait < 0 || heat < wait, 'before any wait for the chamber');
 });
