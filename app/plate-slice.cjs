@@ -27,7 +27,7 @@ const cleanPlateName = (name) => typeof name === 'string' && Buffer.byteLength(n
 function requiresFullSlice(opts = {}) {
   const p = opts.plateSettings;
   return Boolean(opts.positionedPlate || opts.painted || opts.objectSettings || (opts.startupMode && opts.startupMode !== 'normal') || (p &&
-    (p.bedType || p.printSequence || p.spiralMode != null || p.firstLayerSequence?.length ||
+    (p.bedType || p.printSequence || p.spiralMode != null || p.chamberFirst || p.firstLayerSequence?.length ||
       p.otherLayersSequence?.length || p.inkGrouping?.length)));
 }
 
@@ -62,6 +62,11 @@ function plateSliceArgs(opts = {}) {
   if (p.spiralMode != null) {
     if (typeof p.spiralMode !== 'boolean') throw new Error('Invalid spiral mode setting.');
     settings.spiralMode = p.spiralMode;
+  }
+  // Start the chamber heater as the first command of the print, without waiting for it.
+  if (p.chamberFirst != null) {
+    if (typeof p.chamberFirst !== 'boolean') throw new Error('Invalid chamber heating setting.');
+    if (p.chamberFirst) settings.chamberFirst = true;
   }
 
   const inks = (list, unique, label) => {
@@ -177,6 +182,7 @@ function sliceProtocolMatches(result, opts = {}) {
     (!opts.positionedPlate || result.positioned_plate === true) &&
     (!opts.painted || result.plate_paint === 1) &&
     (!opts.objectSettings || result.plate_object_settings === 1) &&
+    (!opts.plateSettings?.chamberFirst || result.chamber_first_asked === true) &&
     result.startup_mode === (opts.startupMode ?? 'normal') &&
     result.plate_name === cleanPlateName(opts.plateSettings?.name);
 }

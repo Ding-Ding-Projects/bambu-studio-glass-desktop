@@ -164,6 +164,7 @@ function plateSettings(m) {
     locked: ['true', '1'].includes(m.locked), bedType: m.bed_type || '',
     printSequence: ['by layer', 'by object'].includes(m.print_sequence) ? m.print_sequence : '',
     spiralMode: m.spiral_mode == null ? null : ['true', '1'].includes(m.spiral_mode),
+    chamberFirst: ['true', '1'].includes(m.glass_chamber_first),
     firstLayerSequence: sequence(m.first_layer_print_sequence), otherLayersSequence,
     inkGrouping: ['Manual', 'Nozzle Manual'].includes(m.filament_map_mode) ? sequence(m.filament_maps) : [],
   };

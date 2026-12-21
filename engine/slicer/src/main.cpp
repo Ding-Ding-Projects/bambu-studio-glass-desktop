@@ -437,6 +437,7 @@ int cmd_version()
                  {"plate_protocol", 1},
                  {"plate_paint", 1},
                  {"plate_object_settings", 1},
+                 {"plate_chamber_first", 1},
                  {"project_settings", 1}});
 }
 
@@ -726,6 +727,9 @@ int cmd_slice(const Args &args, bool flush_only = false)
     } catch (const std::exception &e) {
         return fail(e.what(), "unsupported-startup-mode");
     }
+    // After the startup mode, which checks the stock start G-code before changing it.
+    const bool chamber_first_asked = plate_settings.is_object() && plate_settings.value("chamberFirst", false);
+    const bool chamber_first = chamber_first_asked && bsg_startup::heat_chamber_first(config);
 
     progress(3, "Loading model");
     const bool positioned = fs::path(model_path).extension() == ".bsgp";
@@ -1115,6 +1119,8 @@ int cmd_slice(const Args &args, bool flush_only = false)
                      {"plate_paint", 1},
                      {"painted_objects", painted_objects},
                      {"plate_object_settings", 1},
+                     {"chamber_first", chamber_first},
+                     {"chamber_first_asked", chamber_first_asked},
                      {"object_settings_applied", object_settings.applied},
                      {"object_settings_skipped", object_settings.skipped},
                      {"startup_mode", startup_mode},

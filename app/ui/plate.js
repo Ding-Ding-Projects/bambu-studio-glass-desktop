@@ -33,7 +33,7 @@
   const MAX_PLATES = 36;
   const plateNo = (id = state.plate) => state.plates.indexOf(id) + 1;
   const settings = (id = state.plate) => state.settings[id] ||= {
-    name: '', locked: false, bedType: '', printSequence: '', spiralMode: null,
+    name: '', locked: false, bedType: '', printSequence: '', spiralMode: null, chamberFirst: false,
     firstLayerSequence: [], otherLayersSequence: [], inkGrouping: [],
   };
   const origin = (id) => P.plateOrigin(plateNo(id) - 1, state.plates.length, state.bed);

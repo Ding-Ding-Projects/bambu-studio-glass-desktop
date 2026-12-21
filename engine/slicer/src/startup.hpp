@@ -134,4 +134,22 @@ inline void apply(DynamicPrintConfig &config, const std::string &printer, const 
     config.set_key_value("machine_start_gcode", new ConfigOptionString(code));
 }
 
+// Sets the chamber heater to the print's chamber temperature as the very first command of the
+// start G-code. M141 only sets the heater; nothing waits here, so preparation goes on while the
+// chamber warms, and the start G-code's own wait for the chamber later still applies. Only a start
+// G-code that heats the chamber itself gets it. Returns whether the line was added.
+inline bool heat_chamber_first(DynamicPrintConfig &config)
+{
+    const std::string code = profile_start(config);
+    if (code.find("M141 S[overall_chamber_temperature]") == std::string::npos)
+        return false;
+    std::string first = ";===== heat the chamber first =====\n";
+    // The H2 printers heat only with the air duct in heating mode, as their own start G-code sets it.
+    if (code.find("M145 P1") != std::string::npos)
+        first += "{if (overall_chamber_temperature >= 40)}\nM145 P1 ; set airduct mode to heating mode\n{endif}\n";
+    first += "M141 S[overall_chamber_temperature] ; start heating the chamber now, without waiting\n";
+    config.set_key_value("machine_start_gcode", new ConfigOptionString(first + code));
+    return true;
+}
+
 } // namespace bsg_startup

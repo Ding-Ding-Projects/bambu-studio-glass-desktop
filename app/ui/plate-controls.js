@@ -22,6 +22,7 @@
     const type = select([['', 'Use project plate'], ...window.BsgPrepare.PLATES.map((p) => [p.value, p.label])], current.bedType);
     const sequence = select([['', 'Use project sequence'], ['by layer', 'By layer'], ['by object', 'By object']], current.printSequence);
     const spiral = select([['null', 'Use project setting'], ['true', 'On'], ['false', 'Off']], current.spiralMode);
+    const chamber = select([['false', 'Off'], ['true', 'On']], current.chamberFirst === true);
     const first = text(current.firstLayerSequence.join(', '), 'Automatic');
     const rows = el('textarea', { tabindex: '0', rows: 3, maxlength: 4000, placeholder: '2-10: 1, 2\n11-30: 2, 1' });
     rows.value = current.otherLayersSequence.map(([a,b,...slots]) => a + '-' + b + ': ' + slots.join(', ')).join('\n');
@@ -39,6 +40,8 @@
       body.append(field('Plate name', name));
       if (mode === 'custom') body.append(
         field('Bed type', type), field('Print sequence', sequence), field('Spiral vase', spiral),
+        field('Heat the chamber first', chamber),
+        el('p', { text: 'On printers with a chamber heater, the heater is set to the chamber temperature as the very first step, and the printer carries on preparing while it warms.' }),
         field('First layer Ink order', first), field('Other layers · one range per line', rows),
         el('p', { text: 'List each Ink slot once (' + inks.map((i) => i.slot).join(', ') + '). Leave empty for automatic order.' }),
         el('p', { text: [bed.width, bed.depth, bed.maxHeight || null].filter(Boolean).join(' × ') + ' mm · ' + bed.exclusions.length + ' excluded areas' }),
@@ -71,7 +74,7 @@
     if (mode === 'group') return { inkGrouping: manual.value === 'manual' ? groups.map((g) => Number(g.value)) : [] };
     if (mode === 'name') return { name: name.value.trim() };
     return { name: name.value.trim(), bedType: type.value, printSequence: sequence.value,
-      spiralMode: JSON.parse(spiral.value), firstLayerSequence: order(first.value), otherLayersSequence: parseRows() };
+      spiralMode: JSON.parse(spiral.value), chamberFirst: chamber.value === 'true', firstLayerSequence: order(first.value), otherLayersSequence: parseRows() };
   }
 
   // When the on-bed controls no longer fit, use the unoccupied side of the stage.

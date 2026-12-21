@@ -112,13 +112,14 @@ test('compact editor keeps the plate-local controls usable and validates an Ink 
   assert.equal(Wording.yueOf(words, state.dialog.title), '自訂第 2 塊板');
   const form = state.dialog.body;
   const fields = form.children.filter((item) => item.tag === 'label');
-  assert.equal(fields.length, 6);
+  assert.equal(fields.length, 7);
   for (const field of fields) assert.ok(Wording.yueOf(words, field.children[0].text));
-  const [name, type, sequence, spiral, first, others] = fields.map((item) => item.lastElementChild);
+  const [name, type, sequence, spiral, chamber, first, others] = fields.map((item) => item.lastElementChild);
   name.value = 'Bracket';
   type.value = 'Cool Plate';
   sequence.value = 'by layer';
   spiral.value = 'false';
+  chamber.value = 'true';
   first.value = '2,1';
   others.value = '2-4: 1,1';
   form.input();
@@ -128,5 +129,5 @@ test('compact editor keeps the plate-local controls usable and validates an Ink 
   assert.equal(save.disabled, false);
   state.done(true);
   assert.deepEqual(structuredClone(await result), { name: 'Bracket', bedType: 'Cool Plate', printSequence: 'by layer',
-    spiralMode: false, firstLayerSequence: [2,1], otherLayersSequence: [[2,4,1,2]] });
+    spiralMode: false, chamberFirst: true, firstLayerSequence: [2,1], otherLayersSequence: [[2,4,1,2]] });
 });

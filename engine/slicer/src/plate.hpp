@@ -57,6 +57,10 @@ inline void apply_settings(DynamicPrintConfig &config, const json &settings, uns
             config.set_deserialize("print_sequence", sequence, substitutions);
         } else if (key == "spiralMode") {
             config.set_key_value("spiral_mode", new ConfigOptionBool(value.get<bool>()));
+        } else if (key == "chamberFirst") {
+            // Applied to the start G-code after the startup mode (bsg_startup::heat_chamber_first).
+            if (!value.is_boolean())
+                throw std::runtime_error("invalid chamber heating setting");
         } else if (key == "firstLayerSequence") {
             first = integer_list(value, inks, true);
         } else if (key == "otherLayersSequence") {

@@ -34,11 +34,11 @@ function text(value, limit, fallback = '', multiline = false) {
 function settingsOf(input, name) {
   if (input == null) return settingsOf({}, name);
   if (typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid plate settings.');
-  const fields = ['name', 'locked', 'bedType', 'printSequence', 'spiralMode', 'firstLayerSequence', 'otherLayersSequence', 'inkGrouping'];
+  const fields = ['name', 'locked', 'bedType', 'printSequence', 'spiralMode', 'chamberFirst', 'firstLayerSequence', 'otherLayersSequence', 'inkGrouping'];
   if (Object.keys(input).some((key) => !fields.includes(key))) throw new Error('This layout contains a plate setting that cannot be saved.');
   if (input.locked != null && typeof input.locked !== 'boolean') throw new Error('Invalid plate lock setting.');
   const settings = { name, locked: input.locked === true, bedType: input.bedType || '', printSequence: input.printSequence || '',
-    spiralMode: input.spiralMode ?? null, firstLayerSequence: input.firstLayerSequence ?? [],
+    spiralMode: input.spiralMode ?? null, chamberFirst: input.chamberFirst === true, firstLayerSequence: input.firstLayerSequence ?? [],
     otherLayersSequence: input.otherLayersSequence ?? [], inkGrouping: input.inkGrouping ?? [] };
   plateSliceArgs({ plateSettings: settings });
   return settings;
@@ -221,6 +221,7 @@ async function exportProject(input, { meshFor } = {}) {
       + (settings.bedType ? meta('bed_type', settings.bedType) : '')
       + (settings.printSequence ? meta('print_sequence', settings.printSequence) : '')
       + (settings.spiralMode === null ? '' : meta('spiral_mode', settings.spiralMode))
+      + (settings.chamberFirst ? meta('glass_chamber_first', true) : '')
       + (settings.firstLayerSequence.length ? meta('first_layer_print_sequence', settings.firstLayerSequence.join(' ')) : '')
       + (settings.otherLayersSequence.length && settings.otherLayersSequence.every((row) => row.length === settings.otherLayersSequence[0].length)
         ? meta('other_layers_print_sequence_nums', settings.otherLayersSequence.length) + meta('other_layers_print_sequence', settings.otherLayersSequence.flat().join(' ')) : '')

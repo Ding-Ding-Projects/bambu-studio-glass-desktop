@@ -1491,6 +1491,8 @@
   "Speed": "速度",
   "Spelling language": "拼字語言",
   "Spiral vase": "螺旋花瓶",
+  "Heat the chamber first": "第一步先熱機箱",
+  "On printers with a chamber heater, the heater is set to the chamber temperature as the very first step, and the printer carries on preparing while it warms.": "有機箱加熱器嘅打印機，第一步就將加熱器調到機箱溫度，打印機一路熱一路繼續準備。",
   "Split": "分開",
   "Spoken narrator": "讀出嚟嘅旁白",
   "Spool": "線軸",

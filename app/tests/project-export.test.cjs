@@ -54,7 +54,7 @@ test('round-trips 36 plates, empty named plates, local geometry, and editable ob
   assert.equal(restored.layout.activePlate, 36);
   assert.equal(restored.layout.selectedObject, 0);
   assert.deepEqual(restored.layout.presets, input.presets);
-  assert.deepEqual(restored[35].settings, { ...input.plates[35].settings, name: 'Named plate 36' });
+  assert.deepEqual(restored[35].settings, { ...input.plates[35].settings, chamberFirst: false, name: 'Named plate 36' });
   const item = restored[35].objects[0];
   for (const key of ['name', 'x', 'y', 'rot', 'scale', 'shown', 'inkSlot', 'text']) assert.deepEqual(item[key], shape[key], key);
   assert.deepEqual(item.paint.colour, Array.from(shape.paint.colour));
