@@ -157,6 +157,7 @@ The items above are for the small built-in engine. The full engine is the source
 - [x] Download and verify the official US 02.09.02.50 plugin in temporary staging. Signed files and the cached copy passed. This check did not sign in or load the plugin.
 - [ ] Sign-in proved with a real Bambu Lab account
 - [ ] Cloud printer list and cloud printing
+- [ ] Start prints through the network plugin as Bambu Studio does: connect_printer, the verify_job check and start_local_print with Bambu Studio's PrintParams, with the direct route as a fallback when nothing was sent (21 December 2026: built in `bsg-cloud` and Send print, see `docs/printers/plugin-send-route.md`; tested with the stand-in plugin loaded by the real `bsg-cloud.exe` only. Left open until a real printer has printed a job sent this way with Bambu Lab's plugin. The cloud route, start_print, is in the host but not chosen yet because Glass has no list of account printers)
 - [x] Create the plugin's `bambu`, `logs` and `logs/log` folders before `init`. The plugin makes `logs/log` with a non-recursive call, so a fresh install failed with "The system cannot find the path specified". Reproduced and fixed against the installed `bsg-cloud.exe` and the official 02.09.02.50 plugin on 2026-12-13; `init` and `status` now answer. Sign-in was not tried.
 - [ ] Plugin signature check on systems other than Windows
 
