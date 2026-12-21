@@ -12,6 +12,7 @@
 - [[Bootable appliance media|Appliance]]
 - [[Printers on your network|Printers-on-your-network]]
 - [[H2C and Quick add|H2C-and-Quick-add]]
+- [[Printing through the network plugin|Plugin-send-route]]
 - [[Plate settings|Plate-settings]]
 - [[Bambu account|Bambu-account]]
 - [[Build assistant|Build-assistant]]

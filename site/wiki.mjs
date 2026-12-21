@@ -35,6 +35,7 @@ export const PAGES = [
   { name: 'Appliance', title: 'Bootable appliance media', path: 'docs/building/appliance.md', cover: 'Build x86-64 or Raspberry Pi media and check both endpoints' },
   { name: 'Printers-on-your-network', title: 'Printers on your network', path: 'docs/printers/README.md', cover: 'LAN mode: status, controls, sending a print' },
   { name: 'H2C-and-Quick-add', title: 'H2C and Quick add', path: 'docs/printers/h2c-and-quick-add.md', cover: 'Choose a nozzle and add a printer while reviewing a job' },
+  { name: 'Plugin-send-route', title: 'Printing through the network plugin', path: 'docs/printers/plugin-send-route.md', cover: 'How Send print starts a job the way Bambu Studio does, and when it falls back' },
   { name: 'Plate-settings', title: 'Plate settings', path: 'docs/slicing/plate-settings.md', cover: 'Preserve placement, assign Ink and choose a supported preparation mode' },
   { name: 'Bambu-account', title: 'Bambu account', path: 'docs/bambu-account/README.md', cover: 'First-start terms, the network plugin, sign-in, tracking' },
   { name: 'Build-assistant', title: 'Build assistant', path: 'tools/build-assistant/README.md', cover: 'A window over the build scripts' },

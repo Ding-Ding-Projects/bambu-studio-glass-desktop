@@ -23,6 +23,8 @@ class CloudHost {
     this.queue = [];
     this.buf = '';
     this.ready = false;
+    // Progress lines the host writes while a long call runs ({"event": ...}); never a reply.
+    this.onEvent = null;
   }
 
   start() {
@@ -59,8 +61,15 @@ class CloudHost {
           let msg;
           try { msg = JSON.parse(line); } catch { continue; }
           if (msg?.cmd === 'hello') { settle(null, msg); continue; }
+          if (typeof msg?.event === 'string') {
+            const head = this.queue[0];
+            if (head) this.arm(head);   // a long call that reports progress is still alive
+            try { this.onEvent?.(msg); } catch { /* a listener failure never breaks the stream */ }
+            continue;
+          }
           const request = this.queue.shift();
           if (request) { clearTimeout(request.timer); request.resolve(msg); }
+          if (this.queue[0]) this.arm(this.queue[0]);
         }
       });
     });
@@ -82,12 +91,20 @@ class CloudHost {
     this.stop().catch(() => {});
   }
 
-  call(cmd, arg = '') {
+  // The host answers one command at a time, so a request's timer runs only while it is the
+  // one being answered: a quick status check queued behind a long print never times out early.
+  arm(request) {
+    clearTimeout(request.timer);
+    request.timer = setTimeout(() => this.abort(new Error(`The plugin host did not answer "${request.cmd}" in time. Retry the plugin setup.`)), request.ms);
+  }
+
+  call(cmd, arg = '', { timeoutMs } = {}) {
     if (!this.ready || !this.proc) return Promise.reject(new Error('The plugin host is not running'));
     if (/[\r\n]/.test(arg)) return Promise.reject(new Error('Bad argument'));
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => this.abort(new Error(`The plugin host did not answer "${cmd}" in time. Retry the plugin setup.`)), this.callMs);
-      this.queue.push({ resolve, reject, timer });
+      const request = { resolve, reject, timer: null, cmd, ms: timeoutMs > 0 ? timeoutMs : this.callMs };
+      this.queue.push(request);
+      if (this.queue[0] === request) this.arm(request);
       try { this.proc.stdin.write(arg ? `${cmd} ${arg}\n` : `${cmd}\n`); } catch (error) { this.abort(error); }
     });
   }

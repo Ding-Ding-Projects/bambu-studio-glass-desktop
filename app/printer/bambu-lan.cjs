@@ -386,6 +386,32 @@ function slicedPackageFor(gcodePath) {
 // Models.usesSdcard. They start plain G-code only inside a .gcode.3mf, as Bambu Studio sends it.
 const usesSdcard = (serial, reportedModel) => Models.usesSdcard(serial, reportedModel);
 
+// The file as the printer takes it, and the name it gets there. A newer printer (ftpPaths)
+// starts plain G-code only inside a .gcode.3mf, so a G-code file becomes the engine's print file
+// for that exact G-code when there is one, else a temporary wrapper. With project set, G-code is
+// always packaged that way: Bambu Studio and its network plugin only ever send a project file.
+// Call cleanup() when done to remove a temporary wrapper.
+function preparePrintFile(localPath, { name: wanted, plate = 1, ftpPaths = false, project = false } = {}) {
+  let name = safeRemoteName(localPath, wanted);
+  let wrapped = null;
+  const pack = (ftpPaths || project) && name.endsWith('.gcode');
+  const sliced = pack ? slicedPackageFor(localPath) : null;
+  if (sliced) {
+    // The engine's print file for this exact G-code: what Bambu Studio itself would send.
+    name = name.replace(/\.gcode$/, '.gcode.3mf');
+    localPath = sliced;
+    plate = 1;
+  } else if (pack) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-send-'));
+    wrapped = path.join(dir, 'plate.gcode.3mf');
+    fs.writeFileSync(wrapped, gcodeTo3mf(fs.readFileSync(localPath), 1));
+    name = name.replace(/\.gcode$/, '.gcode.3mf');
+    localPath = wrapped;
+    plate = 1;
+  }
+  return { path: localPath, name, plate, cleanup: () => { if (wrapped) fs.rmSync(path.dirname(wrapped), { recursive: true, force: true }); } };
+}
+
 class LanPrinter extends EventEmitter {
   constructor(cfg) {
     super();
@@ -412,25 +438,16 @@ class LanPrinter extends EventEmitter {
     this.send('pushall');
   }
   send(kind, opts) { this.mqtt.publish(`device/${this.cfg.serial}/request`, JSON.stringify(commandPayload(kind, this.seq++, opts))); }
+  // The file as the printer will take it; see preparePrintFile.
+  prepareFile(localPath, { name, plate, project } = {}) {
+    return preparePrintFile(localPath, { name, plate, project, ftpPaths: !usesSdcard(this.cfg.serial, this.status && this.status.model) });
+  }
   async sendFile(localPath, { start = true, plate = 1, useAms = false, name: wanted, levelling = true, flowCali = false, timelapse = false, amsMapping, beforePrint, beforeUpload, assertDestination } = {}, onProgress) {
-    let name = safeRemoteName(localPath, wanted);
     const ftpPaths = !usesSdcard(this.cfg.serial, this.status && this.status.model);
-    // A newer printer starts plain G-code only inside a .gcode.3mf: wrap it in a temporary file first.
-    let wrapped = null;
-    const sliced = ftpPaths && name.endsWith('.gcode') ? slicedPackageFor(localPath) : null;
-    if (sliced) {
-      // The engine's print file for this exact G-code: what Bambu Studio itself would send.
-      name = name.replace(/\.gcode$/, '.gcode.3mf');
-      localPath = sliced;
-      plate = 1;
-    } else if (ftpPaths && name.endsWith('.gcode')) {
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-send-'));
-      wrapped = path.join(dir, 'plate.gcode.3mf');
-      fs.writeFileSync(wrapped, gcodeTo3mf(fs.readFileSync(localPath), 1));
-      name = name.replace(/\.gcode$/, '.gcode.3mf');
-      localPath = wrapped;
-      plate = 1;
-    }
+    const prepared = preparePrintFile(localPath, { name: wanted, plate, ftpPaths });
+    let name = prepared.name;
+    localPath = prepared.path;
+    plate = prepared.plate;
     try {
     assertDestination?.();
     const ftp = new FtpsUploader({ host: this.cfg.host, port: this.cfg.ftpPort || 990, password: this.cfg.accessCode,
@@ -455,10 +472,10 @@ class LanPrinter extends EventEmitter {
     }
     return { name };
     } finally {
-      if (wrapped) fs.rmSync(path.dirname(wrapped), { recursive: true, force: true });
+      prepared.cleanup();
     }
   }
   disconnect() { if (this.mqtt) this.mqtt.end(); }
 }
 
-module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, parseHotendType, commandPayload, makePeerCheck, safeRemoteName, slicedPackageFor };
+module.exports = { LanPrinter, validatePrinter, mergeStatus, readTrays, parseHotendType, commandPayload, makePeerCheck, safeRemoteName, slicedPackageFor, preparePrintFile, amsMapping2 };

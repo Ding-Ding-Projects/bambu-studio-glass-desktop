@@ -20,6 +20,7 @@ GitHub's own Wiki tab is turned off for this repository, so these pages are kept
 | Bootable appliance media | `docs/building/appliance.md` |
 | Printers on your network | `docs/printers/README.md` |
 | H2C and Quick add | `docs/printers/h2c-and-quick-add.md` |
+| Printing through the network plugin | `docs/printers/plugin-send-route.md` |
 | Plate settings | `docs/slicing/plate-settings.md` |
 | Bambu account | `docs/bambu-account/README.md` |
 | Build assistant | `tools/build-assistant/README.md` |
