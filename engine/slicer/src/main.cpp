@@ -435,6 +435,7 @@ int cmd_version()
                  {"fork_commit", BSG_FORK_COMMIT},
                  {"mode", "full"},
                  {"plate_protocol", 1},
+                 {"plate_paint", 1},
                  {"project_settings", 1}});
 }
 
@@ -728,9 +729,11 @@ int cmd_slice(const Args &args, bool flush_only = false)
     progress(3, "Loading model");
     const bool positioned = fs::path(model_path).extension() == ".bsgp";
     Model model;
+    // Objects whose support, seam or colour painting came with a positioned plate.
+    size_t painted_objects = 0;
     try {
         if (positioned)
-            model = bsg_plate::read_model(model_path, config, filament_count);
+            model = bsg_plate::read_model(model_path, config, filament_count, &painted_objects);
         else {
             model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
             model.add_default_instances();
@@ -1106,6 +1109,8 @@ int cmd_slice(const Args &args, bool flush_only = false)
                      {"package", package},
                      {"mode", "full"},
                      {"plate_protocol", 1},
+                     {"plate_paint", 1},
+                     {"painted_objects", painted_objects},
                      {"startup_mode", startup_mode},
                      {"plate_name", plate_name},
                      {"positioned_plate", positioned},

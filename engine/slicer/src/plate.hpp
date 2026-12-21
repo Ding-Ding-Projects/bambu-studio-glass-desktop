@@ -13,6 +13,7 @@
 #include "libslic3r/BuildVolume.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Print.hpp"
+#include "libslic3r/TriangleSelector.hpp"
 
 namespace bsg_plate {
 
@@ -191,9 +192,48 @@ inline void read_extras(std::istream &in, std::streamoff size, ModelObject &obje
     }
 }
 
+// The painting on an object's first part, as Bambu Studio's Support, Seam and Colour painting
+// keep it: one byte per triangle of that part, in the order the part's triangles were written.
+// Supports and seam take 1 (here) or 2 (not here); colour takes the 1-based Ink slot; 0 is
+// unpainted. kinds says which of the three follow: 1 supports, 2 seam, 4 colour, in that order.
+inline size_t read_paint(std::istream &in, std::streamoff size, ModelVolume &part, uint32_t triangles, unsigned inks, const std::string &name)
+{
+    const uint32_t kinds = read_u32(in);
+    if (kinds > 7)
+        throw std::runtime_error("invalid painting in positioned plate");
+    struct Kind { uint32_t bit; FacetsAnnotation ModelVolume::*facets; unsigned limit; const char *label; };
+    const Kind list[] = {{1, &ModelVolume::supported_facets, 2, "support"},
+                         {2, &ModelVolume::seam_facets, 2, "seam"},
+                         {4, &ModelVolume::mmu_segmentation_facets, inks, "colour"}};
+    std::vector<uint8_t> states(triangles);
+    size_t painted = 0;
+    for (const auto &kind : list) {
+        if (!(kinds & kind.bit))
+            continue;
+        if (size - in.tellg() < std::streamoff(triangles) || !in.read(reinterpret_cast<char *>(states.data()), triangles))
+            throw std::runtime_error("incomplete positioned plate");
+        TriangleSelector selector(part.mesh());
+        bool any = false;
+        for (uint32_t t = 0; t < triangles; ++t) {
+            if (!states[t])
+                continue;
+            if (states[t] > kind.limit)
+                throw std::runtime_error(std::string("the ") + kind.label + " painting on " + name +
+                                         " uses an Ink slot or a state that is not set up");
+            selector.set_facet(int(t), EnforcerBlockerType(states[t]));
+            any = true;
+        }
+        if (any) {
+            (part.*kind.facets).set(selector);
+            ++painted;
+        }
+    }
+    return painted;
+}
+
 // The desktop writer already applies every placement, orientation and scale.
 // Keep the geometry in those bed coordinates and create one instance per object.
-inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks)
+inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks, size_t *painted = nullptr)
 {
     boost::nowide::ifstream in(path, std::ios::binary | std::ios::ate);
     const auto size = in.tellg();
@@ -204,12 +244,14 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
     if (!in.read(magic, sizeof(magic)))
         throw std::runtime_error("unsupported positioned plate version");
     const std::string version(magic, sizeof(magic));
-    if (version != "BSGPLT01" && version != "BSGPLT02")
+    if (version != "BSGPLT01" && version != "BSGPLT02" && version != "BSGPLT03")
         throw std::runtime_error("unsupported positioned plate version");
     // Version 2 adds, after each object, the extra volumes Bambu Studio keeps on an object:
     // parts (a cut plug), modifiers with their own settings, negative parts (a cut hole),
-    // support blockers and support enforcers.
-    const bool extras = version == "BSGPLT02";
+    // support blockers and support enforcers. Version 3 adds, after those, the painting on
+    // the object's first part (read_paint).
+    const bool paint = version == "BSGPLT03";
+    const bool extras = paint || version == "BSGPLT02";
     const uint32_t count = read_u32(in);
     if (count == 0 || count > 64)
         throw std::runtime_error("a positioned plate must hold from 1 to 64 objects");
@@ -223,6 +265,7 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
         throw std::runtime_error("the printer preset has an invalid build volume");
 
     Model model;
+    size_t painted_objects = 0;
     for (uint32_t i = 0; i < count; ++i) {
         const auto name_length = read_u32(in);
         const auto vertices_count = read_u32(in);
@@ -250,10 +293,14 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
         part->config.set_key_value("extruder", new ConfigOptionInt(int(slot)));
         if (extras)
             read_extras(in, size, *object, volume, int(slot), name);
+        if (paint && read_paint(in, size, *part, triangles_count, inks, name))
+            ++painted_objects;
         object->add_instance();
     }
     if (in.peek() != std::char_traits<char>::eof())
         throw std::runtime_error("unexpected data after positioned plate geometry");
+    if (painted)
+        *painted = painted_objects;
     return model;
 }
 

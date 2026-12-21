@@ -76,6 +76,28 @@ function partsOf(raw, name) {
   });
 }
 
+// The support, seam and colour painting on an object, checked against its triangles: one value
+// per triangle, 1 or 2 for supports and seam, an Ink slot from 1 to 16 for colour, 0 unpainted.
+// Kinds with nothing painted are left out; null when nothing is painted at all.
+const PAINT_LIMITS = { supports: 2, seam: 2, colour: 16 };
+
+function paintOf(raw, triangles, name) {
+  if (raw == null) return null;
+  const bad = new Error(`The painting on ${name} could not be read. Paint it again before slicing.`);
+  if (typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).some((k) => !Object.hasOwn(PAINT_LIMITS, k))) throw bad;
+  const out = {};
+  for (const [kind, limit] of Object.entries(PAINT_LIMITS)) {
+    if (raw[kind] == null) continue;
+    const values = listOf(raw[kind]);
+    if (!values || values.length !== triangles) {
+      throw new Error(`The painting on ${name} does not match its shape. Paint it again before slicing.`);
+    }
+    if (!values.every((v) => Number.isInteger(v) && v >= 0 && v <= limit)) throw bad;
+    if (values.some((v) => v)) out[kind] = Uint8Array.from(values);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 async function writePlate(items, { checked, readMesh, dir, format, plateName }) {
   if (!Array.isArray(items) || !items.length) throw new Error('There is nothing on the plate.');
   if (items.length > Plate.MAX_OBJECTS) throw new Error(`A plate holds up to ${Plate.MAX_OBJECTS} objects here.`);
@@ -89,7 +111,8 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
     if (raw && raw.mesh) {
       const file = raw.path == null ? null : checked(raw.path);
       const label = name || (file ? path.basename(file) : 'Text');
-      objects.push({ ...meshOf(raw.mesh, file ? path.basename(file) : 'the text'), item, name: label, inkSlot, parts: partsOf(raw.parts, label) });
+      const mesh = meshOf(raw.mesh, file ? path.basename(file) : 'the text');
+      objects.push({ ...mesh, item, name: label, inkSlot, parts: partsOf(raw.parts, label), paint: paintOf(raw.paint, mesh.indices.length / 3, label) });
       continue;
     }
     const file = checked(raw && raw.path);
@@ -100,7 +123,9 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
       }
       meshes.set(file, { positions: Plate.localize(res.positions).positions, indices: res.indices });
     }
-    objects.push({ ...meshes.get(file), item, name: name || path.basename(file), inkSlot, parts: partsOf(raw && raw.parts, name || path.basename(file)) });
+    const label = name || path.basename(file);
+    objects.push({ ...meshes.get(file), item, name: label, inkSlot, parts: partsOf(raw && raw.parts, label),
+      paint: paintOf(raw && raw.paint, meshes.get(file).indices.length / 3, label) });
   }
   const named = items.find((i) => i && i.path != null);
   const first = named ? checked(named.path) : null;
@@ -118,4 +143,4 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
   return out;
 }
 
-module.exports = { writePlate, meshOf, partsOf, settingsOf };
+module.exports = { writePlate, meshOf, partsOf, settingsOf, paintOf };

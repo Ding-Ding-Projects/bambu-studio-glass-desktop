@@ -13,7 +13,13 @@ function plateOptions(opts, items, engine) {
   if (!positionedPlate && (requiresFullSlice(opts) || items?.some((item) => item?.inkSlot > 1))) {
     throw new Error('This plate needs an updated full slicing engine. Update Glass before slicing.');
   }
-  return { ...opts, positionedPlate, plateSettings: positionedPlate ? opts.plateSettings : undefined };
+  // Support, seam and colour painting go to the engine inside the positioned plate. An engine
+  // that cannot read them would print the plate as if nothing were painted, so it is refused.
+  const painted = !!items?.some((item) => item?.paint);
+  if (painted && (!positionedPlate || engine?.platePaint !== 1)) {
+    throw new Error('Painted supports, seams or colours need an updated full slicing engine. Update Glass, or clear the painting, before slicing.');
+  }
+  return { ...opts, positionedPlate, painted, plateSettings: positionedPlate ? opts.plateSettings : undefined };
 }
 
 async function digest(file) {

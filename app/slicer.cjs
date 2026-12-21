@@ -219,6 +219,7 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
       ok: true, available: true, mode: 'full', path: found.exe,
       engine: versionInfo.engine, engineVersion: versionInfo.engine_version, forkCommit: versionInfo.fork_commit,
       defaultPrinter: DEFAULT_PRINTER, selection: store.get(), plateProtocol: versionInfo.plate_protocol || 0,
+      platePaint: versionInfo.plate_paint || 0,
     };
   }
 
@@ -247,6 +248,9 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
     const protocolRequired = requiresFullSlice(opts) || plateSliceArgs(opts).length > 0;
     if (protocolRequired && (await engineVersion()).plate_protocol !== 1) {
       return { ok: false, code: 'plate-protocol', error: 'Update the full slicing engine to use positioned plates, plate settings or startup modes.' };
+    }
+    if (opts.painted && (await engineVersion()).plate_paint !== 1) {
+      return { ok: false, code: 'plate-paint', error: 'Update the full slicing engine to slice painted supports, seams or colours.' };
     }
     const projectKeys = projectSettingArgs(opts.projectSettings).length / 2;
     const projectReady = !projectKeys || (await engineVersion()).project_settings === 1;

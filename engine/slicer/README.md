@@ -43,6 +43,13 @@ bsg-slicer --args-file <file>
 - A failure prints `{"ok":false,"error":"...","code":"..."}` and exits with a non-zero code.
 - `--args-file` reads the whole command from a file: one argument per line in UTF-8, the command first, empty lines skipped. A program that starts the slicer on another machine can keep its own command line to fixed words and put names with spaces or quotes in the file. The file cannot name another arguments file.
 
+A model ending in `.bsgp` is a positioned plate written by the app: every object
+already placed in bed coordinates, with its Ink slot. Version 2 (`BSGPLT02`) adds
+each object's extra volumes (cut plugs, negative parts, modifiers, support blockers
+and enforcers). Version 3 (`BSGPLT03`) adds, after those, the support, seam and
+colour painting on the object's first part, one byte per triangle for each painted
+kind; `version` and every slice report `plate_paint: 1` when the driver reads it.
+
 The setting names and the command-line words keep the library's own names
 (`filament`). The app's interface shows them as Ink.
 
