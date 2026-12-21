@@ -111,6 +111,7 @@ function jobSettings(sel = {}, opts = {}) {
   if (opts.positionedPlate) out.positionedPlate = true;
   // Painting travels in the plate file; the far engine has to confirm that it read it.
   if (opts.painted) out.painted = true;
+  if (opts.objectSettings) out.objectSettings = true;
   const mode = value('--startup-mode');
   if (mode) out.startupMode = mode;
   const name = value('--plate-name');

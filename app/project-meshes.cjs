@@ -16,6 +16,8 @@ const Parts = require('./ui/lib/parts.js');
 const MAX_PART = 512 * 1024 * 1024;      // one model part inside the 3MF
 const MAX_TRIANGLES = 8 * 1000 * 1000;   // over every object written out
 const MAX_SETTINGS = 16 * 1024 * 1024;
+// Object metadata that is not a slicing setting: Glass keeps the name and the Ink slot itself.
+const OBJECT_META = new Set(['name', 'extruder']);
 
 const attrsOf = (s) => {
   const out = {};
@@ -186,7 +188,7 @@ function projectToStl(file, dir, fallbackBed) {
     if (build) for (const x of build[1].matchAll(/<item\b([^>]*?)\/?>/g)) { const a = attrsOf(x[1]); items.push({ id: a.objectid, m: matrix(a.transform), positioned: Boolean(a.transform) }); }
 
     // Names and plates from the settings Bambu Studio keeps beside the model.
-    const names = new Map(), slots = new Map(), partKinds = new Map();
+    const names = new Map(), slots = new Map(), partKinds = new Map(), objectSettings = new Map();
     let plates = [];
     if (zip.has('Metadata/model_settings.config')) {
       const cfg = parseXml(zip.read('Metadata/model_settings.config', { maxBytes: MAX_SETTINGS }).toString('utf8'));
@@ -209,6 +211,11 @@ function projectToStl(file, dir, fallbackBed) {
         }
         if (kinds.size) partKinds.set(id, kinds);
         if (Number.isInteger(+data.extruder) && +data.extruder > 0) slots.set(id, +data.extruder);
+        // The settings Bambu Studio keeps on the object itself (its own infill, walls, layer height...).
+        // The full engine applies the ones that are object or region settings and reports the rest.
+        const own = Object.entries(data).filter(([k, v]) => !OBJECT_META.has(k) && /^[a-z][a-z0-9_]{0,79}$/.test(k) &&
+          typeof v === 'string' && v.length <= 2000 && !/[\0\r\n]/.test(v)).slice(0, 128);
+        if (own.length) objectSettings.set(id, Object.fromEntries(own));
       }
       plates = kids(root, 'plate').map((p, i) => {
         const m = meta(p);
@@ -271,6 +278,7 @@ function projectToStl(file, dir, fallbackBed) {
           bottom = Math.min(bottom, pts[j + 1]); top = Math.max(top, pts[j + 1]);
         }
         const baseline = { name, path: where, objectId: inst.id, instanceId: inst.n, inkSlot: slots.get(inst.id) };
+        if (objectSettings.has(inst.id)) baseline.objectSettings = { ...objectSettings.get(inst.id) };
         if (extras.length) {
           const centre = frameOf(pts);
           const parts = extras.slice(0, Parts.MAX).map((x) => ({ type: x.type, shape: 'mesh', settings: x.settings, label: x.label || undefined, mesh: indexed(x.pts, centre) }))

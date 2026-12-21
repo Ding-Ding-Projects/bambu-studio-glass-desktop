@@ -9,6 +9,9 @@ const PLATE_MAGIC_2 = Buffer.from('BSGPLT02');
 // each painted kind, in the order PAINT_KINDS lists them (bits 1, 2 and 4 of a flags word).
 const PLATE_MAGIC_3 = Buffer.from('BSGPLT03');
 const PAINT_KINDS = ['supports', 'seam', 'colour'];
+// Version 4 also carries, after the painting, the settings a Bambu Studio project keeps on each
+// object (its own infill, walls, layer height), as JSON text after a byte count (0 for none).
+const PLATE_MAGIC_4 = Buffer.from('BSGPLT04');
 const PART_TYPES = { part: 0, negative: 1, modifier: 2, blocker: 3, enforcer: 4 };
 const MAX_PARTS = 32;
 const MAX_COORDS = 9_000_000;
@@ -23,7 +26,7 @@ const cleanPlateName = (name) => typeof name === 'string' && Buffer.byteLength(n
 
 function requiresFullSlice(opts = {}) {
   const p = opts.plateSettings;
-  return Boolean(opts.positionedPlate || opts.painted || (opts.startupMode && opts.startupMode !== 'normal') || (p &&
+  return Boolean(opts.positionedPlate || opts.painted || opts.objectSettings || (opts.startupMode && opts.startupMode !== 'normal') || (p &&
     (p.bedType || p.printSequence || p.spiralMode != null || p.firstLayerSequence?.length ||
       p.otherLayersSequence?.length || p.inkGrouping?.length)));
 }
@@ -104,14 +107,16 @@ function plateMeshBuffer(objects, Plate) {
     if (o.paint[k].length !== o.indices.length / 3) throw new Error('The painting does not match the object it was painted on.');
     return k;
   }));
-  const painted = paintOf.some((kinds) => kinds.length);
+  const ownOf = objects.map((o) => Buffer.from(o.objectSettings && Object.keys(o.objectSettings).length ? JSON.stringify(o.objectSettings) : ''));
+  const own = ownOf.some((b) => b.length);
+  const painted = own || paintOf.some((kinds) => kinds.length);
   const extras = painted || objects.some((o) => Array.isArray(o.parts) && o.parts.length);
-  const magic = painted ? PLATE_MAGIC_3 : extras ? PLATE_MAGIC_2 : PLATE_MAGIC;
+  const magic = own ? PLATE_MAGIC_4 : painted ? PLATE_MAGIC_3 : extras ? PLATE_MAGIC_2 : PLATE_MAGIC;
   const settingsOf = objects.map((o) => (o.parts || []).map((p) => Buffer.from(p.settings && Object.keys(p.settings).length ? JSON.stringify(p.settings) : '')));
   const byteCount = magic.length + 4 + objects.reduce((sum, object, i) =>
     sum + 16 + names[i].length + 4 * (object.positions.length + object.indices.length) +
     (extras ? 4 + (object.parts || []).reduce((n, p, k) => n + 16 + settingsOf[i][k].length + 4 * (p.positions.length + p.indices.length), 0) : 0) +
-    (painted ? 4 + paintOf[i].length * (object.indices.length / 3) : 0), 0);
+    (painted ? 4 + paintOf[i].length * (object.indices.length / 3) : 0) + (own ? 4 + ownOf[i].length : 0), 0);
   if (byteCount > MAX_BYTES) throw new Error('The combined plate geometry exceeds 256 MiB.');
   const out = Buffer.allocUnsafe(byteCount);
   magic.copy(out);
@@ -158,6 +163,9 @@ function plateMeshBuffer(objects, Plate) {
       out.set(objects[i].paint[k], offset);
       offset += objects[i].paint[k].length;
     }
+    if (!own) continue;
+    offset = out.writeUInt32LE(ownOf[i].length, offset);
+    offset += ownOf[i].copy(out, offset);
   }
   return out;
 }
@@ -168,6 +176,7 @@ function sliceProtocolMatches(result, opts = {}) {
   return result?.plate_protocol === 1 &&
     (!opts.positionedPlate || result.positioned_plate === true) &&
     (!opts.painted || result.plate_paint === 1) &&
+    (!opts.objectSettings || result.plate_object_settings === 1) &&
     result.startup_mode === (opts.startupMode ?? 'normal') &&
     result.plate_name === cleanPlateName(opts.plateSettings?.name);
 }

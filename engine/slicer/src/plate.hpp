@@ -231,9 +231,53 @@ inline size_t read_paint(std::istream &in, std::streamoff size, ModelVolume &par
     return painted;
 }
 
+// The settings a Bambu Studio project keeps on one object (Metadata/model_settings.config), such as
+// its own infill, wall loops or layer height. Only keys of the slicing library's object and region
+// settings are applied, as Bambu Studio applies them; any other key is left out and counted.
+struct ObjectSettingsResult { size_t applied = 0; std::vector<std::string> skipped; };
+
+inline void read_object_settings(std::istream &in, std::streamoff size, ModelObject &object, const std::string &name, ObjectSettingsResult &result)
+{
+    static const std::set<std::string> allowed = [] {
+        std::set<std::string> keys;
+        for (const auto &key : PrintObjectConfig().keys()) keys.insert(key);
+        for (const auto &key : PrintRegionConfig().keys()) keys.insert(key);
+        // The Ink slot of an object comes from the plate itself.
+        keys.erase("extruder");
+        return keys;
+    }();
+    const uint32_t length = read_u32(in);
+    if (length > 65536 || size - in.tellg() < std::streamoff(length))
+        throw std::runtime_error("invalid object settings in positioned plate");
+    if (!length)
+        return;
+    std::string text(length, '\0');
+    if (!in.read(text.data(), text.size()))
+        throw std::runtime_error("incomplete positioned plate");
+    const json settings = json::parse(text, nullptr, false);
+    if (!settings.is_object() || settings.size() > 128)
+        throw std::runtime_error("the settings of " + name + " could not be read");
+    ConfigSubstitutionContext context(ForwardCompatibilitySubstitutionRule::Disable);
+    for (const auto &[key, value] : settings.items()) {
+        if (!value.is_string() || value.get<std::string>().size() > 2000)
+            throw std::runtime_error("a setting of " + name + " is not text: " + key.substr(0, 60));
+        if (!allowed.count(key)) {
+            if (result.skipped.size() < 32)
+                result.skipped.push_back(key.substr(0, 60));
+            continue;
+        }
+        try {
+            object.config.set_deserialize(key, value.get<std::string>(), context);
+        } catch (const std::exception &) {
+            throw std::runtime_error("the setting " + key.substr(0, 60) + " of " + name + " has a value the slicer cannot read");
+        }
+        ++result.applied;
+    }
+}
+
 // The desktop writer already applies every placement, orientation and scale.
 // Keep the geometry in those bed coordinates and create one instance per object.
-inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks, size_t *painted = nullptr)
+inline Model read_model(const std::string &path, const DynamicPrintConfig &config, unsigned inks, size_t *painted = nullptr, ObjectSettingsResult *settings_result = nullptr)
 {
     boost::nowide::ifstream in(path, std::ios::binary | std::ios::ate);
     const auto size = in.tellg();
@@ -244,13 +288,15 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
     if (!in.read(magic, sizeof(magic)))
         throw std::runtime_error("unsupported positioned plate version");
     const std::string version(magic, sizeof(magic));
-    if (version != "BSGPLT01" && version != "BSGPLT02" && version != "BSGPLT03")
+    if (version != "BSGPLT01" && version != "BSGPLT02" && version != "BSGPLT03" && version != "BSGPLT04")
         throw std::runtime_error("unsupported positioned plate version");
     // Version 2 adds, after each object, the extra volumes Bambu Studio keeps on an object:
     // parts (a cut plug), modifiers with their own settings, negative parts (a cut hole),
     // support blockers and support enforcers. Version 3 adds, after those, the painting on
-    // the object's first part (read_paint).
-    const bool paint = version == "BSGPLT03";
+    // the object's first part (read_paint). Version 4 adds, after the painting, the settings
+    // a Bambu Studio project keeps on the object itself (read_object_settings).
+    const bool object_settings = version == "BSGPLT04";
+    const bool paint = object_settings || version == "BSGPLT03";
     const bool extras = paint || version == "BSGPLT02";
     const uint32_t count = read_u32(in);
     if (count == 0 || count > 64)
@@ -266,6 +312,7 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
 
     Model model;
     size_t painted_objects = 0;
+    ObjectSettingsResult settings_seen;
     for (uint32_t i = 0; i < count; ++i) {
         const auto name_length = read_u32(in);
         const auto vertices_count = read_u32(in);
@@ -295,12 +342,16 @@ inline Model read_model(const std::string &path, const DynamicPrintConfig &confi
             read_extras(in, size, *object, volume, int(slot), name);
         if (paint && read_paint(in, size, *part, triangles_count, inks, name))
             ++painted_objects;
+        if (object_settings)
+            read_object_settings(in, size, *object, name, settings_seen);
         object->add_instance();
     }
     if (in.peek() != std::char_traits<char>::eof())
         throw std::runtime_error("unexpected data after positioned plate geometry");
     if (painted)
         *painted = painted_objects;
+    if (settings_result)
+        *settings_result = settings_seen;
     return model;
 }
 

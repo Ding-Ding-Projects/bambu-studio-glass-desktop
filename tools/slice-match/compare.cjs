@@ -48,7 +48,10 @@ async function compare({ file, slicer, resources, engine, inkTolerance = 1, time
     for (const plate of plates) {
       const reference = project.plates.find((p) => p.index === plate.index);
       if (!plate.objects.length || !reference || reference.seconds == null) continue;
-      const items = plate.objects.map((o) => ({ path: o.path, name: o.name, inkSlot: o.inkSlot || 1, x: o.x ?? 128, y: o.y ?? 128 }));
+      // As Prepare sends them: each object's extra parts and the settings the project keeps on it.
+      const items = plate.objects.map((o) => ({ path: o.path, name: o.name, inkSlot: o.inkSlot || 1, x: o.x ?? 128, y: o.y ?? 128,
+        ...(o.parts ? { parts: o.parts.map((p) => ({ type: p.type, mesh: p.mesh, settings: p.settings })) } : {}),
+        ...(o.objectSettings ? { objectSettings: o.objectSettings } : {}) }));
       const model = await writePlate(items, {
         checked: (p) => p, dir: path.join(work, `plate-${plate.index}`), format: 'full', plateName: plate.name,
         readMesh: (f) => runEngine(engine, ['info', f, '--mesh', '--bed', '256']),

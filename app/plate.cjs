@@ -98,6 +98,24 @@ function paintOf(raw, triangles, name) {
   return Object.keys(out).length ? out : null;
 }
 
+// The settings a Bambu Studio project keeps on an object, as text by the slicing library's own
+// key names. The engine applies the object and region settings among them; null when there are none.
+function objectSettingsOf(raw, name) {
+  if (raw == null) return null;
+  const bad = new Error(`The settings of ${name} could not be read.`);
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw bad;
+  const entries = Object.entries(raw);
+  if (entries.length > 128) throw bad;
+  const out = {};
+  for (const [key, value] of entries) {
+    if (!/^[a-z][a-z0-9_]{0,79}$/.test(key) || key === 'extruder') throw bad;
+    const text = typeof value === 'number' ? String(value) : value;
+    if (typeof text !== 'string' || text.length > 2000 || /[\0\r\n]/.test(text)) throw bad;
+    out[key] = text;
+  }
+  return entries.length ? out : null;
+}
+
 async function writePlate(items, { checked, readMesh, dir, format, plateName }) {
   if (!Array.isArray(items) || !items.length) throw new Error('There is nothing on the plate.');
   if (items.length > Plate.MAX_OBJECTS) throw new Error(`A plate holds up to ${Plate.MAX_OBJECTS} objects here.`);
@@ -112,7 +130,8 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
       const file = raw.path == null ? null : checked(raw.path);
       const label = name || (file ? path.basename(file) : 'Text');
       const mesh = meshOf(raw.mesh, file ? path.basename(file) : 'the text');
-      objects.push({ ...mesh, item, name: label, inkSlot, parts: partsOf(raw.parts, label), paint: paintOf(raw.paint, mesh.indices.length / 3, label) });
+      objects.push({ ...mesh, item, name: label, inkSlot, parts: partsOf(raw.parts, label), paint: paintOf(raw.paint, mesh.indices.length / 3, label),
+        objectSettings: objectSettingsOf(raw.objectSettings, label) });
       continue;
     }
     const file = checked(raw && raw.path);
@@ -125,7 +144,7 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
     }
     const label = name || path.basename(file);
     objects.push({ ...meshes.get(file), item, name: label, inkSlot, parts: partsOf(raw && raw.parts, label),
-      paint: paintOf(raw && raw.paint, meshes.get(file).indices.length / 3, label) });
+      paint: paintOf(raw && raw.paint, meshes.get(file).indices.length / 3, label), objectSettings: objectSettingsOf(raw && raw.objectSettings, label) });
   }
   const named = items.find((i) => i && i.path != null);
   const first = named ? checked(named.path) : null;
@@ -143,4 +162,4 @@ async function writePlate(items, { checked, readMesh, dir, format, plateName }) 
   return out;
 }
 
-module.exports = { writePlate, meshOf, partsOf, settingsOf, paintOf };
+module.exports = { writePlate, meshOf, partsOf, settingsOf, paintOf, objectSettingsOf };

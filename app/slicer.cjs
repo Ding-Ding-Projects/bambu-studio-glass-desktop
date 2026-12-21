@@ -220,6 +220,7 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
       engine: versionInfo.engine, engineVersion: versionInfo.engine_version, forkCommit: versionInfo.fork_commit,
       defaultPrinter: DEFAULT_PRINTER, selection: store.get(), plateProtocol: versionInfo.plate_protocol || 0,
       platePaint: versionInfo.plate_paint || 0,
+      plateObjectSettings: versionInfo.plate_object_settings || 0,
     };
   }
 
@@ -251,6 +252,9 @@ function createSlicer({ resourcesPath, userDataDir, safeStorage, destinations, i
     }
     if (opts.painted && (await engineVersion()).plate_paint !== 1) {
       return { ok: false, code: 'plate-paint', error: 'Update the full slicing engine to slice painted supports, seams or colours.' };
+    }
+    if (opts.objectSettings && (await engineVersion()).plate_object_settings !== 1) {
+      return { ok: false, code: 'plate-object-settings', error: 'Update the full slicing engine to slice the settings this project keeps on its objects.' };
     }
     const projectKeys = projectSettingArgs(opts.projectSettings).length / 2;
     const projectReady = !projectKeys || (await engineVersion()).project_settings === 1;

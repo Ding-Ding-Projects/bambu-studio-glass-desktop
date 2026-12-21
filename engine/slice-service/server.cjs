@@ -361,6 +361,10 @@ function createService(options = {}) {
       fail(res, 409, 'plate-paint', 'Update the slicing engine to slice painted supports, seams or colours.');
       req.resume(); return;
     }
+    if (settings.objectSettings === true && (await engine())?.plate_object_settings !== 1) {
+      fail(res, 409, 'plate-object-settings', 'Update the slicing engine to slice the settings a project keeps on its objects.');
+      req.resume(); return;
+    }
     const length = Number(req.headers['content-length']);
     if (!Number.isFinite(length) || length <= 0) { fail(res, 411, 'no-length', 'The model is empty or its size was not given.'); req.resume(); return; }
     if (length > maxBytes) { fail(res, 413, 'too-large', `The model is larger than ${Math.round(maxBytes / 1048576)} MB.`); req.resume(); return; }
@@ -399,6 +403,7 @@ function createService(options = {}) {
           plateSettings: settings.plateSettings,
           positionedPlate: settings.positionedPlate === true,
           painted: settings.painted === true,
+          objectSettings: settings.objectSettings === true,
           startupMode: settings.startupMode,
         },
       };

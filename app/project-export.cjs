@@ -8,6 +8,7 @@ const Plate = require('./ui/lib/plate.js');
 const Parts = require('./ui/lib/parts.js');
 const { plateSliceArgs } = require('./plate-slice.cjs');
 const { zip } = require('./zip.cjs');
+const { objectSettingsOf } = require('./plate.cjs');
 
 const LAYOUT_ENTRY = 'Metadata/glass_layout.json';
 const FORMAT = 'bambu-studio-glass-layout';
@@ -91,7 +92,13 @@ function partsOf(raw) {
 function objectMetadata(raw, faces) {
   if (!integer(raw?.inkSlot, 1, 32) || raw.shown != null && typeof raw.shown !== 'boolean') throw new Error('Invalid object Ink or visibility.');
   return { ...transform(raw), name: text(raw.name, 500, 'Object'), shown: raw.shown !== false,
-    inkSlot: raw.inkSlot, paint: paintOf(raw.paint, faces), text: textObject(raw.text), faces, ...(raw.parts && raw.parts.length ? { parts: partsOf(raw.parts) } : {}) };
+    inkSlot: raw.inkSlot, paint: paintOf(raw.paint, faces), text: textObject(raw.text), faces, ...(raw.parts && raw.parts.length ? { parts: partsOf(raw.parts) } : {}),
+    ...(raw.objectSettings ? { objectSettings: objectSettingsOf(raw.objectSettings, text(raw.name, 500, 'Object')) } : {}) };
+}
+
+// The settings a Bambu Studio project keeps on an object, written back the way Bambu Studio writes them.
+function ownRows(item) {
+  return Object.entries(item.objectSettings || {}).map(([key, value]) => meta(key, value)).join('');
 }
 
 function presetsOf(raw) {
@@ -165,7 +172,7 @@ function standardGeometry({ id, item, mesh, extras = [], nextId }, offset) {
   };
   if (!extras.length) {
     return { ...common, resources: ['<object id="' + id + '" type="model" name="' + esc(item.name) + '">' + meshXml(mesh.positions, mesh.indices) + '</object>'],
-      setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + '</object>' };
+      setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + ownRows(item) + '</object>' };
   }
   // With parts, the object is made of components the way Bambu Studio writes it: the solid
   // first, then each modifier, hole or support shape, all in the object's frame.
@@ -182,7 +189,7 @@ function standardGeometry({ id, item, mesh, extras = [], nextId }, offset) {
     partRows.push('<part id="' + sub + '" subtype="' + SUBTYPE_OF[x.type] + '">' + meta('name', x.label) + settings + '</part>');
   }
   resources.push('<object id="' + id + '" type="model" name="' + esc(item.name) + '"><components>' + components.join('') + '</components></object>');
-  return { ...common, resources, setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + partRows.join('') + '</object>' };
+  return { ...common, resources, setup: '<object id="' + id + '">' + meta('name', item.name) + meta('extruder', item.inkSlot) + ownRows(item) + partRows.join('') + '</object>' };
 }
 
 async function exportProject(input, { meshFor } = {}) {

@@ -436,6 +436,7 @@ int cmd_version()
                  {"mode", "full"},
                  {"plate_protocol", 1},
                  {"plate_paint", 1},
+                 {"plate_object_settings", 1},
                  {"project_settings", 1}});
 }
 
@@ -731,9 +732,11 @@ int cmd_slice(const Args &args, bool flush_only = false)
     Model model;
     // Objects whose support, seam or colour painting came with a positioned plate.
     size_t painted_objects = 0;
+    // Settings a Bambu Studio project keeps on its objects, and the keys left out of them.
+    bsg_plate::ObjectSettingsResult object_settings;
     try {
         if (positioned)
-            model = bsg_plate::read_model(model_path, config, filament_count, &painted_objects);
+            model = bsg_plate::read_model(model_path, config, filament_count, &painted_objects, &object_settings);
         else {
             model = Model::read_from_file(model_path, nullptr, nullptr, LoadStrategy::LoadModel | LoadStrategy::AddDefaultInstances);
             model.add_default_instances();
@@ -1111,6 +1114,9 @@ int cmd_slice(const Args &args, bool flush_only = false)
                      {"plate_protocol", 1},
                      {"plate_paint", 1},
                      {"painted_objects", painted_objects},
+                     {"plate_object_settings", 1},
+                     {"object_settings_applied", object_settings.applied},
+                     {"object_settings_skipped", object_settings.skipped},
                      {"startup_mode", startup_mode},
                      {"plate_name", plate_name},
                      {"positioned_plate", positioned},

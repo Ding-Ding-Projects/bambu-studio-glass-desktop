@@ -238,6 +238,8 @@
       o.instanceId = model.instanceId;
       o.shown = model.shown !== false;
       if (model.text) o.text = Tx.clean(model.text);
+      // Settings a Bambu Studio project keeps on this object; they go to the engine with the plate.
+      if (model.objectSettings && typeof model.objectSettings === 'object') o.objectSettings = { ...model.objectSettings };
       if (Array.isArray(model.parts)) o.parts = model.parts.slice(0, Pa.MAX).map((x) => Pa.restore(x, state.nextPart++)).filter(Boolean);
       if (model.paint) {
         o.paint = Pt.empty(o.triangles);
@@ -549,6 +551,7 @@
         objects: state.all.filter((o) => o.plate === id).map((o) => ({
           name: o.name, x: o.x, y: o.y, rot: [...o.rot], scale: [...o.scale], shown: o.shown,
           inkSlot: o.inkSlot || 1, mesh: o.mesh, paint: Pt.copy(o.paint), ...(o.text ? { text: Tx.clean(o.text) } : {}),
+          ...(o.objectSettings ? { objectSettings: { ...o.objectSettings } } : {}),
           ...(o.parts && o.parts.length ? { parts: Pa.save(o.parts) } : {}),
         })),
       })),
@@ -1794,10 +1797,10 @@
     // turned or scaled). The engines centre what they are given on the bed.
     layout() {
       // A cut part has no file of its own, so its points go along with it.
-      const items = state.objects.map((o) => ({ id: o.id, name: o.name, path: o.path, inkSlot: o.inkSlot || 1, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}), ...(o.parts && o.parts.length ? { parts: Pa.forEngine(o.parts) } : {}), ...(Pt.anyPainted(o.paint) ? { paint: Pt.copy(o.paint) } : {}) }));
+      const items = state.objects.map((o) => ({ id: o.id, name: o.name, path: o.path, inkSlot: o.inkSlot || 1, ...P.cleanItem(o), ...(o.made ? { mesh: { positions: o.mesh.positions, indices: o.mesh.indices } } : {}), ...(o.parts && o.parts.length ? { parts: Pa.forEngine(o.parts) } : {}), ...(Pt.anyPainted(o.paint) ? { paint: Pt.copy(o.paint) } : {}), ...(o.objectSettings ? { objectSettings: { ...o.objectSettings } } : {}) }));
       // Painting reaches the full engine inside the positioned plate, so a painted object is
       // always written as a plate rather than handed over as its own file.
-      const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh || !!items[0].parts || !!items[0].paint));
+      const baked = items.length > 1 || (items.length === 1 && (!P.isPlain(items[0]) || !!items[0].mesh || !!items[0].parts || !!items[0].paint || !!items[0].objectSettings));
       const plateSettings = structuredClone(settings());
       if (!canGroup()) plateSettings.inkGrouping = [];
       const invalid = state.objects.filter((o) => outside(o, bounds(o))).map((o) => o.name);

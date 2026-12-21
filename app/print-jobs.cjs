@@ -19,7 +19,13 @@ function plateOptions(opts, items, engine) {
   if (painted && (!positionedPlate || engine?.platePaint !== 1)) {
     throw new Error('Painted supports, seams or colours need an updated full slicing engine. Update Glass, or clear the painting, before slicing.');
   }
-  return { ...opts, positionedPlate, painted, plateSettings: positionedPlate ? opts.plateSettings : undefined };
+  // A Bambu Studio project's own settings on an object (its infill, walls, layer height) change
+  // what is printed, so an engine that cannot apply them is refused rather than slicing without them.
+  const objectSettings = !!items?.some((item) => item?.objectSettings && Object.keys(item.objectSettings).length);
+  if (objectSettings && (!positionedPlate || engine?.plateObjectSettings !== 1)) {
+    throw new Error('This project sets its own values on some objects, such as their infill. Update Glass so the full slicing engine can slice them as Bambu Studio does.');
+  }
+  return { ...opts, positionedPlate, painted, objectSettings, plateSettings: positionedPlate ? opts.plateSettings : undefined };
 }
 
 async function digest(file) {

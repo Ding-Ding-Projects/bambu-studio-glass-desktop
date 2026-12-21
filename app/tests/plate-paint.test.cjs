@@ -103,7 +103,7 @@ test('a painted plate needs a full engine that reads painting, here and far away
 test('the window sends painting with the plate it slices', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'ui', 'plate.js'), 'utf8');
   assert.match(source, /Pt\.anyPainted\(o\.paint\) \? \{ paint: Pt\.copy\(o\.paint\) \}/);
-  assert.match(source, /!!items\[0\]\.paint\)\);/);
+  assert.match(source, /!!items\[0\]\.paint \|\| !!items\[0\]\.objectSettings\)\);/);
 });
 
 const slicer = process.env.BSG_SLICER_REAL;

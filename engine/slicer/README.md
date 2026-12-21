@@ -50,6 +50,8 @@ and enforcers). Version 3 (`BSGPLT03`) adds, after those, the support, seam and
 colour painting on the object's first part, one byte per triangle for each painted
 kind; `version` and every slice report `plate_paint: 1` when the driver reads it.
 
+Version 4 (`BSGPLT04`) adds, after each object's painting, the settings a Bambu Studio project keeps on that object (`Metadata/model_settings.config`), such as its own infill density, wall loops or layer height: a 32-bit byte count, then that many bytes of JSON text (`0` for none), key to value as text. Only keys of the slicing library's object and region settings are applied; any other key is left out and listed. `version` reports `plate_object_settings: 1`, and each slice reports `object_settings_applied` and `object_settings_skipped`.
+
 The setting names and the command-line words keep the library's own names
 (`filament`). The app's interface shows them as Ink.
 
