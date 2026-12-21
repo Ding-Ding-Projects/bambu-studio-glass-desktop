@@ -246,9 +246,12 @@ function registerIpc() {
   registerNotesIpc({ ipcMain, clipboard, getWin: () => win, dir: path.join(app.getPath('userData'), 'project-notes') });
   registerPathIpc({ ipcMain, dialog, getWin: () => win });
   const printHistory = registerPrintHistoryIpc({ ipcMain, app, emit: (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); } });
-  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory, printJobs });
+  // Prints start through Bambu's network plugin when it is running, as in Bambu Studio.
+  let pluginHost = () => null;
+  const pluginSend = require('./cloud/plugin-print.cjs').createPluginSender({ getHost: () => pluginHost() });
+  registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin: () => win, checked, allow, history: printHistory, printJobs, pluginSend });
   registerDoorMonitorIpc({ ipcMain, safeStorage, app, shell, clipboard, checked, printJobs });
-  const cloudState = registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win });
+  const cloudState = registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin: () => win, exposeHost: (get) => { pluginHost = get; } });
   require('./discover-window.cjs').registerDiscover({
     app, BrowserWindow, session, dialog, ipcMain, getWin: () => win, state: cloudState, allow
   });

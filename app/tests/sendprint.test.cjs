@@ -60,7 +60,7 @@ test('the job name becomes the file name on the printer, made safe', () => {
 });
 
 test('the window may ask only for known send options', () => {
-  assert.deepEqual(sendOptions(null), { start: true, plate: 1, useAms: false, name: undefined, levelling: true, flowCali: false, timelapse: false, amsMapping: undefined });
+  assert.deepEqual(sendOptions(null), { start: true, plate: 1, useAms: false, name: undefined, levelling: true, flowCali: false, timelapse: false, amsMapping: undefined, nozzleMapping: undefined });
   const o = sendOptions({ start: false, plate: 3, useAms: 1, name: 'x'.repeat(200), levelling: false, flowCali: 'yes', timelapse: true, amsMapping: [0, -1, 254], evil: 'rm' });
   assert.equal(o.start, false); assert.equal(o.plate, 3); assert.equal(o.useAms, true); assert.equal(o.name.length, 80);
   assert.equal(o.levelling, false); assert.equal(o.flowCali, true); assert.deepEqual(o.amsMapping, [0, -1, 254]);

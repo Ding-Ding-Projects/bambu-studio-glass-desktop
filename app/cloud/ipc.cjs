@@ -18,7 +18,9 @@ function prepareHostFolders(userData) {
   return { configDir, logDir };
 }
 
-function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
+// exposeHost receives a function that returns the running plugin host (or null), so printing
+// can go through the same plugin as sign-in.
+function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin, exposeHost }) {
   const settingsFile = path.join(app.getPath('userData'), 'settings.json');
   const readSettings = () => { try { return JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch { return {}; } };
   const writeSettings = (patch) => { const s = { ...readSettings(), ...patch }; fs.mkdirSync(path.dirname(settingsFile), { recursive: true }); fs.writeFileSync(settingsFile, JSON.stringify(s, null, 2)); return s; };
@@ -45,6 +47,8 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
       verifySignatures(dir, { installed: true });
       const load = await h.call('load', dir);
       if (!load.ok) throw new Error(load.error);
+      // Which print calls this plugin version exports (connect, local, record, cloud, verify).
+      h.printCaps = load.print && typeof load.print === 'object' ? load.print : null;
       const certDir = [path.join(process.resourcesPath || '', 'cert'), path.join(__dirname, '..', 'resources', 'cert')].find((d) => fs.existsSync(path.join(d, 'slicer_base64.cer'))) || '';
       const { configDir, logDir } = prepareHostFolders(ud);
       const init = await h.call('init', [configDir, logDir, certDir, settings().region].join('\t'));
@@ -84,6 +88,8 @@ function registerCloudIpc({ ipcMain, app, BrowserWindow, shell, getWin }) {
     })();
     return running;
   }
+
+  exposeHost?.(() => (host?.ready ? host : null));
 
   ipcMain.handle('cloud:state', () => ({ ...settings(), plugin, account }));
 

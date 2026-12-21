@@ -48,10 +48,14 @@ function sendOptions(o) {
     flowCali: !!opts.flowCali,
     timelapse: !!opts.timelapse,
     amsMapping: map,
+    // Which nozzle prints each Ink on a printer with a hotend rack, passed to the network plugin
+    // as Bambu Studio's nozzle_mapping. Small whole numbers only.
+    nozzleMapping: Array.isArray(opts.nozzleMapping) && opts.nozzleMapping.length <= 32
+      && opts.nozzleMapping.every((n) => Number.isInteger(n) && n >= -1 && n < 64) ? opts.nozzleMapping.slice() : undefined,
   };
 }
 
-function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, discovery, locator, createPrinter = (options) => new LanPrinter(options) }) {
+function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked, allow, history, printJobs, beforePrint, beforeUpload, authorizeTarget, printerStore, discovery, locator, pluginSend, createPrinter = (options) => new LanPrinter(options) }) {
   const file = path.join(app.getPath('userData'), 'printers.json');
   const live = new Map();
   const PRINT_EXT = new Set(['.gcode', '.3mf']);
@@ -433,16 +437,51 @@ function registerPrinterIpc({ ipcMain, safeStorage, dialog, app, getWin, checked
         assertDestination();
       };
       await verifyJob();
+      // Bambu Studio starts every print through Bambu's network plugin; do the same when it runs.
+      // BSG_PRINT_ROUTE=direct keeps the direct route for troubleshooting.
+      let fallback = null;
+      if (pluginSend && o.start && process.env.BSG_PRINT_ROUTE !== 'direct' && typeof pr.prepareFile === 'function') {
+        const plugged = await sendWithPlugin({ id, pr, local, o, record: opts && opts.record, assertDestination, verifyJob });
+        if (plugged.used) return plugged.result;
+        fallback = plugged.reason;
+      }
       const res = await pr.sendFile(local, { ...o, assertDestination, beforeUpload: () => beforeUpload?.(id, pr), beforePrint: async () => {
         await verifyJob();
         if (beforePrint) await beforePrint(id, pr);
       } },
         (sent, total) => emit('printer:upload', { id, sent, total }));
       if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: res && res.name, plate: o.plate, start: o.start, record: opts && opts.record });
-      return { ok: true, ...res };
+      return { ok: true, ...res, route: 'direct', ...(fallback ? { fallback } : {}) };
     } catch (e) { return { ok: false, error: e.message, ...(['upload-uncertain', 'uploaded-not-started', 'start-uncertain'].includes(e.code) ? { code: e.code, retryable: false } : {}) }; }
     finally { session.sending = false; }
   });
+
+  // The plugin route: the same PrintParams and calls as Bambu Studio's PrintJob. Returns
+  // { used: false, reason } when nothing was sent and the direct route should be used.
+  async function sendWithPlugin({ id, pr, local, o, record, assertDestination, verifyJob }) {
+    const rec = assertDestination();
+    let code = null; try { code = await secret(rec); } catch { code = null; }
+    if (!code) return { used: false, reason: 'The saved access code could not be read for the Bambu network plugin.' };
+    const prepared = pr.prepareFile(local, { name: o.name, plate: o.plate, project: true });
+    try {
+      const attempt = await pluginSend({
+        serial: rec.serial, ip: rec.host, accessCode: code, model: pr.status?.model || rec.model,
+        file: prepared.path, name: prepared.name, plate: prepared.plate, options: o, connectionType: 'lan',
+        // The plugin uploads and starts in one call, so every check runs before it.
+        ready: async () => {
+          assertDestination();
+          await beforeUpload?.(id, pr);
+          await verifyJob();
+          if (beforePrint) await beforePrint(id, pr);
+          assertDestination();
+        },
+        onProgress: (sent, total) => emit('printer:upload', { id, sent, total }),
+      });
+      if (!attempt.used) return attempt;
+      if (history) history.noteSend({ printerId: id, printer: nameOf(id), file: local, remote: prepared.name, plate: prepared.plate, start: true, record });
+      return { used: true, result: { ok: true, name: prepared.name, route: attempt.route } };
+    } finally { prepared.cleanup(); }
+  }
 
   ipcMain.handle('printer:camera-start', async (_e, id) => {
     const rec = load().find((x) => x.id === id);
