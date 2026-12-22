@@ -1224,7 +1224,7 @@
     for (const key of P.ON_CARD) prov(key, P.setting(key), v[key], set[key]);
     renderStartup();
     const changed = Object.keys(P.overrides(v, set)).length + Number(currentStartup() !== set.startupMode);
-    const fromProject = state.project?.settings ? Object.keys(state.project.settings).length : 0;
+    const fromProject = state.project?.settings ? Object.keys(state.project.settings).filter((k) => k !== 'nozzle_volume_type').length : 0;
     const parts = [changed ? `${changed} changed` : '', fromProject ? `${fromProject} more from the project` : ''].filter(Boolean);
     $('all-settings-label').textContent = parts.length ? `All process settings, ${parts.join(', ')}` : 'All process settings';
     for (const fn of listeners) fn();

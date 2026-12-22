@@ -47,6 +47,11 @@ test('each nozzle prints the project\'s speed from its own variant column', { sk
   assert.equal(header(await slice([...set, '--set-json', 'nozzle_volume_type=["High Flow","Standard"]']), 'outer_wall_speed'), '80,45');
 });
 
+test('each nozzle takes the project\'s printer setting from its own variant column', { skip, timeout: 600000 }, async () => {
+  const set = ['--set-json', 'retraction_length=["0.5","0.6","0.7","0.9","1.1"]'];
+  assert.equal(header(await slice(set), 'retraction_length'), '0.5,0.9');
+});
+
 test('an object\'s per-variant speed is read by variant on the right nozzle', { skip, timeout: 600000 }, async () => {
   // Ink 1 on the second extruder, whose Standard column is 7 mm/s (F420).
   const gcode = await slice(['--plate-settings', JSON.stringify({ inkGrouping: [2] })], { outer_wall_speed: '15,200,500,7,200' });

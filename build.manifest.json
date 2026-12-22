@@ -68,9 +68,9 @@
     "stageTo": "app\\resources\\engine"
   },
   "slicer": {
-    "version": "8e788c67-r22",
-    "url": "https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/releases/download/bsg-slicer-8e788c67-r22/bsg-slicer-windows-x64.zip",
-    "sha256": "28aa475365b50cf17e462352a626c171f1bed88d819a12ceb9f259547ce2626d",
+    "version": "08c92cb7-r23",
+    "url": "https://github.com/Ding-Ding-Projects/bambu-studio-glass-desktop/releases/download/bsg-slicer-08c92cb7-r23/bsg-slicer-windows-x64.zip",
+    "sha256": "6af5816a5c97737ec5288828d590ec8f5758cf423c78eae9edc175f5a92bcf62",
     "root": "",
     "check": "bsg-slicer.exe",
     "stageTo": "app\\resources\\engine\\slicer"

@@ -610,16 +610,22 @@ int cmd_slice(const Args &args, bool flush_only = false)
     DynamicPrintConfig config = bundle.full_config();
     ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
     // full_config() cuts every per-variant list down to one value per nozzle. Give the process
-    // lists back as the preset holds them (one value per nozzle variant): a project's own lists
+    // and printer lists back as the presets hold them (one value per nozzle variant): a project's own lists
     // then land on lists of the same shape, object settings are read by variant, and print.apply
     // cuts them down once, as Bambu Studio does. Cut twice, the second nozzle takes the wrong value.
     {
-        std::set<std::string> keys = print_options_with_variant;
-        keys.insert("print_extruder_id");
-        keys.insert("print_extruder_variant");
-        for (const std::string &key : keys)
-            if (const ConfigOption *option = bundle.prints.get_edited_preset().config.option(key))
-                config.set_key_value(key, option->clone());
+        auto restore = [&config](const DynamicPrintConfig &preset, std::set<std::string> keys, const std::string &id, const std::string &variant) {
+            keys.insert(id);
+            keys.insert(variant);
+            for (const std::string &key : keys)
+                if (const ConfigOption *option = preset.option(key))
+                    config.set_key_value(key, option->clone());
+        };
+        const DynamicPrintConfig &process = bundle.prints.get_edited_preset().config;
+        const DynamicPrintConfig &printer = bundle.printers.get_edited_preset().config;
+        restore(process, print_options_with_variant, "print_extruder_id", "print_extruder_variant");
+        restore(printer, printer_options_with_variant_1, "printer_extruder_id", "printer_extruder_variant");
+        restore(printer, printer_options_with_variant_2, "printer_extruder_id", "printer_extruder_variant");
     }
 
     // The build plate the printer model ships with, as the fork's interface picks it.
@@ -697,8 +703,24 @@ int cmd_slice(const Args &args, bool flush_only = false)
         if (key == "flush_volumes_matrix")
             flush_given = true;
     }
-    if (!flush_given)
-        auto_flush_volumes(config, tool_count, (int) filament_names.size());
+    if (!flush_given) {
+        // The purge estimate reads the printer's lists by nozzle, so it works on a cut-down copy.
+        DynamicPrintConfig by_nozzle = config;
+        int extruders = 1;
+        std::vector<std::vector<NozzleVolumeType>> volume_types;
+        const bool different = by_nozzle.support_different_extruders(extruders);
+        const int volume_type_count = by_nozzle.get_extruder_nozzle_volume_count(extruders, volume_types);
+        if (extruders > 1 || different) {
+            by_nozzle.update_values_to_printer_extruders(by_nozzle, extruders, volume_type_count, volume_types,
+                printer_options_with_variant_2, "printer_extruder_id", "printer_extruder_variant", 2);
+            by_nozzle.update_values_to_printer_extruders(by_nozzle, extruders, volume_type_count, volume_types,
+                printer_options_with_variant_1, "printer_extruder_id", "printer_extruder_variant");
+        }
+        auto_flush_volumes(by_nozzle, tool_count, (int) filament_names.size());
+        for (const char *key : {"flush_volumes_matrix", "flush_multiplier"})
+            if (const ConfigOption *option = by_nozzle.option(key))
+                config.set_key_value(key, option->clone());
+    }
     if (flush_only) {
         json tables = json::array();
         const size_t n = filament_names.size();
