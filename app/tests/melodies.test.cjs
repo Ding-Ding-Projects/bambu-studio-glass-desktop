@@ -56,7 +56,7 @@ test('a stage plays its pick, else what the lubrication settings say, else its u
   assert.equal(M.effective({}, 'start', { lubricateMode: false }), 'copper_sunrise');
   assert.equal(M.effective({}, 'homing', { lubricateMelody: 'silent' }), 'silent');
   assert.equal(M.effective({}, 'lubricate', { lubricateMelody: 'two_tone_siren' }), 'two_tone_siren');
-  assert.equal(M.diff({}, { homing: 'westminster', bed_heating: 'amber_oven' }), 1);
+  assert.equal(M.diff({}, { homing: 'westminster_short', bed_heating: 'amber_oven' }), 1);
 });
 
 test('a seasonal theme sets the recommended tune of that set for each stage', () => {
