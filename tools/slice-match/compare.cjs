@@ -12,6 +12,8 @@
 // Prints one row per plate. Exits 1 when the Ink use of a plate differs by more than the Ink
 // tolerance (percent), or the print time by more than the time tolerance (percent) after the
 // printer's start sequence is taken out, because a newer printer profile can change that part.
+// The start sequence is each side's own: Bambu Studio's comes from the G-code the sliced project
+// carries (total time less model time). A project without that G-code gets nothing taken out.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -22,6 +24,7 @@ const { sliceArgs, runSlicer, inkRenames } = require(path.join(app, 'slicer.cjs'
 const { mapInkNames } = require(path.join(app, 'project-presets.cjs'));
 const { writePlate } = require(path.join(app, 'plate.cjs'));
 const { runEngine } = require(path.join(app, 'engine.cjs'));
+const { openZip } = require(path.join(app, 'cloud', 'unzip.cjs'));
 
 function options(argv) {
   const out = { file: null };
@@ -36,9 +39,42 @@ function options(argv) {
 
 const pct = (ours, theirs) => (theirs ? ((ours - theirs) / theirs) * 100 : 0);
 
+// "1d 2h 3m 4s", as the G-code header writes a time.
+const seconds = (text) => [...text.matchAll(/(\d+)([dhms])/g)].reduce((a, [, n, u]) => a + Number(n) * { d: 86400, h: 3600, m: 60, s: 1 }[u], 0);
+
+// The start sequence Bambu Studio counted on one plate, from the header of the G-code it kept in
+// the sliced project; null when the project has none.
+function startSequences(file) {
+  const zip = openZip(file);
+  return {
+    of(index) {
+      const name = `Metadata/plate_${index}.gcode`;
+      if (!zip.has(name)) return null;
+      const times = /^; model printing time: ([^;\r\n]+); total estimated time: ([^\r\n]+)/m.exec(zip.readHead(name).toString('latin1'));
+      return times ? seconds(times[2]) - seconds(times[1]) : null;
+    },
+    close: () => zip.close(),
+  };
+}
+
+// The print time figures of one plate: each side's own start sequence, and the model time without it.
+// With no start sequence to read on Bambu Studio's side, nothing is taken out.
+function timeFigures({ seconds: ours, prepareSeconds, theirSeconds, theirStartSeconds }) {
+  const start = Math.round(prepareSeconds);
+  const offset = theirStartSeconds == null ? 0 : start - theirStartSeconds;
+  return {
+    startSeconds: start, theirStartSeconds, modelSeconds: Math.round(ours - prepareSeconds),
+    modelDiff: theirStartSeconds == null ? null : +pct(ours - prepareSeconds, theirSeconds - theirStartSeconds).toFixed(2),
+    timeDiff: +pct(ours, theirSeconds).toFixed(2),
+    timeDiffWithoutStart: +pct(ours - offset, theirSeconds).toFixed(2),
+  };
+}
+
 async function compare({ file, slicer, resources, engine, inkTolerance = 1, timeTolerance = 3 }) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-slice-match-'));
+  let starts;
   try {
+    starts = startSequences(file);
     const project = readProject(file);
     const plates = projectToStl(file, path.join(work, 'objects'));
     const presets = plates.presets;
@@ -68,26 +104,24 @@ async function compare({ file, slicer, resources, engine, inkTolerance = 1, time
       if (!res.ok) throw new Error(`Plate ${plate.index} did not slice: ${res.error}`);
       const metres = res.filament_mm / 1000;
       const theirMetres = reference.inks.reduce((a, i) => a + (i.metres || 0), 0);
-      // The time of the start sequence is the printer profile's own; the rest is the model.
-      const model_seconds = res.estimated_seconds - res.prepare_seconds;
       rows.push({
         plate: plate.index, name: plate.name || plate.objects[0].name, layers: res.layers,
         grams: +res.filament_g.toFixed(2), theirGrams: reference.grams,
         metres: +metres.toFixed(2), theirMetres: +theirMetres.toFixed(2),
         seconds: Math.round(res.estimated_seconds), theirSeconds: reference.seconds,
-        startSeconds: Math.round(res.prepare_seconds), modelSeconds: Math.round(model_seconds),
+        // The time of the start sequence is the printer profile's own; the rest is the model.
+        ...timeFigures({ seconds: res.estimated_seconds, prepareSeconds: res.prepare_seconds, theirSeconds: reference.seconds,
+          theirStartSeconds: starts.of(plate.index) }),
         // Bambu Studio stores the weight to two decimals, so the comparison rounds the same way.
         inkDiff: +pct(+res.filament_g.toFixed(2), reference.grams).toFixed(2),
-        timeDiff: +pct(res.estimated_seconds, reference.seconds).toFixed(2),
       });
     }
-    // The start sequence differs by the same few seconds on every plate when the printer profile
-    // changed between the Bambu Studio that sliced the project and the one here; take that out.
-    const offset = rows.length ? rows.map((r) => r.seconds - r.theirSeconds).sort((a, b) => a - b)[Math.floor(rows.length / 2)] : 0;
-    for (const r of rows) r.timeDiffWithoutStart = +pct(r.seconds - offset, r.theirSeconds).toFixed(2);
     const ok = rows.length > 0 && rows.every((r) => Math.abs(r.inkDiff) <= inkTolerance && Math.abs(r.timeDiffWithoutStart) <= timeTolerance);
-    return { ok, printer: presets.printer, process: presets.process, inks, savedBy: presets.version, startOffsetSeconds: offset, rows };
-  } finally { fs.rmSync(work, { recursive: true, force: true }); }
+    return { ok, printer: presets.printer, process: presets.process, inks, savedBy: presets.version, rows };
+  } finally {
+    starts?.close();
+    fs.rmSync(work, { recursive: true, force: true });
+  }
 }
 
 if (require.main === module) {
@@ -103,12 +137,14 @@ if (require.main === module) {
       console.log(`${r.printer} | ${r.process} | ${r.inks.join(', ')} | project saved by ${r.savedBy}`);
       for (const x of r.rows) {
         console.log(`Plate ${x.plate} ${x.name}: ${x.layers} layers, Ink ${x.grams} g / ${x.metres} m (theirs ${x.theirGrams} g / ${x.theirMetres} m, ${x.inkDiff}%), ` +
-          `time ${x.seconds} s (theirs ${x.theirSeconds} s, ${x.timeDiff}%, ${x.timeDiffWithoutStart}% without the start sequence)`);
+          `time ${x.seconds} s (theirs ${x.theirSeconds} s, ${x.timeDiff}%), ` + (x.theirStartSeconds == null
+            ? 'start sequence unknown (the project holds no G-code), so none is taken out'
+            : `start ${x.startSeconds} s (theirs ${x.theirStartSeconds} s), model ${x.modelDiff}%, ${x.timeDiffWithoutStart}% without the start sequence`));
       }
-      console.log(`Start sequence differs by ${r.startOffsetSeconds} s on every plate. ${r.ok ? 'Match.' : 'No match.'}`);
+      console.log(r.ok ? 'Match.' : 'No match.');
     }
     process.exit(r.ok ? 0 : 1);
   }).catch((e) => { console.error(e.message); process.exit(2); });
 }
 
-module.exports = { compare };
+module.exports = { compare, startSequences, timeFigures };

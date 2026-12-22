@@ -109,7 +109,7 @@ int cmd_info(const Args &a) {
     write_bbox(j, m.bounding_box());
     if (a.flag("mesh")) {
         j.key("positions").begin_array();
-        for (const auto &v : m.vertices) j.value(v.x, 3).value(v.y, 3).value(v.z, 3);
+        for (const auto &v : m.vertices) j.exact(v.x).exact(v.y).exact(v.z);
         j.end_array().key("indices").begin_array();
         for (const auto &f : m.faces) j.value(std::size_t(f[0])).value(std::size_t(f[1])).value(std::size_t(f[2]));
         j.end_array();

@@ -57,3 +57,22 @@ test('engine slices a box and reads the G-code back', { skip: !engine && 'engine
   assert.equal(read.layers.length, 50);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('mesh points read back as the same floats the model holds', { skip: !engine && 'engine not built' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsg-test-'));
+  // A wedge with faces just under two slicing planes: rounded to a few decimals they land on them.
+  const low = Math.fround(1.499996), high = Math.fround(4.2999954);
+  const v = [[0, 0, 0], [10, 0, 0], [0, 10, low], [0, 0, high]];
+  const f = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+  const stl = Buffer.alloc(84 + f.length * 50);
+  stl.writeUInt32LE(f.length, 80);
+  f.forEach((face, i) => face.forEach((p, k) => v[p].forEach((c, axis) => stl.writeFloatLE(c, 84 + i * 50 + 12 + k * 12 + axis * 4))));
+  const file = path.join(dir, 'wedge.stl');
+  fs.writeFileSync(file, stl);
+
+  const info = await runEngine(engine, ['info', file, '--mesh', '--bed', '256']);
+  assert.equal(info.ok, true, info.error);
+  const heights = new Set(info.positions.filter((_, i) => i % 3 === 2).map(Math.fround));
+  assert.deepEqual([...heights].sort((a, b) => a - b), [0, low, high]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

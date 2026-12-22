@@ -162,3 +162,9 @@ test('Prepare opens a Bambu Studio project on its presets, its renamed Ink and i
   assert.equal(elsewhere.state.printer, 'Bambu Lab A1 0.4 nozzle');
   assert.match(elsewhere.toasts[0], /made for Unknown printer, which has no preset here/);
 });
+
+test('the project\'s nozzle flow types go with its changes, so each nozzle takes its own column', () => {
+  const flow = ['High Flow', 'Standard'];
+  assert.deepEqual(projectPresets({ ...SETTINGS, nozzle_volume_type: flow }).changed.nozzle_volume_type, flow);
+  assert.equal('nozzle_volume_type' in projectPresets({ ...SETTINGS, nozzle_volume_type: ['Standard', 'Standard'] }).changed, false);
+});

@@ -213,3 +213,8 @@ test('the Melody creator fills silent stages from a default theme that is kept',
   assert.notEqual(P.validate('melodyFillTheme', 'monsoon').ok, true);
   assert.equal(P.defaults().melodyFillTheme, 'classic');
 });
+
+test('a short tune is heard twice, as the printer plays it, and a long one once', () => {
+  assert.equal(M.ms('westminster_short'), 12100);
+  assert.equal(M.ms('westminster'), 13200);
+});

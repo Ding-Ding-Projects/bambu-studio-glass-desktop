@@ -46,6 +46,11 @@ function projectPresets(raw) {
     if (!ok || Object.keys(changed).length >= MAX_KEYS) { skipped.push(key); continue; }
     changed[key] = value;
   }
+  // Bambu Studio keeps the nozzles' flow types with the project, though it never lists them as
+  // changed. They decide which column of a per-variant setting a nozzle prints with.
+  const flow = raw.nozzle_volume_type;
+  if (Array.isArray(flow) && flow.length <= 8 && flow.every((x) => typeof x === 'string' && x.length <= 40)
+    && flow.some((x) => x !== 'Standard')) changed.nozzle_volume_type = flow;
   return {
     printer, process: text(raw.print_settings_id).trim(), inks,
     plate: text(raw.curr_bed_type).trim(), version: text(raw.version).trim(),

@@ -23,6 +23,10 @@
   const tuneName = (id) => (id === 'silent' ? 'Silent' : byTune.has(id) ? words(byTune.get(id).name) : '');
   const seasonName = (id) => (bySeason.has(id) ? bySeason.get(id).name : '');
 
+  // The notes as the printer plays them: the engine repeats a tune of fewer than 20 entries twice
+  // (tune_block in the fork), so the preview and the shown length do too.
+  const played = (notes) => (notes.length >= 20 ? notes : [...notes, ...notes]);
+
   function isPick(stage, id) {
     if (!byStage.has(stage)) return false;
     if (id === 'silent') return true;
@@ -115,7 +119,7 @@
       && (!children || t.children) && (!test || test(textOf(t))));
   }
 
-  const ms = (id) => (byTune.has(id) ? byTune.get(id).notes.reduce((a, n) => a + n[1] * 10, 0) : 0);
+  const ms = (id) => (byTune.has(id) ? played(byTune.get(id).notes).reduce((a, n) => a + n[1] * 10, 0) : 0);
   const lengthText = (id) => { const s = Math.max(1, Math.round(ms(id) / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
   const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -219,5 +223,5 @@
     });
   }
 
-  return { catalog: C, FORMAT, words, tunesOf, canRandom, rollTune, cleanRandom, readyRandom, setRandom, slicePicks, afterSlice, rerollRandom, checklist, themeTune, fillSilent, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, ms, lengthText, hz, exportText, importText, diff };
+  return { catalog: C, FORMAT, words, tunesOf, canRandom, rollTune, cleanRandom, readyRandom, setRandom, slicePicks, afterSlice, rerollRandom, checklist, themeTune, fillSilent, stageName, tuneName, seasonName, isPick, clean, serialize, parse, effective, theme, stages, filter, played, ms, lengthText, hz, exportText, importText, diff };
 });

@@ -32,6 +32,16 @@ public:
         out_ += s;
         return *this;
     }
+    // A coordinate that has to read back as the same float: rounded to a fixed number of
+    // decimals, a face just under a slicing plane lands on it and gains a layer.
+    Json &exact(double v) {
+        sep();
+        if (!std::isfinite(v)) { out_ += "null"; return *this; }
+        char buf[32];
+        std::snprintf(buf, sizeof(buf), "%.12g", v);
+        out_ += buf;
+        return *this;
+    }
     Json &value(long long v) { sep(); out_ += std::to_string(v); return *this; }
     Json &value(std::size_t v) { sep(); out_ += std::to_string(v); return *this; }
     Json &value(int v) { sep(); out_ += std::to_string(v); return *this; }

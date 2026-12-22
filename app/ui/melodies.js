@@ -37,7 +37,7 @@
     master.connect(actx.destination);
     let at = actx.currentTime + 0.05;
     const oscs = [];
-    for (const [pitch, cs] of tune.notes) {
+    for (const [pitch, cs] of M.played(tune.notes)) {
       const d = cs / 100;
       if (pitch) {
         const o = actx.createOscillator();

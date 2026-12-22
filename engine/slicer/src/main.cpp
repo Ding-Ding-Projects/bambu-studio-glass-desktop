@@ -609,6 +609,18 @@ int cmd_slice(const Args &args, bool flush_only = false)
     bundle.nozzle_inventory.select_printer(bundle.printers);
     DynamicPrintConfig config = bundle.full_config();
     ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Disable);
+    // full_config() cuts every per-variant list down to one value per nozzle. Give the process
+    // lists back as the preset holds them (one value per nozzle variant): a project's own lists
+    // then land on lists of the same shape, object settings are read by variant, and print.apply
+    // cuts them down once, as Bambu Studio does. Cut twice, the second nozzle takes the wrong value.
+    {
+        std::set<std::string> keys = print_options_with_variant;
+        keys.insert("print_extruder_id");
+        keys.insert("print_extruder_variant");
+        for (const std::string &key : keys)
+            if (const ConfigOption *option = bundle.prints.get_edited_preset().config.option(key))
+                config.set_key_value(key, option->clone());
+    }
 
     // The build plate the printer model ships with, as the fork's interface picks it.
     if (const VendorProfile::PrinterModel *pm = PresetUtils::system_printer_model(bundle.printers.get_edited_preset()))
@@ -783,7 +795,8 @@ int cmd_slice(const Args &args, bool flush_only = false)
 
         print.set_BBL_Printer(is_bbl);
         Model::setExtruderParams(config, filament_count);
-        Model::setPrintSpeedTable(config, print.config());
+        // The speeds as cut down to one per nozzle.
+        Model::setPrintSpeedTable(print.full_print_config(), print.config());
 
         print.process();
         if (positioned)
