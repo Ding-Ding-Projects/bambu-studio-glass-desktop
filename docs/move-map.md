@@ -85,7 +85,7 @@ Print melodies, as the fork's guides describe them (its code was not read for th
 
 What is available in Glass:
 
-- The Melodies workspace contains 312 tunes for 19 stages. Choose a tune or Random, keep the choices, and import or export the selection. Re-slice to update the output.
+- The Melodies workspace contains 313 tunes for 19 stages. Homing plays the whole Westminster chime by default, and Westminster chimes (Short Version) is there to pick. Choose a tune or Random, keep the choices, and import or export the selection. Re-slice to update the output.
 - Melody creator offers three voices, seven presets, preview, notation, JSON files and start or end G-code. Live playback and physical print timing still require testing.
 - Custom startup instructions require Normal. Follow the [preparation guide](slicing/plate-settings.md) for compatible modes. Lubricate remains an open item.
 

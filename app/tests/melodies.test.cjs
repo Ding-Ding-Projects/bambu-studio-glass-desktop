@@ -16,7 +16,7 @@ test('the catalogue holds every tune of the pinned fork, each with a stage, note
   const pin = JSON.parse(fs.readFileSync(path.join(__dirname, '../../engine/slicer/fork.json'), 'utf8')).commit;
   assert.equal(C.fork, pin);
   assert.equal(C.stages.length, 19);
-  assert.equal(C.tunes.length, 312);
+  assert.equal(C.tunes.length, 313);
   assert.equal(C.tunes.filter((t) => t.children).length, 30);
   assert.equal(new Set(C.tunes.map((t) => t.id)).size, C.tunes.length);
   for (const s of C.stages) assert.ok(M.isPick(s.id, s.defaultTune), s.id);
@@ -46,7 +46,12 @@ test('picks go to the engine as stage=tune pairs in stage order and read back th
 
 test('a stage plays its pick, else what the lubrication settings say, else its usual tune', () => {
   assert.equal(M.effective({ homing: 'silent' }, 'homing'), 'silent');
-  assert.equal(M.effective({}, 'homing'), 'harbor_lights');
+  // Homing plays the whole Westminster chime once; the two-phrase one stays as a pick.
+  assert.equal(M.effective({}, 'homing'), 'westminster');
+  const bells = (id) => C.tunes.find((t) => t.id === id).notes.filter(([p]) => p).length;
+  assert.equal(bells('westminster'), 16);
+  assert.equal(bells('westminster_short'), 8);
+  assert.ok(M.isPick('homing', 'westminster_short'));
   assert.equal(M.effective({}, 'start'), 'silent', 'Lubricate mode is on by default and mutes the start');
   assert.equal(M.effective({}, 'start', { lubricateMode: false }), 'copper_sunrise');
   assert.equal(M.effective({}, 'homing', { lubricateMelody: 'silent' }), 'silent');
@@ -187,7 +192,7 @@ test('Fill silent gives every silent stage a tune of the chosen theme and leaves
   assert.equal(spring.bed_heating, 'sunlit_greenhouse');
   for (const [stage, id] of Object.entries(spring)) assert.ok(M.isPick(stage, id));
   // Year-round is each stage's usual tune; a stage with no tune of the season keeps its usual one.
-  assert.equal(M.fillSilent(picks, r, ctx, {}, 'classic').homing, 'harbor_lights');
+  assert.equal(M.fillSilent(picks, r, ctx, {}, 'classic').homing, 'westminster');
   for (const s of C.stages) for (const season of C.seasons.map((x) => x.id)) assert.ok(M.isPick(s.id, M.themeTune(s.id, season)), `${s.id} ${season}`);
   // The printer's own melody counts as a melody, so that stage is not filled.
   const own = { start: { name: 'Mine' } };
